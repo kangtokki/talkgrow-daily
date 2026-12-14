@@ -783,7 +783,7 @@ const FIXES=[
  [/\bpeople is\b/gi,'people are','people은 복수라 are'],
  [/\b(he|she|it) don't\b/gi,m=>m[1]+" doesn't","3인칭 단수(he, she, it)는 doesn't"],
  [/\b(he|she|it) have\b/gi,m=>m[1]+' has','3인칭 단수(he, she, it)는 has',['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','let','make','made']],
- [/\b(he|she|it) (help|like|want|go|make|work|live|need|say|think|know|love|watch|study|play|try|do)\b/gi,m=>m[1]+' '+({go:'goes',do:'does',watch:'watches',study:'studies',try:'tries',say:'says'}[m[2].toLowerCase()]||m[2]+'s'),'3인칭 단수(he, she, it) 현재형은 동사에 -s',['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','let','make','made','help','helped','saw','watched','heard']],
+ [/\b(he|she|it) (help|like|want|go|make|work|live|need|say|think|know|love|watch|study|play|try|do)\b/gi,m=>m[1]+' '+({go:'goes',do:'does',watch:'watches',study:'studies',try:'tries',say:'says'}[m[2].toLowerCase()]||m[2]+'s'),'3인칭 단수(he, she, it) 현재형은 동사에 -s',['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','is','was','isn\'t','wasn\'t','let','make','made','makes','have','has','had','help','helped','see','saw','watch','watched','hear','heard','feel','felt','get','got','seeing','watching']],
  [/\b(i|you|we|they) has\b/gi,m=>m[1]+' have','I, you, we, they 뒤에는 have'],
  [/\b(we|they|you) was\b/gi,m=>m[1]+' were','we, they, you 뒤에는 were'],
  [/\b(did|didn't|did not) (went|saw|ate|came|made|took|got|bought|had|met|left|felt|told|said|found|gave|thought)\b/gi,m=>m[1]+' '+BASE[m[2].toLowerCase()],'did/didn\'t 뒤에는 동사원형'],
@@ -823,7 +823,7 @@ function coach(text,secs,mode,q){
 
  // 1) 말한 양
  const amt=wpm>=100?'good':wpm>=70?'ok':'work';
- r.rows.push(['말한 양',`분당 ${wpm}단어 · 총 ${real.length}단어`,amt]);
+ r.rows.push(['말한 양',`분당 ${wpm}단어 · 총 ${real.length}단어 (군말 제외)`,amt]);
  if(amt==='good')r.good.push(`분당 ${wpm}단어로 끊기지 않고 충분히 말했어요`);
  const early=secs<mode*.7;
  if(early)r.tips.push(`${mode===180?'3분':'1분'} 중 ${fmt(secs)}만 말했어요. 끝까지 채우면 말하는 근육이 더 빨리 붙어요`);
