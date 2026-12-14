@@ -18,7 +18,7 @@
 --bg:light-dark(#fff8f1,#16120e);--surface:light-dark(#ffffff,#211b16);--sunk:light-dark(#fbf1e7,#2a221b);
 --ink:light-dark(#2b1d13,#f6ede4);--mute:light-dark(#8c7867,#a7988b);--line:light-dark(#f0e4d8,#33291f);
 --carrot:#ff7a1a;--carrot-d:#e5600a;--leaf:#38a169;--peach:light-dark(#ffe6d2,#3a2617);--pink:#ffb4c2;
---eye:light-dark(#fff8f1,#16120e);--ear2:light-dark(#6b5546,#bfae9f);--tail:light-dark(#fff8f1,#e9ddd1);--r:24px;--sh:0 1px 2px rgba(80,40,10,.05),0 10px 30px -14px rgba(120,60,20,.25)}
+--furline:light-dark(#ecdccd,#5a4a3d);--r:24px;--sh:0 1px 2px rgba(80,40,10,.05),0 10px 30px -14px rgba(120,60,20,.25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -104,7 +104,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .stage svg{width:72px;height:72px}
 .stage b{display:block;font-size:13px;font-weight:800}
 .stage span{font-size:11px;color:var(--mute);font-weight:600}
-.stage.lock svg{opacity:.18}
+.stage.lock svg{opacity:.35;filter:grayscale(1)}
 .stage.cur{box-shadow:inset 0 0 0 2px var(--carrot),var(--sh)}
 .cal{padding:16px 14px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -375,28 +375,32 @@ const STAGES=[
  {at:100,name:'Golden Rabbit',ko:'골든 래빗',sc:1,ear:1.04,head:1,gold:true}];
 const stageOf=c=>{let i=0;STAGES.forEach((s,j)=>{if(c>=s.at)i=j});return i};
 
-// 토끼 그림: 옆모습 실루엣 (직접 그린 오리지널), 색은 currentColor
+// 토끼 그림: 흰 토끼 옆모습 실루엣 (직접 그린 오리지널)
+// 같은 도형을 두 번 그린다: 굵은 외곽선 층 → 흰색 채움 층. 도형이 겹친 안쪽 선이 안 보이게 하려는 것.
 function bunny(i,o={}){
  const s=STAGES[i],G=184,sc=s.sc,h=s.head,el=s.ear;
- const fill=s.gold?'#d4a017':'currentColor',ear2=s.gold?'#b8860b':'var(--ear2)';
+ const fur=s.gold?'#f3c74f':'#ffffff',line=s.gold?'#c9971a':'var(--furline)',ear2=s.gold?'#e3b23c':'#f6ece2';
  const hx=134,hy=100,er=50*el;
+ const headS=[
+  `<ellipse cx="${hx-22}" cy="${hy-22-er*.62}" rx="8.5" ry="${er*.62+4}" transform="rotate(-24 ${hx-22} ${hy-20})"`,
+  `<ellipse cx="${hx-12}" cy="${hy-22-er*.66}" rx="9" ry="${er*.66+4}" transform="rotate(-12 ${hx-12} ${hy-20})"`,
+  `<ellipse cx="${hx}" cy="${hy}" rx="${27*h}" ry="${22*h}" transform="rotate(-12 ${hx} ${hy})"`];
+ const bodyS=[`<ellipse cx="114" cy="124" rx="24" ry="22"`,`<ellipse cx="96" cy="148" rx="48" ry="36"`,`<circle cx="74" cy="154" r="30"`,
+  `<ellipse cx="72" cy="180" rx="30" ry="6.5"`,`<ellipse cx="128" cy="179" rx="13" ry="6"`,`<circle cx="46" cy="146" r="11"`];
+ const L=a=>a.map(x=>x+` fill="${line}" stroke="${line}" stroke-width="5"/>`).join('');
+ const F=(a,c)=>a.map((x,j)=>x+` fill="${c[j]||fur}"/>`).join('');
+ const ho=`style="transform-origin:${hx-10}px ${hy+20}px"`;
  const carrot=o.carrot?`<g transform="translate(150 168) rotate(-60)"><path d="M-5 0 L5 0 L0 22 Z" fill="#ff7a1a"/><path d="M0 0c-2-6-6-8-9-7M0 0c0-6 1-9 4-10M0 0c3-4 6-5 9-4" stroke="#38a169" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`:'';
  return `<svg viewBox="0 0 200 200" role="img" aria-label="${s.ko}">
 <ellipse cx="100" cy="${G+3}" rx="${58*sc}" ry="5" fill="rgba(80,40,10,.10)"/>
 <g transform="translate(100 ${G}) scale(${sc}) translate(-100 ${-G})">
-<g class="head-g" style="transform-origin:${hx-10}px ${hy+20}px">
-<ellipse cx="${hx-22}" cy="${hy-22-er*.62}" rx="8.5" ry="${er*.62+4}" transform="rotate(-24 ${hx-22} ${hy-20})" fill="${ear2}"/>
-<ellipse cx="${hx-12}" cy="${hy-22-er*.66}" rx="9" ry="${er*.66+4}" transform="rotate(-12 ${hx-12} ${hy-20})" fill="${fill}"/>
-<ellipse cx="${hx}" cy="${hy}" rx="${27*h}" ry="${22*h}" transform="rotate(-12 ${hx} ${hy})" fill="${fill}"/>
-<circle cx="${hx+9*h}" cy="${hy-5*h}" r="2.8" fill="var(--eye)"/>
-</g>
-<ellipse cx="114" cy="124" rx="24" ry="22" fill="${fill}"/>
-<ellipse cx="96" cy="148" rx="48" ry="36" fill="${fill}"/>
-<circle cx="74" cy="154" r="30" fill="${fill}"/>
-<ellipse cx="72" cy="180" rx="30" ry="6.5" fill="${fill}"/>
-<ellipse cx="128" cy="179" rx="13" ry="6" fill="${fill}"/>
-<circle cx="46" cy="146" r="11" fill="var(--tail)"/>
-</g>
+<g class="head-g" ${ho}>${L(headS)}</g>${L(bodyS)}
+${F(bodyS,[,,,,,s.gold?fur:'#fffaf5'])}
+<g class="head-g" ${ho}>${F(headS,[ear2])}
+<ellipse cx="${hx-12}" cy="${hy-26-er*.62}" rx="3.2" ry="${er*.5}" transform="rotate(-12 ${hx-12} ${hy-20})" fill="${s.gold?'#e3b23c':'#ffd9e0'}"/>
+<circle cx="${hx+9*h}" cy="${hy-5*h}" r="3" fill="#2b1d13"/><circle cx="${hx+10*h}" cy="${hy-6.2*h}" r="1" fill="#fff"/>
+<circle cx="${hx+25*h}" cy="${hy-1*h}" r="2.2" fill="#ffb4c2"/>
+</g></g>
 ${carrot}</svg>`;
 }
 const carrotIcon='<svg viewBox="0 0 24 24"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg>';

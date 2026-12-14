@@ -41,7 +41,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 ## 수정 규칙
 
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 지금은 Pretendard 폰트 하나뿐이다.
-- **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v5` → `tgdaily-v6`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
+- **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
   - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정이 들어 있다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
@@ -52,7 +52,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **사용자나 받아쓰기에서 온 텍스트는 `textContent`로 넣는다.** `innerHTML`에 넣지 않는다.
 - **질문 추가는 `questions.js`만 고친다.** 기존 질문 순서를 바꾸면 "이미 나온 질문" 기록이 어긋나므로, 새 질문은 카테고리 끝에 붙인다.
 - **디자인 토큰은 `:root` 변수를 쓴다.** 메인 색은 당근 오렌지 `--carrot`(#ff7a1a)이다. 라이트와 다크 모드 둘 다 `light-dark()`로 정의되어 있다.
-- **토끼 그림은 `bunny(stageIndex, {carrot})` 함수가 SVG로 그린다.** 옆모습 실루엣이고 `currentColor`를 쓴다. 볼터치, 리본, 큰 눈 같은 유치한 장식은 넣지 않는다 (운영자 요청).
+- **토끼 그림은 `bunny(stageIndex, {carrot})` 함수가 SVG로 그린다.** 흰 토끼 옆모습이고, 외곽선 층과 흰색 채움 층을 겹쳐 그린다. 볼터치, 리본, 큰 눈 같은 유치한 장식은 넣지 않는다 (운영자 요청).
 
 ## 핵심 로직 위치 (index.html 스크립트)
 
