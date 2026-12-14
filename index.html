@@ -82,6 +82,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .lv{display:inline-block;font-size:12px;font-weight:800;color:#1a1810;background:var(--sun);border-radius:999px;padding:3px 10px}
 .carrots{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#fff;margin-top:12px}
 .carrots svg{width:18px;height:18px}
+.carrots{flex-wrap:wrap}.carrots b{font-weight:800;white-space:nowrap}
+.carrots small{white-space:nowrap;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);margin-left:4px}
 .prog{height:10px;background:rgba(255,255,255,.22);border-radius:999px;margin:8px 0 6px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px;transition:width .6s}
 .hero .next{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
@@ -110,6 +112,12 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .sl{flex:1;height:2px;margin-top:18px;min-width:6px;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 9px)}
 .sl.solid{background:var(--blue)}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 5px rgba(36,83,214,.15)}}
+.wkm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.wkm b{color:var(--ink);font-weight:900;font-size:13px}
+.wkb{display:flex;gap:3px}.wkb i{width:14px;height:8px;border-radius:4px;background:var(--sunk)}.wkb i.on{background:var(--blue)}
+.cele .gl,.cele .gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.cele .gl span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
+.cele .gifts span{font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:#fff;color:#1a1810}
 .alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px;padding:12px 14px;border-radius:16px;background:var(--sunlite);color:var(--ink)}
 .alert svg{width:26px;height:26px;flex:none}
 .alert .at{flex:1;min-width:180px}
@@ -152,7 +160,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .road{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 6px 12px 2px;margin:0 -2px}
 .stage{flex:0 0 112px;scroll-snap-align:start;padding:12px 8px;text-align:center;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
 .stage svg{width:72px;height:72px}
-.stage b{display:block;font-size:13px;font-weight:800}
+.stage b{display:block;font-size:13px;font-weight:800;line-height:1.2}
+.stage small{display:block;font-size:11px;font-weight:900;color:var(--bluetx)}
+.stage em{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--mute);margin-top:4px;line-height:1.3;word-break:keep-all}
 .stage span{font-size:11px;color:var(--mute);font-weight:700}
 .stage.lock svg{opacity:.3;filter:grayscale(1)}
 .stage.cur{background:var(--surface);border:2px solid var(--blue)}
@@ -225,7 +235,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
  .qtext{font-size:34px}
  .qcard{padding:28px 28px 20px}
- .road{flex-wrap:wrap;overflow:visible}.stage{flex:1 1 calc(50% - 10px)}
+ .stage{flex:0 0 128px}
 }
 .foot{margin:40px 0 0;text-align:center;display:grid;justify-items:center;gap:8px}
 .foot .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
@@ -268,6 +278,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
       <div><b id="streakBig"></b><p id="streakMsg"></p></div>
      </div>
      <div class="spath" id="spath" aria-label="연속 경로"></div>
+     <div class="wkm" id="wkm"></div>
     </div>
    </div>
    <div class="sec" id="secRoad">
@@ -528,15 +539,21 @@ const WD=['일','월','화','수','목','금','토'];
 const PREP=15;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
-// 성장 단계: 당근 개수 기준 (버니 → 래빗)
+// 레벨 (기획서 2.3): 누적 당근(XP) 기준 10레벨, 250 이후 100마다 별 1개
 const STAGES=[
- {at:0,name:'Rookie',ko:'첫 마이크',sc:.62,ear:.62,head:1.18},
- {at:3,name:'Talker',ko:'입 풀린 토커',sc:.72,ear:.74,head:1.12},
- {at:7,name:'Storyteller',ko:'이야기꾼',sc:.8,ear:.84,head:1.07},
- {at:15,name:'Speaker',ko:'무대 체질',sc:.88,ear:.92,head:1.03},
- {at:30,name:'Headliner',ko:'메인 무대',sc:.96,ear:1,head:1},
- {at:100,name:'Golden Mic',ko:'전설의 마이크',sc:1,ear:1.04,head:1,gold:true}];
+ {at:0,name:'Rookie',ko:'첫 마이크',un:'기본 토끼'},
+ {at:5,name:'Talker',ko:'입 풀린 토커',un:'샵 오픈 · 안경'},
+ {at:12,name:'Chatterbox',ko:'수다쟁이',un:'모자'},
+ {at:25,name:'Storyteller',ko:'이야기꾼',un:'배경 · 스튜디오 무료'},
+ {at:45,name:'Speaker',ko:'무대 체질',un:'옷 · 후디 무료'},
+ {at:70,name:'Host',ko:'진행자',un:'소품(손)'},
+ {at:100,name:'Headliner',ko:'메인 무대',un:'레어 카드 확률 업'},
+ {at:140,name:'Star Speaker',ko:'스타 스피커',un:'춤 동작'},
+ {at:190,name:'Legend',ko:'레전드',un:'Speech Stage 배경'},
+ {at:250,name:'Golden Mic',ko:'골든 마이크',un:'골든 털 · 골든 마이크',gold:true}];
+STAGES.forEach((x,i)=>{const t=i/(STAGES.length-1);x.sc=.62+.38*t;x.ear=.62+.42*t;x.head=1.18-.18*t});
 const stageOf=c=>{let i=0;STAGES.forEach((s,j)=>{if(c>=s.at)i=j});return i};
+const starsOf=xp=>xp>=250?Math.floor((xp-250)/100):0;
 
 // 토끼 그림: 흰 토끼 옆모습 실루엣 (직접 그린 오리지널)
 // 같은 도형을 두 번 그린다: 굵은 외곽선 층 → 흰색 채움 층. 도형이 겹친 안쪽 선이 안 보이게 하려는 것.
@@ -574,6 +591,16 @@ const LS=DEBUG?'tgdaily-debug':'tgdaily-v1';
 let st={seen:[],today:null,mode:60,voice:'f'};
 try{const v=JSON.parse(localStorage.getItem(LS));if(v)st=Object.assign(st,v)}catch(e){}
 const saveSt=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+// 새 필드는 없으면 기본값을 채운다. 기존 필드(seen, today, mode, voice)는 그대로 둔다
+const needMigrate=!st.wallet;
+function normSt(){
+ st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
+ st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],revivedMonth:null},st.shop);
+ st.shop.equipped=Object.assign({hat:null,glasses:null,top:null,hand:null,bg:null,fur:'white'},st.shop.equipped);
+ st.claimed=Object.assign({milestones:[],weeks:[]},st.claimed);
+ st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0},st.cards);
+}
+normSt();
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open(DEBUG?'tgdaily-debug':'tgdaily',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
  const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('sessions',mode);const q=fn(t.objectStore('sessions'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
  return{put:v=>run('readwrite',s=>s.put(v)),del:id=>run('readwrite',s=>s.delete(id)),all:()=>run('readonly',s=>s.getAll())}})();
@@ -586,17 +613,53 @@ function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:
 
 // ================= progress =================
 const doneDays=()=>new Set(sessions.filter(s=>s.takes&&s.takes.length).map(s=>s.date));
-function carrotsTotal(){ // 하루 1개, 그날 3분 답변이 있으면 +1
- const by={};sessions.forEach(s=>{if(!s.takes||!s.takes.length)return;by[s.date]=Math.max(by[s.date]||0,s.mode===180?2:1)});
- return Object.values(by).reduce((a,b)=>a+b,0);
+// 날짜 계산용: 'YYYY-MM-DD' ↔ 날짜 번호 (시간대 영향 없이)
+const dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const kOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const weekKey=k=>{const n=dnum(k);return kOf(n-(new Date(n*864e5).getUTCDay()+6)%7)}; // 그 주 월요일
+// 마일스톤 (기획서 2.4). 처음 도달했을 때 한 번만 준다
+const MILE_CARROT={2:2,7:10,21:20,30:30,100:100};
+const MILE_GIFT={3:{shield:1},5:{cards:1,rare:1},7:{cards:3},14:{item:'hat-beanie-tg',name:'TalkyGrow 비니'},30:{item:'hand-goldmic',name:'골드 마이크'},50:{item:'bg-nyroof',name:'New York Rooftop 배경'},100:{item:'top-100days',name:'100 DAYS 후디'}};
+// 당근 장부. 저장하지 않고 기록에서 매번 계산한다 (기록과 어긋나지 않게)
+// - 하루 기본 1분 +1 / 3분 +2, 연속 보너스, 재도전 보너스 +1: 그날 한 번만
+// - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
+function econ(){
+ const rec={};sessions.forEach(s=>{if(!s.takes||!s.takes.length)return;const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{}});if(s.mode===180)r.base=2;if(s.takes.length>1||r.q[s.q])r.retry=true;r.q[s.q]=1});
+ const shield=new Set(st.shop.shieldDays.filter(d=>!rec[d]));
+ const days=[...new Set([...Object.keys(rec),...shield])].sort();
+ const parts={},mile={},runAt={};let xp=0,run=0,prev=null,best=0;
+ const add=(d,l,a)=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a};
+ days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
+  if(rec[d]){add(d,rec[d].base===2?'3분 답변':'1분 답변',rec[d].base);const b=streakBonus(run);if(b)add(d,'연속 보너스',b);if(rec[d].retry)add(d,'재도전 보너스',1)}
+  if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run])}});
+ const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
+ const weeks=[];for(const w in wk)if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10);weeks.push(w)}
+ st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount));
+ return{xp,wallet:xp-st.wallet.spent,parts,mile,weeks,best,runAt,rec,shield,wk};
 }
+const carrotsTotal=()=>econ().xp;
 function streakInfo(){
- const days=doneDays();let cur=0;const d=new Date();
- if(!days.has(key(d)))d.setDate(d.getDate()-1);
- while(days.has(key(d))){cur++;d.setDate(d.getDate()-1)}
- const sorted=[...days].sort();let best=0,run=0,prev=null;
- sorted.forEach(k=>{const t=new Date(k+'T12:00:00');if(prev&&(t-prev)/864e5<1.5)run++;else run=1;best=Math.max(best,run);prev=t});
- return{cur,best,total:days.size,doneToday:days.has(todayKey())};
+ const e=econ(),t=dnum(todayKey()),has=n=>{const k=kOf(n);return !!e.rec[k]||e.shield.has(k)};
+ let n=has(t)?t:t-1,cur=0;while(has(n)){cur++;n--}
+ return{cur,best:e.best,total:Object.keys(e.rec).length,doneToday:!!e.rec[todayKey()],last:has(t)?t:has(t-1)?t-1:null};
+}
+// 당근이 아닌 보상(방패, 카드, 한정 아이템)은 받은 목록에 적어 두고 한 번만 준다
+function claimRewards(){
+ const e=econ(),got=[];
+ for(const r in MILE_GIFT){if(!e.mile[r]||st.claimed.milestones.includes(+r))continue;
+  const g=MILE_GIFT[r];st.claimed.milestones.push(+r);
+  if(g.shield){st.shop.shields=Math.min(2,st.shop.shields+g.shield);got.push(`${r}일 연속 · 연속 방패 1개`)}
+  if(g.cards){st.cards.pending+=g.cards;if(g.rare)st.cards.rare+=g.rare;got.push(`${r}일 연속 · 표현 카드 ${g.cards}장`+(g.rare?' (레어)':''))}
+  if(g.item&&!st.shop.owned.includes(g.item)){st.shop.owned.push(g.item);got.push(`${r}일 연속 한정 · ${g.name}`)}}
+ e.weeks.forEach(w=>{if(st.claimed.weeks.includes(w))return;st.claimed.weeks.push(w);st.cards.pending+=2;got.push('주간 미션 상자 · 표현 카드 2장')});
+ if(got.length)saveSt();return got;
+}
+// 예전 계산법(하루 1개, 3분이면 2개). 처음 한 번 새 계산과 비교해 줄어들면 차이를 보정해 준다
+function migrateCarrots(){
+ if(!needMigrate)return;const by={};
+ sessions.forEach(s=>{if(s.takes&&s.takes.length)by[s.date]=Math.max(by[s.date]||0,s.mode===180?2:1)});
+ const old=Object.values(by).reduce((a,b)=>a+b,0),now=econ().xp;
+ if(now<old)st.wallet.bonus.push({date:todayKey(),amount:old-now,reason:'이전 버전 보정'});saveSt();
 }
 // 연속 보너스 (기획서 2.2): 하루 첫 녹음에 기본 당근에 더해 준다
 const streakBonus=n=>n>=30?5:n>=14?3:n>=7?2:n>=3?1:0;
@@ -628,12 +691,13 @@ function renderHome(){
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===st.mode)));
  renderVoice();
 
- const c=carrotsTotal(),si=stageOf(c),s=STAGES[si],nx=STAGES[si+1];
+ claimRewards();
+ const e=econ(),c=e.xp,si=stageOf(c),s=STAGES[si],nx=STAGES[si+1],star=starsOf(c);
  $('#heroBunny').innerHTML=bunny(si);
- $('#lv').textContent='Lv.'+(si+1)+' · '+s.ko;$('#stname').textContent=s.name;
- $('#carrotCount').innerHTML=carrotIcon;$('#carrotCount').append(document.createTextNode(`당근 ${c}개`));
- if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`당근 ${nx.at-c}개 더 먹으면 ${nx.name}`}
- else{$('#prog').style.width='100%';$('#nextStage').textContent='최고 단계에 도달했어요'}
+ $('#lv').textContent='Lv.'+(si+1)+' · '+s.ko+(star?' ★'+star:'');$('#stname').textContent=s.name;
+ const cc=$('#carrotCount');cc.innerHTML=carrotIcon;cc.append(mk('b',null,`보유 당근 ${e.wallet}개`),mk('small',null,`누적 ${c}`));
+ if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`누적 ${nx.at-c}개 더 모으면 Lv.${si+2} ${nx.name} · ${nx.un}`}
+ else{const r=c-250-star*100;$('#prog').style.width=r+'%';$('#nextStage').textContent=`${100-r}개 더 모으면 ★${star+1}`}
 
  const k=streakInfo();
  const big=$('#streakBig');big.textContent='';
@@ -645,8 +709,14 @@ function renderHome(){
  $('#startLabel').textContent='녹음 시작';
  $('#bestStreak').textContent=k.best;$('#totalDays').textContent=k.total;
  $('#totalMin').textContent=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
- $('#topCarrot').textContent=c;$('#topStreak').textContent=k.cur;
+ $('#topCarrot').textContent=e.wallet;renderWeekly(e);$('#topStreak').textContent=k.cur;
  renderRoad(c,si);renderCal();renderHist();
+}
+// 주간 미션 (월~일 5일 이상)
+function renderWeekly(e){
+ const w=weekKey(todayKey()),n=(e.wk[w]||[]).length,el=$('#wkm');el.textContent='';
+ const bar=mk('span','wkb');for(let i=0;i<5;i++)bar.append(mk('i',i<n?'on':null));
+ el.append(mk('b',null,'이번 주 미션'),bar,mk('span',null,n>=5?'완료! 당근 10 + 카드 2':`${n}/5일 · 당근 10 + 카드 2`));
 }
 // 연속 경로: [오늘] ─▶ (내일) ─ ─ (다음 마일스톤) ─ ─ (그다음)
 function renderPath(k){
@@ -671,7 +741,8 @@ function renderAlert(k){
 }
 function renderRoad(c,si){
  const r=$('#road');r.textContent='';
- STAGES.forEach((s,i)=>{const e=mk('div','stage'+(i>si?' lock':'')+(i===si?' cur':''));e.innerHTML=bunny(i);e.append(mk('b',null,s.name),mk('span',null,i<=si?(i===si?'지금 여기':'완료'):`당근 ${s.at}개`));r.append(e)});
+ STAGES.forEach((s,i)=>{const e=mk('div','stage'+(i>si?' lock':'')+(i===si?' cur':''));e.innerHTML=bunny(i);e.append(mk('small',null,'Lv.'+(i+1)),mk('b',null,s.name),mk('span',null,i<=si?(i===si?'지금 여기':'완료'):`누적 ${s.at}`),mk('em',null,s.un));r.append(e)});
+ requestAnimationFrame(()=>{const cu=r.querySelector('.cur');if(cu)r.scrollLeft=cu.offsetLeft-r.offsetLeft-8});
  $('#roadSub').textContent=`${si+1} / ${STAGES.length}단계`;
 }
 let calM=new Date();calM.setDate(1);
@@ -814,7 +885,7 @@ function finish(){
  rec.onstop=()=>{setTimeout(()=>{
    const blob=new Blob(chunks,{type:mime});
    const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
-   const before={streak:streakInfo(),carrots:carrotsTotal()};
+   const before={streak:streakInfo(),carrots:carrotsTotal(),parts:(econ().parts[todayKey()]||[]).map(x=>x.join())};
    cur.takes.push({blob,mime,secs,text,ts:Date.now()});
    sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
    stopAll();phase='idle';$('#session').hidden=true;
@@ -844,7 +915,10 @@ function openDone(s,fresh,before){
   if(!before.streak.doneToday&&k.cur>before.streak.cur)countUp(em,before.streak.cur,k.cur);
   c.append(mk('p',null,before.streak.doneToday?`오늘 ${s.takes.length}번째 녹음! 반복할수록 말이 매끄러워져요`:tomorrowMsg(k.cur)));
   const nm=nextMile(k.cur);if(nm)c.append(mk('span','nx',`${nm[1]}까지 ${nm[0]-k.cur}일`));
-  if(siA>siB)c.append(mk('span','levelup',`Level up! ${STAGES[siA].name}`))
+  const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
+  if(gl.length){const u=mk('div','gl');gl.forEach(([l,a])=>u.append(mk('span',null,`${l} +${a}`)));c.append(u)}
+  const got=claimRewards();if(got.length){const u=mk('div','gifts');got.forEach(g=>u.append(mk('span',null,g)));c.append(u)}
+  if(siA>siB)c.append(mk('span','levelup',`Level up! Lv.${siA+1} ${STAGES[siA].name} · ${STAGES[siA].un}`))
   c.hidden=false}else c.hidden=true;
  $('#dq').textContent=s.q;
  renderTakes();loadTake();
@@ -1155,11 +1229,11 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   clearToday(){const t=todayKey();sessions.filter(x=>x.date===t).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==t);renderHome()},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
- [['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  document.body.append(pnl);
 }
-idb.all().then(all=>{sessions=all||[];renderHome()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(all=>{sessions=all||[];migrateCarrots();renderHome()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
