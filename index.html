@@ -13,10 +13,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
 <style>
-/* TalkyGrow 브랜드: 로고(분홍 Talky + 초록 Grow, 라디오) + 스피치 콘테스트 포스터(코발트 블루, 머스터드, 굵은 대문자) */
+/* TalkyGrow 브랜드: 로고(이미지) + 스피치 콘테스트 포스터. 글씨는 Pretendard 하나.
+   색 역할: 코발트=메인(버튼, 선택), 머스터드=보상 포인트(화면당 1~2곳), 당근 오렌지=당근만, 분홍·초록=로고만.
+   딱딱한 그림자는 주 버튼과 히어로 카드에만. 모서리: 카드 20, 버튼 14, 칩 999. */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf7ee,#0d1326);--surface:light-dark(#ffffff,#18203a);--sunk:light-dark(#f4efe2,#222b4a);
 --ink:light-dark(#1a1810,#f6f2e6);--mute:light-dark(#6c6752,#a9b0c8);--line:light-dark(#e3dcc8,#2e3a5f);
@@ -25,8 +25,8 @@
 --sun:#f9b43a;--sunlite:light-dark(#fff0cc,#3a3119);--suntx:light-dark(#8a5500,#f9c766);--tomato:#e2462b;
 --talky:#e48d8f;--grow:#8eba6e;--patch:#3f5e34;--lime:#b8ef80;--olive:light-dark(#4b4322,#ddd5b0);
 --carrot:#ff7a1a;--carrot-d:#e5600a;--leaf:light-dark(#23874d,#6fd39a);--peach:var(--sunlite);--pink:#ffb4c2;
---furline:#4b4322;--r:22px;--sh:4px 4px 0 var(--hard);
---disp:'Archivo Black',Pretendard,system-ui,sans-serif;--round:Fredoka,Pretendard,system-ui,sans-serif}
+--furline:#4b4322;--r:20px;--sh:4px 4px 0 var(--hard);
+--disp:Pretendard,-apple-system,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -37,19 +37,19 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 [hidden]{display:none!important}
 .app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 40px)}
 svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:16px;font-weight:800;font-size:16px;border:2px solid var(--edge);transition:transform .08s,box-shadow .08s}
-.btn.pri{background:var(--sun);color:#1a1810;border-color:#1a1810;box-shadow:var(--sh)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:14px;font-weight:800;font-size:16px;border:1.5px solid var(--line);transition:transform .08s,box-shadow .08s}
+.btn.pri{background:var(--sun);color:#1a1810;border:2px solid #1a1810;box-shadow:var(--sh)}
 .btn.pri:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--hard)}
 .btn.ghost{background:var(--surface)}
 .btn.block{width:100%}
-.card{background:var(--surface);border-radius:var(--r);border:2px solid var(--edge);box-shadow:var(--sh)}
+.card{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--line)}
 .small{font-size:13px;color:var(--mute)}
-.en{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:-.005em}
+.en{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.02em}
 .kick{display:block;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--bluetx)}
 .t{color:var(--talky)}.g{color:var(--grow)}
 .burst{display:grid;place-items:center;text-align:center;position:relative}
 .burst>svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--sun);overflow:visible}
-.burst b{position:relative;font-family:var(--disp);font-weight:400;color:var(--tomato);line-height:.92;text-transform:uppercase;white-space:pre-line}
+.burst b{position:relative;font-family:var(--disp);font-weight:900;color:#1a1810;line-height:.95;letter-spacing:-.02em;text-transform:uppercase;white-space:pre-line}
 .radio{width:26px;height:22px;flex:none}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes popr{0%{transform:rotate(10deg) scale(.5);opacity:0}60%{transform:rotate(10deg) scale(1.12);opacity:1}100%{transform:rotate(10deg) scale(1)}}
@@ -72,30 +72,31 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 16px}
 .logo{display:flex;align-items:center;gap:8px;margin:0}
 .logo img{height:34px;width:auto;display:block}
-.logo .day{font-family:var(--disp);font-weight:400;font-size:11px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:6px;padding:4px 6px 3px;transform:rotate(-4deg)}
+.logo .day{font-family:var(--disp);font-weight:900;font-size:11px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:4px 8px 3px}
 .tag{display:block;margin:8px 0 0 2px;width:168px;aspect-ratio:611/51;background:var(--olive);-webkit-mask:url(logo-tagline.png) left center/contain no-repeat;mask:url(logo-tagline.png) left center/contain no-repeat}
-.datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:2px solid var(--edge);border-radius:999px;padding:5px 12px;margin-top:2px}
-.hero{background:var(--blue);color:#fff;border-radius:26px;padding:18px 14px 14px 18px;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
+.datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;margin-top:2px}
+.hero{background:var(--blue);color:#fff;border-radius:var(--r);padding:20px 16px 16px 20px;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
 .hero .top{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:4px;align-items:end}
 .hero .kick{color:var(--sun);font-size:12px}
-.stname{font-size:clamp(25px,7.4vw,35px);line-height:.95;margin:6px 0 10px}
+.stname{font-size:clamp(28px,8vw,36px);font-weight:900;letter-spacing:-.03em;line-height:1;margin:8px 0 4px}
 .lv{display:inline-block;font-size:12px;font-weight:800;color:#1a1810;background:var(--sun);border-radius:999px;padding:3px 10px}
-.carrots{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--lime);margin-top:10px}
+.carrots{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#fff;margin-top:12px}
 .carrots svg{width:18px;height:18px}
 .prog{height:10px;background:rgba(255,255,255,.22);border-radius:999px;margin:8px 0 6px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px;transition:width .6s}
 .hero .next{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
-.bunny{aspect-ratio:1;animation:bob 3s ease-in-out infinite}
+.bunny{aspect-ratio:1}
 .bunny svg{width:100%;height:100%;display:block}
 .bunny,.stage,.cele .bn,.ring .mini{color:var(--ink)}
-.hero .burst{position:absolute;top:10px;right:10px;width:76px;height:76px;transform:rotate(10deg);z-index:2}
+.hero .top{position:relative}
+.hero .burst{position:absolute;top:-10px;right:-6px;width:72px;height:72px;transform:rotate(10deg);z-index:2}
 .hero .burst b{font-size:15px}
-.streakrow{margin-top:14px;background:var(--surface);color:var(--ink);border-radius:18px;padding:14px 14px 12px;border:2px solid var(--edge)}
+.streakrow{margin-top:16px;background:var(--surface);color:var(--ink);border-radius:16px;padding:16px 16px 12px}
 .sr1{display:flex;align-items:center;gap:10px}
 .flame{width:40px;height:40px;border-radius:12px;background:var(--sunlite);display:grid;place-items:center;flex:none}
 .flame svg{width:24px;height:24px}
 .sr1 b{font-size:20px;font-weight:900;letter-spacing:-.03em}
-.sr1 b em{font-style:normal;color:var(--tomato)}
+.sr1 b em{font-style:normal;color:var(--bluetx)}
 .sr1 p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}
 .week div{display:grid;gap:4px;justify-items:center;font-size:11px;font-weight:700;color:var(--mute)}
@@ -105,18 +106,19 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .week .tod span{box-shadow:inset 0 0 0 2px var(--blue)}
 .week .tod.wait span{box-shadow:none;background:transparent;border:2px dashed var(--bluetx)}
 .week .tod{color:var(--bluetx)}
-.band{margin:24px -18px 4px;background:var(--sun);border-block:2px solid #1a1810;transform:rotate(-2deg);overflow:hidden;white-space:nowrap}
-.band div{display:inline-flex;animation:slide 26s linear infinite}
-.band span{font-family:var(--disp);font-size:14px;color:var(--tomato);padding:8px 0 7px;text-transform:uppercase;letter-spacing:.01em}
-.qcard{margin-top:20px;padding:18px 18px 16px}
+.band{margin:0 calc(50% - 50vw) 24px;background:var(--sun);border-block:1.5px solid #1a1810;overflow:hidden;white-space:nowrap}
+.band:hover div{animation-play-state:paused}
+.band div{display:inline-flex;animation:slide 30s linear infinite}
+.band span{font-family:var(--disp);font-weight:900;font-size:13px;color:#1a1810;padding:9px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.qcard{padding:20px 20px 16px}
 .qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .qmeta .en{font-size:13px;color:var(--bluetx)}
-.chip{display:inline-block;font-size:12px;font-weight:800;color:#eef6e4;background:var(--patch);border-radius:9px;padding:5px 11px;outline:1.5px dashed rgba(238,246,228,.6);outline-offset:-4px}
+.chip{display:inline-block;font-size:12px;font-weight:800;color:var(--ink);background:var(--sunk);border-radius:999px;padding:5px 12px}
 .qtext{font-size:clamp(22px,6.4vw,28px);font-weight:800;line-height:1.24;letter-spacing:-.025em;margin:12px 0 16px;word-break:keep-all}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools button{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;min-height:42px;padding:0 12px;border-radius:12px;border:2px solid var(--edge);background:var(--surface)}
+.tools button{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;min-height:42px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
 .tools button:disabled{opacity:.35}
-.voice{margin-left:auto;display:flex;border:2px solid var(--edge);border-radius:12px;padding:2px;background:var(--surface)}
+.voice{margin-left:auto;display:flex;border:1.5px solid var(--line);border-radius:14px;padding:2px;background:var(--surface)}
 .tools .voice button{min-height:34px;padding:0 10px;font-size:13px;border:0;border-radius:8px;background:transparent}
 .tools .voice button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
 .vnote{margin:12px 0 0;font-size:12px;color:var(--mute);line-height:1.5}
@@ -125,23 +127,23 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .vnote summary u{color:var(--bluetx);text-decoration:none;font-weight:800}
 .vnote ul{margin:8px 0 0;padding:10px 12px 10px 28px;background:var(--sunk);border-radius:12px;display:grid;gap:4px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
-.seg button{min-height:60px;border-radius:16px;background:var(--surface);border:2px solid var(--edge);text-align:left;padding:0 14px;display:flex;flex-direction:column;justify-content:center}
+.seg button{min-height:60px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);text-align:left;padding:0 14px;display:flex;flex-direction:column;justify-content:center}
 .seg button b{font-size:16px;font-weight:900}
 .seg button span{font-size:12px;color:var(--mute);font-weight:700}
-.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:#1a1810;box-shadow:var(--sh)}
-.seg button[aria-pressed=true] span{color:var(--sun)}
-.cta{width:100%;min-height:64px;font-size:19px;font-weight:900;border-radius:18px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.seg button[aria-pressed=true] span{color:rgba(255,255,255,.85)}
+.cta{width:100%;min-height:64px;font-size:19px;font-weight:900;border-radius:14px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
 .sec{margin-top:36px}
-.sec h2{font-size:30px;line-height:1;margin:2px 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h2{font-size:26px;line-height:1.05;margin:2px 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec h2 small{font-family:Pretendard,system-ui,sans-serif;text-transform:none;font-size:13px;color:var(--mute);font-weight:700;letter-spacing:-.01em}
 .road{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 6px 12px 2px;margin:0 -2px}
-.stage{flex:0 0 112px;scroll-snap-align:start;padding:10px;text-align:center;border-radius:18px;background:var(--surface);border:2px solid var(--line)}
+.stage{flex:0 0 112px;scroll-snap-align:start;padding:12px 8px;text-align:center;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
 .stage svg{width:72px;height:72px}
 .stage b{display:block;font-size:13px;font-weight:800}
 .stage span{font-size:11px;color:var(--mute);font-weight:700}
 .stage.lock svg{opacity:.3;filter:grayscale(1)}
-.stage.cur{background:var(--sunlite);border-color:var(--edge);box-shadow:var(--sh)}
+.stage.cur{background:var(--surface);border:2px solid var(--blue)}
 .cal{padding:16px 14px}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calhead b{font-size:16px;font-weight:900}
@@ -149,7 +151,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .calhead button:disabled{opacity:.25}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .grid .w{font-size:12px;color:var(--mute);font-weight:800;padding-bottom:4px}
-.grid .w:first-child{color:var(--tomato)}
+
 .d{aspect-ratio:1;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:50%;position:relative}
 .d.out{visibility:hidden}
 .d.fut{color:var(--mute);opacity:.45}
@@ -158,39 +160,66 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .d.now{background:var(--sunlite)}
 .calfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .calfoot div{background:var(--sunk);border-radius:14px;padding:10px 12px}
-.calfoot b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.2}
+.calfoot b{display:block;font-family:var(--disp);font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .calfoot span{font-size:12px;color:var(--mute);font-weight:600}
 .plus{padding:20px;background:#1a1810;color:#fff6e8;position:relative;overflow:hidden}
-.plus h3{margin:0;font-family:var(--disp);font-weight:400;font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plus h3{margin:0;font-family:var(--disp);font-weight:900;font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .plus h3 img{height:26px;width:auto;display:block}
-.plus h3 em{font-style:normal;color:var(--sun)}
-.plus .soon{font-family:Pretendard,system-ui,sans-serif;font-size:11px;font-weight:900;background:var(--sun);color:#1a1810;border-radius:6px;padding:3px 8px;transform:rotate(-4deg);margin-left:4px}
+.plus h3 em{font-style:normal;color:#fff}
+.plus .soon{font-family:Pretendard,system-ui,sans-serif;font-size:11px;font-weight:900;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 10px;margin-left:4px;text-transform:none;letter-spacing:0}
 .plus ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
 .plus li{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;line-height:1.4}
-.plus li svg{color:var(--sun);margin-top:1px}
+.plus li svg{color:rgba(255,255,255,.7);margin-top:1px}
 .plus li span{color:#bdb59c;font-size:12px;font-weight:500;display:block}
 .packs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:16px}
 .pack{flex:0 0 140px;border-radius:14px;padding:12px;background:#2c2918;font-size:13px}
 .pack b{display:block;font-size:14px;margin-bottom:2px}
-.pack.free{background:var(--patch);color:#fff;outline:1.5px dashed rgba(238,246,228,.6);outline-offset:-5px}
+.pack.free{background:var(--blue);color:#fff}
 .pack span{color:#bdb59c;font-size:12px}
-.pack.free span{color:#dfeccf}
+.pack.free span{color:rgba(255,255,255,.8)}
 .hist{display:grid;gap:10px}
 .hrow{display:flex;gap:8px;align-items:stretch}.hrow .hi{flex:1}
-.hdel{flex:none;width:50px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--mute)}
+.hdel{flex:none;width:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--mute)}
 .hdel:hover,.hdel:active{color:var(--tomato);border-color:var(--tomato)}
 .hi{padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%}
-.hi .dt{flex:none;width:46px;height:46px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--disp);font-size:18px;line-height:1}
+.hi .dt{flex:none;width:46px;height:46px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--disp);font-weight:900;font-size:18px;line-height:1;font-variant-numeric:tabular-nums}
 .hi .dt small{display:block;font-family:Pretendard,system-ui,sans-serif;font-size:10px;color:var(--sun);font-weight:800;margin-bottom:2px}
 .hi .tx{flex:1}
 .hi .tx b{display:block;font-size:15px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hi .tx span{font-size:12px;color:var(--mute)}
 .empty{color:var(--mute);font-size:14px;padding:18px;text-align:center}
+.topnav,.topchips{display:none}
+.topnav a{font-size:14px;font-weight:800;padding:8px 14px;border-radius:999px;color:var(--mute)}
+.topnav a:hover{background:var(--sunk);color:var(--ink)}
+.tchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:5px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font-variant-numeric:tabular-nums}
+.tchip svg{width:18px;height:18px}
+.cols{display:flex;flex-direction:column}
+.col{display:contents}
+.hero{order:1}.ask{order:2;margin-top:24px}#secRoad{order:3}#secCal{order:4}#secPlus{order:5}#secHist{order:6}
+.sec{scroll-margin-top:16px}
+@media (min-width:720px){
+ .app{max-width:1280px;padding-left:32px;padding-right:32px}
+ .head{align-items:center;margin-bottom:20px}
+ .topchips{display:flex;gap:8px;margin-left:auto}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"a b" "a c";gap:32px;align-items:start}
+ .col{display:flex;flex-direction:column;gap:32px}
+ .colA{grid-area:a}.colB{grid-area:b}.colC{grid-area:c}
+ .col>*{order:0}.ask,.sec{margin-top:0}
+ .foot{margin-top:56px}
+}
+@media (min-width:1100px){
+ .topnav{display:flex;gap:4px;margin-left:24px}
+ .topchips{margin-left:auto}
+ .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
+ .qtext{font-size:34px}
+ .qcard{padding:28px 28px 20px}
+ .road{flex-wrap:wrap;overflow:visible}.stage{flex:1 1 calc(50% - 10px)}
+}
 .foot{margin:40px 0 0;text-align:center;display:grid;justify-items:center;gap:8px}
 .foot .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
 .foot .row .en{font-size:12px;color:var(--ink)}
 .foot .row svg{width:20px;height:20px}
-.foot .logoart{width:min(250px,72%);height:auto;background:#fff;border:2px solid var(--edge);border-radius:24px;padding:12px 14px;box-shadow:var(--sh)}
+.foot .logoart{width:min(240px,70%);height:auto;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:12px 16px}
 </style>
 <section id="home">
  <div class="head">
@@ -198,103 +227,110 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    <h1 class="logo"><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><span class="day">DAILY</span></h1>
    <span class="tag" role="img" aria-label="Talk More, Grow More."></span>
   </div>
+  <nav class="topnav" aria-label="바로가기"><a href="#secRoad">성장</a><a href="#secCal">캘린더</a><a href="#secHist">기록</a></nav>
+  <div class="topchips"><span class="tchip" title="당근"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg><b id="topCarrot">0</b></span><span class="tchip" title="연속"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg><b id="topStreak">0</b></span></div>
   <div class="datechip" id="todayLabel"></div>
- </div>
-
- <div class="hero">
-  <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><b id="burstTx"></b></div>
-  <div class="top">
-   <div>
-    <span class="kick">MY RABBIT</span>
-    <div class="stname en" id="stname"></div>
-    <span class="lv" id="lv"></span>
-    <div class="carrots" id="carrotCount"></div>
-    <div class="prog"><i id="prog"></i></div>
-    <div class="next" id="nextStage"></div>
-   </div>
-   <div class="bunny" id="heroBunny"></div>
-  </div>
-  <div class="streakrow">
-   <div class="sr1">
-    <div class="flame"><svg viewBox="0 0 24 24"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg></div>
-    <div><b id="streakBig"></b><p id="streakMsg"></p></div>
-   </div>
-   <div class="week" id="week"></div>
-  </div>
  </div>
 
  <div class="band" aria-hidden="true"><div><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span></div></div>
 
- <div class="card qcard">
-  <div class="qmeta"><span class="en" id="qno">TODAY'S QUESTION</span><span class="chip" id="cat"></span></div>
-  <p class="qtext" id="qtext"></p>
-  <div class="tools">
-   <button id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>듣기</button>
-   <button id="reroll"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>다른 질문</button>
-   <div class="voice" role="group" aria-label="읽어주기 목소리">
-    <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button>
+ <div class="cols">
+  <div class="col colA">
+   <div class="hero">
+    <span class="kick">MY RABBIT</span>
+    <div class="stname en" id="stname"></div>
+    <div class="top">
+     <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><b id="burstTx"></b></div>
+     <div>
+      <span class="lv" id="lv"></span>
+      <div class="carrots" id="carrotCount"></div>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="next" id="nextStage"></div>
+     </div>
+     <div class="bunny" id="heroBunny"></div>
+    </div>
+    <div class="streakrow">
+     <div class="sr1">
+      <div class="flame"><svg viewBox="0 0 24 24"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg></div>
+      <div><b id="streakBig"></b><p id="streakMsg"></p></div>
+     </div>
+     <div class="week" id="week"></div>
+    </div>
+   </div>
+   <div class="sec" id="secRoad">
+    <span class="kick">성장 로드맵</span>
+    <h2 class="en">GROW UP <small id="roadSub"></small></h2>
+    <div class="road" id="road"></div>
    </div>
   </div>
-  <details class="vnote">
-   <summary id="vname">목소리 불러오는 중</summary>
-   <ul>
-    <li><b>아이폰·아이패드</b>: 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → 미국 영어 → Ava, Evan의 <b>향상된 음성</b> 다운로드</li>
-    <li><b>Mac</b>: 시스템 설정 → 손쉬운 사용 → 읽기 및 말하기 → 시스템 음성 → 음성 관리 → 영어(미국) → Ava(프리미엄), Evan(향상된) 다운로드</li>
-    <li><b>안드로이드</b>: 설정 → 텍스트 음성 변환(TTS) → Google 음성 엔진 → 영어(미국) 음성 데이터 설치</li>
-    <li><b>윈도우</b>: Edge 브라우저로 열면 자연스러운 Microsoft 목소리(Aria, Guy)가 나와요</li>
-    <li>받은 뒤 앱을 새로고침하면 가장 자연스러운 목소리를 자동으로 골라요</li>
-   </ul>
-  </details>
- </div>
+  <div class="col colB">
+   <div class="ask">
+     <div class="card qcard">
+      <div class="qmeta"><span class="en" id="qno">TODAY'S QUESTION</span><span class="chip" id="cat"></span></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="tools">
+       <button id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>듣기</button>
+       <button id="reroll"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>다른 질문</button>
+       <div class="voice" role="group" aria-label="읽어주기 목소리">
+        <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button>
+       </div>
+      </div>
+      <details class="vnote">
+       <summary id="vname">목소리 불러오는 중</summary>
+       <ul>
+        <li><b>아이폰·아이패드</b>: 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → 미국 영어 → Ava, Evan의 <b>향상된 음성</b> 다운로드</li>
+        <li><b>Mac</b>: 시스템 설정 → 손쉬운 사용 → 읽기 및 말하기 → 시스템 음성 → 음성 관리 → 영어(미국) → Ava(프리미엄), Evan(향상된) 다운로드</li>
+        <li><b>안드로이드</b>: 설정 → 텍스트 음성 변환(TTS) → Google 음성 엔진 → 영어(미국) 음성 데이터 설치</li>
+        <li><b>윈도우</b>: Edge 브라우저로 열면 자연스러운 Microsoft 목소리(Aria, Guy)가 나와요</li>
+        <li>받은 뒤 앱을 새로고침하면 가장 자연스러운 목소리를 자동으로 골라요</li>
+       </ul>
+      </details>
+     </div>
 
- <div class="seg" role="group" aria-label="답변 시간">
-  <button data-m="60" aria-pressed="true"><b>1분 답변</b><span>당근 1개</span></button>
-  <button data-m="180" aria-pressed="false"><b>3분 답변</b><span>당근 2개</span></button>
- </div>
- <button class="btn pri cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">녹음 시작</span></button>
- <p class="note">15초 생각한 뒤 녹음이 자동으로 시작돼요</p>
-
- <div class="sec">
-  <span class="kick">성장 로드맵</span>
-  <h2 class="en">GROW UP <small id="roadSub"></small></h2>
-  <div class="road" id="road"></div>
- </div>
-
- <div class="sec">
-  <span class="kick">출석 캘린더</span>
-  <h2 class="en">CHECK IN <small id="monthCount"></small></h2>
-  <div class="card cal">
-   <div class="calhead">
-    <button id="prevM" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-    <b id="monthLabel"></b>
-    <button id="nextM" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+     <div class="seg" role="group" aria-label="답변 시간">
+      <button data-m="60" aria-pressed="true"><b>1분 답변</b><span>당근 1개</span></button>
+      <button data-m="180" aria-pressed="false"><b>3분 답변</b><span>당근 2개</span></button>
+     </div>
+     <button class="btn pri cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">녹음 시작</span></button>
+     <p class="note">15초 생각한 뒤 녹음이 자동으로 시작돼요</p>
    </div>
-   <div class="grid" id="calGrid"></div>
-   <div class="calfoot">
-    <div><b id="totalDays">0</b><span>총 연습일</span></div>
-    <div><b id="bestStreak">0</b><span>최고 연속</span></div>
-    <div><b id="totalMin">0</b><span>말한 시간(분)</span></div>
+   <div class="sec" id="secPlus">
+    <div class="card plus">
+     <h3><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><em>Plus</em><span class="soon">출시 예정</span></h3>
+     <ul>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><div>AI 코치 피드백<span>기본 코치 피드백은 지금 무료로 사용 중이에요. 더 똑똑한 AI 코치는 준비 중</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><div>발음 점수<span>단어별 정확도와 강세를 점수로 확인</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9z"/></svg><div>클라우드 백업<span>폰을 바꿔도 기록과 토끼가 그대로</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><div>토끼 꾸미기 아이템<span>모은 당근으로 모자, 안경, 배경 열기</span></div></li>
+     </ul>
+     <div class="packs" id="packs"></div>
+    </div>
    </div>
   </div>
- </div>
-
- <div class="sec">
-  <div class="card plus">
-   <h3><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><em>Plus</em><span class="soon">출시 예정</span></h3>
-   <ul>
-    <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><div>AI 코치 피드백<span>기본 코치 피드백은 지금 무료로 사용 중이에요. 더 똑똑한 AI 코치는 준비 중</span></div></li>
-    <li><svg class="i" viewBox="0 0 24 24"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><div>발음 점수<span>단어별 정확도와 강세를 점수로 확인</span></div></li>
-    <li><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9z"/></svg><div>클라우드 백업<span>폰을 바꿔도 기록과 토끼가 그대로</span></div></li>
-    <li><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><div>토끼 꾸미기 아이템<span>모은 당근으로 모자, 안경, 배경 열기</span></div></li>
-   </ul>
-   <div class="packs" id="packs"></div>
+  <div class="col colC">
+   <div class="sec" id="secCal">
+    <span class="kick">출석 캘린더</span>
+    <h2 class="en">CHECK IN <small id="monthCount"></small></h2>
+    <div class="card cal">
+     <div class="calhead">
+      <button id="prevM" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <b id="monthLabel"></b>
+      <button id="nextM" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+     </div>
+     <div class="grid" id="calGrid"></div>
+     <div class="calfoot">
+      <div><b id="totalDays">0</b><span>총 연습일</span></div>
+      <div><b id="bestStreak">0</b><span>최고 연속</span></div>
+      <div><b id="totalMin">0</b><span>말한 시간(분)</span></div>
+     </div>
+    </div>
+   </div>
+   <div class="sec" id="secHist">
+    <span class="kick">지난 기록</span>
+    <h2 class="en">MY TALKS</h2>
+    <div class="hist" id="hist"></div>
+   </div>
   </div>
- </div>
-
- <div class="sec">
-  <span class="kick">지난 기록</span>
-  <h2 class="en">MY TALKS</h2>
-  <div class="hist" id="hist"></div>
  </div>
 
  <footer class="foot">
@@ -307,8 +343,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <style>
 #session{position:fixed;inset:0;background:var(--blue);color:#fff;z-index:10;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 22px)}
 .stop{display:flex;justify-content:space-between;align-items:center}
-.close{width:44px;height:44px;border-radius:14px;background:#fff;color:#1a1810;display:grid;place-items:center;border:2px solid #1a1810;box-shadow:3px 3px 0 #1a1810}
-.phase{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;background:var(--sun);color:#1a1810;border:2px solid #1a1810;border-radius:999px;padding:7px 14px}
+.close{width:44px;height:44px;border-radius:14px;background:var(--surface);color:var(--ink);display:grid;place-items:center;border:1.5px solid var(--line)}
+.phase{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;background:#fff;color:#1a1810;border-radius:999px;padding:8px 16px}
 .phase .rd{width:9px;height:9px;border-radius:50%;background:var(--tomato);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 .sq{font-size:clamp(20px,5.6vw,25px);font-weight:800;line-height:1.28;letter-spacing:-.02em;margin:22px 4px 0;word-break:keep-all;text-align:center}
@@ -321,12 +357,14 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ring.hot>svg .fg{stroke:var(--tomato)}
 .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring .mini{width:74px;height:74px;margin-bottom:4px}
-.ring .num b{font-family:var(--disp);font-weight:400;font-size:clamp(50px,14vw,68px);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.ring .num b{font-family:var(--disp);font-weight:900;font-size:clamp(50px,14vw,68px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .ring .num span{font-size:13px;font-weight:700;color:rgba(255,255,255,.8);margin-top:6px}
 .meter{display:flex;gap:5px;align-items:center;justify-content:center;height:44px;margin-top:8px}
 .meter i{width:6px;border-radius:3px;background:var(--sun);height:6px;transition:height .08s}
 .sact{display:grid;gap:10px}
-.sact .btn{min-height:60px;font-size:17px;border-radius:18px}
+.sact .btn{min-height:60px;font-size:17px;border-radius:14px}
+@media (min-width:720px){.sq{font-size:clamp(26px,3.4vw,40px);max-width:900px;margin:32px auto 0}.sact{width:100%;max-width:420px;margin:0 auto}.shint{font-size:14px}}
+@media (min-width:1100px){.ring{width:min(420px,48vh)}.ring .mini{width:96px;height:96px}.ring .num b{font-size:84px}}
 .shint{text-align:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.85);margin:0}
 </style>
 <section id="session" hidden>
@@ -354,7 +392,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 #done{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
 .dtop{display:flex;justify-content:space-between;align-items:center}
 .dtop .small{font-weight:800}
-.cele{background:var(--blue);color:#fff;border-radius:26px;padding:14px 18px 16px;margin-top:12px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
+.cele{background:var(--blue);color:#fff;border-radius:var(--r);padding:14px 18px 16px;margin-top:12px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
 .cele .bn{width:124px;height:124px;margin:0 auto}
 .cele .bn svg{width:100%;height:100%}
 .cele .eat .head-g{animation:chomp .35s ease-in-out 5}
@@ -363,25 +401,25 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .cele .n{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.15}
 .cele .n em{font-style:normal;color:var(--sun)}
 .cele p{margin:6px 0 0;color:rgba(255,255,255,.85);font-size:14px;font-weight:600}
-.levelup{display:inline-block;margin-top:14px;font-family:var(--disp);font-size:14px;text-transform:uppercase;background:var(--sun);color:#1a1810;border:2px solid #1a1810;border-radius:999px;padding:7px 16px;animation:pop .6s ease-out both .9s}
+.levelup{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:900;font-size:14px;text-transform:uppercase;background:var(--sun);color:#1a1810;border:2px solid #1a1810;border-radius:999px;padding:7px 16px;animation:pop .6s ease-out both .9s}
 .dq{font-size:16px;font-weight:800;margin:22px 2px 10px;line-height:1.35;word-break:keep-all}
 .player{padding:14px;display:flex;align-items:center;gap:12px}
-.play{width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none;border:2px solid #1a1810}
+.play{width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}
 .play svg{width:22px;height:22px;fill:#fff;stroke:none}
 .track{flex:1}
 .bar{height:8px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden;cursor:pointer}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);border-radius:4px}
 .times{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
 .takes{display:flex;gap:6px;margin:12px 0 0}
-.takes button{font-size:13px;font-weight:800;border-radius:999px;padding:6px 12px;background:var(--surface);border:2px solid var(--edge)}
-.takes button[aria-pressed=true]{background:var(--blue);color:#fff}
+.takes button{font-size:13px;font-weight:800;border-radius:999px;padding:6px 14px;background:var(--surface);border:1.5px solid var(--line)}
+.takes button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .script{padding:16px;margin-top:14px}
 .ctitle{margin:0 0 10px;font-size:17px;font-weight:900;letter-spacing:-.02em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .stats div{background:var(--sunk);border-radius:14px;padding:10px}
-.stats b{display:block;font-family:var(--disp);font-weight:400;font-size:22px;line-height:1.2}
+.stats b{display:block;font-family:var(--disp);font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stats span{font-size:12px;color:var(--mute);font-weight:600}
-.script textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:17px/1.65 Pretendard,system-ui,sans-serif;background:var(--sunk);color:var(--ink);resize:none;overflow:hidden;display:block}
+.script textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:17px/1.65 Pretendard,system-ui,sans-serif;background:var(--sunk);color:var(--ink);resize:none;overflow:hidden;display:block}
 .coach{padding:16px;margin-top:14px}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .crows{display:grid;gap:6px}
@@ -398,18 +436,23 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .fx .from{text-decoration:line-through;color:var(--mute)}
 .fx .to{color:var(--leaf);font-weight:800}
 .polish{margin-top:8px;background:var(--sunk);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.7}
-.polish .to{color:var(--leaf);font-weight:800;background:rgba(47,154,92,.13);border-radius:5px;padding:0 3px}
+.polish .to{color:var(--leaf);font-weight:800;background:rgba(47,154,92,.13);border-radius:4px;padding:0 1px}
 .cs .hrow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.cs .hrow2 h4{margin:0}
-.minibtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border:2px solid var(--edge);border-radius:10px;padding:4px 10px;background:var(--surface)}
+.minibtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--surface)}
 .minibtn .radio{width:22px;height:18px}
 .cs small{display:block;font-size:12px;color:var(--mute)}
-.mission{margin-top:16px;background:var(--blue);color:#fff;border:2px solid #1a1810;border-radius:18px;padding:16px}
-.mission b{display:block;font-family:var(--disp);font-weight:400;text-transform:uppercase;color:var(--sun);font-size:13px;margin-bottom:4px}
+.mission{margin-top:16px;background:var(--blue);color:#fff;border-radius:16px;padding:16px}
+.mission b{display:block;font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.8);font-size:13px;margin-bottom:4px}
 .mission p{margin:0;font-size:15px;font-weight:700;line-height:1.45}
 .mission .btn{margin-top:12px;width:100%}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acts>*{flex:1 1 40%}
 .acts .full{flex-basis:100%}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#1a1810;color:#fff;border:2px solid var(--sun);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;z-index:20;white-space:nowrap}
+@media (min-width:1100px){
+ #done .app{max-width:1180px}
+ .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+ .dr .coach{margin-top:12px}
+}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#1a1810;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;z-index:20;white-space:nowrap}
 </style>
 <section id="done" hidden>
  <div class="app">
@@ -418,6 +461,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    <span class="small" id="doneDate"></span>
    <span style="width:44px"></span>
   </div>
+  <div class="dgrid"><div class="dl">
   <div class="cele" id="cele"></div>
   <p class="dq" id="dq"></p>
   <div class="card player">
@@ -435,6 +479,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    <textarea id="tx" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요"></textarea>
    <p class="small" id="txNote"></p>
   </div>
+  </div><div class="dr">
   <div class="card coach" id="coach">
    <div class="ch"><h3 class="ctitle">코치 피드백</h3><span class="small">스크립트를 바로 분석해요</span></div>
    <div id="cBody"></div>
@@ -445,6 +490,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    <button class="btn ghost" id="again">다시 말하기</button>
   </div>
   <p class="small" style="margin-top:10px">코치 피드백은 받아쓰기 글자만 보고 기기 안에서 만들어요. 더 자세히 보고 싶으면 복사한 요청을 ChatGPT 같은 AI 채팅에 붙여 넣으세요.</p>
+  </div></div>
  </div>
 </section>
 
@@ -564,6 +610,7 @@ function renderHome(){
  $('#startLabel').textContent='녹음 시작';
  $('#bestStreak').textContent=k.best;$('#totalDays').textContent=k.total;
  $('#totalMin').textContent=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
+ $('#topCarrot').textContent=c;$('#topStreak').textContent=k.cur;
  renderRoad(c,si);renderCal();renderHist();
 }
 function renderWeek(){
