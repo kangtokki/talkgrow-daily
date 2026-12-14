@@ -271,7 +271,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    <h1 class="logo"><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><span class="day">DAILY</span></h1>
    <span class="tag" role="img" aria-label="Talk More, Grow More."></span>
   </div>
-  <nav class="topnav" aria-label="바로가기"><a href="#secRoad">성장</a><a href="#shop" data-shop="">샵</a><a href="#secCal">캘린더</a><a href="#secHist">기록</a></nav>
+  <nav class="topnav" aria-label="바로가기"><a href="#secRoad">성장</a><a href="#shop" data-shop="">샵</a><a href="#dex" data-dex>카드<span class="dexn" hidden></span></a><a href="#secCal">캘린더</a><a href="#secHist">기록</a></nav>
   <div class="topchips"><span class="tchip" title="당근"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg><b id="topCarrot">0</b></span><span class="tchip" title="연속"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg><b id="topStreak">0</b></span></div>
   <div class="datechip" id="todayLabel"></div>
  </div>
@@ -289,7 +289,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
      <div>
       <span class="lv" id="lv"></span>
       <div class="carrots" id="carrotCount"></div>
-      <button class="shopbtn" data-shop="deco">당근 샵</button>
+      <div class="hbtns"><button class="shopbtn" data-shop="deco">당근 샵</button><button class="shopbtn alt" data-dex>카드 도감<span class="dexn" hidden></span></button></div>
       <div class="prog"><i id="prog"></i></div>
       <div class="next" id="nextStage"></div>
      </div>
@@ -438,7 +438,28 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <!-- ===== DONE ===== -->
 <style>
 #done{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
-#shop{position:fixed;inset:0;background:var(--bg);z-index:12;overflow-y:auto}
+#shop,#dex{position:fixed;inset:0;background:var(--bg);z-index:12;overflow-y:auto}
+.dexhelp{margin:10px 0 0}
+.dsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:14px}.dsum b{font-size:22px;font-weight:900;letter-spacing:-.02em}.dsum span{font-size:13px;color:var(--mute);font-weight:700}
+.dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dact .btn{width:auto;padding:12px 16px;font-size:14px}
+.dnew h3,.dset h3{font-size:17px;font-weight:900;margin:22px 0 10px;letter-spacing:-.02em}.dset h3 small{font-size:12px;color:var(--mute);font-weight:700;margin-left:6px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.xcard{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);min-height:132px;text-align:left;color:var(--ink)}
+.xcard.r-r{border-color:var(--blue)}.xcard.r-e{border:2px solid var(--edge);background:var(--sunlite);box-shadow:3px 3px 0 var(--hard)}
+.xh{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.xr{font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;background:var(--sunk);color:var(--mute)}
+.r-r .xr{background:var(--blue);color:#fff}.r-e .xr{background:#1a1810;color:var(--sun)}
+.xt{font-size:11px;font-weight:700;color:var(--mute)}.xnew{margin-left:auto;font-size:10px;font-weight:900;color:var(--bluetx)}
+.xen{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.2;padding-right:28px}
+.xko{font-size:13px;font-weight:700;color:var(--bluetx)}
+.xex{margin:4px 0 0;font-size:12px;color:var(--mute);line-height:1.45}
+.xsay{position:absolute;right:8px;top:30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sunk)}.xsay .i{width:16px;height:16px}
+.xcard.back{align-items:center;justify-content:center;background:var(--sunk);border-style:dashed}.xcard.back b{font-size:28px;font-weight:900;color:var(--mute)}.xcard.back .xr{position:absolute;top:10px;left:10px}
+.ncard{display:grid;gap:8px;max-width:320px;margin:12px auto 0}.ncard .xcard{min-height:0}
+.cardbadge{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--sunlite);font-size:13px;font-weight:700}.cardbadge b{font-weight:900;color:var(--suntx);margin-right:2px}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap}.shopbtn.alt{background:rgba(255,255,255,.16);color:#fff}
+.dexn{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:999px;background:var(--tomato);color:#fff;font-size:10px;font-weight:900;vertical-align:1px}
+.tabbar a{position:relative}.tabbar .dexn{position:absolute;top:0;left:calc(50% + 6px);margin:0}
 .stitle{font-size:18px;letter-spacing:.02em}
 .sgrid{display:grid;gap:16px;margin-top:14px}
 .prev{display:flex;align-items:center;gap:14px;padding:14px}
@@ -560,7 +581,20 @@ body{padding-bottom:72px}
  </div>
 </section>
 
-<nav class="tabbar" aria-label="메뉴"><a href="#top" id="tabHome" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>홈</a><a href="#shop" data-shop=""><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>샵</a><a href="#secHist"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>기록</a></nav>
+<section id="dex" hidden aria-label="표현 카드 도감">
+ <div class="app">
+  <div class="dtop">
+   <button class="close" id="dexClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+   <span class="en stitle">CARD DEX</span>
+   <span style="width:44px"></span>
+  </div>
+  <p class="small dexhelp">녹음을 끝낼 때마다 영어 표현 카드를 1장 받아요 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 당근 +1</p>
+  <div id="dexTop"></div>
+  <div id="dexSets"></div>
+ </div>
+</section>
+
+<nav class="tabbar" aria-label="메뉴"><a href="#top" id="tabHome" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>홈</a><a href="#shop" data-shop=""><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>샵</a><a href="#dex" data-dex><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM4 7v10M20 7v10"/></svg>카드<span class="dexn" hidden></span></a><a href="#secHist"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>기록</a></nav>
 
 <section id="done" hidden>
  <div class="app">
@@ -607,6 +641,7 @@ body{padding-bottom:72px}
 
 <script src="questions.js"></script>
 <script src="items.js"></script>
+<script src="cards.js"></script>
 <script>
 {
 // ================= data =================
@@ -704,8 +739,8 @@ function normSt(){
  st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
  st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],revivedMonth:null,packs:[],hints:0,rerolls:0},st.shop);
  st.shop.equipped=Object.assign({hat:null,glasses:null,top:null,hand:null,bg:null,fur:'white'},st.shop.equipped);
- st.claimed=Object.assign({milestones:[],weeks:[]},st.claimed);
- st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0},st.cards);
+ st.claimed=Object.assign({milestones:[],weeks:[],sets:[]},st.claimed);
+ st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
 }
 normSt();
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open(DEBUG?'tgdaily-debug':'tgdaily',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -788,6 +823,53 @@ function renderShield(e){
  b.title=st.shop.shields>=SHIELD_MAX?'최대 2개까지 가질 수 있어요':e.wallet<SHIELD_PRICE?`보유 당근 ${SHIELD_PRICE}개가 필요해요`:'';b.onclick=buyShield;
  el.append(ic,tx,b);
 }
+// ================= 표현 카드 (기획서 2.8) =================
+// - 녹음을 끝낼 때마다 1장 (하루 3장까지). 상자·주간 미션·카드 팩으로 받은 카드는 도감에서 연다
+// - 등급 일반 80 / 레어 18 / 에픽 2%, Lv.7부터 레어 25 / 에픽 4%
+// - 가진 카드의 표현을 받아쓰기에서 찾으면 코치에 배지, 하루 1번 당근 +1
+const CARDS=window.CARDS||[],CSETS=window.CARD_SETS||{},SET_BONUS=10,DAY_CARDS=3,RLB={c:'일반',r:'레어',e:'에픽'};
+const esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const cardRe=c=>c._re||(c._re=new RegExp('\\b'+(c.m||c.en.split(/\s+/).map((w,i)=>esc(w)+(i===0?'\\w*':'')).join('\\s+'))+'\\b','i'));
+function rollCard(rare){
+ const hi=stageOf(econ().xp)>=6,x=Math.random()*100;
+ const r=rare?(Math.random()<.1?'e':'r'):x<(hi?4:2)?'e':x<(hi?29:20)?'r':'c';
+ const pool=CARDS.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)];
+ st.cards.owned[c.id]=(st.cards.owned[c.id]||0)+1;return c}
+function grantCards(n){const out=[];for(let i=0;i<n;i++){const f=st.cards.rare>0;if(f)st.cards.rare--;out.push(rollCard(f))}st.cards.lastCardDate=todayKey();saveSt();return out}
+const cardsUsed=text=>CARDS.filter(c=>st.cards.owned[c.id]&&cardRe(c).test(text||''));
+function claimSets(){const got=[];
+ for(const t in CSETS){if(st.claimed.sets.includes(t)||!CARDS.filter(c=>c.t===t).every(c=>st.cards.owned[c.id]))continue;
+  st.claimed.sets.push(t);st.wallet.bonus.push({date:todayKey(),amount:SET_BONUS,reason:`${CSETS[t]} 세트 완성`});got.push(`${CSETS[t]} 세트 완성 · 칭호 "${CSETS[t]} 마스터"`)}
+ if(got.length)saveSt();return got}
+// 녹음이 끝났을 때: 카드 표현 사용 확인(이번 카드 받기 전 기준) → 카드 1장 → 세트 완성
+function cardsOnFinish(text){
+ const used=cardsUsed(text),t=todayKey();
+ if(used.length&&st.cards.usedDate!==t){st.cards.usedDate=t;st.wallet.bonus.push({date:t,amount:1,reason:'카드 표현 사용'})}
+ const d=st.cards.day&&st.cards.day.date===t?st.cards.day:{date:t,n:0};let got=[];
+ if(d.n<DAY_CARDS){d.n++;st.cards.day=d;got=grantCards(1)}
+ saveSt();return{used,cards:got,sets:claimSets()}}
+function cardEl(c,tag){
+ const e=mk('div','xcard r-'+c.r),h=mk('div','xh');h.append(mk('span','xr',RLB[c.r]),mk('span','xt',CSETS[c.t]||''));if(tag)h.append(mk('span','xnew',tag));
+ const b=mk('button','xsay');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';b.setAttribute('aria-label',c.en+' 듣기');b.onclick=ev=>{ev.stopPropagation();sayUS(c.en+'. '+c.ex)};
+ e.append(h,mk('b','xen',c.en),mk('span','xko',c.ko),mk('p','xex',c.ex),b);return e}
+let dexNew=[];
+function openDex(){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();$('#dex').hidden=false;$('#dex').scrollTop=0;document.body.style.overflow='hidden'}
+function closeDex(){$('#dex').hidden=true;document.body.style.overflow='';renderHome()}
+function renderDex(){
+ const own=st.cards.owned,have=CARDS.filter(c=>own[c.id]).length,dup=Object.values(own).reduce((a,n)=>a+Math.max(0,n-1),0);
+ const top=$('#dexTop');top.textContent='';
+ const sm=mk('div','dsum');sm.append(mk('b',null,`수집 ${have} / ${CARDS.length}`),mk('span',null,st.claimed.sets.length?'칭호 · '+st.claimed.sets.map(t=>CSETS[t]+' 마스터').join(', '):`테마 세트를 모으면 당근 +${SET_BONUS}과 칭호`));top.append(sm);
+ const act=mk('div','dact');
+ if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderDex()};act.append(b)}
+ if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어요`);renderDex()};act.append(b)}
+ if(act.childNodes.length)top.append(act);
+ if(dexNew.length){const w=mk('div','dnew');w.append(mk('h3',null,'방금 받은 카드'));const g=mk('div','xgrid');dexNew.forEach(c=>g.append(cardEl(c,'NEW')));w.append(g);top.append(w)}
+ const sets=$('#dexSets');sets.textContent='';
+ for(const t in CSETS){const all=CARDS.filter(c=>c.t===t),n=all.filter(c=>own[c.id]).length,sec=mk('div','dset');
+  const h=mk('h3');h.append(document.createTextNode(CSETS[t]+' '),mk('small',null,`${n} / ${all.length}`+(st.claimed.sets.includes(t)?' · 완성!':` · 완성하면 당근 +${SET_BONUS}`)));sec.append(h);
+  const g=mk('div','xgrid');all.forEach(c=>{if(own[c.id])g.append(cardEl(c,own[c.id]>1?'×'+own[c.id]:''));else{const e=mk('div','xcard back r-'+c.r);e.append(mk('span','xr',RLB[c.r]),mk('b',null,'?'));g.append(e)}});
+  sec.append(g);sets.append(sec)}
+}
 // ================= 당근 샵 (기획서 2.7) =================
 const SLOTS=[['hat','모자',3],['glasses','안경',2],['top','옷',5],['hand','소품',6],['bg','배경',4],['fur','털 색',2]];
 const SHOP_LV=2;let shopTab='deco',shopSlot='glasses',preview=null;
@@ -833,7 +915,7 @@ function renderShop(){
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mk('button','iact',x.done?'보유 중':e.wallet<x.price?`당근 ${x.price}개 필요`:`사기 · ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{if(!spend(x.price,x.name))return;
-    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack')st.cards.pending+=3;else st.shop.packs.push(x.id.slice(5));
+    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('카드 도감에서 열어 보세요')}else st.shop.packs.push(x.id.slice(5));
     saveSt();renderShop()};
    r.append(t,b);box.append(r)})}
  if(shopTab==='guard'){
@@ -910,7 +992,7 @@ function renderHome(){
  $('#startLabel').textContent='녹음 시작';
  $('#bestStreak').textContent=k.best;$('#totalDays').textContent=k.total;
  $('#totalMin').textContent=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
- $('#topCarrot').textContent=e.wallet;renderWeekly(e);renderShield(e);$('#topStreak').textContent=k.cur;
+ $('#topCarrot').textContent=e.wallet;document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending});renderWeekly(e);renderShield(e);$('#topStreak').textContent=k.cur;
  renderRoad(c,si);renderCal();renderHist();
 }
 // 주간 미션 (월~일 5일 이상)
@@ -1100,7 +1182,7 @@ function finish(){
    const before={streak:streakInfo(),carrots:carrotsTotal(),parts:(econ().parts[todayKey()]||[]).map(x=>x.join())};
    cur.takes.push({blob,mime,secs,text,ts:Date.now()});
    sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
-   before.revived=tryRevive(cur);
+   before.revived=tryRevive(cur);before.card=cardsOnFinish(text);
    stopAll();phase='idle';$('#session').hidden=true;
    openDone(cur,true,before);renderHome();
   },700)};
@@ -1130,7 +1212,10 @@ function openDone(s,fresh,before){
   const nm=nextMile(k.cur);if(nm)c.append(mk('span','nx',`${nm[1]}까지 ${nm[0]-k.cur}일`));
   const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
   if(gl.length){const u=mk('div','gl');gl.forEach(([l,a])=>u.append(mk('span',null,`${l} +${a}`)));c.append(u)}
-  const got=claimRewards();if(before.revived)got.unshift(`연속 되살리기 성공 · ${before.revived}일 연속`);if(got.length){const u=mk('div','gifts');got.forEach(g=>u.append(mk('span',null,g)));c.append(u)}
+  const got=claimRewards(),bc=before.card||{};if(before.revived)got.unshift(`연속 되살리기 성공 · ${before.revived}일 연속`);
+  if(bc.used&&bc.used.length)got.unshift('카드 표현 사용 · '+bc.used.map(x=>x.en).join(', '));if(bc.sets)got.push(...bc.sets);
+  if(got.length){const u=mk('div','gifts');got.forEach(g=>u.append(mk('span',null,g)));c.append(u)}
+  if(bc.cards&&bc.cards.length){const w=mk('div','ncard');bc.cards.forEach(x=>w.append(cardEl(x,'NEW')));c.append(w)}
   bn.innerHTML=bunny(siA,{pose:siA>siB||got.length?'happy':gain>0?'eat':'idle',outfit:st.shop.equipped});
   if(siA>siB)c.append(mk('span','levelup',`Level up! Lv.${siA+1} ${STAGES[siA].name} · ${STAGES[siA].un}`))
   c.hidden=false}else c.hidden=true;
@@ -1389,6 +1474,7 @@ function coach(text,secs,mode,q){
 function renderCoach(text,secs){
  const box=$('#cBody');box.textContent='';
  if(!text.trim()){box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
+ const used=cardsUsed(text);if(used.length){const b=mk('div','cardbadge');b.append(mk('b',null,'카드 표현 사용!'),document.createTextNode(' '+used.map(x=>x.en).join(', ')));box.append(b)}
  const r=coach(text,secs,ds.mode,ds.q);
  const sec=(title)=>{const d=mk('div','cs');d.append(mk('h4',null,title));const ul=mk('ul');d.append(ul);box.append(d);return ul};
  if(r.short){box.append(mk('p','small',`${r.w}단어만 인식됐어요. 15단어 이상 말하면 자세한 피드백이 나와요.`))}
@@ -1428,7 +1514,8 @@ $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
  const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent='힌트: '+h.join('  ·  ')};
-$('#shopClose').onclick=closeShop;
+$('#shopClose').onclick=closeShop;$('#dexClose').onclick=closeDex;
+document.querySelectorAll('[data-dex]').forEach(b=>b.onclick=e=>{e.preventDefault();openDex()});
 document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;preview=null;renderShop()});
 document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=e=>{e.preventDefault();openShop(b.dataset.shop||null)});
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')finish()};
