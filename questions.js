@@ -133,3 +133,87 @@ window.QUESTIONS = {
   "If you could learn another language besides English, which one and why?"
  ]
 };
+
+// 당근 샵에서 여는 질문팩 (각 60당근). 기본 질문 뒤에 붙어서 기존 질문 번호가 바뀌지 않는다.
+// 새 팩이나 질문은 끝에 붙인다.
+window.PACKS = {
+ "travel": { name: "여행 영어", desc: "공항 · 호텔 · 식당", qs: [
+  "Tell me about the last trip you took. Where did you go and what did you do?",
+  "How do you usually plan a trip? Walk me through it step by step.",
+  "Describe a time something went wrong while you were traveling.",
+  "You're checking in at a hotel and your room isn't ready. What do you say?",
+  "What's the best meal you've ever had while traveling?",
+  "Do you prefer traveling alone or with other people? Why?",
+  "Describe your favorite airport or train station.",
+  "You missed your connecting flight. Explain the situation to the airline staff.",
+  "What do you always pack, no matter where you go?",
+  "Recommend a place in Korea to a foreign tourist and explain why.",
+  "Tell me about a city you'd love to live in for a month.",
+  "How do you get around when you visit a new city?",
+  "You ordered a dish but got something else. How do you handle it?",
+  "What's a travel habit of yours that other people find strange?",
+  "Describe a souvenir you brought back and the story behind it.",
+  "Have you ever gotten lost abroad? What happened?",
+  "What's something you learned about yourself while traveling?",
+  "Ask a local for a restaurant recommendation. What would you say?",
+  "Talk about a trip you're planning or dreaming about.",
+  "How has the way you travel changed over the years?"
+ ]},
+ "business": { name: "비즈니스 영어", desc: "회의 · 이메일 · 발표", qs: [
+  "Introduce yourself and your role as if you were at a business meeting.",
+  "Describe a typical project you work on from start to finish.",
+  "How would you explain a delay to your manager?",
+  "Tell me about a meeting that went really well. What made it work?",
+  "How do you handle disagreements with a coworker?",
+  "Pitch a new idea for your team in one minute.",
+  "Describe a time you had to give difficult feedback.",
+  "What's your process for writing an important email?",
+  "How do you prioritize when everything feels urgent?",
+  "Summarize what your company does for someone new.",
+  "Tell me about a mistake at work and how you fixed it.",
+  "How do you prepare for a presentation?",
+  "Describe a great manager you've had. What did they do well?",
+  "You need to ask a client for more time. What do you say?",
+  "What tools or apps help you work better?",
+  "Talk about a goal you want to reach in your career this year.",
+  "How do you keep a remote meeting engaging?",
+  "Explain a recent change at your workplace and how people reacted.",
+  "What would you say to welcome a new team member?",
+  "How do you balance work and personal life?"
+ ]},
+ "opic": { name: "오픽 IH-AL 팩", desc: "롤플레이 · 돌발", qs: [
+  "I'd like to give you a situation. You want to sign up for a gym. Call the gym and ask three or four questions.",
+  "You bought a concert ticket but can't go. Call your friend, explain, and suggest alternatives.",
+  "Describe your house. What does it look like, and which room do you like the most?",
+  "Tell me about the park you often go to. What do people do there?",
+  "Describe a memorable experience you had with a friend from childhood.",
+  "You borrowed a friend's item and broke it. Call them, explain what happened, and offer a solution.",
+  "Talk about how technology has changed the way people shop compared to the past.",
+  "Describe your typical weekend from morning to night.",
+  "Tell me about the music you like and how your taste has changed over time.",
+  "You want to rent a car for a trip. Call the rental company and ask questions.",
+  "Compare restaurants in your neighborhood now and ten years ago.",
+  "Describe a problem you had with your phone or computer and how you solved it.",
+  "Tell me about a holiday in your country and how people celebrate it.",
+  "You received the wrong item from an online store. Leave a message for customer service.",
+  "Describe the last time you went to the movies, from start to finish.",
+  "Talk about an issue related to housing that people in your country care about.",
+  "Tell me about your favorite café. Why do you like it?",
+  "Describe a recent news story that caught your attention.",
+  "You're planning a surprise party for a friend. Call another friend to ask for help.",
+  "Talk about how people in your country stay healthy, and what has changed recently."
+ ]}
+};
+
+// 힌트 키워드 (샵 학습 아이템). 카테고리별 답변 뼈대 표현. 생각하는 15초 동안 3개를 보여준다.
+window.HINTS = {
+ "나와 일상": ["These days I...", "a typical day", "after work", "the best part is...", "to be honest", "it helps me relax"],
+ "기억과 경험": ["I remember when...", "back then", "at first I was nervous", "it turned out that...", "looking back", "I learned that..."],
+ "취향과 여가": ["I'm really into...", "in my free time", "what I love about it is...", "I got into it when...", "for example", "it's a great way to..."],
+ "일과 성장": ["at work I...", "my main role is...", "the hardest part was...", "I figured out how to...", "it taught me...", "next, I want to..."],
+ "가치관과 생각": ["I believe that...", "the way I see it", "on the other hand", "it depends on...", "that's why I think...", "for instance"],
+ "만약에": ["If I could, I would...", "first of all", "I'd probably...", "the main reason is...", "it would be amazing to...", "in the end"],
+ "여행 영어": ["Could you tell me...?", "I was wondering if...", "on my last trip", "the best part was...", "by the way", "would it be possible to...?"],
+ "비즈니스 영어": ["Let me walk you through...", "the main point is...", "to give you some context", "moving forward", "I'd suggest that...", "does that make sense?"],
+ "오픽 IH-AL 팩": ["Hi, I'm calling because...", "I have a few questions", "the thing is...", "compared to the past", "these days people...", "let me tell you about..."]
+};
