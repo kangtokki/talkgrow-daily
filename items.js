@@ -9,6 +9,7 @@
 // - limited: 연속이나 레벨로만 얻는 한정 아이템. 샵에서 팔지 않는다 (price 없음)
 // - lv: 이 레벨에서 무료로 받는 아이템
 // - sleeve: 옷을 입으면 팔도 이 색이 된다
+// - retired: 새 토끼 이미지에 맞지 않는 예전 SVG 옷 (수정 요청 03). 샵에 안 나오고 그리지 않는다. 산 사람은 한 번 환불했다
 // - 새 아이템은 끝에 붙인다. id를 바꾸면 이미 산 아이템이 사라진다
 (function () {
   const O = 'stroke="var(--olive)" stroke-width="2.5" stroke-linejoin="round"';
@@ -27,29 +28,29 @@
 
   window.ITEMS = [
     // ---------- 모자 (Lv.3부터) ----------
-    { id: 'hat-beanie', emoji: '🧶', slot: 'hat', name: '머스터드 비니', price: 20, svg: beanie('#f9b43a', '#dd9620') },
-    { id: 'hat-cap', emoji: '🧢', slot: 'hat', name: '블랙 볼캡', price: 25, svg: `<path d="M62 82C61 56 80 46 102 46C124 46 141 56 141 79Z" fill="#1a1810" ${O}/><path d="M118 77Q150 70 170 80Q152 89 120 86Z" fill="#1a1810" ${O}/><circle cx="101" cy="47" r="3" fill="#f9b43a"/>` },
-    { id: 'hat-bucket', emoji: '👒', slot: 'hat', name: '버킷햇', price: 30, svg: `<path d="M67 77L73 53Q101 42 130 53L136 77Z" fill="#c9b47a" ${O}/><path d="M48 82Q101 64 154 80Q154 90 101 92Q48 92 48 82Z" fill="#b39f62" ${O}/>` },
-    { id: 'hat-headphones', emoji: '🎧', slot: 'hat', name: '헤드폰', price: 40, svg: `<path d="M57 98C52 44 150 38 146 94" fill="none" stroke="#1a1810" stroke-width="7" stroke-linecap="round"/><rect x="47" y="84" width="16" height="28" rx="7" fill="#2453d6" ${O}/><rect x="139" y="80" width="16" height="28" rx="7" fill="#2453d6" ${O}/>` },
-    { id: 'hat-beanie-tg', emoji: '🧶', slot: 'hat', name: 'TalkyGrow 비니', limited: '14일 연속', svg: beanie('#2453d6', '#1b3fa8', `<rect x="86" y="78" width="30" height="13" rx="3" fill="#f9b43a" stroke="#1a1810" stroke-width="1.5"/>${T(101, 88, 9, '#1a1810', 'TG')}`) },
+    { retired: true, id: 'hat-beanie', emoji: '🧶', slot: 'hat', name: '머스터드 비니', price: 20, svg: beanie('#f9b43a', '#dd9620') },
+    { retired: true, id: 'hat-cap', emoji: '🧢', slot: 'hat', name: '블랙 볼캡', price: 25, svg: `<path d="M62 82C61 56 80 46 102 46C124 46 141 56 141 79Z" fill="#1a1810" ${O}/><path d="M118 77Q150 70 170 80Q152 89 120 86Z" fill="#1a1810" ${O}/><circle cx="101" cy="47" r="3" fill="#f9b43a"/>` },
+    { retired: true, id: 'hat-bucket', emoji: '👒', slot: 'hat', name: '버킷햇', price: 30, svg: `<path d="M67 77L73 53Q101 42 130 53L136 77Z" fill="#c9b47a" ${O}/><path d="M48 82Q101 64 154 80Q154 90 101 92Q48 92 48 82Z" fill="#b39f62" ${O}/>` },
+    { retired: true, id: 'hat-headphones', emoji: '🎧', slot: 'hat', name: '헤드폰', price: 40, svg: `<path d="M57 98C52 44 150 38 146 94" fill="none" stroke="#1a1810" stroke-width="7" stroke-linecap="round"/><rect x="47" y="84" width="16" height="28" rx="7" fill="#2453d6" ${O}/><rect x="139" y="80" width="16" height="28" rx="7" fill="#2453d6" ${O}/>` },
+    { id: 'hat-beanie-tg', emoji: '🧢', slot: 'hat', name: 'TalkyGrow 캡', limited: '14일 연속' },
 
     // ---------- 안경 (Lv.2부터) ----------
-    { id: 'glasses-round', emoji: '👓', slot: 'glasses', name: '동그란 안경', price: 20, svg: `<g fill="rgba(255,255,255,.18)" stroke="#1a1810" stroke-width="2.4"><circle cx="88" cy="97" r="10"/><circle cx="115" cy="95.5" r="10"/></g><path d="M98 96Q101.5 93 105 95.5M78 96l-20-4M125 94l20-5" fill="none" stroke="#1a1810" stroke-width="2.2" stroke-linecap="round"/>` },
-    { id: 'glasses-sun', emoji: '🕶️', slot: 'glasses', name: '선글라스', price: 30, svg: `<path d="M76 89h22v8c0 6-4 9-11 9s-11-3-11-9Z" fill="#1a1810"/><path d="M104 88h22v8c0 6-4 9-11 9s-11-3-11-9Z" fill="#1a1810"/><path d="M98 92h6M76 90l-18-3M126 89l18-4" stroke="#1a1810" stroke-width="2.4" stroke-linecap="round"/><path d="M80 93l5-3M108 92l5-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>` },
+    { retired: true, id: 'glasses-round', emoji: '👓', slot: 'glasses', name: '동그란 안경', price: 20, svg: `<g fill="rgba(255,255,255,.18)" stroke="#1a1810" stroke-width="2.4"><circle cx="88" cy="97" r="10"/><circle cx="115" cy="95.5" r="10"/></g><path d="M98 96Q101.5 93 105 95.5M78 96l-20-4M125 94l20-5" fill="none" stroke="#1a1810" stroke-width="2.2" stroke-linecap="round"/>` },
+    { retired: true, id: 'glasses-sun', emoji: '🕶️', slot: 'glasses', name: '선글라스', price: 30, svg: `<path d="M76 89h22v8c0 6-4 9-11 9s-11-3-11-9Z" fill="#1a1810"/><path d="M104 88h22v8c0 6-4 9-11 9s-11-3-11-9Z" fill="#1a1810"/><path d="M98 92h6M76 90l-18-3M126 89l18-4" stroke="#1a1810" stroke-width="2.4" stroke-linecap="round"/><path d="M80 93l5-3M108 92l5-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>` },
 
     // ---------- 옷 (Lv.5부터) ----------
-    { id: 'top-hoodie-tg', emoji: '🧥', slot: 'top', name: 'TalkyGrow 후디', lv: 5, sleeve: '#2453d6', svg: hood('#2453d6', '#f9b43a', T(100, 156, 9, '#fff', 'TALKYGROW')) },
-    { id: 'top-stripe', emoji: '👕', slot: 'top', name: '스트라이프 티', price: 40, sleeve: '#ffffff', svg: tee('#ffffff', `<path d="M64 134h72M63 147h74M63 160h74M63 173h74" stroke="#2453d6" stroke-width="4"/>`) },
-    { id: 'top-ny', emoji: '👕', slot: 'top', name: 'I ♥ NY 티', price: 45, sleeve: '#ffffff', svg: tee('#ffffff', `${T(100, 160, 15, '#1a1810', 'I')}<path d="M108 150c2-4 8-4 8 1 0 4-8 9-8 9s-8-5-8-9c0-5 6-5 8-1Z" fill="#e5482f" transform="translate(-14 0)"/>${T(116, 160, 15, '#1a1810', 'NY')}`) },
-    { id: 'top-varsity', emoji: '🧥', slot: 'top', name: '바시티 재킷', price: 60, sleeve: '#f4ecd8', svg: tee('#3f5e34', `<path d="M100 120v62" stroke="#f4ecd8" stroke-width="2" stroke-dasharray="2 5"/><path d="M80 120l20 14 20-14" fill="none" stroke="#f4ecd8" stroke-width="4" stroke-linejoin="round"/>${T(84, 160, 20, '#f9b43a', 'T')}`) },
-    { id: 'top-100days', emoji: '🧥', slot: 'top', name: '100 DAYS 후디', limited: '100일 연속', sleeve: '#f9b43a', svg: hood('#f9b43a', '#1a1810', `${T(100, 158, 15, '#1a1810', '100')}${T(100, 169, 7, '#1a1810', 'DAYS')}`) },
+    { retired: true, id: 'top-hoodie-tg', emoji: '🧥', slot: 'top', name: 'TalkyGrow 후디', lv: 5, sleeve: '#2453d6', svg: hood('#2453d6', '#f9b43a', T(100, 156, 9, '#fff', 'TALKYGROW')) },
+    { retired: true, id: 'top-stripe', emoji: '👕', slot: 'top', name: '스트라이프 티', price: 40, sleeve: '#ffffff', svg: tee('#ffffff', `<path d="M64 134h72M63 147h74M63 160h74M63 173h74" stroke="#2453d6" stroke-width="4"/>`) },
+    { retired: true, id: 'top-ny', emoji: '👕', slot: 'top', name: 'I ♥ NY 티', price: 45, sleeve: '#ffffff', svg: tee('#ffffff', `${T(100, 160, 15, '#1a1810', 'I')}<path d="M108 150c2-4 8-4 8 1 0 4-8 9-8 9s-8-5-8-9c0-5 6-5 8-1Z" fill="#e5482f" transform="translate(-14 0)"/>${T(116, 160, 15, '#1a1810', 'NY')}`) },
+    { retired: true, id: 'top-varsity', emoji: '🧥', slot: 'top', name: '바시티 재킷', price: 60, sleeve: '#f4ecd8', svg: tee('#3f5e34', `<path d="M100 120v62" stroke="#f4ecd8" stroke-width="2" stroke-dasharray="2 5"/><path d="M80 120l20 14 20-14" fill="none" stroke="#f4ecd8" stroke-width="4" stroke-linejoin="round"/>${T(84, 160, 20, '#f9b43a', 'T')}`) },
+    { retired: true, id: 'top-100days', emoji: '🧥', slot: 'top', name: '100 DAYS 후디', limited: '100일 연속', sleeve: '#f9b43a', svg: hood('#f9b43a', '#1a1810', `${T(100, 158, 15, '#1a1810', '100')}${T(100, 169, 7, '#1a1810', 'DAYS')}`) },
 
     // ---------- 소품 (Lv.6부터, 오른손) ----------
-    { id: 'hand-coffee', emoji: '☕', slot: 'hand', name: '테이크아웃 커피', price: 25, svg: hand(`<path d="M-9 -10h18l-3 26h-12Z" fill="#fff" ${O}/><path d="M-8 -2h16l-1 9h-14Z" fill="#a06f4c"/><rect x="-11" y="-15" width="22" height="6" rx="2" fill="#1a1810"/>`) },
-    { id: 'hand-book', emoji: '📘', slot: 'hand', name: '영어 원서', price: 30, svg: hand(`<rect x="-10" y="-14" width="20" height="27" rx="2" fill="#2453d6" ${O}/><path d="M-6 -7h12M-6 -2h9" stroke="#f9b43a" stroke-width="2.2" stroke-linecap="round"/>${T(0, 9, 6, '#fff', 'ABC')}`) },
-    { id: 'hand-mic', emoji: '🎤', slot: 'hand', name: '스피치 마이크', price: 35, svg: mic('#cfcfcf') },
-    { id: 'hand-passport', emoji: '🛂', slot: 'hand', name: '여권', price: 45, svg: hand(`<rect x="-9" y="-13" width="18" height="25" rx="2" fill="#3f5e34" ${O}/><circle cx="0" cy="-2" r="5" fill="none" stroke="#f3c74f" stroke-width="1.6"/>${T(0, 9, 4.5, '#f3c74f', 'PASSPORT', 800)}`) },
-    { id: 'hand-goldmic', emoji: '🎤', slot: 'hand', name: '골드 마이크', limited: '30일 연속 · Lv.10', svg: mic('#f3c74f') },
+    { retired: true, id: 'hand-coffee', emoji: '☕', slot: 'hand', name: '테이크아웃 커피', price: 25, svg: hand(`<path d="M-9 -10h18l-3 26h-12Z" fill="#fff" ${O}/><path d="M-8 -2h16l-1 9h-14Z" fill="#a06f4c"/><rect x="-11" y="-15" width="22" height="6" rx="2" fill="#1a1810"/>`) },
+    { retired: true, id: 'hand-book', emoji: '📘', slot: 'hand', name: '영어 원서', price: 30, svg: hand(`<rect x="-10" y="-14" width="20" height="27" rx="2" fill="#2453d6" ${O}/><path d="M-6 -7h12M-6 -2h9" stroke="#f9b43a" stroke-width="2.2" stroke-linecap="round"/>${T(0, 9, 6, '#fff', 'ABC')}`) },
+    { retired: true, id: 'hand-mic', emoji: '🎤', slot: 'hand', name: '스피치 마이크', price: 35, svg: mic('#cfcfcf') },
+    { retired: true, id: 'hand-passport', emoji: '🛂', slot: 'hand', name: '여권', price: 45, svg: hand(`<rect x="-9" y="-13" width="18" height="25" rx="2" fill="#3f5e34" ${O}/><circle cx="0" cy="-2" r="5" fill="none" stroke="#f3c74f" stroke-width="1.6"/>${T(0, 9, 4.5, '#f3c74f', 'PASSPORT', 800)}`) },
+    { retired: true, id: 'hand-goldmic', emoji: '🎤', slot: 'hand', name: '골드 마이크', limited: '30일 연속 · Lv.10', svg: mic('#f3c74f') },
 
     // ---------- 배경 (Lv.4부터) ----------
     { id: 'bg-studio', emoji: '📻', slot: 'bg', name: '라디오 스튜디오', lv: 4, svg: bg('#3a362c', `<rect x="24" y="22" width="56" height="20" rx="5" fill="#e5482f"/>${T(52, 36, 11, '#fff', 'ON AIR')}<g fill="#4a4538">${[0, 1, 2, 3].map(i => `<rect x="${118 + i * 16}" y="22" width="12" height="12" rx="2"/><rect x="${118 + i * 16}" y="38" width="12" height="12" rx="2"/>`).join('')}</g><rect x="2" y="160" width="196" height="38" rx="0" fill="#2c2920"/>`) },
