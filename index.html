@@ -242,6 +242,14 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .vrow small.m{background:light-dark(#e3ebff,#25335e);color:var(--bluetx)}.vrow small.f{background:light-dark(#ffe6ee,#4a2433);color:light-dark(#b0244f,#ff9fbd)}
 .vhow{margin:8px 0 0;padding:10px 12px 10px 26px;border-radius:12px;background:var(--sunk);font-size:12px;line-height:1.55}
 .vnote{margin:12px 0 0;font-size:12px;color:var(--mute);line-height:1.5}
+/* 마이크 (수정 요청 04 3장): 켜져 있는 동안 오른쪽 아래 🎙, 누르면 끈다. 허용 안내 창 */
+.micon{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:9;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:20px}
+.micon::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--tomato)}
+@media (max-width:719px){.micon{bottom:calc(env(safe-area-inset-bottom) + 76px)}}
+.mguide{display:grid;gap:8px;margin:12px 0}
+.mg{padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:14px;line-height:1.5}.mg b{display:block;font-size:13px;font-weight:900;margin-bottom:2px}
+.mg.me{background:var(--sunlite);border:1.5px solid var(--sun)}.mg.me b::after{content:" · 지금 쓰는 브라우저";color:var(--suntx)}
+.flink{font-size:13px;font-weight:800;color:var(--mute);padding:6px 10px;border-radius:999px}.flink:hover{color:var(--ink)}
 .vnote summary{cursor:pointer;font-weight:700;list-style:none}
 .vnote summary::-webkit-details-marker{display:none}
 .vnote summary u{color:var(--bluetx);text-decoration:none;font-weight:800}
@@ -497,6 +505,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </div>
 
  <footer class="foot">
+  <div class="row"><button class="flink" id="micHelp">🎙 마이크 허용 방법</button></div>
   <div class="row"><svg viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg><span class="en">Hosted by TalkyGrow</span><svg viewBox="0 0 40 34" aria-hidden="true" style="transform:scaleX(-1)"><use href="#radio"/></svg></div>
  </footer>
 </section>
@@ -742,6 +751,13 @@ body{padding-bottom:80px}
  <div class="vlist" id="vlist"></div>
  <ul class="vhow" id="vhow2"></ul>
 </dialog>
+<dialog class="vdlg" id="mdlg" aria-labelledby="mdlgT">
+ <div class="vdh"><b id="mdlgT">마이크 허용 방법</b><button class="minibtn" id="mdlgX">닫기</button></div>
+ <p class="small" id="mdlgLead">녹음하려면 마이크를 허용해야 해요. 한 번 허용하면 앱을 닫기 전까지 다시 묻지 않아요.</p>
+ <div class="mguide" id="mguide"></div>
+ <button class="btn pri block" id="mdlgGo" hidden>확인했어요, 녹음 시작</button>
+</dialog>
+<button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼요" title="마이크 켜져 있음 · 누르면 꺼요"><span class="emo" aria-hidden="true">🎙</span></button>
 <div class="toast" id="toast" hidden></div>
 
 <script src="questions.js"></script>
@@ -1376,19 +1392,42 @@ let msrc=null,stream=null,rec=null,chunks=[],sr=null,finals=[],interim='',phase=
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const meter=$('#meter');for(let i=0;i<13;i++)meter.append(mk('i'));
 
-// 마이크: 한 번 연 마이크를 다시 쓴다. 녹음할 때마다 새로 요청하면 사파리 등에서 "허용"을 매번 물어본다.
-// 마지막 녹음 뒤 10분 동안 안 쓰거나 앱을 닫으면 마이크를 끈다.
+// 마이크 (수정 요청 04 3장): 한 번 연 마이크를 앱을 열어 둔 동안 계속 쓴다. 녹음할 때마다 새로 요청하면 "허용"을 매번 묻기 때문이다.
+// 끄는 때: 탭을 닫을 때(pagehide), 다른 앱·탭에 1분 넘게 가 있을 때(visibilitychange), 오른쪽 아래 🎙를 누를 때
 let mic=null,micT=null;
+const micLive=()=>!!mic&&mic.getAudioTracks().some(t=>t.readyState==='live');
+const showMic=()=>{$('#micOn').hidden=!micLive()};
 async function getMic(){clearTimeout(micT);
- if(mic&&mic.getAudioTracks().some(t=>t.readyState==='live'))return mic;
- mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return mic}
-function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
-const releaseMicLater=()=>{clearTimeout(micT);micT=setTimeout(releaseMic,10*60*1000)};
+ if(micLive())return mic;
+ mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ mic.getAudioTracks().forEach(t=>t.addEventListener('ended',showMic));showMic();return mic}
+function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}showMic()}
 addEventListener('pagehide',releaseMic);
+document.addEventListener('visibilitychange',()=>{clearTimeout(micT);if(document.hidden&&phase==='idle')micT=setTimeout(releaseMic,60*1000)});
+$('#micOn').onclick=()=>{if(phase!=='idle')return;releaseMic();toast('마이크를 껐어요. 다음 녹음 때 다시 켜요')};
+// 첫 녹음 전 브라우저별 안내 (한 번만, st.micGuideSeen). 이미 허용된 브라우저면 띄우지 않는다
+const BROWSER=(()=>{const u=navigator.userAgent,ios=/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+ return ios?'ios':/Firefox|FxiOS/.test(u)?'firefox':/Safari/.test(u)&&!/Chrome|Chromium|Edg|OPR|CriOS/.test(u)?'safari':'chrome'})();
+const MIC_GUIDE=[['chrome','Chrome · Edge (PC, 안드로이드)','다음 창에서 \'방문할 때마다 허용\'을 누르면 다음부터 안 물어요'],
+ ['safari','Safari (Mac)','Safari 설정 → 웹사이트 → 마이크 → 이 사이트를 \'허용\'으로 바꾸면 다음부터 안 물어요'],
+ ['ios','iPhone · iPad','홈 화면 앱은 열 때마다 한 번 물을 수 있어요. Chrome으로 열면 덜 물어요'],
+ ['firefox','Firefox','다음 창에서 \'이 결정 기억하기\'를 켜고 허용을 누르면 다음부터 안 물어요']];
+function openMicGuide(first){
+ const g=$('#mguide');g.textContent='';const list=first?MIC_GUIDE.filter(x=>x[0]===BROWSER):[...MIC_GUIDE.filter(x=>x[0]===BROWSER),...MIC_GUIDE.filter(x=>x[0]!==BROWSER)];
+ list.forEach(([k,t,d])=>{const e=mk('div','mg'+(k===BROWSER?' me':''));e.append(mk('b',null,t),document.createTextNode(d));g.append(e)});
+ $('#mdlgGo').hidden=!first;$('#mdlgLead').textContent=first?'처음 녹음할 때 브라우저가 마이크 허용을 물어봐요. 이렇게 하면 다음부터 덜 물어요.':'녹음하려면 마이크를 허용해야 해요. 한 번 허용하면 앱을 닫기 전까지 다시 묻지 않아요.';
+ const d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
+ return new Promise(res=>{const done=go=>{d.close?d.close():d.removeAttribute('open');res(go)};$('#mdlgGo').onclick=()=>done(true);$('#mdlgX').onclick=()=>done(false);d.oncancel=()=>done(false)})}
+async function micGuideFirst(){
+ if(st.micGuideSeen)return true;
+ try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});if(r.state==='granted'){st.micGuideSeen=true;saveSt();return true}}}catch(e){}
+ st.micGuideSeen=true;saveSt();return openMicGuide(true)}
+$('#micHelp').onclick=()=>openMicGuide(false);
 async function startFlow(same,now){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기)
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
+ if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
- catch(e){toast('마이크 사용을 허용해 주세요');return}
+ catch(e){toast('마이크를 허용해 주세요 · 아래 \'마이크 허용 방법\'을 참고하세요',4000);return}
  if(!same){const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:st.mode,takes:[]}}
  $('#sq').textContent=cur.q;$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'rec'});
  $('#session').hidden=false;document.body.style.overflow='hidden';
@@ -1440,7 +1479,7 @@ function startMeter(){
 function stopAll(){
  clearInterval(tmr);cancelAnimationFrame(raf);
  const p=sr;sr=null;if(p){try{p.stop()}catch(e){}}
- if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}stream=null;releaseMicLater();
+ if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}stream=null;showMic();
 }
 function finish(){
  if(phase!=='rec')return;phase='saving';
