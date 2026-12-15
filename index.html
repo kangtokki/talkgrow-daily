@@ -97,18 +97,18 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <!-- ===== HOME ===== -->
 <style>
 .app.main{padding-top:env(safe-area-inset-top)}
-/* 헤더: [로고] [탭] [연속·당근·날짜] 한 줄. 높이 = 로고 + 위아래 16px */
-.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:16px 0;margin:0}
+/* 헤더: [로고] [탭] [연속·당근·날짜] 한 줄. 높이 = 로고 + 위아래 12px. 로고 폰 60 / 태블릿 76 / PC 92 (수정 요청 04 1장) */
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:12px 0;margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.head{--lh:48px}
+.head{--lh:60px}
 .brand{position:relative;display:block;justify-self:start;line-height:0;border-radius:14px;margin-right:52px}
 .brand .lt{display:block;border-radius:14px}
 .brand img{display:block;height:var(--lh);width:auto;mix-blend-mode:multiply}
-.brand .day{position:absolute;left:calc(100% + 6px);bottom:4px;line-height:1;font-weight:900;font-size:9px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:3px 6px}
+.brand .day{position:absolute;left:calc(100% + 6px);bottom:4px;line-height:1;font-weight:900;font-size:10px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:3px 6px}
 /* 로고 PNG는 흰 배경이라 다크 모드에서는 크림색 타일 위에 올린다 */
-@media (max-width:719px){.brand{margin-right:16px}.brand .day{left:auto;right:-16px;bottom:-5px;font-size:8px;padding:2px 5px}}
-:root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:6px}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:calc(var(--lh) - 12px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:6px}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:calc(var(--lh) - 12px)}}
+@media (max-width:719px){.brand{margin-right:16px}.brand .day{left:auto;right:-16px;bottom:-5px;font-size:9px;padding:2px 6px}}
+:root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}}
 .datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .rcard{padding:18px 18px 20px;display:grid;justify-items:center;text-align:center;gap:10px}
 .rcard .rt{justify-self:start;margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
@@ -322,7 +322,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .sec{scroll-margin-top:16px}
 @media (min-width:720px){
  .app{max-width:1280px;padding-left:32px;padding-right:32px}
- .head{--lh:60px}.brand .day{font-size:10px}
+ .head{--lh:76px}.brand .day{font-size:11px;padding:3px 7px}
  .topnav{display:flex;gap:4px}
  .topchips{gap:8px}.topchips .datechip{display:block}
  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "c c";gap:32px;align-items:start}
@@ -334,7 +334,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 }
 @media (min-width:1100px){
  .head{grid-template-columns:320px minmax(0,1fr) auto;column-gap:32px}
- .head{--lh:72px}.brand .day{font-size:11px;padding:4px 8px 3px}
+ .head{--lh:92px}.brand .day{font-size:13px;padding:4px 9px 3px}
  .rgrid{grid-template-columns:minmax(0,1fr) 420px}.rgrid #secCal{order:0}
  .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
  .colC{display:flex;align-items:stretch}
