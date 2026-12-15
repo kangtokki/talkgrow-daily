@@ -99,6 +99,11 @@
     { id: 'bg-summer', emoji: '🏝️', slot: 'bg', name: '바닷가', price: 40, scene: 'summer' },
     { id: 'bg-autumn', emoji: '🍁', slot: 'bg', name: '단풍길', price: 40, scene: 'autumn' },
     { id: 'bg-winter', emoji: '❄️', slot: 'bg', name: '눈 오는 밤', price: 40, scene: 'winter' },
+    // ---------- 2026-12 장기 연속 보상 (수정 요청 04 11.2). limited라 샵에서 팔지 않는다 ----------
+    { id: 'bg-starhill', emoji: '🌌', slot: 'bg', name: '별빛 언덕', limited: '150일 연속', scene: 'starhill' },
+    { id: 'hat-crown-gold', emoji: '👑', slot: 'hat', name: '금토끼 왕관', limited: '365일 연속' },
+    { id: 'pet-goldfairy', emoji: '🧚', slot: 'pet', name: '황금 당근 요정', limited: '500일 연속' },
+    { id: 'bg-frame2y', emoji: '🖼️', slot: 'bg', name: '2주년 액자', limited: '730일 연속', scene: 'frame' },
   ];
 
   // 학습 아이템 (기획서 2.7 B). 개수로 쌓이는 소모품과 한 번 사면 끝나는 해금

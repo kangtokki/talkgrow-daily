@@ -9,7 +9,7 @@
 //   node make-voice.mjs --sample   목소리 후보 4개(af_heart, af_bella, am_michael, am_fenrir) 샘플을 tools/samples/에 만든다
 //   node make-voice.mjs --f af_bella --m am_fenrir --all   다른 목소리로 전부 다시 만든다
 //
-// 만드는 문장: questions.js 질문 전체(질문팩 포함), 사진 저널 도움 질문(PHOTO_PROMPTS), 표현 카드 "표현. 예문", 앱 고정 문구
+// 만드는 문장: questions.js 질문 전체(질문팩, 시즌 이벤트 포함), 사진 저널 도움 질문(PHOTO_PROMPTS), 표현 카드 "표현. 예문", 앱 고정 문구
 // 결과: assets/voice/f/<hash>.mp3, assets/voice/m/<hash>.mp3 (64kbps 모노), assets/voice/index.json {hash: 초}
 // <hash>는 문장 글자로 만든 짧은 해시라서 질문 순서가 바뀌어도 맞는다. index.html의 vhash()와 같은 계산이어야 한다.
 import fs from 'node:fs';
@@ -36,6 +36,7 @@ const FIXED = ["Hi! I'll read your questions."];
 const texts = [...new Set([
   ...Object.values(Q.QUESTIONS || {}).flat(),
   ...Object.values(Q.PACKS || {}).flatMap((p) => p.qs || []),
+  ...Object.values(Q.EVENTS || {}).flatMap((p) => p.qs || []),
   ...(Q.PHOTO_PROMPTS || []),
   ...(C.CARDS || []).map((c) => c.en + '. ' + c.ex),
   ...FIXED,

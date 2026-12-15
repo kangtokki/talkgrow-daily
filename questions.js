@@ -242,3 +242,77 @@ window.PHOTO_PROMPTS = [
  "What were you thinking about at that moment?",
  "What's the story behind this photo?"
 ];
+
+// 시즌 이벤트 질문 (수정 요청 04 11.5). 계절마다 둘째 달 한 달 동안만 오늘의 질문에 섞여 나온다
+// 겨울 1월, 봄 4월, 여름 7월, 가을 10월. 기본 질문과 질문팩 뒤에 붙어서 기존 질문 번호가 바뀌지 않는다
+// name은 기록에 저장되는 카테고리 키라 바꾸지 않는다. 새 질문은 각 qs 끝에, 새 시즌은 맨 끝에 붙인다
+window.EVENTS = {
+ "winter": { name: "겨울 시즌", en: "Winter Talks", emoji: "❄️", month: 1, qs: [
+  "How did you spend the last New Year's Eve?",
+  "What is one goal you set for this year, and why does it matter to you?",
+  "How do Koreans usually celebrate Seollal? Explain it to a foreign friend.",
+  "What is your favorite winter food, and when do you usually eat it?",
+  "Describe the coldest day you can remember. What happened?",
+  "Do you prefer winter sports or staying warm indoors? Why?",
+  "What did you do during the winter holidays when you were a kid?",
+  "Tell me about a gift you gave or received that really meant something.",
+  "How do you stay healthy and motivated during the winter?",
+  "What is one habit you want to build this year, and how will you start?",
+  "Describe a perfect snowy day from morning to night.",
+  "What do you usually do to relax at the end of a busy year?",
+  "Talk about a memorable trip or outing you took in winter.",
+  "How has the way you celebrate holidays changed since you were younger?",
+  "If you could spend this winter anywhere in the world, where would you go?"
+ ] },
+ "spring": { name: "봄 시즌", en: "Spring Bloom", emoji: "🌸", month: 4, qs: [
+  "Where is the best place to see cherry blossoms near you?",
+  "What does spring make you want to start or try?",
+  "Describe a perfect spring picnic. Who would come and what would you eat?",
+  "How do you deal with fine dust or allergies in spring?",
+  "Tell me about a new beginning in your life, like a new school or job.",
+  "What is one thing you would like to clean out or organize this spring?",
+  "Do you prefer walking, biking, or driving on a nice spring day? Why?",
+  "Describe a spring festival or event you have been to.",
+  "What spring clothes or colors do you like to wear?",
+  "Talk about a time you made a new friend in a new place.",
+  "What outdoor activity would you like to do more this season?",
+  "How does the weather change your mood?",
+  "What would you plant if you had a small garden?",
+  "Tell me about a class or hobby you started recently.",
+  "If you could take a weekend trip this spring, where would you go?"
+ ] },
+ "summer": { name: "여름 시즌", en: "Summer by the Sea", emoji: "🏖️", month: 7, qs: [
+  "What is your idea of a perfect summer vacation?",
+  "Do you prefer the beach or the mountains in summer? Why?",
+  "How do you survive the hot and humid days in Korea?",
+  "Tell me about a summer trip you will never forget.",
+  "What is your favorite summer food or drink?",
+  "Describe the rainy season in Korea to someone who has never experienced it.",
+  "What did you usually do during summer break as a student?",
+  "Have you ever been camping? Tell me about it.",
+  "What water activity would you like to try, and why?",
+  "How do you plan your summer vacation days at work?",
+  "Describe a summer night you remember well.",
+  "What is something you always pack for a summer trip?",
+  "Do you like summer festivals or concerts? Tell me about one.",
+  "How do you take care of yourself when it's too hot to sleep?",
+  "If you had a whole month off this summer, how would you spend it?"
+ ] },
+ "autumn": { name: "가을 시즌", en: "Autumn Harvest", emoji: "🍁", month: 10, qs: [
+  "How does your family usually spend Chuseok?",
+  "Explain Chuseok to a foreign friend who has never heard of it.",
+  "Where would you go to see beautiful autumn leaves?",
+  "What is your favorite autumn food or snack?",
+  "Autumn is called the season for reading. What book would you recommend?",
+  "Tell me about a hike or walk you enjoyed in autumn.",
+  "What are you thankful for this year?",
+  "Describe the long holiday traffic during Chuseok. How do you deal with it?",
+  "What is a skill you want to improve before the end of the year?",
+  "Talk about a family recipe or dish that is special to you.",
+  "Do you like to travel during long holidays or stay home? Why?",
+  "Describe the weather and feeling of a perfect autumn day.",
+  "What hobby fits autumn best, in your opinion?",
+  "Tell me about a festival or event you enjoy in the fall.",
+  "If you could give a gift to someone who helped you this year, what would it be?"
+ ] }
+};
