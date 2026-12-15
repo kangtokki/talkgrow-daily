@@ -1,1 +1,10 @@
+# 커밋하지 않는 것 (수정 요청 03, 0장)
 .DS_Store
+# 원본 생성 이미지 (용량이 큼). 앱은 assets/rabbit/*.webp만 쓴다
+assets/rabbit/raw/
+# 캐릭터 참고 시안
+reference/
+docs/rabbit-3d/
+docs/block-rabbits/
+docs/rabbits/
+docs/block-rabbit-references.html
