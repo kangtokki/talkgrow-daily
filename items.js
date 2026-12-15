@@ -1,7 +1,9 @@
 // TalkyGrow Daily 당근 샵 아이템 (기획서 2.7, 4.3)
 // 형식: {id, emoji, slot, name, price, svg, limited, lv, fur, sleeve, seat, back, bgc, ground, month, scene}
 // - slot: hat 모자 | glasses 안경 | neck 목도리 | top 옷 | gloves 장갑 | hand 소품(오른손) | pet 펫 | seat 방석 | bg 배경 | fur 스킨(털 색)
-// - emoji: 샵 카드와 문구에 쓰는 이모지. svg가 없는 아이템은 이 이모지를 토끼의 ANCHORS 자리에 붙인다 (index.html)
+// - emoji: 샵 카드와 문구에 쓰는 이모지. 펫은 이 이모지를 토끼 발 옆 바닥에 놓는다 (index.html ANCHORS)
+// - img: 몸에 입는 아이템(모자·안경·목도리·장갑·소품)의 종이공예 그림 assets/rabbit/parts/item-<id>.webp (배경 투명).
+//   img가 없으면 토끼에 입히지 않고 샵에 "준비 중"으로 보인다 (수정 요청 04 6장). 위치 보정 {dx, dy, scale, rotate}도 같이 둘 수 있다
 // - seat: 방석 색 (발밑 타원), back: 등받이 색 / bgc, ground: 이모지 배경의 하늘·바닥 색 / month: 그 달에만 판매
 // - svg는 토끼 그림 좌표(200x200) 그대로 그린다. 기준점:
 //   머리 중심 (101,98) 가로 반지름 45 / 세로 37.5, 머리 꼭대기 y≈61
