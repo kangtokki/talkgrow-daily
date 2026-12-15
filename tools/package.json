@@ -1,0 +1,10 @@
+{
+  "name": "talkgrow-daily-tools",
+  "private": true,
+  "type": "module",
+  "description": "운영자용 생성 도구 (앱 빌드에는 쓰지 않는다). make-voice.mjs: 읽어주기 MP3 만들기",
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "kokoro-js": "1.2.1"
+  }
+}

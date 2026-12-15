@@ -233,6 +233,11 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .vdlg{width:min(480px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 48px));padding:18px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
 .vdlg::backdrop{background:rgba(10,12,24,.45)}
 .vdh{display:flex;align-items:center;justify-content:space-between;gap:8px}.vdh b{font-size:18px;font-weight:900}
+.vsex{display:flex;gap:8px;margin:14px 0 6px}.vsex button[data-v]{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--line);font-weight:900;font-size:16px}
+.vsex button[data-v][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.vsex .minibtn{flex:none;min-height:48px;border-radius:14px;padding:0 14px}
+.kok{margin:12px 0;padding:12px;border-radius:14px;background:var(--sunk)}.kok .btn{min-height:46px;font-size:14px}.kok p{margin:8px 0 0}
+.vadv{margin:6px 0 10px}.vadv summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--bluetx);padding:6px 0}
+.busy{position:relative;pointer-events:none;opacity:.7}.busy::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}
 .vlist{display:grid;gap:6px;margin:10px 0}
 .vrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
 .vrow.on{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue) inset}
@@ -746,10 +751,16 @@ body{padding-bottom:80px}
 
 </div>
 <dialog class="vdlg" id="vdlg" aria-labelledby="vdlgT">
- <div class="vdh"><b id="vdlgT">목소리 고르기</b><button class="minibtn" id="vdlgX">닫기</button></div>
- <p class="small">이 기기의 미국 영어 목소리예요. 성별은 이름으로 추정했어요.</p>
- <div class="vlist" id="vlist"></div>
- <ul class="vhow" id="vhow2"></ul>
+ <div class="vdh"><b id="vdlgT">읽어주기 목소리</b><button class="minibtn" id="vdlgX">닫기</button></div>
+ <div class="vsex" role="group" aria-label="목소리"><button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button><button class="minibtn" id="vtest"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>들어보기</button></div>
+ <p class="small" id="vsrc"></p>
+ <div class="kok"><button class="btn ghost block" id="kokGet">자연스러운 목소리 받기 (약 90MB, 와이파이 권장)</button><p class="small" id="kokMsg">기기 목소리 대신 사람처럼 자연스러운 목소리로 읽어 줘요. '다듬은 버전'처럼 매번 다른 문장도 읽어요. 한 번 받으면 이 브라우저에 저장돼요.</p></div>
+ <details class="vadv"><summary>고급: 이 기기 목소리 직접 고르기</summary>
+  <p class="small">미리 녹음한 목소리가 없는 문장을 읽을 때 쓰는 이 기기의 미국 영어 목소리예요. 성별은 이름으로 추정했어요.</p>
+  <div class="vlist" id="vlist"></div>
+  <ul class="vhow" id="vhow2"></ul>
+ </details>
+ <button class="flink" id="micHelp2">🎙 마이크 허용 방법</button>
 </dialog>
 <dialog class="vdlg" id="mdlg" aria-labelledby="mdlgT">
  <div class="vdh"><b id="mdlgT">마이크 허용 방법</b><button class="minibtn" id="mdlgX">닫기</button></div>
@@ -1363,13 +1374,45 @@ function voiceFor(g){loadVoicesQuiet();
  const other=ok.filter(v=>sexOf(v)!==(g==='m'?'f':'m')),v=(g==='m'?ok[0]:other[0]||ok[0])||null;
  return{v,found:false,q:v?vq(v):9,pitch:g==='m'&&v?.75:1}}
 function loadVoicesQuiet(){try{const a=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));if(a.length)voices=a}catch(e){}}
-function sayUS(text,voice){try{speechSynthesis.cancel();const r=voice?{v:voice,found:true,pitch:1}:voiceFor(st.voice);
+// 읽어주기 (수정 요청 04 7장). 순서: 미리 만든 MP3(assets/voice/<f|m>/<hash>.mp3, tools/make-voice.mjs) → 받아 둔 Kokoro(브라우저에서 생성) → 기기 시스템 목소리
+const vhash=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)}; // tools/make-voice.mjs와 같은 계산
+let VIDX={};fetch('assets/voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VIDX=j||{};renderVoice()}).catch(()=>{});
+const vaudio=new Audio();let sayTok=0;
+function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}vaudio.pause()}
+function playUrl(url,fallback){const t=sayTok;let fb=false;const f=()=>{if(t===sayTok&&!fb){fb=true;fallback()}};vaudio.onerror=f;vaudio.src=url;vaudio.play().catch(e=>{if(e.name!=='AbortError')f()})}
+function sayUS(text,voice,btn){
+ stopSay();
+ if(!voice){const h=vhash(text);
+  if(VIDX[h]){playUrl(`assets/voice/${st.voice==='m'?'m':'f'}/${h}.mp3`,()=>saySys(text));return}
+  if(st.kokoro){kokSay(text,btn);return}}
+ saySys(text,voice)}
+// Kokoro-82M (Apache-2.0)를 브라우저에서 돌린다. 설정에서 "자연스러운 목소리 받기"를 누른 사람만 (st.kokoro). 모델은 브라우저가 캐시한다
+const KOKORO_JS='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js',KVOICE={f:'af_heart',m:'am_michael'};
+const kok={tts:null,p:null,state:'off',pct:0};
+function kokLoad(){if(kok.p)return kok.p;kok.state='loading';kok.pct=0;renderKok();
+ kok.p=(async()=>{const m=await import(KOKORO_JS);
+  kok.tts=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:x=>{if(x&&x.status==='progress'&&x.total>5e6){kok.pct=Math.round(x.progress||0);renderKok()}}});
+  kok.state='ready';st.kokoro=true;saveSt();renderKok();return kok.tts})().catch(e=>{kok.p=null;kok.state='fail';renderKok();throw e});
+ return kok.p}
+async function kokSay(text,btn){const t=sayTok;btn&&btn.classList.add('busy');
+ try{const tts=await kokLoad();if(t!==sayTok)return;const a=await tts.generate(text,{voice:KVOICE[st.voice==='m'?'m':'f']});if(t!==sayTok)return;
+  playUrl(URL.createObjectURL(a.toBlob()),()=>saySys(text))}
+ catch(e){if(t===sayTok){saySys(text);toast('자연스러운 목소리를 쓰지 못해서 기기 목소리로 읽어요')}}
+ finally{btn&&btn.classList.remove('busy')}}
+function renderKok(){const b=$('#kokGet'),m=$('#kokMsg');if(!b)return;
+ b.disabled=kok.state==='loading'||kok.state==='ready';
+ b.textContent=kok.state==='loading'?`받는 중… ${kok.pct}%`:kok.state==='ready'||st.kokoro?'✓ 자연스러운 목소리 사용 중':kok.state==='fail'?'다시 받기 (약 90MB)':'자연스러운 목소리 받기 (약 90MB, 와이파이 권장)';
+ if(kok.state==='fail')m.textContent='받지 못했어요. 와이파이에서 다시 해 보세요. 그동안은 기기 목소리로 읽어요.'}
+function saySys(text,voice){try{speechSynthesis.cancel();const r=voice?{v:voice,found:true,pitch:1}:voiceFor(st.voice);
  if(!voice&&!r.found&&voices.length){
   if(st.voice==='m'){if(!st.lowVoiceNoted){st.lowVoiceNoted=true;saveSt();toast('이 기기에는 남자 목소리가 없어서 낮은 목소리로 읽어요. 설정에서 남자 목소리를 내려받으면 더 자연스러워요',5000)}}
   else toast('이 기기에 여자 목소리가 없어서 다른 목소리로 읽어요')}
  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(r.v)u.voice=r.v;u.rate=1;u.pitch=r.pitch;speechSynthesis.speak(u)}catch(e){toast('음성을 재생할 수 없어요')}}
-function renderVoice(){document.querySelectorAll('.voice button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.voice)));
+function renderVoice(){document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.voice)));
  const el=$('#vname');if(!el)return;const {v,found,q,picked}=voiceFor(st.voice);el.textContent='';
+ const rec=Object.keys(VIDX).length,sx=st.voice==='m'?'남자':'여자',src=$('#vsrc');
+ if(src)src.textContent=rec?`질문과 카드 예문은 미리 녹음한 자연스러운 ${sx} 목소리로 읽어요.`+(v?` 그 밖의 문장은 ${st.kokoro?'받아 둔 자연스러운 목소리':'이 기기 목소리('+v.name.replace(/\s*\(.*\)\s*$/,'')+')'}로 읽어요.`:''):v?`지금은 이 기기 목소리(${v.name.replace(/\s*\(.*\)\s*$/,'')})로 읽어요.`:'이 기기에는 미국 영어 목소리가 없어요.';
+ if(rec){el.append(document.createTextNode(`목소리: 자연스러운 ${sx} 목소리 · `),mk('u',null,'목소리 설정'));return}
  if(!v){el.textContent='이 기기에는 미국 영어 목소리가 없어요 · ';el.append(mk('u',null,'목소리 받는 법'));return}
  el.append(document.createTextNode(`목소리: ${v.name.replace(/\s*\(.*\)\s*$/,'')}${picked?' (직접 고름)':found?'':st.voice==='m'?' (낮춰서 읽기)':' (대신 사용 중)'} · `));
  el.append(mk('u',null,st.voice==='m'&&!found?'남자 목소리 받는 법':q<=2&&found?'다른 목소리 받는 법':'더 자연스러운 목소리 받는 법'))}
@@ -1384,7 +1427,11 @@ function openVoicePicker(){loadVoices();const d=$('#vdlg'),box=$('#vlist');box.t
  if(!list.length)box.append(mk('p','small','이 브라우저에는 미국 영어 목소리가 없어요. 아래 방법으로 내려받아 주세요'));
  list.forEach(v=>row(v,v.name.replace(/\s*\(.*\)\s*$/,''),sexOf(v)));
  const h=$('#vhow2');h.textContent='';$('.vhow').querySelectorAll('li').forEach(li=>h.append(li.cloneNode(true)));
- if(d.showModal)d.showModal();else d.setAttribute('open','')}
+ renderVoice();renderKok();if(d.showModal)d.showModal();else d.setAttribute('open','')}
+$('#kokGet').onclick=()=>kokLoad().then(()=>{toast('자연스러운 목소리를 받았어요');sayUS("Hi! I'll read your questions.")}).catch(()=>{});
+$('#vtest').onclick=e=>sayUS("Hi! I'll read your questions.",undefined,e.currentTarget);
+$('#vname').addEventListener('click',e=>{if(Object.keys(VIDX).length){e.preventDefault();openVoicePicker()}});
+$('#micHelp2').onclick=()=>{$('#vdlg').close();openMicGuide(false)};
 
 // ================= session =================
 const CIRC=2*Math.PI*54;const fg=$('#ring .fg');fg.style.strokeDasharray=CIRC;
@@ -1803,7 +1850,7 @@ function renderCoach(text,secs){
    li.append(mk('small',null,`안 줄인 곳 ${r.contr.length}군데. 줄여 말하면 훨씬 부드럽게 들려요`));c.append(li)}
   if(r.polished&&r.polished.some(x=>x.mark)){const d=mk('div','cs');const hd=mk('div','hrow2');hd.append(mk('h4',null,'다듬은 버전'));
    const say=mk('button','minibtn');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.append(document.createTextNode('듣기'));
-   const plain=r.polished.map(x=>x.t).join('');say.onclick=()=>sayUS(plain);hd.append(say);d.append(hd);
+   const plain=r.polished.map(x=>x.t).join('');say.onclick=()=>sayUS(plain,undefined,say);hd.append(say);d.append(hd);
    const pb=mk('div','polish');r.polished.forEach(x=>pb.append(x.mark?mk('span','to',x.t):document.createTextNode(x.t)));d.append(pb);
    d.append(mk('small',null,'고친 곳은 초록색이에요. um/uh와 반복한 단어는 뺐어요. 소리 내어 따라 읽어 보세요.'));box.append(d)}
   if(r.swaps.length){const s=sec('이렇게 바꿔 말해 보세요');r.swaps.forEach(x=>{const li=mk('li');li.append(mk('b',null,`'${x.word}' ${x.n}번`),document.createTextNode(' → '+x.alt));s.append(li)})}
@@ -1817,7 +1864,7 @@ function renderCoach(text,secs){
 // ================= misc =================
 let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.mode=+b.dataset.m;saveSt();renderHome()});
-document.querySelectorAll('.voice button[data-v]').forEach(b=>b.onclick=()=>{st.voice=b.dataset.v;
+document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(b=>b.onclick=()=>{st.voice=b.dataset.v;
  // 직접 고른 목소리가 다른 성별이면 풀고 버튼에 맞춘다
  const p=st.voiceName&&voices.find(v=>v.name===st.voiceName);if(p&&sexOf(p)!==st.voice)st.voiceName=null;
  saveSt();loadVoices();sayUS("Hi! I'll read your questions.")});

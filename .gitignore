@@ -8,3 +8,7 @@ docs/rabbit-3d/
 docs/block-rabbits/
 docs/rabbits/
 docs/block-rabbit-references.html
+# 운영자 도구 (tools/make-voice.mjs) 설치 파일과 샘플
+tools/node_modules/
+tools/package-lock.json
+tools/samples/
