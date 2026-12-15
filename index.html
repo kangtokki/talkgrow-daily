@@ -669,7 +669,14 @@ body{padding-bottom:80px}
 .stats div{background:var(--sunk);border-radius:14px;padding:10px}
 .stats b{display:block;font-family:var(--disp);font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stats span{font-size:12px;color:var(--mute);font-weight:600}
-.script textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:17px/1.65 Pretendard,system-ui,sans-serif;background:var(--sunk);color:var(--ink);resize:none;overflow:hidden;display:block}
+.script textarea{position:relative;width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:17px/1.65 Pretendard,system-ui,sans-serif;background:transparent;color:var(--ink);resize:none;overflow:hidden;display:block}
+/* 끝나지 않은 문장 물결 밑줄: 글자 칸 뒤에 같은 글자를 투명하게 깔고 그 문장에만 밑줄 (수정 요청 04 5.1 d) */
+.txwrap{position:relative;border-radius:14px;background:var(--sunk)}
+.txbg{position:absolute;inset:0;padding:12px 14px;border:1.5px solid transparent;font:17px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:inherit;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}
+.txbg mark{background:none;color:transparent;text-decoration:underline wavy var(--tomato) 1.5px;text-underline-offset:5px;text-decoration-skip-ink:none;border-radius:4px}
+.txbg mark.flash{animation:markflash .5s ease-in-out 4 alternate}
+@keyframes markflash{to{background:rgba(249,180,58,.45)}}
+.unf li{cursor:pointer}.unf q{font-weight:800}.unf q::before,.unf q::after{content:'"'}.unf .ex{color:var(--leaf);font-weight:800}
 .coach{padding:16px;margin-top:14px}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .crows{display:grid;gap:6px}
@@ -731,7 +738,7 @@ body{padding-bottom:80px}
     <div><b id="sm">0</b><span>분당 단어</span></div>
     <div><b id="sf">0</b><span>군말 um/uh</span></div>
    </div>
-   <textarea id="tx" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요"></textarea>
+   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요"></textarea></div>
    <p class="small" id="txNote"></p>
   </div>
   </div><div class="dr">
@@ -1536,7 +1543,9 @@ function finish(){
    const blob=new Blob(chunks,{type:mime});
    const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
    const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
-   cur.takes.push({blob,mime,secs,text,ts:Date.now()});
+   // 받아쓰기 final 결과 단위(말이 잠깐 멈춘 곳)를 문장 경계 후보로 같이 저장한다 (수정 요청 04 5.1 a)
+   const segments=[...finals,interim].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+   cur.takes.push({blob,mime,secs,text,segments,ts:Date.now()});
    sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
    before.revived=tryRevive(cur);before.card=cardsOnFinish(text);
    stopAll();phase='idle';$('#session').hidden=true;
@@ -1619,7 +1628,9 @@ $('#copyFb').onclick=()=>{
 3. 더 자연스러운 표현 3개
 4. 받아쓰기가 이상하게 된 단어 중 발음 문제로 보이는 것과 강세 팁
 5. 오픽 기준 답변 구성(시작, 예시, 마무리)에 대한 한 줄 평
-6. 다음 재도전 미션 1개`;
+6. 다음 재도전 미션 1개
+
+특히 끝나지 않은 문장, 주어나 동사가 빠진 문장을 빠짐없이 찾아서, 원문 → 완성된 자연스러운 문장으로 고쳐줘. 받아쓰기라 마침표가 없으니 문맥으로 문장을 나눠서 봐줘.`;
  navigator.clipboard.writeText(p).then(()=>toast('복사했어요. AI 채팅에 붙여 넣으세요')).catch(()=>{$('#script').hidden=false;$('#tx').select();toast('복사가 안 돼서 직접 복사해 주세요')});
 };
 $('#save').onclick=async()=>{
@@ -1744,16 +1755,52 @@ function snip(t,i,len){ // 틀린 부분 앞뒤로 몇 단어씩 보여 주기
  const pre=t.slice(0,i).trim().split(/\s+/).slice(-3).join(' '),post=t.slice(i+len).trim().split(/\s+/).slice(0,4).join(' ');
  return {pre:(pre?'… '+pre+' ':''),hit:t.slice(i,i+len),post:(post?' '+post+' …':'')};
 }
-function coach(text,secs,mode,q){
+// ===== 끝나지 않은 문장 (수정 요청 04 5장) =====
+// 문장 나누기: 받아쓰기 경계(segments)가 글과 그대로면 그걸 쓰고, 사용자가 고쳤으면 마침표·물음표·느낌표로 나눈다
+function sentencesOf(text,segs){
+ const norm=x=>x.replace(/\s+/g,' ').trim().toLowerCase();
+ let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?segs:[text];
+ parts=parts.flatMap(x=>x.split(/(?<=[.!?])\s+/)).map(x=>x.trim()).filter(Boolean);
+ let at=0;return parts.map(x=>{let i=text.indexOf(x,at);if(i<0)i=at;at=i+x.length;return{s:x,i,len:x.length}})}
+const UNF_END={conj:/^(and|but|or|so|because|if|when|while|that|which)$/,prep:/^(to|of|with|for|about|in|on|at|from)$/,det:/^(the|a|an|my|your|his|her|their|our)$/,fill:/^(um+|uh+|uhm)$/};
+const UNF_TAIL={because:' I was tired',so:' I stayed home',and:' it was really fun',but:' it was worth it',or:' I just stay home',if:' I have time',when:' I was a kid',while:' I was walking home',that:' I really liked',which:' was amazing',
+ to:' the park',of:' my friends',with:' my family',for:' a long time',about:' my job',in:' the morning',on:' the weekend',at:' home',from:' work',the:' movie',a:' good friend',an:' old friend',my:' best friend',your:' idea',his:' family',her:' family',their:' house',our:' team'};
+const SUB_START=/^(because|when|if|although|though|since|while)\b/i;
+const SUB_MAIN={because:', I stayed home',when:', I lived in a small town',if:', I will try it',although:', I still enjoyed it',though:', I still enjoyed it',since:', I have loved it',while:', I listened to music'};
+const SHORT_OK=/^(yes|yeah|yep|no|nope|okay|ok|sure|thanks|thank you|right|exactly|of course|me too|i see|good|great)[.!]?$/i;
+const VERBISH=/\b(am|is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|will|would|should|may|might|must|i'm|it's|that's|he's|she's|we're|they're|you're|there's|\w+(?:ed|ing))\b/gi;
+let nlpTried=false;function loadNlp(){if(nlpTried)return;nlpTried=true;const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/compromise@14.21.0/builds/compromise.js';e.async=true;e.onload=()=>{if(ds&&!$('#done').hidden)stats()};document.head.append(e)}
+const cap1=x=>x.replace(/^[a-z]/,c=>c.toUpperCase());
+function checkSentences(list){
+ const nlp=window.nlp,out=[];
+ list.forEach(x=>{const s=x.s.replace(/[.!?,\s]+$/,''),words=s.match(/[A-Za-z']+/g)||[],w=words.length,last=(words[w-1]||'').toLowerCase(),first=(words[0]||'').toLowerCase();
+  if(!w||SHORT_OK.test(s.trim()))return;
+  const add=(kind,why,ex)=>out.push({...x,kind,why,ex});
+  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)){
+   if(k==='fill'){const base=s.replace(/(\s+(um+|uh+|uhm))+$/i,'');add('unf',`${last}로 끝나서 문장이 끝나지 않았어요`,`${cap1(base)}${UNF_TAIL[(base.match(/(\w+)$/)||[])[1]?.toLowerCase()]||''}.`);return}
+   add('unf',k==='conj'?`${last} 뒤에 ${last==='because'?'이유가':'이어질 말이'} 빠졌어요`:k==='prep'?`${last} 뒤에 올 말이 빠졌어요`:`${last} 뒤에 명사가 빠졌어요`,`${cap1(s)}${UNF_TAIL[last]||' ___'}.`);return}
+  if(w>=2&&/^(i|we|they|he|she)$/.test(last)){add('unf',`${last==='i'?'I':last} 뒤에 할 말이 빠졌어요`,`${cap1(s)} ${last==='i'?'loved it':'had a great time'}.`);return}
+  if(SUB_START.test(first)){const c=s.lastIndexOf(','),after=c>=0?(s.slice(c+1).match(/[A-Za-z']+/g)||[]).length:0;
+   const verbs=nlp?nlp(s).verbs().length:(s.match(VERBISH)||[]).length;
+   if(c>=0?after<2:verbs<2){add('unf',`${cap1(first)}로 시작했는데 뒷말(주절)이 없어요`,`${cap1(s)}${SUB_MAIN[first]||', I ___'}.`);return}}
+  if(!nlp||w<=3)return;
+  const d=nlp(s);
+  if(!d.verbs().length&&!d.has('#Copula')&&!/\b\w+'(s|re|m)\b/i.test(s)){add('nov','동사(is, was, have 같은)가 없어요',`It was ${s.replace(/^[A-Z](?![A-Z'])/,c=>c.toLowerCase())}${/\b(the|my|a|an)\s+\w+$/i.test(s)?' was nice':''}.`);return}
+  const t0=d.terms().first();
+  if(!/^(let's|lets|please)$/.test(first)&&t0.has('#Verb')&&(t0.has('#PastTense')||t0.has('#Copula')||(t0.has('#PresentTense')&&/s$/.test(first)))&&!t0.has('#Infinitive'))
+   add('nosub','주어(I, we 같은)가 없어요',`I ${s.replace(/^\w/,c=>c.toLowerCase())}.`)});
+ return out}
+function coach(text,secs,mode,q,segs){
  const t=text.replace(/\s+/g,' ').trim(),low=t.toLowerCase();
  const words=low.match(/[a-z']+/g)||[],w=words.length,mins=Math.max(secs,1)/60;
  const fill=(low.match(/\b(um+|uh+|uhm|er+|hmm+|ah+)\b/g)||[]).length;
  const real=words.filter(x=>!/^(um+|uh+|uhm|er+|hmm+|ah+)$/.test(x));
  const wpm=Math.round(real.length/mins),fpm=fill/mins;
  const r={w:real.length,wpm,fill,rows:[],good:[],fixes:[],swaps:[],tips:[],mission:''};
+ r.unf=checkSentences(sentencesOf(t,segs));
  if(real.length<15){
   r.short=true;
-  r.mission=real.length?'질문의 키워드 3개를 먼저 말하고, 키워드마다 한 문장씩 덧붙여 보세요':'질문을 듣고 "I think..."로 시작해서 떠오르는 대로 한 문장만 말해 보세요';
+  r.mission=r.unf.length?`끊긴 문장을 끝까지 말해 보세요: "${r.unf[0].ex}"`:real.length?'질문의 키워드 3개를 먼저 말하고, 키워드마다 한 문장씩 덧붙여 보세요':'질문을 듣고 "I think..."로 시작해서 떠오르는 대로 한 문장만 말해 보세요';
   return r}
 
  // 1) 말한 양
@@ -1797,6 +1844,9 @@ function coach(text,secs,mode,q){
  let tense=false;if(PASTQ.test(q)&&real.length>=30){const past=(low.match(PASTW)||[]).length;if(past<3){tense=true;r.tips.unshift('과거 이야기를 묻는 질문이에요. went, was, had처럼 과거형으로 말해 보세요')}}
 
  // 6) 자주 틀리는 문법
+ // 6-0) 문장 완성: 끝나지 않은 문장, 동사·주어가 빠진 문장
+ const nu=r.unf.length;r.rows.push(['문장 완성',nu?`끝나지 않은 문장 ${nu}개`:'모든 문장을 끝까지 말했어요',nu?nu<=1?'ok':'work':'good']);
+ if(!nu&&real.length>=40)r.good.push('문장을 끝까지 맺어서 말했어요');
  const fx=scan(t,FIXES);r.fixes=fx.out;
  const gm=r.fixes.length?r.fixes.length<=2?'ok':'work':'good';
  r.rows.push(['문법 포인트',r.fixes.length?`고칠 곳 ${r.fixes.length}군데`:'자주 틀리는 실수 없음',gm]);
@@ -1814,6 +1864,7 @@ function coach(text,secs,mode,q){
 
  // 재도전 미션: 가장 급한 것 하나
  r.mission=
+  nu?`끊긴 문장을 끝까지 말해 보세요: "${r.unf[0].ex}"`:
   early?`타이머가 끝날 때까지 멈추지 말고 ${mode===180?'3분':'1분'}을 꽉 채워 보세요`:
   r.fixes.length?`이번엔 "${r.fixes[0].to}"를 정확하게 넣어서 말해 보세요`:
   tense?'처음부터 끝까지 과거형(was, went, wanted)으로만 말해 보세요':
@@ -1828,17 +1879,27 @@ function coach(text,secs,mode,q){
  return r;
 }
 
+// 스크립트 뒤 칸: 끝나지 않은 문장에 물결 밑줄
+function paintTx(text,unf){const bg=$('#txbg');bg.textContent='';let at=0;
+ (unf||[]).slice().sort((a,b)=>a.i-b.i).forEach((u,k)=>{if(u.i<at)return;bg.append(document.createTextNode(text.slice(at,u.i)));const m=mk('mark',null,text.slice(u.i,u.i+u.len));m.dataset.i=u.i;bg.append(m);at=u.i+u.len});
+ bg.append(document.createTextNode(text.slice(at)+'\n'))}
+function flashSentence(i){const m=$(`#txbg mark[data-i="${i}"]`);if(!m)return;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');
+ const tx=$('#tx');const r=m.getBoundingClientRect(),c=$('#done');if(r.top<0||r.bottom>innerHeight)c.scrollBy({top:r.top-innerHeight/3,behavior:'smooth'})}
 function renderCoach(text,secs){
- const box=$('#cBody');box.textContent='';
- if(!text.trim()){box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
+ const box=$('#cBody');box.textContent='';loadNlp();
+ if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
  const used=cardsUsed(text);if(used.length){const b=mk('div','cardbadge');b.append(mk('b',null,'카드 표현 사용!'),document.createTextNode(' '+used.map(x=>x.en).join(', ')));box.append(b)}
- const r=coach(text,secs,ds.mode,ds.q);
+ const tk=ds.takes[ti]||{},r=coach(text,secs,ds.mode,ds.q,tk.segments);paintTx(text,r.unf);
  const sec=(title)=>{const d=mk('div','cs');d.append(mk('h4',null,title));const ul=mk('ul');d.append(ul);box.append(d);return ul};
- if(r.short){box.append(mk('p','small',`${r.w}단어만 인식됐어요. 15단어 이상 말하면 자세한 피드백이 나와요.`))}
+ const unfSec=()=>{if(!r.unf.length)return;const u=sec(`끝나지 않은 문장 ${r.unf.length}개`);u.parentNode.classList.add('unf');
+  r.unf.slice(0,5).forEach(x=>{const li=mk('li');li.append(mk('q',null,x.s),mk('small',null,x.why),document.createTextNode('→ '),mk('span','ex',x.ex));li.title='스크립트에서 이 문장 보기';li.onclick=()=>flashSentence(x.i);u.append(li)});
+  u.parentNode.append(mk('small',null,'받아쓰기에는 마침표가 없어서, 말이 잠깐 멈춘 곳을 문장 끝으로 봤어요. 누르면 스크립트에서 보여 줘요.'))};
+ if(r.short){box.append(mk('p','small',`${r.w}단어만 인식됐어요. 15단어 이상 말하면 자세한 피드백이 나와요.`));unfSec()}
  else{
   const rows=mk('div','crows');const LB={good:'좋아요',ok:'보통',work:'연습 필요'};
   r.rows.forEach(([a,b,c])=>{const d=mk('div','cr');d.append(mk('b',null,a),mk('span',null,b),mk('span','pill '+c,LB[c]));rows.append(d)});box.append(rows);
   const g=sec('잘한 점');r.good.slice(0,3).forEach(x=>g.append(mk('li',null,x)));
+  unfSec();
   if(r.fixes.length){const f=sec('고쳐 볼 표현');r.fixes.slice(0,4).forEach(x=>{const li=mk('li','fx');
    li.append(document.createTextNode(x.pre),mk('span','from',x.hit),document.createTextNode(x.post+' → '),mk('span','to',x.to),mk('small',null,x.why));f.append(li)});
    const n=mk('p','small','자동 받아쓰기라 내가 실제로 말한 것과 다르게 적혔을 수도 있어요.');n.style.margin='6px 0 0';box.lastChild.append(n)}
@@ -1891,6 +1952,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   dropDay(n){const y=key(dayAgo(n));sessions.filter(x=>x.date===y).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==y);st.shop.shieldDays=st.shop.shieldDays.filter(d=>d!==y);saveSt()},
   skipYesterday(){const y=key(dayAgo(1));sessions.filter(x=>x.date===y).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==y);renderHome()},
   clearToday(){const t=todayKey();sessions.filter(x=>x.date===t).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==t);renderHome()},
+  async coachSamples(){const t=await (await fetch('tests/coach-samples.txt')).text();loadNlp();await new Promise(r=>{const w=()=>window.nlp?r():setTimeout(w,100);setTimeout(r,5000);w()});
+   const rows=t.split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>{const[sent,want]=l.split('=>').map(x=>x.trim());const got=checkSentences(sentencesOf(sent,[sent])).map(x=>x.kind)[0]||'ok';return{sent,want,got,pass:got===want}});console.table(rows);return rows},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
  [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]

@@ -1,0 +1,17 @@
+# 코치 문장 검사 테스트 (수정 요청 04 5.1 f)
+# 형식: 문장 => 기대값. unf 끝나지 않은 문장, nov 동사 없음, nosub 주어 없음, ok 정상
+# 확인: 앱을 ?debug=1 로 열고 콘솔에서 tgDebug.coachSamples()
+I went to the park because => unf
+When I was a kid I => unf
+Very fun and the weather => nov
+Went to work early => nosub
+I like to read books before I go to bed => ok
+Yes => ok
+Thank you => ok
+Because I was tired => unf
+I usually go to the gym with => unf
+My favorite food is the => unf
+So I went home um => unf
+Let's talk about my weekend plans => ok
+Was really fun yesterday => nosub
+When I was young, I lived in Busan => ok
