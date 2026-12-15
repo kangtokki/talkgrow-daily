@@ -3,6 +3,7 @@
 - 작성일: 2026-12-15
 - 기준 버전: `4b9153f` (update-request-02 완료)
 - 사용법: `claude`에서 "docs/update-request-03.md 진행해줘"
+- **진행 상태: 8장 1~7단계 모두 반영 (2026-12-16, `4c004df`~)**
 - 마무리 규칙: 장마다 CLAUDE.md 테스트 체크리스트 확인, `sw.js` VERSION 올리기, 커밋. 마지막에 push.
 
 ---
