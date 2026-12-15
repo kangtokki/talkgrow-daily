@@ -218,3 +218,27 @@ window.HINTS = {
  "비즈니스 영어": ["Let me walk you through...", "the main point is...", "to give you some context", "moving forward", "I'd suggest that...", "does that make sense?"],
  "오픽 IH-AL 팩": ["Hi, I'm calling because...", "I have a few questions", "the thing is...", "compared to the past", "these days people...", "let me tell you about..."]
 };
+
+// 사진 저널 도움 질문 (수정 요청 04 4.2). 사진마다 3개를 랜덤으로 보여준다. 새 질문은 끝에 붙인다
+window.PHOTO_PROMPTS = [
+ "What's in this photo?",
+ "Where were you when you took it?",
+ "Who were you with?",
+ "Why did you pick this photo today?",
+ "How did you feel at that moment?",
+ "What happened right before this photo?",
+ "What happened right after?",
+ "What do you like most about this photo?",
+ "What sounds or smells do you remember?",
+ "Would you do this again? Why?",
+ "What would you tell a friend about this?",
+ "What does this photo say about your day?",
+ "If you could add one thing to this photo, what would it be?",
+ "What was the best part of your day?",
+ "What made you smile today?",
+ "What did you learn today?",
+ "Who would you like to show this photo to?",
+ "How is this different from a usual day?",
+ "What were you thinking about at that moment?",
+ "What's the story behind this photo?"
+];

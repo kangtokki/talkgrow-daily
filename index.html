@@ -194,6 +194,24 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .band .b2,.band .b3{display:none}
 @media (min-width:720px){.band .b2{display:inline}}
 @media (min-width:1100px){.band .b3{display:inline}}
+/* 사진 저널 (수정 요청 04 4장): 모드 전환, 사진 고르기, 도움 질문 3개 */
+.pmode{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:var(--sunk)}
+.pmode button{padding:9px 14px;border-radius:11px;font-weight:900;font-size:14px;color:var(--mute);white-space:nowrap}
+.pmode button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.pjpick{display:grid;justify-items:center;gap:6px;width:100%;margin:16px 0 4px;padding:28px 16px;border-radius:18px;border:2px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;text-align:center}
+.pjpick .emo{font-size:40px}.pjpick b{font-size:22px;font-weight:900}.pjpick small{font-size:13px;font-weight:700;color:rgba(255,255,255,.8);max-width:340px}
+.pjshow{position:relative;margin:16px 0 8px}.pjshow img{display:block;width:100%;max-height:min(52vh,420px);object-fit:contain;border-radius:16px;background:rgba(0,0,0,.2)}
+.pjshow .minibtn{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);color:#1a1810;border:0}
+.pjq{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.pjq li button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:17px;font-weight:800;line-height:1.3;color:#fff;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12)}
+.pjq li button .radio{width:22px;height:18px;flex:none}
+.sph{display:grid;justify-items:center;gap:10px;margin:14px auto 0;max-width:560px}.sph img{max-width:100%;max-height:26vh;border-radius:14px;display:block}
+.sph ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;text-align:center;font-size:15px;font-weight:800;color:rgba(255,255,255,.92)}
+.dphoto{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:18px;margin-top:16px;background:var(--sunk)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pgrid button{position:relative;aspect-ratio:1;padding:0;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}.pgrid span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.5);border-radius:999px;padding:2px 7px}
+.d.photo::after{display:none}.d.photo img{position:absolute;left:50%;top:50%;width:var(--dc);height:var(--dc);transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;border:2px solid var(--blue);z-index:-1}.d.done.photo{color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 /* 오늘의 질문 히어로: 화면의 주인공. 코발트 + 흰 글자, 딱딱한 그림자는 이 카드에만 */
 .qhero{background:var(--blue);color:#fff;border:2px solid var(--edge);border-radius:var(--r);box-shadow:var(--sh);padding:20px 18px 18px;margin:0 0 28px;display:grid;gap:4px;scroll-margin-top:12px}
 .qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -400,8 +418,17 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
  <div class="view" id="vToday">
  <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
+ <div class="pmode" role="group" aria-label="말하기 모드"><button data-pm="q" aria-pressed="true">Today's Question</button><button data-pm="p" aria-pressed="false"><span class="emo" aria-hidden="true">📷</span> Photo Journal</button></div>
  <section class="qhero" id="ask" aria-label="오늘의 질문">
   <div class="qmain">
+   <div class="pj" id="pj" hidden>
+    <div class="qmeta"><span class="en">PHOTO JOURNAL · <span id="pjdate"></span></span><span class="chip">사진 일기</span></div>
+    <button class="pjpick" id="pjPick"><span class="emo" aria-hidden="true">📷</span><b>사진 고르기</b><small>오늘 찍은 사진 한 장을 골라 영어로 말해요. 사진은 이 기기에만 저장돼요</small></button>
+    <div class="pjshow" id="pjShow" hidden><img id="pjImg" alt="고른 사진"><button class="minibtn" id="pjChange">다른 사진</button></div>
+    <ul class="pjq" id="pjq" hidden></ul>
+    <input type="file" id="pjFile" accept="image/*" hidden>
+   </div>
+   <div id="qq">
       <div class="qmeta"><span class="en" id="qno">TODAY'S QUESTION · <span id="qdate"></span></span><span class="chip" id="cat"></span></div>
       <p class="qtext" id="qtext"></p>
       <div class="tools">
@@ -421,6 +448,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
         <li>받은 뒤 앱을 새로고침하면 가장 자연스러운 목소리를 자동으로 골라요</li>
        </ul>
       </details>
+   </div>
   </div>
   <div class="qside">
      <div class="seg" role="group" aria-label="답변 시간">
@@ -428,7 +456,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
       <button data-m="180" aria-pressed="false"><b>3분 답변</b><span>당근 2개</span></button>
      </div>
      <button class="btn pri cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">녹음 시작</span></button>
-     <p class="note">15초 생각한 뒤 자동으로 녹음돼요</p>
+     <p class="note" id="startNote">15초 생각한 뒤 자동으로 녹음돼요</p>
   </div>
  </section>
  <div class="cols">
@@ -500,6 +528,11 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    </div>
    <div class="sec" id="secCal"><span class="kick">출석 캘린더</span><h2 class="en">CHECK IN</h2><div class="calbox big"></div></div>
   </div>
+  <div class="sec" id="secPhoto" hidden>
+   <span class="kick">사진 일기</span>
+   <h2 class="en">PHOTO JOURNAL <small id="photoCount"></small></h2>
+   <div class="pgrid" id="pgrid"></div>
+  </div>
   <div class="sec" id="secDex">
    <span class="kick">표현 카드 도감</span>
    <h2 class="en">CARD DEX</h2>
@@ -550,6 +583,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <span style="width:44px"></span>
  </div>
  <p class="sq" id="sq"></p>
+ <div class="sph" id="sph" hidden><img id="sphImg" alt=""><ul id="sphQ"></ul></div>
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
@@ -725,6 +759,7 @@ body{padding-bottom:80px}
   </div>
   <div class="dgrid"><div class="dl">
   <div class="cele" id="cele"></div>
+  <img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden>
   <p class="dq" id="dq"></p>
   <div class="card player">
    <button class="play" id="play" aria-label="재생"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
@@ -930,13 +965,13 @@ const MILE_GIFT={3:{shield:1},14:{item:'hat-beanie-tg',name:'🧢 TalkyGrow 캡'
 // - 하루 기본 1분 +1 / 3분 +2, 연속 보너스, 재도전 보너스 +1: 그날 한 번만
 // - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
 function econ(){
- const rec={};sessions.forEach(s=>{if(!s.takes||!s.takes.length)return;const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{}});if(s.mode===180)r.base=2;if(s.takes.length>1||r.q[s.q])r.retry=true;r.q[s.q]=1});
+ const rec={};sessions.forEach(s=>{if(!s.takes||!s.takes.length)return;const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{},photo:false,ask:false});if(s.mode===180)r.base=2;const ph=s.kind==='photo';if(ph)r.photo=true;else r.ask=true;if(s.takes.length>1||(!ph&&r.q[s.q]))r.retry=true;if(!ph)r.q[s.q]=1});
  const shield=new Set(st.shop.shieldDays.filter(d=>!rec[d]));
  const days=[...new Set([...Object.keys(rec),...shield])].sort();
  const parts={},mile={},runAt={};let xp=0,run=0,prev=null,best=0;
  const add=(d,l,a)=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a};
  days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
-  if(rec[d]){add(d,rec[d].base===2?'3분 답변':'1분 답변',rec[d].base);const b=streakBonus(run);if(b)add(d,'연속 보너스',b);if(rec[d].retry)add(d,'재도전 보너스',1)}
+  if(rec[d]){add(d,rec[d].base===2?'3분 답변':'1분 답변',rec[d].base);const b=streakBonus(run);if(b)add(d,'연속 보너스',b);if(rec[d].retry)add(d,'재도전 보너스',1);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1)}
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run])}});
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
  const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10);weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5);perfect.push(w)}}
@@ -1200,7 +1235,7 @@ function renderHome(){
  $('#flame').innerHTML=flameSvg(k.doneToday?k.cur:Math.max(0,k.cur));
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 🥕 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderGoal(k);renderAlert(k);renderPacks();
- $('#startLabel').textContent='녹음 시작';
+ $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
  renderChips(e,k);renderWeekly(e);renderShield(e);
  renderRoad(c,si);renderCal();renderHist();
  if(tab==='shop')renderShop();if(tab==='records')renderDex();
@@ -1309,6 +1344,7 @@ const CAL_HTML=`<div class="card hcard cal"><div class="ctl"><span class="emo" a
 document.querySelectorAll('.calbox').forEach(b=>{b.innerHTML=CAL_HTML;
  b.querySelector('.cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
  b.querySelector('.cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()}});
+const photoOn=k=>sessions.filter(s=>s.date===k&&s.kind==='photo'&&s.photo&&s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts)[0];
 function renderCal(){
  const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date(),k=streakInfo();
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
@@ -1319,7 +1355,7 @@ function renderCal(){
   WD.forEach(w=>g.append(mk('div','w',w)));
   for(let i=0;i<first;i++)g.append(mk('div','d out'));
   for(let d=1;d<=n;d++){const kk=y+'-'+pad(m+1)+'-'+pad(d);const e=mk('div','d',d);
-   if(days.has(kk)){e.classList.add('done');cnt++;e.setAttribute('aria-label',d+'일 완료')}
+   if(days.has(kk)){e.classList.add('done');cnt++;e.setAttribute('aria-label',d+'일 완료');const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';e.prepend(im);e.setAttribute('aria-label',d+'일 완료 · 사진 일기')}}
    else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');e.setAttribute('aria-label',d+'일 방패로 연속 유지');e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
    if(kk===tk)e.classList.add('now');if(kk>tk)e.classList.add('fut');g.append(e)}
   q('.cmc').textContent=cnt+'일';q('.hbig small').textContent=y===t.getFullYear()&&m===t.getMonth()?'이번 달 연습일':`${m+1}월 연습일`;
@@ -1339,6 +1375,9 @@ function renderHist(){
  const mo=$('#hist').nextElementSibling;if(mo&&mo.classList.contains('more'))mo.remove();
  if(all.length>histN){const b=mk('button','more',`${Math.min(20,all.length-histN)}개 더 보기`);b.onclick=()=>{histN+=20;renderHist()};$('#hist').after(b)}
  $('#homeHist').querySelector('.more').hidden=all.length<=3;
+ // 사진 일기 모아보기: 인스타처럼 3열, 누르면 그날 녹음과 스크립트
+ const ph=all.filter(s=>s.kind==='photo'&&s.photo),g=$('#pgrid');g.textContent='';$('#secPhoto').hidden=!ph.length;$('#photoCount').textContent=ph.length?`${ph.length}장`:'';
+ ph.forEach(s=>{const b=mk('button'),im=new Image(),d=new Date(s.ts);im.src=photoUrl(s);im.alt='';im.loading='lazy';b.append(im,mk('span',null,`${d.getMonth()+1}/${d.getDate()}`));b.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 사진 일기 보기`);b.onclick=()=>openDone(s,false);g.append(b)});
 }
 let histN=20;
 function histInto(h,list){
@@ -1346,7 +1385,7 @@ function histInto(h,list){
  if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여요'));return}
  list.forEach(s=>{const b=mk('button','card hi');const d=new Date(s.ts);
   const dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));
-  const tx=mk('div','tx');tx.append(mk('b',null,s.q),mk('span',null,`${s.c?catEn(s.c)+' · ':''}${s.mode===180?'3분':'1분'} 답변 · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
+  const tx=mk('div','tx');tx.append(mk('b',null,s.kind==='photo'?'📷 Photo Journal · '+((s.prompts||[])[0]||''):s.q),mk('span',null,`${s.c?catEn(s.c)+' · ':''}${s.mode===180?'3분':'1분'} 답변 · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
   b.append(dt,tx);b.onclick=()=>openDone(s,false);
   const del=mk('button','hdel');del.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 기록 삭제`);
   del.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';del.onclick=()=>delSession(s);
@@ -1477,13 +1516,37 @@ async function micGuideFirst(){
  try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});if(r.state==='granted'){st.micGuideSeen=true;saveSt();return true}}}catch(e){}
  st.micGuideSeen=true;saveSt();return openMicGuide(true)}
 $('#micHelp').onclick=()=>openMicGuide(false);
+// ================= 사진 저널 (수정 요청 04 4장) =================
+// 오늘의 질문 대신 사진 한 장을 골라 영어로 말한다. 사진은 긴 변 1080px webp(안 되면 jpeg)로 줄여 세션과 함께 IndexedDB에 저장
+// 세션에 kind:'photo', photo(Blob), prompts(도움 질문 3개)를 더한다. mode는 지금처럼 답변 시간(60|180)이다
+let pmode='q',pj=null;
+const pick3=()=>[...(window.PHOTO_PROMPTS||[])].sort(()=>Math.random()-.5).slice(0,3);
+const photoUrls=new Map(),photoUrl=s=>{if(!s||!s.photo)return'';let u=photoUrls.get(s.id);if(!u){u=URL.createObjectURL(s.photo);photoUrls.set(s.id,u)}return u};
+async function shrinkPhoto(file){
+ let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ const w=img.width,h=img.height,k=Math.min(1,1080/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ const tb=t=>new Promise(r=>c.toBlob(r,t,.85));let b=await tb('image/webp');if(!b||b.type!=='image/webp')b=await tb('image/jpeg');if(!b)throw new Error('toBlob');return b}
+function renderPMode(){
+ const p=pmode==='p';document.querySelectorAll('.pmode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===pmode)));
+ $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
+ $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
+ if(pj){$('#pjImg').src=pj.url;const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
+ $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'15초 생각한 뒤 자동으로 녹음돼요';
+ $('#startLabel').textContent=p&&!pj?'사진 고르기':'녹음 시작'}
+document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
+$('#pjPick').onclick=$('#pjChange').onclick=()=>$('#pjFile').click();
+$('#pjFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pick3()};renderPMode()}catch(err){toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
 async function startFlow(same,now){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기)
+ if(!same&&pmode==='p'&&!pj){$('#pjFile').click();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
  catch(e){toast('마이크를 허용해 주세요 · 아래 \'마이크 허용 방법\'을 참고하세요',4000);return}
- if(!same){const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:st.mode,takes:[]}}
- $('#sq').textContent=cur.q;$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'rec'});
+ if(!same){if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'Photo Journal',q:'Photo Journal',mode:st.mode,takes:[]};
+  else{const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:st.mode,takes:[]}}}
+ const isP=cur.kind==='photo';$('#sq').hidden=isP;$('#sph').hidden=!isP;$('#sq').textContent=isP?'':cur.q;
+ if(isP){$('#sphImg').src=photoUrl(cur);const u=$('#sphQ');u.textContent='';(cur.prompts||[]).forEach(q=>u.append(mk('li',null,q)))}$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'rec'});
  $('#session').hidden=false;document.body.style.overflow='hidden';
  same||now?record():prep();
 }
@@ -1549,6 +1612,7 @@ function finish(){
    sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
    before.revived=tryRevive(cur);before.card=cardsOnFinish(text);
    stopAll();phase='idle';$('#session').hidden=true;
+   if(cur.kind==='photo'&&pj&&cur.photo===pj.blob){URL.revokeObjectURL(pj.url);pj=null}
    openDone(cur,true,before);renderHome();
   },700)};
  try{rec.requestData()}catch(e){}
@@ -1585,7 +1649,8 @@ function openDone(s,fresh,before){
   bn.innerHTML=myRabbit(siA,{mood:siA>siB?'levelup':gain>0?'carrot':got.length?'levelup':null,badge:true});
   if(siA>siB)c.append(mk('span','levelup',`Level up! Lv.${siA+1} ${STAGES[siA].name} · ${STAGES[siA].un}`))
   c.hidden=false}else c.hidden=true;
- $('#dq').textContent=s.q;
+ const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
+ $('#dq').textContent=isP?'📷 '+(s.prompts||[]).join('  ·  '):s.q;
  renderTakes();loadTake();
  $('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
 }
@@ -1617,9 +1682,9 @@ let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>
 $('#copyFb').onclick=()=>{
  const text=$('#tx').value.trim();
  const p=`나는 영어 스피킹을 연습하는 한국인 직장인이야. 일상회화와 오픽을 준비하고 있어.
-아래 질문에 ${ds.mode===180?'3분':'1분'} 동안 영어로 말한 내용이야. 자동 받아쓰기라 문장부호와 일부 단어가 틀릴 수 있어.
+아래 ${ds.kind==='photo'?'사진 일기를':'질문에'} ${ds.mode===180?'3분':'1분'} 동안 영어로 말한 내용이야. 자동 받아쓰기라 문장부호와 일부 단어가 틀릴 수 있어.
 
-질문: ${ds.q}
+${ds.kind==='photo'?`사진 일기: 오늘 찍은 사진에 대해 말했어. 도움 질문은 ${(ds.prompts||[]).join(' / ')}`:`질문: ${ds.q}`}
 내 답변: ${text||'(받아쓰기 없음)'}
 
 아래 순서로 짧게 피드백해 줘.
@@ -1889,7 +1954,7 @@ function renderCoach(text,secs){
  const box=$('#cBody');box.textContent='';loadNlp();
  if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
  const used=cardsUsed(text);if(used.length){const b=mk('div','cardbadge');b.append(mk('b',null,'카드 표현 사용!'),document.createTextNode(' '+used.map(x=>x.en).join(', ')));box.append(b)}
- const tk=ds.takes[ti]||{},r=coach(text,secs,ds.mode,ds.q,tk.segments);paintTx(text,r.unf);
+ const tk=ds.takes[ti]||{},r=coach(text,secs,ds.mode,ds.kind==='photo'?(ds.prompts||[]).join(' '):ds.q,tk.segments);paintTx(text,r.unf);
  const sec=(title)=>{const d=mk('div','cs');d.append(mk('h4',null,title));const ul=mk('ul');d.append(ul);box.append(d);return ul};
  const unfSec=()=>{if(!r.unf.length)return;const u=sec(`끝나지 않은 문장 ${r.unf.length}개`);u.parentNode.classList.add('unf');
   r.unf.slice(0,5).forEach(x=>{const li=mk('li');li.append(mk('q',null,x.s),mk('small',null,x.why),document.createTextNode('→ '),mk('span','ex',x.ex));li.title='스크립트에서 이 문장 보기';li.onclick=()=>flashSentence(x.i);u.append(li)});
