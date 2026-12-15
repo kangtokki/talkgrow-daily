@@ -645,6 +645,10 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .cosg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .icard.cos .ith{height:150px;overflow:hidden;background:light-dark(var(--sunk),#e9dfc9)}.icard.cos .ith img{height:136px;width:auto;display:block;margin-top:auto}
 .icard .cdesc{font-size:12px;color:var(--mute);line-height:1.3}
+.ctabs{margin:10px 0 0}.shoph2{font-size:15px;font-weight:900;margin:18px 0 0}
+.icard .pr s{color:var(--mute);font-weight:700;margin-right:2px}.icard .pr .off{white-space:nowrap;display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--tomato);border-radius:999px;padding:1px 6px;vertical-align:1px}
+.icard .pr .exc{display:block;font-size:11px;color:var(--mute);font-weight:700}.icard .pr .mute{color:var(--mute);font-weight:700}
+.icard.part .ith img{height:110px;object-fit:contain}
 .cbtns{display:flex;gap:6px;width:100%;margin-top:auto}.cbtns .iact{flex:1;min-width:0;padding-left:6px;padding-right:6px}
 .icard .iact.ghost{background:var(--surface);color:var(--bluetx);border:1.5px solid var(--blue)}
 .icard.try{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun) inset}.icard.try .ith{background:var(--sunlite)}
@@ -879,33 +883,41 @@ const itemOf=id=>id&&(window.ITEMS||[]).find(x=>x.id===id);
 const WEAR_SLOTS=['hat','glasses','neck','gloves','hand'];
 const wearReady=it=>!!it&&(!WEAR_SLOTS.includes(it.slot)||!!it.img);
 const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
+// 코스튬 단품 (수정 요청 04 2장): 세트 = 모자 + 옷 + 소품. 단품 id '<세트>:hat|outfit|prop'
+// 착용 칸: 옷은 equipped.outfit, 모자는 equipped.hat, 소품은 equipped.hand (이모지 모자·손 소품과 같은 칸이라 함께 쓰지 않는다)
+const PSLOT={hat:'hat',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',outfit:'옷',prop:'소품'};
+const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','outfit','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
+const partOf=id=>id&&PARTS.find(p=>p.id===id);
+const setParts=c=>PARTS.filter(p=>p.set===c);
 // 토끼 뒤 장면 (수정 요청 04 8장). 홈 내 토끼, 샵 미리보기에서 쓴다. id 없으면 기본 장면, scene 아이템은 CSS 장면, 예전 배경 아이템(svg·이모지)은 그대로
 const SCENE_DECO={spring:[['🌸',8,12],['🌸',80,22],['🌸',18,34],['🌷',84,70]],summer:[['☀️',78,8],['🐚',12,80],['⛱️',82,58]],autumn:[['🍁',10,14],['🍂',82,26],['🍁',70,8],['🍂',14,72]],winter:[['🌙',80,8],['❄️',12,16],['❄️',62,26],['❄️',30,6],['⛄',84,64]]};
 function sceneBg(id){const it=itemOf(id),sc=it&&it.scene||(!it?'default':null);
  if(sc)return `<div class="scene sc-${sc}" aria-hidden="true">${(SCENE_DECO[sc]||[]).map(([e,x,y])=>`<span class="dc" style="left:${x}%;top:${y}%">${e}</span>`).join('')}</div>`;
  return it.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${it.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${it.bgc||'#e6eef8'};--gr:${it.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${it.emoji}</span></div>`}
 function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label='',scene=false}={}){
- const S=STAGES[level]||STAGES[0],t=level/(STAGES.length-1),cos=costumeOf(costume);
+ const S=STAGES[level]||STAGES[0],t=level/(STAGES.length-1),op=partOf(outfit.outfit);
+ // 옷 단품 그림이 없는 세트는 세트 통째 그림(모자·소품 포함)을 그린다. 그림이 있으면 "옷만 입은 토끼" + 모자·소품을 겹친다
+ const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;
  const it=sl=>{const x=itemOf(outfit[sl]);return x&&x.slot===sl&&!x.retired?x:null};
  const A=ANCHORS,e=(a,em,cls)=>`<span class="rv-e${cls?' '+cls:''}" style="left:${a.x}%;top:${a.y}%;font-size:${a.size/100}em${a.rotate?`;--r:${a.rotate}deg`:''}" aria-hidden="true">${em}</span>`;
  const bgi=it('bg'),bg=scene?sceneBg(bgi&&bgi.id):!bgi||bgi.scene?'':bgi.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${bgi.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${bgi.bgc||'#e6eef8'};--gr:${bgi.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${bgi.emoji}</span></div>`;
  const si=it('seat'),seat=si?(si.back?`<span class="rv-back" style="--bc:${si.back}"></span>`:'')+`<span class="rv-seat" style="--sc:${si.seat||'#8e6bd6'}"></span>`:'';
  const pt=it('pet'),pet=pt?e(A.pet,pt.emoji,'pet'):'';
  const fk=outfit.fur&&outfit.fur!=='white'?outfit.fur:null;
- const filter=cos?'':S.gold?GOLD:fk&&SKIN[fk]?SKIN[fk]:'';
+ const filter=cos||body?'':S.gold?GOLD:fk&&SKIN[fk]?SKIN[fk]:'';
  // 입는 아이템: 그림이 있는 것만, 코스튬(전신 그림)을 입으면 겹치지 않게 안 입힌다
  const im=(a,x,cls)=>`<img class="rv-part${cls?' '+cls:''}" src="${x.img}" alt="" style="left:${a.x+(x.dx||0)}%;top:${a.y+(x.dy||0)}%;height:${a.size*(x.scale||1)/100}em${a.rotate||x.rotate?`;--r:${(a.rotate||0)+(x.rotate||0)}deg`:''}">`;
  let wear='';
- if(!cos){const w=sl=>{const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
+ if(!cos){const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
   if(n)wear+=im(A.neck,n);if(g)wear+=im(A.gloves,g,'mir')+im({...A.gloves,x:A.gloves.x2,y:A.gloves.y2},g);
   if(gl)wear+=im(A.glasses,gl);if(h)wear+=im(A.hat,h);if(hd)wear+=im(A.hand,hd)}
- const name=label||`Lv.${level+1} ${S.name} 토끼`+(cos?` · ${cos.name}`:'');
- return `<div class="rv${still?' still':''}${bg?' hasbg':''}${scene?' scened':''}${cos&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
-  `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in"><img src="${cos?cos.file:RABBIT_IMG}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>${wear}</div>${pet}</div>`+
+ const name=label||`Lv.${level+1} ${S.name} 토끼`+(cos?` · ${cos.name}`:body?` · ${body.name}`:'');
+ return `<div class="rv${still?' still':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
+  `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in"><img src="${cos?cos.file:body?body.file:RABBIT_IMG}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+(badge?`<span class="rv-badge">Lv.${level+1} ${S.name}</span>`:'')+`</div>`;
 }
 // 지금 입은 옷으로 그리기
-const myRabbit=(level,o={})=>rabbitView({level,outfit:st.shop.equipped,costume:st.shop.equipped.costume,...o});
+const myRabbit=(level,o={})=>rabbitView({level,outfit:st.shop.equipped,...o});
 // 상황 말풍선: 끊김 당일은 💧, 저녁 9시 이후 아직 안 했으면 💤
 function homeMood(k){if(reviveState()&&!k.doneToday)return'sad';if(!k.doneToday&&new Date().getHours()>=21)return'sleepy';return null}
 
@@ -920,7 +932,7 @@ const needMigrate=!st.wallet;
 function normSt(){
  st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
  st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],revivedMonth:null,packs:[],hints:0,rerolls:0},st.shop);
- st.shop.equipped=Object.assign({hat:null,glasses:null,neck:null,top:null,gloves:null,hand:null,pet:null,seat:null,bg:null,fur:'white',costume:null},st.shop.equipped);
+ st.shop.equipped=Object.assign({hat:null,glasses:null,neck:null,top:null,gloves:null,hand:null,pet:null,seat:null,bg:null,fur:'white',costume:null,outfit:null},st.shop.equipped);
  st.claimed=Object.assign({milestones:[],weeks:[],sets:[],perfectWeeks:[]},st.claimed);
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
 }
@@ -937,6 +949,14 @@ function migrate03(){
  if(m){st.wallet.bonus.push({date:todayKey(),amount:m,reason:'아이템 교체 환불'});migrateMsg=`예전 옷 ${n}개를 당근 ${m}개로 돌려드렸어요`}
  st.migrated03=true;saveSt()}
 migrate03();
+// 수정 요청 04 2.5: 통째로 산 코스튬은 그 세트의 모자·옷·소품 단품을 모두 가진 것으로 옮긴다 (한 번만). 입고 있던 코스튬은 세 단품을 입은 상태로
+function grantSet(id){const c=(window.COSTUMES||[]).find(x=>x.id===id);if(!c)return false;let n=0;setParts(c).forEach(p=>{if(!st.shop.owned.includes(p.id)){st.shop.owned.push(p.id);n++}});return n>0}
+function migrate04(){
+ if(st.migrated04)return;
+ (window.COSTUMES||[]).forEach(c=>{if(st.shop.owned.includes(c.id))grantSet(c.id)});
+ const c=costumeOf(st.shop.equipped.costume);if(c)setParts(c).forEach(p=>st.shop.equipped[p.slot]=p.id);
+ st.shop.equipped.costume=null;st.migrated04=true;saveSt()}
+migrate04();
 // 수정 요청 04 6.2: 입고 있던 이모지 모자·목도리 등은 그림이 나올 때까지 안 보인다. 한 번만 알린다 (산 것은 그대로, 그림이 생기면 다시 보인다)
 if(!st.wearSoonNoted){const off=WEAR_SLOTS.map(sl=>itemOf(st.shop.equipped[sl])).filter(x=>x&&!x.retired&&!wearReady(x));
  if(off.length)migrateMsg=(migrateMsg?migrateMsg+' · ':'')+`${off.map(x=>x.emoji+' '+x.name).join(', ')}는 곧 새 그림으로 돌아와요`;st.wearSoonNoted=true;saveSt()}
@@ -1076,26 +1096,27 @@ const slotLv=sl=>(SLOTS.find(x=>x[0]===sl)||[])[2]||1;
 const ITEMS=()=>(window.ITEMS||[]).filter(x=>!x.retired);
 const COSTUMES=()=>window.COSTUMES||[];
 const owns=it=>st.shop.owned.includes(it.id);
-const isCos=it=>!!it&&!!it.file;
-const isOn=it=>!wearReady(it)&&!isCos(it)?false:isCos(it)?st.shop.equipped.costume===it.id:it.slot==='fur'?st.shop.equipped.fur===it.fur:st.shop.equipped[it.slot]===it.id;
+const ownsSet=c=>setParts(c).every(owns),setFull=c=>setParts(c).reduce((a,p)=>a+p.price,0);
+// 세트 가격 = 아직 없는 단품 가격 합 × 0.9 (수정 요청 04 2.3)
+const setPrice=c=>Math.round(setParts(c).filter(p=>!owns(p)).reduce((a,p)=>a+p.price,0)*.9);
+// 이모지 아이템 (코스튬 세트·단품은 costumeSection 쪽 함수)
+const isOn=it=>!wearReady(it)?false:it.slot==='fur'?st.shop.equipped.fur===it.fur:st.shop.equipped[it.slot]===it.id;
 // 12월 한정 같은 기간 한정 판매: 그 달에만 샵에 나온다. 이미 산 사람은 계속 입는다
 const forSale=it=>!it.month||it.month===new Date().getMonth()+1||owns(it);
 // 입어보기: 산 것과 상관없이 슬롯별로 겹쳐 입혀 본다. 샵을 나가면 원래 옷으로 돌아온다
-function eqWith(t){const e={...st.shop.equipped};for(const sl in t){if(sl==='costume'){e.costume=t.costume;continue}const it=itemOf(t[sl]);if(!it)continue;if(sl==='fur')e.fur=it.fur;else e[sl]=it.id}return e}
+function eqWith(t){const e={...st.shop.equipped};for(const sl in t){if(sl==='set')continue;if(partOf(t[sl])){e[sl]=t[sl];continue}const it=itemOf(t[sl]);if(!it)continue;if(sl==='fur')e.fur=it.fur;else e[sl]=it.id}return e}
 function openShop(t){if(t)shopTab=t;go('shop')}
 function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;saveSt();toast(`${label} · 🥕 -${n}`);renderChips();return true}
-function wear(it,on){if(isCos(it)){st.shop.equipped.costume=on?it.id:null;delete tryOn.costume;saveSt();renderShop();return}if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
+function wear(it,on){if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
 function buyItem(it){if(owns(it)||!spend(it.price,`${it.emoji||''} ${it.name} 구매`.trim()))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
-const slotKey=it=>isCos(it)?'costume':it.slot;
-function tryItem(it){if(!isCos(it)&&!wearReady(it)){toast('새 종이공예 그림을 준비 중이에요');return}const k=slotKey(it);if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
+function tryItem(it){if(!wearReady(it)){toast('새 종이공예 그림을 준비 중이에요');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
 // 아이템 상태: [버튼 글자, 누르면 할 일, 카드 상태]
 function itemAct(it,lv,wallet){
- if(!isCos(it)&&!wearReady(it))return[owns(it)?'곧 새 그림':'준비 중',null,'soon'];
+ if(!wearReady(it))return[owns(it)?'곧 새 그림':'준비 중',null,'soon'];
  if(owns(it))return isOn(it)?[it.slot==='fur'?'기본 털로':'벗기',()=>wear(it,false),'on']:['입기',()=>wear(it,true),'own'];
- if(isCos(it)&&it.limited)return['🔥 '+it.limited+' 보상',null,'lim'];
  if(it.limited)return[(/연속/.test(it.limited)?'🔥 ':'🔒 ')+it.limited+' 보상',null,'lim'];
  if(it.lv)return[`Lv.${it.lv} 무료`,null,'lock'];
- if(!isCos(it)&&lv<slotLv(it.slot))return[`Lv.${slotLv(it.slot)}에 열려요`,null,'lock'];
+ if(lv<slotLv(it.slot))return[`Lv.${slotLv(it.slot)}에 열려요`,null,'lock'];
  if(wallet<it.price)return[`🥕 ${it.price-wallet}개 더 필요`,null,'short'];
  return['사기',()=>buyItem(it),'buy']}
 // 샵 카드 그림: 이모지 48px. 예전 SVG 아이템은 그 부분만 잘라 보여 주고, 스킨은 털 색 동그라미
@@ -1109,14 +1130,17 @@ const bunnyWave=el=>{const b=el&&el.querySelector('.rv');if(!b||b.classList.cont
 const bunnyJump=el=>{const b=el&&el.querySelector('.rv');if(!b)return;b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump');setTimeout(()=>b.classList.remove('jump'),1100)};
 function renderShop(){
  const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=`보유 당근 ${e.wallet}개`;box.textContent='';
- const tried=Object.keys(tryOn).map(sl=>sl==='costume'?costumeOf(tryOn.costume):itemOf(tryOn[sl])).filter(Boolean);
- const eq=eqWith(tryOn);$('#pBunny').innerHTML=rabbitView({level:si,outfit:eq,costume:eq.costume,badge:true,still:false,scene:true});
+ const trySet=costumeOf(tryOn.set),tried=Object.keys(tryOn).filter(sl=>sl!=='set'&&!(trySet&&partOf(tryOn[sl])&&partOf(tryOn[sl]).set===trySet)).map(sl=>partOf(tryOn[sl])||itemOf(tryOn[sl])).filter(Boolean);
+ const eq=eqWith(tryOn);$('#pBunny').innerHTML=rabbitView({level:si,outfit:eq,badge:true,still:false,scene:true});
  if(jumpNext){jumpNext=false;bunnyJump($('#pBunny'))}
  const info=$('#pInfo');info.textContent='';
- if(tried.length){const cost=tried.filter(x=>!owns(x)&&x.price).reduce((a,x)=>a+x.price,0);
-  info.append(mk('b',null,'입어 보는 중'),mk('span',null,tried.map(x=>`${x.emoji||''} ${x.name}`).join(' · ')+(cost?` · 모두 사면 🥕 ${cost}`:'')));
+ const nm=x=>x.set?`${x.set.name.split(' ')[0]} ${x.name}`:`${x.emoji||''} ${x.name}`;
+ if(tried.length||trySet){const cost=(trySet&&!ownsSet(trySet)?setPrice(trySet):0)+tried.filter(x=>!owns(x)&&x.price).reduce((a,x)=>a+x.price,0);
+  info.append(mk('b',null,'입어 보는 중'),mk('span',null,[...(trySet?[trySet.name+' 세트']:[]),...tried.map(nm)].join(' · ')+(cost?` · 모두 사면 🥕 ${cost}`:'')));
   const r=mk('button','minibtn','원래 옷으로');r.onclick=()=>{tryOn={};renderShop()};info.append(r)}
- else{const on=[...COSTUMES().filter(isOn),...ITEMS().filter(isOn)];info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.map(x=>`${x.emoji||''} ${x.name}`).join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어요'))}
+ else{const E=st.shop.equipped,o=partOf(E.outfit),ws=o&&!o.ready?o.set:null;
+  const on=[...(o?[ws?ws.name:nm(o)]:[]),...(ws?[]:['hat','hand'].map(sl=>partOf(E[sl])).filter(x=>x&&x.ready).map(nm)),...ITEMS().filter(isOn).map(nm)];
+  info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어요'))}
  const locked=lv<SHOP_LV&&!ownedOnly;$('#shopTabs').hidden=locked;$('#slotChips').hidden=locked||shopTab!=='deco';
  if(locked){const c=mk('div','card shoplock');c.append(mk('b',null,`샵은 Lv.2 ${STAGES[1].name}에 열려요`),mk('span',null,`누적 당근 ${STAGES[1].at}개 필요 · 지금 ${e.xp}개`));box.append(c);return}
  document.querySelectorAll('#shopTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===shopTab)));
@@ -1154,24 +1178,57 @@ function renderShop(){
   b.onclick=()=>{buyShield();renderShop()};r.append(t,b);box.append(r);
   box.append(mk('p','small',`되살리기 챌린지: 연속이 끊긴 날 3분 답변을 하면 되살려요 (한 달 1번${st.shop.revivedMonth===thisMonth()?' · 이번 달 사용함':''})`))}
 }
-// 코스튬 칸 (수정 요청 03 2.1): 토끼 썸네일, 이름, 구성, 가격. 썸네일은 loading=lazy라 보일 때 받는다
+// 코스튬 칸 (수정 요청 03 2.1, 04 2.4): 탭 세트 / 모자 / 옷·소품. 썸네일은 loading=lazy
+// 단품 탭에는 단품 그림이 있는(ready) 것만 나온다. 그림이 없는 세트는 세트로만 판다
+let cosTab='set';
+const setOn=c=>st.shop.equipped.outfit===c.id+':outfit';
+function wearSet(c,on){const E=st.shop.equipped;setParts(c).forEach(p=>{if(on)E[p.slot]=p.id;else if(E[p.slot]===p.id)E[p.slot]=null});tryOn={};saveSt();renderShop()}
+function buySet(c){const n=setPrice(c);if(!spend(n,`${c.name} 세트 구매`))return;setParts(c).forEach(p=>{if(!owns(p))st.shop.owned.push(p.id)});jumpNext=true;wearSet(c,true)}
+function wearPart(p,on){const E=st.shop.equipped;if(on)E[p.slot]=p.id;else if(E[p.slot]===p.id)E[p.slot]=null;delete tryOn[p.slot];delete tryOn.set;saveSt();renderShop()}
+function buyPart(p){if(owns(p)||!spend(p.price,`${p.set.name.split(' ')[0]} ${p.name} 구매`))return;st.shop.owned.push(p.id);jumpNext=true;wearPart(p,true)}
+function trySet(c){if(tryOn.set===c.id){setParts(c).forEach(p=>{if(tryOn[p.slot]===p.id)delete tryOn[p.slot]});delete tryOn.set}else{tryOn.set=c.id;setParts(c).forEach(p=>tryOn[p.slot]=p.id)}renderShop()}
+function tryPart(p){delete tryOn.set;if(tryOn[p.slot]===p.id)delete tryOn[p.slot];else tryOn[p.slot]=p.id;renderShop()}
+function cosThumb(src,label,onclick,pressed){const th=mk('button','ith');th.setAttribute('aria-label',`${label} 입어 보기`);th.setAttribute('aria-pressed',String(pressed));
+ const im=new Image();im.src=src;im.alt='';im.loading='lazy';im.decoding='async';th.append(im);th.onclick=onclick;return th}
 function costumeSection(lv,wallet){
- const sec=mk('section','cossec'),list=COSTUMES().filter(c=>(c.limited?owns(c):forSale(c))&&(!ownedOnly||owns(c)));
- const lims=COSTUMES().filter(c=>c.limited&&!owns(c)&&!ownedOnly);
- sec.append(mk('h3','shoph','Costumes'));
- if(!list.length&&!lims.length){sec.append(mk('div','card empty','아직 가진 코스튬이 없어요'));return sec}
- const grid=mk('div','igrid cosg');
- [...list,...lims].forEach(c=>{
-  const tr=tryOn.costume===c.id,[lab,fn,cls]=itemAct(c,lv,wallet),card=mk('div','icard cos '+cls+(tr?' try':''));
-  if(owns(c))card.append(mk('span','badge',isOn(c)?'착용 중':'보유'));else if(c.month)card.append(mk('span','badge lim',`🎄 ${c.month}월 한정`));
-  const th=mk('button','ith');th.setAttribute('aria-label',`${c.name} 입어 보기`);th.setAttribute('aria-pressed',String(tr));
-  const im=new Image();im.src=c.file;im.alt='';im.loading='lazy';im.decoding='async';th.append(im);th.onclick=()=>tryItem(c);
-  const pr=owns(c)?mk('span','pr mute','보유 중'):c.limited?mk('span','pr mute',`🔥 ${c.limited} 보상`):mk('span','pr',`🥕 ${c.price}`);
-  const row=mk('div','cbtns');
-  if(!isOn(c)){const t=mk('button','iact ghost',tr?'그만 입기':'입어보기');t.onclick=()=>tryItem(c);row.append(t)}
-  const b=mk('button','iact',lab);b.disabled=!fn;if(fn)b.onclick=fn;row.append(b);
-  card.append(th,mk('b',null,c.name),mk('span','cdesc',c.desc),pr,row);grid.append(card)});
- sec.append(grid);return sec}
+ const sec=mk('section','cossec');sec.append(mk('h3','shoph','Costumes'));
+ const tabs=mk('div','tabs ctabs');[['set','세트'],['hat','모자'],['wear','옷 · 소품']].forEach(([k,n])=>{const b=mk('button',null,n);b.setAttribute('aria-pressed',String(cosTab===k));b.onclick=()=>{cosTab=k;renderShop()};tabs.append(b)});sec.append(tabs);
+ if(cosTab==='set'){
+  const vis=c=>(c.limited?true:forSale(c)||ownsSet(c))&&(!ownedOnly||ownsSet(c)),ord=c=>c.limited&&!ownsSet(c)?1:0;
+  const grid=list=>{const g=mk('div','igrid cosg');list.sort((a,b)=>ord(a)-ord(b)).forEach(c=>g.append(setCard(c,wallet)));return g};
+  const main=COSTUMES().filter(c=>!c.group&&vis(c)),sport=COSTUMES().filter(c=>c.group==='sport'&&vis(c));
+  if(!main.length&&!sport.length){sec.append(mk('div','card empty','아직 가진 코스튬이 없어요'));return sec}
+  if(main.length)sec.append(grid(main));
+  if(sport.length){sec.append(mk('h4','shoph2','스포츠'),grid(sport))}
+  return sec}
+ const kinds=cosTab==='hat'?['hat']:['outfit','prop'];
+ const list=PARTS.filter(p=>kinds.includes(p.kind)&&p.ready&&!p.set.limited&&(forSale(p.set)||owns(p))&&(!ownedOnly||owns(p)));
+ if(!list.length){sec.append(mk('div','card empty',ownedOnly?'가진 단품이 없어요':'단품 그림을 준비 중이에요. 그림이 생기면 모자, 옷, 소품을 하나씩 사서 섞어 입을 수 있어요. 지금은 세트로 만나요'));return sec}
+ const g=mk('div','igrid cosg');list.forEach(p=>g.append(partCard(p,wallet)));sec.append(g);return sec}
+function setCard(c,wallet){
+ const all=ownsSet(c),on=setOn(c),tr=tryOn.set===c.id,have=setParts(c).filter(owns),price=setPrice(c);
+ const card=mk('div','icard cos '+(all?on?'on':'own':c.limited?'lim':wallet<price?'short':'buy')+(tr?' try':''));
+ if(all)card.append(mk('span','badge',on?'착용 중':'보유'));else if(c.month)card.append(mk('span','badge lim',`🎄 ${c.month}월 한정`));else if(have.length)card.append(mk('span','badge','일부 보유'));
+ card.append(cosThumb(c.file,c.name,()=>trySet(c),tr),mk('b',null,c.name),mk('span','cdesc',c.desc));
+ const pr=mk('span','pr');
+ if(all)pr.append(mk('span','mute','세트 완성'));
+ else if(c.limited)pr.append(mk('span','mute',`🔥 ${c.limited} 보상`));
+ else{pr.append(mk('s',null,`🥕 ${setFull(c)}`),document.createTextNode(` 🥕 ${price} `),mk('small','off','10% 할인'));if(have.length)pr.append(mk('small','exc',`보유한 ${have.map(p=>PART_NM[p.kind]).join('·')} 제외`))}
+ card.append(pr);
+ const row=mk('div','cbtns');
+ if(!on){const t=mk('button','iact ghost',tr?'그만 입기':'입어보기');t.onclick=()=>trySet(c);row.append(t)}
+ const b=mk('button','iact',all?on?'벗기':'입기':c.limited?'보상으로 받아요':wallet<price?`🥕 ${price-wallet}개 더 필요`:'세트 사기');
+ if(all)b.onclick=()=>wearSet(c,!on);else if(!c.limited&&wallet>=price)b.onclick=()=>buySet(c);else b.disabled=true;
+ row.append(b);card.append(row);return card}
+function partCard(p,wallet){
+ const o=owns(p),on=st.shop.equipped[p.slot]===p.id,tr=tryOn[p.slot]===p.id&&!tryOn.set;
+ const card=mk('div','icard cos part '+(o?on?'on':'own':wallet<p.price?'short':'buy')+(tr?' try':''));
+ if(o)card.append(mk('span','badge',on?'착용 중':'보유'));
+ card.append(cosThumb(p.file,p.name,()=>tryPart(p),tr),mk('b',null,p.name),mk('span','cdesc',`${p.set.name} · ${PART_NM[p.kind]}`),o?mk('span','pr mute','보유 중'):mk('span','pr',`🥕 ${p.price}`));
+ const row=mk('div','cbtns');if(!on){const t=mk('button','iact ghost',tr?'그만 입기':'입어보기');t.onclick=()=>tryPart(p);row.append(t)}
+ const b=mk('button','iact',o?on?'벗기':'입기':wallet<p.price?`🥕 ${p.price-wallet}개 더 필요`:'사기');
+ if(o)b.onclick=()=>wearPart(p,!on);else if(wallet>=p.price)b.onclick=()=>buyPart(p);else b.disabled=true;
+ row.append(b);card.append(row);return card}
 // 당근이 아닌 보상(방패, 카드, 한정 아이템)은 받은 목록에 적어 두고 한 번만 준다
 function claimRewards(){
  const e=econ(),got=[];
@@ -1179,7 +1236,8 @@ function claimRewards(){
   const g=MILE_GIFT[r];st.claimed.milestones.push(+r);
   if(g.shield){st.shop.shields=Math.min(2,st.shop.shields+g.shield);got.push(`${r}일 연속 · 연속 방패 1개`)}
   if(g.cards){st.cards.pending+=g.cards;if(g.rare)st.cards.rare+=g.rare;got.push(`${r}일 연속 · 표현 카드 ${g.cards}장`+(g.rare?' (레어)':''))}
-  if(g.item&&!st.shop.owned.includes(g.item)){st.shop.owned.push(g.item);got.push(`${r}일 연속 한정 · ${g.name}`)}}
+  if(g.item&&costumeOf(g.item)){if(grantSet(g.item))got.push(`${r}일 연속 한정 · ${g.name}`)}
+  else if(g.item&&!st.shop.owned.includes(g.item)){st.shop.owned.push(g.item);got.push(`${r}일 연속 한정 · ${g.name}`)}}
  const lv=stageOf(e.xp)+1;(window.ITEMS||[]).forEach(it=>{if(it.lv&&!it.retired&&lv>=it.lv&&!st.shop.owned.includes(it.id)){st.shop.owned.push(it.id);got.push(`Lv.${it.lv} 해금 · ${it.name}`)}});
  e.weeks.forEach(w=>{if(st.claimed.weeks.includes(w))return;st.claimed.weeks.push(w);st.cards.pending+=2;got.push('주간 미션 상자 · 표현 카드 2장')});
  // 주간 개근 당근은 econ()이 기록에서 계산한다. 여기서는 받은 주만 적어 둔다 (두 번 알리지 않게)

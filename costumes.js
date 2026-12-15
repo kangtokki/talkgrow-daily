@@ -1,23 +1,60 @@
-// TalkyGrow Daily 코스튬 (수정 요청 03, 2장): 옷 한 벌을 입은 토끼 그림 전체를 당근으로 산다
-// 형식: {id, file, name, desc, price, limited, month}
-// - file: assets/rabbit/ 아래 그림 (높이 900px, 배경 투명 webp)
-// - limited: 연속 보상으로만 얻는다. 샵에서 팔지 않는다 (price 없음)
-// - month: 그 달에만 판매. 이미 산 사람은 언제든 입는다
-// - 새 코스튬은 끝에 붙인다. id를 바꾸면 이미 산 코스튬이 사라진다
-window.COSTUMES = [
-  { id: 'cos-rain', file: 'assets/rabbit/cos-rain.webp', name: 'Rainy Day 우비', desc: '노란 우비, 장화, 우산', price: 40 },
-  { id: 'cos-pajama', file: 'assets/rabbit/cos-pajama.webp', name: 'Sleepy 잠옷', desc: '줄무늬 파자마, 수면 모자, 곰 인형', price: 45 },
-  { id: 'cos-gardener', file: 'assets/rabbit/cos-gardener.webp', name: 'Gardener 정원사', desc: '앞치마, 화분', price: 45 },
-  { id: 'cos-baker', file: 'assets/rabbit/cos-baker.webp', name: 'Baker 베이커', desc: '제빵사 모자, 앞치마, 바게트', price: 50 },
-  { id: 'cos-tennis', file: 'assets/rabbit/cos-tennis.webp', name: 'Tennis 테니스', desc: '헤어밴드, 트랙 재킷, 라켓', price: 55 },
-  { id: 'cos-artist', file: 'assets/rabbit/cos-artist.webp', name: 'Artist 화가', desc: '베레모, 물감 앞치마, 팔레트', price: 55 },
-  { id: 'cos-doctor', file: 'assets/rabbit/cos-doctor.webp', name: 'Doctor 의사', desc: '가운, 청진기, 차트', price: 60 },
-  { id: 'cos-firefighter', file: 'assets/rabbit/cos-firefighter.webp', name: 'Firefighter 소방관', desc: '헬멧, 방화복', price: 60 },
-  { id: 'cos-police', file: 'assets/rabbit/cos-police.webp', name: 'Police 경찰', desc: '경찰 모자, 제복', price: 60 },
-  { id: 'cos-busker', file: 'assets/rabbit/cos-busker.webp', name: 'Busker 버스킹', desc: '주황 비니, 후디, 기타', price: 60 },
-  { id: 'cos-pirate', file: 'assets/rabbit/cos-pirate.webp', name: 'Pirate 해적', desc: '해적 모자, 코트, 망원경', price: 65 },
-  { id: 'cos-explorer', file: 'assets/rabbit/cos-explorer.webp', name: 'Explorer 탐험가', desc: '사파리 모자, 조끼, 카메라', price: 70 },
-  { id: 'cos-hanbok', file: 'assets/rabbit/cos-hanbok.webp', name: 'Hanbok 한복', desc: '색동 저고리, 바지, 갓', price: 70 },
-  { id: 'cos-xmas', file: 'assets/rabbit/cos-xmas.webp', name: 'Christmas 크리스마스', desc: '산타 모자, 니트, 선물', price: 40, month: 12 },
-  { id: 'cos-astronaut', file: 'assets/rabbit/cos-astronaut.webp', name: 'Astronaut 우주비행사', desc: '우주복', limited: '30일 연속' },
-];
+// TalkyGrow Daily 코스튬 (수정 요청 03 2장, 04 2장·12장)
+// 세트 하나 = 모자(hat) + 옷(outfit) + 소품(prop). 단품으로 하나씩도 사고, 세트로 사면 단품 합계보다 10% 싸다
+// 형식: {id, file, name, desc, price, limited, month, group, parts:{hat, outfit, prop}}
+// - id: 세트 id. 단품 id는 '<세트 id>:hat' | ':outfit' | ':prop' (st.shop.owned에 들어간다)
+// - file: 세트를 다 입은 토끼 그림 (높이 900px, 배경 투명 webp). 단품 그림이 없는 세트는 이 그림 하나로 세트만 판다
+// - price: 세트 가격 (가진 단품이 없을 때). 단품 합계 = round(price / 0.9), 옷 50% · 모자 25% · 소품 25% (없는 칸의 몫은 옷에)
+//   세트를 살 때 실제 가격 = round(아직 없는 단품 가격 합 × 0.9). 숫자는 여기에 적어 두고 화면에서 다시 계산하지 않는다
+// - parts.<칸>: {name, price, ready, dx, dy, scale, rotate}
+//   ready: 단품 그림 파일이 있으면 true. 파일은 assets/rabbit/parts/<id에서 cos- 뺀 이름>-<hat|outfit|prop>.webp
+//   옷 그림은 "옷만 입은 토끼" 전체(높이 900px), 모자·소품은 그 물건만 (긴 변 400px). dx, dy, scale, rotate는 붙는 자리 보정값
+// - limited: 연속 보상으로만 얻는다 (price 없음). month: 그 달에만 판매. group: 'sport'는 샵에서 스포츠 묶음
+// - 새 세트는 끝에 붙인다. id를 바꾸면 이미 산 코스튬이 사라진다
+(function () {
+  const P = (name, price) => ({ name, price, ready: false });
+  window.COSTUMES = [
+    { id: 'cos-rain', file: 'assets/rabbit/cos-rain.webp', name: 'Rainy Day 우비', desc: '노란 우비, 장화, 우산', price: 40,
+      parts: { outfit: P('우비 + 장화', 33), prop: P('우산', 11) } },
+    { id: 'cos-pajama', file: 'assets/rabbit/cos-pajama.webp', name: 'Sleepy 잠옷', desc: '줄무늬 파자마, 수면 모자, 곰 인형', price: 45,
+      parts: { hat: P('수면 모자', 13), outfit: P('줄무늬 파자마', 24), prop: P('곰 인형', 13) } },
+    { id: 'cos-gardener', file: 'assets/rabbit/cos-gardener.webp', name: 'Gardener 정원사', desc: '앞치마, 화분', price: 45,
+      parts: { outfit: P('정원사 앞치마', 37), prop: P('화분', 13) } },
+    { id: 'cos-baker', file: 'assets/rabbit/cos-baker.webp', name: 'Baker 베이커', desc: '제빵사 모자, 앞치마, 바게트', price: 50,
+      parts: { hat: P('제빵사 모자', 14), outfit: P('줄무늬 앞치마', 28), prop: P('바게트', 14) } },
+    { id: 'cos-tennis', file: 'assets/rabbit/cos-tennis.webp', name: 'Tennis 테니스', desc: '헤어밴드, 트랙 재킷, 라켓', price: 55,
+      parts: { hat: P('헤어밴드', 15), outfit: P('트랙 재킷 + 반바지', 31), prop: P('라켓', 15) } },
+    { id: 'cos-artist', file: 'assets/rabbit/cos-artist.webp', name: 'Artist 화가', desc: '베레모, 물감 앞치마, 팔레트', price: 55,
+      parts: { hat: P('베레모', 15), outfit: P('물감 앞치마', 31), prop: P('팔레트 + 붓', 15) } },
+    { id: 'cos-doctor', file: 'assets/rabbit/cos-doctor.webp', name: 'Doctor 의사', desc: '가운, 청진기, 차트', price: 60,
+      parts: { outfit: P('가운 + 청진기', 50), prop: P('차트', 17) } },
+    { id: 'cos-firefighter', file: 'assets/rabbit/cos-firefighter.webp', name: 'Firefighter 소방관', desc: '헬멧, 방화복', price: 60,
+      parts: { hat: P('소방 헬멧', 17), outfit: P('방화복', 50) } },
+    { id: 'cos-police', file: 'assets/rabbit/cos-police.webp', name: 'Police 경찰', desc: '경찰 모자, 제복', price: 60,
+      parts: { hat: P('경찰 모자', 17), outfit: P('제복', 50) } },
+    { id: 'cos-busker', file: 'assets/rabbit/cos-busker.webp', name: 'Busker 버스킹', desc: '주황 비니, 후디, 기타', price: 60,
+      parts: { hat: P('주황 비니', 17), outfit: P('남색 후디', 33), prop: P('기타', 17) } },
+    { id: 'cos-pirate', file: 'assets/rabbit/cos-pirate.webp', name: 'Pirate 해적', desc: '해적 모자, 코트, 망원경', price: 65,
+      parts: { hat: P('해적 모자', 18), outfit: P('해적 코트', 36), prop: P('망원경', 18) } },
+    { id: 'cos-explorer', file: 'assets/rabbit/cos-explorer.webp', name: 'Explorer 탐험가', desc: '사파리 모자, 조끼, 카메라', price: 70,
+      parts: { hat: P('사파리 모자', 20), outfit: P('탐험 조끼', 38), prop: P('카메라', 20) } },
+    { id: 'cos-hanbok', file: 'assets/rabbit/cos-hanbok.webp', name: 'Hanbok 한복', desc: '색동 저고리, 바지, 갓', price: 70,
+      parts: { hat: P('갓', 20), outfit: P('색동 한복', 58) } },
+    { id: 'cos-xmas', file: 'assets/rabbit/cos-xmas.webp', name: 'Christmas 크리스마스', desc: '산타 모자, 니트, 선물', price: 40, month: 12,
+      parts: { hat: P('산타 모자', 11), outfit: P('니트 + 목도리', 22), prop: P('선물 상자', 11) } },
+    { id: 'cos-astronaut', file: 'assets/rabbit/cos-astronaut.webp', name: 'Astronaut 우주비행사', desc: '우주복 (헬멧 포함)', limited: '30일 연속',
+      parts: { outfit: P('우주복', 0) } },
+    // ---------- 스포츠 (수정 요청 04 12장). 단품 그림이 아직 없어서 세트로만 판다 ----------
+    { id: 'cos-soccer', file: 'assets/rabbit/cos-soccer.webp', name: 'Soccer Star 축구 선수', desc: '줄무늬 유니폼, 축구공', price: 55, group: 'sport',
+      parts: { outfit: P('축구 유니폼', 46), prop: P('축구공', 15) } },
+    { id: 'cos-basketball', file: 'assets/rabbit/cos-basketball.webp', name: 'Hoops 농구 선수', desc: '농구 유니폼, 농구공', price: 55, group: 'sport',
+      parts: { outfit: P('농구 유니폼', 46), prop: P('농구공', 15) } },
+    { id: 'cos-badminton', file: 'assets/rabbit/cos-badminton.webp', name: 'Badminton 배드민턴', desc: '민트 운동복, 라켓, 셔틀콕', price: 55, group: 'sport',
+      parts: { outfit: P('민트 운동복', 46), prop: P('라켓 + 셔틀콕', 15) } },
+    { id: 'cos-yoga', file: 'assets/rabbit/cos-yoga.webp', name: 'Yoga 요가', desc: '요가복, 요가 매트', price: 50, group: 'sport',
+      parts: { outfit: P('요가복', 42), prop: P('요가 매트', 14) } },
+    { id: 'cos-runner', file: 'assets/rabbit/cos-runner.webp', name: 'Runner 러너', desc: '바이저, 러닝복, 운동화', price: 55, group: 'sport',
+      parts: { hat: P('바이저', 15), outfit: P('러닝복', 46) } },
+    { id: 'cos-swim', file: 'assets/rabbit/cos-swim.webp', name: 'Swimmer 수영', desc: '수영모, 물안경, 수영복', price: 60, group: 'sport',
+      parts: { hat: P('수영모 + 물안경', 17), outfit: P('수영복', 50) } },
+  ];
+})();
