@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TalkyGrow Daily</title>
-<meta name="description" content="매일 영어로 1분 말하고, 당근을 모아 아기 버니를 래빗으로 키우는 스피킹 습관 앱">
+<meta name="description" content="매일 영어 질문 하나에 1분 말하고, 당근을 모아 토끼를 Golden Mic까지 키우는 TalkyGrow 스피킹 습관 앱">
 <meta name="theme-color" content="#fbf7ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -315,7 +315,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @media (min-width:1100px){
  .head{grid-template-columns:320px minmax(0,1fr) auto;column-gap:32px}
  .head{--lh:72px}.brand .day{font-size:11px;padding:4px 8px 3px}
- .rgrid{grid-template-columns:minmax(0,1fr) 420px}
+ .rgrid{grid-template-columns:minmax(0,1fr) 420px}.rgrid #secCal{order:0}
  .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
  .colC{display:flex;align-items:stretch}
  .lower{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
@@ -329,6 +329,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .vhead{margin:8px 0 0}.vhead h2{font-size:26px;line-height:1.05;margin:2px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .vhead h2 small{font-family:Pretendard,system-ui,sans-serif;text-transform:none;font-size:14px;color:var(--mute);font-weight:800;letter-spacing:-.01em}
 .rgrid{display:grid;gap:32px;align-items:start}
+.rgrid #secCal{order:-1}
+#secDex{margin-top:48px}
 .more{display:block;margin-top:10px;text-align:center;font-size:14px;font-weight:800;color:var(--bluetx);padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
 </style>
 <section id="home">
@@ -534,6 +536,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .xsay{position:absolute;right:8px;top:30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sunk)}.xsay .i{width:16px;height:16px}
 .xcard.back{align-items:center;justify-content:center;background:var(--sunk);border-style:dashed}.xcard.back b{font-size:28px;font-weight:900;color:var(--mute)}.xcard.back .xr{position:absolute;top:10px;left:10px}
 .ncard{display:grid;gap:8px;max-width:320px;margin:12px auto 0}.ncard .xcard{min-height:0}
+.cele .xcard p.xex{margin:4px 0 0;color:var(--mute);font-size:12px;font-weight:400}.cele .xcard{text-align:left}
 .cardbadge{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--sunlite);font-size:13px;font-weight:700}.cardbadge b{font-weight:900;color:var(--suntx);margin-right:2px}
 .dexn{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:999px;background:var(--tomato);color:#fff;font-size:10px;font-weight:900;vertical-align:1px}
 .tabbar a{position:relative}.tabbar .dexn{position:absolute;top:0;left:calc(50% + 6px);margin:0}
