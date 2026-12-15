@@ -210,6 +210,18 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .voice{margin-left:auto;display:flex;border:1.5px solid var(--line);border-radius:14px;padding:2px;background:var(--surface)}
 .tools .voice button{min-height:34px;padding:0 10px;font-size:13px;border:0;border-radius:8px;background:transparent}
 .tools .voice button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+.tools .voice .vgear{font-size:15px;padding:0 8px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.vdlg{width:min(480px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 48px));padding:18px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
+.vdlg::backdrop{background:rgba(10,12,24,.45)}
+.vdh{display:flex;align-items:center;justify-content:space-between;gap:8px}.vdh b{font-size:18px;font-weight:900}
+.vlist{display:grid;gap:6px;margin:10px 0}
+.vrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px}
+.vrow.on{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue) inset}
+.vrow label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:800}
+.vrow label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow small{flex:none;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;background:var(--sunk);color:var(--mute)}
+.vrow small.m{background:light-dark(#e3ebff,#25335e);color:var(--bluetx)}.vrow small.f{background:light-dark(#ffe6ee,#4a2433);color:light-dark(#b0244f,#ff9fbd)}
+.vhow{margin:8px 0 0;padding:10px 12px 10px 26px;border-radius:12px;background:var(--sunk);font-size:12px;line-height:1.55}
 .vnote{margin:12px 0 0;font-size:12px;color:var(--mute);line-height:1.5}
 .vnote summary{cursor:pointer;font-weight:700;list-style:none}
 .vnote summary::-webkit-details-marker{display:none}
@@ -361,16 +373,16 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
        <button id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>듣기</button>
        <button id="reroll"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>다른 질문</button>
        <div class="voice" role="group" aria-label="읽어주기 목소리">
-        <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button>
+        <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button><button class="vgear" id="vpick" aria-label="목소리 직접 고르기" title="목소리 직접 고르기">⚙</button>
        </div>
       </div>
       <details class="vnote">
        <summary id="vname">목소리 불러오는 중</summary>
-       <ul>
-        <li><b>아이폰·아이패드</b>: 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → 미국 영어 → Ava, Evan의 <b>향상된 음성</b> 다운로드</li>
-        <li><b>Mac</b>: 시스템 설정 → 손쉬운 사용 → 읽기 및 말하기 → 시스템 음성 → 음성 관리 → 영어(미국) → Ava(프리미엄), Evan(향상된) 다운로드</li>
-        <li><b>안드로이드</b>: 설정 → 텍스트 음성 변환(TTS) → Google 음성 엔진 → 영어(미국) 음성 데이터 설치</li>
-        <li><b>윈도우</b>: Edge 브라우저로 열면 자연스러운 Microsoft 목소리(Aria, Guy)가 나와요</li>
+       <ul class="vhow">
+        <li><b>Mac</b>: 시스템 설정 → 손쉬운 사용 → 읽기 및 말하기 → 시스템 목소리 → 목소리 관리 → 영어(미국)에서 여자는 Ava, 남자는 Evan, Nathan, Tom 중 하나 내려받기</li>
+        <li><b>iPhone·iPad</b>: 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → 영어(미국)에서 Ava, Evan 같은 목소리의 향상된 음성 내려받기</li>
+        <li><b>Android</b>: 설정 → 텍스트 음성 변환(TTS) → Google 음성 엔진 → 영어(미국) 음성 데이터 설치</li>
+        <li><b>Windows</b>: Edge 브라우저로 열면 Microsoft 남자 목소리(Guy, Christopher, Eric)와 여자 목소리(Aria, Jenny)가 기본으로 있어요</li>
         <li>받은 뒤 앱을 새로고침하면 가장 자연스러운 목소리를 자동으로 골라요</li>
        </ul>
       </details>
@@ -707,6 +719,12 @@ body{padding-bottom:80px}
 </section>
 
 </div>
+<dialog class="vdlg" id="vdlg" aria-labelledby="vdlgT">
+ <div class="vdh"><b id="vdlgT">목소리 고르기</b><button class="minibtn" id="vdlgX">닫기</button></div>
+ <p class="small">이 기기의 미국 영어 목소리예요. 성별은 이름으로 추정했어요.</p>
+ <div class="vlist" id="vlist"></div>
+ <ul class="vhow" id="vhow2"></ul>
+</dialog>
 <div class="toast" id="toast" hidden></div>
 
 <script src="questions.js"></script>
@@ -1275,29 +1293,50 @@ function delSession(s){
 }
 
 // ================= voice (US) =================
-// 로봇 같은 음성(Fred, 효과음 음성, 구형 Eloquence 음성)은 쓰지 않는다
-const BADV=/\b(fred|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|junior|kathy|organ|superstar|ralph|trinoids|whisper|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
-const FEMALE=/\b(ava|zoe|allison|samantha|susan|victoria|nicky|joelle|noelle|jenny|aria|michelle|emma|ana|sara|zira|google us english|female)\b|x-(sfg|tpc|tpf|iob|iog)/i;
-const MALE=/\b(evan|nathan|tom|aaron|alex|david|mark|guy|christopher|eric|andrew|brian|roger|steffan|davis|tony|jason|male)\b|x-(tpd|iol|iom)/i;
+// 효과음 같은 음성(Bubbles, Zarvox 등)은 쓰지 않는다. 오래된 Eloquence 음성(Fred, Reed, Eddy 등)은 품질이 낮아도 남자 목소리로 쓸 수 있게 남겨 둔다
+const BADV=/\b(bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|organ|superstar|trinoids|whisper|zarvox)\b/i;
+const MALE=/\b(alex|aaron|evan|nathan|tom|fred|reed|eddy|rocko|ralph|junior|albert|grandpa|daniel|david|mark|guy|christopher|eric|andrew|brian|roger|steffan|davis|tony|jason|ryan|brandon|male)\b|x-(tpd|iol|iom)/i;
+const FEMALE=/\b(samantha|allison|ava|susan|zoe|nicky|joelle|noelle|kathy|shelley|sandy|flo|grandma|victoria|karen|moira|tessa|jenny|aria|michelle|emma|ana|sara|zira|google us english|female)\b|x-(sfg|tpc|tpf|iob|iog)/i;
 let voices=[];
+// 목소리 목록은 브라우저에 따라 늦게 온다. voiceschanged가 오면 다시 읽고, 버튼을 누를 때마다 새로 읽는다
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang))}catch(e){voices=[]}try{renderVoice()}catch(e){}}
-try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-// 음질 점수: 낮을수록 자연스럽다 (Natural/Neural > 프리미엄 > 향상된 > Google > 기본 Apple)
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+// 음질 점수: 낮을수록 자연스럽다 (Natural/Neural > 프리미엄 > 향상된 > Google > 기본 Apple > Eloquence)
 const vq=v=>{const n=v.name;if(BADV.test(n))return 9;if(/natural|neural/i.test(n)||/microsoft .+ online/i.test(n))return 0;if(/premium|프리미엄/i.test(n))return 1;
- if(/enhanced|향상/i.test(n))return 2;if(/google/i.test(n))return 3;if(/\b(ava|zoe|allison|evan|nathan|tom|samantha|aaron|susan)\b/i.test(n))return 4;return 5};
-const sexOf=v=>{const n=v.name+' '+v.voiceURI;return FEMALE.test(n)&&!MALE.test(v.name)?'f':MALE.test(n)&&!FEMALE.test(v.name)?'m':''};
-function voiceFor(g){if(!voices.length)loadVoices();
+ if(/enhanced|향상/i.test(n))return 2;if(/google/i.test(n))return 3;if(/\b(ava|zoe|allison|evan|nathan|tom|samantha|aaron|susan)\b/i.test(n))return 4;
+ if(/eloquence/i.test(v.voiceURI)||/\b(reed|eddy|rocko|grandpa|grandma|flo|sandy|shelley)\b/i.test(n))return 6;if(/\b(fred|ralph|kathy)\b/i.test(n))return 7;if(/\b(albert|junior)\b/i.test(n))return 8;return 5};
+// 성별 추정: 이름(과 voiceURI)으로. 둘 다 걸리면 이름을 믿는다
+const sexOf=v=>{const n=v.name,u=n+' '+v.voiceURI;if(MALE.test(n)&&!FEMALE.test(n))return'm';if(FEMALE.test(n)&&!MALE.test(n))return'f';return MALE.test(u)&&!FEMALE.test(u)?'m':FEMALE.test(u)&&!MALE.test(u)?'f':''};
+// 고르는 순서: 직접 고른 목소리(st.voiceName) → 원하는 성별에서 가장 자연스러운 것 → 없으면 가장 자연스러운 목소리 (남자는 pitch 0.75로 낮춰서)
+function voiceFor(g){loadVoicesQuiet();
  const ok=voices.filter(v=>vq(v)<9).sort((a,b)=>vq(a)-vq(b));
- const want=ok.filter(v=>sexOf(v)===g),any=ok.filter(v=>!sexOf(v));
- const v=want[0]||any[0]||ok[0]||null;return{v,found:!!want.length,q:v?vq(v):9}}
-function sayUS(text){try{speechSynthesis.cancel();const {v,found}=voiceFor(st.voice);
- if(!found&&voices.length)toast(st.voice==='m'?'이 기기에 자연스러운 남자 목소리가 없어서 다른 목소리로 읽어요':'이 기기에 자연스러운 여자 목소리가 없어서 다른 목소리로 읽어요');
- const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(v)u.voice=v;u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){toast('음성을 재생할 수 없어요')}}
-function renderVoice(){document.querySelectorAll('.voice button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.voice)));
- const el=$('#vname');if(!el)return;const {v,found,q}=voiceFor(st.voice);el.textContent='';
+ if(st.voiceName){const p=ok.find(v=>v.name===st.voiceName);if(p)return{v:p,found:true,picked:true,q:vq(p),pitch:1}}
+ const want=ok.filter(v=>sexOf(v)===g);if(want.length)return{v:want[0],found:true,q:vq(want[0]),pitch:1};
+ const other=ok.filter(v=>sexOf(v)!==(g==='m'?'f':'m')),v=(g==='m'?ok[0]:other[0]||ok[0])||null;
+ return{v,found:false,q:v?vq(v):9,pitch:g==='m'&&v?.75:1}}
+function loadVoicesQuiet(){try{const a=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));if(a.length)voices=a}catch(e){}}
+function sayUS(text,voice){try{speechSynthesis.cancel();const r=voice?{v:voice,found:true,pitch:1}:voiceFor(st.voice);
+ if(!voice&&!r.found&&voices.length){
+  if(st.voice==='m'){if(!st.lowVoiceNoted){st.lowVoiceNoted=true;saveSt();toast('이 기기에는 남자 목소리가 없어서 낮은 목소리로 읽어요. 설정에서 남자 목소리를 내려받으면 더 자연스러워요',5000)}}
+  else toast('이 기기에 여자 목소리가 없어서 다른 목소리로 읽어요')}
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(r.v)u.voice=r.v;u.rate=1;u.pitch=r.pitch;speechSynthesis.speak(u)}catch(e){toast('음성을 재생할 수 없어요')}}
+function renderVoice(){document.querySelectorAll('.voice button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.voice)));
+ const el=$('#vname');if(!el)return;const {v,found,q,picked}=voiceFor(st.voice);el.textContent='';
  if(!v){el.textContent='이 기기에는 미국 영어 목소리가 없어요 · ';el.append(mk('u',null,'목소리 받는 법'));return}
- el.append(document.createTextNode(`목소리: ${v.name.replace(/\s*\(.*\)\s*$/,'')}${found?'':' (대신 사용 중)'} · `));
- el.append(mk('u',null,q<=2&&found?'다른 목소리 받는 법':'더 자연스러운 목소리 받는 법'))}
+ el.append(document.createTextNode(`목소리: ${v.name.replace(/\s*\(.*\)\s*$/,'')}${picked?' (직접 고름)':found?'':st.voice==='m'?' (낮춰서 읽기)':' (대신 사용 중)'} · `));
+ el.append(mk('u',null,st.voice==='m'&&!found?'남자 목소리 받는 법':q<=2&&found?'다른 목소리 받는 법':'더 자연스러운 목소리 받는 법'))}
+// ⚙ 목소리 직접 고르기: 이 기기의 미국 영어 목소리 전체, 추정 성별, 들어보기
+function openVoicePicker(){loadVoices();const d=$('#vdlg'),box=$('#vlist');box.textContent='';
+ const list=voices.filter(v=>vq(v)<9).sort((a,b)=>(sexOf(a)||'z').localeCompare(sexOf(b)||'z')||vq(a)-vq(b)||a.name.localeCompare(b.name));
+ const row=(v,name,sx)=>{const r=mk('div','vrow'+((v?v.name:'')===(st.voiceName||'')?' on':''));const lb=mk('label'),rb=document.createElement('input');rb.type='radio';rb.name='vpick';rb.checked=(v?v.name:'')===(st.voiceName||'');
+  rb.onchange=()=>{st.voiceName=v?v.name:null;if(v&&sexOf(v))st.voice=sexOf(v);saveSt();renderVoice();box.querySelectorAll('.vrow').forEach(x=>x.classList.remove('on'));r.classList.add('on')};
+  lb.append(rb,mk('span',null,name));r.append(lb);if(sx!=null)r.append(mk('small',sx,sx==='m'?'남자':sx==='f'?'여자':'모름'));
+  const t=mk('button','minibtn','들어보기');t.onclick=()=>sayUS("Hi! I'll read your questions.",v||undefined);r.append(t);box.append(r)};
+ row(null,'자동 (여자/남자 버튼에 맞춰 고름)',null);
+ if(!list.length)box.append(mk('p','small','이 브라우저에는 미국 영어 목소리가 없어요. 아래 방법으로 내려받아 주세요'));
+ list.forEach(v=>row(v,v.name.replace(/\s*\(.*\)\s*$/,''),sexOf(v)));
+ const h=$('#vhow2');h.textContent='';$('.vhow').querySelectorAll('li').forEach(li=>h.append(li.cloneNode(true)));
+ if(d.showModal)d.showModal();else d.setAttribute('open','')}
 
 // ================= session =================
 const CIRC=2*Math.PI*54;const fg=$('#ring .fg');fg.style.strokeDasharray=CIRC;
@@ -1705,9 +1744,14 @@ function renderCoach(text,secs){
 }
 
 // ================= misc =================
-let toT=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,2200)}
+let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.mode=+b.dataset.m;saveSt();renderHome()});
-document.querySelectorAll('.voice button').forEach(b=>b.onclick=()=>{st.voice=b.dataset.v;saveSt();renderVoice();sayUS("Hi! I'll read your questions.")});
+document.querySelectorAll('.voice button[data-v]').forEach(b=>b.onclick=()=>{st.voice=b.dataset.v;
+ // 직접 고른 목소리가 다른 성별이면 풀고 버튼에 맞춘다
+ const p=st.voiceName&&voices.find(v=>v.name===st.voiceName);if(p&&sexOf(p)!==st.voice)st.voiceName=null;
+ saveSt();loadVoices();sayUS("Hi! I'll read your questions.")});
+$('#vpick').onclick=openVoicePicker;$('#vdlgX').onclick=()=>{const d=$('#vdlg');d.close?d.close():d.removeAttribute('open')};
+$('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 $('#reroll').onclick=()=>{if(st.today.rerolled){if(!st.shop.rerolls)return;st.shop.rerolls--;st.today.qid=draw();saveSt();renderHome();toast(`다른 질문권을 썼어요 · 남은 ${st.shop.rerolls}개`);return}
  st.today.qid=draw();st.today.rerolled=true;saveSt();renderHome();toast(st.shop.rerolls?`다른 질문은 하루 한 번이에요 · 다른 질문권 ${st.shop.rerolls}개`:'다른 질문은 하루 한 번이에요')};
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
