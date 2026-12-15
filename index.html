@@ -137,21 +137,19 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .flame .fe{font-size:26px}
 .smsg{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
 p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-height:1.35}.sleft b{font-weight:900;color:var(--bluetx);font-variant-numeric:tabular-nums}
-.spath{display:flex;align-items:flex-start;margin:14px 0 2px;gap:0}
-.sn{flex:none;display:grid;justify-items:center;gap:4px;width:52px;text-align:center}
-.sn i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.03em;background:var(--sunk);color:var(--mute);font-variant-numeric:tabular-nums}
-.sn small{font-size:11px;font-weight:800;color:var(--mute);line-height:1.2;word-break:keep-all}
-.sn.done i{background:var(--blue);color:#fff}
-.sn.today i{background:transparent;border:2px dashed var(--bluetx);color:var(--bluetx)}
-.sn.next i{background:var(--surface);border:2px solid var(--blue);color:var(--bluetx);animation:pulse 1.6s ease-in-out infinite}
-.sn.goal i{background:var(--sunlite);color:var(--suntx)}
-.sn.done small,.sn.next small,.sn.today small{color:var(--bluetx)}
-.sl{flex:1;height:2px;margin-top:18px;min-width:6px;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 9px)}
-.sl.solid{background:var(--blue)}
+/* 다음 목표 한 줄 + 얇은 막대 (수정 요청 04 10.1) */
+.sgoal{margin:14px 0 0}
+.sgoal p{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--mute)}.sgoal p b{color:var(--ink);font-weight:900}
+.sgoal .gbar{height:6px;border-radius:999px;background:var(--sunk);overflow:hidden}.sgoal .gbar i{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .6s}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 5px rgba(36,83,214,.15)}}
-.wkm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
-.wkm b{color:var(--ink);font-weight:900;font-size:13px}
-.wkb{display:flex;gap:3px}.wkb i{width:14px;height:8px;border-radius:4px;background:var(--sunk)}.wkb i.on{background:var(--blue)}
+/* 주간 미션: 월~일 7칸 점. 5칸이면 미션 완료, 7칸이면 개근 +5 (수정 요청 04 10.2) */
+.wkm{margin-top:14px;padding-top:14px;border-top:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.wkm .wh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.wkm b{color:var(--ink);font-weight:900;font-size:13px}.wkm .wh span{text-align:right}.wkm .wh span.ok{color:var(--leaf);font-weight:900}
+.wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wkd span{display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:800}
+.wkd i{width:24px;height:24px;border-radius:50%;background:var(--sunk);display:block}
+.wkd .on i{background:var(--blue)}.wkd .now i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--blue)}.wkd .fut{opacity:.5}
 .cele .gl,.cele .gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .cele .gl span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
 .cele .gifts span{font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:#fff;color:#1a1810}
@@ -417,7 +415,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="ctl"><span class="emo" aria-hidden="true">🔥</span><h2>연속 기록</h2></div>
     <div class="hbig"><span class="flame" id="flame"></span><b id="streakBig"></b></div>
     <p class="smsg" id="streakMsg"></p><p class="sleft" id="streakLeft" hidden></p>
-    <div class="spath" id="spath" aria-label="연속 경로"></div>
+    <div class="sgoal" id="sgoal"></div>
     <div class="wkm" id="wkm"></div>
     <div class="shd cfoot" id="shd"></div>
    </div>
@@ -827,7 +825,7 @@ function normSt(){
  st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
  st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],revivedMonth:null,packs:[],hints:0,rerolls:0},st.shop);
  st.shop.equipped=Object.assign({hat:null,glasses:null,neck:null,top:null,gloves:null,hand:null,pet:null,seat:null,bg:null,fur:'white',costume:null},st.shop.equipped);
- st.claimed=Object.assign({milestones:[],weeks:[],sets:[]},st.claimed);
+ st.claimed=Object.assign({milestones:[],weeks:[],sets:[],perfectWeeks:[]},st.claimed);
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
 }
 normSt();
@@ -861,7 +859,8 @@ const kOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getU
 const weekKey=k=>{const n=dnum(k);return kOf(n-(new Date(n*864e5).getUTCDay()+6)%7)}; // 그 주 월요일
 // 마일스톤 (기획서 2.4). 처음 도달했을 때 한 번만 준다
 const MILE_CARROT={2:2,7:10,21:20,30:30,100:100};
-const MILE_GIFT={3:{shield:1},5:{cards:1,rare:1},7:{cards:3},14:{item:'hat-beanie-tg',name:'🧢 TalkyGrow 캡'},30:{item:'cos-astronaut',name:'Astronaut 우주비행사 코스튬'},50:{item:'bg-nyroof',name:'New York Rooftop 배경'}};
+const MILE_GIFT={3:{shield:1},14:{item:'hat-beanie-tg',name:'🧢 TalkyGrow 캡'},30:{item:'cos-astronaut',name:'Astronaut 우주비행사 코스튬'},50:{item:'bg-nyroof',name:'New York Rooftop 배경'}};
+// 5일 레어 카드, 7일 보물 상자는 없앴다 (수정 요청 04 10.1). 이미 받은 것은 그대로
 // 100일 보상 코스튬은 다음에 만든다 (예전 100 DAYS 후디 자리). 그때 MILE_GIFT[100]에 넣는다
 // 당근 장부. 저장하지 않고 기록에서 매번 계산한다 (기록과 어긋나지 않게)
 // - 하루 기본 1분 +1 / 3분 +2, 연속 보너스, 재도전 보너스 +1: 그날 한 번만
@@ -876,9 +875,9 @@ function econ(){
   if(rec[d]){add(d,rec[d].base===2?'3분 답변':'1분 답변',rec[d].base);const b=streakBonus(run);if(b)add(d,'연속 보너스',b);if(rec[d].retry)add(d,'재도전 보너스',1)}
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run])}});
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
- const weeks=[];for(const w in wk)if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10);weeks.push(w)}
+ const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10);weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5);perfect.push(w)}}
  st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount));
- return{xp,wallet:Math.max(0,xp-st.wallet.spent),parts,mile,weeks,best,runAt,rec,shield,wk};
+ return{xp,wallet:Math.max(0,xp-st.wallet.spent),parts,mile,weeks,perfect,best,runAt,rec,shield,wk};
 }
 const carrotsTotal=()=>econ().xp;
 function streakInfo(){
@@ -1082,6 +1081,8 @@ function claimRewards(){
   if(g.item&&!st.shop.owned.includes(g.item)){st.shop.owned.push(g.item);got.push(`${r}일 연속 한정 · ${g.name}`)}}
  const lv=stageOf(e.xp)+1;(window.ITEMS||[]).forEach(it=>{if(it.lv&&!it.retired&&lv>=it.lv&&!st.shop.owned.includes(it.id)){st.shop.owned.push(it.id);got.push(`Lv.${it.lv} 해금 · ${it.name}`)}});
  e.weeks.forEach(w=>{if(st.claimed.weeks.includes(w))return;st.claimed.weeks.push(w);st.cards.pending+=2;got.push('주간 미션 상자 · 표현 카드 2장')});
+ // 주간 개근 당근은 econ()이 기록에서 계산한다. 여기서는 받은 주만 적어 둔다 (두 번 알리지 않게)
+ let pw=false;e.perfect.forEach(w=>{if(!st.claimed.perfectWeeks.includes(w)){st.claimed.perfectWeeks.push(w);pw=true}});if(pw)saveSt();
  if(got.length)saveSt();return got;
 }
 // 예전 계산법(하루 1개, 3분이면 2개). 처음 한 번 새 계산과 비교해 줄어들면 차이를 보정해 준다
@@ -1094,13 +1095,13 @@ function migrateCarrots(){
 // 연속 보너스 (기획서 2.2): 하루 첫 녹음에 기본 당근에 더해 준다
 const streakBonus=n=>n>=30?5:n>=14?3:n>=7?2:n>=3?1:0;
 // 연속 마일스톤 (기획서 2.4): 경로와 문구에 쓰는 짧은 이름
-const MILES=[[2,'🥕 +2'],[3,'보너스·방패'],[5,'레어 카드'],[7,'보물 상자'],[14,'한정 캡'],[21,'🥕 +20'],[30,'우주비행사'],[50,'뉴욕 배경'],[100,'🥕 +100']];
+const MILES=[[7,'🥕 +10'],[14,'한정 캡'],[21,'🥕 +20'],[30,'우주비행사'],[50,'뉴욕 배경'],[100,'🥕 +100']];
 const nextMile=n=>MILES.find(([d])=>d>n);
 // 불꽃 단계 (기획서 2.6): 1~2 불씨, 3~6 주황, 7~29 큰 불꽃, 30+ 파랑, 100+ 금색
 function flameSvg(n){const t=n>=100?100:n>=30?30:n>=7?7:n>=3?3:n>=1?1:0;return `<span class="fe emo f${t}" aria-hidden="true">🔥</span>`}
 // "N일 연속" 다음에는 항상 내일 숫자와 내일 보상을 같이 말한다
 function tomorrowMsg(n){
- const SP={1:'첫 당근! 내일 오면 2일 연속이에요',2:'2일 연속! 내일부터 보너스 당근이 붙어요',3:'작심삼일 돌파! 방패를 받았어요',6:'내일이 7일째, 보물 상자가 기다려요'};
+ const SP={1:'첫 당근! 내일 오면 2일 연속이에요',2:'2일 연속! 내일부터 보너스 당근이 붙어요',3:'작심삼일 돌파! 방패를 받았어요',6:'내일이면 7일 연속, 첫 목표예요'};
  if(SP[n])return SP[n];
  const b=streakBonus(n+1),m=nextMile(n);
  return `내일 오면 ${n+1}일 연속!`+(b>streakBonus(n)?` 보너스가 +${b}로 올라요`:b?` 보너스 🥕 +${b}`:'')+(m&&m[0]===n+1?` · ${m[1]}`:'');
@@ -1132,7 +1133,7 @@ function renderHome(){
  big.append(mk('em',null,k.cur+'일'),document.createTextNode(' 연속'));
  $('#flame').innerHTML=flameSvg(k.doneToday?k.cur:Math.max(0,k.cur));
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 🥕 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
- renderPath(k);renderAlert(k);renderPacks();
+ renderGoal(k);renderAlert(k);renderPacks();
  $('#startLabel').textContent='녹음 시작';
  renderChips(e,k);renderWeekly(e);renderShield(e);
  renderRoad(c,si);renderCal();renderHist();
@@ -1185,21 +1186,18 @@ addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(!a)return;ev.preventDefault();
  const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop'){ownedOnly=!!a.dataset.wardrobe;openShop(a.dataset.wardrobe?'deco':a.dataset.shopTab||null)}else go(g);
  if(a.classList.contains('brand'))scrollTo(0,0)});
-// 주간 미션 (월~일 5일 이상)
+// 주간 미션 (월~일 5일 이상 → 🥕 10 + 카드 2) + 7일 모두 하면 주간 개근 🥕 +5 (수정 요청 04 10.2)
 function renderWeekly(e){
- const w=weekKey(todayKey()),n=(e.wk[w]||[]).length,el=$('#wkm');el.textContent='';
- const bar=mk('span','wkb');for(let i=0;i<5;i++)bar.append(mk('i',i<n?'on':null));
- el.append(mk('b',null,'이번 주 미션'),bar,mk('span',null,n>=5?'완료! 🥕 10 + 카드 2':`${n}/5일 · 🥕 10 + 카드 2`));
-}
-// 연속 경로: [오늘] ─▶ (내일) ─ ─ (다음 마일스톤) ─ ─ (그다음)
-function renderPath(k){
- const el=$('#spath');el.textContent='';
- const t=k.doneToday?k.cur:k.cur+1,nodes=[[t,k.doneToday?'done':'today','오늘'],[t+1,'next','내일']];
- MILES.filter(([d])=>d>t+1).slice(0,2).forEach(([d,l])=>nodes.push([d,'goal',l]));
- const lab=d=>(MILES.find(([x])=>x===d)||[])[1];
- nodes.forEach(([d,c,l],j)=>{if(j)el.append(mk('span','sl'+(j===1&&k.doneToday?' solid':'')));
-  const n=mk('div','sn '+c);n.append(mk('i',null,d+'일'),mk('small',null,c==='next'&&lab(d)?`내일 · ${lab(d)}`:l));el.append(n)});
-}
+ const t=todayKey(),w=weekKey(t),days=new Set(e.wk[w]||[]),n=days.size,el=$('#wkm');el.textContent='';
+ const h=mk('div','wh');h.append(mk('b',null,'이번 주 미션'),mk('span',n>=5?'ok':null,n>=7?'개근 +5🥕 · 미션 완료!':n>=5?`주간 미션 완료 · 개근까지 ${7-n}일`:`${n}/5일 · 🥕 10 + 카드 2`));
+ const g=mk('div','wkd');['월','화','수','목','금','토','일'].forEach((x,i)=>{const d=kOf(dnum(w)+i),c=mk('span',[days.has(d)?'on':'',d===t?'now':'',d>t?'fut':''].join(' ').trim()||null);c.append(mk('i'),document.createTextNode(x));c.title=d+(days.has(d)?' 연습함':'');g.append(c)});
+ el.append(h,g)}
+// 다음 목표 한 줄 + 막대: "다음 목표: 7일 · 3일 남음" (수정 요청 04 10.1)
+function renderGoal(k){
+ const el=$('#sgoal');el.textContent='';const n=k.cur,m=nextMile(n);if(!m)return;
+ const prev=(MILES.filter(([d])=>d<=n).pop()||[0])[0];
+ const p=mk('p');p.append(document.createTextNode('다음 목표: '),mk('b',null,`${m[0]}일`),document.createTextNode(` · ${m[0]-n}일 남음 · ${m[1]}`));
+ const bar=mk('div','gbar'),fill=mk('i');fill.style.width=Math.round((n-prev)/(m[0]-prev)*100)+'%';bar.append(fill);el.append(p,bar)}
 // 오늘 아직 안 했을 때 배너: 남은 시간, 저녁 9시 이후 더 강하게
 let alertT=null; // 남은 시간 타이머 (1분마다)
 // 불꽃이 꺼지기까지 남은 시간 (수정 요청 03 4장). 기준은 오늘 자정(로컬). 초 없이 "N시간 M분", 1시간 미만이면 "M분"
