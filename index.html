@@ -711,7 +711,12 @@ body{padding-bottom:80px}
 {
 // ================= data =================
 const QS=[];for(const c in window.QUESTIONS)window.QUESTIONS[c].forEach(q=>QS.push({c,q}));
-const PACKS=window.PACKS||{};for(const pk in PACKS)PACKS[pk].qs.forEach(q=>QS.push({c:PACKS[pk].name,q,pack:pk}));
+const PACKS=window.PACKS||{};
+// 카테고리 표시 이름 (수정 요청 03 3장). questions.js의 한국어 키는 기록과 맞물려 있어 바꾸지 않고, 화면에만 영어로 보인다
+const CAT_EN={'나와 일상':'Daily Life','기억과 경험':'Memories','취향과 여가':'Hobbies & Free Time','일과 성장':'Work & Growth','가치관과 생각':'Values & Opinions','만약에':'What If'};
+const PACK_EN={travel:'Travel English',business:'Business English',opic:'OPIc IH–AL'};
+const catEn=c=>{if(CAT_EN[c])return CAT_EN[c];for(const pk in PACKS)if(PACKS[pk].name===c)return PACK_EN[pk]||c;return c||''};
+for(const pk in PACKS)PACKS[pk].qs.forEach(q=>QS.push({c:PACKS[pk].name,q,pack:pk}));
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1011,7 +1016,7 @@ function renderShop(){
   box.append(grid)}
  if(shopTab==='learn'){
   const rows=[...(window.LEARN||[]).map(x=>({...x,have:x.id==='hint'?st.shop.hints:x.id==='reroll'?st.shop.rerolls:null})),
-   ...Object.keys(PACKS).map(pk=>({id:'pack:'+pk,name:'질문팩 · '+PACKS[pk].name,desc:`${PACKS[pk].desc} · ${PACKS[pk].qs.length}문항. 오늘의 질문에 섞여 나와요`,price:60,done:st.shop.packs.includes(pk)}))];
+   ...Object.keys(PACKS).map(pk=>({id:'pack:'+pk,name:'질문팩 · '+(PACK_EN[pk]||PACKS[pk].name),desc:`${PACKS[pk].desc} · ${PACKS[pk].qs.length}문항. 오늘의 질문에 섞여 나와요`,price:60,done:st.shop.packs.includes(pk)}))];
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mk('button','iact',x.done?'보유 중':e.wallet<x.price?`🥕 ${x.price-e.wallet}개 더 필요`:`사기 🥕 ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{if(!spend(x.price,x.name))return;
@@ -1084,7 +1089,7 @@ function renderHome(){
  const now=new Date();
  $('#todayLabel').textContent=$('#qdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;
  const it=QS[st.today.qid];
- $('#cat').textContent=it.c;$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
+ $('#cat').textContent=catEn(it.c);$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
  $('#reroll').disabled=st.today.rerolled&&!st.shop.rerolls;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===st.mode)));
  renderVoice();
@@ -1220,9 +1225,9 @@ function renderCal(){
 }
 function renderPacks(){
  const p=$('#packs');p.textContent='';
- const base=mk('div','pack free');base.append(mk('b',null,'기본 질문팩'),mk('span',null,`${Object.values(window.QUESTIONS).flat().length}문항 · 무료`));p.append(base);
+ const base=mk('div','pack free');base.append(mk('b',null,'Daily Questions'),mk('span',null,`${Object.values(window.QUESTIONS).flat().length}문항 · 무료`));p.append(base);
  Object.keys(PACKS).forEach(pk=>{const own=st.shop.packs.includes(pk),e=mk('button','pack'+(own?' free':''));
-  e.append(mk('b',null,PACKS[pk].name),mk('span',null,own?`${PACKS[pk].qs.length}문항 · 보유 중`:`${PACKS[pk].desc} · 🥕 60`));e.dataset.go='shop';e.dataset.shopTab='learn';p.append(e)});
+  e.append(mk('b',null,PACK_EN[pk]||PACKS[pk].name),mk('span',null,own?`${PACKS[pk].qs.length}문항 · 보유 중`:`${PACKS[pk].desc} · 🥕 60`));e.dataset.go='shop';e.dataset.shopTab='learn';p.append(e)});
 }
 function renderHist(){
  const all=[...sessions].sort((a,b)=>b.ts-a.ts);
@@ -1238,7 +1243,7 @@ function histInto(h,list){
  if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여요'));return}
  list.forEach(s=>{const b=mk('button','card hi');const d=new Date(s.ts);
   const dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));
-  const tx=mk('div','tx');tx.append(mk('b',null,s.q),mk('span',null,`${s.mode===180?'3분':'1분'} 답변 · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
+  const tx=mk('div','tx');tx.append(mk('b',null,s.q),mk('span',null,`${s.c?catEn(s.c)+' · ':''}${s.mode===180?'3분':'1분'} 답변 · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
   b.append(dt,tx);b.onclick=()=>openDone(s,false);
   const del=mk('button','hdel');del.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 기록 삭제`);
   del.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';del.onclick=()=>delSession(s);
@@ -1689,7 +1694,7 @@ $('#reroll').onclick=()=>{if(st.today.rerolled){if(!st.shop.rerolls)return;st.sh
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
- const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent='힌트: '+h.join('  ·  ')};
+ const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent=`힌트 · ${catEn(cur.c)}: `+h.join('  ·  ')};
 document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;renderShop()});
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')finish()};
 $('#cancel').onclick=cancel;

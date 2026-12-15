@@ -136,8 +136,9 @@ window.QUESTIONS = {
 
 // 당근 샵에서 여는 질문팩 (각 60당근). 기본 질문 뒤에 붙어서 기존 질문 번호가 바뀌지 않는다.
 // 새 팩이나 질문은 끝에 붙인다.
+// 질문팩: name은 기록에 저장되는 카테고리 키라 바꾸지 않는다. 화면에는 index.html의 PACK_EN 영어 이름을 쓴다
 window.PACKS = {
- "travel": { name: "여행 영어", desc: "공항 · 호텔 · 식당", qs: [
+ "travel": { name: "여행 영어", desc: "Airport · Hotel · Restaurant", qs: [
   "Tell me about the last trip you took. Where did you go and what did you do?",
   "How do you usually plan a trip? Walk me through it step by step.",
   "Describe a time something went wrong while you were traveling.",
@@ -159,7 +160,7 @@ window.PACKS = {
   "Talk about a trip you're planning or dreaming about.",
   "How has the way you travel changed over the years?"
  ]},
- "business": { name: "비즈니스 영어", desc: "회의 · 이메일 · 발표", qs: [
+ "business": { name: "비즈니스 영어", desc: "Meetings · Email · Presentations", qs: [
   "Introduce yourself and your role as if you were at a business meeting.",
   "Describe a typical project you work on from start to finish.",
   "How would you explain a delay to your manager?",
@@ -181,7 +182,7 @@ window.PACKS = {
   "What would you say to welcome a new team member?",
   "How do you balance work and personal life?"
  ]},
- "opic": { name: "오픽 IH-AL 팩", desc: "롤플레이 · 돌발", qs: [
+ "opic": { name: "오픽 IH-AL 팩", desc: "Role-play · Unexpected questions", qs: [
   "I'd like to give you a situation. You want to sign up for a gym. Call the gym and ask three or four questions.",
   "You bought a concert ticket but can't go. Call your friend, explain, and suggest alternatives.",
   "Describe your house. What does it look like, and which room do you like the most?",
