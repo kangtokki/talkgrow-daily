@@ -61,6 +61,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes flapL{50%{transform:rotate(-8deg)}}@keyframes flapR{50%{transform:rotate(10deg)}}
 @keyframes perk{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(4deg)}}
 .bun .eyes,.bun .mouth,.bun .earL,.bun .earR,.bun .fig{transform-box:fill-box}
+.bun .emj{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .bun .eyes{transform-origin:center;animation:blink 3s infinite}
 .bun.p-happy .fig{transform-origin:bottom;animation:hop .75s ease-in-out infinite}
 .bun.p-happy .earL{transform-origin:bottom right;animation:flapL .75s ease-in-out infinite}.bun.p-happy .earR{transform-origin:bottom left;animation:flapR .75s ease-in-out infinite}
@@ -528,9 +529,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tabbar a{position:relative}.tabbar .dexn{position:absolute;top:0;left:calc(50% + 6px);margin:0}
 .stitle{font-size:18px;letter-spacing:.02em}
 .sgrid{display:grid;gap:16px;margin-top:14px}
-.prev{display:flex;align-items:center;gap:14px;padding:14px}
-.pbun{width:132px;height:132px;flex:none;border-radius:18px;background:var(--sunk)}.pbun svg{width:100%;height:100%;display:block}
-.pinfo b{display:block;font-size:17px;font-weight:900;letter-spacing:-.02em}.pinfo span{font-size:13px;color:var(--mute);font-weight:600}
+.prev{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:16px}
+.pbun{width:min(240px,72%);aspect-ratio:1;flex:none;border-radius:18px;background:var(--sunk)}.pinfo{justify-items:center}.pbun svg{width:100%;height:100%;display:block}
+.pinfo{display:grid;gap:4px;justify-items:start}.pinfo b{display:block;font-size:17px;font-weight:900;letter-spacing:-.02em}.pinfo span{font-size:13px;color:var(--mute);font-weight:600;line-height:1.45}.pinfo .minibtn{margin-top:4px}
 .tabs{display:flex;gap:6px;background:var(--sunk);padding:4px;border-radius:14px}
 .tabs button{flex:1;padding:10px 6px;border-radius:11px;font-weight:800;font-size:14px;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
@@ -539,10 +540,17 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .slotc button small{color:var(--mute);font-weight:700}
 .slotc button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.slotc button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:10px}
-.icard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);text-align:center}
+.icard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);text-align:center}
 .icard.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
 .icard b{font-size:13px;font-weight:800;line-height:1.25}
-.ith{width:96px;height:96px;border-radius:14px;background:var(--sunk);padding:0}.ith svg{width:100%;height:100%;display:block}
+.ith{width:100%;height:88px;border-radius:12px;background:light-dark(var(--sunk),#d8dcec);padding:0;display:grid;place-items:center}
+.ith .emo{font-size:48px;line-height:1}.ith svg{width:76px;height:76px;display:block}
+.ith .sw{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;border:2.5px solid var(--olive)}
+.icard.try{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun) inset}.icard.try .ith{background:var(--sunlite)}
+.icard .badge{position:absolute;top:8px;left:8px;z-index:1;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--bluetx);border:1.5px solid var(--blue)}
+.icard.on .badge{background:var(--blue);color:#fff}.icard .badge.lim{border-color:var(--tomato);color:var(--tomato)}
+.icard .pr{font-size:13px;font-weight:900;color:light-dark(#8a3c00,#ffc796)}.icard .pr.mute{color:var(--mute);font-weight:700}
+.slotc .ownonly{border-style:dashed;margin-left:4px}.slotc .ownonly[aria-pressed=true]{background:var(--edge);border-color:var(--edge);color:var(--bg);border-style:solid}
 .iact{width:100%;font-size:12px;font-weight:900;padding:8px 6px;border-radius:11px;background:var(--blue);color:#fff}
 .icard.own .iact{background:var(--surface);color:var(--bluetx);border:1.5px solid var(--blue)}
 .icard.on .iact{background:var(--sunk);color:var(--ink)}
@@ -712,12 +720,29 @@ const starsOf=xp=>xp>=250?Math.floor((xp-250)/100):0;
 // - 레벨이 오를수록 귀가 길어지고 접힌 귀가 곧게 선다. Lv.10은 골든 털
 // - 표정 pose: idle(깜빡임) listen(귀 쫑긋) eat(볼 불룩, 씹기) happy(점프) sleepy(Zzz) sad(귀 처짐)
 // - 레이어: 배경 → 귀 → 몸 → 옷 → 머리 → 얼굴 → 안경 → 모자 → 소품(손). 아이템 SVG는 items.js
-const FUR={white:'#ffffff',cream:'#f6e7cc',gray:'#d3d1ca',choco:'#a06f4c',gold:'#f3c74f'};
+const FUR={white:'#ffffff',cream:'#f6e7cc',gray:'#d3d1ca',choco:'#a06f4c',gold:'#f3c74f',sakura:'#f9d3df',night:'#9ea4e2'};
+const FUR_IN={choco:'#d3a585',gold:'#f7dc8a',sakura:'#f1a3bb',night:'#c8cbf3'};
+// 아이템이 붙는 자리 (토끼 그림 좌표 0~200). 캐릭터 그림을 바꾸면 이 숫자만 새 그림에 맞춘다
+// - 이모지 아이템은 {x,y}에 size 크기로, rotate만큼 돌려서 붙인다. gloves는 왼손(x,y)과 오른손(x2,y2) 두 군데
+// - seat는 발밑 타원 {rx,ry}. bg는 배경 이모지 자리
+const ANCHORS={
+ hat:{x:101,y:54,size:46,rotate:-4},
+ glasses:{x:101.5,y:97,size:42,rotate:-3},
+ neck:{x:101,y:132,size:26},
+ top:{x:100,y:156,size:52},
+ gloves:{x:67,y:159,x2:135,y2:158,size:19},
+ hand:{x:139,y:150,size:28,rotate:10},
+ pet:{x:44,y:177,size:32},
+ seat:{x:101,y:186,rx:56,ry:10},
+ bg:{x:152,y:58,size:64},
+};
+// items.js의 SVG 아이템은 이 자리를 기준으로 그렸다. ANCHORS를 옮기면 SVG 아이템도 같이 옮겨진다
+const SVG_AT={hat:{x:101,y:54},glasses:{x:101.5,y:97},top:{x:100,y:156},hand:{x:139,y:150}};
 const itemOf=id=>id&&(window.ITEMS||[]).find(x=>x.id===id);
 function bunny(i,o={}){
  const S=STAGES[i]||STAGES[0],t=i/(STAGES.length-1),pose=o.pose||'idle',eq=o.outfit||{};
  const furK=eq.fur&&eq.fur!=='white'?eq.fur:S.gold?'gold':'white';
- const fur=FUR[furK]||FUR.white,inner=furK==='choco'?'#d3a585':furK==='gold'?'#f7dc8a':'#f4dfd6';
+ const fur=FUR[furK]||FUR.white,inner=FUR_IN[furK]||'#f4dfd6';
  const LN='var(--olive)',INK='#1a1810',sw=`stroke="${LN}" stroke-width="2.5" stroke-linejoin="round"`;
  const len=38+28*t;let fold=Math.max(16,70-54*t),aL=-14,aR=12;
  if(pose==='listen'){fold=0;aL=-5;aR=6}
@@ -749,14 +774,23 @@ function bunny(i,o={}){
  if(pose==='eat'){mouth=`<path class="mouth" d="M96 111q3 3 6.5 0q3 3 6.5 0" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/>`}
  const nose=`<path d="M99.5 104.2h6.2l-3.1 3.4z" fill="#c98a80" stroke="#c98a80" stroke-width="1" stroke-linejoin="round"/>`;
  const carrot=(o.carrot||pose==='eat')?`<g transform="translate(133 146) rotate(28)"><path d="M-6 0L6 0L0 28Z" fill="#ff7a1a" ${sw}/><path d="M0 0c-3-7-7-9-11-8M0 0c0-7 1-10 4-12M0 0c4-5 7-6 11-5" stroke="#3f8f4a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`:'';
- const L=sl=>{const it=itemOf(eq[sl]);return it?`<g class="it it-${sl}">${it.svg}</g>`:''};
+ // 아이템 한 겹: SVG 아이템은 그림 그대로, 이모지 아이템은 ANCHORS 자리에 <text>로 붙인다
+ const A=ANCHORS,emj=(a,e)=>`<text class="emj" x="${a.x}" y="${a.y}" font-size="${a.size}" text-anchor="middle" dominant-baseline="central"${a.rotate?` transform="rotate(${a.rotate} ${a.x} ${a.y})"`:''}>${e}</text>`;
+ const L=sl=>{const it=itemOf(eq[sl]);if(!it||it.slot!==sl)return'';const a=A[sl];
+  if(it.svg){const b=SVG_AT[sl],tr=b&&a&&(a.x!==b.x||a.y!==b.y)?` transform="translate(${a.x-b.x} ${a.y-b.y})"`:'';return `<g class="it it-${sl}"${tr}>${it.svg}</g>`}
+  if(!it.emoji||!a)return'';
+  if(sl==='bg')return `<g class="it it-bg"><rect x="2" y="2" width="196" height="196" rx="28" fill="${it.bgc||'#e6eef8'}"/><path d="M2 162H198V170A28 28 0 0 1 170 198H30A28 28 0 0 1 2 170Z" fill="${it.ground||'#c9c2b0'}"/>${emj(a,it.emoji)}</g>`;
+  if(sl==='seat')return `<g class="it it-seat">${it.back?`<rect x="${a.x-54}" y="${a.y-50}" width="108" height="56" rx="20" fill="${it.back}" ${sw}/>`:''}<ellipse cx="${a.x}" cy="${a.y}" rx="${a.rx}" ry="${a.ry}" fill="${it.seat||'#8e6bd6'}" ${sw}/></g>`;
+  if(sl==='gloves')return `<g class="it it-gloves"><g transform="translate(${2*a.x} 0) scale(-1 1)">${emj(a,it.emoji)}</g>${emj({...a,x:a.x2,y:a.y2},it.emoji)}</g>`;
+  if(sl==='pet')return `<g class="pet">${emj(a,it.emoji)}</g>`;
+  return `<g class="it it-${sl}">${emj(a,it.emoji)}</g>`};
  const handIt=carrot||L('hand');
  return `<svg class="bun p-${pose}${o.still?' still':''}" viewBox="0 0 200 200" role="img" aria-label="${S.name} 토끼">
 ${L('bg')}<ellipse cx="101" cy="190" rx="${48*(.82+.18*t)}" ry="5" fill="rgba(40,30,10,.12)"/>
-<g transform="translate(100 190) scale(${.82+.18*t}) translate(-100 -190)"><g class="fig">
+<g transform="translate(100 190) scale(${.82+.18*t}) translate(-100 -190)">${L('seat')}${L('pet')}<g class="fig">
 <g transform="translate(4 4)" opacity=".9">${sil(INK,9)}</g>${sil('#fff',9)}
 ${ears(fur,inner,sw)}${bodyP(fur,sw)}${L('top')}${armP(fur,sw)}${headP(fur,sw)}
-${eyes}${nose}${mouth}${L('glasses')}${L('hat')}${handIt}${extra}</g></g></svg>`;
+${eyes}${nose}${mouth}${L('neck')}${L('gloves')}${L('glasses')}${L('hat')}${handIt}${extra}</g></g></svg>`;
 }
 // 상황에 맞는 표정: 끊김 당일은 시무룩, 저녁 9시 이후 아직 안 했으면 졸림
 function homePose(k){if(reviveState()&&!k.doneToday)return'sad';if(!k.doneToday&&new Date().getHours()>=21)return'sleepy';return'idle'}
@@ -772,7 +806,7 @@ const needMigrate=!st.wallet;
 function normSt(){
  st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
  st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],revivedMonth:null,packs:[],hints:0,rerolls:0},st.shop);
- st.shop.equipped=Object.assign({hat:null,glasses:null,top:null,hand:null,bg:null,fur:'white'},st.shop.equipped);
+ st.shop.equipped=Object.assign({hat:null,glasses:null,neck:null,top:null,gloves:null,hand:null,pet:null,seat:null,bg:null,fur:'white'},st.shop.equipped);
  st.claimed=Object.assign({milestones:[],weeks:[],sets:[]},st.claimed);
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
 }
@@ -903,43 +937,66 @@ function renderDex(){
   const g=mk('div','xgrid');all.forEach(c=>{if(own[c.id])g.append(cardEl(c,own[c.id]>1?'×'+own[c.id]:''));else{const e=mk('div','xcard back r-'+c.r);e.append(mk('span','xr',RLB[c.r]),mk('b',null,'?'));g.append(e)}});
   sec.append(g);sets.append(sec)}
 }
-// ================= 당근 샵 (기획서 2.7) =================
-const SLOTS=[['hat','모자',3],['glasses','안경',2],['top','옷',5],['hand','소품',6],['bg','배경',4],['fur','털 색',2]];
-const SHOP_LV=2;let shopTab='deco',shopSlot='glasses',preview=null,ownedOnly=false;
+// ================= 당근 샵 (기획서 2.7, 수정 요청 02 6장) =================
+// 슬롯 [id, 이름, 열리는 레벨]. 샵 칩도 이 순서. 아이템은 items.js
+const SLOTS=[['hat','모자',3],['glasses','안경',2],['neck','목도리',2],['gloves','장갑',3],['top','옷',5],['hand','소품',6],['pet','펫',4],['seat','방석',2],['bg','배경',4],['fur','스킨',2]];
+const SHOP_LV=2;let shopTab='deco',shopSlot='all',tryOn={},ownedOnly=false,jumpNext=false;
 const slotLv=sl=>(SLOTS.find(x=>x[0]===sl)||[])[2]||1;
+const ITEMS=()=>window.ITEMS||[];
+const owns=it=>st.shop.owned.includes(it.id);
 const isOn=it=>it.slot==='fur'?st.shop.equipped.fur===it.fur:st.shop.equipped[it.slot]===it.id;
-function eqWith(it){const e={...st.shop.equipped};if(it){if(it.slot==='fur')e.fur=it.fur;else e[it.slot]=it.id}return e}
+// 12월 한정 같은 기간 한정 판매: 그 달에만 샵에 나온다. 이미 산 사람은 계속 입는다
+const forSale=it=>!it.month||it.month===new Date().getMonth()+1||owns(it);
+// 입어보기: 산 것과 상관없이 슬롯별로 겹쳐 입혀 본다. 샵을 나가면 원래 옷으로 돌아온다
+function eqWith(t){const e={...st.shop.equipped};for(const sl in t){const it=itemOf(t[sl]);if(!it)continue;if(sl==='fur')e.fur=it.fur;else e[sl]=it.id}return e}
 function openShop(t){if(t)shopTab=t;go('shop')}
 function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;saveSt();toast(`${label} · 🥕 -${n}`);renderChips();return true}
-function toggleWear(it){if(it.slot==='fur')st.shop.equipped.fur=isOn(it)?'white':it.fur;else st.shop.equipped[it.slot]=isOn(it)?null:it.id;saveSt();preview=it;renderShop()}
-function buyItem(it){if(st.shop.owned.includes(it.id)||!spend(it.price,`${it.name} 구매`))return;st.shop.owned.push(it.id);toggleWear(it)}
-// 아이템 상태: 버튼 글자와 누를 수 있는지
+function wear(it,on){if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
+function buyItem(it){if(owns(it)||!spend(it.price,`${it.emoji||''} ${it.name} 구매`.trim()))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
+function tryItem(it){if(tryOn[it.slot]===it.id)delete tryOn[it.slot];else tryOn[it.slot]=it.id;renderShop()}
+// 아이템 상태: [버튼 글자, 누르면 할 일, 카드 상태]
 function itemAct(it,lv,wallet){
- const own=st.shop.owned.includes(it.id);
- if(own)return isOn(it)?[it.slot==='fur'?'기본 털로':'벗기',()=>toggleWear(it),'on']:['착용',()=>toggleWear(it),'own'];
- if(it.limited)return[`한정 · ${it.limited}`,null,'lim'];
+ if(owns(it))return isOn(it)?[it.slot==='fur'?'기본 털로':'벗기',()=>wear(it,false),'on']:['입기',()=>wear(it,true),'own'];
+ if(it.limited)return[(/연속/.test(it.limited)?'🔥 ':'🔒 ')+it.limited+' 보상',null,'lim'];
  if(it.lv)return[`Lv.${it.lv} 무료`,null,'lock'];
  if(lv<slotLv(it.slot))return[`Lv.${slotLv(it.slot)}에 열려요`,null,'lock'];
  if(wallet<it.price)return[`🥕 ${it.price-wallet}개 더 필요`,null,'short'];
- return[`사기 🥕 ${it.price}`,()=>buyItem(it),'buy']}
+ return['사기',()=>buyItem(it),'buy']}
+// 샵 카드 그림: 이모지 48px. 예전 SVG 아이템은 그 부분만 잘라 보여 주고, 스킨은 털 색 동그라미
+const THUMB_VB={hat:'42 30 120 72',glasses:'52 78 100 38',top:'54 112 94 78',hand:'106 108 60 66',bg:'0 0 200 200'};
+function itemThumb(it){
+ if(it.slot==='fur')return `<span class="sw emo" style="background:${FUR[it.fur]||'#fff'}">${it.emoji||''}</span>`;
+ if(it.svg)return `<svg viewBox="${THUMB_VB[it.slot]||'0 0 200 200'}" aria-hidden="true">${it.svg}</svg>`;
+ return `<span class="emo">${it.emoji||''}</span>`}
+const bunnyJump=el=>{const b=el&&el.querySelector('.bun');if(!b)return;b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump');setTimeout(()=>b.classList.remove('jump'),1100)};
 function renderShop(){
  const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=`보유 당근 ${e.wallet}개`;box.textContent='';
- $('#pBunny').innerHTML=bunny(si,{pose:preview?'happy':'idle',outfit:eqWith(preview)});
+ const tried=Object.keys(tryOn).map(sl=>itemOf(tryOn[sl])).filter(Boolean);
+ $('#pBunny').innerHTML=bunny(si,{pose:tried.length?'happy':'idle',outfit:eqWith(tryOn)});
+ if(jumpNext){jumpNext=false;bunnyJump($('#pBunny'))}
  const info=$('#pInfo');info.textContent='';
- if(preview){info.append(mk('b',null,preview.name),mk('span',null,st.shop.owned.includes(preview.id)?(isOn(preview)?'착용 중':'보유 중'):preview.limited?`한정 · ${preview.limited}`:preview.price?`당근 ${preview.price}개 · 미리보기`:'미리보기'))}
- else{const on=(window.ITEMS||[]).filter(isOn);info.append(mk('b',null,on.length?'착용 중':'아이템을 눌러 미리 입혀 보세요'),mk('span',null,on.map(x=>x.name).join(' · ')||`보유 당근 ${e.wallet}개`))}
- const locked=lv<SHOP_LV;$('#shopTabs').hidden=locked;$('#slotChips').hidden=locked||shopTab!=='deco';
+ if(tried.length){const cost=tried.filter(x=>!owns(x)&&x.price).reduce((a,x)=>a+x.price,0);
+  info.append(mk('b',null,'입어 보는 중'),mk('span',null,tried.map(x=>`${x.emoji||''} ${x.name}`).join(' · ')+(cost?` · 모두 사면 🥕 ${cost}`:'')));
+  const r=mk('button','minibtn','원래 옷으로');r.onclick=()=>{tryOn={};renderShop()};info.append(r)}
+ else{const on=ITEMS().filter(isOn);info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.map(x=>`${x.emoji||''} ${x.name}`).join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어요'))}
+ const locked=lv<SHOP_LV&&!ownedOnly;$('#shopTabs').hidden=locked;$('#slotChips').hidden=locked||shopTab!=='deco';
  if(locked){const c=mk('div','card shoplock');c.append(mk('b',null,`샵은 Lv.2 ${STAGES[1].name}에 열려요`),mk('span',null,`누적 당근 ${STAGES[1].at}개 필요 · 지금 ${e.xp}개`));box.append(c);return}
  document.querySelectorAll('#shopTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===shopTab)));
  if(shopTab==='deco'){
   const ch=$('#slotChips');ch.textContent='';
-  SLOTS.forEach(([sl,nm,l])=>{const b=mk('button',null,nm);b.setAttribute('aria-pressed',String(sl===shopSlot));if(lv<l)b.append(mk('small',null,' Lv.'+l));b.onclick=()=>{shopSlot=sl;preview=null;renderShop()};ch.append(b)});
+  [['all','전체',1],...SLOTS].forEach(([sl,nm,l])=>{const b=mk('button',null,nm);b.setAttribute('aria-pressed',String(sl===shopSlot));if(lv<l&&!ownedOnly)b.append(mk('small',null,' Lv.'+l));b.onclick=()=>{shopSlot=sl;renderShop()};ch.append(b)});
+  const ob=mk('button','ownonly',ownedOnly?'✓ 가진 것만':'가진 것만 보기');ob.setAttribute('aria-pressed',String(ownedOnly));ob.title='옷장: 가진 아이템만 보고 입기·벗기';ob.onclick=()=>{ownedOnly=!ownedOnly;renderShop()};ch.append(ob);
+  const order=sl=>SLOTS.findIndex(x=>x[0]===sl);
+  const list=ITEMS().filter(it=>(shopSlot==='all'||it.slot===shopSlot)&&forSale(it)&&(!ownedOnly||owns(it))).sort((a,b)=>order(a.slot)-order(b.slot));
+  if(!list.length){box.append(mk('div','card empty',ownedOnly?'아직 가진 아이템이 없어요. 당근으로 사거나 연속 보상으로 받아요':'이 칸에는 아이템이 없어요'));return}
   const grid=mk('div','igrid');
-  (window.ITEMS||[]).filter(it=>it.slot===shopSlot).forEach(it=>{
-   const [lab,fn,cls]=itemAct(it,lv,e.wallet),c=mk('div','icard '+cls+(preview===it?' sel':''));
-   const th=mk('button','ith');th.setAttribute('aria-label',it.name+' 미리보기');th.innerHTML=bunny(si,{still:true,outfit:it.slot==='fur'?{fur:it.fur}:{[it.slot]:it.id}});th.onclick=()=>{preview=it;renderShop()};
+  list.forEach(it=>{
+   const [lab,fn,cls]=itemAct(it,lv,e.wallet),c=mk('div','icard '+cls+(tryOn[it.slot]===it.id?' try':''));
+   if(owns(it))c.append(mk('span','badge',isOn(it)?'입는 중':'보유'));else if(it.month)c.append(mk('span','badge lim',`${it.month}월 한정`));
+   const th=mk('button','ith');th.setAttribute('aria-label',`${it.name} 입어 보기`);th.setAttribute('aria-pressed',String(tryOn[it.slot]===it.id));th.innerHTML=itemThumb(it);th.onclick=()=>tryItem(it);
+   const pr=owns(it)||it.limited||it.lv?mk('span','pr mute',owns(it)?'보유 중':it.lv&&!it.limited?'레벨 보상':'보상'):mk('span','pr',`🥕 ${it.price}`);
    const b=mk('button','iact',lab);b.disabled=!fn;if(fn)b.onclick=fn;
-   c.append(th,mk('b',null,it.name),b);grid.append(c)});
+   c.append(th,mk('b',null,it.name),pr,b);grid.append(c)});
   box.append(grid)}
  if(shopTab==='learn'){
   const rows=[...(window.LEARN||[]).map(x=>({...x,have:x.id==='hint'?st.shop.hints:x.id==='reroll'?st.shop.rerolls:null})),
@@ -947,7 +1004,7 @@ function renderShop(){
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mk('button','iact',x.done?'보유 중':e.wallet<x.price?`🥕 ${x.price-e.wallet}개 더 필요`:`사기 🥕 ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{if(!spend(x.price,x.name))return;
-    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('카드 도감에서 열어 보세요')}else st.shop.packs.push(x.id.slice(5));
+    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('기록 탭의 카드 도감에서 열어 보세요')}else st.shop.packs.push(x.id.slice(5));
     saveSt();renderShop()};
    r.append(t,b);box.append(r)})}
  if(shopTab==='guard'){
@@ -1050,10 +1107,10 @@ const VIEWS={today:'vToday',shop:'vShop',records:'vRec'};
 const ROUTES={'':['today'],top:['today'],today:['today'],secRoad:['today','secRoad'],shop:['shop'],records:['records'],dex:['records','secDex'],secDex:['records','secDex'],secCal:['records','secCal'],secHist:['records','secHist']};
 let tab='today';
 function showTab(t,anchor){
- if(tab==='shop'&&t!=='shop')preview=null; // 샵을 나가면 입어보기를 되돌린다
+ if(tab==='shop'&&t!=='shop')tryOn={}; // 샵을 나가면 입어보기를 되돌린다
  tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;
  document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(t==='shop'){preview=null;renderShop()}
+ if(t==='shop'){tryOn={};renderShop()}
  if(t==='records'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()}
  if(t==='today')renderHome();
  const el=anchor&&document.getElementById(anchor);
@@ -1601,7 +1658,7 @@ $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
  const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent='힌트: '+h.join('  ·  ')};
-document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;preview=null;renderShop()});
+document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;renderShop()});
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')finish()};
 $('#cancel').onclick=cancel;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&&st.today.date!==todayKey())renderHome()});
