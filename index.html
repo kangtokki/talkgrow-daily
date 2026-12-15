@@ -54,7 +54,11 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes popr{0%{transform:rotate(10deg) scale(.5);opacity:0}60%{transform:rotate(10deg) scale(1.12);opacity:1}100%{transform:rotate(10deg) scale(1)}}
 @keyframes bob{50%{transform:translateY(-4px)}}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes eyeblink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.02)}}
+@keyframes wave{0%,100%{transform:rotate(0)}18%{transform:rotate(-105deg)}36%{transform:rotate(-80deg)}54%{transform:rotate(-105deg)}72%{transform:rotate(-80deg)}86%{transform:rotate(-100deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}35%{transform:translateY(-22px)}55%{transform:translateY(0)}70%{transform:translateY(-8px)}}
+@keyframes petb{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}55%{transform:translateY(0)}}
 @keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px)}}
 @keyframes chew{to{transform:scaleY(.82) translateY(1px)}}
 @keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
@@ -62,7 +66,13 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes perk{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(4deg)}}
 .bun .eyes,.bun .mouth,.bun .earL,.bun .earR,.bun .fig{transform-box:fill-box}
 .bun .emj{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.bun .eyes{transform-origin:center;animation:blink 3s infinite}
+.bun .eyes{transform-origin:center;animation:eyeblink 5s infinite}
+.bun .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+.bun .armR{transform-box:view-box;transform-origin:125px 139px}
+.bun.wave .armR{animation:wave 1.3s ease-in-out}
+.bun.jump .fig{animation:jump .9s ease-out}
+.bun .pet{transform-box:fill-box;transform-origin:50% 100%;animation:petb 1.4s ease-in-out infinite}
+.rbun,.pbun{cursor:pointer;-webkit-user-select:none;user-select:none}
 .bun.p-happy .fig{transform-origin:bottom;animation:hop .75s ease-in-out infinite}
 .bun.p-happy .earL{transform-origin:bottom right;animation:flapL .75s ease-in-out infinite}.bun.p-happy .earR{transform-origin:bottom left;animation:flapR .75s ease-in-out infinite}
 .bun.p-eat .mouth{transform-origin:top;animation:chew .28s ease-in-out infinite alternate}
@@ -759,7 +769,7 @@ function bunny(i,o={}){
   return g+'</g></g>'};
  const ears=(f,inr,stroke)=>ear(83,68,aL,0,f,inr,stroke,'earL')+ear(118,66,aR,fold,f,inr,stroke,'earR');
  const bodyP=(f,stroke)=>`<circle cx="66" cy="168" r="9" fill="${f}" ${stroke}/><ellipse cx="100" cy="152" rx="35" ry="31" fill="${f}" ${stroke}/><ellipse cx="85" cy="181" rx="13.5" ry="7" fill="${f}" ${stroke}/><ellipse cx="117" cy="181" rx="13.5" ry="7" fill="${f}" ${stroke}/>`;
- const armP=(f,stroke)=>`<ellipse cx="70" cy="149" rx="8" ry="12.5" transform="rotate(18 70 149)" fill="${f}" ${stroke}/><ellipse cx="131" cy="148" rx="8" ry="12.5" transform="rotate(-18 131 148)" fill="${f}" ${stroke}/>`;
+ const armP=(f,stroke)=>`<ellipse cx="70" cy="149" rx="8" ry="12.5" transform="rotate(18 70 149)" fill="${f}" ${stroke}/><g class="armR"><ellipse cx="131" cy="148" rx="8" ry="12.5" transform="rotate(-18 131 148)" fill="${f}" ${stroke}/></g>`;
  const headP=(f,stroke)=>(pose==='eat'?`<ellipse cx="63" cy="110" rx="12" ry="10" fill="${f}" ${stroke}/><ellipse cx="140" cy="107" rx="12" ry="10" fill="${f}" ${stroke}/>`:'')+`<ellipse cx="101" cy="98" rx="45" ry="37.5" transform="rotate(-4 101 98)" fill="${f}" ${stroke}/>`;
  // 스티커 외곽: 같은 모양을 굵은 흰 선으로 한 번, 딱딱한 그림자로 한 번
  const sil=(c,w)=>{const k=`stroke="${c}" stroke-width="${w}" stroke-linejoin="round"`;return ears(c,null,k)+bodyP(c,k)+armP(c,k)+headP(c,k)};
@@ -781,16 +791,16 @@ function bunny(i,o={}){
   if(!it.emoji||!a)return'';
   if(sl==='bg')return `<g class="it it-bg"><rect x="2" y="2" width="196" height="196" rx="28" fill="${it.bgc||'#e6eef8'}"/><path d="M2 162H198V170A28 28 0 0 1 170 198H30A28 28 0 0 1 2 170Z" fill="${it.ground||'#c9c2b0'}"/>${emj(a,it.emoji)}</g>`;
   if(sl==='seat')return `<g class="it it-seat">${it.back?`<rect x="${a.x-54}" y="${a.y-50}" width="108" height="56" rx="20" fill="${it.back}" ${sw}/>`:''}<ellipse cx="${a.x}" cy="${a.y}" rx="${a.rx}" ry="${a.ry}" fill="${it.seat||'#8e6bd6'}" ${sw}/></g>`;
-  if(sl==='gloves')return `<g class="it it-gloves"><g transform="translate(${2*a.x} 0) scale(-1 1)">${emj(a,it.emoji)}</g>${emj({...a,x:a.x2,y:a.y2},it.emoji)}</g>`;
+  if(sl==='gloves')return `<g class="it it-gloves"><g transform="translate(${2*a.x} 0) scale(-1 1)">${emj(a,it.emoji)}</g><g class="armR">${emj({...a,x:a.x2,y:a.y2},it.emoji)}</g></g>`;
   if(sl==='pet')return `<g class="pet">${emj(a,it.emoji)}</g>`;
   return `<g class="it it-${sl}">${emj(a,it.emoji)}</g>`};
- const handIt=carrot||L('hand');
+ const handIt=carrot||L('hand'),sleeve=(itemOf(eq.top)||{}).sleeve;
  return `<svg class="bun p-${pose}${o.still?' still':''}" viewBox="0 0 200 200" role="img" aria-label="${S.name} 토끼">
 ${L('bg')}<ellipse cx="101" cy="190" rx="${48*(.82+.18*t)}" ry="5" fill="rgba(40,30,10,.12)"/>
-<g transform="translate(100 190) scale(${.82+.18*t}) translate(-100 -190)">${L('seat')}${L('pet')}<g class="fig">
+<g transform="translate(100 190) scale(${.82+.18*t}) translate(-100 -190)">${L('seat')}${L('pet')}<g class="fig"><g class="breath">
 <g transform="translate(4 4)" opacity=".9">${sil(INK,9)}</g>${sil('#fff',9)}
-${ears(fur,inner,sw)}${bodyP(fur,sw)}${L('top')}${armP(fur,sw)}${headP(fur,sw)}
-${eyes}${nose}${mouth}${L('neck')}${L('gloves')}${L('glasses')}${L('hat')}${handIt}${extra}</g></g></svg>`;
+${ears(fur,inner,sw)}${bodyP(fur,sw)}${L('top')}${armP(sleeve||fur,sw)}${headP(fur,sw)}
+${eyes}${nose}${mouth}${L('neck')}${L('gloves')}${L('glasses')}${L('hat')}<g class="armR">${handIt}</g>${extra}</g></g></g></svg>`;
 }
 // 상황에 맞는 표정: 끊김 당일은 시무룩, 저녁 9시 이후 아직 안 했으면 졸림
 function homePose(k){if(reviveState()&&!k.doneToday)return'sad';if(!k.doneToday&&new Date().getHours()>=21)return'sleepy';return'idle'}
@@ -968,6 +978,7 @@ function itemThumb(it){
  if(it.slot==='fur')return `<span class="sw emo" style="background:${FUR[it.fur]||'#fff'}">${it.emoji||''}</span>`;
  if(it.svg)return `<svg viewBox="${THUMB_VB[it.slot]||'0 0 200 200'}" aria-hidden="true">${it.svg}</svg>`;
  return `<span class="emo">${it.emoji||''}</span>`}
+const bunnyWave=el=>{const b=el&&el.querySelector('.bun');if(!b||b.classList.contains('wave'))return;b.classList.add('wave');setTimeout(()=>b.classList.remove('wave'),1350)};
 const bunnyJump=el=>{const b=el&&el.querySelector('.bun');if(!b)return;b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump');setTimeout(()=>b.classList.remove('jump'),1100)};
 function renderShop(){
  const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=`보유 당근 ${e.wallet}개`;box.textContent='';
@@ -1092,6 +1103,7 @@ function playFx(f){
  fxOn=true;$('#topCarrot').textContent=f.w0;$('#topStreak').textContent=f.s0+'일 연속';
  const end=()=>{fxOn=false;renderChips()};
  if(f.s1>f.s0){sc.classList.remove('grow');void sc.offsetWidth;sc.classList.add('grow');count($('#topStreak'),f.s0,f.s1,'일 연속')}
+ if(f.w1>f.w0)setTimeout(()=>bunnyJump($('#heroBunny')),reduce?0:900);
  if(f.w1>f.w0&&!reduce){
   const r=cc.getBoundingClientRect(),c=mk('div','flyc');c.append(document.createTextNode('+'+(f.w1-f.w0)+' '),mk('span','emo','🥕'));document.body.append(c);
   const x0=innerWidth/2-40,y0=Math.min(innerHeight*.45,360),x1=r.left+r.width/2-c.offsetWidth/2,y1=r.top+r.height/2-c.offsetHeight/2;
@@ -1100,6 +1112,9 @@ function playFx(f){
  else{count($('#topCarrot'),f.w0,f.w1,'');setTimeout(end,700)}
 }
 $('#chipCarrot').onclick=()=>go('shop');
+// 토끼를 누르면 손을 흔든다 (내 토끼 카드, 샵 미리보기)
+[['.rbun','#heroBunny'],['#pBunny','#pBunny']].forEach(([w,b])=>{const el=$(w);el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','토끼에게 인사하기');
+ el.onclick=()=>bunnyWave($(b));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();bunnyWave($(b))}}});
 $('#chipStreak').onclick=()=>{if(tab!=='today')go('today');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#streakCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})))};
 // ================= 탭: 오늘 · 샵 · 기록 =================
 // 주소 #today #shop #records. 예전 주소(#dex #secCal #secHist #secRoad #top)도 맞는 탭을 연다
