@@ -80,16 +80,22 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="burst" viewBox="0 0 100 100"><polygon points="50.0,0.0 56.9,10.6 67.1,3.0 70.0,15.4 82.1,11.7 80.6,24.3 93.3,25.0 87.6,36.3 99.2,41.3 90.0,50.0 99.2,58.7 87.6,63.7 93.3,75.0 80.6,75.7 82.1,88.3 70.0,84.6 67.1,97.0 56.9,89.4 50.0,100.0 43.1,89.4 32.9,97.0 30.0,84.6 17.9,88.3 19.4,75.7 6.7,75.0 12.4,63.7 0.8,58.7 10.0,50.0 0.8,41.3 12.4,36.3 6.7,25.0 19.4,24.3 17.9,11.7 30.0,15.4 32.9,3.0 43.1,10.6"/></symbol>
  <symbol id="radio" viewBox="0 0 40 34"><path d="M11 11 6.5 2.5" stroke="#4b4322" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="6.3" cy="2.3" r="2" fill="#4b4322"/><rect x="2" y="10" width="36" height="22" rx="7" fill="#c3e2b8" stroke="#4b4322" stroke-width="2.4"/><circle cx="12.5" cy="21.5" r="5.6" fill="#e2462b" stroke="#4b4322" stroke-width="2.2"/><circle cx="12.5" cy="21.5" r="1.8" fill="#4b4322"/><rect x="21.5" y="15" width="11.5" height="5" rx="1.5" fill="none" stroke="#4b4322" stroke-width="2"/><circle cx="24.5" cy="26" r="1.6" fill="#4b4322"/><circle cx="30" cy="26" r="1.6" fill="#4b4322"/></symbol>
 </svg>
-<div class="app">
+<div class="app main">
 
 <!-- ===== HOME ===== -->
 <style>
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 16px}
-.logo{display:flex;align-items:center;gap:8px;margin:0}
-.logo img{height:34px;width:auto;display:block}
-.logo .day{font-family:var(--disp);font-weight:900;font-size:11px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:4px 8px 3px}
-.tag{display:block;margin:8px 0 0 2px;width:168px;aspect-ratio:611/51;background:var(--olive);-webkit-mask:url(logo-tagline.png) left center/contain no-repeat;mask:url(logo-tagline.png) left center/contain no-repeat}
-.datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;margin-top:2px}
+.app.main{padding-top:env(safe-area-inset-top)}
+/* 헤더: [로고] [탭] [연속·당근·날짜] 한 줄. 높이 = 로고 + 위아래 16px */
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:16px 0;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand{position:relative;display:block;justify-self:start;line-height:0;border-radius:14px}
+.brand .lt{display:block;border-radius:14px}
+.brand img{display:block;height:48px;width:auto;mix-blend-mode:multiply}
+.brand .day{position:absolute;left:calc(100% + 6px);bottom:4px;line-height:1;font-weight:900;font-size:9px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:3px 6px}
+/* 로고 PNG는 흰 배경이라 다크 모드에서는 크림색 타일 위에 올린다 */
+:root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:6px}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:36px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:6px}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:36px}}
+.datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .hero{background:var(--blue);color:#fff;border-radius:var(--r);padding:20px 16px 16px 20px;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
 .hero .top{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:4px;align-items:end}
 .hero .kick{color:var(--sun);font-size:12px}
@@ -232,19 +238,24 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hi .tx b{display:block;font-size:15px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hi .tx span{font-size:12px;color:var(--mute)}
 .empty{color:var(--mute);font-size:14px;padding:18px;text-align:center}
-.topnav,.topchips{display:none}
-.topnav a{font-size:14px;font-weight:800;padding:8px 14px;border-radius:999px;color:var(--mute)}
-.topnav a:hover{background:var(--sunk);color:var(--ink)}
+.topnav{display:none}
+.topchips{display:flex;gap:6px;align-items:center;justify-self:end}.topchips .datechip{display:none}
+.topnav a{position:relative;font-size:16px;font-weight:700;padding:10px 14px;color:var(--mute);border-radius:12px}
+.topnav a:first-child{margin-left:-14px}
+.topnav a:hover{color:var(--ink)}
+.topnav a[aria-current=page]{color:var(--ink)}
+.topnav a[aria-current=page]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px;background:var(--blue)}
 .tchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px;padding:5px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font-variant-numeric:tabular-nums}
 .tchip svg{width:18px;height:18px}
 .cols{display:flex;flex-direction:column}
 .col{display:contents}
-.hero{order:1}.ask{order:2;margin-top:24px}#secRoad{order:3}#secCal{order:4}#secPlus{order:5}#secHist{order:6}
+.hero{order:1}.ask{order:2;margin-top:24px}#secRoad{order:3}#homeCal{order:4}#secPlus{order:5}#homeHist{order:6}
 .sec{scroll-margin-top:16px}
 @media (min-width:720px){
  .app{max-width:1280px;padding-left:32px;padding-right:32px}
- .head{align-items:center;margin-bottom:20px}
- .topchips{display:flex;gap:8px;margin-left:auto}
+ .brand img{height:60px}.brand .day{font-size:10px}
+ .topnav{display:flex;gap:4px}
+ .topchips{gap:8px}.topchips .datechip{display:block}
  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"a b" "a c";gap:32px;align-items:start}
  .col{display:flex;flex-direction:column;gap:32px}
  .colA{grid-area:a}.colB{grid-area:b}.colC{grid-area:c}
@@ -252,8 +263,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  .foot{margin-top:56px}
 }
 @media (min-width:1100px){
- .topnav{display:flex;gap:4px;margin-left:24px}
- .topchips{margin-left:auto}
+ .head{grid-template-columns:320px minmax(0,1fr) auto;column-gap:32px}
+ .brand img{height:72px}.brand .day{font-size:11px;padding:4px 8px 3px}
+ .rgrid{grid-template-columns:minmax(0,1fr) 420px}
  .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
  .qtext{font-size:34px}
  .qcard{padding:28px 28px 20px}
@@ -263,21 +275,23 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .foot .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
 .foot .row .en{font-size:12px;color:var(--ink)}
 .foot .row svg{width:20px;height:20px}
-.foot .logoart{width:min(240px,70%);height:auto;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.view{display:block}
+.vhead{margin:8px 0 0}.vhead h2{font-size:26px;line-height:1.05;margin:2px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.vhead h2 small{font-family:Pretendard,system-ui,sans-serif;text-transform:none;font-size:14px;color:var(--mute);font-weight:800;letter-spacing:-.01em}
+.rgrid{display:grid;gap:32px;align-items:start}
+.more{display:block;margin-top:10px;text-align:center;font-size:14px;font-weight:800;color:var(--bluetx);padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
 </style>
 <section id="home">
- <div class="head">
-  <div>
-   <h1 class="logo"><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><span class="day">DAILY</span></h1>
-   <span class="tag" role="img" aria-label="Talk More, Grow More."></span>
-  </div>
-  <nav class="topnav" aria-label="바로가기"><a href="#secRoad">성장</a><a href="#shop" data-shop="">샵</a><a href="#dex" data-dex>카드<span class="dexn" hidden></span></a><a href="#secCal">캘린더</a><a href="#secHist">기록</a></nav>
-  <div class="topchips"><span class="tchip" title="당근"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg><b id="topCarrot">0</b></span><span class="tchip" title="연속"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg><b id="topStreak">0</b></span></div>
-  <div class="datechip" id="todayLabel"></div>
- </div>
+ <header class="head">
+  <a class="brand" href="#today" data-go="today" aria-label="TalkyGrow Daily 홈으로"><span class="lt"><img src="logo-full.png" alt="TalkyGrow: Talk More, Grow More." width="480" height="357"></span><span class="day">DAILY</span></a>
+  <h1 class="sr">TalkyGrow Daily</h1>
+  <nav class="topnav" aria-label="메뉴"><a href="#today" data-go="today">오늘</a><a href="#shop" data-go="shop">샵</a><a href="#records" data-go="records">기록<span class="dexn" hidden></span></a></nav>
+  <div class="topchips"><span class="tchip" title="연속"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1.4.9 2.5 2 2.5s2-1 2-2.4c2 1.6 3.5 3.8 3.5 6.4A6 6 0 0 1 12 22a6 6 0 0 1-6-5.5C6 12 12 9 12 2z" fill="#ff7a1a"/></svg><b id="topStreak">0</b></span><span class="tchip" title="당근"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg><b id="topCarrot">0</b></span><span class="datechip" id="todayLabel"></span></div>
+ </header>
 
  <div class="band" aria-hidden="true"><div><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span></div></div>
 
+ <div class="view" id="vToday">
  <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
  <div class="cols">
   <div class="col colA">
@@ -289,7 +303,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
      <div>
       <span class="lv" id="lv"></span>
       <div class="carrots" id="carrotCount"></div>
-      <div class="hbtns"><button class="shopbtn" data-shop="deco">당근 샵</button><button class="shopbtn alt" data-dex>카드 도감<span class="dexn" hidden></span></button></div>
+      <div class="hbtns"><button class="shopbtn" data-go="shop">당근 샵</button><button class="shopbtn alt" data-go="dex">카드 도감<span class="dexn" hidden></span></button></div>
       <div class="prog"><i id="prog"></i></div>
       <div class="next" id="nextStage"></div>
      </div>
@@ -355,33 +369,52 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
    </div>
   </div>
   <div class="col colC">
-   <div class="sec" id="secCal">
-    <span class="kick">출석 캘린더</span>
-    <h2 class="en">CHECK IN <small id="monthCount"></small></h2>
-    <div class="card cal">
-     <div class="calhead">
-      <button id="prevM" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <b id="monthLabel"></b>
-      <button id="nextM" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-     </div>
-     <div class="grid" id="calGrid"></div>
-     <div class="calfoot">
-      <div><b id="totalDays">0</b><span>총 연습일</span></div>
-      <div><b id="bestStreak">0</b><span>최고 연속</span></div>
-      <div><b id="totalMin">0</b><span>말한 시간(분)</span></div>
-     </div>
-    </div>
-   </div>
-   <div class="sec" id="secHist">
+   <div class="sec calbox" id="homeCal"></div>
+   <div class="sec" id="homeHist">
     <span class="kick">지난 기록</span>
     <h2 class="en">MY TALKS</h2>
-    <div class="hist" id="hist"></div>
+    <div class="hist" id="histHome"></div>
+    <a class="more" href="#records" data-go="records">전체 기록 보기</a>
    </div>
   </div>
  </div>
 
+ </div>
+
+ <!-- ===== 샵 탭 ===== -->
+ <div class="view" id="vShop" hidden aria-label="당근 샵">
+  <div class="vhead"><span class="kick">당근 샵</span><h2 class="en">CARROT SHOP <small id="shopWallet"></small></h2></div>
+  <div class="sgrid">
+   <div class="card prev"><div class="pbun" id="pBunny"></div><div class="pinfo" id="pInfo"></div></div>
+   <div>
+    <div class="tabs" id="shopTabs"><button data-t="deco">꾸미기</button><button data-t="learn">학습</button><button data-t="guard">연속 보호</button></div>
+    <div class="slotc" id="slotChips"></div>
+    <div id="shopItems"></div>
+    <p class="small">당근은 연습으로만 모아요. 실제 돈으로 사는 기능은 없어요.</p>
+   </div>
+  </div>
+ </div>
+
+ <!-- ===== 기록 탭 ===== -->
+ <div class="view" id="vRec" hidden>
+  <div class="rgrid">
+   <div class="sec" id="secHist">
+    <span class="kick">지난 기록</span>
+    <h2 class="en">MY TALKS <small id="histCount"></small></h2>
+    <div class="hist" id="hist"></div>
+   </div>
+   <div class="sec calbox big" id="secCal"></div>
+  </div>
+  <div class="sec" id="secDex">
+   <span class="kick">표현 카드 도감</span>
+   <h2 class="en">CARD DEX</h2>
+   <p class="small dexhelp">녹음을 끝낼 때마다 영어 표현 카드를 1장 받아요 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 당근 +1</p>
+   <div id="dexTop"></div>
+   <div id="dexSets"></div>
+  </div>
+ </div>
+
  <footer class="foot">
-  <img class="logoart" src="logo-full.png" alt="TalkyGrow 로고: 라디오와 두 토끼, Talk More, Grow More." width="480" height="357" loading="lazy">
   <div class="row"><svg viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg><span class="en">Hosted by TalkyGrow</span><svg viewBox="0 0 40 34" aria-hidden="true" style="transform:scaleX(-1)"><use href="#radio"/></svg></div>
  </footer>
 </section>
@@ -438,7 +471,6 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 <!-- ===== DONE ===== -->
 <style>
 #done{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
-#shop,#dex{position:fixed;inset:0;background:var(--bg);z-index:12;overflow-y:auto}
 .dexhelp{margin:10px 0 0}
 .dsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:14px}.dsum b{font-size:22px;font-weight:900;letter-spacing:-.02em}.dsum span{font-size:13px;color:var(--mute);font-weight:700}
 .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dact .btn{width:auto;padding:12px 16px;font-size:14px}
@@ -490,11 +522,13 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hintbtn{display:block;margin:10px auto 0;font-size:13px;font-weight:900;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
 button.pack{text-align:left;color:inherit;font:inherit}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1.5px solid var(--line)}
-.tabbar a{flex:1;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--mute);padding:4px}
-.tabbar a[aria-current]{color:var(--bluetx)}.tabbar .i{width:22px;height:22px}
-body{padding-bottom:72px}
+.tabbar a{flex:1;display:grid;justify-items:center;gap:2px;font-size:15px;font-weight:700;color:var(--mute);padding:4px}
+.tabbar a[aria-current=page]{color:var(--bluetx)}.tabbar .i{width:22px;height:22px}
+.tabbar a[aria-current=page] .i{stroke-width:2.6}
+body{padding-bottom:80px}
 @media (min-width:720px){.tabbar{display:none}body{padding-bottom:0}}
 @media (min-width:900px){.sgrid{grid-template-columns:340px 1fr;align-items:start}.prev{flex-direction:column;text-align:center;position:sticky;top:16px}.pbun{width:260px;height:260px}}
+.calbox.big .grid{gap:6px}.calbox.big .d{font-size:15px}
 .dtop{display:flex;justify-content:space-between;align-items:center}
 .dtop .small{font-weight:800}
 .cele{background:var(--blue);color:#fff;border-radius:var(--r);padding:14px 18px 16px;margin-top:12px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
@@ -562,39 +596,7 @@ body{padding-bottom:72px}
 .dbg b{width:100%;font-weight:900}.dbg button{font-size:12px;font-weight:800;padding:6px 9px;border-radius:9px;background:#fff;color:#1a1810}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#1a1810;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;z-index:20;white-space:nowrap}
 </style>
-<section id="shop" hidden aria-label="당근 샵">
- <div class="app">
-  <div class="dtop">
-   <button class="close" id="shopClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-   <span class="en stitle">CARROT SHOP</span>
-   <span class="tchip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5 L15 9.5 L10 21 Z" fill="#ff7a1a" transform="rotate(-25 12 12)"/><path d="M12 9c-1-3-3-4-5-4M12 9c0-3 1-5 3-6M12 9c2-2 4-2 6-1" stroke="#38a169" stroke-width="2" fill="none" stroke-linecap="round" transform="rotate(-25 12 12)"/></svg><b id="shopWallet">0</b></span>
-  </div>
-  <div class="sgrid">
-   <div class="card prev"><div class="pbun" id="pBunny"></div><div class="pinfo" id="pInfo"></div></div>
-   <div>
-    <div class="tabs" id="shopTabs"><button data-t="deco">꾸미기</button><button data-t="learn">학습</button><button data-t="guard">연속 보호</button></div>
-    <div class="slotc" id="slotChips"></div>
-    <div id="shopItems"></div>
-    <p class="small">당근은 연습으로만 모아요. 실제 돈으로 사는 기능은 없어요.</p>
-   </div>
-  </div>
- </div>
-</section>
-
-<section id="dex" hidden aria-label="표현 카드 도감">
- <div class="app">
-  <div class="dtop">
-   <button class="close" id="dexClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-   <span class="en stitle">CARD DEX</span>
-   <span style="width:44px"></span>
-  </div>
-  <p class="small dexhelp">녹음을 끝낼 때마다 영어 표현 카드를 1장 받아요 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 당근 +1</p>
-  <div id="dexTop"></div>
-  <div id="dexSets"></div>
- </div>
-</section>
-
-<nav class="tabbar" aria-label="메뉴"><a href="#top" id="tabHome" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>홈</a><a href="#shop" data-shop=""><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>샵</a><a href="#dex" data-dex><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v16H7zM4 7v10M20 7v10"/></svg>카드<span class="dexn" hidden></span></a><a href="#secHist"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>기록</a></nav>
+<nav class="tabbar" aria-label="메뉴"><a href="#today" data-go="today"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>오늘</a><a href="#shop" data-go="shop"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>샵</a><a href="#records" data-go="records"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>기록<span class="dexn" hidden></span></a></nav>
 
 <section id="done" hidden>
  <div class="app">
@@ -853,15 +855,14 @@ function cardEl(c,tag){
  const b=mk('button','xsay');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';b.setAttribute('aria-label',c.en+' 듣기');b.onclick=ev=>{ev.stopPropagation();sayUS(c.en+'. '+c.ex)};
  e.append(h,mk('b','xen',c.en),mk('span','xko',c.ko),mk('p','xex',c.ex),b);return e}
 let dexNew=[];
-function openDex(){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();$('#dex').hidden=false;$('#dex').scrollTop=0;document.body.style.overflow='hidden'}
-function closeDex(){$('#dex').hidden=true;document.body.style.overflow='';renderHome()}
+function openDex(){go('records','secDex')}
 function renderDex(){
  const own=st.cards.owned,have=CARDS.filter(c=>own[c.id]).length,dup=Object.values(own).reduce((a,n)=>a+Math.max(0,n-1),0);
  const top=$('#dexTop');top.textContent='';
  const sm=mk('div','dsum');sm.append(mk('b',null,`수집 ${have} / ${CARDS.length}`),mk('span',null,st.claimed.sets.length?'칭호 · '+st.claimed.sets.map(t=>CSETS[t]+' 마스터').join(', '):`테마 세트를 모으면 당근 +${SET_BONUS}과 칭호`));top.append(sm);
  const act=mk('div','dact');
- if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderDex()};act.append(b)}
- if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어요`);renderDex()};act.append(b)}
+ if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()};act.append(b)}
+ if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어요`);renderDex();renderChips()};act.append(b)}
  if(act.childNodes.length)top.append(act);
  if(dexNew.length){const w=mk('div','dnew');w.append(mk('h3',null,'방금 받은 카드'));const g=mk('div','xgrid');dexNew.forEach(c=>g.append(cardEl(c,'NEW')));w.append(g);top.append(w)}
  const sets=$('#dexSets');sets.textContent='';
@@ -876,9 +877,8 @@ const SHOP_LV=2;let shopTab='deco',shopSlot='glasses',preview=null;
 const slotLv=sl=>(SLOTS.find(x=>x[0]===sl)||[])[2]||1;
 const isOn=it=>it.slot==='fur'?st.shop.equipped.fur===it.fur:st.shop.equipped[it.slot]===it.id;
 function eqWith(it){const e={...st.shop.equipped};if(it){if(it.slot==='fur')e.fur=it.fur;else e[it.slot]=it.id}return e}
-function openShop(tab){if(tab)shopTab=tab;preview=null;renderShop();$('#shop').hidden=false;$('#shop').scrollTop=0;document.body.style.overflow='hidden'}
-function closeShop(){$('#shop').hidden=true;document.body.style.overflow='';renderHome()}
-function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;saveSt();toast(`${label} · 당근 -${n}`);return true}
+function openShop(t){if(t)shopTab=t;go('shop')}
+function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;saveSt();toast(`${label} · 당근 -${n}`);renderChips();return true}
 function toggleWear(it){if(it.slot==='fur')st.shop.equipped.fur=isOn(it)?'white':it.fur;else st.shop.equipped[it.slot]=isOn(it)?null:it.id;saveSt();preview=it;renderShop()}
 function buyItem(it){if(st.shop.owned.includes(it.id)||!spend(it.price,`${it.name} 구매`))return;st.shop.owned.push(it.id);toggleWear(it)}
 // 아이템 상태: 버튼 글자와 누를 수 있는지
@@ -891,7 +891,7 @@ function itemAct(it,lv,wallet){
  if(wallet<it.price)return[`당근 ${it.price-wallet}개 부족`,null,'short'];
  return[`사기 · ${it.price}`,()=>buyItem(it),'buy']}
 function renderShop(){
- const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=e.wallet;box.textContent='';
+ const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=`보유 당근 ${e.wallet}개`;box.textContent='';
  $('#pBunny').innerHTML=bunny(si,{pose:preview?'happy':'idle',outfit:eqWith(preview)});
  const info=$('#pInfo');info.textContent='';
  if(preview){info.append(mk('b',null,preview.name),mk('span',null,st.shop.owned.includes(preview.id)?(isOn(preview)?'착용 중':'보유 중'):preview.limited?`한정 · ${preview.limited}`:preview.price?`당근 ${preview.price}개 · 미리보기`:'미리보기'))}
@@ -990,11 +990,35 @@ function renderHome(){
  renderPath(k);renderAlert(k);renderPacks();
  $('#burstTx').textContent=k.cur?`${k.cur}\n${k.cur>1?'DAYS':'DAY'}`:'DAY\n1';
  $('#startLabel').textContent='녹음 시작';
- $('#bestStreak').textContent=k.best;$('#totalDays').textContent=k.total;
- $('#totalMin').textContent=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
- $('#topCarrot').textContent=e.wallet;document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending});renderWeekly(e);renderShield(e);$('#topStreak').textContent=k.cur;
+ renderChips(e,k);renderWeekly(e);renderShield(e);
  renderRoad(c,si);renderCal();renderHist();
+ if(tab==='shop')renderShop();if(tab==='records')renderDex();
 }
+// 헤더 칩: 연속, 보유 당근, 받을 카드 수
+function renderChips(e,k){e=e||econ();k=k||streakInfo();
+ $('#topCarrot').textContent=e.wallet;$('#topStreak').textContent=k.cur;
+ document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending})}
+// ================= 탭: 오늘 · 샵 · 기록 =================
+// 주소 #today #shop #records. 예전 주소(#dex #secCal #secHist #secRoad #top)도 맞는 탭을 연다
+const VIEWS={today:'vToday',shop:'vShop',records:'vRec'};
+const ROUTES={'':['today'],top:['today'],today:['today'],secRoad:['today','secRoad'],shop:['shop'],records:['records'],dex:['records','secDex'],secDex:['records','secDex'],secCal:['records','secCal'],secHist:['records','secHist']};
+let tab='today';
+function showTab(t,anchor){
+ if(tab==='shop'&&t!=='shop')preview=null; // 샵을 나가면 입어보기를 되돌린다
+ tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;
+ document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(t==='shop'){preview=null;renderShop()}
+ if(t==='records'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()}
+ if(t==='today')renderHome();
+ const el=anchor&&document.getElementById(anchor);
+ if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));else scrollTo(0,0);
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));const r=ROUTES[h]||['today'];showTab(r[0],r[1])}
+function go(t,anchor){const h=anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
+addEventListener('hashchange',route);
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(!a)return;ev.preventDefault();
+ const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop')openShop(a.dataset.shopTab||null);else go(g);
+ if(a.classList.contains('brand'))scrollTo(0,0)});
 // 주간 미션 (월~일 5일 이상)
 function renderWeekly(e){
  const w=weekKey(todayKey()),n=(e.wk[w]||[]).length,el=$('#wkm');el.textContent='';
@@ -1036,30 +1060,46 @@ function renderRoad(c,si){
  $('#roadSub').textContent=`${si+1} / ${STAGES.length}단계`;
 }
 let calM=new Date();calM.setDate(1);
+const CAL_HTML=`<span class="kick">출석 캘린더</span><h2 class="en">CHECK IN <small class="cmc"></small></h2>
+<div class="card cal"><div class="calhead"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b class="cml"></b><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+<div class="grid"></div><div class="calfoot"><div><b class="ctd">0</b><span>총 연습일</span></div><div><b class="cbs">0</b><span>최고 연속</span></div><div><b class="ctm">0</b><span>말한 시간(분)</span></div></div></div>`;
+document.querySelectorAll('.calbox').forEach(b=>{b.innerHTML=CAL_HTML;
+ b.querySelector('.cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
+ b.querySelector('.cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()}});
 function renderCal(){
- const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth();
- const legend=$('#calLegend');if(legend)legend.hidden=!st.shop.shieldDays.length;
- $('#monthLabel').textContent=`${y}년 ${m+1}월`;
- const g=$('#calGrid');g.textContent='';
- WD.forEach(w=>g.append(mk('div','w',w)));
- const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),tk=todayKey();let cnt=0;
- for(let i=0;i<first;i++)g.append(mk('div','d out'));
- for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d);const e=mk('div','d',d);
-  if(days.has(k)){e.classList.add('done');cnt++;e.setAttribute('aria-label',d+'일 완료')}
-  else if(st.shop.shieldDays.includes(k)){e.classList.add('shield');e.setAttribute('aria-label',d+'일 방패로 연속 유지');e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
-  if(k===tk)e.classList.add('now');if(k>tk)e.classList.add('fut');g.append(e)}
- $('#monthCount').textContent=`이번 달 ${cnt}일`;
- const t=new Date();$('#nextM').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
+ const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date(),k=streakInfo();
+ const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ const mins=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
+ document.querySelectorAll('.calbox').forEach(box=>{
+  const q=c=>box.querySelector(c);q('.cml').textContent=`${y}년 ${m+1}월`;
+  const g=q('.grid');g.textContent='';let cnt=0;
+  WD.forEach(w=>g.append(mk('div','w',w)));
+  for(let i=0;i<first;i++)g.append(mk('div','d out'));
+  for(let d=1;d<=n;d++){const kk=y+'-'+pad(m+1)+'-'+pad(d);const e=mk('div','d',d);
+   if(days.has(kk)){e.classList.add('done');cnt++;e.setAttribute('aria-label',d+'일 완료')}
+   else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');e.setAttribute('aria-label',d+'일 방패로 연속 유지');e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
+   if(kk===tk)e.classList.add('now');if(kk>tk)e.classList.add('fut');g.append(e)}
+  q('.cmc').textContent=`이번 달 ${cnt}일`;
+  q('.ctd').textContent=k.total;q('.cbs').textContent=k.best;q('.ctm').textContent=mins;
+  q('.cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth())});
 }
 function renderPacks(){
  const p=$('#packs');p.textContent='';
  const base=mk('div','pack free');base.append(mk('b',null,'기본 질문팩'),mk('span',null,`${Object.values(window.QUESTIONS).flat().length}문항 · 무료`));p.append(base);
  Object.keys(PACKS).forEach(pk=>{const own=st.shop.packs.includes(pk),e=mk('button','pack'+(own?' free':''));
-  e.append(mk('b',null,PACKS[pk].name),mk('span',null,own?`${PACKS[pk].qs.length}문항 · 보유 중`:`${PACKS[pk].desc} · 샵 60당근`));e.onclick=()=>openShop('learn');p.append(e)});
+  e.append(mk('b',null,PACKS[pk].name),mk('span',null,own?`${PACKS[pk].qs.length}문항 · 보유 중`:`${PACKS[pk].desc} · 샵 60당근`));e.dataset.go='shop';e.dataset.shopTab='learn';p.append(e)});
 }
 function renderHist(){
- const h=$('#hist');h.textContent='';
- const list=[...sessions].sort((a,b)=>b.ts-a.ts).slice(0,20);
+ const all=[...sessions].sort((a,b)=>b.ts-a.ts);
+ $('#histCount').textContent=all.length?`${all.length}개`:'';
+ histInto($('#histHome'),all.slice(0,3));histInto($('#hist'),all.slice(0,histN));
+ const mo=$('#hist').nextElementSibling;if(mo&&mo.classList.contains('more'))mo.remove();
+ if(all.length>histN){const b=mk('button','more',`${Math.min(20,all.length-histN)}개 더 보기`);b.onclick=()=>{histN+=20;renderHist()};$('#hist').after(b)}
+ $('#homeHist').querySelector('.more').hidden=all.length<=3;
+}
+let histN=20;
+function histInto(h,list){
+ h.textContent='';
  if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여요'));return}
  list.forEach(s=>{const b=mk('button','card hi');const d=new Date(s.ts);
   const dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));
@@ -1514,17 +1554,12 @@ $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
  const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent='힌트: '+h.join('  ·  ')};
-$('#shopClose').onclick=closeShop;$('#dexClose').onclick=closeDex;
-document.querySelectorAll('[data-dex]').forEach(b=>b.onclick=e=>{e.preventDefault();openDex()});
 document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;preview=null;renderShop()});
-document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=e=>{e.preventDefault();openShop(b.dataset.shop||null)});
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')finish()};
 $('#cancel').onclick=cancel;
-$('#prevM').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
-$('#nextM').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&&st.today.date!==todayKey())renderHome()});
 
-renderPacks();renderHome();
+renderPacks();route();
 if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 보이고, 실제 기록과 다른 저장소를 쓴다
  const T="So for me the best part of my week is the weekend because I can relax and spend time with my friends. For example last Saturday we went hiking and it was so much fun. That's why I love weekends";
  const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(20,0,0,0);return d};
