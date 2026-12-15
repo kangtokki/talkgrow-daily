@@ -131,6 +131,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .sr1 b{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 .sr1 b em{font-style:normal;color:var(--bluetx)}
 .sr1 p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
+.sr1 p.sleft{margin-top:4px;color:var(--ink);font-weight:700}.sleft b{font-weight:900;color:var(--bluetx);font-variant-numeric:tabular-nums}
 .spath{display:flex;align-items:flex-start;margin:14px 0 2px;gap:0}
 .sn{flex:none;display:grid;justify-items:center;gap:4px;width:52px;text-align:center}
 .sn i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.03em;background:var(--sunk);color:var(--mute);font-variant-numeric:tabular-nums}
@@ -161,9 +162,10 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .alert>span:first-child{flex:none;width:24px;text-align:center;font-size:20px}
 .alert .at{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;line-height:1.3}
 .alert b{font-size:15px;font-weight:900;letter-spacing:-.02em}
-.alert b em{font-style:normal;color:var(--bluetx)}
+.alert b em{font-style:normal;color:var(--bluetx)}.alert b i{font-style:normal;white-space:nowrap}
 .alert span{font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .alert button{flex:none;font-size:14px;font-weight:900;padding:0 14px;min-height:36px;border-radius:10px;background:var(--blue);color:#fff}
+@media (max-width:719px){.alert{gap:8px}.alert>span:first-child{display:none}.alert b{font-size:14px}.alert .at{min-width:0}.alert .at span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.alert button{padding:0 12px}}
 .alert.hot{background:var(--tomato);color:#fff}.alert.hot b em,.alert.hot span{color:#fff}.alert.hot button{background:#fff;color:var(--tomato)}
 .band{margin:0 calc(50% - 50vw) 24px;background:var(--sun);border-block:1.5px solid #1a1810;overflow:hidden;white-space:nowrap}
 .band:hover div{animation-play-state:paused}
@@ -286,6 +288,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tchip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px;min-height:36px;padding:0 12px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tchip.stk{background:var(--edge);color:var(--bg);border:1.5px solid var(--edge)}
 .tchip.stk .fe{font-size:17px;display:inline-block}
+.stk2{display:grid;justify-items:start;line-height:1.1}.stk2 small{font-size:11px;font-weight:800;opacity:.8;letter-spacing:-.01em}
 .tchip.coin{background:light-dark(#fff1e2,#3b2614);color:light-dark(#8a3c00,#ffc796);border:2px solid var(--carrot);padding-left:4px}
 .tchip.coin .ce{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:light-dark(#ffd9b0,#6b3a12);box-shadow:inset 0 0 0 2px var(--carrot);font-size:14px}
 .tchip.coin small{font-size:12px;font-weight:800;opacity:.8;margin-left:-2px}
@@ -340,7 +343,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
   <a class="brand" href="#today" data-go="today" aria-label="TalkyGrow Daily 홈으로"><span class="lt"><img src="logo-full.png" alt="TalkyGrow: Talk More, Grow More." width="480" height="357"></span><span class="day">DAILY</span></a>
   <h1 class="sr">TalkyGrow Daily</h1>
   <nav class="topnav" aria-label="메뉴"><a href="#today" data-go="today">오늘</a><a href="#shop" data-go="shop">샵</a><a href="#records" data-go="records">기록<span class="dexn" hidden></span></a></nav>
-  <div class="topchips"><button class="tchip stk" id="chipStreak" title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b></button><button class="tchip coin" id="chipCarrot" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b><small>당근</small></button><span class="datechip" id="todayLabel"></span></div>
+  <div class="topchips"><button class="tchip stk" id="chipStreak" title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><span class="stk2"><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></span></button><button class="tchip coin" id="chipCarrot" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b><small>당근</small></button><span class="datechip" id="todayLabel"></span></div>
  </header>
 
  <div class="band" aria-hidden="true"><div><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span><span>TALK MORE, GROW MORE! &nbsp;✦&nbsp; TELL YOUR STORY IN ENGLISH! &nbsp;✦&nbsp; SHOW US WHAT YOU'VE GOT! &nbsp;✦&nbsp; </span></div></div>
@@ -394,7 +397,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <span class="kick">연속 기록</span>
      <div class="sr1">
       <div class="flame" id="flame"></div>
-      <div><b id="streakBig"></b><p id="streakMsg"></p></div>
+      <div><b id="streakBig"></b><p id="streakMsg"></p><p class="sleft" id="streakLeft" hidden></p></div>
      </div>
      <div class="spath" id="spath" aria-label="연속 경로"></div>
      <div class="wkm" id="wkm"></div>
@@ -1175,23 +1178,36 @@ function renderPath(k){
   const n=mk('div','sn '+c);n.append(mk('i',null,d+'일'),mk('small',null,c==='next'&&lab(d)?`내일 · ${lab(d)}`:l));el.append(n)});
 }
 // 오늘 아직 안 했을 때 배너: 남은 시간, 저녁 9시 이후 더 강하게
-let alertT=null;
+let alertT=null; // 남은 시간 타이머 (1분마다)
+// 불꽃이 꺼지기까지 남은 시간 (수정 요청 03 4장). 기준은 오늘 자정(로컬). 초 없이 "N시간 M분", 1시간 미만이면 "M분"
+function leftToMidnight(){const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const m=Math.max(0,Math.ceil((e-n)/6e4));return{m,txt:m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`,late:n.getHours()>=21}}
 function renderAlert(k){
- const a=$('#alert');clearInterval(alertT);a.classList.remove('hot','lost');
+ const a=$('#alert');clearTimeout(alertT);a.classList.remove('hot','lost');
  const rv=reviveState();
  if(rv&&!k.doneToday){a.hidden=false;a.classList.add('lost');$('#alertF').innerHTML=flameSvg(0);
   const b=$('#alertB');b.textContent='';b.append(mk('em',null,rv.run+'일 연속'),document.createTextNode('이 끊겼어요'));
   $('#alertT').textContent=rv.can?'오늘 3분 답변을 하면 되살릴 수 있어요 · 한 달에 1번':`최고 기록 ${k.best}일 · 오늘부터 새로운 1일째`;
   $('#alertGo').textContent=rv.can?'3분으로 되살리기':'다시 시작';
-  $('#alertGo').onclick=()=>{if(rv.can){st.mode=180;saveSt();renderHome()}startFlow(false)};return}
- $('#alertGo').textContent='지금 말하기';$('#alertGo').onclick=()=>startFlow(false);
- if(!k.cur||k.doneToday){a.hidden=true;return}
- a.hidden=false;$('#alertF').innerHTML=flameSvg(k.cur);
- const b=$('#alertB');b.textContent='오늘 안 하면 ';b.append(mk('em',null,k.cur+'일 연속'),document.createTextNode('이 사라져요'));
- const tickA=()=>{const n=new Date(),end=new Date(n);end.setHours(24,0,0,0);const left=Math.max(0,Math.round((end-n)/1000));
-  $('#alertT').textContent=`남은 시간 ${Math.floor(left/3600)}:${pad(Math.floor(left%3600/60))}:${pad(left%60)}`;a.classList.toggle('hot',n.getHours()>=21);
-  if(!left){clearInterval(alertT);renderHome()}};
- tickA();alertT=setInterval(tickA,1000);
+  $('#alertGo').onclick=()=>{if(rv.can){st.mode=180;saveSt();renderHome()}startFlow(false,true)};tickLeft(k);return}
+ $('#alertGo').textContent='지금 말하기';$('#alertGo').onclick=()=>startFlow(false,true);
+ if(k.doneToday){a.hidden=true;tickLeft(k);return}
+ a.hidden=false;$('#alertF').textContent='⏳';$('#alertF').className='emo';
+ tickLeft(k);
+}
+// 배너, 헤더 칩, 연속 카드의 남은 시간을 함께 바꾼다. 다음 분이 시작될 때마다 다시 부른다
+function tickLeft(k){
+ clearTimeout(alertT);k=k||streakInfo();const L=leftToMidnight(),a=$('#alert'),on=!k.doneToday;
+ const cl=$('#chipLeft');cl.hidden=!on||!k.cur;cl.textContent='⏳ '+L.txt;
+ const sl=$('#streakLeft');sl.hidden=!on;sl.textContent='';if(on)sl.append(document.createTextNode('오늘 자정까지 '),mk('b',null,'⏳ '+L.txt),document.createTextNode(' 남았어요'));
+ if(on&&!a.classList.contains('lost')){
+  const b=$('#alertB'),t=$('#alertT'),sh=k.cur&&st.shop.shields?` · 🛡 방패 ${st.shop.shields}개가 있어서 하루는 지켜줘요`:'';b.textContent='';
+  if(!k.cur){b.append(document.createTextNode('오늘 말하면 '),mk('em',null,'🔥 1일 연속'),document.createTextNode(' 시작'));t.textContent=`오늘 남은 시간 ${L.txt}`}
+  else if(L.late){b.append(mk('em',null,`🔥 꺼지기 ${L.txt} 전!`));t.textContent=`지금 말하면 ${k.cur+1}일 연속`+sh}
+  else{b.append(mk('em',null,`🔥 ${k.cur}일 연속`),document.createTextNode('이 꺼지기까지 '),mk('i',null,L.txt));t.textContent=`오늘 자정 전에 1분만 말하면 ${k.cur+1}일이 돼요`+sh}
+  a.classList.toggle('hot',L.late&&k.cur>0)}
+ if(!on)return;
+ const ms=6e4-Date.now()%6e4+50;
+ alertT=setTimeout(()=>{if(!L.m||leftToMidnight().m>L.m)renderHome();else tickLeft()},ms);
 }
 function renderRoad(c,si){
  const r=$('#road');r.textContent='';
@@ -1295,14 +1311,14 @@ async function getMic(){clearTimeout(micT);
 function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
 const releaseMicLater=()=>{clearTimeout(micT);micT=setTimeout(releaseMic,10*60*1000)};
 addEventListener('pagehide',releaseMic);
-async function startFlow(same){
+async function startFlow(same,now){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기)
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
  try{stream=await getMic()}
  catch(e){toast('마이크 사용을 허용해 주세요');return}
  if(!same){const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:st.mode,takes:[]}}
  $('#sq').textContent=cur.q;$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'rec'});
  $('#session').hidden=false;document.body.style.overflow='hidden';
- same?record():prep();
+ same||now?record():prep();
 }
 function prep(){
  phase='prep';$('#phase').textContent='생각하는 중';$('#clockSub').textContent='말할 내용을 떠올려요';
