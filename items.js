@@ -1,5 +1,5 @@
 // TalkyGrow Daily 당근 샵 아이템 (기획서 2.7, 4.3)
-// 형식: {id, emoji, slot, name, price, svg, limited, lv, fur, sleeve, seat, back, bgc, ground, month}
+// 형식: {id, emoji, slot, name, price, svg, limited, lv, fur, sleeve, seat, back, bgc, ground, month, scene}
 // - slot: hat 모자 | glasses 안경 | neck 목도리 | top 옷 | gloves 장갑 | hand 소품(오른손) | pet 펫 | seat 방석 | bg 배경 | fur 스킨(털 색)
 // - emoji: 샵 카드와 문구에 쓰는 이모지. svg가 없는 아이템은 이 이모지를 토끼의 ANCHORS 자리에 붙인다 (index.html)
 // - seat: 방석 색 (발밑 타원), back: 등받이 색 / bgc, ground: 이모지 배경의 하늘·바닥 색 / month: 그 달에만 판매
@@ -91,6 +91,12 @@
     { id: 'bg-xmas', emoji: '🎄', slot: 'bg', name: '크리스마스', price: 40, bgc: '#1f4d3a', ground: '#f4f1ea', month: 12 },
     { id: 'fur-sakura', emoji: '🌸', slot: 'fur', name: '벚꽃 핑크 스킨', price: 60, fur: 'sakura' },
     { id: 'fur-night', emoji: '🌌', slot: 'fur', name: '밤하늘 스킨', price: 80, fur: 'night' },
+
+    // ---------- 2026-12 계절 배경 (수정 요청 04 8장). scene: index.html sceneBg()가 CSS로 그리는 장면 ----------
+    { id: 'bg-spring', emoji: '🌸', slot: 'bg', name: '벚꽃 공원', price: 40, scene: 'spring' },
+    { id: 'bg-summer', emoji: '🏝️', slot: 'bg', name: '바닷가', price: 40, scene: 'summer' },
+    { id: 'bg-autumn', emoji: '🍁', slot: 'bg', name: '단풍길', price: 40, scene: 'autumn' },
+    { id: 'bg-winter', emoji: '❄️', slot: 'bg', name: '눈 오는 밤', price: 40, scene: 'winter' },
   ];
 
   // 학습 아이템 (기획서 2.7 B). 개수로 쌓이는 소모품과 한 번 사면 끝나는 해금

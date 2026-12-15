@@ -82,6 +82,19 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .rv.jump .rv-in{animation:jump .9s ease-out}
 .rbun,.pbun{cursor:pointer;-webkit-user-select:none;user-select:none}
 .rv.still *,.rv.still::before{animation:none!important}
+/* 토끼 뒤 장면 sceneBg() (수정 요청 04 8장): 하늘 그라디언트 + 아래 25% 둥근 풀밭 + 발밑 그림자. 카드 모서리에 맞춰 잘린다 */
+.scene{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:linear-gradient(var(--sky1),var(--sky2) 74%)}
+.scene::after{content:"";position:absolute;left:-12%;right:-12%;bottom:0;height:27%;background:var(--gnd);border-radius:50% 50% 0 0/22% 22% 0 0}
+.scene .dc{position:absolute;font-size:9cqh;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;z-index:1}
+.sc-default{--sky1:light-dark(#d9ecfb,#16204a);--sky2:light-dark(#fbf5e6,#2d3770);--gnd:light-dark(#cfe6b5,#2c4733)}
+.sc-spring{--sky1:light-dark(#ffe1ea,#3b2440);--sky2:light-dark(#fff7f0,#58405e);--gnd:light-dark(#c6e6a6,#35513a)}
+.sc-summer{--sky1:light-dark(#9fdcf6,#113a5c);--sky2:light-dark(#e8f8ff,#2c6187);--gnd:light-dark(#f4dfab,#6b5a37)}
+.sc-summer::before{content:"";position:absolute;left:0;right:0;bottom:22%;height:16%;background:light-dark(#5cc0e8,#1d5a86)}
+.sc-autumn{--sky1:light-dark(#ffd9a8,#4a2a17);--sky2:light-dark(#fff3df,#6b4326);--gnd:light-dark(#e3a867,#6a4024)}
+.sc-winter{--sky1:#1c2550;--sky2:#4a5590;--gnd:light-dark(#f2f5fb,#cfd6e8)}
+.rv.scened::before{display:none}.rv.scened .rv-fig{bottom:9%}
+.rv-shadow{position:absolute;left:50%;bottom:-2%;width:62%;height:6%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.26),rgba(0,0,0,0))}
+.sth{position:relative;display:block;width:76px;height:76px;border-radius:12px;overflow:hidden;container-type:size}.sth .dc{font-size:16cqh}
 @media (prefers-reduced-motion:reduce){.rv *{animation:none!important}}
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -121,8 +134,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hbig small{font-size:13px;font-weight:800;color:var(--mute);align-self:flex-end;padding-bottom:6px}
 .hcard>.cfoot{margin-top:auto;padding-top:14px}
 .rcard .rbun{align-self:center;margin:6px 0 10px}
-.rbun{position:relative;width:70%;aspect-ratio:1;border-radius:50%;background:var(--sunk);padding:0;display:block}
-.rbun .bunny{position:absolute;inset:0}.rbun .rv::before{display:none}.rbun .rv-bgsvg,.rbun .rv-bgemo{border-radius:50%}
+.rbun{position:relative;width:100%;aspect-ratio:5/4;border-radius:16px;overflow:hidden;background:var(--sunk);padding:0;display:block}
+.rbun .bunny{position:absolute;inset:0;aspect-ratio:auto;border-radius:inherit}.rbun .rv{border-radius:inherit}.rbun .rv::before{display:none}.rbun .rv-bgsvg,.rbun .rv-bgemo{border-radius:inherit}
 .rbun{background:light-dark(var(--sunk),#ece2cc)}
 .lvchip{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;background:var(--sunk);color:var(--ink);white-space:nowrap}
 .lvchip small{font-size:12px;font-weight:900;color:var(--bluetx)}
@@ -561,7 +574,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .stitle{font-size:18px;letter-spacing:.02em}
 .sgrid{display:grid;gap:16px;margin-top:14px}
 .prev{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:16px}
-.pbun{width:min(240px,72%);aspect-ratio:1;flex:none;border-radius:18px;background:var(--sunk);margin-bottom:10px}.pinfo{justify-items:center}.pbun svg{width:100%;height:100%;display:block}
+.pbun{width:min(240px,72%);aspect-ratio:1;flex:none;border-radius:18px;background:var(--sunk);margin-bottom:10px}.pbun .rv{border-radius:18px}.pbun .rv-bgsvg,.pbun .rv-bgemo{border-radius:inherit}.pinfo{justify-items:center}.pbun svg{width:100%;height:100%;display:block}
 .pinfo{display:grid;gap:4px;justify-items:start}.pinfo b{display:block;font-size:17px;font-weight:900;letter-spacing:-.02em}.pinfo span{font-size:13px;color:var(--mute);font-weight:600;line-height:1.45}.pinfo .minibtn{margin-top:4px}
 .tabs{display:flex;gap:6px;background:var(--sunk);padding:4px;border-radius:14px}
 .tabs button{flex:1;padding:10px 6px;border-radius:11px;font-weight:800;font-size:14px;color:var(--mute)}
@@ -789,11 +802,16 @@ const ANCHORS={
 };
 const itemOf=id=>id&&(window.ITEMS||[]).find(x=>x.id===id);
 const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
-function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label=''}={}){
+// 토끼 뒤 장면 (수정 요청 04 8장). 홈 내 토끼, 샵 미리보기에서 쓴다. id 없으면 기본 장면, scene 아이템은 CSS 장면, 예전 배경 아이템(svg·이모지)은 그대로
+const SCENE_DECO={spring:[['🌸',8,12],['🌸',80,22],['🌸',18,34],['🌷',84,70]],summer:[['☀️',78,8],['🐚',12,80],['⛱️',82,58]],autumn:[['🍁',10,14],['🍂',82,26],['🍁',70,8],['🍂',14,72]],winter:[['🌙',80,8],['❄️',12,16],['❄️',62,26],['❄️',30,6],['⛄',84,64]]};
+function sceneBg(id){const it=itemOf(id),sc=it&&it.scene||(!it?'default':null);
+ if(sc)return `<div class="scene sc-${sc}" aria-hidden="true">${(SCENE_DECO[sc]||[]).map(([e,x,y])=>`<span class="dc" style="left:${x}%;top:${y}%">${e}</span>`).join('')}</div>`;
+ return it.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${it.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${it.bgc||'#e6eef8'};--gr:${it.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${it.emoji}</span></div>`}
+function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label='',scene=false}={}){
  const S=STAGES[level]||STAGES[0],t=level/(STAGES.length-1),cos=costumeOf(costume);
  const it=sl=>{const x=itemOf(outfit[sl]);return x&&x.slot===sl&&!x.retired?x:null};
  const A=ANCHORS,e=(a,em,cls)=>`<span class="rv-e${cls?' '+cls:''}" style="left:${a.x}%;top:${a.y}%;font-size:${a.size/100}em${a.rotate?`;--r:${a.rotate}deg`:''}" aria-hidden="true">${em}</span>`;
- const bgi=it('bg'),bg=!bgi?'':bgi.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${bgi.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${bgi.bgc||'#e6eef8'};--gr:${bgi.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${bgi.emoji}</span></div>`;
+ const bgi=it('bg'),bg=scene?sceneBg(bgi&&bgi.id):!bgi||bgi.scene?'':bgi.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${bgi.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${bgi.bgc||'#e6eef8'};--gr:${bgi.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${bgi.emoji}</span></div>`;
  const si=it('seat'),seat=si?(si.back?`<span class="rv-back" style="--bc:${si.back}"></span>`:'')+`<span class="rv-seat" style="--sc:${si.seat||'#8e6bd6'}"></span>`:'';
  const pt=it('pet'),pet=pt?e(A.pet,pt.emoji,'pet'):'';
  const fk=outfit.fur&&outfit.fur!=='white'?outfit.fur:null;
@@ -804,8 +822,8 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
   if(gl)wear+=e(A.glasses,gl.emoji);if(h)wear+=e(A.hat,h.emoji)}
  const hd=it('hand');if(hd)wear+=e(A.hand,hd.emoji);
  const name=label||`Lv.${level+1} ${S.name} 토끼`+(cos?` · ${cos.name}`:'');
- return `<div class="rv${still?' still':''}${bg?' hasbg':''}${cos&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
-  `<div class="rv-fig">${seat}<div class="rv-in"><img src="${cos?cos.file:RABBIT_IMG}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>${wear}</div>${pet}</div>`+
+ return `<div class="rv${still?' still':''}${bg?' hasbg':''}${scene?' scened':''}${cos&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
+  `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in"><img src="${cos?cos.file:RABBIT_IMG}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+(badge?`<span class="rv-badge">Lv.${level+1} ${S.name}</span>`:'')+`</div>`;
 }
 // 지금 입은 옷으로 그리기
@@ -1002,6 +1020,7 @@ function itemAct(it,lv,wallet){
 const THUMB_VB={hat:'42 30 120 72',glasses:'52 78 100 38',top:'54 112 94 78',hand:'106 108 60 66',bg:'0 0 200 200'};
 function itemThumb(it){
  if(it.slot==='fur')return `<span class="sw emo" style="background:${FUR[it.fur]||'#fff'}">${it.emoji||''}</span>`;
+ if(it.scene)return `<span class="sth">${sceneBg(it.id)}</span>`;
  if(it.svg)return `<svg viewBox="${THUMB_VB[it.slot]||'0 0 200 200'}" aria-hidden="true">${it.svg}</svg>`;
  return `<span class="emo">${it.emoji||''}</span>`}
 const bunnyWave=el=>{const b=el&&el.querySelector('.rv');if(!b||b.classList.contains('wiggle'))return;b.classList.add('wiggle');setTimeout(()=>b.classList.remove('wiggle'),650)};
@@ -1009,7 +1028,7 @@ const bunnyJump=el=>{const b=el&&el.querySelector('.rv');if(!b)return;b.classLis
 function renderShop(){
  const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#shopWallet').textContent=`보유 당근 ${e.wallet}개`;box.textContent='';
  const tried=Object.keys(tryOn).map(sl=>sl==='costume'?costumeOf(tryOn.costume):itemOf(tryOn[sl])).filter(Boolean);
- const eq=eqWith(tryOn);$('#pBunny').innerHTML=rabbitView({level:si,outfit:eq,costume:eq.costume,badge:true,still:false});
+ const eq=eqWith(tryOn);$('#pBunny').innerHTML=rabbitView({level:si,outfit:eq,costume:eq.costume,badge:true,still:false,scene:true});
  if(jumpNext){jumpNext=false;bunnyJump($('#pBunny'))}
  const info=$('#pInfo');info.textContent='';
  if(tried.length){const cost=tried.filter(x=>!owns(x)&&x.price).reduce((a,x)=>a+x.price,0);
@@ -1122,7 +1141,7 @@ function renderHome(){
 
  guardStreak();claimRewards();if(migrateMsg)setTimeout(()=>toast(migrateMsg),600);
  const e=econ(),c=e.xp,si=stageOf(c),s=STAGES[si],nx=STAGES[si+1],star=starsOf(c);
- $('#heroBunny').innerHTML=myRabbit(si,{mood:homeMood(streakInfo())});
+ $('#heroBunny').innerHTML=myRabbit(si,{mood:homeMood(streakInfo()),scene:true});
  const lv=$('#lv');lv.textContent=s.name+' ';lv.append(mk('small',null,'Lv.'+(si+1)+(star?' ★'+star:'')));lv.title=s.ko;
  $('#rabbitBig').textContent='🥕 '+c;
  if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`누적 당근 ${nx.at-c}개 더 모으면 Lv.${si+2}`;$('#nextStage').title=`Lv.${si+2} ${nx.name} · ${nx.un}`}
