@@ -97,24 +97,20 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 :root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:6px}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:calc(var(--lh) - 12px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:6px}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:calc(var(--lh) - 12px)}}
 .datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
-.hero{background:var(--blue);color:#fff;border-radius:var(--r);padding:20px 16px 16px 20px;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
-.hero .top{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:4px;align-items:end}
-.hero .kick{color:var(--sun);font-size:12px}
-.stname{font-size:clamp(28px,8vw,36px);font-weight:900;letter-spacing:-.03em;line-height:1;margin:8px 0 4px}
-.lv{display:inline-block;font-size:12px;font-weight:800;color:#1a1810;background:var(--sun);border-radius:999px;padding:3px 10px}
-.carrots{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:#fff;margin-top:12px}
-.carrots svg{width:18px;height:18px}
-.carrots{flex-wrap:wrap}.carrots b{font-weight:800;white-space:nowrap}
-.carrots small{white-space:nowrap;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);margin-left:4px}
-.prog{height:10px;background:rgba(255,255,255,.22);border-radius:999px;margin:8px 0 6px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px;transition:width .6s}
-.hero .next{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.rcard{padding:18px 18px 20px;display:grid;justify-items:center;text-align:center;gap:10px}
+.rcard .rt{justify-self:start;margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.rbun{position:relative;width:70%;aspect-ratio:1;border-radius:50%;background:var(--sunk);padding:0;display:block}
+.rbun .bunny{position:absolute;inset:-6% -6% 0}
+.lvchip{display:inline-flex;align-items:baseline;gap:6px;font-size:15px;font-weight:900;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink)}
+.lvchip small{font-size:13px;font-weight:900;color:var(--bluetx)}
+.rcard .prog{width:100%;height:10px;background:var(--sunk);border-radius:999px;margin:4px 0 0;overflow:hidden}
+.rcard .prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .6s}
+.rcard .next{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.rbtns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rbtns .btn{min-height:46px;font-size:15px;background:var(--surface)}
 .bunny{aspect-ratio:1}
 .bunny svg{width:100%;height:100%;display:block}
 .bunny,.stage,.cele .bn,.ring .mini{color:var(--ink)}
-.hero .top{position:relative}
-.hero .burst{position:absolute;top:-10px;right:-6px;width:72px;height:72px;transform:rotate(10deg);z-index:2}
-.hero .burst b{font-size:15px}
 .sr1{display:flex;align-items:center;gap:12px;margin-top:10px}
 .flame{width:44px;height:44px;border-radius:14px;background:var(--sunlite);display:grid;place-items:center;flex:none}
 .flame svg{width:30px;height:30px}
@@ -276,7 +272,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .cols{display:flex;flex-direction:column}
 .col{display:contents}
 /* 폰 순서: 질문 → 연속 → 내 토끼 → 캘린더 → 지난 기록 */
-#streakCard{order:1}.hero{order:2;margin-top:28px}#homeCal{order:3}#homeHist{order:4}
+#streakCard{order:1}#rabbitCard{order:2;margin-top:28px}#homeCal{order:3}#homeHist{order:4}
 .lower{display:grid;gap:0}
 .sec{scroll-margin-top:16px}
 @media (min-width:720px){
@@ -287,7 +283,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "c c";gap:32px;align-items:start}
  .col{display:flex;flex-direction:column;gap:32px}
  .colA{grid-area:a}.colB{grid-area:b}.colC{grid-area:c;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
- .col>*{order:0}.sec,.hero{margin-top:0}
+ .col>*{order:0}.sec,#rabbitCard{margin-top:0}
  .lower{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:40px}.lower .sec{margin-top:0}
  .foot{margin-top:56px}
 }
@@ -355,20 +351,13 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  </section>
  <div class="cols">
   <div class="col colA">
-   <div class="hero">
-    <span class="kick">MY RABBIT</span>
-    <div class="stname en" id="stname"></div>
-    <div class="top">
-     <div class="burst" aria-hidden="true"><svg><use href="#burst"/></svg><b id="burstTx"></b></div>
-     <div>
-      <span class="lv" id="lv"></span>
-      <div class="carrots" id="carrotCount"></div>
-      <div class="hbtns"><button class="shopbtn" data-go="shop">당근 샵</button><button class="shopbtn alt" data-go="dex">카드 도감<span class="dexn" hidden></span></button></div>
-      <div class="prog"><i id="prog"></i></div>
-      <div class="next" id="nextStage"></div>
-     </div>
-     <div class="bunny" id="heroBunny"></div>
-    </div>
+   <div class="card rcard" id="rabbitCard">
+    <h2 class="rt">내 토끼</h2>
+    <div class="rbun"><div class="bunny" id="heroBunny"></div></div>
+    <span class="lvchip" id="lv"></span>
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+    <p class="next" id="nextStage"></p>
+    <div class="rbtns"><button class="btn" data-go="shop" data-wardrobe="1">옷장</button><button class="btn" data-go="shop">샵</button></div>
    </div>
   </div>
   <div class="col colB">
@@ -521,7 +510,6 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .xcard.back{align-items:center;justify-content:center;background:var(--sunk);border-style:dashed}.xcard.back b{font-size:28px;font-weight:900;color:var(--mute)}.xcard.back .xr{position:absolute;top:10px;left:10px}
 .ncard{display:grid;gap:8px;max-width:320px;margin:12px auto 0}.ncard .xcard{min-height:0}
 .cardbadge{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--sunlite);font-size:13px;font-weight:700}.cardbadge b{font-weight:900;color:var(--suntx);margin-right:2px}
-.hbtns{display:flex;gap:6px;flex-wrap:wrap}.shopbtn.alt{background:rgba(255,255,255,.16);color:#fff}
 .dexn{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:4px;border-radius:999px;background:var(--tomato);color:#fff;font-size:10px;font-weight:900;vertical-align:1px}
 .tabbar a{position:relative}.tabbar .dexn{position:absolute;top:0;left:calc(50% + 6px);margin:0}
 .stitle{font-size:18px;letter-spacing:.02em}
@@ -550,7 +538,6 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .lrow>div{flex:1}.lrow b{display:block;font-size:15px;font-weight:900}.lrow span{font-size:12px;color:var(--mute);font-weight:600;line-height:1.4}
 .lrow .iact{width:auto;flex:none;padding:9px 12px}
 .shoplock{padding:20px;text-align:center;margin-top:12px}.shoplock b{display:block;font-size:16px;font-weight:900}.shoplock span{font-size:13px;color:var(--mute)}
-.shopbtn{margin-top:10px;font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;background:var(--sun);color:#1a1810}
 .hintbtn{display:block;margin:10px auto 0;font-size:13px;font-weight:900;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
 button.pack{text-align:left;color:inherit;font:inherit}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1.5px solid var(--line)}
@@ -905,7 +892,7 @@ function renderDex(){
 }
 // ================= 당근 샵 (기획서 2.7) =================
 const SLOTS=[['hat','모자',3],['glasses','안경',2],['top','옷',5],['hand','소품',6],['bg','배경',4],['fur','털 색',2]];
-const SHOP_LV=2;let shopTab='deco',shopSlot='glasses',preview=null;
+const SHOP_LV=2;let shopTab='deco',shopSlot='glasses',preview=null,ownedOnly=false;
 const slotLv=sl=>(SLOTS.find(x=>x[0]===sl)||[])[2]||1;
 const isOn=it=>it.slot==='fur'?st.shop.equipped.fur===it.fur:st.shop.equipped[it.slot]===it.id;
 function eqWith(it){const e={...st.shop.equipped};if(it){if(it.slot==='fur')e.fur=it.fur;else e[it.slot]=it.id}return e}
@@ -1009,10 +996,9 @@ function renderHome(){
  guardStreak();claimRewards();
  const e=econ(),c=e.xp,si=stageOf(c),s=STAGES[si],nx=STAGES[si+1],star=starsOf(c);
  $('#heroBunny').innerHTML=bunny(si,{pose:homePose(streakInfo()),outfit:st.shop.equipped});
- $('#lv').textContent='Lv.'+(si+1)+' · '+s.ko+(star?' ★'+star:'');$('#stname').textContent=s.name;
- const cc=$('#carrotCount');cc.innerHTML=carrotIcon;cc.append(mk('b',null,`보유 당근 ${e.wallet}개`),mk('small',null,`누적 ${c}`));
- if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`누적 ${nx.at-c}개 더 모으면 Lv.${si+2} ${nx.name} · ${nx.un}`}
- else{const r=c-250-star*100;$('#prog').style.width=r+'%';$('#nextStage').textContent=`${100-r}개 더 모으면 ★${star+1}`}
+ const lv=$('#lv');lv.textContent=s.name+' ';lv.append(mk('small',null,'Lv.'+(si+1)+(star?' ★'+star:'')));lv.title=s.ko;
+ if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`누적 당근 ${nx.at-c}개 더 모으면 Lv.${si+2}`;$('#nextStage').title=`Lv.${si+2} ${nx.name} · ${nx.un}`}
+ else{const r=c-250-star*100;$('#prog').style.width=r+'%';$('#nextStage').textContent=`누적 당근 ${100-r}개 더 모으면 ★${star+1}`}
 
  const k=streakInfo();
  const big=$('#streakBig');big.textContent='';
@@ -1020,7 +1006,6 @@ function renderHome(){
  $('#flame').innerHTML=flameSvg(k.doneToday?k.cur:Math.max(0,k.cur));
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 당근 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderPath(k);renderAlert(k);renderPacks();
- $('#burstTx').textContent=k.cur?`${k.cur}\n${k.cur>1?'DAYS':'DAY'}`:'DAY\n1';
  $('#startLabel').textContent='녹음 시작';
  renderChips(e,k);renderWeekly(e);renderShield(e);
  renderRoad(c,si);renderCal();renderHist();
@@ -1049,7 +1034,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));const r=ROUT
 function go(t,anchor){const h=anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
 addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(!a)return;ev.preventDefault();
- const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop')openShop(a.dataset.shopTab||null);else go(g);
+ const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop'){ownedOnly=!!a.dataset.wardrobe;openShop(a.dataset.wardrobe?'deco':a.dataset.shopTab||null)}else go(g);
  if(a.classList.contains('brand'))scrollTo(0,0)});
 // 주간 미션 (월~일 5일 이상)
 function renderWeekly(e){
