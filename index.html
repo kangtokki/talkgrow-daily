@@ -110,27 +110,33 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 :root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}}
 .datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
-.rcard{padding:18px 18px 20px;display:grid;justify-items:center;text-align:center;gap:10px}
-.rcard .rt{justify-self:start;margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+/* 홈 카드 3장(내 토끼 · 연속 기록 · 캘린더)은 같은 틀 (수정 요청 04 9장): 제목 줄 28px → 큰 숫자 줄 44px → 내용 → 바닥 줄(.cfoot) */
+.hcard{padding:20px;display:flex;flex-direction:column}
+.ctl{display:flex;align-items:center;gap:8px;height:28px;margin:0 0 8px}
+.ctl>.emo{font-size:20px;flex:none}
+.ctl h2{flex:1;margin:0;font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbig{display:flex;align-items:center;gap:8px;height:44px;margin:0 0 6px;white-space:nowrap}
+.hbig b{font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hbig b em{font-style:normal;color:var(--bluetx)}
+.hbig small{font-size:13px;font-weight:800;color:var(--mute);align-self:flex-end;padding-bottom:6px}
+.hcard>.cfoot{margin-top:auto;padding-top:14px}
+.rcard .rbun{align-self:center;margin:6px 0 10px}
 .rbun{position:relative;width:70%;aspect-ratio:1;border-radius:50%;background:var(--sunk);padding:0;display:block}
 .rbun .bunny{position:absolute;inset:0}.rbun .rv::before{display:none}.rbun .rv-bgsvg,.rbun .rv-bgemo{border-radius:50%}
 .rbun{background:light-dark(var(--sunk),#ece2cc)}
-.lvchip{display:inline-flex;align-items:baseline;gap:6px;font-size:15px;font-weight:900;padding:6px 14px;border-radius:999px;background:var(--sunk);color:var(--ink)}
-.lvchip small{font-size:13px;font-weight:900;color:var(--bluetx)}
+.lvchip{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.lvchip small{font-size:12px;font-weight:900;color:var(--bluetx)}
 .rcard .prog{width:100%;height:10px;background:var(--sunk);border-radius:999px;margin:4px 0 0;overflow:hidden}
 .rcard .prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .6s}
-.rcard .next{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
-.rbtns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rcard .next{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--mute);text-align:center}
+.rbtns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rbtns .btn{min-height:46px;font-size:15px;background:var(--surface)}
 .bunny{aspect-ratio:1}
 .bunny,.stage,.cele .bn,.ring .mini{color:var(--ink)}
-.sr1{display:flex;align-items:center;gap:12px;margin-top:10px}
 .flame{width:44px;height:44px;border-radius:14px;background:var(--sunlite);display:grid;place-items:center;flex:none}
 .flame .fe{font-size:26px}
-.sr1 b{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-.sr1 b em{font-style:normal;color:var(--bluetx)}
-.sr1 p{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
-.sr1 p.sleft{margin-top:4px;color:var(--ink);font-weight:700}.sleft b{font-weight:900;color:var(--bluetx);font-variant-numeric:tabular-nums}
+.smsg{margin:0;font-size:13px;color:var(--mute);line-height:1.35}
+p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-height:1.35}.sleft b{font-weight:900;color:var(--bluetx);font-variant-numeric:tabular-nums}
 .spath{display:flex;align-items:flex-start;margin:14px 0 2px;gap:0}
 .sn{flex:none;display:grid;justify-items:center;gap:4px;width:52px;text-align:center}
 .sn i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;letter-spacing:-.03em;background:var(--sunk);color:var(--mute);font-variant-numeric:tabular-nums}
@@ -154,7 +160,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .sht{flex:1;line-height:1.3}.sht small{display:block;font-size:11px}.sht b{color:var(--ink);font-weight:900;font-size:13px;margin-right:4px}
 .shd button{flex:none;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;border:1.5px solid var(--blue);color:var(--bluetx);background:transparent}
 .shd button:disabled{border-color:var(--line);color:var(--mute);opacity:.7}
-.d.shield{color:var(--bluetx);font-weight:900}.d.shield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);fill:var(--blue);opacity:.16}
+.d.shield{color:var(--bluetx);font-weight:900}.d.shield svg{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);fill:var(--blue);opacity:.16;z-index:-1}
 .alert.lost{background:var(--surface);border:1.5px solid var(--line)}.alert.lost b em{color:var(--tomato)}
 /* 위험 배너: 얇은 한 줄 (48px) */
 .alert{display:flex;align-items:center;gap:10px;margin:0 0 16px;min-height:48px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--sunlite);color:var(--ink)}
@@ -193,7 +199,6 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .qhero .seg button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--blue-d)}.qhero .seg button[aria-pressed=true] span{color:#4a5a8c}
 .qhero .cta{min-height:72px;font-size:20px}
 .qhero .note{color:rgba(255,255,255,.82)}
-.scard{padding:18px 18px 14px}
 @media (min-width:900px){
  .qhero{grid-template-columns:minmax(0,1fr) 320px;column-gap:40px;align-items:center;padding:28px 32px}
  .qside{border-left:1.5px solid rgba(255,255,255,.22);padding-left:32px}
@@ -247,21 +252,21 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .stage span{font-size:11px;color:var(--mute);font-weight:700}
 .stage.lock .stbun{opacity:.3;filter:grayscale(1)}
 .stage.cur{background:var(--surface);border:2px solid var(--blue)}
-.cal{padding:16px 14px}
-.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.calhead b{font-size:16px;font-weight:900}
-.calhead button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
-.calhead button:disabled{opacity:.25}
+.calnav{display:flex;gap:2px;margin-right:-8px}
+.calnav button{width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.calnav button:disabled{opacity:.25}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .grid .w{font-size:12px;color:var(--mute);font-weight:800;padding-bottom:4px}
 
-.d{aspect-ratio:1;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:50%;position:relative}
+/* 날짜 칸은 높이 고정(늘리지 않는다). 동그라미는 ::before(오늘) / ::after(연습한 날)로 가운데에 (수정 요청 04 9장, 13.1) */
+.d{height:40px;display:grid;place-items:center;font-size:14px;font-weight:600;position:relative;isolation:isolate;--dc:34px}
+.d::before,.d::after{position:absolute;left:50%;top:50%;width:var(--dc);height:var(--dc);transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box}
 .d.out{visibility:hidden}
 .d.fut{color:var(--mute);opacity:.45}
 .d.done{color:var(--bluetx);font-weight:900}
-.d.done::after{content:"";position:absolute;inset:4px;border:3px solid var(--blue);border-radius:50%}
-.d.now{background:var(--sunlite)}
-.calfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.d.done::after{content:"";border:3px solid var(--blue)}
+.d.now::before{content:"";background:var(--sunlite);z-index:-1}
+.calfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .calfoot div{background:var(--sunk);border-radius:14px;padding:10px 12px}
 .calfoot b{display:block;font-family:var(--disp);font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .calfoot span{font-size:12px;color:var(--mute);font-weight:600}
@@ -314,10 +319,11 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .flyc{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:inline-flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:#8a3c00;background:#fff1e2;border:2px solid var(--carrot);border-radius:999px;padding:4px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 /* 불꽃 단계 (기획서 2.6): 0 꺼짐, 1~2 작게, 3~6 보통, 7~29 크게, 30+ 파랑, 100+ 금색 */
 .fe{display:inline-block}.fe.f0{filter:grayscale(1);opacity:.45}.fe.f1{transform:scale(.82)}.fe.f7{transform:scale(1.12)}.fe.f30{filter:hue-rotate(195deg) saturate(1.3)}.fe.f100{filter:hue-rotate(28deg) saturate(1.6) brightness(1.1)}
-.cols{display:flex;flex-direction:column}
-.col{display:contents}
-/* 폰 순서: 질문 → 연속 → 내 토끼 → 캘린더 → 지난 기록 */
-#streakCard{order:1}#rabbitCard{order:2;margin-top:28px}#homeCal{order:3}#homeHist{order:4}
+/* 홈 카드 grid (수정 요청 04 9장). 폰: 한 줄에 하나, 질문 → 연속 → 내 토끼 → 캘린더 → 지난 기록
+   720~1099: 2칸 + 캘린더는 아래 줄 전체 / 1100~: 1fr 1fr 1.2fr, 지난 기록은 아래 줄 전체 */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:stretch}
+#streakCard{order:1}#rabbitCard{order:2}#homeCal{order:3}#homeHist{order:4;margin-top:12px}
+#homeCal>.card{height:100%}
 .lower{display:grid;gap:0}
 .sec{scroll-margin-top:16px}
 @media (min-width:720px){
@@ -325,10 +331,11 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  .head{--lh:76px}.brand .day{font-size:11px;padding:3px 7px}
  .topnav{display:flex;gap:4px}
  .topchips{gap:8px}.topchips .datechip{display:block}
- .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "c c";gap:32px;align-items:start}
- .col{display:flex;flex-direction:column;gap:32px}
- .colA{grid-area:a}.colB{grid-area:b}.colC{grid-area:c;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
- .col>*{order:0}.sec,#rabbitCard{margin-top:0}
+ .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ #rabbitCard{order:1}#streakCard{order:2}#homeCal{order:3;grid-column:1/-1}#homeHist{order:4;grid-column:1/-1;margin-top:16px}
+ #homeCal .hcard{max-width:560px;margin:0 auto}
+ .sec{margin-top:0}
+ #histHome{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
  .lower{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:40px}.lower .sec{margin-top:0}
  .foot{margin-top:56px}
 }
@@ -336,8 +343,9 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  .head{grid-template-columns:320px minmax(0,1fr) auto;column-gap:32px}
  .head{--lh:92px}.brand .day{font-size:13px;padding:4px 9px 3px}
  .rgrid{grid-template-columns:minmax(0,1fr) 420px}.rgrid #secCal{order:0}
- .cols{grid-template-columns:320px minmax(0,1fr) 340px;grid-template-areas:"a b c"}
- .colC{display:flex;align-items:stretch}
+ .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr)}
+ #homeCal{grid-column:auto}#homeCal .hcard{max-width:none}
+ #histHome{grid-template-columns:repeat(3,minmax(0,1fr))}
  .lower{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
  .stage{flex:0 0 128px}
 }
@@ -397,37 +405,29 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
   </div>
  </section>
  <div class="cols">
-  <div class="col colA">
-   <div class="card rcard" id="rabbitCard">
-    <h2 class="rt">내 토끼</h2>
+   <div class="card hcard rcard" id="rabbitCard">
+    <div class="ctl"><span class="emo" aria-hidden="true">🐰</span><h2>내 토끼</h2><span class="lvchip" id="lv"></span></div>
+    <div class="hbig"><b id="rabbitBig"></b><small>누적 당근</small></div>
     <div class="rbun"><div class="bunny" id="heroBunny"></div></div>
-    <span class="lvchip" id="lv"></span>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
     <p class="next" id="nextStage"></p>
-    <div class="rbtns"><button class="btn" data-go="shop" data-wardrobe="1">옷장</button><button class="btn" data-go="shop">샵</button></div>
+    <div class="rbtns cfoot"><button class="btn" data-go="shop" data-wardrobe="1">옷장</button><button class="btn" data-go="shop">샵</button></div>
    </div>
-  </div>
-  <div class="col colB">
-   <div class="card scard" id="streakCard">
-    <span class="kick">연속 기록</span>
-     <div class="sr1">
-      <div class="flame" id="flame"></div>
-      <div><b id="streakBig"></b><p id="streakMsg"></p><p class="sleft" id="streakLeft" hidden></p></div>
-     </div>
-     <div class="spath" id="spath" aria-label="연속 경로"></div>
-     <div class="wkm" id="wkm"></div>
-     <div class="shd" id="shd"></div>
+   <div class="card hcard scard" id="streakCard">
+    <div class="ctl"><span class="emo" aria-hidden="true">🔥</span><h2>연속 기록</h2></div>
+    <div class="hbig"><span class="flame" id="flame"></span><b id="streakBig"></b></div>
+    <p class="smsg" id="streakMsg"></p><p class="sleft" id="streakLeft" hidden></p>
+    <div class="spath" id="spath" aria-label="연속 경로"></div>
+    <div class="wkm" id="wkm"></div>
+    <div class="shd cfoot" id="shd"></div>
    </div>
-  </div>
-  <div class="col colC">
-   <div class="sec calbox" id="homeCal"></div>
+   <div class="calbox" id="homeCal"></div>
    <div class="sec" id="homeHist">
     <span class="kick">지난 기록</span>
     <h2 class="en">MY TALKS</h2>
     <div class="hist" id="histHome"></div>
     <a class="more" href="#records" data-go="records">전체 기록 보기</a>
    </div>
-  </div>
  </div>
  <div class="lower">
    <div class="sec" id="secRoad">
@@ -471,7 +471,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
     <h2 class="en">MY TALKS <small id="histCount"></small></h2>
     <div class="hist" id="hist"></div>
    </div>
-   <div class="sec calbox big" id="secCal"></div>
+   <div class="sec" id="secCal"><span class="kick">출석 캘린더</span><h2 class="en">CHECK IN</h2><div class="calbox big"></div></div>
   </div>
   <div class="sec" id="secDex">
    <span class="kick">표현 카드 도감</span>
@@ -609,6 +609,7 @@ body{padding-bottom:80px}
 @media (min-width:720px){.tabbar{display:none}body{padding-bottom:0}}
 @media (min-width:900px){.sgrid{grid-template-columns:340px 1fr;align-items:start}.prev{flex-direction:column;text-align:center;position:sticky;top:16px}.pbun{width:260px;height:260px}}
 .calbox.big .grid{gap:6px}.calbox.big .d{font-size:15px}
+@media (min-width:1100px){.calbox.big .d{height:48px;--dc:40px}}
 .dtop{display:flex;justify-content:space-between;align-items:center}
 .dtop .small{font-weight:800}
 .cele{background:var(--blue);color:#fff;border-radius:var(--r);padding:14px 18px 16px;margin-top:12px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
@@ -1122,12 +1123,13 @@ function renderHome(){
  const e=econ(),c=e.xp,si=stageOf(c),s=STAGES[si],nx=STAGES[si+1],star=starsOf(c);
  $('#heroBunny').innerHTML=myRabbit(si,{mood:homeMood(streakInfo())});
  const lv=$('#lv');lv.textContent=s.name+' ';lv.append(mk('small',null,'Lv.'+(si+1)+(star?' ★'+star:'')));lv.title=s.ko;
+ $('#rabbitBig').textContent='🥕 '+c;
  if(nx){$('#prog').style.width=Math.round((c-s.at)/(nx.at-s.at)*100)+'%';$('#nextStage').textContent=`누적 당근 ${nx.at-c}개 더 모으면 Lv.${si+2}`;$('#nextStage').title=`Lv.${si+2} ${nx.name} · ${nx.un}`}
  else{const r=c-250-star*100;$('#prog').style.width=r+'%';$('#nextStage').textContent=`누적 당근 ${100-r}개 더 모으면 ★${star+1}`}
 
  const k=streakInfo();
  const big=$('#streakBig');big.textContent='';
- if(k.cur){const em=mk('em',null,k.cur+'일');big.append(em,document.createTextNode(' 연속'))}else big.textContent='오늘 1일째를 시작해요';
+ big.append(mk('em',null,k.cur+'일'),document.createTextNode(' 연속'));
  $('#flame').innerHTML=flameSvg(k.doneToday?k.cur:Math.max(0,k.cur));
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 🥕 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderPath(k);renderAlert(k);renderPacks();
@@ -1237,9 +1239,9 @@ function renderRoad(c,si){
  $('#roadSub').textContent=`${si+1} / ${STAGES.length}단계`;
 }
 let calM=new Date();calM.setDate(1);
-const CAL_HTML=`<span class="kick">출석 캘린더</span><h2 class="en">CHECK IN <small class="cmc"></small></h2>
-<div class="card cal"><div class="calhead"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><b class="cml"></b><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
-<div class="grid"></div><div class="calfoot"><div><b class="ctd">0</b><span>총 연습일</span></div><div><b class="cbs">0</b><span>최고 연속</span></div><div><b class="ctm">0</b><span>말한 시간</span></div></div></div>`;
+const CAL_HTML=`<div class="card hcard cal"><div class="ctl"><span class="emo" aria-hidden="true">📅</span><h2 class="cml"></h2><span class="calnav"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
+<div class="hbig"><b class="cmc">0일</b><small>이번 달 연습일</small></div>
+<div class="grid"></div><div class="calfoot cfoot"><div><b class="ctd">0</b><span>총 연습일</span></div><div><b class="cbs">0</b><span>최고 연속</span></div><div><b class="ctm">0</b><span>말한 시간</span></div></div></div>`;
 document.querySelectorAll('.calbox').forEach(b=>{b.innerHTML=CAL_HTML;
  b.querySelector('.cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
  b.querySelector('.cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()}});
@@ -1248,7 +1250,7 @@ function renderCal(){
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
  const mins=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60);
  document.querySelectorAll('.calbox').forEach(box=>{
-  const q=c=>box.querySelector(c);q('.cml').textContent=`${y}년 ${m+1}월`;
+  const q=c=>box.querySelector(c);q('.cml').textContent=y===t.getFullYear()?`${m+1}월 출석`:`${y}년 ${m+1}월`;
   const g=q('.grid');g.textContent='';let cnt=0;
   WD.forEach(w=>g.append(mk('div','w',w)));
   for(let i=0;i<first;i++)g.append(mk('div','d out'));
@@ -1256,7 +1258,7 @@ function renderCal(){
    if(days.has(kk)){e.classList.add('done');cnt++;e.setAttribute('aria-label',d+'일 완료')}
    else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');e.setAttribute('aria-label',d+'일 방패로 연속 유지');e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
    if(kk===tk)e.classList.add('now');if(kk>tk)e.classList.add('fut');g.append(e)}
-  q('.cmc').textContent=`이번 달 ${cnt}일`;
+  q('.cmc').textContent=cnt+'일';q('.hbig small').textContent=y===t.getFullYear()&&m===t.getMonth()?'이번 달 연습일':`${m+1}월 연습일`;
   q('.ctd').textContent=k.total+'일';q('.cbs').textContent=k.best+'일';q('.ctm').textContent=mins+'분';
   q('.cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth())});
 }
