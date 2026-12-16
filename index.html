@@ -668,7 +668,14 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
  <!-- ===== 단어장 탭 ===== -->
  <div class="view" id="vWords" hidden>
-  <div class="vhead"><span class="kick">단어장</span><h2 class="en">MY WORDS</h2></div>
+  <div class="vhead"><span class="kick">단어장</span><h2 class="en">MY WORDS <small id="wCount"></small></h2></div>
+  <div class="wtools">
+   <input type="search" id="wSearch" placeholder="영어나 한국어로 찾기" aria-label="단어장 검색" autocomplete="off">
+   <select id="wSort" aria-label="정렬"><option value="new">최근 저장순</option><option value="abc">가나다</option></select>
+  </div>
+  <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
+  <button class="btn wrev" id="wReview"><span class="emo" aria-hidden="true">🃏</span> 오늘 복습</button>
+  <div class="wlist" id="wList"></div>
   <div class="sec" id="secDex">
    <span class="kick">표현 카드 도감</span>
    <h2 class="en">CARD DEX</h2>
@@ -880,6 +887,31 @@ body{padding-bottom:80px}
 #done .acts{margin-top:16px}#done .acts>*{flex:1 1 0}
 .aicopy{display:flex;align-items:center;gap:6px;margin:16px auto 0}.aicopy .i{width:16px;height:16px}
 .fnote{text-align:center;margin:6px 0 0}
+/* 추천 표현 카드와 단어장 (수정 요청 05 4.2, 5장). 품사 색은 :root 변수 */
+:root{--pos-v:#ff7a1a;--pos-n:#2a62d6;--pos-a:#d9487a;--pos-r:#23874d}
+.plist,.wlist{display:grid;gap:10px}
+.pcard{padding:14px 16px;display:grid;gap:4px}
+.ptop{display:flex;align-items:center;gap:6px;min-height:30px}
+.pos{font-size:12px;font-weight:900;border-radius:999px;padding:3px 9px;color:#fff;background:var(--mute)}.pos.v{background:var(--pos-v)}.pos.n{background:var(--pos-n)}.pos.a{background:var(--pos-a)}.pos.r{background:var(--pos-r)}
+.pkind{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--sunk);color:var(--mute)}
+.bm{margin-left:auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}.bm[aria-pressed=true]{color:var(--carrot-d)}.bm[aria-pressed=true] .i{fill:var(--carrot)}
+.pcard h4{margin:2px 0 0;font-size:21px;font-weight:900;letter-spacing:-.02em}
+.pko{font-size:15px;font-weight:800}
+.pex{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px;color:var(--mute);line-height:1.45}.pex .ib{flex:none;width:34px;height:34px}
+.wtools{display:flex;gap:8px;margin:14px 0 10px}
+.wtools input{flex:1;min-height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.wtools select{min-height:46px;padding:0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.wchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wchips button{font-size:14px;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--mute)}.wchips button[aria-pressed=true]{background:var(--edge);border-color:var(--edge);color:var(--bg)}
+.wrev{width:100%;min-height:50px;margin-bottom:14px;background:var(--surface)}.wrev:disabled{opacity:.5}
+#vWords #secDex{margin-top:28px}
+@media (min-width:900px){.wlist,.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rvcard{display:grid;gap:10px;justify-items:center;align-content:center;width:100%;min-height:220px;margin:14px 0;padding:20px;border-radius:20px;background:var(--sunk);text-align:center}
+.rvcard small{font-size:12px;font-weight:800;color:var(--mute)}.rvcard b{font-size:24px;font-weight:900;letter-spacing:-.02em}.rvcard span{font-size:14px;color:var(--mute)}
+.rvcard.flip{background:var(--sunlite)}
+.rvbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rvend{font-size:20px;font-weight:900;margin:16px 0 4px;text-align:center}.rvdlg .small{text-align:center;margin-bottom:14px}
+
 .cele{text-align:center;position:relative;padding:8px 0 0}
 #saved{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
 #saved .app{min-height:100%;display:flex;flex-direction:column;max-width:560px}
@@ -1037,6 +1069,10 @@ body{padding-bottom:80px}
  <button class="btn pri block" id="mdlgGo" hidden>확인했어요, 녹음 시작</button>
 </dialog>
 <button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼요" title="마이크 켜져 있음 · 누르면 꺼요"><span class="emo" aria-hidden="true">🎙</span></button>
+<dialog class="vdlg rvdlg" id="rvDlg" aria-labelledby="rvT">
+ <div class="vdh"><b id="rvT">오늘 복습</b><button class="minibtn" id="rvX">닫기</button></div>
+ <div id="rvBody"></div>
+</dialog>
 <div class="toast" id="toast" hidden></div>
 
 <script src="questions.js"></script>
@@ -1044,6 +1080,7 @@ body{padding-bottom:80px}
 <script src="costumes.js"></script>
 <script src="cards.js"></script>
 <script src="coach-rules.js"></script>
+<script src="phrases.js"></script>
 <script>
 {
 // ================= data =================
@@ -1165,7 +1202,9 @@ function normSt(){
  if(st.freezes||st.frozenDays){st.shop.shields+=st.freezes||0;st.shop.shieldDays=[...new Set([...st.shop.shieldDays,...(st.frozenDays||[])])];delete st.freezes;delete st.frozenDays}
  if(!Array.isArray(st.titles))st.titles=[];
  // 프로필 이름, 알림 (수정 요청 05 2장)
- st.profile=Object.assign({name:'나'},st.profile);if(!Array.isArray(st.notes))st.notes=[];
+ st.profile=Object.assign({name:'나'},st.profile);
+ if(!Array.isArray(st.notes))st.notes=[];
+ if(!st.words||typeof st.words!=='object')st.words={}; // 단어장 (05 5장) {id:{en,ko,pos,kind,ex,src,ts,seen,known}}
  if(!st.stamps||typeof st.stamps!=='object')st.stamps={};if(!Array.isArray(st.themes))st.themes=[];if(typeof st.coupons!=='number')st.coupons=0;
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
 }
@@ -1585,7 +1624,7 @@ function renderHome(){
  renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);
  renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mk('span',null,'🏅 '+st.titles[st.titles.length-1]));
- if(tab==='shop')renderShop();if(tab==='words')renderDex();
+ if(tab==='shop')renderShop();if(tab==='words')renderWords();
 }
 // 프로필 띠 (수정 요청 05 2장): 토끼 얼굴, 이름, 총 N회 · 🔥 N일 연속 · 🥕 N
 function renderProf(e,k){
@@ -1636,7 +1675,7 @@ function showTab(t,anchor){
  tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;const nv=NAV_OF[t]||t;
  document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(t==='shop'){tryOn={};renderShop()}
- if(t==='words'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()}
+ if(t==='words'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));if(anchor==='secDex')wFilter='card';renderWords();renderChips()}
  if(t==='home')renderHome();
  if(t==='my')renderMy();
  if(t==='feed')renderFeed();
@@ -2529,6 +2568,75 @@ function renderCoach(text,secs){
  const go=mk('button','btn pri','이 미션으로 다시 말하기');go.onclick=()=>{fx=null;closeDone();cur=ds;cur.mission=r.mission;startFlow(true)};
  m.append(go);box.append(m);
 }
+
+
+// ================= 추천 표현과 단어장 (수정 요청 05 4.2, 5장) =================
+// 추천 표현: phrases.js + 표현 카드(cards.js). 받아쓰기에 이미 쓴 표현은 빼고, 북마크 안 한 것 먼저. 세션 id로 섞어서 열 때마다 같은 목록
+const phId=p=>'ph-'+p.en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const POS_CLS={'동사':'v','명사':'n','형용사':'a','부사':'r'};
+const phraseCat=s=>s.kind==='photo'?'사진 일기':(window.PHRASES||{})[s.c]?s.c:(window.PHRASE_MAP||{})[s.c]||'나와 일상';
+const cardWord=c=>({id:'card-'+c.id,en:c.en,ko:c.ko,ex:c.ex,pos:'',kind:'표현 카드',src:'card',cid:c.id});
+function seeded(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%1e6)/1e6}}
+function pickPhrases(s,text){
+ const cat=phraseCat(s),low=' '+(text||'').toLowerCase().replace(/[^a-z' -]/g,' ')+' ',rnd=seeded(s.id||'x');
+ const used=p=>low.replace(/-/g,' ').includes(' '+p.en.toLowerCase().replace(/^(a|an|the|be|i'll) /,'').replace(/-/g,' ')+' ');
+ const mix=a=>a.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ const pref=a=>[...a.filter(x=>!st.words[x.id]),...a.filter(x=>st.words[x.id])];
+ const ph=pref(mix(((window.PHRASES||{})[cat]||[]).map(p=>({...p,id:phId(p),src:'phrase'})).filter(p=>!used(p))));
+ const cd=pref(mix(CARDS.filter(c=>c.t===(window.PHRASE_CARDS||{})[cat]).filter(c=>!cardRe(c).test(text||'')).map(cardWord)));
+ return[...ph.slice(0,4),...cd.slice(0,1)]}
+function toggleWord(w,btn){
+ if(st.words[w.id]){delete st.words[w.id];toast('단어장에서 뺐어요')}
+ else{st.words[w.id]={en:w.en,ko:w.ko,pos:w.pos||'',kind:w.kind||'',ex:w.ex||'',src:w.src||'phrase',ts:Date.now(),seen:0,known:0};toast('단어장에 담았어요')}
+ saveSt();if(btn)btn.setAttribute('aria-pressed',String(!!st.words[w.id]))}
+const BM_SVG='<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+function wordCard(w,opts={}){
+ const d=mk('div','card pcard'),top=mk('div','ptop');
+ if(w.pos)top.append(mk('span','pos '+(POS_CLS[w.pos]||''),w.pos));if(w.kind)top.append(mk('span','pkind',w.kind));
+ if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 단어장에 담기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{toggleWord(w,b);opts.after&&opts.after()};top.append(b)}
+ const en=mk('h4',null,w.en),ko=mk('b','pko',w.ko);d.append(top,en,ko);
+ if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));d.append(ex)}
+ return d}
+function renderPhr(){
+ const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},list=pickPhrases(ds,tk.text||'');
+ box.append(mk('h3','fbh',`이 답변에 어울리는 표현 ${list.length}개`),mk('p','small','🔖를 누르면 단어장에 담겨요. 다음 답변에서 써 보세요'));
+ const g=mk('div','plist');list.forEach(w=>g.append(wordCard(w)));box.append(g)}
+// 단어장: 북마크 + 모은 표현 카드(자동)
+let wFilter='all';
+const W_FILTERS=[['all','전체'],['동사','동사'],['명사','명사'],['형용사','형용사'],['숙어','숙어'],['card','표현 카드']];
+function wordsAll(){
+ const m=new Map(Object.entries(st.words).map(([id,w])=>[id,{id,...w}]));
+ Object.keys(st.cards.owned||{}).forEach(cid=>{const c=CARDS.find(x=>x.id===cid);if(!c)return;const w=cardWord(c);if(!m.has(w.id))m.set(w.id,{...w,ts:0,auto:true})});
+ return[...m.values()]}
+function renderWords(){
+ const all=wordsAll(),q=$('#wSearch').value.trim().toLowerCase(),srt=$('#wSort').value;
+ const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords()};ch.append(b)});
+ let L=all.filter(w=>wFilter==='all'||(wFilter==='card'?w.src==='card':wFilter==='숙어'?w.kind==='숙어':w.pos===wFilter));
+ if(q)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')).toLowerCase().includes(q));
+ L.sort(srt==='abc'?(a,b)=>a.ko.localeCompare(b.ko,'ko'):(a,b)=>(b.ts||0)-(a.ts||0));
+ $('#wCount').textContent=`${Object.keys(st.words).length}개 저장`;
+ const box=$('#wList');box.textContent='';
+ if(!L.length)box.append(mk('div','card empty',all.length?'찾는 표현이 없어요':'피드백 화면의 추천 표현에서 🔖를 누르면 여기에 모여요'));
+ L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,after:renderWords})));
+ const bm=Object.keys(st.words).length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 오늘 복습 · ${Math.min(5,bm)}개`:' 오늘 복습 (담은 표현이 없어요)';
+ $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
+$('#wSearch').oninput=()=>renderWords();$('#wSort').onchange=()=>renderWords();
+// 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
+let rv=null;
+function openReview(){
+ const ids=Object.keys(st.words);if(!ids.length)return;
+ const pick=ids.map(id=>[(st.words[id].known||0)*2+(st.words[id].seen||0)+Math.random()*2,id]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]);
+ rv={ids:pick,i:0,ok:0,flip:false};renderReview();const d=$('#rvDlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function renderReview(){
+ const b=$('#rvBody');b.textContent='';
+ if(rv.i>=rv.ids.length){b.append(mk('p','rvend',`${rv.ids.length}개 중 ${rv.ok}개 맞혔어요`),mk('p','small',rv.ok===rv.ids.length?'완벽해요! 내일 또 복습해요':'모르는 표현은 다음 복습에 먼저 나와요'));const c=mk('button','btn pri block','닫기');c.onclick=closeReview;b.append(c);return}
+ const w=st.words[rv.ids[rv.i]],card=mk('button','rvcard'+(rv.flip?' flip':''));card.setAttribute('aria-label',rv.flip?'영어 표현':'뒤집기');
+ card.append(mk('small',null,`${rv.i+1} / ${rv.ids.length}`),mk('b',null,rv.flip?w.en:w.ko));if(rv.flip&&w.ex)card.append(mk('span',null,w.ex));if(!rv.flip)card.append(mk('span',null,'영어로 뭐라고 할까요? 눌러서 확인'));
+ card.onclick=()=>{if(!rv.flip){rv.flip=true;renderReview();sayUS(w.en)}};b.append(card);
+ if(rv.flip){const r=mk('div','rvbtns'),no=mk('button','btn ghost','모르겠어요'),ok=mk('button','btn pri','맞혔어요');
+  const next=good=>{w.seen=(w.seen||0)+1;if(good){w.known=(w.known||0)+1;rv.ok++}saveSt();rv.i++;rv.flip=false;renderReview()};no.onclick=()=>next(false);ok.onclick=()=>next(true);r.append(no,ok);b.append(r)}}
+function closeReview(){const d=$('#rvDlg');d.close?d.close():d.removeAttribute('open');renderWords()}
+$('#wReview').onclick=openReview;$('#rvX').onclick=closeReview;
 
 // ================= misc =================
 let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
