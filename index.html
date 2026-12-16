@@ -197,8 +197,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .wkd i{width:24px;height:24px;border-radius:50%;background:var(--sunk);display:block}
 .wkd .on i{background:var(--blue)}.wkd .now i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--blue)}.wkd .fut{opacity:.5}
 .cele .gl,.cele .gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
-.cele .gl span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
-.cele .gifts span{font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:#fff;color:#1a1810}
+.cele .gl span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sunk);color:var(--mute)}
+.cele .gifts span{font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:var(--sunlite);color:var(--ink)}
 .shd{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:600;color:var(--mute)}
 .shi{display:flex;gap:2px}.shi i{width:20px;height:20px;display:block}.shi svg{width:100%;height:100%;fill:var(--sunk)}.shi i.on svg{fill:var(--blue)}
 .sht{flex:1;line-height:1.3}.sht small{display:block;font-size:11px}.sht b{color:var(--ink);font-weight:900;font-size:13px;margin-right:4px}
@@ -854,16 +854,22 @@ body{padding-bottom:80px}
 @media (min-width:1100px){.calbox.big .d{height:48px;--dc:40px}}
 .dtop{display:flex;justify-content:space-between;align-items:center}
 .dtop .small{font-weight:800}
-.cele{background:var(--blue);color:#fff;border-radius:var(--r);padding:14px 18px 16px;margin-top:12px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--edge);box-shadow:var(--sh)}
-.cele .bn{width:124px;height:124px;margin:0 auto}
-.cele .bn .rv::before{background:rgba(255,255,255,.14)}
-.gain{position:absolute;top:12px;right:12px;width:84px;height:84px;transform:rotate(10deg);animation:popr .6s ease-out both .3s}
-.gain b{font-size:26px}.gain b small{display:block;font-size:20px;margin-top:2px}
-.cele .fl{display:inline-grid;place-items:center;width:40px;height:40px;vertical-align:-4px;margin-right:4px;font-size:30px}.cele .fl.grow .fe{animation:pop .8s ease-out both}
-.cele .nx{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px}
-.cele .n{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.15}
-.cele .n em{font-style:normal;color:var(--sun)}
-.cele p{margin:6px 0 0;color:rgba(255,255,255,.85);font-size:14px;font-weight:600}
+.cele{text-align:center;position:relative;padding:8px 0 0}
+#saved{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
+#saved .app{min-height:100%;display:flex;flex-direction:column;max-width:560px}
+.svbody{flex:1;display:grid;align-content:center;padding:12px 0 20px}
+.svfoot{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(transparent,var(--bg) 30%)}
+#savedGo{width:100%;background:var(--edge);color:var(--bg);border:0;min-height:58px;font-size:18px}
+.cele h2{margin:10px 0 0;font-size:26px;font-weight:900;letter-spacing:-.03em}
+.cele .svsub{margin:6px auto 0;max-width:260px;color:var(--mute);font-size:15px;line-height:1.45;font-weight:600}
+.svchips{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.svchips>span{display:inline-flex;align-items:center;gap:4px;font-size:16px;font-weight:900;padding:7px 14px 7px 10px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line)}
+.svchips .gain{color:var(--carrot-d);animation:pop .6s ease-out both .3s}
+.cele .svmsg{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--mute)}
+.cele .bn{width:min(200px,50vw);height:min(200px,50vw);margin:0 auto}
+.cele .fl{display:inline-grid;place-items:center;width:26px;height:26px;font-size:20px}.cele .fl.grow .fe{animation:pop .8s ease-out both}
+.cele .nx{display:inline-block;margin-top:12px;font-size:13px;font-weight:800;background:var(--sunk);border-radius:999px;padding:5px 12px}
+.cele .n em{font-style:normal;color:var(--carrot-d)}
 .levelup{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:900;font-size:14px;text-transform:uppercase;background:var(--sun);color:#1a1810;border:2px solid #1a1810;border-radius:999px;padding:7px 16px;animation:pop .6s ease-out both .9s}
 .dq{font-size:16px;font-weight:800;margin:22px 2px 10px;line-height:1.35;word-break:keep-all}
 .player{padding:14px;display:flex;align-items:center;gap:12px}
@@ -931,7 +937,7 @@ body{padding-bottom:80px}
 @media (min-width:720px){.dpanes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.acts>*,.acts .full{flex:1 1 0}}
 @media (min-width:1100px){
  #done .app{max-width:1180px}
- .dup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.dup:has(#cele[hidden]){grid-template-columns:minmax(0,1fr)}
+ .dup{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
  .dup .dq{margin-top:0}
 }
 .dbg{position:fixed;left:8px;bottom:8px;z-index:30;display:flex;flex-wrap:wrap;gap:6px;max-width:340px;padding:8px;border-radius:14px;background:#1a1810;color:#fff;font-size:12px;opacity:.92}
@@ -941,6 +947,15 @@ body{padding-bottom:80px}
 </style>
 <nav class="tabbar" aria-label="메뉴"><a href="#home" data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>홈</a><a href="#words" data-go="words"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 1-2z"/></svg>단어장<span class="dexn" hidden></span></a><a href="#feed" data-go="feed"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>피드</a><a href="#my" data-go="my"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>마이</a></nav>
 
+<!-- ===== 저장 완료 (수정 요청 05 3장): 녹음 끝 → 이 화면 → 피드백 ===== -->
+<section id="saved" hidden aria-labelledby="savedT">
+ <div class="app">
+  <div class="dtop"><button class="close" id="savedX" aria-label="홈으로"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span></span><span style="width:44px"></span></div>
+  <div class="svbody"><div class="cele" id="cele"></div></div>
+  <div class="svfoot"><button class="btn cta" id="savedGo">피드백 보러가기</button></div>
+ </div>
+</section>
+
 <section id="done" hidden>
  <div class="app">
   <div class="dtop">
@@ -949,7 +964,6 @@ body{padding-bottom:80px}
    <span style="width:44px"></span>
   </div>
   <div class="dup">
-  <div class="cele" id="cele"></div>
   <div class="dqbox">
   <img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden>
   <p class="dq" id="dq"></p>
@@ -2108,32 +2122,41 @@ const audio=new Audio();let curUrl=null,ds=null,ti=0;
 function openDone(s,fresh,before){
  ds=s;ti=s.takes.length-1;
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
- const c=$('#cele');c.textContent='';
- if(fresh){
-  const k=streakInfo(),now=carrotsTotal(),gain=now-before.carrots;
-  fx={w0:before.wallet,w1:econ().wallet,s0:before.streak.doneToday?k.cur:before.streak.cur,s1:k.cur};
-  const siB=stageOf(before.carrots),siA=stageOf(now);
-  const bn=mk('div','bn');c.append(bn);
-  if(gain>0){const g=mk('div','gain burst');g.setAttribute('aria-label',`당근 ${gain}개`);g.innerHTML='<svg><use href="#burst"/></svg>';const b=mk('b',null,'+'+gain);b.append(mk('small','emo','🥕'));g.append(b);c.append(g)}
-  const n=mk('div','n'),fl=mk('span','fl'+(k.cur>before.streak.cur?' grow':''));fl.innerHTML=flameSvg(k.cur);
-  const em=mk('em',null,before.streak.doneToday?k.cur+'일':(before.streak.cur||0)+'일');n.append(fl,em,document.createTextNode(' 연속'));c.append(n);
-  if(!before.streak.doneToday&&k.cur>before.streak.cur)countUp(em,before.streak.cur,k.cur);
-  c.append(mk('p',null,before.streak.doneToday?`오늘 ${s.takes.length}번째 녹음! 반복할수록 말이 매끄러워져요`:tomorrowMsg(k.cur)));
-  const nm=nextMile(k.cur);if(nm)c.append(mk('span','nx',`${nm[1]}까지 ${nm[0]-k.cur}일`));
-  const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
-  if(gl.length){const u=mk('div','gl');gl.forEach(([l,a])=>u.append(mk('span',null,`${l} 🥕 +${a}`)));c.append(u)}
-  const got=claimRewards(),bc=before.card||{};if(before.revived)got.unshift(`연속 되살리기 성공 · ${before.revived}일 연속`);
-  if(bc.used&&bc.used.length)got.unshift('카드 표현 사용 · '+bc.used.map(x=>x.en).join(', '));if(bc.sets)got.push(...bc.sets);
-  if(got.length){const u=mk('div','gifts');got.forEach(g=>u.append(mk('span',null,g)));c.append(u)}
-  if(bc.cards&&bc.cards.length){const w=mk('div','ncard');bc.cards.forEach(x=>w.append(cardEl(x,'NEW')));c.append(w)}
-  bn.innerHTML=myRabbit(siA,{mood:siA>siB?'levelup':gain>0?'carrot':got.length?'levelup':null,badge:true});
-  if(siA>siB)c.append(mk('span','levelup',`Level up! Lv.${siA+1} ${STAGES[siA].name} · ${STAGES[siA].un}`))
-  c.hidden=false}else c.hidden=true;
+ if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
  $('#dq').textContent=isP?'📷 '+(s.prompts||[]).join('  ·  '):s.q;
  renderTakes();loadTake();
  dTab('coach');$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
 }
+// 저장 완료 화면: 토끼 + 말하기 저장 완료! + 얻은 것 칩(🔥 N일, 🥕 +N) + 받은 보상. 버튼을 누르면 피드백 화면
+function openSaved(s,before){
+ const c=$('#cele');c.textContent='';
+ const k=streakInfo(),now=carrotsTotal(),gain=now-before.carrots;
+ fx={w0:before.wallet,w1:econ().wallet,s0:before.streak.doneToday?k.cur:before.streak.cur,s1:k.cur};
+ const siB=stageOf(before.carrots),siA=stageOf(now);
+ const bn=mk('div','bn');c.append(bn);
+ c.append(mk('h2',null,'말하기 저장 완료!'),mk('p','svsub','틀린 부분을 고치고, 더 자연스러운 표현을 찾았어요'));
+ const ch=mk('div','svchips'),n=mk('span','n'),fl=mk('span','fl'+(k.cur>before.streak.cur?' grow':''));fl.innerHTML=flameSvg(k.cur);
+ const em=mk('em',null,(before.streak.doneToday?k.cur:(before.streak.cur||0))+'일');n.append(fl,em,document.createTextNode(' 연속'));ch.append(n);
+ if(!before.streak.doneToday&&k.cur>before.streak.cur)countUp(em,before.streak.cur,k.cur);
+ if(gain>0){const g=mk('span','gain');g.setAttribute('aria-label',`당근 ${gain}개`);g.append(mk('span','emo','🥕'),' +'+gain);ch.append(g)}
+ c.append(ch);
+ c.append(mk('p','svmsg',before.streak.doneToday?`오늘 ${s.takes.length}번째 녹음! 반복할수록 말이 매끄러워져요`:tomorrowMsg(k.cur)));
+ const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
+ if(gl.length){const u=mk('div','gl');gl.forEach(([l,a])=>u.append(mk('span',null,`${l} 🥕 +${a}`)));c.append(u)}
+ const got=claimRewards(),bc=before.card||{};if(before.revived)got.unshift(`연속 되살리기 성공 · ${before.revived}일 연속`);
+ if(got.length)got.forEach(addNote);
+ if(bc.used&&bc.used.length)got.unshift('카드 표현 사용 · '+bc.used.map(x=>x.en).join(', '));if(bc.sets)got.push(...bc.sets);
+ if(got.length){const u=mk('div','gifts');got.forEach(g=>u.append(mk('span',null,g)));c.append(u)}
+ if(bc.cards&&bc.cards.length){const w=mk('div','ncard');bc.cards.forEach(x=>w.append(cardEl(x,'NEW')));c.append(w)}
+ bn.innerHTML=myRabbit(siA,{mood:siA>siB?'levelup':'carrot',badge:true});
+ if(siA>siB)c.append(mk('span','levelup',`Level up! Lv.${siA+1} ${STAGES[siA].name} · ${STAGES[siA].un}`));
+ const nm=nextMile(k.cur);if(nm)c.append(mk('span','nx',`${nm[1]}까지 ${nm[0]-k.cur}일`));
+ saveSt();$('#savedGo').onclick=()=>{$('#saved').hidden=true;openDone(s,false)};
+ $('#saved').hidden=false;$('#saved').scrollTop=0;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('#savedGo').focus({preventScroll:true}));
+}
+function closeSaved(){$('#saved').hidden=true;document.body.style.overflow='';renderHome();if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+$('#savedX').onclick=closeSaved;
 // 마일스톤 날 축하 (수정 요청 04 11.2): 완료 화면 전에 1.5초, 소리 없음. 움직임 줄이기 설정이면 건너뛴다
 function celebrate(n,label){if(!n||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();
  const o=mk('div','celeb');o.setAttribute('role','status');o.append(mk('div','big','🔥'),mk('b',null,`${n}일 연속!`),mk('span',null,label));document.body.append(o);
