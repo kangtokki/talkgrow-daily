@@ -22,6 +22,9 @@
 | `cards.js` | 표현 카드 60장 `window.CARDS`, 테마 `window.CARD_SETS` |
 | `coach-rules.js` | 문법·표현 교정 규칙 `window.COACH_RULES` `{re, fix, ko, skip?}` 33개. index.html의 `FIXES`가 이것을 읽는다. 규칙 추가는 이 파일 끝에 |
 | `phrases.js` | 추천 표현 `window.PHRASES` (기본 카테고리 7개 × 10, `{en, ko, pos, kind, ex}`), 질문팩·이벤트 → 기본 카테고리 `PHRASE_MAP`, 카테고리 → 카드 테마 `PHRASE_CARDS`. 북마크 id는 `ph-` + 영어(소문자, 하이픈) |
+| `config.js` | 서버 설정 `window.TG_CONFIG = {supabaseUrl, supabaseAnonKey, aiEnabled, freePerDay}`. 공개 값만(anon key는 공개 키). `aiEnabled:false`면 AI 버튼이 모두 숨는다(비상 스위치). 주소·키가 비어 있어도 숨는다 |
+| `ai.js` | 서버 AI 교정 `window.TGAI = {ready, warm, remaining, ask, day}`. Supabase JS는 CDN에서 처음 필요할 때 불러오고 익명 로그인. `ask()`는 15초 제한, 실패는 `{reason}`(limit, busy, ai, offline, timeout, auth, off) |
+| `supabase/` | 서버(수정 요청 06). `migrations/`에 `ai_usage` 표(RLS: 본인 행 읽기만), `ai_reserve`/`ai_refund`(service role만). `functions/correct/`: `index.ts`(서버), `core.ts`(로그인 확인, 입력 검사, 횟수 자리 잡기·돌려주기, 검사·재시도, CORS), `prompt.ts`(지시문, JSON 형식), `ai.ts`(Claude 호출), `core_test.ts`(`deno test`), `try_samples.ts`(실제 AI로 `tests/ai-samples.txt` 확인). 비밀값은 `supabase secrets`에만 |
 | `privacy.html` | 개인정보 처리방침 (마이 → 설정에서 연다). 서버에 정보를 저장하게 되면 먼저 고친다 |
 | `capacitor.config.json`, `package.json`, `ios/`, `tools/sync-www.sh` | 앱(Capacitor) 껍데기 (수정 요청 07 1단계). 웹 파일을 `www/`로 복사해 감싼다. 웹 코드는 `isApp()`일 때만 기기 음성 인식을 쓴다 |
 | `sw.js` | 오프라인 캐시용 서비스 워커. 맨 위 `VERSION` 문자열이 캐시 이름. 목소리 MP3는 따로 `tgdaily-voice` 캐시(버전을 올려도 안 지운다, Range 요청은 206) |
@@ -56,11 +59,11 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 글씨체는 Pretendard 하나뿐이다 (CDN). 큰 제목·숫자는 900, 영어 대문자 제목(`.en`)은 800 + 자간 0.02em. TalkyGrow 로고 글자는 폰트가 아니라 이미지다.
 - **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
-  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
+  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
   - 한 번만 도는 변환: `migrate03`(SVG 옷 환불), `migrate04`(통째로 산 코스튬 → 그 세트의 단품 모두, 입던 코스튬 → 단품 모두 착용, `equipped.costume`은 비움), `st.longInit`(처음 열 때 지난 기록으로 넘은 장기 마일스톤을 한 번에 주고 "지난 기록으로 받은 보상" 카드).
   - 아이템·카드·질문팩 id와 질문 순서를 바꾸지 않는다. 새 것은 끝에 붙인다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
-  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180, takes:[{blob, mime, secs, text, segments, ts}]}`. 사진 일기는 `kind:'photo', photo(Blob), prompts:[3], c/q:'Photo Journal', qid:null`. `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다
+  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180, takes:[{blob, mime, secs, text, segments, ts}]}`. 사진 일기는 `kind:'photo', photo(Blob), prompts:[3], c/q:'Photo Journal', qid:null`. AI 교정을 받은 테이크에는 `ai:{text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}`(보낸 글자 `text`가 지금 원본과 같을 때만 보여 준다). `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다
   - 이 이름이나 형식을 바꾸면 기존 기록, 연속 기록, 당근이 사라진다. 바꿔야 하면 기존 데이터를 변환하는 코드를 같이 넣는다.
 - **날짜는 로컬 날짜를 쓴다.** `key(new Date())` 함수를 쓰고, `toISOString()`은 쓰지 않는다. UTC로 바뀌어 한국 시간 오전 9시 전 기록이 전날로 잡힌다.
 - **화면 문구는 한국어, 질문과 영어 예문은 미국 영어로 쓴다.** 읽어주기는 `sayUS()`를 쓴다. en-US 목소리만 고르고, 사용자가 여자/남자 목소리를 선택할 수 있다.
@@ -81,6 +84,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **홈 (2장)**: 진한 프로필 머리 `.prof`(토끼 얼굴 `#pAv`, 이름, "총 N회 · 🔥 N일 연속 · 🥕 N", 알림 🔔 `#bell`/`#bellBox`는 `st.notes`, `addNote()`) → `.hgrid`에 달력 카드 `#secCal`(월 `.mcal`·주·일 `#cvMenu`, 한 일은 주황 물결 원, 사진 썸네일, 방패, 오늘은 링, 고른 날 `.sel`) + 고른 날 `#secDay`(날짜, 상태, 남은 시간 `#sdLeft`, 오늘 안 했으면 `#todayBox` 질문 카드 + 1분/3분 + 검은 "말하기 시작", 한 날이면 `dayDetail(el,k,nav,true)` + "피드백 보기 ›", 오늘 했으면 "🎙 한 번 더 말하기") → 접는 카드 `details.fold`(내 토끼, 연속, 사진 일기, 지난 기록. 열림 상태는 `st.ui.folds`) → `.lower`. 처음 고른 날은 항상 오늘(`recDefault`). 폰 360×740 한 화면에 머리·달력·질문·시작 버튼이 들어간다
 - **저장 완료 화면 (3장)**: `section#saved` `openSaved(s, before)`. 녹음 직후 `openDone(s,true)`가 여기로 온다. 토끼, "말하기 저장 완료!", 🔥 연속 카운트업과 🥕 +N 칩, 선물·새 카드·레벨업·다음 목표, 아래 고정 "피드백 보기" `#savedGo` → `openDone(s,false)`. 닫으면 `playFx()`
 - **피드백 화면 (4장)**: `section#done`. 위 ✕ + "오늘의 말하기", 탭 `.ftabs` 문법·표현 `#fGram` / 추천 표현 `#fPhr`(`fTab`). 문법·표현: 날짜 + 교정본/원본 토글(`setFv`, `st.ui.fbView`), 질문 접기, 재생·테이크, 교정본 `#fCorr`(교정한 부분 굵게, 듣기), 원본 `#script`, me/코치 비교 `#fbList`(`correctText(text,segs)` → `{sents, items:[{me,coach,why}], plain}`, 규칙은 `coach-rules.js` + `CASUAL`, 반복·군말 빼기, 대문자, 끝나지 않은 문장은 예시로 이어 붙여 표시), 자세한 코치 `details#coach`, 다시/저장, 복사 `#copyFb`. 아래 고정 "말하기 카드로 저장" `#cardSave`
+- **서버 AI 교정 (수정 요청 06)**: 피드백 화면 테이크 아래 `#aiBox` `renderAI()`. 버튼 "AI 코치 교정 받기 · 오늘 N회 남음" → 처음 한 번 동의 창 `#aiDlg`(`st.aiConsent`) → 생각하는 토끼(최대 15초) → 결과를 `tk.ai`에 저장하고 교정본(`renderFixAI`), me/AI 코치 비교, 추천 표현(`renderPhr`, `why` 한 줄), 말하기 카드를 AI 결과로 바꾼다. 다시 열면 서버를 부르지 않는다. 테이크마다 한 번. 다 쓰면 웹은 "내일 다시" + 복사 링크, 앱은 "광고 보고 1회 더 받기" 자리(`watchAdForAI`, 아직 안내만). 실패·오프라인·503이면 한 줄 안내 후 기기 안 코치, 횟수 차감 없음. 서버 `correct`: JWT 확인 → `ai_reserve`(무료 먼저, 다음 bonus, 서비스 하루 상한 `DAILY_CAP`) → Claude(`claude-haiku-5-5`, structured outputs JSON, effort low, temperature 없음: Haiku 5.5는 temperature를 받지 않는다) → 검사, 깨지면 1번 더 → 실패면 `ai_refund`. 마이 → 설정 "AI 코치" 칸(`renderAiRow`)
 - **추천 표현 (4.2)**: `renderPhr()` → `pickPhrases(s,text)`: 세션 카테고리(`phraseCat`, 사진은 사진 일기)에서 받아쓰기에 이미 쓴 것을 빼고, 안 담은 것 먼저, 세션 id 시드로 섞어 4개 + 그 테마 표현 카드 1장. 카드 `wordCard()`: 품사 칩(`--pos-v/n/a/r`), 종류 칩, 영어, 한국어, 예문 🔊, 🔖 `toggleWord()`
 - **단어장 탭 (5장)**: `renderWords()`. 검색(영·한), 필터(전체·동사·명사·형용사·숙어·표현 카드), 정렬(최근 저장순 / 가나다). 가진 표현 카드는 자동으로 들어온다(`wordsAll`, 🔖 없음). 표현 카드 필터에서만 카드 도감 `#secDex`가 보인다. "오늘 복습" `openReview()`: 담은 것 중 덜 맞힌 5개, 한국어 → 눌러서 영어(읽어주기), 맞혔어요/모르겠어요가 `seen`·`known`에 쌓인다
 - **피드 탭 (6장)**: 자리 화면만. 추천/팔로잉 탭, 토끼, 안내 문구, "알림 받기" → `st.feedWaitlist=true`. 실제 피드는 2단계(`next-update-plan.md` 8장)
@@ -133,6 +137,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 7. 연속, 방패, 샵, 카드가 바뀐 경우: `?debug=1` 테스트 모드에서 확인한다. 샵은 코스튬 세트·단품과 이모지 아이템의 사기·입기·벗기·입어보기, 새로고침 뒤 유지, 예전에 산 아이템이 그대로인지(SVG 옷은 한 번만 환불, 통째 코스튬은 단품으로 한 번만 변환). 장기 보상은 마일스톤 축하, 방패, 도장 책, 수집 도감
 9. 홈 달력: 월·주·일 전환과 저장, 날짜 누르면 고른 날이 바뀌는지, 미래 날짜는 못 누르는지, 예전 주소(`#today #records #shop #dex`)
 10. 사진 일기: 사진 고르기 → 녹음 → 달력 썸네일, 홈 사진 일기 접는 카드
+12. AI 교정(`config.js`가 채워진 경우): 버튼 → 동의 → 결과, 다시 열어도 서버 호출 없음, 2회째 "내일 다시", `aiEnabled:false`면 숨김, 서버가 꺼져도 기본 코치. `git grep -n "sk-ant"`가 비어 있어야 한다. 서버 코드는 `deno test supabase/functions/correct/core_test.ts`
 11. 단어장: 🔖 담기·빼기, 검색·필터·정렬, 오늘 복습. 마이: 이름 바꾸기, 알림 스위치, 백업 내보내기 → 가져오기(녹음·사진까지)
 8. 읽어주기: 여자/남자 버튼이 다른 목소리로 읽는가, ⚙에서 고른 목소리가 쓰이는가
 
@@ -161,6 +166,8 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
 `docs/update-request-02.md`(헤더 로고, 탭 3개, 오늘의 질문 히어로, 내 토끼 카드, 당근·연속 구분, 이모지 샵, 토끼 움직임)도 모두 반영했다 (2026-12-15). 
 
 `docs/update-request-03.md`(새 토끼 이미지, 코스튬 15종, 영어 카테고리, 불꽃 남은 시간, 띠 고정, 남녀 목소리)도 모두 반영했다 (2026-12-16).
+
+`docs/update-request-06.md`(서버 AI 교정: Supabase 익명 계정, `ai_usage`, Edge Function `correct`, 피드백 화면 연결, 동의 창, 광고 자리, 개인정보 처리방침)는 코드까지 마쳤다 (2026-12-17, v55~v60). 서버 배포(`supabase link`, `db push`, `secrets set`, `functions deploy`)와 `config.js` 값 채우기는 운영자 몫.
 
 `docs/update-request-05.md`(탭 4개 홈·단어장·피드·마이, 프로필 머리와 달력 홈, 저장 완료 화면, 피드백 화면과 `coach-rules.js`, 추천 표현 `phrases.js`와 단어장, 마이·백업·`privacy.html`, 말하기 카드, 피드 자리)도 모두 반영했다 (2026-12-17, v46~v53). 수정 요청 07(앱)은 1단계(Capacitor 껍데기, `ios/`)까지만 했다 (v44~v45).
 
