@@ -428,3 +428,14 @@ st.cards = {owned: {'hit-the-hay': 2}, lastCardDate: '2026-12-14'};
 - AI 교정: Supabase Edge Function에서 Claude(작은 모델)로 교정·추천 표현 생성, 1인 하루 1회 무료. API 키는 서버에만.
 - 기기 기록을 계정으로 올리는 1회 업로드(로그인 시 "이 기기 기록 가져오기"). 마이 → 데이터 백업 zip(`data.json` + `audio/`, `photos/`) 형식을 그대로 읽으면 된다.
 - 서버에 정보를 저장하기 시작하면 `privacy.html`을 먼저 고친다.
+
+## 9. AI 교정 광고 (수정 요청 06 3.2, 자리만 만들어 둠)
+
+지금 상태: 앱(Capacitor)에서 오늘 무료 AI 교정을 다 쓰면 피드백 화면에 "📺 광고 보고 1회 더 받기" 버튼만 보인다(`#aiAd`, `watchAdForAI()`는 "곧 열려요" 안내만). 웹에서는 버튼 대신 "내일 다시 받을 수 있어요"와 복사 링크.
+
+나중에 붙일 것:
+- AdMob 보상형 광고 (Capacitor 플러그인). 광고는 사용자가 누를 때만. 녹음 전·녹음 중·완료 화면 진입 때 자동으로 띄우지 않는다.
+- 서버 함수 `grant-bonus`: AdMob **서버 측 확인(SSV)** 콜백만 받아서 `ai_usage.bonus`를 올린다. 앱이 직접 올리지 못하게(클라이언트 쓰기 정책 없음 유지).
+- 하루 bonus 최대 3회: `ai_usage`에 `bonus_granted int` 열을 더해 센다(`bonus`는 쓰면 줄어서 따로 센다).
+- SSV 콜백에는 `user_id`(Supabase 익명 계정 id)를 custom data로 넣는다. 서명 확인 후 `ai_reserve`처럼 한 문장으로 올린다.
+- 앱은 광고가 끝나면 `TGAI.remaining()`을 다시 읽어 버튼을 "AI 코치 교정 받기 · 오늘 1회 남음"으로 바꾼다.
