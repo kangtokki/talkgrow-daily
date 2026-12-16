@@ -1,0 +1,15 @@
+{
+  "appId": "com.talkygrow.daily",
+  "appName": "TalkyGrow Daily",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#FFF8EE",
+      "showSpinner": false
+    }
+  }
+}

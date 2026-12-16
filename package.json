@@ -1,0 +1,10 @@
+{
+  "name": "talkygrow-daily-app",
+  "private": true,
+  "description": "앱 껍데기 (Capacitor)만. 웹 코드는 빌드 없는 HTML/JS 그대로다 (수정 요청 07)",
+  "scripts": {
+    "www": "sh tools/sync-www.sh",
+    "app": "sh tools/sync-www.sh && npx cap sync",
+    "ios": "npm run app && npx cap open ios"
+  }
+}

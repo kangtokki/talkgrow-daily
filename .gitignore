@@ -12,3 +12,10 @@ docs/block-rabbit-references.html
 tools/node_modules/
 tools/package-lock.json
 tools/samples/
+# 앱 껍데기 (수정 요청 07): 설치 파일, www/ 복사본, CocoaPods, 앱 안 웹 파일 복사본
+node_modules/
+www/
+ios/App/Pods/
+ios/App/App/public/
+android/app/src/main/assets/public/
+test-shots/

@@ -1831,6 +1831,9 @@ $('#micHelp2').onclick=()=>{$('#vdlg').close();openMicGuide(false)};
 const CIRC=2*Math.PI*54;const fg=$('#ring .fg');fg.style.strokeDasharray=CIRC;
 let msrc=null,stream=null,rec=null,chunks=[],sr=null,finals=[],interim='',phase='idle',tmr=null,t0=0,dur=0,cur=null,actx=null,an=null,raf=0;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// 앱(Capacitor)인지: 웹과 다른 동작은 여기서만 나눈다 (수정 요청 07 2.5)
+const isApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const plug=n=>isApp()&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;
 const meter=$('#meter');for(let i=0;i<13;i++)meter.append(mk('i'));
 
 // 마이크 (수정 요청 04 3장): 한 번 연 마이크를 앱을 열어 둔 동안 계속 쓴다. 녹음할 때마다 새로 요청하면 "허용"을 매번 묻기 때문이다.
@@ -1860,7 +1863,7 @@ function openMicGuide(first){
  const d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
  return new Promise(res=>{const done=go=>{d.close?d.close():d.removeAttribute('open');res(go)};$('#mdlgGo').onclick=()=>done(true);$('#mdlgX').onclick=()=>done(false);d.oncancel=()=>done(false)})}
 async function micGuideFirst(){
- if(st.micGuideSeen)return true;
+ if(st.micGuideSeen||isApp())return true; // 앱은 처음 한 번만 묻는다 (07 2.3)
  try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});if(r.state==='granted'){st.micGuideSeen=true;saveSt();return true}}}catch(e){}
  st.micGuideSeen=true;saveSt();return openMicGuide(true)}
 $('#micHelp').onclick=()=>openMicGuide(false);
@@ -1927,7 +1930,20 @@ function tick(sec,done,isRec){
  step();tmr=setInterval(step,100);
 }
 // 받아쓰기는 녹음하는 동안 화면에 보여 주지 않고, 끝난 뒤 완료 화면에서 보여 준다 (말하는 데 집중)
+// 앱에서는 브라우저 받아쓰기가 없거나 불안정해서 speech-recognition 플러그인을 쓴다 (07 2.4)
+// iOS는 한 번에 약 1분까지만 받아써서, 멈추면 지금까지 글을 finals에 넣고 다시 켠다
+let nsr=null,nsrL=[];
+async function startNativeSR(P){
+ try{let ok=(await P.available()).available;if(!ok)return;
+  let pm=await P.checkPermissions();if(pm.speechRecognition!=='granted')pm=await P.requestPermissions();if(pm.speechRecognition!=='granted')return;
+  nsr=P;nsrL.push(await P.addListener('partialResults',d=>{const m=d&&d.matches;if(m&&m.length)interim=m[0]}));
+  nsrL.push(await P.addListener('listeningState',d=>{if(d&&d.status==='stopped'){if(interim.trim())finals.push(interim.trim());interim='';if(phase==='rec'&&nsr)P.start({language:'en-US',maxResults:1,partialResults:true,popup:false}).catch(()=>{})}}));
+  await P.start({language:'en-US',maxResults:1,partialResults:true,popup:false})}
+ catch(e){nsr=null;console.log('native SR',e&&e.message)}
+}
+function stopNativeSR(){const P=nsr;nsr=null;if(P){P.stop().catch(()=>{})}nsrL.forEach(l=>{try{l.remove()}catch(e){}});nsrL=[]}
 function startSR(){
+ const NP=plug('SpeechRecognition');if(NP){startNativeSR(NP);return}
  if(!SR)return;
  try{sr=new SR();sr.lang='en-US';sr.continuous=true;sr.interimResults=true;
   sr.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finals.push(r[0].transcript.trim());else im+=r[0].transcript}interim=im};
@@ -1943,7 +1959,7 @@ function startMeter(){
 }
 function stopAll(){
  clearInterval(tmr);cancelAnimationFrame(raf);
- const p=sr;sr=null;if(p){try{p.stop()}catch(e){}}
+ const p=sr;sr=null;if(p){try{p.stop()}catch(e){}}stopNativeSR();
  if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}stream=null;showMic();
 }
 function finish(){
@@ -1965,7 +1981,7 @@ function finish(){
    celebrate(ml?k1.cur:0,ml?ml[1]:'').then(()=>{openDone(cur,true,before);renderHome()});
   },700)};
  try{rec.requestData()}catch(e){}
- rec.stop();if(sr){try{sr.stop()}catch(e){}}
+ rec.stop();if(sr){try{sr.stop()}catch(e){}}if(nsr){const P=nsr;nsr=null;P.stop().catch(()=>{})}
 }
 function cancel(){
  if(phase==='rec'&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
@@ -2388,7 +2404,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
 }
 idb.all().then(all=>{sessions=all||[];loaded=true;migrateCarrots();renderHome()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
