@@ -1,0 +1,18 @@
+# AI 교정 확인용 답변 5개 (수정 요청 06 5장). coach-samples.txt의 문장들로 만든 받아쓰기 모양(문장부호 없음)
+# 형식: 첫 줄 "Q: 질문", 다음 줄부터 받아쓰기. 답변 사이는 --- 한 줄
+# 실행: supabase/functions/correct/try_samples.ts 머리말 참고
+---
+Q: What do you usually do on weekends?
+um on weekends i usually go to the gym with and then i went to the park because the weather is very nice so I went home um and watch netflix
+---
+Q: Tell me about a memorable trip.
+when I was young I lived in Busan and my family go to Jeju every summer very fun and the weather was really fun yesterday I remember the the beach
+---
+Q: What do you do for fun?
+i like to read books before i go to bed he don't like coffee so he drink tea every morning my favorite food is the
+---
+Q: How do you deal with stress at work?
+went to work early because i was tired I discuss about the project with my team and it was very fun then we went out for dinner
+---
+Q: What's a skill you want to learn this year?
+i want to learn swimming because when i was a kid i i never learned it so i am live near the river and i think it is good for my health
