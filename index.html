@@ -401,8 +401,10 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 /* 홈 카드 grid (수정 요청 04 9장). 폰: 한 줄에 하나, 질문 → 연속 → 내 토끼 → 캘린더 → 지난 기록
    720~1099: 2칸 + 캘린더는 아래 줄 전체 / 1100~: 1fr 1fr 1.2fr, 지난 기록은 아래 줄 전체 */
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:stretch}
-#streakCard{order:1}#rabbitCard{order:2}#homeCal{order:3}#homeHist{order:4;margin-top:12px}
-#homeCal>.card{height:100%}
+#streakCard{order:1}#rabbitCard{order:2}
+.hrec{margin-top:32px}
+.back{display:inline-block;margin:8px 0 4px;font-weight:800;font-size:14px;color:var(--bluetx);padding:6px 0}
+@media (max-width:719px){.band{display:none}}
 .lower{display:grid;gap:0}
 .sec{scroll-margin-top:16px}
 @media (min-width:720px){
@@ -411,10 +413,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  .topnav{display:flex;gap:4px}
  .topchips{gap:8px}.topchips .datechip{display:block}
  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
- #rabbitCard{order:1}#streakCard{order:2}#homeCal{order:3;grid-column:1/-1}#homeHist{order:4;grid-column:1/-1;margin-top:16px}
- #homeCal .hcard{max-width:560px;margin:0 auto}
+ #rabbitCard{order:1}#streakCard{order:2}
  .sec{margin-top:0}
- #histHome{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
  .lower{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:40px}.lower .sec{margin-top:0}
  .foot{margin-top:56px}
 }
@@ -422,8 +422,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  .head{grid-template-columns:320px minmax(0,1fr) auto;column-gap:32px}
  .head{--lh:92px}.brand .day{font-size:13px;padding:4px 9px 3px}
  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr)}
- #homeCal{grid-column:auto}#homeCal .hcard{max-width:none}
- #histHome{grid-template-columns:repeat(3,minmax(0,1fr))}
  .lower{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
  .stage{flex:0 0 128px}
 }
@@ -479,9 +477,9 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 </style>
 <section id="home">
  <header class="head">
-  <a class="brand" href="#today" data-go="today" aria-label="TalkyGrow Daily 홈으로"><span class="lt"><img src="logo-full.png" alt="TalkyGrow: Talk More, Grow More." width="480" height="357"></span><span class="day">DAILY</span></a>
+  <a class="brand" href="#home" data-go="home" aria-label="TalkyGrow Daily 홈으로"><span class="lt"><img src="logo-full.png" alt="TalkyGrow: Talk More, Grow More." width="480" height="357"></span><span class="day">DAILY</span></a>
   <h1 class="sr">TalkyGrow Daily</h1>
-  <nav class="topnav" aria-label="메뉴"><a href="#today" data-go="today">오늘</a><a href="#shop" data-go="shop">샵</a><a href="#records" data-go="records">기록<span class="dexn" hidden></span></a></nav>
+  <nav class="topnav" aria-label="메뉴"><a href="#home" data-go="home">홈</a><a href="#words" data-go="words">단어장<span class="dexn" hidden></span></a><a href="#feed" data-go="feed">피드</a><a href="#my" data-go="my">마이</a></nav>
   <div class="topchips"><button class="tchip stk" id="chipStreak" title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><span class="stk2"><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></span></button><button class="tchip coin" id="chipCarrot" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b><small>당근</small></button><span class="datechip" id="todayLabel"></span></div>
  </header>
 
@@ -549,14 +547,32 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="wkm" id="wkm"></div>
     <div class="shd cfoot" id="shd"></div>
    </div>
-   <div class="calbox" id="homeCal"></div>
-   <div class="sec" id="homeHist">
-    <span class="kick">지난 기록</span>
-    <h2 class="en">MY TALKS</h2>
-    <div class="hist" id="histHome"></div>
-    <a class="more" href="#records" data-go="records">전체 기록 보기</a>
-   </div>
  </div>
+ <div class="hrec">
+  <div class="rgrid">
+   <div class="sec" id="secCal"><span class="kick">출석 캘린더</span><h2 class="en">CHECK IN</h2>
+    <div class="card rcal">
+     <div class="cvseg" role="group" aria-label="캘린더 보기"><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
+     <div class="calbox big" id="recMonth"></div>
+     <div class="wkv" id="recWeek" hidden></div>
+     <div class="dayv" id="recDayIn" hidden></div>
+    </div>
+   </div>
+   <div class="rside">
+    <div class="sec" id="secDay"><span class="kick">선택한 날</span><h2 class="en">MY DAY <small id="dayTitle"></small></h2><div class="card dayv" id="recDay"></div></div>
+    <div class="sec" id="secHist">
+     <span class="kick">지난 기록</span>
+     <h2 class="en">MY TALKS <small id="histCount"></small></h2>
+     <div class="hist grouped" id="hist"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+  <div class="sec" id="secPhoto" hidden>
+   <span class="kick">사진 일기</span>
+   <h2 class="en">PHOTO JOURNAL <small id="photoCount"></small></h2>
+   <div class="pgrid" id="pgrid"></div>
+  </div>
  <div class="lower">
    <div class="sec" id="secRoad">
     <span class="kick">성장 로드맵</span>
@@ -578,7 +594,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </div>
 
  <!-- ===== 샵 탭 ===== -->
- <div class="view" id="vShop" hidden aria-label="당근 샵">
+ <div class="view" id="vShop" hidden aria-label="내 토끼 꾸미기">
+  <a class="back" href="#my" data-go="my">‹ 마이</a>
   <div class="vhead"><span class="kick">당근 샵</span><h2 class="en">CARROT SHOP <small id="shopWallet"></small></h2></div>
   <div class="sgrid">
    <div class="card prev"><div class="pbun" id="pBunny"></div><div class="pinfo" id="pInfo"></div></div>
@@ -591,31 +608,28 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
  </div>
 
- <!-- ===== 기록 탭 ===== -->
- <div class="view" id="vRec" hidden>
-  <div class="rgrid">
-   <div class="sec" id="secCal"><span class="kick">출석 캘린더</span><h2 class="en">CHECK IN</h2>
-    <div class="card rcal">
-     <div class="cvseg" role="group" aria-label="캘린더 보기"><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
-     <div class="calbox big" id="recMonth"></div>
-     <div class="wkv" id="recWeek" hidden></div>
-     <div class="dayv" id="recDayIn" hidden></div>
-    </div>
-   </div>
-   <div class="rside">
-    <div class="sec" id="secDay"><span class="kick">선택한 날</span><h2 class="en">MY DAY <small id="dayTitle"></small></h2><div class="card dayv" id="recDay"></div></div>
-    <div class="sec" id="secHist">
-     <span class="kick">지난 기록</span>
-     <h2 class="en">MY TALKS <small id="histCount"></small></h2>
-     <div class="hist grouped" id="hist"></div>
-    </div>
-   </div>
+ <!-- ===== 단어장 탭 ===== -->
+ <div class="view" id="vWords" hidden>
+  <div class="vhead"><span class="kick">단어장</span><h2 class="en">MY WORDS</h2></div>
+  <div class="sec" id="secDex">
+   <span class="kick">표현 카드 도감</span>
+   <h2 class="en">CARD DEX</h2>
+   <p class="small dexhelp">녹음을 끝낼 때마다 영어 표현 카드를 1장 받아요 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 🥕 +1</p>
+   <div id="dexTop"></div>
+   <div id="dexSets"></div>
   </div>
-  <div class="sec" id="secPhoto" hidden>
-   <span class="kick">사진 일기</span>
-   <h2 class="en">PHOTO JOURNAL <small id="photoCount"></small></h2>
-   <div class="pgrid" id="pgrid"></div>
-  </div>
+ </div>
+
+ <!-- ===== 피드 탭 (2단계 서버 전까지 자리만) ===== -->
+ <div class="view" id="vFeed" hidden>
+  <div class="vhead"><span class="kick">피드</span><h2 class="en">FEED</h2></div>
+  <div id="feedBox"></div>
+ </div>
+
+ <!-- ===== 마이 탭 ===== -->
+ <div class="view" id="vMy" hidden>
+  <div class="vhead"><span class="kick">마이</span><h2 class="en">MY</h2></div>
+  <div id="myTop"></div>
   <div class="sec" id="secStamp">
    <span class="kick">월별 출석 도장</span>
    <h2 class="en">STAMP BOOK</h2>
@@ -627,13 +641,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <h2 class="en">COLLECTION <small id="bookCount"></small></h2>
    <p class="small dexhelp">코스튬, 배경, 펫, 칭호, 표현 카드를 모아요. 5개, 10개, 20개를 모을 때마다 🥕 +10</p>
    <div id="book"></div>
-  </div>
-  <div class="sec" id="secDex">
-   <span class="kick">표현 카드 도감</span>
-   <h2 class="en">CARD DEX</h2>
-   <p class="small dexhelp">녹음을 끝낼 때마다 영어 표현 카드를 1장 받아요 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 🥕 +1</p>
-   <div id="dexTop"></div>
-   <div id="dexSets"></div>
   </div>
  </div>
 
@@ -859,7 +866,7 @@ body{padding-bottom:80px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#1a1810;color:#fff;border-radius:18px;padding:10px 18px;font-size:14px;font-weight:700;z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.4}
 @media (max-width:719px){.toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}}
 </style>
-<nav class="tabbar" aria-label="메뉴"><a href="#today" data-go="today"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>오늘</a><a href="#shop" data-go="shop"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg>샵</a><a href="#records" data-go="records"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg>기록<span class="dexn" hidden></span></a></nav>
+<nav class="tabbar" aria-label="메뉴"><a href="#home" data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>홈</a><a href="#words" data-go="words"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 1-2z"/></svg>단어장<span class="dexn" hidden></span></a><a href="#feed" data-go="feed"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>피드</a><a href="#my" data-go="my"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>마이</a></nav>
 
 <section id="done" hidden>
  <div class="app">
@@ -1214,7 +1221,7 @@ function cardEl(c,tag){
  const b=mk('button','xsay');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';b.setAttribute('aria-label',c.en+' 듣기');b.onclick=ev=>{ev.stopPropagation();sayUS(c.en+'. '+c.ex)};
  e.append(h,mk('b','xen',c.en),mk('span','xko',c.ko),mk('p','xex',c.ex),b);return e}
 let dexNew=[];
-function openDex(){go('records','secDex')}
+function openDex(){go('words','secDex')}
 function renderDex(){
  const own=st.cards.owned,have=CARDS.filter(c=>own[c.id]).length,dup=Object.values(own).reduce((a,n)=>a+Math.max(0,n-1),0);
  const top=$('#dexTop');top.textContent='';
@@ -1467,7 +1474,7 @@ function renderHome(){
  renderChips(e,k);renderWeekly(e);renderShield(e);
  renderRoad(c,si);renderCal();renderHist();renderRec();renderBook();
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mk('span',null,'🏅 '+st.titles[st.titles.length-1]));
- if(tab==='shop')renderShop();if(tab==='records')renderDex();
+ if(tab==='shop')renderShop();if(tab==='words')renderDex();
 }
 // 헤더 칩: 연속, 보유 당근, 받을 카드 수
 function renderChips(e,k){e=e||econ();k=k||streakInfo();
@@ -1494,24 +1501,31 @@ $('#chipCarrot').onclick=()=>go('shop');
 // 토끼를 누르면 손을 흔든다 (내 토끼 카드, 샵 미리보기)
 [['.rbun','#heroBunny'],['#pBunny','#pBunny']].forEach(([w,b])=>{const el=$(w);el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','토끼에게 인사하기');
  el.onclick=()=>bunnyWave($(b));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();bunnyWave($(b))}}});
-$('#chipStreak').onclick=()=>{if(tab!=='today')go('today');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#streakCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})))};
-// ================= 탭: 오늘 · 샵 · 기록 =================
-// 주소 #today #shop #records. 예전 주소(#dex #secCal #secHist #secRoad #top)도 맞는 탭을 연다
-const VIEWS={today:'vToday',shop:'vShop',records:'vRec'};
-const ROUTES={'':['today'],top:['today'],today:['today'],secRoad:['today','secRoad'],shop:['shop'],records:['records'],dex:['records','secDex'],secDex:['records','secDex'],secCal:['records','secCal'],secHist:['records','secHist']};
-let tab='today';
+$('#chipStreak').onclick=()=>{if(tab!=='home')go('home');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#streakCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})))};
+// ================= 탭: 홈 · 단어장 · 피드 · 마이 (수정 요청 05 1장) =================
+// 주소 #home #words #feed #my, 꾸미기(샵)는 #my/shop. 예전 주소 #today #records #shop #dex #secCal #secHist #secRoad #top도 맞는 화면을 연다
+const VIEWS={home:'vToday',words:'vWords',feed:'vFeed',my:'vMy',shop:'vShop'};
+const NAV_OF={shop:'my'},ALIAS={today:'home',records:'home'};
+const ROUTES={'':['home'],top:['home'],home:['home'],today:['home'],records:['home'],secRoad:['home','secRoad'],secCal:['home','secCal'],secHist:['home','secHist'],
+ words:['words'],dex:['words','secDex'],secDex:['words','secDex'],feed:['feed'],my:['my'],shop:['shop'],'my/shop':['shop']};
+let tab='home';
 function showTab(t,anchor){
- if(tab==='shop'&&t!=='shop')tryOn={}; // 샵을 나가면 입어보기를 되돌린다
- tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;
- document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(tab==='shop'&&t!=='shop')tryOn={}; // 꾸미기를 나가면 입어보기를 되돌린다
+ tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;const nv=NAV_OF[t]||t;
+ document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(t==='shop'){tryOn={};renderShop()}
- if(t==='records'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()}
- if(t==='today')renderHome();
+ if(t==='words'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()}
+ if(t==='home')renderHome();
+ if(t==='my')renderMy();
+ if(t==='feed')renderFeed();
  const el=anchor&&document.getElementById(anchor);
  if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));else scrollTo(0,0);
 }
-function route(){const h=decodeURIComponent(location.hash.slice(1));const r=ROUTES[h]||['today'];showTab(r[0],r[1])}
-function go(t,anchor){const h=anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
+const CANON={today:'home',records:'home',shop:'my/shop',dex:'words'};
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])history.replaceState(null,'','#'+CANON[h]);const r=ROUTES[h]||['home'];showTab(r[0],r[1])}
+function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
+function renderFeed(){}
+function renderMy(){const el=$('#myTop');el.textContent='';const b=mk('button','btn pri','내 토끼 꾸미기');b.dataset.go='shop';el.append(b);renderBook()}
 addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(!a)return;ev.preventDefault();
  const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop'){ownedOnly=!!a.dataset.wardrobe;openShop(a.dataset.wardrobe?'deco':a.dataset.shopTab||null)}else go(g);
@@ -1611,10 +1625,9 @@ function renderPacks(){
 function renderHist(){
  const all=[...sessions].sort((a,b)=>b.ts-a.ts);
  $('#histCount').textContent=all.length?`${all.length}개`:'';
- histInto($('#histHome'),all.slice(0,3),false);histInto($('#hist'),all.slice(0,histN),true);
+ histInto($('#hist'),all.slice(0,histN),true);
  const mo=$('#hist').nextElementSibling;if(mo&&mo.classList.contains('more'))mo.remove();
  if(all.length>histN){const b=mk('button','more',`${Math.min(20,all.length-histN)}개 더 보기`);b.onclick=()=>{histN+=20;renderHist()};$('#hist').after(b)}
- $('#homeHist').querySelector('.more').hidden=all.length<=3;
  // 사진 일기 모아보기: 인스타처럼 3열, 누르면 그날 녹음과 스크립트
  const ph=all.filter(s=>s.kind==='photo'&&s.photo),g=$('#pgrid');g.textContent='';$('#secPhoto').hidden=!ph.length;$('#photoCount').textContent=ph.length?`${ph.length}장`:'';
  ph.forEach(s=>{const b=mk('button'),im=new Image(),d=new Date(s.ts);im.src=photoUrl(s);im.alt='';im.loading='lazy';b.append(im,mk('span',null,`${d.getMonth()+1}/${d.getDate()}`));b.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 사진 일기 보기`);b.onclick=()=>openDone(s,false);g.append(b)});
@@ -1643,7 +1656,7 @@ function renderBook(){
  c.g.forEach(x=>{const s=mk('div'),h=mk('h3',null,x.name);h.append(mk('small',null,`${x.list.filter(y=>y.have).length} / ${x.list.length}`));const t=mk('div','btiles');
   x.list.forEach(y=>{const b=mk('div','bt'+(y.have?'':' no')),bi=mk('span','bi');if(y.img){const im=new Image();im.src=y.img;im.alt='';im.loading='lazy';bi.append(im)}else bi.textContent=y.emo||'?';
    b.append(bi,mk('span',null,y.have?y.name:'???'),mk('small',null,y.have?'모음':y.how));t.append(b)});s.append(h,t);w.append(s)});
- const cd=mk('div'),ch=mk('h3',null,'표현 카드');ch.append(mk('small',null,`${c.cards} / ${CARDS.length}`));const cb=mk('button','minibtn','카드 도감 보기 ›');cb.onclick=()=>$('#secDex').scrollIntoView({behavior:smooth(),block:'start'});cd.append(ch,cb);w.append(cd);
+ const cd=mk('div'),ch=mk('h3',null,'표현 카드');ch.append(mk('small',null,`${c.cards} / ${CARDS.length}`));const cb=mk('button','minibtn','카드 도감 보기 ›');cb.onclick=()=>openDex();cd.append(ch,cb);w.append(cd);
  el.append(w);
  // 도장 책: 첫 기록한 해부터 올해까지, 12달 × 연도
  const sb=$('#stampBook');sb.textContent='';const md=monthDays(),tk=todayKey(),y1=+tk.slice(0,4),ds=[...doneDays()].sort(),y0=ds.length?+ds[0].slice(0,4):y1,bk=mk('div','stbk');
@@ -1660,7 +1673,7 @@ const calView=()=>(st.ui&&st.ui.calView)||'month';
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function recDefault(){const tk=todayKey(),dd=[...doneDays()].sort();return dd.includes(tk)||!dd.length?tk:dd[dd.length-1]}
 function pickDay(k,scroll){if(k>todayKey())return;recSel=k;recPicked=true;recWk=null;const d=kd(k);calM=new Date(d.getFullYear(),d.getMonth(),1);renderCal();renderHist();renderRec();
- if(scroll&&tab==='records'&&innerWidth<1100&&calView()!=='day')requestAnimationFrame(()=>$('#secDay').scrollIntoView({behavior:smooth(),block:'start'}))}
+ if(scroll&&tab==='home'&&innerWidth<1100&&calView()!=='day')requestAnimationFrame(()=>$('#secDay').scrollIntoView({behavior:smooth(),block:'start'}))}
 // 주차: 월요일 시작, 그 달 첫 월요일이 든 주가 1주차
 const wkLabel=mon=>{const sun=new Date(mon);sun.setDate(mon.getDate()+6);return[`${mon.getMonth()+1}월 ${Math.ceil(mon.getDate()/7)}주차`,`${mon.getMonth()+1}/${mon.getDate()}–${sun.getMonth()+1}/${sun.getDate()}`]};
 function renderRec(){
@@ -1704,7 +1717,7 @@ function dayDetail(el,k,nav){
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=k>=tk;pv.onclick=()=>pickDay(kOf(dnum(k)-1));nx.onclick=()=>pickDay(kOf(dnum(k)+1));n.append(pv,nx);h.append(n)}
  el.append(h);
  if(!ss.length){const r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:k===tk?null:'sleepy',still:true});
-  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어요'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>go('today');r.append(b)}
+  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어요'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
   else r.append(mk('span',null,st.shop.shieldDays.includes(k)?'🛡 이날은 쉬었지만 방패로 연속을 지켰어요':'이날은 쉬었어요'));
   el.append(r);return}
  ss.forEach(s=>{
