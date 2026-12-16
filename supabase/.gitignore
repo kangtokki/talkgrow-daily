@@ -1,0 +1,11 @@
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+
+# 함수 로컬 비밀값 (API 키). 절대 커밋하지 않는다
+functions/.env
