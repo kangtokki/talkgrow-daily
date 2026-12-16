@@ -854,6 +854,32 @@ body{padding-bottom:80px}
 @media (min-width:1100px){.calbox.big .d{height:48px;--dc:40px}}
 .dtop{display:flex;justify-content:space-between;align-items:center}
 .dtop .small{font-weight:800}
+/* 피드백 화면 (수정 요청 05 4장) */
+#done .app{max-width:820px}
+.dtitle{font-size:17px;font-weight:900}
+.ftabs{display:grid;grid-template-columns:1fr 1fr;margin:14px -18px 0;border-bottom:1.5px solid var(--line)}
+.ftabs button{padding:12px 0;font-weight:900;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}.ftabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.fpane{padding-bottom:30px}
+@media (min-width:720px){.ftabs{margin:14px 0 0}}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}.fhead b{font-size:16px;font-weight:900}
+.fv{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--sunk)}.fv button{padding:6px 12px;border-radius:9px;font-size:13px;font-weight:900;color:var(--mute)}.fv button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.fq{margin:0 0 10px;border-radius:14px;background:var(--sunk);padding:0 14px}.fq summary{cursor:pointer;list-style:none;padding:11px 0;font-size:14px;font-weight:800;color:var(--mute);display:flex;justify-content:space-between}.fq summary::-webkit-details-marker{display:none}.fq summary::after{content:"⌄";font-weight:900}.fq[open] summary::after{content:"⌃"}
+.fq .dq{margin:0 0 12px}.fq .dphoto{margin:0 0 10px}
+#done .player{padding:8px 12px;margin-top:0}#done .play{width:40px;height:40px}#done .play svg{width:18px;height:18px}
+.fbody{margin-top:10px;padding:16px 16px 10px}
+.ctext{margin:0;font-size:17px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}.cfix{color:var(--carrot-d);font-weight:800}
+.cbar{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.fbh{margin:26px 0 10px;font-size:18px;font-weight:900;letter-spacing:-.02em}
+.fbl{display:grid;gap:10px}
+.fbi{padding:14px 16px}.fbi p{margin:0;line-height:1.5}
+.fme,.fco{display:flex;gap:8px;align-items:baseline;font-size:15px}.fco{margin-top:8px!important}.fco b{color:var(--carrot-d);font-weight:800}
+.tag{flex:none;font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;line-height:1.4}.tag.me{background:var(--edge);color:var(--bg)}.tag.co{background:var(--carrot);color:#fff}
+.fwhy{margin-top:10px;padding-top:10px;border-top:1.5px solid var(--line);display:grid;gap:2px}.fwhy p{font-size:13px;color:var(--mute);font-weight:600}
+.fbgood{margin:0;padding:14px 16px;border-radius:14px;background:var(--sunk);font-weight:700}
+#coach{margin-top:18px;padding:0 16px}#coach>summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:900;font-size:15px}#coach>summary::-webkit-details-marker{display:none}#coach>summary small{display:block;font-size:12px;color:var(--mute);font-weight:700}#coach[open]{padding-bottom:16px}
+#done .acts{margin-top:16px}#done .acts>*{flex:1 1 0}
+.aicopy{display:flex;align-items:center;gap:6px;margin:16px auto 0}.aicopy .i{width:16px;height:16px}
+.fnote{text-align:center;margin:6px 0 0}
 .cele{text-align:center;position:relative;padding:8px 0 0}
 #saved{position:fixed;inset:0;background:var(--bg);z-index:11;overflow-y:auto}
 #saved .app{min-height:100%;display:flex;flex-direction:column;max-width:560px}
@@ -925,18 +951,10 @@ body{padding-bottom:80px}
 .acts .full{flex-basis:100%}
 /* 완료 화면 (수정 요청 04 13.5): 위층 질문·재생 / 아래층 스크립트 | 코치 같은 높이 / 버튼 한 줄. 폰은 아래층을 탭으로 */
 .dpanes{display:grid;gap:16px;margin-top:16px}
-.dpanes>.card{margin-top:0;max-height:min(70vh,640px);overflow:auto;overscroll-behavior:contain}
 .dpanes .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:34px}
 .script .stats{position:sticky;top:-16px;z-index:2;margin:0 -16px 12px;padding:4px 16px 10px;background:var(--surface)}
-.dtabs{display:none}
-@media (max-width:719px){
- .dtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-top:16px;border-radius:14px;background:var(--sunk)}
- .dtabs button{padding:9px 0;border-radius:11px;font-weight:900;font-size:14px;color:var(--mute)}.dtabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
- .dpanes{margin-top:10px}.dpanes[data-show=coach] #script,.dpanes[data-show=script] #coach{display:none}
-}
-@media (min-width:720px){.dpanes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.acts>*,.acts .full{flex:1 1 0}}
 @media (min-width:1100px){
- #done .app{max-width:1180px}
+ #done .app{max-width:820px}
  .dup{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
  .dup .dq{margin-top:0}
 }
@@ -956,25 +974,24 @@ body{padding-bottom:80px}
  </div>
 </section>
 
-<section id="done" hidden>
+<section id="done" hidden aria-labelledby="doneT">
  <div class="app">
   <div class="dtop">
    <button class="close" id="doneClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-   <span class="small" id="doneDate"></span>
+   <b class="dtitle" id="doneT">오늘의 말하기</b>
    <span style="width:44px"></span>
   </div>
-  <div class="dup">
-  <div class="dqbox">
-  <img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden>
-  <p class="dq" id="dq"></p>
-  <div class="card player">
+  <div class="ftabs" role="tablist" aria-label="피드백"><button role="tab" id="ftG" data-ft="gram" aria-controls="fGram">문법·표현</button><button role="tab" id="ftP" data-ft="phr" aria-controls="fPhr">추천 표현</button></div>
+  <div class="fpane" id="fGram" role="tabpanel" aria-labelledby="ftG">
+   <div class="fhead"><b id="doneDate"></b><div class="fv" role="group" aria-label="본문 보기"><button data-fv="corr">교정본</button><button data-fv="orig">원본</button></div></div>
+   <details class="fq"><summary>이날의 질문 보기</summary><img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden><p class="dq" id="dq"></p></details>
+   <div class="card player">
    <button class="play" id="play" aria-label="재생"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
    <div class="track"><div class="bar" id="bar"><i id="barFill"></i></div><div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div></div>
   </div>
   <div class="takes" id="takes"></div>
-  </div></div>
-  <div class="dtabs" role="tablist" aria-label="스크립트와 코치 피드백"><button role="tab" data-p="script">스크립트</button><button role="tab" data-p="coach">코치</button></div>
-  <div class="dpanes" id="dpanes" data-show="coach">
+   <div class="card fbody" id="fCorr"><p class="ctext" id="corrText"></p><div class="cbar"><button class="ib" id="corrSay" aria-label="교정본 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><span class="small" id="corrLen"></span></div></div>
+   <div id="dpanes">
   <div class="card script" id="script">
    <div class="ch"><h3 class="ctitle">내가 말한 스크립트</h3><span class="small">고쳐 쓰면 바로 다시 분석해요</span></div>
    <div class="stats">
@@ -985,17 +1002,18 @@ body{padding-bottom:80px}
    <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요"></textarea></div>
    <p class="small" id="txNote"></p>
   </div>
-  <div class="card coach" id="coach">
-   <div class="ch"><h3 class="ctitle">코치 피드백</h3><span class="small">스크립트를 바로 분석해요</span></div>
-   <div id="cBody"></div>
+   </div>
+   <h3 class="fbh" id="fbH"></h3>
+   <div class="fbl" id="fbList"></div>
+   <details class="card coach" id="coach"><summary>코치 자세히 보기 <small>말한 양 · 군말 · 구성 · 재도전 미션</small></summary><div id="cBody"></div></details>
+   <div class="acts">
+    <button class="btn ghost" id="again">다시 말하기</button>
+    <button class="btn ghost" id="save">음성 저장</button>
+   </div>
+   <button class="flink aicopy" id="copyFb"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>AI 코치에게 더 자세히 받기 (복사)</button>
+   <p class="small fnote">교정은 받아쓰기 글자만 보고 기기 안에서 규칙으로 만들어요. 복사한 요청을 AI 채팅에 붙여 넣으면 더 자세히 받을 수 있어요.</p>
   </div>
-  </div>
-  <div class="acts">
-   <button class="btn ghost full" id="copyFb"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>AI 피드백 요청 (복사)</button>
-   <button class="btn ghost" id="save">음성 저장</button>
-   <button class="btn ghost" id="again">다시 말하기</button>
-  </div>
-  <p class="small" style="margin-top:10px">코치 피드백은 받아쓰기 글자만 보고 기기 안에서 만들어요. 더 자세히 보고 싶으면 복사한 요청을 ChatGPT 같은 AI 채팅에 붙여 넣으세요.</p>
+  <div class="fpane" id="fPhr" role="tabpanel" aria-labelledby="ftP" hidden><div id="phrList"></div></div>
  </div>
 </section>
 
@@ -1025,6 +1043,7 @@ body{padding-bottom:80px}
 <script src="items.js"></script>
 <script src="costumes.js"></script>
 <script src="cards.js"></script>
+<script src="coach-rules.js"></script>
 <script>
 {
 // ================= data =================
@@ -2121,12 +2140,12 @@ function cancel(){
 const audio=new Audio();let curUrl=null,ds=null,ti=0;
 function openDone(s,fresh,before){
  ds=s;ti=s.takes.length-1;
- const d=new Date(s.ts);$('#doneDate').textContent=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+ const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}`;$('.fq').open=false;
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
  $('#dq').textContent=isP?'📷 '+(s.prompts||[]).join('  ·  '):s.q;
  renderTakes();loadTake();
- dTab('coach');$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
+ fTab('gram');setFv(fbView());$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
 }
 // 저장 완료 화면: 토끼 + 말하기 저장 완료! + 얻은 것 칩(🔥 N일, 🥕 +N) + 받은 보상. 버튼을 누르면 피드백 화면
 function openSaved(s,before){
@@ -2178,7 +2197,7 @@ function loadTake(){
 function fitTx(){const t=$('#tx');if($('#done').hidden)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
 function stats(){fitTx();const tk=ds.takes[ti];const t=$('#tx').value;const w=(t.match(/[A-Za-z']+/g)||[]).length;
  $('#sw').textContent=w;$('#sm').textContent=tk.secs?Math.round(w/(tk.secs/60)):0;$('#sf').textContent=(t.match(/\b(um+|uh+|uhm|er+|hmm+|ah+)\b/gi)||[]).length;
- renderCoach(t,tk.secs||0);
+ renderCoach(t,tk.secs||0);renderFix(t);
  $('#txNote').textContent=t?'자동 받아쓰기라 틀린 단어가 있을 수 있어요. 직접 고치면 저장돼요.':'이 기기에서는 받아쓰기가 되지 않았어요. 녹음을 들으며 직접 적어도 돼요.'}
 const setIcon=p=>{$('#playIcon').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('#play').setAttribute('aria-label',p?'일시정지':'재생')};
 $('#play').onclick=()=>{if(!audio.src)return;if(audio.paused)audio.play().then(()=>setIcon(true)).catch(()=>toast('재생할 수 없어요'));else{audio.pause();setIcon(false)}};
@@ -2213,43 +2232,20 @@ $('#save').onclick=async()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(tk.blob);a.download=name;document.body.append(a);a.click();a.remove();
 };
 $('#again').onclick=()=>{fx=null;closeDone();cur=ds;cur.mission='';startFlow(true)};
-document.querySelectorAll('.dtabs button').forEach(b=>b.onclick=()=>dTab(b.dataset.p));
-function dTab(p){$('#dpanes').dataset.show=p;document.querySelectorAll('.dtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));if(p==='script')requestAnimationFrame(fitTx)}
+// 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
+function fTab(t){document.querySelectorAll('.ftabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ft===t)));$('#fGram').hidden=t!=='gram';$('#fPhr').hidden=t!=='phr';if(t==='phr'&&typeof renderPhr==='function')renderPhr()}
+document.querySelectorAll('.ftabs button').forEach(b=>b.onclick=()=>fTab(b.dataset.ft));
+const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
+function setFv(v){st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';if(v==='orig')requestAnimationFrame(fitTx)}
+document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
+$('#corrSay').onclick=e=>{const t=$('#corrText').textContent.trim();if(t)sayUS(t,undefined,e.currentTarget)};
 function closeDone(){audio.pause();$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 
 // ================= coach =================
 // 받아쓰기 글자만 보고 기기 안에서 바로 만드는 규칙 기반 피드백 (서버, API 키 없음)
-const BASE={went:'go',saw:'see',ate:'eat',came:'come',made:'make',took:'take',got:'get',bought:'buy',had:'have',met:'meet',left:'leave',felt:'feel',told:'tell',said:'say',found:'find',was:'be',gave:'give',thought:'think'};
-const AN_WORDS='apple|hour|honest|idea|interesting|important|old|amazing|easy|english|example|office|interview|exam|event|umbrella|uncle|art|answer|email|ice|island|issue|opportunity|online|actor|artist|engineer|accident|experience|eight|eleven|awesome|excellent|expensive|apartment|airport|app|album';
 // [패턴, 고친 표현(문자열 또는 함수), 이유, 바로 앞 단어가 이것이면 건너뜀]
-const FIXES=[
- [/\b(?:i'm|i am|i was) (boring|exciting|interesting|tiring|confusing)\b/gi,m=>m[0].replace(/ing$/i,'ed'),'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'],
- [/\b(?:i'm|i am) agree\b/gi,'I agree','agree는 동사라 am 없이 써요'],
- [/\bi very (like|love|enjoy|want|hate)\b/gi,m=>'I really '+m[1],'very는 동사를 꾸미지 못해요. really나 a lot을 써요'],
- [/\bdiscuss about\b/gi,'discuss','discuss 뒤에는 about을 쓰지 않아요'],
- [/\bmention about\b/gi,'mention','mention 뒤에는 about이 필요 없어요'],
- [/\bexplain me\b/gi,'explain to me','explain은 to와 함께 써요: explain it to me'],
- [/\bmarry with\b/gi,'marry','marry는 with 없이: marry someone'],
- [/\breturn back\b/gi,'return','return에 이미 back 뜻이 있어요'],
- [/\b(contact|visit|attend|approach) to\b/gi,m=>m[1],'이 동사는 바로 목적어가 와요 (to 없이)',['a','my','the','his','her','our','their','first','last','this','that']],
- [/\bmore (better|worse|easier|harder|bigger|smaller|cheaper|faster|happier|busier)\b/gi,m=>m[1],'비교급 앞에 more를 또 붙이지 않아요'],
- [/\bpeople is\b/gi,'people are','people은 복수라 are'],
- [/\b(he|she|it) don't\b/gi,m=>m[1]+" doesn't","3인칭 단수(he, she, it)는 doesn't"],
- [/\b(he|she|it) have\b/gi,m=>m[1]+' has','3인칭 단수(he, she, it)는 has',['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','let','make','made']],
- [/\b(he|she|it) (help|like|want|go|make|work|live|need|say|think|know|love|watch|study|play|try|do)\b/gi,m=>m[1]+' '+({go:'goes',do:'does',watch:'watches',study:'studies',try:'tries',say:'says'}[m[2].toLowerCase()]||m[2]+'s'),'3인칭 단수(he, she, it) 현재형은 동사에 -s',['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','is','was','isn\'t','wasn\'t','let','make','made','makes','have','has','had','help','helped','see','saw','watch','watched','hear','heard','feel','felt','get','got','seeing','watching']],
- [/\b(i|you|we|they) has\b/gi,m=>m[1]+' have','I, you, we, they 뒤에는 have'],
- [/\b(we|they|you) was\b/gi,m=>m[1]+' were','we, they, you 뒤에는 were'],
- [/\b(did|didn't|did not) (went|saw|ate|came|made|took|got|bought|had|met|left|felt|told|said|found|gave|thought)\b/gi,m=>m[1]+' '+BASE[m[2].toLowerCase()],'did/didn\'t 뒤에는 동사원형'],
- [/\bin the weekend\b/gi,'on the weekend','미국식으로는 on the weekend'],
- [/\bsince (\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) years\b/gi,m=>`for ${m[1]} years`,'기간은 for, 시작 시점은 since'],
- [/\b(informations|advices|furnitures|homeworks|equipments|luggages|baggages)\b/gi,m=>m[1].replace(/s$/i,''),'셀 수 없는 명사라 s를 붙이지 않아요'],
- [/\balmost (people|students|koreans|workers|my friends|everybody's)\b/gi,m=>'most '+m[1],'almost는 "거의"라 명사 앞에는 most(대부분)'],
- [/\balmost of\b/gi,'most of','"대부분의"는 most of'],
- [new RegExp(`\\ba (${AN_WORDS})\\b`,'gi'),m=>'an '+m[1],'모음 소리 앞에서는 an'],
- [/\baccording to me\b/gi,'in my opinion','내 생각을 말할 때는 in my opinion / I think'],
- [/\bhow to say\b/gi,'how should I put it','말을 고를 때는 "how should I put it?"이 자연스러워요'],
-];
+const FIXES=(window.COACH_RULES||[]).map(r=>[r.re,r.fix,r.ko,r.skip]); // coach-rules.js (수정 요청 05 4.1)
 // 문법은 맞지만 말로 하기엔 딱딱하거나 한국식인 표현 → 원어민 일상 회화체
 const CASUAL=[
  [/\bin my case\b/gi,'for me','"In my case"는 딱딱해요. 말할 땐 "For me,"'],
@@ -2453,14 +2449,50 @@ function coach(text,secs,mode,q,segs){
  return r;
 }
 
+// ===== 교정본 (수정 요청 05 4.1): 서버 없이 규칙으로 고친다 =====
+// 문장마다 군말(um, uh) 빼기, 같은 단어 반복 빼기, coach-rules.js 문법, 원어민 말투, i → I, 첫 글자 대문자, 마침표, 끝나지 않은 문장은 예시로 잇기
+const FILL_RE=/\b(?:um+|uh+|uhm|er+|hmm+|ah+)\b[,.]?\s*/gi;
+function correctText(text,segs){
+ const t=text.replace(/\s+/g,' ').trim();if(!t)return{sents:[],items:[],plain:''};
+ const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
+ sl.forEach(x=>{const s0=x.s,ed=[],why=[];let m;
+  scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
+  const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
+  FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
+  const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
+  let segsOut=[],at=0;taken.forEach(z=>{if(z.i>at)segsOut.push({t:s0.slice(at,z.i)});if(z.to)segsOut.push({t:/^[A-Z]/.test(z.hit||'')&&!/^I\b/.test(z.hit||'')?cap1(z.to):z.to,mark:true});at=z.i+z.len;
+   why.push(z.k==='fill'?'um, uh 같은 군말은 빼도 돼요':z.k==='rep'?'같은 단어를 두 번 말했어요':z.why)});
+  if(at<s0.length)segsOut.push({t:s0.slice(at)});
+  segsOut.forEach(z=>z.t=z.t.replace(/\s+/g,' ').replace(/\bi\b/g,'I'));segsOut=segsOut.filter(z=>z.t);
+  if(!segsOut.length||!segsOut.map(z=>z.t).join('').trim())return;
+  segsOut[0].t=segsOut[0].t.replace(/^\s+/,'').replace(/^[a-z]/,c=>c.toUpperCase());
+  const L=segsOut[segsOut.length-1];L.t=L.t.replace(/[\s,]+$/,'');
+  const u=U.get(x.i);
+  if(u){const base=segsOut.map(z=>z.t).join(''),ex=u.ex.replace(/[.!?]$/,'');why.unshift(u.why+' · 예시로 이어 봤어요');
+   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim())segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}
+   else segsOut=[{t:ex,mark:true}];void base}
+  if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
+  sents.push(segsOut);if(why.length)items.push({me:s0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
+ return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
+function renderFix(text){
+ const tk=ds.takes[ti]||{},c=correctText(text,tk.segments),box=$('#corrText');box.textContent='';
+ c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>box.append(y.mark?mk('span','cfix',y.t):document.createTextNode(y.t)))});
+ if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
+ $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
+ const L=$('#fbList');L.textContent='';
+ if(!c.plain){$('#fbH').textContent='';return}
+ if(!c.items.length){$('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
+ $('#fbH').textContent=`주요 피드백 ${c.items.length}개를 알려드릴게요!`;
+ c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
+  me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
+  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)})}
 // 스크립트 뒤 칸: 끝나지 않은 문장에 물결 밑줄
 function paintTx(text,unf){const bg=$('#txbg');bg.textContent='';let at=0;
  (unf||[]).slice().sort((a,b)=>a.i-b.i).forEach((u,k)=>{if(u.i<at)return;bg.append(document.createTextNode(text.slice(at,u.i)));const m=mk('mark',null,text.slice(u.i,u.i+u.len));m.dataset.i=u.i;bg.append(m);at=u.i+u.len});
  bg.append(document.createTextNode(text.slice(at)+'\n'))}
-function flashSentence(i){if($('#dpanes').dataset.show==='coach'&&getComputedStyle($('.dtabs')).display!=='none'){dTab('script');requestAnimationFrame(()=>requestAnimationFrame(()=>flashSentence(i)));return}
+function flashSentence(i){if(fbView()!=='orig'){setFv('orig');requestAnimationFrame(()=>requestAnimationFrame(()=>flashSentence(i)));return}
  const m=$(`#txbg mark[data-i="${i}"]`);if(!m)return;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');
- const sc=$('#script'),r=m.getBoundingClientRect(),cr=sc.getBoundingClientRect();if(r.top<cr.top+80||r.bottom>cr.bottom)sc.scrollBy({top:r.top-cr.top-cr.height/3,behavior:'smooth'});
- const r2=sc.getBoundingClientRect();if(r2.top<0||r2.top>innerHeight*.6)$('#done').scrollBy({top:r2.top-80,behavior:'smooth'})}
+ const r=m.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-40)$('#done').scrollBy({top:r.top-innerHeight/3,behavior:'smooth'})}
 function renderCoach(text,secs){
  const box=$('#cBody');box.textContent='';loadNlp();
  if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
