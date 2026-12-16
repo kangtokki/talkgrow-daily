@@ -712,7 +712,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <!-- ===== 피드 탭 (2단계 서버 전까지 자리만) ===== -->
  <div class="view" id="vFeed" hidden>
   <div class="vhead"><span class="kick">피드</span><h2 class="en">FEED</h2></div>
-  <div id="feedBox"></div>
+  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="rec" aria-selected="true">추천</button><button role="tab" data-fd="fol" aria-selected="false">팔로잉</button></div>
+  <div class="feedsoon" id="feedBox">
+   <div class="fsb" id="feedBunny"></div>
+   <b>곧 TalkyGrow 멤버들의 말하기를 볼 수 있어요</b>
+   <p class="small" id="feedSub">멤버들이 올린 말하기 카드에 공감하고, 서로의 표현을 단어장에 담을 수 있게 준비하고 있어요.</p>
+   <button class="btn cta" id="feedWait">알림 받기</button>
+  </div>
  </div>
 
  <!-- ===== 마이 탭 ===== -->
@@ -923,6 +929,11 @@ body{padding-bottom:80px}
 #done .acts{margin-top:16px}#done .acts>*{flex:1 1 0}
 .aicopy{display:flex;align-items:center;gap:6px;margin:16px auto 0}.aicopy .i{width:16px;height:16px}
 .fnote{text-align:center;margin:6px 0 0}
+.feedtabs{margin:12px 0 0}
+.feedsoon{display:grid;justify-items:center;gap:10px;text-align:center;padding:30px 10px 10px;max-width:420px;margin:0 auto}.feedsoon b{font-size:19px;font-weight:900;letter-spacing:-.02em;word-break:keep-all}.feedsoon p{margin:0;line-height:1.5;word-break:keep-all}
+.fsb{width:180px;height:180px}
+#feedWait{width:100%;margin-top:6px;background:var(--edge);color:var(--bg);border:0;min-height:52px}#feedWait:disabled{opacity:.6}
+@media (min-width:720px){.feedtabs{max-width:420px;margin:12px auto 0}}
 .ffoot{position:sticky;bottom:0;z-index:3;padding:12px 0 calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 28%)}
 #cardSave{width:100%;background:var(--edge);color:var(--bg);border:0;min-height:56px;font-size:17px}
 /* 추천 표현 카드와 단어장 (수정 요청 05 4.2, 5장). 품사 색은 :root 변수 */
@@ -1724,7 +1735,11 @@ function showTab(t,anchor){
 const CANON={today:'home',records:'home',shop:'my/shop',dex:'words'};
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])history.replaceState(null,'','#'+CANON[h]);const r=ROUTES[h]||['home'];showTab(r[0],r[1])}
 function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
-function renderFeed(){}
+// 피드 (수정 요청 05 6장): 2단계(서버, 로그인) 전까지 자리만. 알림 받기는 st.feedWaitlist만 저장
+function renderFeed(){$('#feedBunny').innerHTML=myRabbit(stageOf(econ().xp),{mood:'carrot'});const b=$('#feedWait');b.textContent=st.feedWaitlist?'✓ 알림 신청했어요':'알림 받기';b.disabled=!!st.feedWaitlist;
+ $('#feedSub').textContent=document.querySelector('.feedtabs [aria-selected=true]').dataset.fd==='fol'?'팔로우한 멤버의 말하기가 여기에 모여요. 피드가 열리면 멤버를 찾아 팔로우할 수 있어요.':'멤버들이 올린 말하기 카드에 공감하고, 서로의 표현을 단어장에 담을 수 있게 준비하고 있어요.'}
+$('#feedWait').onclick=()=>{st.feedWaitlist=true;saveSt();renderFeed();toast('피드가 열리면 알려 드릴게요')};
+document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.feedtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));renderFeed()});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
 let nameEdit=false;

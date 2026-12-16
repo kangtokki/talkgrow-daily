@@ -417,3 +417,14 @@ st.cards = {owned: {'hit-the-hay': 2}, lastCardDate: '2026-12-14'};
 - [ ] 표현 카드 목록 (처음 60장 정도. Claude에게 생성을 맡기고 운영자가 검수)
 - [ ] 토끼 정식 일러스트를 외주로 맡길지, SVG로 계속 갈지
 - [ ] 하단 탭바(폰)에 넣을 메뉴 4개 (홈, 샵, 카드, 기록 제안)
+
+## 8. 2단계 설계 메모: 로그인, 피드, AI 교정 (수정 요청 05 8장에서 옮김)
+
+수정 요청 05에서 피드 탭은 자리 화면만 만들었다(`#vFeed`, "알림 받기"는 `st.feedWaitlist`만 저장). 아래는 서버가 생긴 뒤에 만든다.
+
+- 로그인: Supabase Auth, Google · Apple 로그인(앱스토어는 다른 소셜 로그인이 있으면 Apple 로그인도 요구).
+- 피드: `posts(id, user_id, date, question, text_corrected, audio_url 선택, likes)`, `likes`, `follows`, `blocks`, `reports`. 녹음 파일 공개는 사용자가 고를 때만.
+- 사용자 글을 공개하는 앱이라 스토어 심사에서 신고, 차단, 부적절한 글 거르기, 운영자 연락처가 필요하다.
+- AI 교정: Supabase Edge Function에서 Claude(작은 모델)로 교정·추천 표현 생성, 1인 하루 1회 무료. API 키는 서버에만.
+- 기기 기록을 계정으로 올리는 1회 업로드(로그인 시 "이 기기 기록 가져오기"). 마이 → 데이터 백업 zip(`data.json` + `audio/`, `photos/`) 형식을 그대로 읽으면 된다.
+- 서버에 정보를 저장하기 시작하면 `privacy.html`을 먼저 고친다.
