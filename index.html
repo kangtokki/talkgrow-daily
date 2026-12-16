@@ -747,6 +747,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="srow"><div class="st"><b>알림</b><span>오늘 아직 안 했으면 앱 아이콘에 배지</span></div><label class="sw"><input type="checkbox" id="nfOn" role="switch"><i aria-hidden="true"></i><span class="sr">알림 켜기</span></label></div>
     <div class="srow sub" id="nfTimeRow"><span>알림 시간</span><input type="time" id="nfTime" value="20:30" aria-label="알림 시간"></div>
     <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 드려요. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아요.</p>
+    <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내고, 녹음 파일과 기록은 서버에 저장하지 않아요</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
     <div class="srow"><div class="st"><b>데이터 백업</b><span>기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
     <a class="srow" href="privacy.html" target="_blank" rel="noopener"><div class="st"><b>개인정보 처리방침</b></div><span aria-hidden="true">›</span></a>
     <div class="srow"><div class="st"><b>버전 정보</b></div><span class="small" id="myVer"></span></div>
@@ -934,6 +935,19 @@ body{padding-bottom:80px}
 .fsb{width:180px;height:180px}
 #feedWait{width:100%;margin-top:6px;background:var(--edge);color:var(--bg);border:0;min-height:52px}#feedWait:disabled{opacity:.6}
 @media (min-width:720px){.feedtabs{max-width:420px;margin:12px auto 0}}
+.aibox{padding:14px 16px;margin:12px 0;display:grid;gap:6px}
+.aibox .aigo{width:100%;min-height:52px;background:var(--edge);color:var(--bg);border:0;font-size:16px}.aibox .aigo small{font-weight:700;opacity:.8;font-size:13px}
+.aibox .aiad{width:100%;min-height:48px}
+.aih{margin:0;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}.aipr{margin:0;font-size:14px;line-height:1.5}
+.aibox.done{background:var(--sunlite)}
+.aierr{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.aiwait{position:relative;width:64px;height:64px;justify-self:center}.aiwait>span{position:absolute;right:-14px;top:-4px;font-size:22px;animation:aithink 1.2s ease-in-out infinite}
+@keyframes aithink{50%{transform:translateY(-4px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.aiwait>span{animation:none}}
+.tag.ai{background:var(--blue);color:#fff}
+.pwhy{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.aidlg p{margin:10px 0;line-height:1.55}.aidlg .aiwho{font-weight:800}
+.ailt{flex:none;white-space:nowrap;font-weight:800}
 .ffoot{position:sticky;bottom:0;z-index:3;padding:12px 0 calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 28%)}
 #cardSave{width:100%;background:var(--edge);color:var(--bg);border:0;min-height:56px;font-size:17px}
 /* 추천 표현 카드와 단어장 (수정 요청 05 4.2, 5장). 품사 색은 :root 변수 */
@@ -1071,6 +1085,7 @@ body{padding-bottom:80px}
    <div class="track"><div class="bar" id="bar"><i id="barFill"></i></div><div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div></div>
   </div>
   <div class="takes" id="takes"></div>
+   <div class="card aibox" id="aiBox" hidden aria-live="polite"></div>
    <div class="card fbody" id="fCorr"><p class="ctext" id="corrText"></p><div class="cbar"><button class="ib" id="corrSay" aria-label="교정본 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><span class="small" id="corrLen"></span></div></div>
    <div id="dpanes">
   <div class="card script" id="script">
@@ -1119,6 +1134,13 @@ body{padding-bottom:80px}
  <button class="btn pri block" id="mdlgGo" hidden>확인했어요, 녹음 시작</button>
 </dialog>
 <button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼요" title="마이크 켜져 있음 · 누르면 꺼요"><span class="emo" aria-hidden="true">🎙</span></button>
+<dialog class="vdlg aidlg" id="aiDlg" aria-labelledby="aiDT">
+ <div class="vdh"><b id="aiDT">AI 코치 교정</b></div>
+ <p>AI 코치가 오늘 답변을 문장 단위로 고치고, 이 질문에 쓸 만한 표현을 골라 줘요.</p>
+ <p class="aiwho">말한 내용(글자)만 AI 교정을 위해 보내고, 녹음 파일과 기록은 서버에 저장하지 않아요.</p>
+ <p class="small">보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Anthropic(교정). 로그인 없이 익명 계정으로 하루 1회 무료예요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>
+ <div class="rvbtns"><button class="btn ghost" id="aiNo">취소</button><button class="btn pri" id="aiYes">동의하고 교정 받기</button></div>
+</dialog>
 <dialog class="vdlg rvdlg" id="rvDlg" aria-labelledby="rvT">
  <div class="vdh"><b id="rvT">오늘 복습</b><button class="minibtn" id="rvX">닫기</button></div>
  <div id="rvBody"></div>
@@ -1760,7 +1782,7 @@ function renderMy(){
  const lk=mk('div','mlinks'),a1=mk('button','minibtn','도장 책 ↓'),a2=mk('button','minibtn','수집 도감 ↓');a1.onclick=()=>$('#secStamp').scrollIntoView({behavior:smooth()});a2.onclick=()=>$('#secBook').scrollIntoView({behavior:smooth()});lk.append(a1,a2);
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
- renderBook();renderVoice();
+ renderBook();renderVoice();renderAiRow();
  if(!$('#myVer').textContent)fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/tgdaily-v(\d+)/);$('#myVer').textContent=m?'v'+m[1]:'-'}).catch(()=>{$('#myVer').textContent='오프라인'})}
 // 알림 (PWA): 정확한 예약 알림 대신, 앱을 열었을 때 알림 시간이 지났고 오늘 안 했으면 아이콘 배지
 function appBadge(k){if(!('setAppBadge' in navigator))return;try{const t=(st.notify.time||'20:30').split(':').map(Number),n=new Date(),late=n.getHours()*60+n.getMinutes()>=t[0]*60+t[1];
@@ -2300,7 +2322,7 @@ function cancel(){
 // ================= done =================
 const audio=new Audio();let curUrl=null,ds=null,ti=0;
 function openDone(s,fresh,before){
- ds=s;ti=s.takes.length-1;
+ ds=s;ti=s.takes.length-1;aiState.err='';
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}`;$('.fq').open=false;
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
@@ -2636,7 +2658,9 @@ function correctText(text,segs){
   sents.push(segsOut);if(why.length)items.push({me:s0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function renderFix(text){
- const tk=ds.takes[ti]||{},c=correctText(text,tk.segments),box=$('#corrText');box.textContent='';
+ const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
+ const A=aiOf(tk,text);if(A){renderFixAI(A);return}
+ const c=correctText(text,tk.segments);box.textContent='';
  c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>box.append(y.mark?mk('span','cfix',y.t):document.createTextNode(y.t)))});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
@@ -2647,6 +2671,14 @@ function renderFix(text){
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
   const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)})}
+function renderFixAI(A){
+ const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
+ const L=$('#fbList');L.textContent='';
+ if(!A.items.length){$('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
+ $('#fbH').textContent=`AI 코치 피드백 ${A.items.length}개를 알려드릴게요!`;
+ A.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
+  me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag ai','AI 코치'),mk('b',null,it.fix));
+  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,co,why);L.append(d)})}
 // 스크립트 뒤 칸: 끝나지 않은 문장에 물결 밑줄
 function paintTx(text,unf){const bg=$('#txbg');bg.textContent='';let at=0;
  (unf||[]).slice().sort((a,b)=>a.i-b.i).forEach((u,k)=>{if(u.i<at)return;bg.append(document.createTextNode(text.slice(at,u.i)));const m=mk('mark',null,text.slice(u.i,u.i+u.len));m.dataset.i=u.i;bg.append(m);at=u.i+u.len});
@@ -2720,9 +2752,11 @@ function wordCard(w,opts={}){
  if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));d.append(ex)}
  return d}
 function renderPhr(){
- const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},list=pickPhrases(ds,tk.text||'');
- box.append(mk('h3','fbh',`이 답변에 어울리는 표현 ${list.length}개`),mk('p','small','🔖를 누르면 단어장에 담겨요. 다음 답변에서 써 보세요'));
- const g=mk('div','plist');list.forEach(w=>g.append(wordCard(w)));box.append(g)}
+ const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},A=aiOf(tk);
+ const list=A?A.phrases.map(p=>({...p,id:phId(p),src:'phrase'})):pickPhrases(ds,tk.text||'');
+ const h=mk('h3','fbh');if(A)h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' '));h.append(`이 답변에 어울리는 표현 ${list.length}개`);
+ box.append(h,mk('p','small','🔖를 누르면 단어장에 담겨요. 다음 답변에서 써 보세요'));
+ const g=mk('div','plist');list.forEach(w=>{const c=wordCard(w);if(w.why)c.append(mk('p','pwhy',w.why));g.append(c)});box.append(g)}
 // 단어장: 북마크 + 모은 표현 카드(자동)
 let wFilter='all';
 const W_FILTERS=[['all','전체'],['동사','동사'],['명사','명사'],['형용사','형용사'],['숙어','숙어'],['card','표현 카드']];
@@ -2784,8 +2818,8 @@ async function makeTalkCard(s){
  x.font=`800 26px ${F}`;x.fillStyle='#2453d6';x.fillText(isP?'PHOTO JOURNAL':'TODAY\'S QUESTION',64,280);
  x.font=`900 52px ${F}`;x.fillStyle='#1a1810';let y=345;wrapLines(x,q,W-128,3).forEach(l=>{x.fillText(l,64,y);y+=64});
  // 교정본 앞 3~4문장
- const tk=s.takes[s.takes.length-1]||{},cr=correctText(tk.text||'',tk.segments);
- const sents=cr.sents.slice(0,4).map(z=>z.map(v=>v.t).join('')),body=sents.join(' ')||'(받아쓰기 없음)';
+ const tk=s.takes[s.takes.length-1]||{},A=aiOf(tk);
+ const sents=A?(A.corrected.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[]).map(x=>x.trim()).slice(0,4):correctText(tk.text||'',tk.segments).sents.slice(0,4).map(z=>z.map(v=>v.t).join('')),body=sents.join(' ')||'(받아쓰기 없음)';
  const cy=y+20,cw=W-128;x.font=`600 36px ${F}`;const lines=wrapLines(x,body,cw-80,8),ch=lines.length*54+90;
  x.fillStyle='rgba(255,255,255,.94)';rrect(x,64,cy,cw,ch,36);x.fill();x.strokeStyle='#e3dcc8';x.lineWidth=3;x.stroke();
  x.fillStyle='#1a1810';let ly=cy+70;lines.forEach(l=>{x.fillText(l,104,ly);ly+=54});
@@ -2801,6 +2835,52 @@ $('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.con
   if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:'TalkyGrow Daily'});return}catch(er){if(er.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('말하기 카드를 저장했어요')}
  catch(er){toast('카드를 만들지 못했어요')}finally{b.classList.remove('busy')}};
+
+
+// ================= 서버 AI 교정 (수정 요청 06 3장) =================
+// 결과는 테이크에 tk.ai={text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}로 저장한다.
+// 다시 열면 서버를 부르지 않는다. 테이크마다 한 번(다시 말하기 하면 새 테이크로 다시 가능). 원본을 고치면 그 테이크는 기본 코치로 돌아간다.
+const aiOk=()=>!!(window.TGAI&&TGAI.ready());
+const aiNorm=t=>(t||'').replace(/\s+/g,' ').trim();
+function aiOf(tk,text){const a=tk&&tk.ai;return a&&aiNorm(a.text)===aiNorm(text!==undefined?text:tk.text)?a:null}
+let aiState={busy:false,err:'',left:null,leftFor:''};
+const AI_ERR={busy:'지금은 AI 코치가 쉬는 중이에요. 기본 코치 피드백을 보여 드려요',ai:'지금은 AI 코치가 쉬는 중이에요. 기본 코치 피드백을 보여 드려요',offline:'인터넷 연결이 없어서 AI 코치를 부를 수 없어요. 기본 코치 피드백을 보여 드려요',timeout:'AI 코치가 너무 오래 걸려요. 기본 코치 피드백을 보여 드려요',auth:'지금은 AI 코치에 연결할 수 없어요. 기본 코치 피드백을 보여 드려요',off:'',too_long:'답변이 너무 길어서 AI 교정을 받을 수 없어요'};
+function aiLeft(){const k=TGAI.day();if(aiState.leftFor===k&&aiState.left!==null)return;aiState.leftFor=k;aiState.left=null;
+ TGAI.remaining().then(r=>{aiState.left=r?r.left:null;if(r&&r.left===0)aiState.left=0;renderAI();if(tab==='my')renderAiRow()})}
+function renderAI(){
+ const box=$('#aiBox');if(!box)return;box.textContent='';
+ const tk=ds&&ds.takes[ti],text=$('#tx').value;
+ if(!aiOk()||!tk||(!aiOf(tk,text)&&(text.match(/[A-Za-z']+/g)||[]).length<5)){box.hidden=true;return}
+ box.hidden=false;const a=aiOf(tk,text);
+ if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));box.append(h,mk('p','aipr',a.praise));return}
+ box.className='card aibox';
+ if(aiState.busy){const r=mk('div','aiwait');r.innerHTML=myRabbit(stageOf(econ().xp),{still:true});r.append(mk('span',null,'🤔'));box.append(r,mk('p','aih','AI 코치가 답변을 읽고 있어요…'),mk('p','small','최대 15초쯤 걸려요'));return}
+ if(tk.ai&&!a)box.append(mk('p','small','원본을 고쳐서 AI 교정 대신 기본 코치로 보여 드려요. 이 답변은 이미 AI 교정을 받았어요.'));
+ else if(aiState.left===0){
+  box.append(mk('p','aih','오늘 AI 교정을 다 썼어요'));
+  if(isApp()){const ad=mk('button','btn ghost block aiad','📺 광고 보고 1회 더 받기');ad.id='aiAd';ad.onclick=watchAdForAI;box.append(ad,mk('p','small','광고는 누를 때만 나와요. 하루 3회까지'))}
+  else{box.append(mk('p','small','내일 다시 받을 수 있어요. 지금 더 자세히 받고 싶으면 아래처럼 해 보세요'));const c=mk('button','flink','복사해서 AI에게 물어보기');c.onclick=()=>$('#copyFb').click();box.append(c)}}
+ else{const b=mk('button','btn cta block aigo');b.id='aiGo';b.append(mk('span','emo','✨'),document.createTextNode(' AI 코치 교정 받기'),mk('small',null,aiState.left===null?'':` · 오늘 ${aiState.left}회 남음`));b.onclick=askAIClick;box.append(b)}
+ if(aiState.err&&!(tk.ai&&!a))box.append(mk('p','aierr',aiState.err));
+ aiLeft()}
+// 광고 (수정 요청 06 3.2): 앱에서만 보이는 자리. AdMob 보상형 광고 + 서버 grant-bonus(SSV)는 다음 단계
+function watchAdForAI(){toast('광고 보기는 곧 열려요. 내일 다시 무료로 받을 수 있어요',3500)}
+function aiConsent(){return new Promise(res=>{if(st.aiConsent)return res(true);const d=$('#aiDlg');
+ const done=v=>{d.close?d.close():d.removeAttribute('open');if(v){st.aiConsent=true;saveSt()}res(v)};
+ $('#aiYes').onclick=()=>done(true);$('#aiNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
+ if(d.showModal)d.showModal();else d.setAttribute('open','')})}
+async function askAIClick(){
+ if(aiState.busy||!ds)return;if(!(await aiConsent()))return;
+ const s=ds,i=ti,tk=s.takes[i],text=$('#tx').value.trim();if(!text)return;
+ aiState.busy=true;aiState.err='';renderAI();
+ try{const r=await TGAI.ask({text,question:s.kind==='photo'?'Photo journal: '+(s.prompts||[]).join(' / '):s.q,category:s.kind==='photo'?'사진 일기':s.c,mode:s.mode});
+  tk.text=text;tk.ai={text,corrected:r.corrected,items:r.items,phrases:r.phrases,praise:r.praise,ts:Date.now()};persist(s);aiState.left=Math.max(0,(aiState.left||1)-1);
+  if(ds===s&&ti===i){aiState.busy=false;stats();if(!$('#fPhr').hidden)renderPhr();toast('AI 코치 교정을 받았어요 ✨')}}
+ catch(e){const why=e&&e.reason||'ai';if(why==='limit')aiState.left=0;aiState.err=why==='limit'?'':(why==='offline'&&navigator.onLine?AI_ERR.ai:(AI_ERR[why]??AI_ERR.ai))}
+ finally{aiState.busy=false;if(ds===s)renderAI()}}
+// 마이 → 설정의 AI 코치 칸 (3.3)
+function renderAiRow(){const r=$('#aiRow');if(!r)return;r.hidden=!aiOk();if(r.hidden)return;
+ $('#aiLeftTxt').textContent=aiState.left===null?'확인 중':aiState.left?`오늘 ${aiState.left}회 남음`:'오늘은 다 썼어요 · 내일 다시';if(aiState.leftFor!==TGAI.day()||aiState.left===null)aiLeft()}
 
 // ================= misc =================
 let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
