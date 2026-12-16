@@ -923,6 +923,8 @@ body{padding-bottom:80px}
 #done .acts{margin-top:16px}#done .acts>*{flex:1 1 0}
 .aicopy{display:flex;align-items:center;gap:6px;margin:16px auto 0}.aicopy .i{width:16px;height:16px}
 .fnote{text-align:center;margin:6px 0 0}
+.ffoot{position:sticky;bottom:0;z-index:3;padding:12px 0 calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 28%)}
+#cardSave{width:100%;background:var(--edge);color:var(--bg);border:0;min-height:56px;font-size:17px}
 /* 추천 표현 카드와 단어장 (수정 요청 05 4.2, 5장). 품사 색은 :root 변수 */
 :root{--pos-v:#ff7a1a;--pos-n:#2a62d6;--pos-a:#d9487a;--pos-r:#23874d}
 .plist,.wlist{display:grid;gap:10px}
@@ -1082,6 +1084,7 @@ body{padding-bottom:80px}
    <p class="small fnote">교정은 받아쓰기 글자만 보고 기기 안에서 규칙으로 만들어요. 복사한 요청을 AI 채팅에 붙여 넣으면 더 자세히 받을 수 있어요.</p>
   </div>
   <div class="fpane" id="fPhr" role="tabpanel" aria-labelledby="ftP" hidden><div id="phrList"></div></div>
+  <div class="ffoot"><button class="btn cta" id="cardSave"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-3M8 8h4"/></svg>말하기 카드로 저장</button></div>
  </div>
 </section>
 
@@ -2610,7 +2613,7 @@ function correctText(text,segs){
   const L=segsOut[segsOut.length-1];L.t=L.t.replace(/[\s,]+$/,'');
   const u=U.get(x.i);
   if(u){const base=segsOut.map(z=>z.t).join(''),ex=u.ex.replace(/[.!?]$/,'');why.unshift(u.why+' · 예시로 이어 봤어요');
-   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim())segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}
+   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}}
    else segsOut=[{t:ex,mark:true}];void base}
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
   sents.push(segsOut);if(why.length)items.push({me:s0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
@@ -2739,6 +2742,48 @@ function renderReview(){
   const next=good=>{w.seen=(w.seen||0)+1;if(good){w.known=(w.known||0)+1;rv.ok++}saveSt();rv.i++;rv.flip=false;renderReview()};no.onclick=()=>next(false);ok.onclick=()=>next(true);r.append(no,ok);b.append(r)}}
 function closeReview(){const d=$('#rvDlg');d.close?d.close():d.removeAttribute('open');renderWords()}
 $('#wReview').onclick=openReview;$('#rvX').onclick=closeReview;
+
+
+// ================= 말하기 카드 (수정 요청 05 4.3): 1080×1350 이미지. 글자는 canvas fillText로만 그린다 =================
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+function wrapLines(x,text,maxW,maxLines){const words=text.split(/\s+/).filter(Boolean),lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;if(lines.length===maxLines)break}else cur=t}
+ if(lines.length<maxLines&&cur)lines.push(cur);
+ if(lines.length===maxLines&&words.join(' ').length>lines.join(' ').length){let l=lines[maxLines-1];while(x.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxLines-1]=l.replace(/\s+$/,'')+'…'}
+ return lines}
+function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+async function makeTalkCard(s){
+ try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='Pretendard,-apple-system,system-ui,sans-serif';
+ // 배경: 기본 장면 (하늘 → 크림, 아래 풀밭)
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d9ecfb');g.addColorStop(.62,'#fbf5e6');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#cfe6b5';x.beginPath();x.moveTo(0,1080);x.quadraticCurveTo(W/2,1010,W,1080);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();
+ // 로고(이미지)와 날짜
+ try{const lg=await loadImg('logo-full.png');const lh=150,lw=lg.width/lg.height*lh;x.fillStyle='#fbf7ee';rrect(x,56,52,lw+24,lh+16,24);x.fill();x.drawImage(lg,68,60,lw,lh)}catch(e){}
+ const d=new Date(s.ts);x.fillStyle='#1a1810';x.font=`800 34px ${F}`;x.textAlign='right';x.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W-60,100);
+ x.font=`700 26px ${F}`;x.fillStyle='#6c6752';x.fillText(d.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase(),W-60,140);x.textAlign='left';
+ // 질문
+ const isP=s.kind==='photo',q=isP?((s.prompts||[])[0]||'Photo Journal'):s.q;
+ x.font=`800 26px ${F}`;x.fillStyle='#2453d6';x.fillText(isP?'PHOTO JOURNAL':'TODAY\'S QUESTION',64,280);
+ x.font=`900 52px ${F}`;x.fillStyle='#1a1810';let y=345;wrapLines(x,q,W-128,3).forEach(l=>{x.fillText(l,64,y);y+=64});
+ // 교정본 앞 3~4문장
+ const tk=s.takes[s.takes.length-1]||{},cr=correctText(tk.text||'',tk.segments);
+ const sents=cr.sents.slice(0,4).map(z=>z.map(v=>v.t).join('')),body=sents.join(' ')||'(받아쓰기 없음)';
+ const cy=y+20,cw=W-128;x.font=`600 36px ${F}`;const lines=wrapLines(x,body,cw-80,8),ch=lines.length*54+90;
+ x.fillStyle='rgba(255,255,255,.94)';rrect(x,64,cy,cw,ch,36);x.fill();x.strokeStyle='#e3dcc8';x.lineWidth=3;x.stroke();
+ x.fillStyle='#1a1810';let ly=cy+70;lines.forEach(l=>{x.fillText(l,104,ly);ly+=54});
+ // 토끼 (입은 코스튬)
+ const oc=(st.shop.equipped.outfit||'').split(':')[0],cos=costumeOf(oc);
+ try{const rb=await loadImg(cos?cos.file:RABBIT_IMG);const rh=Math.min(420,H-(cy+ch)-40),rw=rb.width/rb.height*rh;x.drawImage(rb,W-rw-50,H-rh-40,rw,rh)}catch(e){}
+ // 🔥 N일 연속
+ const k=streakInfo();x.font=`900 44px ${F}`;const tx=`🔥 ${k.cur}일 연속`,tw=x.measureText(tx).width;x.fillStyle='#1a1810';rrect(x,64,H-150,tw+64,92,46);x.fill();x.fillStyle='#fff';x.fillText(tx,96,H-88);
+ x.font=`800 24px ${F}`;x.fillStyle='#4b4322';x.fillText('Talk More, Grow More.',64,H-176);
+ return new Promise(r=>c.toBlob(r,'image/png'))}
+$('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.contains('busy'))return;b.classList.add('busy');
+ try{const blob=await makeTalkCard(ds),name=`talkygrow-${ds.date}.png`,file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:'TalkyGrow Daily'});return}catch(er){if(er.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('말하기 카드를 저장했어요')}
+ catch(er){toast('카드를 만들지 못했어요')}finally{b.classList.remove('busy')}};
 
 // ================= misc =================
 let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
