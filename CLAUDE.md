@@ -20,11 +20,15 @@
 | `tools/` | 운영자용 Node 도구. `make-voice.mjs` (Kokoro로 MP3 생성). 앱에는 빌드 도구가 없고 이 폴더만 npm을 쓴다 |
 | `tests/coach-samples.txt` | 코치 "끝나지 않은 문장" 검사 샘플. `?debug=1`에서 `tgDebug.coachSamples()` |
 | `cards.js` | 표현 카드 60장 `window.CARDS`, 테마 `window.CARD_SETS` |
+| `coach-rules.js` | 문법·표현 교정 규칙 `window.COACH_RULES` `{re, fix, ko, skip?}` 33개. index.html의 `FIXES`가 이것을 읽는다. 규칙 추가는 이 파일 끝에 |
+| `phrases.js` | 추천 표현 `window.PHRASES` (기본 카테고리 7개 × 10, `{en, ko, pos, kind, ex}`), 질문팩·이벤트 → 기본 카테고리 `PHRASE_MAP`, 카테고리 → 카드 테마 `PHRASE_CARDS`. 북마크 id는 `ph-` + 영어(소문자, 하이픈) |
+| `privacy.html` | 개인정보 처리방침 (마이 → 설정에서 연다). 서버에 정보를 저장하게 되면 먼저 고친다 |
+| `capacitor.config.json`, `package.json`, `ios/`, `tools/sync-www.sh` | 앱(Capacitor) 껍데기 (수정 요청 07 1단계). 웹 파일을 `www/`로 복사해 감싼다. 웹 코드는 `isApp()`일 때만 기기 음성 인식을 쓴다 |
 | `sw.js` | 오프라인 캐시용 서비스 워커. 맨 위 `VERSION` 문자열이 캐시 이름. 목소리 MP3는 따로 `tgdaily-voice` 캐시(버전을 올려도 안 지운다, Range 요청은 206) |
 | `manifest.webmanifest` | 홈 화면 설치 정보 (이름, 색, 아이콘) |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | 앱 아이콘 |
 | `logo-full.png`, `logo-wordmark.png`, `logo-tagline.png` | 모임 로고 이미지. 전체 로고(헤더 왼쪽 위), 워드마크(Plus 카드), 슬로건(지금은 화면에서 안 씀, 예비) |
-| `docs/` | 기획서(`next-update-plan.md`), 수정 요청(`update-request-02.md`, `03`, `04`). 캐릭터 참고 시안(`docs/rabbit-3d/` 등, `reference/`)은 `.gitignore`에 있다 |
+| `docs/` | 기획서(`next-update-plan.md`, 2단계 설계 메모 8장), 수정 요청(`update-request-02.md`~`07`). 캐릭터 참고 시안(`docs/rabbit-3d/` 등, `reference/`)은 `.gitignore`에 있다 |
 
 ## 로컬에서 실행
 
@@ -52,7 +56,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 글씨체는 Pretendard 하나뿐이다 (CDN). 큰 제목·숫자는 900, 영어 대문자 제목(`.en`)은 800 + 자간 0.02em. TalkyGrow 로고 글자는 폰트가 아니라 이미지다.
 - **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
-  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
+  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
   - 한 번만 도는 변환: `migrate03`(SVG 옷 환불), `migrate04`(통째로 산 코스튬 → 그 세트의 단품 모두, 입던 코스튬 → 단품 모두 착용, `equipped.costume`은 비움), `st.longInit`(처음 열 때 지난 기록으로 넘은 장기 마일스톤을 한 번에 주고 "지난 기록으로 받은 보상" 카드).
   - 아이템·카드·질문팩 id와 질문 순서를 바꾸지 않는다. 새 것은 끝에 붙인다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
@@ -73,12 +77,19 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
   - 별 스티커는 화면당 1개. 모서리는 카드 20px, 버튼 14px, 칩 999px
   - 영어 대문자 제목은 `.en` 클래스
   - 별 모양 스티커는 `.burst` + `#burst` 심볼, 슬로건 띠는 `.band` (수평, 화면 끝까지, 움직이지 않음. 폭에 따라 폰 1문구, 태블릿 2문구, PC 3문구)
-- **탭 3개와 주소**: 헤더는 한 줄 grid `[로고] [탭] [🔥 연속 · 🥕 당근 · 날짜]`, 높이 = 로고 + 위아래 12px. 탭은 오늘 `#today`(`#vToday`), 샵 `#shop`(`#vShop`), 기록 `#records`(`#vRec`). `go(tab, anchor)`로 옮기고 `route()`가 주소를 읽는다. 예전 주소 `#dex #secCal #secHist #secRoad #top`도 맞는 탭으로 연다 (`ROUTES`). PC는 위 탭(밑줄 3px), 폰(~719px)은 아래 탭바. 1100px부터 헤더도 320px 첫 열이라 첫 탭이 가운데 열 왼쪽 선과 맞는다
-- **오늘 탭 레이아웃**: 위험 배너(PC 48px 한 줄) → 질문/사진 일기 전환 `.pmode` → 오늘의 질문 `.qhero`(`#qq` 질문 UI 또는 `#pj` 사진 고르기) → `.cols` grid 하나에 `#pastGot`(처음 한 번), `#rabbitCard`, `#streakCard`(다음 목표 `#sgoal`, 주간 점 7칸 `#wkm`, 시즌 이벤트 `#evt`, 방패), `#homeCal`, `#homeHist` → `.lower` 성장 로드맵, Plus. 폰 1열(연속 → 토끼 → 캘린더 → 기록), 720px 2열(캘린더·기록은 한 줄 전체), 1100px 3열(1fr 1fr 1.2fr, 기록은 한 줄 전체 3칸)
+- **탭 4개와 주소 (수정 요청 05 1장)**: 홈 `#home`(`#vToday`) · 단어장 `#words`(`#vWords`, 새 카드 배지 `.dexn`) · 피드 `#feed`(`#vFeed`) · 마이 `#my`(`#vMy`). 샵은 마이 안의 화면 `#my/shop`(`#vShop`, 위에 "‹ 마이"). `VIEWS`, `NAV_OF`(샵 → 마이 탭 밑줄), `ALIAS`, `ROUTES`. 예전 주소 `#today #records → #home`, `#shop → #my/shop`, `#dex → #words`(표현 카드 필터)로 열고 주소도 바꾼다(`CANON`, replaceState). `go(tab, anchor)`. PC는 위 탭, 폰(~719px)은 아래 탭바, 폰에서는 슬로건 띠를 숨긴다
+- **홈 (2장)**: 진한 프로필 머리 `.prof`(토끼 얼굴 `#pAv`, 이름, "총 N회 · 🔥 N일 연속 · 🥕 N", 알림 🔔 `#bell`/`#bellBox`는 `st.notes`, `addNote()`) → `.hgrid`에 달력 카드 `#secCal`(월 `.mcal`·주·일 `#cvMenu`, 한 일은 주황 물결 원, 사진 썸네일, 방패, 오늘은 링, 고른 날 `.sel`) + 고른 날 `#secDay`(날짜, 상태, 남은 시간 `#sdLeft`, 오늘 안 했으면 `#todayBox` 질문 카드 + 1분/3분 + 검은 "말하기 시작", 한 날이면 `dayDetail(el,k,nav,true)` + "피드백 보기 ›", 오늘 했으면 "🎙 한 번 더 말하기") → 접는 카드 `details.fold`(내 토끼, 연속, 사진 일기, 지난 기록. 열림 상태는 `st.ui.folds`) → `.lower`. 처음 고른 날은 항상 오늘(`recDefault`). 폰 360×740 한 화면에 머리·달력·질문·시작 버튼이 들어간다
+- **저장 완료 화면 (3장)**: `section#saved` `openSaved(s, before)`. 녹음 직후 `openDone(s,true)`가 여기로 온다. 토끼, "말하기 저장 완료!", 🔥 연속 카운트업과 🥕 +N 칩, 선물·새 카드·레벨업·다음 목표, 아래 고정 "피드백 보기" `#savedGo` → `openDone(s,false)`. 닫으면 `playFx()`
+- **피드백 화면 (4장)**: `section#done`. 위 ✕ + "오늘의 말하기", 탭 `.ftabs` 문법·표현 `#fGram` / 추천 표현 `#fPhr`(`fTab`). 문법·표현: 날짜 + 교정본/원본 토글(`setFv`, `st.ui.fbView`), 질문 접기, 재생·테이크, 교정본 `#fCorr`(교정한 부분 굵게, 듣기), 원본 `#script`, me/코치 비교 `#fbList`(`correctText(text,segs)` → `{sents, items:[{me,coach,why}], plain}`, 규칙은 `coach-rules.js` + `CASUAL`, 반복·군말 빼기, 대문자, 끝나지 않은 문장은 예시로 이어 붙여 표시), 자세한 코치 `details#coach`, 다시/저장, 복사 `#copyFb`. 아래 고정 "말하기 카드로 저장" `#cardSave`
+- **추천 표현 (4.2)**: `renderPhr()` → `pickPhrases(s,text)`: 세션 카테고리(`phraseCat`, 사진은 사진 일기)에서 받아쓰기에 이미 쓴 것을 빼고, 안 담은 것 먼저, 세션 id 시드로 섞어 4개 + 그 테마 표현 카드 1장. 카드 `wordCard()`: 품사 칩(`--pos-v/n/a/r`), 종류 칩, 영어, 한국어, 예문 🔊, 🔖 `toggleWord()`
+- **단어장 탭 (5장)**: `renderWords()`. 검색(영·한), 필터(전체·동사·명사·형용사·숙어·표현 카드), 정렬(최근 저장순 / 가나다). 가진 표현 카드는 자동으로 들어온다(`wordsAll`, 🔖 없음). 표현 카드 필터에서만 카드 도감 `#secDex`가 보인다. "오늘 복습" `openReview()`: 담은 것 중 덜 맞힌 5개, 한국어 → 눌러서 영어(읽어주기), 맞혔어요/모르겠어요가 `seen`·`known`에 쌓인다
+- **피드 탭 (6장)**: 자리 화면만. 추천/팔로잉 탭, 토끼, 안내 문구, "알림 받기" → `st.feedWaitlist=true`. 실제 피드는 2단계(`next-update-plan.md` 8장)
+- **마이 탭 (7장)**: `renderMy()`. 프로필 카드(토끼, 이름 ✏ 20자 `textContent`, 레벨·칭호, 검은 "내 토끼 꾸미기" → 샵) → 내 기록(총 연습일, 최고 연속, 말한 시간, 말하기 횟수, 당근, 단어장 수, 도장 책·수집 도감 바로가기) → 설정(목소리 여자/남자/⚙, 알림 스위치 + 시간: 지금은 알림 시간이 지났고 오늘 안 했으면 앱 아이콘 배지 `appBadge()`만, 데이터 백업, 개인정보 처리방침, 버전 정보는 sw.js VERSION) → 도장 책 → 수집 도감. 로그아웃·차단·문의는 아직 없다
+- **데이터 백업**: `exportBackup()`이 `data.json`(localStorage 상태 전체 + 세션 메타) + `audio/<id>-<n>.<ext>` + `photos/<id>.<ext>`를 압축 없는 zip으로 만든다(`makeZip`, CRC32 직접 계산, 라이브러리 없음). 폰은 공유 시트, PC는 내려받기. `importBackup()`은 이 앱이 만든 zip만 읽고(`readZip`), 세션은 합치고 상태는 백업 것으로 바꾼 뒤 새로고침
+- **말하기 카드 (4.3)**: `makeTalkCard(s)` 1080×1350 canvas. 기본 장면 배경, 로고 이미지, 날짜·요일, 질문, 교정본 앞 4문장, 입은 코스튬 토끼, 🔥 N일 연속. 글자는 모두 `fillText`. `navigator.share`(파일)가 되면 공유, 아니면 PNG 내려받기
 - **카드 정렬 (수정 요청 04 9장)**: 홈 카드 3개는 `.hcard` 같은 틀. 제목 줄 `.ctl` 28px, 큰 숫자 줄 `.hbig` 44px, 맨 아래 `.cfoot`은 `margin-top:auto`. 캘린더 칸 `.d`는 높이 고정 40px(기록 탭 PC 48px), 원은 `::before`/`::after`로 그린다
-- **기록 탭 (13장)**: `.rgrid` PC는 왼쪽 440px 캘린더 카드 `.rcal`(일·주·월 `.cvseg`, `st.ui.calView`), 오른쪽 선택한 날 `#secDay`와 목록 `#secHist`. 태블릿 캘린더 위(최대 560), 폰 캘린더 → 상세 → 목록. 그 아래 사진 일기, 도장 책 `#secStamp`, 수집 도감 `#secBook`, 카드 도감 `#secDex`. 날짜 선택 `pickDay(k)`(미래 안 됨, 처음은 오늘 또는 최근 연습한 날 `recDefault()`), 상세 `dayDetail(el,k,nav)`는 왼쪽 질문 말풍선(토끼 아바타, 영어 카테고리, 🔊, 사진) + 오른쪽 답변 말풍선(미니 플레이어, 받아쓰기, 코치 요약 칩) + 자세히 보기(`openDone`). 주 보기 `renderWeekView()`는 월요일 시작, 그 달 첫 월요일이 든 주가 1주차. 목록은 같은 날 묶음 `.hgrp`, 휴지통은 카드 안 오른쪽 위 32px
-- **완료 화면 (13.5)**: 위층 `.dup`(축하 `#cele` + 질문·재생·테이크), 아래층 `.dpanes` 스크립트 | 코치 같은 높이(`max-height:min(70vh,640px)`, 스크립트 통계는 sticky), 맨 아래 `.acts` 한 줄. 폰은 `.dtabs` 탭(처음 코치), 코치 항목을 누르면 스크립트 탭으로 넘어가 문장이 깜빡인다(`flashSentence`)
-- **내 토끼 카드**: 흰 카드, 토끼(카드 폭 70%, 크림 원 배경), 레벨 칩 하나(이름 + Lv), 진행 바와 한 줄, 옷장·샵 버튼. 보유 당근은 헤더에만, 카드 도감은 기록 탭에만. 글씨는 20/15/13 세 가지
+- **예전 기록 탭과 완료 화면(수정 요청 04 13장)**은 수정 요청 05에서 홈 달력·고른 날과 피드백 화면으로 바뀌었다. `pickDay(k)`, `dayDetail()`, `renderWeekView()`(월요일 시작), 사진 모음 `#secPhoto`, 도장 책 `#secStamp`, 수집 도감 `#secBook`은 그대로 쓴다
+- **내 토끼 카드**: 흰 카드, 토끼(카드 폭 70%, 크림 원 배경), 레벨 칩 하나(이름 + Lv), 진행 바와 한 줄, 옷장·샵 버튼. 보유 당근은 헤더에만, 카드 도감은 단어장 탭에만. 글씨는 20/15/13 세 가지
 - **토끼 그림은 `rabbitView({level, costume, mood, outfit, still, badge, label, scene})` 함수 한 곳에서 이미지로 그린다** (수정 요청 03). 지금 입은 옷으로 그릴 때는 `myRabbit(level, opts)`. 종이공예 스타일 흰 토끼 `assets/rabbit/base.webp`. 코스튬 옷 단품(`equipped.outfit`)이 `ready`면 "옷만 입은 토끼" 그림 + 모자·소품 단품을 겹치고, 단품 그림이 없는 세트는 세트 그림 `cos-*.webp` 하나로 그린다. `scene:true`면 `sceneBg()` 배경 장면(하늘, 땅, 이모지 장식 `SCENE_DECO`, 발밑 그림자)까지 그린다(내 토끼 카드, 샵 미리보기). 레벨이 오르면 Lv.1 80% → Lv.10 100%로 커지고(`--rs`), Lv.10은 금빛(`GOLD` filter, 코스튬이면 금빛 그림자). 스킨(털 색)은 기본 토끼에만 `SKIN` filter. 다른 캐릭터(몰랑이, 미피 등)와 닮게 만들지 않는다.
   - **상황 말풍선** `MOOD`: 이미지 얼굴은 안 바뀌니 머리 옆 이모지로. 녹음 🎧, 당근 받음 🥕, 레벨업 ✨, 밤 9시 이후 💤, 연속 끊김 💧 (`homeMood()`)
   - **`ANCHORS`**: 이모지 아이템이 붙는 자리 `{x, y, size, rotate}` (토끼 이미지 상자 기준 %, size는 이미지 높이 대비 %). 캐릭터 이미지를 바꾸면 이 숫자만 새 그림에 맞춘다. 레이어(아래부터): 배경 → 방석 → 펫 → 토끼 → 목도리 → 장갑 → 안경 → 모자 → 소품. 코스튬을 입으면 모자·안경·목도리·장갑은 숨기고 펫·방석·배경·소품은 보인다
@@ -101,27 +112,28 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **카테고리 표시**: `catEn(c)`이 `CAT_EN`/`PACK_EN`으로 영어 이름을 돌려준다. `questions.js`의 한국어 키는 기록에 저장되므로 바꾸지 않는다
 - **표현 카드**: 녹음을 끝낼 때마다 1장(하루 3장, `cardsOnFinish`). 등급 80/18/2%(Lv.7부터 레어 확률 업). 가진 카드 표현을 받아쓰기에서 찾으면(`cardRe`) 코치에 배지와 하루 1번 당근 +1. 도감 `openDex()`에서 받은 카드 열기, 중복 교환, 세트 완성 보상
 - **예전 데이터 변환**: `migrateCarrots()`가 처음 한 번 예전 계산법과 비교해 줄어들면 차이를 보너스로 넣는다
-- **흐름**: `startFlow()` → `prep()`(15초 생각) → `record()`(MediaRecorder 녹음과 받아쓰기) → `finish()` → (마일스톤이면 `celebrate()`) → `openDone()`. 사진 일기 모드(`pmode==='p'`)는 사진이 없으면 고르기부터, `shrinkPhoto`가 긴 변 1080px webp로 줄인다
+- **흐름**: `startFlow()` → `prep()`(15초 생각) → `record()`(MediaRecorder 녹음과 받아쓰기) → `finish()` → (마일스톤이면 `celebrate()`) → 저장 완료 `openSaved()` → 피드백 `openDone()`. 사진 일기 모드(`pmode==='p'`)는 사진이 없으면 고르기부터, `shrinkPhoto`가 긴 변 1080px webp로 줄인다
 - **받아쓰기**: 브라우저 SpeechRecognition(en-US)을 쓴다. 녹음하는 동안에는 화면에 보여 주지 않는다 (말하는 데 집중, 운영자 요청). 끝나면 완료 화면 스크립트 칸에 보여 주고, 칸은 내용 길이만큼 늘어난다(`fitTx`). 안드로이드 Chrome에서는 잘 되고, 아이폰은 안 될 수 있다. 안 되면 사용자가 직접 입력한다.
 - **마이크**: `getMic()`이 한 번 연 마이크를 다시 쓴다. 녹음마다 새로 요청하면 "허용"을 매번 묻기 때문이다. 페이지를 닫을 때, 녹음 중이 아닌데 60초 넘게 다른 화면에 있을 때, 오른쪽 아래 🎙(`#micOn`)을 누를 때 끈다. 허용 전이면 처음 한 번 브라우저별 안내 `openMicGuide()`(`MIC_GUIDE`, 푸터 "마이크 허용 방법")
 - **읽어주기 순서 `sayUS()`**: ① 미리 만든 MP3 (`assets/voice/index.json`의 `vhash(문장)`) ② 사용자가 켠 Kokoro(⚙ "더 자연스러운 목소리 받기", CDN `kokoro-js`, WASM q8 약 90MB, af_heart/am_michael) ③ 브라우저 목소리. MP3는 운영자가 `cd tools && npm install && node make-voice.mjs`로 만든다(Node 필요)
 - **브라우저 목소리**: `voiceFor(g)`가 고른다. 순서: 직접 고른 목소리(`st.voiceName`, ⚙ `openVoicePicker()`) → 원하는 성별(`MALE`/`FEMALE` 이름 목록, `sexOf()`)에서 음질 점수 `vq()`가 가장 좋은 것 → 남자 목소리가 없으면 가장 좋은 목소리를 pitch 0.75로 (처음 한 번 안내, `st.lowVoiceNoted`). 효과음 음성만 `BADV`로 빼고, Fred·Reed·Eddy 같은 예전 음성은 점수만 낮다 (예전에는 이걸 다 빼서 남자 버튼이 여자 목소리로 나왔다). 목록은 `voiceschanged`와 버튼 누를 때마다 다시 읽는다
 - **기록 삭제**: 지난 기록 옆 휴지통 버튼 → `delSession()` → `idb.del()`
-- **피드백**: `coach()`가 받아쓰기 글자를 기기 안에서 규칙으로 분석한다 (말한 양, 군말, 표현 다양성, 연결어, 끝나지 않은 문장 `checkSentences()`(받아쓰기 구간 `segments`로 문장을 나누고 CDN compromise로 주어·동사 확인, 스크립트에 물결 밑줄), 자주 틀리는 문법 `FIXES`, 구어체 `CASUAL`과 줄임말 `CONTR`, 재도전 미션). `polish()`가 고친 표현을 모두 반영한 "다듬은 버전"을 만든다. `renderCoach()`가 완료 화면에 그린다. 더 자세한 피드백은 프롬프트를 복사해 아무 AI 채팅에나 붙여넣는다 (`#copyFb`). 멤버들이 Claude를 쓰지 않으므로 특정 AI 서비스 링크나 이름을 버튼에 넣지 않는다 (운영자 요청)
+- **피드백**: `coach()`가 받아쓰기 글자를 기기 안에서 규칙으로 분석한다 (말한 양, 군말, 표현 다양성, 연결어, 끝나지 않은 문장 `checkSentences()`(받아쓰기 구간 `segments`로 문장을 나누고 CDN compromise로 주어·동사 확인, 스크립트에 물결 밑줄), 자주 틀리는 문법 `FIXES`(`coach-rules.js`), 구어체 `CASUAL`과 줄임말 `CONTR`, 재도전 미션). `polish()`가 고친 표현을 모두 반영한 "다듬은 버전"을 만든다. `renderCoach()`가 완료 화면에 그린다. 더 자세한 피드백은 프롬프트를 복사해 아무 AI 채팅에나 붙여넣는다 (`#copyFb`). 멤버들이 Claude를 쓰지 않으므로 특정 AI 서비스 링크나 이름을 버튼에 넣지 않는다 (운영자 요청)
 
 ## 테스트 체크리스트
 
 수정 후 최소한 아래를 확인한다.
 
 1. 홈 화면이 콘솔 오류 없이 뜨는가
-2. 녹음 시작 → 15초 → 녹음 → 끝내기 → 완료 화면이 나오는가
-3. 완료 화면에서 재생, 스크립트, 코치 피드백, 피드백 복사가 되는가
+2. 녹음 시작 → 15초 → 녹음 → 끝내기 → 저장 완료 화면 → "피드백 보기" → 피드백 화면이 나오는가
+3. 피드백 화면에서 재생, 교정본/원본 토글, me/코치 비교, 코치 피드백, 피드백 복사, 추천 표현 탭, 말하기 카드 저장이 되는가
 4. 캘린더 O 표시, N일 연속, 당근 수, 토끼 단계(크기, 말풍선)가 맞게 바뀌는가. 오늘 안 했으면 남은 시간이 배너·칩·연속 카드에 보이는가
-5. 폭 360px 폰 화면에서 가로 스크롤이 생기지 않는가 (오늘, 샵, 기록 탭 모두). PC 1440px에서 로고·탭·칩이 세로 가운데에 맞는가
+5. 폭 360px 폰 화면에서 가로 스크롤이 생기지 않는가 (홈, 단어장, 피드, 마이, 샵 모두). 폰 360×740 홈 첫 화면에 머리·달력·질문·말하기 시작이 다 보이는가. PC 1440px에서 로고·탭·칩이 세로 가운데에 맞는가
 6. 다크 모드에서 글자가 잘 보이는가
 7. 연속, 방패, 샵, 카드가 바뀐 경우: `?debug=1` 테스트 모드에서 확인한다. 샵은 코스튬 세트·단품과 이모지 아이템의 사기·입기·벗기·입어보기, 새로고침 뒤 유지, 예전에 산 아이템이 그대로인지(SVG 옷은 한 번만 환불, 통째 코스튬은 단품으로 한 번만 변환). 장기 보상은 마일스톤 축하, 방패, 도장 책, 수집 도감
-9. 기록 탭: 일·주·월 전환과 저장, 날짜 누르면 상세가 바뀌는지, 미래 날짜는 못 누르는지. 완료 화면 스크립트 | 코치 높이, 폰 탭
-10. 사진 일기: 사진 고르기 → 녹음 → 캘린더 썸네일, 기록 탭 사진 모음
+9. 홈 달력: 월·주·일 전환과 저장, 날짜 누르면 고른 날이 바뀌는지, 미래 날짜는 못 누르는지, 예전 주소(`#today #records #shop #dex`)
+10. 사진 일기: 사진 고르기 → 녹음 → 달력 썸네일, 홈 사진 일기 접는 카드
+11. 단어장: 🔖 담기·빼기, 검색·필터·정렬, 오늘 복습. 마이: 이름 바꾸기, 알림 스위치, 백업 내보내기 → 가져오기(녹음·사진까지)
 8. 읽어주기: 여자/남자 버튼이 다른 목소리로 읽는가, ⚙에서 고른 목소리가 쓰이는가
 
 Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream` 옵션으로 가짜 마이크를 써서 녹음 흐름까지 자동 테스트할 수 있다.
@@ -149,5 +161,7 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
 `docs/update-request-02.md`(헤더 로고, 탭 3개, 오늘의 질문 히어로, 내 토끼 카드, 당근·연속 구분, 이모지 샵, 토끼 움직임)도 모두 반영했다 (2026-12-15). 
 
 `docs/update-request-03.md`(새 토끼 이미지, 코스튬 15종, 영어 카테고리, 불꽃 남은 시간, 띠 고정, 남녀 목소리)도 모두 반영했다 (2026-12-16).
+
+`docs/update-request-05.md`(탭 4개 홈·단어장·피드·마이, 프로필 머리와 달력 홈, 저장 완료 화면, 피드백 화면과 `coach-rules.js`, 추천 표현 `phrases.js`와 단어장, 마이·백업·`privacy.html`, 말하기 카드, 피드 자리)도 모두 반영했다 (2026-12-17, v46~v53). 수정 요청 07(앱)은 1단계(Capacitor 껍데기, `ios/`)까지만 했다 (v44~v45).
 
 `docs/update-request-04.md`(로고, 카드 정렬, 주간 개근, 배경 장면, 아이템 어울림, 마이크 한 번, 자연스러운 목소리, 끝나지 않은 문장, 사진 일기, 코스튬 단품·세트와 스포츠 6종, 기록 탭, 장기 보상)도 모두 반영했다 (2026-12-16, v31~v42). 남은 운영자 몫: 단품·착용 아이템 그림(`parts/`, `items.js img`), 목소리 MP3 생성, 시즌 이벤트 코스튬 그림(`EVENT_COS`), 친구 기능은 2단계 로드맵(`next-update-plan.md` 10).
