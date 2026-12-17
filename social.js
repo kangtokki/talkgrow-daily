@@ -109,7 +109,7 @@ window.SOCIAL_MEMBERS = [
   ]
  },
  {
-  id: 'taeho', name: '태호', level: 4, streak: 4, speaks: 58, done: false, at: '',
+  id: 'taeho', name: '태호', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
   badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
   photos: ['night', 'street', 'rain'],
   seereal: null, // 아직 오늘 안 올림 (잠금 화면에서 이 사람 자리가 비어 보인다)
