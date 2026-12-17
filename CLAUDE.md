@@ -261,6 +261,6 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **인증 규칙**: Today Topic·SeeReal·OPIc 중 하나만 해도 오늘 인증(유효 세션이면 모두 `econ`에 들어간다). 종류별 당근은 `econ().bd`로 따로 집계(투데이/SeeReal/OPIc/보너스).
 - **길드 확장**: `GUILD_TYPES`(OPIc·TOEIC Speaking·IELTS·Free)에서 목표 유형을 골라 개설. `st.guild.type`, 등급 목록은 유형별.
 - **배너·좌우명 위치**: 홈 큰 배너는 없애고 `#brandMotto`로 로고 옆 한 줄. 배너 카드(`bannerEl`)는 마이 `#secBanner`와 친구 영어 페이지 상단에만.
-- **캘린더**: 모든 날짜 칸 `height:46px` 고정, 숫자 아래 당근 고정 슬롯(`.md.done::before` static). 고른 날은 38px 원.
+- **캘린더(v118)**: 인증한 날은 숫자를 `span.dn`으로 감싼 **당근 동그라미**(주황 원 `#FF6B35` + 흰 숫자 + 위쪽 초록 잎 2장, `.dn::before/::after`). 오늘 미완료는 코발트 1.8px 테두리 원, 오늘 완료는 당근 동그라미 + 흰 간격 + 은은한 오렌지 링. 고른 날은 칸 배경만 `--sunk`. 숫자 아래 🥕 이모지 슬롯과 `🥕 인증한 날 · 오늘은 진한 원` 범례는 없앴다(캘린더만 깔끔하게). 사진 일기가 있는 날은 동그라미 오른쪽 아래 14px 사진 배지.
 - **SeeReal 사진**: 4:5 세로 비율로 통일(`.srph`, `.pgrid2 .pt`). 친구 페이지 사진을 누르면 `#photoView`로 크게 본다. SeeReal 아이콘은 `assets/seereal-bunny.png`(320px, 투명) 38px 칩.
 - **용어**: 화면의 `음성 일기` → `Today Topic`, `사진 일기` → `SeeReal`(저장 형식 `kind:'photo'`는 그대로).

@@ -1375,11 +1375,10 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .md.out{opacity:1;color:#DDD5C2}
 .md.fut{opacity:1;color:#C6BD9F}
 .md.pick:hover{background:var(--sunk)}
-.md.done{color:var(--ink);font-weight:700;padding-bottom:12px}
-/* 연습한 날 = 🥕 당근 도장 (TalkyGrow 시그니처). 예전 머스터드 점·파란 원을 당근으로 바꿨다 (v92) */
-.md.done::before{content:"🥕";position:absolute;left:50%;top:auto;bottom:-1px;width:auto;height:auto;transform:translateX(-50%);background:none;border-radius:0;font-size:14px;line-height:1;z-index:0;--rot:0deg;filter:drop-shadow(0 1px 1px rgba(160,80,0,.2))}
-.md.done:nth-child(3n)::before,.md.done:nth-child(3n+1)::before{--rot:0deg}
-.md.photo::before{display:block}
+.md.done{color:var(--ink);font-weight:800}
+/* 연습한 날 표시는 v118 '당근 동그라미'(.md .dn)가 그린다. 숫자 아래 🥕 이모지 슬롯은 없앴다 */
+.md.done::before{content:none}
+.md.photo::before{content:none}
 .md.photo img{display:none}
 .md.photo{text-shadow:none}
 .md.shield{color:var(--suntx);font-weight:700}
@@ -1391,8 +1390,6 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .md.sel{background:var(--blue);color:#fff!important;font-weight:700;width:38px;height:38px;margin:0 auto;border-radius:50%;outline:0;box-shadow:0 5px 14px rgba(36,83,214,.28)}
 .md.sel.done{background:var(--sunlite);color:var(--suntx)!important;box-shadow:0 5px 14px rgba(200,140,20,.22),inset 0 0 0 1.5px var(--sun)}
 .md.sel.done::before{display:block;bottom:-1px;font-size:13px;filter:none}
-.calleg{display:flex;align-items:center;gap:12px;margin:10px 2px 0;font-size:11px;font-weight:600;color:#A1997F}
-.calleg span{display:inline-flex;align-items:center;gap:4px}
 .md.sel.now{box-shadow:0 5px 14px rgba(36,83,214,.28)}
 .hcal .msum{display:none}
 .dstrip{padding:2px 0}
@@ -2442,16 +2439,34 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .photoview .pvx{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:15px}
 .photoview p{margin:10px 0 0;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);text-align:center}
 
-/* ---------- v100: 캘린더 날짜 칸 고정 높이 + 당근 슬롯 ---------- */
+/* ---------- v100: 홈 상단 좌우명 ---------- */
 .brandmotto{flex:1;min-width:0;margin:0 4px 0 8px;text-align:right;font-size:11px;font-weight:700;font-style:italic;letter-spacing:-.01em;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mcal .mgrid{align-items:start}
-.mcal .md{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 0 0;gap:1px;line-height:1.1;border-radius:12px}
-.mcal .md.done{padding-bottom:0}
-.mcal .md.done::before{position:static;display:block;left:auto;top:auto;bottom:auto;width:auto;height:auto;transform:none;font-size:12px;line-height:1;filter:drop-shadow(0 1px 1px rgba(160,80,0,.18));z-index:0;--rot:0deg}
-.mcal .md.sel{width:38px;height:38px;margin:4px auto 0;justify-content:center;padding:0;border-radius:50%}
-.mcal .md.sel.done::before{font-size:11px;margin-top:1px}
-.mcal .md.photo img{width:20px;height:20px;position:static;transform:none;margin-top:1px;border-width:1.5px}
-.mcal .md.now::after{bottom:0}
+
+/* ---------- v118: 캘린더 '당근 동그라미' (은진님 요청) ----------
+   숫자 아래 🥕 슬롯을 치우고, 인증한 날은 숫자 자체를 당근 오렌지 원으로 감싼다.
+   원 위에 초록 잎 2장, 오늘은 링으로 구분하고, 범례 문구는 두지 않는다. */
+.mcal .mgrid{align-items:center;row-gap:4px}
+.mcal .md{height:42px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:14.5px;font-weight:800;line-height:1}
+.mcal .md.done{padding:0;color:var(--ink)}
+.mcal .md .dn{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink);font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+/* 인증한 날 = 당근 동그라미: 주황 원 + 위쪽 초록 잎 2장 */
+.mcal .md.done .dn{color:#fff;font-weight:900;background:radial-gradient(125% 125% at 32% 22%,#FF9354 0%,#FF6B35 54%,#EF5A20 100%);box-shadow:0 2px 5px rgba(224,86,31,.30),inset 0 1px 0 rgba(255,255,255,.34)}
+.mcal .md.done .dn::before,.mcal .md.done .dn::after{content:"";position:absolute;top:-4px;width:8px;height:6px;background:linear-gradient(150deg,#4CAF6E,#23874D);box-shadow:0 1px 1px rgba(20,80,45,.16)}
+.mcal .md.done .dn::before{left:5px;border-radius:100% 0 100% 0;transform:rotate(-20deg)}
+.mcal .md.done .dn::after{right:5px;border-radius:0 100% 0 100%;transform:rotate(20deg)}
+/* 오늘: 미완료면 코발트 테두리 원, 완료면 당근 동그라미 + 은은한 바깥 링 */
+.mcal .md.now:not(.done){box-shadow:none;width:auto;height:42px;margin:0;border-radius:12px;color:var(--bluetx);font-weight:800}
+.mcal .md.now:not(.done) .dn{box-shadow:inset 0 0 0 1.8px var(--blue);color:var(--bluetx);font-weight:900}
+.mcal .md.now.done .dn{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px rgba(255,107,53,.32),0 3px 7px rgba(224,86,31,.24)}
+.mcal .md.now::after{display:none}
+/* 선택한 날: 칸 배경만 살짝 (동그라미 색은 그대로, 오늘은 이미 링이 있어서 생략) */
+.mcal .md.sel{background:rgba(36,83,214,.08);width:auto;height:42px;margin:0;border-radius:10px;outline:0;box-shadow:none;color:var(--ink)}
+.mcal .md.sel.done{background:rgba(36,83,214,.08);color:var(--ink);box-shadow:none}
+.mcal .md.now.sel{background:transparent}
+/* 사진 일기가 있는 날: 당근 동그라미 오른쪽 아래에 작은 사진 배지 */
+.mcal .md .dn img{position:absolute;left:auto;top:auto;right:-3px;bottom:-3px;width:14px;height:14px;transform:none;border:1.5px solid var(--surface);border-radius:50%;object-fit:cover;box-shadow:0 1px 3px rgba(21,27,38,.22);z-index:3}
+/* 방패로 지킨 날 */
+.mcal .md.shield .dn{color:var(--suntx)}
 
 /* ---------- v99: 피드 모드 태그 ---------- */
 .fqmin .mtag{flex:none;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--bluesoft);border-radius:6px;padding:2px 6px;white-space:nowrap}
@@ -3929,16 +3944,16 @@ let calM=new Date();calM.setDate(1);
 $('#secCal .cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal();renderRec()};
 $('#secCal .cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal();renderRec()};
 const photoOn=k=>sessions.filter(s=>s.date===k&&s.kind==='photo'&&s.photo&&s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts)[0];
-// 홈 달력 (수정 요청 05 2장): 일요일 빨강, 토요일 파랑, 앞뒤 달 날짜는 흐리게, 연습한 날은 당근색 배지, 오늘은 테두리와 점
+// 홈 달력: 인증한 날은 숫자 자체를 '당근 동그라미'(주황 원 + 초록 잎)로, 오늘은 링으로 구분한다 (v118)
 function renderCal(){
  const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date();
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),box=$('#recMonth');box.textContent='';
  const g=mk('div','mgrid');let cnt=0;
  WD.forEach((w,i)=>g.append(mk('div','w'+(i===0?' sun':i===6?' sat':''),w)));
- const cell=(dt,out)=>{const kk=key(dt),d=dt.getDate(),wd=dt.getDay(),e=mk(out?'div':'button','md'+(wd===0?' sun':wd===6?' sat':'')+(out?' out':''),d);
+ const cell=(dt,out)=>{const kk=key(dt),d=dt.getDate(),wd=dt.getDay(),e=mk(out?'div':'button','md'+(wd===0?' sun':wd===6?' sat':'')+(out?' out':'')),dn=mk('span','dn',d);e.append(dn);
   if(out){e.setAttribute('aria-hidden','true');return e}
   e.type='button';let lab=`${m+1}월 ${d}일`;
-  if(days.has(kk)){e.classList.add('done');cnt++;lab+=' 연습함';const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';e.prepend(im);lab+=' · 사진 일기'}}
+  if(days.has(kk)){e.classList.add('done');cnt++;lab+=' 연습함';const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';dn.append(im);lab+=' · 사진 일기'}}
   else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');lab+=' 방패로 연속 유지';e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
   if(kk===tk){e.classList.add('now');lab+=' · 오늘'}
   if(kk>tk){e.classList.add('fut');e.disabled=true}else{e.classList.add('pick');e.onclick=()=>pickDay(kk,true)}
@@ -3948,7 +3963,6 @@ function renderCal(){
  const tail=(7-(first+n)%7)%7;for(let i=1;i<=tail;i++)g.append(cell(new Date(y,m+1,i),true));
  box.append(g);
  $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
- const lg=mk('p','calleg');lg.append(mk('span',null,'🥕 인증한 날'),mk('span',null,'오늘은 진한 원'));box.append(lg);
  const pre=y+'-'+pad(m+1)+'-',ms=sessions.filter(x=>x.date.startsWith(pre)&&x.takes&&x.takes.length);
  const sec=ms.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),three=ms.filter(x=>x.mode===180).length,sm=mk('p','msum');
  [[cnt+'일','연습'],[Math.round(sec/60)+'분','말한 시간'],[three+'번','3분 답변']].forEach(([b,l],i)=>{if(i)sm.append(' · ');sm.append(l+' ',mk('b',null,b))});
