@@ -1288,15 +1288,17 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .qcard .pjpick b{font-size:15px;font-weight:700}
 .qcard .pjpick .emo{font-size:26px}
 .qcard .pjpick small{font-size:11.5px;line-height:1.5}
-/* 사진 일기: 인스타 에디토리얼 폴라로이드 프레임 */
-.pjshow{position:relative;margin-top:12px}
-.pjmatt{background:#fff;padding:10px 10px 14px;border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(26,24,16,.08)}
-#pjImg{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--sunk)}
-.pjstamp{display:block;margin:11px 2px 0;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.pjshow .minibtn{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-weight:700;padding:5px 11px;box-shadow:0 4px 12px rgba(26,24,16,.12)}
+/* 사진 일기: 큰 네모 대신 작고 감성적인 미니 폴라로이드 (2026-12-17 은진님) */
+.pjshow{position:relative;display:grid;justify-items:center;gap:10px;margin:16px 0 4px}
+.pjmatt{width:100%;max-width:230px;background:#fff;padding:8px 8px 14px;border-radius:5px;border:1px solid rgba(26,24,16,.06);box-shadow:0 1px 2px rgba(26,24,16,.05),0 12px 26px -16px rgba(26,24,16,.3)}
+#pjImg{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px;background:var(--sunk)}
+.pjstamp{display:block;margin:10px 1px 0;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#ADA79D}
+.pjshow .minibtn{position:static;background:none;border:0;color:var(--mute);font-size:11.5px;font-weight:600;padding:2px 6px;text-decoration:underline;text-underline-offset:3px}
 /* 피드백의 이날 사진도 같은 마테 프레임 */
 .dphoto{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border:10px solid #fff;border-bottom-width:16px;border-radius:16px;box-shadow:0 8px 24px rgba(26,24,16,.08);background:var(--sunk);margin:0 0 12px}
-.qcard .pjq li button{background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:700}
+.qcard .pjq{margin:2px 0 0}
+.qcard .pjq li button{background:none;border:0;justify-content:center;text-align:center;border-radius:10px;font-size:15px;font-weight:700;color:var(--ink);padding:10px 6px}
+.qcard .pjq li button .radio{opacity:.4;width:20px;height:16px}
 .qside{display:grid;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:3px;margin:0;border-radius:12px;background:var(--sunk);border:0}
 .seg button{min-height:42px;padding:0;border-radius:9px;border:0;background:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--mute)}
@@ -2804,9 +2806,10 @@ async function micGuideFirst(){
 $('#micHelp').onclick=()=>openMicGuide(false);
 // ================= 사진 저널 (수정 요청 04 4장) =================
 // 오늘의 질문 대신 사진 한 장을 골라 영어로 말한다. 사진은 긴 변 1080px webp(안 되면 jpeg)로 줄여 세션과 함께 IndexedDB에 저장
-// 세션에 kind:'photo', photo(Blob), prompts(도움 질문 3개)를 더한다. mode는 지금처럼 답변 시간(60|180)이다
+// 세션에 kind:'photo', photo(Blob), prompts(도움 질문 1개)를 더한다. mode는 지금처럼 답변 시간(60|180)이다
 let pmode='q',pj=null;
-const pick3=()=>[...(window.PHOTO_PROMPTS||[])].sort(()=>Math.random()-.5).slice(0,3);
+// 도움 질문은 사진 이야기를 청하는 한 개만 (2026-12-17 은진님: 3개는 투머치). 예전 기록의 prompts 3개는 그대로 보여 준다
+const pickPrompt=()=>{const p=(window.PHOTO_PROMPTS||[])[0];return[p||"What's the story behind this photo?"]};
 const photoUrls=new Map(),photoUrl=s=>{if(!s||!s.photo)return'';let u=photoUrls.get(s.id);if(!u){u=URL.createObjectURL(s.photo);photoUrls.set(s.id,u)}return u};
 async function shrinkPhoto(file){
  let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
@@ -2816,7 +2819,7 @@ function renderPMode(){
  const p=pmode==='p';document.querySelectorAll('.pmode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===pmode)));
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
- if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent='PHOTO JOURNAL · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
+ if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
  $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'15초 생각한 뒤 자동으로 녹음돼요';
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작'}
 $('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
@@ -2824,7 +2827,7 @@ $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
 document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
 $('#pjPick').onclick=$('#pjChange').onclick=()=>$('#pjFile').click();
 $('#pjFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pick3()};renderPMode()}catch(err){toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
+ try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pickPrompt()};renderPMode()}catch(err){toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
 async function startFlow(same,now){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기)
  if(!same&&pmode==='p'&&!pj){$('#pjFile').click();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
