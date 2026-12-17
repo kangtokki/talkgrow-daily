@@ -6193,13 +6193,13 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   // 테스트 하네스(tests/nocert-test.html)용: 가짜 녹음기로 finish()를 실제 흐름대로 실행하고 결과를 돌려준다
   async testFinish(fin=[],heard=true,id='test'){
    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-   const b={xp:econ().xp,parts:(econ().parts[todayKey()]||[]).length,done:doneDays().has(todayKey()),streak:streakInfo().cur};
+   const b={xp:econ().xp,parts:(econ().parts[todayKey()]||[]).length,partsAmt:(econ().parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0),done:doneDays().has(todayKey()),streak:streakInfo().cur};
    phase='rec';finals=fin.map(x=>String(x));interim='';heardVoice=!!heard;chunks=[];dur=30;t0=performance.now()-5000;
    cur={mission:'',id:id+'-'+Math.random().toString(36).slice(2,6),date:todayKey(),ts:Date.now(),qid:null,c:'Daily Life',q:'What is your favorite hobby?',mode:60,takes:[],target:null};
    rec={mimeType:'audio/webm',onstop:null,requestData(){},stop(){setTimeout(()=>this.onstop&&this.onstop(),0)}};
    finish();await sleep(1300);
    const e=econ(),s=cur,sv=$('#saved');
-   const res={base:b,noCert:s.noCert,words:s.words,xpDelta:e.xp-b.xp,partsToday:(e.parts[todayKey()]||[]).length,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
+   const res={base:b,noCert:s.noCert,words:s.words,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
     savedVisible:!sv.hidden,h2:(sv.querySelector('h2')||{}).textContent||'',sub:(sv.querySelector('.svsub')||{}).textContent||'',go:$('#savedGo').textContent,savedPraise:sv.innerText.includes('오늘은 크게 고칠 거 없었어')};
    sv.hidden=true;document.body.style.overflow='';
    openDone(s,false);await sleep(150);
