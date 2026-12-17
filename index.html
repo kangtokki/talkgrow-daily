@@ -4127,7 +4127,10 @@ function renderFix(text){
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
   const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)});
- if(!c.frag){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),first=it.coach.filter(y=>y.mark)[0],mkd=first?String(first.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim():'';return{sent,ans:mkd}});
+ if(!c.frag){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
+  marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean);
+  const pick=marks.slice().sort((a,b)=>a.split(/\s+/).length-b.split(/\s+/).length)[0]||'';
+  return{sent,ans:pick}});
   const card=blankPractice(rows);if(card)L.append(card)}}
 function renderFixAI(A){
  const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
