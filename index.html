@@ -6194,7 +6194,7 @@ function renderStudio(){
  const top=mk('div','st-top');
  const cnt=mk('span','st-count');cnt.innerHTML='<b>'+pad(Math.min(stu.i+1,total))+'</b> / '+pad(total);
  const tr=mk('div','st-track'),fl=mk('i');
- fl.style.width=Math.round(((stu.summary?total:stu.i+(stu.checked?1:0))/total)*100)+'%';
+ fl.style.width=Math.max(6,Math.round(((stu.summary?total:stu.i+(stu.checked?1:0))/total)*100))+'%';
  tr.append(fl);
  const x=mk('button','st-x');x.type='button';x.innerHTML=SV.x;x.setAttribute('aria-label','닫기');x.onclick=closeStudio;
  top.append(cnt,tr,x);box.append(top);
