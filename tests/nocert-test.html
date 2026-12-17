@@ -21,7 +21,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
 (async()=>{
   const out=document.getElementById('out'),f=document.getElementById('f');
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  f.src='../index.html?debug=1&test=nocert#home';
+  f.src='../index.html?debug=1&test=nocert&ts='+Date.now()+'#home';
   await new Promise(r=>f.addEventListener('load',r,{once:true}));
   await wait(2600);
   const w=f.contentWindow,D=w.tgDebug,R={};
