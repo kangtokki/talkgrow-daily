@@ -6180,7 +6180,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    $('#phase').textContent=m2==='prep'?'생각하는 중':'녹음 중';
    $('#clock').textContent=m2==='prep'?'0:10':'1:00';
    $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':'1분 답변';
-   showTrig("Let's",m2==='prep'?'Think!':'Start!',m2==='prep'?'think':'start');
+   showTrig("Let's",m2==='prep'?'Think!':'Start!',m2==='prep'?'think':'start');clearTimeout(trigT);$('#sTrigger').classList.add('hold');
    $('#sBtn').textContent=m2==='prep'?'바로 녹음 시작':'끝내기';
    $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해~':'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
