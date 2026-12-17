@@ -570,6 +570,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
   <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span aria-hidden="true">👥</span><b id="fpillTxt">오늘 0/5명 인증</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
   <div class="homechk" id="homeChk" hidden></div>
+  <div class="homebn" id="homeBanner"></div>
   <button class="exampill" id="examPill" type="button" hidden></button>
   <span class="datechip" id="todayLabel" hidden></span>
  </section>
@@ -671,6 +672,19 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="pagehead"><h2>마이페이지</h2></div>
   <div id="myTop"></div>
   <div class="card pastgot" id="pastGot" hidden></div>
+
+  <section class="mysec" id="secBanner">
+   <div class="sech"><h3>내 배너 · 영어 좌우명</h3><small>당근으로 여는 여행 핫스팟</small></div>
+   <div class="card bncard">
+    <div id="myBannerPrev"></div>
+    <form class="mottof" id="mottoForm">
+     <input id="mottoIn" type="text" maxlength="48" placeholder="Speak first, perfect later." aria-label="영어 좌우명" autocomplete="off">
+     <button class="minibtn" type="submit">저장</button>
+    </form>
+    <p class="bnhelp">영어 좌우명은 홈과 친구들이 보는 내 영어 페이지 배너에 함께 보여요</p>
+    <div class="bnrow" id="bnRow"></div>
+   </div>
+  </section>
 
   <section class="mysec" id="secExam">
    <div class="sech"><h3>시험 준비</h3><small>D-Day · 성적 배지</small></div>
@@ -2393,6 +2407,39 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 #sNudge{position:absolute;left:0;right:0;top:calc(100% + 10px);margin:0 auto;max-width:300px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 12px;border-radius:12px;background:rgba(249,180,58,.16);border:1px solid rgba(249,180,58,.55);color:#FFE3AC;font-size:12px;font-weight:700;line-height:1.45;word-break:keep-all;animation:nudgeIn .3s ease-out both;z-index:2}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mid>div{position:relative}
+/* ---------- v97: 배너 · 영어 좌우명 ---------- */
+.homebn{margin:2px 0 0}
+.homebn:empty{display:none}
+.bnr{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,var(--g1),var(--g2));min-height:86px;display:flex;align-items:flex-end;padding:11px 13px;isolation:isolate;border:1px solid rgba(30,45,80,.07);box-shadow:0 6px 18px rgba(30,45,80,.06)}
+.bnr svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.bnr .btxt{position:relative;z-index:1;display:grid;gap:3px;min-width:0}
+.bnr .bspot{justify-self:start;font-size:9px;font-weight:800;letter-spacing:.04em;color:#1B2536;background:rgba(255,255,255,.74);border-radius:999px;padding:2px 8px;white-space:nowrap;backdrop-filter:blur(4px)}
+.bnr .bmotto{margin:0;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:#172033;max-width:96%;word-break:keep-all;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.bnr.mini{min-height:68px;border-radius:14px;padding:9px 11px}
+.bnr.mini .bmotto{font-size:12px}
+.bnr.friend{min-height:104px;border-radius:18px;margin-bottom:12px}
+.bnr.friend .bmotto{font-size:15px;max-width:86%}
+.bnr.center{align-items:center}
+.bncard{display:grid;gap:10px;padding:13px}
+#myBannerPrev .bnr{min-height:106px}
+.mottof{display:flex;gap:6px}
+.mottof input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 13px var(--font);background:var(--surface);color:var(--ink)}
+.mottof input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.mottof input::placeholder{color:#AEB6C6;font-weight:500}
+.mottof .minibtn{height:42px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;padding:0 14px;flex:none}
+.bnhelp{margin:0;font-size:10.5px;color:var(--mute);font-weight:600;line-height:1.5;word-break:keep-all}
+.bnrow{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none}
+.bnrow::-webkit-scrollbar{display:none}
+.bnitem{flex:none;width:112px;display:grid;gap:4px;text-align:left;padding:0;background:none}
+.bnitem .th{position:relative;width:112px;height:60px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,var(--g1),var(--g2));display:block}
+.bnitem .th svg{position:absolute;inset:0;width:100%;height:100%}
+.bnitem .th .em{position:absolute;left:6px;bottom:4px;font-size:13px}
+.bnitem .nm{font-size:10.5px;font-weight:800;color:var(--ink);line-height:1.25;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bnitem .st{font-size:9px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnitem.on .th{box-shadow:0 0 0 2px var(--blue)}
+.bnitem.on .st{color:var(--blue)}
+.bnitem:active{transform:translateY(1px)}
+
 /* 짧은 녹음(15단어 미만) 안내 */
 .shortwrap{display:grid;justify-items:center;gap:8px;text-align:center;padding:6px 2px 2px}
 .shortwrap .bn{width:150px;height:170px}
@@ -2411,6 +2458,7 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 <script src="cards.js"></script>
 <script src="coach-rules.js"></script>
 <script src="phrases.js"></script>
+<script src="banners.js"></script>
 <script src="social.js"></script>
 <script src="config.js"></script>
 <script src="ai.js" defer></script>
@@ -2535,7 +2583,15 @@ function normSt(){
  if(st.freezes||st.frozenDays){st.shop.shields+=st.freezes||0;st.shop.shieldDays=[...new Set([...st.shop.shieldDays,...(st.frozenDays||[])])];delete st.freezes;delete st.frozenDays}
  if(!Array.isArray(st.titles))st.titles=[];
  // 프로필 이름, 알림 (수정 요청 05 2장)
- st.profile=Object.assign({name:'나'},st.profile);st.notify=Object.assign({on:false,time:'20:30'},st.notify);
+ st.profile=Object.assign({name:'나',motto:'Speak first, perfect later.'},st.profile);
+ if(typeof st.profile.motto!=='string')st.profile.motto='Speak first, perfect later.';
+ st.profile.motto=st.profile.motto.replace(/\s+/g,' ').trim().slice(0,48);
+ // v97: 배너 테마 {owned:[id], on:id}. 기본은 무료 클린 스튜디오
+ st.banner=Object.assign({owned:['studio'],on:'studio'},st.banner);
+ if(!Array.isArray(st.banner.owned))st.banner.owned=['studio'];
+ if(!st.banner.owned.includes('studio'))st.banner.owned.unshift('studio');
+ {const ids=(window.BANNERS||[]).map(b=>b.id);if(!ids.includes(st.banner.on))st.banner.on='studio'}
+ st.notify=Object.assign({on:false,time:'20:30'},st.notify);
  if(!Array.isArray(st.notes))st.notes=[];
  if(!st.words||typeof st.words!=='object')st.words={}; // 단어장 (05 5장) {id:{en,ko,pos,kind,ex,src,ts,seen,known}}
  if(!st.stamps||typeof st.stamps!=='object')st.stamps={};if(!Array.isArray(st.themes))st.themes=[];if(typeof st.coupons!=='number')st.coupons=0;
@@ -2979,13 +3035,59 @@ function renderHome(){
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 🥕 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderGoal(k);renderAlert(k);renderPacks();
  $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
- renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderExamBits();renderSeeReal();renderLiveFeed();
+ renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();renderSeeReal();renderLiveFeed();
  // v95: 홈 인증 보드는 펼쳐 둔 상태를 기억한다
  {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){homeChkOpen=!!(st.ui&&st.ui.homeChk);hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk()}}
  if(tab==='my')renderMy();
  renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mk('span',null,'🏅 '+st.titles[st.titles.length-1]));
  if(tab==='shop')renderShop();if(tab==='words')renderWords();
+}
+// ================= v97: 배너 테마 · 영어 좌우명 =================
+const BNS=()=>window.BANNERS||[];
+const bnById=id=>BNS().find(b=>b.id===id)||BNS()[0]||null;
+function bannerEl(id,o={}){
+ const b=bnById(id);if(!b)return mk('div');
+ const d=mk('div','bnr'+(o.cls?' '+o.cls:''));
+ d.style.setProperty('--g1',b.g1);d.style.setProperty('--g2',b.g2);
+ d.innerHTML=b.art||'';
+ const t=mk('div','btxt');
+ t.append(mk('span','bspot',b.emoji+' '+b.name));
+ const mo=String(o.motto||'').trim();
+ if(mo)t.append(mk('b','bmotto','“'+mo+'”'));
+ d.append(t);return d;
+}
+function renderHomeBanner(){
+ const box=$('#homeBanner');if(!box)return;box.textContent='';
+ if(!st.banner||!BNS().length)return;
+ box.append(bannerEl(st.banner.on,{motto:st.profile.motto,cls:'mini'}));
+}
+function renderBannerSec(){
+ const prev=$('#myBannerPrev');if(!prev)return;
+ prev.textContent='';if(BNS().length)prev.append(bannerEl(st.banner.on,{motto:st.profile.motto,cls:'center'}));
+ const inp=$('#mottoIn');if(inp&&document.activeElement!==inp)inp.value=st.profile.motto||'';
+ const row=$('#bnRow');if(!row)return;row.textContent='';
+ const e=econ();
+ BNS().forEach(b=>{
+  const own=st.banner.owned.includes(b.id),on=st.banner.on===b.id;
+  const it=mk('button','bnitem'+(on?' on':''));it.type='button';
+  const th=mk('span','th');th.style.setProperty('--g1',b.g1);th.style.setProperty('--g2',b.g2);th.innerHTML=b.art||'';th.append(mk('span','em',b.emoji));
+  const state=on?'✓ 사용 중':own?'눌러서 입기':(e.wallet>=b.price?'🥕 '+b.price+' · 열기':'🥕 '+b.price+' · '+(b.price-e.wallet)+'개 더');
+  it.append(th,mk('span','nm',b.name),mk('span','st',state));
+  it.setAttribute('aria-label',b.name+(on?' 배너 사용 중':own?' 배너 입기':' 배너 열기 · 당근 '+b.price+'개'));
+  it.onclick=()=>useBanner(b.id);
+  row.append(it);
+ });
+}
+function useBanner(id){
+ const b=bnById(id);if(!b||!st.banner)return;
+ const e=econ();
+ if(!st.banner.owned.includes(id)){
+  if(!b.price){st.banner.owned.push(id);st.banner.on=id;saveSt()}
+  else if(e.wallet<b.price){toast('🥕 '+(b.price-e.wallet)+'개 더 모으면 열 수 있어요');return}
+  else{st.wallet.spent+=b.price;st.banner.owned.push(id);st.banner.on=id;addNote('🎨 '+b.name+' 배너를 열었어요 · 🥕 -'+b.price);saveSt();toast('🎨 '+b.name+' 배너를 열었어요!')}
+ }else{st.banner.on=id;saveSt();toast('배너를 바꿨어요 · '+b.name)}
+ renderHomeBanner();renderChips();renderMy();if(memId)renderMember();
 }
 // 프로필 띠 (수정 요청 05 2장): 토끼 얼굴, 이름, 총 N회 · 🔥 N일 연속 · 🥕 N
 function renderProf(e,k){
@@ -3425,7 +3527,7 @@ function memberData(id){
   const k=streakInfo(),mine=sessions.filter(s=>s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts);
   const photos=sessions.filter(s=>s.photo).sort((a,b)=>b.ts-a.ts).slice(0,6).map(s=>photoUrl(s));
   const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('📷 '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'⚡ SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':'오늘의 질문',text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
-  return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries,badge:st.examBadge};
+  return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries,badge:st.examBadge,banner:st.banner.on,motto:st.profile.motto};
  }
  const m=memberById(id);return m?{...m,me:false,photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
 }
@@ -3455,6 +3557,7 @@ function renderMember(){
  h.append(stats);
  if(!d.me){const f=mk('button','memfollow'+(isFollowed(d.id)?' on':''),isFollowed(d.id)?'✓ 친구':'+ 팔로우');
   f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+'님과 친구가 됐어요':d.name+'님 팔로우를 그만뒀어요')};h.append(f)}
+ b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));
  b.append(h);
  // 이번 달 잔디
  const now=new Date(),mo=now.getMonth(),today=now.getDate(),first=new Date(now.getFullYear(),mo,1).getDay();
@@ -3506,6 +3609,9 @@ $('#friendPill').onclick=()=>toggleHomeChk();
 function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState(),me=q.me;
  t.textContent=`오늘 ${q.done.length}/${q.total}명 인증`;
  const dot=$('#fpillDot');if(dot)dot.hidden=!!(me&&(me.done||me.rest));}
+$('#mottoForm').onsubmit=ev=>{ev.preventDefault();const v=($('#mottoIn').value||'').replace(/\s+/g,' ').trim().slice(0,48);
+ st.profile.motto=v;saveSt();renderHomeBanner();renderHome();if(memId)renderMember();renderBannerSec();
+ toast(v?'영어 좌우명을 저장했어요':'좌우명을 비웠어요')};
 document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.feedtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));feedMode=b.dataset.fd;feedQ=null;renderFeed()});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
@@ -3529,6 +3635,7 @@ function renderMy(){
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  renderBook();renderVoice();renderAiRow();renderExamRows();
+ renderBannerSec();
  if(!$('#myVer').textContent)fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/tgdaily-v(\d+)/);$('#myVer').textContent=m?'v'+m[1]:'-'}).catch(()=>{$('#myVer').textContent='오프라인'})}
 // 알림 (PWA): 정확한 예약 알림 대신, 앱을 열었을 때 알림 시간이 지났고 오늘 안 했으면 아이콘 배지
 function appBadge(k){if(!('setAppBadge' in navigator))return;try{const t=(st.notify.time||'20:30').split(':').map(Number),n=new Date(),late=n.getHours()*60+n.getMinutes()>=t[0]*60+t[1];

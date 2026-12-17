@@ -7,6 +7,7 @@
 window.SOCIAL_MEMBERS = [
  {
   id: 'jun', name: 'Jun', level: 6, streak: 14, speaks: 186, done: true, at: '07:42',
+  banner: 'nyc', motto: 'Small steps, every single day.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 14 },
   photos: ['coffee', 'breakfast', 'street'],
   // SeeReal (v74): 오늘의 순간 30초. 사진 한 장 + 30초 말하기 + 교정본
@@ -42,6 +43,7 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'junini', name: 'Junini', level: 7, streak: 9, speaks: 240, done: true, at: '08:05',
+  banner: 'london', motto: 'Say it before it is perfect.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 7 },
   photos: ['rain', 'street', 'night'],
   seereal: {
@@ -76,6 +78,7 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'tei', name: 'Tei', level: 8, streak: 21, speaks: 312, done: true, at: '06:50',
+  banner: 'la', motto: 'Mistakes are my practice notes.',
   badge: { type: 'OPIc', grade: 'AL' }, target: { type: 'OPIc', grade: 'AL', dday: 0 },
   photos: ['river', 'breakfast', 'coffee'],
   seereal: {
@@ -110,6 +113,7 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'heewoo', name: 'Heewoo', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
+  banner: 'sydney', motto: 'One minute today, confidence tomorrow.',
   badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
   photos: ['night', 'street', 'rain'],
   seereal: null, // 아직 오늘 안 올림 (잠금 화면에서 이 사람 자리가 비어 보인다)
