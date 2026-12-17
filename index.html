@@ -6663,6 +6663,9 @@ async function stuRecord(btn,wave,note){
 .tabbar a[aria-current=page] .ti{fill:#fff}
 .tabbar .dexn{top:6px;left:calc(50% + 9px)}
 
+/* ---- 폰 폭에서는 앱처럼 스크롤바를 감춘다 (넓은 화면은 그대로) ---- */
+@media (max-width:520px){html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}}
+
 /* ---- 퀵 버튼: 이모지 대신 라인 아이콘 ---- */
 .quickrow{border-top:1px solid #EAEEF6;margin-top:20px;padding-top:16px}
 .qbtn{border:0;background:var(--surface);box-shadow:var(--card-sh2);border-radius:16px;min-height:52px;font-size:14px;font-weight:700;gap:8px}
