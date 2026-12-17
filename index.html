@@ -1254,6 +1254,7 @@ body{padding-bottom:80px}
 <dialog class="vdlg guilddlg" id="guildDlg" aria-labelledby="guildT">
  <div class="vdh"><b id="guildT">🏆 OPIc 길드 만들기</b><button class="minibtn" data-x="guildDlg">닫기</button></div>
  <p class="small">같이 준비할 사람 수와 공부 방식을 정해요. 만든 길드는 피드의 🏆 길드 탭에 그대로 보여요</p>
+ <label class="fld"><span>목표 유형</span><select id="gType"></select></label>
  <label class="fld"><span>길드 이름</span><input id="gName" maxlength="20" placeholder="예: OPIc AL 도전반" autocomplete="off"></label>
  <div class="frow">
   <label class="fld"><span>목표 등급</span><select id="gGrade"></select></label>
@@ -2676,7 +2677,8 @@ function normSt(){
  // v92: 내가 만든 OPIc 길드 {name,grade,cap,rules:{daily,room,pick},intro,joined,ts}
  if(st.guild&&typeof st.guild!=='object')st.guild=null;
  if(st.guild){const g=st.guild;g.name=String(g.name||'OPIc AL 도전반').slice(0,20);g.grade=String(g.grade||'AL').slice(0,8);
-  g.cap=Math.min(20,Math.max(2,+g.cap||6));g.rules=Object.assign({daily:true,room:1,pick:true},g.rules||{});
+  g.type=['OPIc','TOEIC Speaking','IELTS','Free'].includes(g.type)?g.type:'OPIc';
+ g.cap=Math.min(20,Math.max(2,+g.cap||6));g.rules=Object.assign({daily:true,room:1,pick:true},g.rules||{});
   g.rules.room=Math.min(3,Math.max(0,+g.rules.room||0));g.intro=String(g.intro||'').slice(0,40);g.joined=g.joined!==false}
  else st.guild=null;
  // v74: 시험 목표·D-Day, 성적 인증 배지, SeeReal 미리보기(잠금 해제) 토글
@@ -3429,7 +3431,7 @@ function renderFeed(){
  if(!fsel){const fr=document.querySelector('.feedtabs button[data-fd="room"]');if(fr){fr.setAttribute('aria-selected','true');fsel=fr}}
  feedMode=fsel?fsel.dataset.fd:'room';
  const sub=$('#feedHeadSub');
- if(sub)sub.textContent=feedMode==='room'?'같이 인증하는 내 스터디 방':feedMode==='guild'?'같이 준비하는 오픽 길드':'부담 없는 전체 피드';
+ if(sub)sub.textContent=feedMode==='room'?'같이 인증하는 내 스터디 방':feedMode==='guild'?'같이 준비하는 목표 길드':'부담 없는 전체 피드';
  renderCheckin();renderExamBits();renderChkMode();
  const guildView=feedMode==='guild',allView=feedMode==='all',board=$('#chkBoard'),srBox=$('#srFeed');
  if(board)board.hidden=guildView||allView;
@@ -5575,7 +5577,15 @@ function renderTargetBanner(){
 
 // ---------- 오픽 길드 · 보이스룸 ----------
 let roomTimerStop=null;
-const GUILD_DEF={name:'OPIc AL 도전반',grade:'AL',cap:6,rules:{daily:true,room:1,pick:true},intro:''};
+const GUILD_DEF={type:'OPIc',name:'OPIc AL 도전반',grade:'AL',cap:6,rules:{daily:true,room:1,pick:true},intro:''};
+// v99: 길드는 오픽만이 아니라 목표 유형(오픽·토스·IELTS·자유 회화)을 골라 만든다
+const GUILD_TYPES=[
+ {id:'OPIc',name:'OPIc',emoji:'🎯',en:'OPIC GUILD',grades:EXAM_GRADES['OPIc'],ph:'OPIc AL 도전반'},
+ {id:'TOEIC Speaking',name:'토익스피킹',emoji:'🎤',en:'TOEIC SPEAKING GUILD',grades:EXAM_GRADES['TOEIC Speaking'],ph:'토스 180 도전반'},
+ {id:'IELTS',name:'IELTS',emoji:'🌍',en:'IELTS GUILD',grades:EXAM_GRADES['IELTS'],ph:'IELTS 7.0 스터디'},
+ {id:'Free',name:'자유 회화',emoji:'💬',en:'FREE TALK GUILD',grades:['자유'],ph:'매일 영어 수다방'}
+];
+const gtypeOf=id=>GUILD_TYPES.find(t=>t.id===id)||GUILD_TYPES[0];
 function guildRuleList(g){
  const r=[];
  if(g.rules.daily)r.push(['📅','매일 1분 인증','자정 전에 1분 말하면 인증']);
@@ -5585,8 +5595,12 @@ function guildRuleList(g){
  return r;
 }
 function openGuild(){
- const g=st.guild||{}, grades=EXAM_GRADES['OPIc'];
- fillSel($('#gGrade'),grades,g.grade&&grades.includes(g.grade)?g.grade:(st.exam&&grades.includes(st.exam.grade)?st.exam.grade:'AL'));
+ const g=st.guild||{};
+ const ty=gtypeOf(g.type||(GUILD_TYPES.some(t=>t.id===(st.exam&&st.exam.type))?st.exam.type:'OPIc'));
+ fillSel($('#gType'),GUILD_TYPES.map(t=>t.id),ty.id);
+ $('#gType').dataset.label=ty.id;
+ const grades=ty.grades;
+ fillSel($('#gGrade'),grades,g.grade&&grades.includes(g.grade)?g.grade:(st.exam&&grades.includes(st.exam.grade)?st.exam.grade:grades[0]));
  $('#gName').value=g.name||'';
  $('#gCap').value=g.cap||6;$('#gCapN').textContent=(+$('#gCap').value)+'명';
  const r=g.rules||GUILD_DEF.rules;
@@ -5595,15 +5609,17 @@ function openGuild(){
  $('#gIntro').value=g.intro||'';
  $('#gSave').textContent=st.guild?'설정 저장':'길드 만들기';
  $('#gDel').hidden=!st.guild;
- $('#guildT').textContent=st.guild?'🏆 길드 설정':'🏆 OPIc 길드 만들기';
+ $('#guildT').textContent=st.guild?'🏆 길드 설정':'🏆 '+ty.emoji+' '+ty.name+' 길드 만들기';
  const d=$('#guildDlg'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
+$('#gType').onchange=()=>{const ty=gtypeOf($('#gType').value);fillSel($('#gGrade'),ty.grades,null);$('#gName').placeholder='예: '+ty.ph;$('#guildT').textContent=(st.guild?'🏆 길드 설정':'🏆 '+ty.emoji+' '+ty.name+' 길드 만들기')};
 $('#gCap').oninput=()=>{ $('#gCapN').textContent=$('#gCap').value+'명' };
 $('#gSave').onclick=()=>{
- const name=($('#gName').value||'').replace(/\s+/g,' ').trim().slice(0,20)||'나의 OPIc 길드';
+ const type=$('#gType').value||'OPIc';const ty=gtypeOf(type);
+ const name=($('#gName').value||'').replace(/\s+/g,' ').trim().slice(0,20)||('나의 '+ty.name+' 길드');
  const cap=Math.min(20,Math.max(2,+$('#gCap').value||6));
  const was=!!st.guild;
- st.guild={name,grade:$('#gGrade').value||'AL',cap,
+ st.guild={type,name,grade:$('#gGrade').value||ty.grades[0],cap,
   rules:{daily:$('#gDaily').checked,room:+$('#gRoom').value||0,pick:$('#gPick').checked},
   intro:($('#gIntro').value||'').replace(/\s+/g,' ').trim().slice(0,40),joined:true,ts:Date.now()};
  saveSt();closeDlg('guildDlg');
@@ -5619,20 +5635,21 @@ $('#gDel').onclick=()=>{
 };
 function guildEmpty(){
  const c=mk('div','card gempty');
- c.append(mk('span','gk','OPIC GUILD'),mk('h3',null,'🎯 OPIc 길드를 직접 만들어 보세요'),
-  mk('p','gemptysub','목표 등급과 정원, 공부 방식을 정하면 우리 길드만의 규칙으로 같이 준비할 수 있어요.'));
+ c.append(mk('span','gk','MY GOAL GUILD'),mk('h3',null,'목표에 맞는 길드를 만들어 보세요'),
+  mk('p','gemptysub','오픽 · 토익스피킹 · IELTS · 자유 회화 중 내 목표를 고르고, 등급과 정원, 공부 방식을 정하면 우리 길드만의 규칙으로 같이 준비할 수 있어요.'));
  const ul=mk('ul','gemptyList');
- [['👥','정원을 2~20명에서 직접'],['📅','매일 1분 인증 · 표현 줍기'],['🎙️','주간 보이스룸 횟수까지']].forEach(([e,t])=>{
+ [['🎯','오픽 · 토스 · IELTS · 자유 회화'],['👥','정원을 2~20명에서 직접'],['🎙️','매일 1분 인증 · 주간 보이스룸']].forEach(([e,t])=>{
   const li=mk('li');li.append(mk('span','emo',e),mk('span',null,t));ul.append(li)});
  const b=mk('button','btn pri block','🏆 길드 만들기');b.onclick=openGuild;
  c.append(ul,b);return c;
 }
 function guildMine(g,x,k){
  const wrap=mk('div','gmine');
+ const gt=gtypeOf(g.type);
  const hero=mk('div','ghero');
- hero.append(mk('span','gk','MY OPIC GUILD'),mk('h3',null,'🎯 '+g.name));
+ hero.append(mk('span','gk','MY '+gt.en),mk('h3',null,gt.emoji+' '+g.name));
  const meta=mk('div','gmeta');
- meta.append(mk('span',null,'👥 '+(g.joined?1:0)+'/'+g.cap+'명'),mk('span',null,'목표 '+g.grade),mk('span',null,'🥕 규칙 '+guildRuleList(g).length+'개'));
+ meta.append(mk('span',null,'👥 '+(g.joined?1:0)+'/'+g.cap+'명'),mk('span',null,gt.name+' · '+g.grade),mk('span',null,'🥕 규칙 '+guildRuleList(g).length+'개'));
  hero.append(meta);
  if(g.intro)hero.append(mk('p','gintro','"'+g.intro+'"'));
  hero.append(mk('p','gdday',x?('내 시험 · '+x.type+' '+x.grade+' '+x.label):'시험 날짜를 넣으면 길드에 내 D-Day가 보여요'));
