@@ -2415,7 +2415,7 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 #session.thinking .mini .rv-in{animation:thinkTilt 2.6s ease-in-out infinite}
 #session.recording .mini .rv-in{animation:listenBob .95s ease-in-out infinite}
 .bunq{position:absolute;right:-12px;top:-18px;font-family:"Plus Jakarta Sans",Pretendard,sans-serif;font-size:27px;font-weight:800;color:var(--sun);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;text-shadow:0 3px 12px rgba(0,0,0,.5);pointer-events:none;line-height:1}
-#session .ring .mini{width:96px;height:96px}
+#session .ring .mini{width:96px;height:96px;min-width:0;flex:none}
 #session .ring .mini .rv{filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 #session.thinking .bunq{opacity:1;animation:qfloat 2.2s ease-in-out infinite}
 #session .ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(249,180,58,.5);transform:scale(calc(.96 + var(--lvl,0)*.22));opacity:calc(.18 + var(--lvl,0)*.75);transition:transform .09s linear,opacity .09s linear;pointer-events:none}
@@ -3657,7 +3657,7 @@ function footEl(x){
 // 친구 영어 페이지: 토끼 · 연속 · 이번 달 잔디 · 사진 일기 3열 · 음성 일기
 // v99: 24시간 표기를 직관적인 한국어로 (오늘 오전 7시 42분 · 어제 오후 9시 반)
 function koWhen(w,withDay=true){
- const m=/^(오늘|어제)\s*(\d{1,2}):(\d{2})$/.exec(String(w||'').trim());
+ const m=/^(오늘|어제|\d{1,2}월 \d{1,2}일)\s*(\d{1,2}):(\d{2})$/.exec(String(w||'').trim());
  if(!m)return String(w||'');
  const d=m[1],h=+m[2],mi=+m[3],ap=h<12?'오전':'오후',hh=h%12||12;
  const mm=mi===0?'':` ${mi}분`;
