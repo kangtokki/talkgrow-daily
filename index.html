@@ -820,7 +820,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
     <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:15</b><span id="clockSub"></span></div></div>
    <div class="meter" id="meter" hidden></div>
-   <div class="nudge" id="sNudge" hidden role="status"><span aria-hidden="true">🎙️</span> 아직 소리가 안 들려요! 짧은 한 문장부터 말해 볼까요?</div>
+   <div class="nudge" id="sNudge" hidden role="status"><span aria-hidden="true">👂</span> 귀 쫑긋! 아직 안 들려~ 가볍게 한 마디만 먼저 꺼내 봐!</div>
   </div>
  </div>
  <div class="sact">
@@ -3178,7 +3178,7 @@ function renderHomeChk(){
  l.append(mk('b',null,'오늘 스터디 인증 '+q.done.length+'/'+q.total),mk('small',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
  const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','인증 보드 접기');x.onclick=()=>toggleHomeChk(false);
  top.append(l,x);card.append(top);
- if(!mine&&!rest){const pr=mk('p','pressure');pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분 말하면 나도 인증!'));card.append(pr)}
+ if(!mine&&!rest){const pr=mk('p','pressure');pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분만 말하면 나도 인증!'));card.append(pr)}
  if(rest)card.append(mk('p','pressure','😴 오늘은 쉬어가는 날이에요 · 인원에서 빠지고 🥕+2도 받지 않아요'));
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);card.append(bar);
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
@@ -3812,7 +3812,7 @@ function recapPanel(s,open){
  if(fix)f.append(mk('p',null,fix));
  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
   if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
- else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 부분이 없었어요. 내일은 한 문장만 더 길게 말해 봐요!'));
+ else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐 🐰'));
  if(praise)f.append(mk('p','pr','💬 '+praise));
  body.append(f);
  const cta=mk('div','rcta');
@@ -4090,7 +4090,7 @@ function record(){
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('span','rd'),document.createTextNode('녹음 중'));
  $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal 30초':cur.mode===180?'3분 답변':'1분 답변';
- $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현을 꼭 넣어서 말해 보세요'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 보세요. 틀려도 괜찮아요';
+ $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
  chunks=[];finals=[];interim='';heardVoice=false;
  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
  try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){rec=new MediaRecorder(stream)}
@@ -4194,15 +4194,15 @@ function openShortSaved(s,before){
  const words=s.words||0,started=words>=5;
  const w=mk('div','shortwrap');
  const bn=mk('div','bn');bn.innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'sad',still:true});
- w.append(bn,mk('h2',null,started?'15단어를 채우면 인증 완료!':'아직 문장이 짧아요'));
- w.append(mk('p','svsub',started?'좋은 시작이에요! 15단어 이상 말하면 🥕 당근 인증이 완료돼요':'들린 문장이 너무 짧아 오늘 인증이 안 됐어요. 최소 15단어(2~3문장) 이상 말하고 다시 해볼까요?'));
+ w.append(bn,mk('h2',null,started?'오 첫 마디 좋다!':'엇, 너무 짧아서 못 들었어!'));
+ w.append(mk('p','svsub',started?'🥕 15단어만 넘기면 오늘 당근 바로 챙겨줄게!':'🐰 3문장(15단어) 이상 들려주면 당근 줄게. 다시 가자!'));
  const m=mk('div','shortmeter'),tm=mk('div','tm'),fl=mk('i');fl.style.width=Math.max(3,Math.min(100,Math.round(words/15*100)))+'%';tm.append(fl);
  m.append(tm,mk('b',null,words+' / 15단어'));w.append(m);
  const tx=(s.takes&&s.takes[0]&&s.takes[0].text||'').trim();
  if(tx)w.append(mk('p','shorttx',tx));
- w.append(mk('p','svsub','녹음과 교정은 그대로 저장돼 있어요'));
+ w.append(mk('p','svsub','녹음이랑 교정은 그대로 저장해 뒀어 🐰'));
  c.append(w);
- $('#savedGo').textContent='🎙 다시 도전하기';
+ $('#savedGo').textContent='🎙 다시 가자!';
  $('#savedGo').onclick=()=>{$('#saved').hidden=true;document.body.style.overflow='';renderHome();setTimeout(()=>startFlow(false),180)};
  const sh=$('#savedShare');
  if(sh){sh.hidden=false;sh.disabled=false;sh.textContent='교정 피드백 보기';
@@ -5660,7 +5660,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    $('#clock').textContent=m2==='prep'?'0:15':'1:00';
    $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':'1분 답변';
    $('#sBtn').textContent=m2==='prep'?'바로 녹음 시작':'끝내기';
-   $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해요':'멈추지 말고 계속 말해 보세요. 틀려도 괜찮아요';
+   $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해~':'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
    S.style.setProperty('--lvl',m2==='rec'?'0.45':'0');
    if(m2==='rec')[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});
