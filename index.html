@@ -2874,8 +2874,8 @@ function renderCheckin(){
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
  // 전원 퀘스트 (v81)
  const quest=mk('div','quest'+(q.win?' win':''));
- const qt=mk('div','qtop');qt.append(mk('span','qi','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qn',q.win?'달성!':'🥕+2'));
- quest.append(qt,mk('p','qb',q.win?'🎉 오늘 전원이 인증했어요! 모두에게 🥕+2 보너스를 드렸어요':'전원이 인증하면 모두 🥕+2 · 😴 쉬어가는 사람은 인원에서 빼요'));
+ const qt=mk('div','qtop');qt.append(mk('span','qico','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qbadge',q.win?'달성!':'🥕+2'));
+ quest.append(qt,mk('p','qdesc',q.win?'🎉 오늘 전원이 인증했어요! 모두에게 🥕+2 보너스를 드렸어요':'전원이 인증하면 모두 🥕+2 · 😴 쉬어가는 사람은 인원에서 빼요'));
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const me=q.all.find(x=>x.me);
  const foot=mk('div','chkfoot');
@@ -5059,14 +5059,14 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .chkh .cnt b{font-variant-numeric:tabular-nums}
 .quest{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
 .quest .qtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.quest .qi{font-size:15px;line-height:1}
+.quest .qico{font-size:15px;line-height:1}
 .quest .qtop b{font-size:13px;font-weight:800;color:var(--ink)}
-.quest .qn{margin-left:auto;font-size:12px;font-weight:800;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 8px}
-.quest .qb{margin:4px 0 0;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.45}
+.quest .qbadge{margin-left:auto;font-size:12px;font-weight:800;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.quest .qdesc{margin:4px 0 0;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.45;display:block}
 .quest.win{background:var(--sunlite);border-color:var(--sun)}
 .quest.win .qtop b{color:var(--suntx)}
-.quest.win .qn{color:var(--suntx);border-color:var(--sun)}
-.quest.win .qb{color:var(--suntx);font-weight:800}
+.quest.win .qbadge{color:var(--suntx);border-color:var(--sun)}
+.quest.win .qdesc{color:var(--suntx);font-weight:800}
 .restbtn{margin-top:10px;width:100%;min-height:40px;border-radius:11px;border:1px dashed var(--line);
  background:var(--surface);color:var(--mute);font-size:12.5px;font-weight:700;cursor:pointer}
 .restbtn.on{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--bluesoft)}
