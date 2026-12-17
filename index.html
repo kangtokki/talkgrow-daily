@@ -3148,7 +3148,7 @@ function renderHomeChk(){
  l.append(mk('b',null,'오늘 스터디 인증 '+q.done.length+'/'+q.total),mk('small',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
  const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','인증 보드 접기');x.onclick=()=>toggleHomeChk(false);
  top.append(l,x);card.append(top);
- if(!mine&&!rest)card.append(mk('p','pressure','🔥 '+'아직 '+(q.total-q.done.length)+'명이 남았어요 — <b>지금 1분 말하면 나도 인증!</b>'));
+ if(!mine&&!rest){const pr=mk('p','pressure');pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분 말하면 나도 인증!'));card.append(pr)}
  if(rest)card.append(mk('p','pressure','😴 오늘은 쉬어가는 날이에요 · 인원에서 빠지고 🥕+2도 받지 않아요'));
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);card.append(bar);
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
