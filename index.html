@@ -2905,7 +2905,7 @@ function renderCheckin(){
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
  // 전원 퀘스트 (v81)
  const quest=mk('div','quest'+(q.win?' win':''));
- const qt=mk('div','qtop');qt.append(mk('span','qico','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qbadge',q.meWin?'달성!':'+2'));
+ const qt=mk('div','qtop');qt.append(mk('span','qico','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qbadge',q.meWin?'달성!':q.win?'나 제외':'+2'));
  quest.append(qt,mk('p','qdesc',q.win?(me&&me.rest?'🎉 친구들은 모두 인증했어요 · 😴 쉬어가기를 누른 나는 오늘 🥕+2를 받지 않아요':'🎉 오늘 인증한 사람에게만 🥕+2를 드렸어요'):'🥕+2는 오늘 인증한 사람만 받아요 · 😴 쉬어가기 누른 사람은 인원에서 빠져요'));
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const foot=mk('div','chkfoot');
@@ -5188,7 +5188,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   STAGES.forEach((x,i)=>[null,'rec','carrot','levelup','sleepy','sad'].forEach(p=>{const c=mk('div');c.style.cssText='text-align:center;font-size:11px;font-weight:800';const b=mk('div');b.style.cssText='width:100%;aspect-ratio:1';b.innerHTML=rabbitView({level:i,mood:p,still:true});c.append(b,mk('div',null,`Lv.${i+1} ${p||'idle'}`));g.append(c)}));
   document.body.append(g)}
 }
-idb.all().then(all=>{sessions=all||[];loaded=true;migrateCarrots();renderHome()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(all=>{sessions=all||[];loaded=true;migrateCarrots();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -5295,7 +5295,7 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .gcapbar i{display:block;height:100%;border-radius:999px;background:var(--carrot);transition:width .4s}
 .gslots{display:flex;flex-wrap:wrap;gap:6px}
 .gslot{display:grid;justify-items:center;gap:2px;width:44px;padding:5px 2px 4px;border-radius:12px;border:1px dashed var(--line);background:var(--bg)}
-.gslot b{font-size:10px;opacity:.4;line-height:1}
+.gslot b{font-size:12px;opacity:.5;line-height:1}
 .gslot em{font-style:normal;font-size:9px;font-weight:800;color:var(--mute)}
 .gslot.me{border:1.5px solid var(--carrot);background:var(--sunlite)}
 .gslot.me em{color:var(--suntx)}
@@ -5318,8 +5318,19 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .grules>b{font-size:11px;font-weight:800;color:var(--mute)}
 .gchk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);min-height:28px}
 .gchk input{width:18px;height:18px;accent-color:var(--carrot);flex:none}
-.guilddlg .rvbtns{margin-top:14px}
+.guilddlg .rvbtns{margin-top:12px}
 .guilddlg .rvbtns .btn{min-height:46px}
+.guilddlg #gDel[hidden]{display:none}
+.guilddlg #gDel[hidden]+#gSave{grid-column:1/-1}
+.guilddlg .fld{margin-top:8px}
+.guilddlg .fld select,.guilddlg .fld input{min-height:42px;font-size:14px}
+.guilddlg .grules{padding:8px 11px;gap:5px}
+.guilddlg .gchk{min-height:24px;font-size:12.5px}
+.fld.gcapf input[type=range]{-webkit-appearance:none;appearance:none;height:32px;min-height:32px;background:transparent}
+.fld.gcapf input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.fld.gcapf input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#E8752A;border:3px solid #fff;box-shadow:0 2px 7px rgba(26,24,16,.22);margin-top:-9px}
+.fld.gcapf input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--sunk)}
+.fld.gcapf input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#E8752A;border:3px solid #fff}
 </style>
 </body>
 </html>
