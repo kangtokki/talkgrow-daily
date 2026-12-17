@@ -3314,7 +3314,8 @@ function ticketEl(){
    :`😴 오늘은 쉬어가요 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 🥕+2도 받지 않아요`);
  };
  box.append(rb);
- box.append(mk('p','tkhint',t.left?'티켓은 매주 월요일에 2장으로 새로 채워져요 · 다 쓰면 그날은 인증해야 해요':'🎟️ 이번 주 티켓을 다 썼어요 · <b>광고 보기·Plus로 충전</b>은 준비 중이에요'));
+ if(t.left)box.append(mk('p','tkhint','티켓은 매주 월요일에 2장으로 새로 채워져요 · 다 쓰면 그날은 인증해야 해요'));
+ else{const h=mk('p','tkhint');h.append(document.createTextNode('🎟️ 이번 주 티켓을 다 썼어요 · '),mk('b',null,'광고 보기·Plus로 충전'),document.createTextNode('은 준비 중이에요'));box.append(h)}
  return box;
 }
 function renderSolo(){
@@ -5901,7 +5902,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬어가기 0/2',()=>tgDebug.restUsed(2)],['쉬어가기 1/2',()=>tgDebug.restUsed(1)],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬어가기 0/2',()=>tgDebug.restUsed(2)],['쉬어가기 1/2',()=>tgDebug.restUsed(1)],['쉬어가기 2/2',()=>tgDebug.restUsed(0)],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  document.body.append(pnl);
  if(location.hash==='#poses'){ // 10레벨 × 표정 6종 한눈에 보기

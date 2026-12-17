@@ -22,6 +22,8 @@
 | `tests/coach-samples.txt` | 코치 "끝나지 않은 문장" 검사 샘플. `?debug=1`에서 `tgDebug.coachSamples()` |
 | `cards.js` | 표현 카드 60장 `window.CARDS`, 테마 `window.CARD_SETS` |
 | `coach-rules.js` | 문법·표현 교정 규칙 `window.COACH_RULES` `{re, fix, ko, skip?}` 33개. index.html의 `FIXES`가 이것을 읽는다. 규칙 추가는 이 파일 끝에 |
+| `banners.js` | 배너 테마 `window.BANNERS` — 클린 스튜디오(무료) · 뉴욕 센트럴 파크 🥕8 · 런던 템즈강 🥕12 · LA 산타모니카 🥕16 · 시드니 하버 🥕20. `{id,name,emoji,price,g1,g2,art(SVG)}` |
+| `assets/seereal-bunny.png` | SeeReal 시그니처 — 시리얼 박스를 든 토끼 아이콘(투명 PNG 256). 홈·피드 SeeReal 헤더에 쓴다 |
 | `phrases.js` | 추천 표현 `window.PHRASES` (기본 카테고리 7개 × 10, `{en, ko, pos, kind, ex}`), 질문팩·이벤트 → 기본 카테고리 `PHRASE_MAP`, 카테고리 → 카드 테마 `PHRASE_CARDS`. 북마크 id는 `ph-` + 영어(소문자, 하이픈) |
 | `config.js` | 서버 설정 `window.TG_CONFIG = {supabaseUrl, supabaseAnonKey, aiEnabled, freePerDay}`. 공개 값만(anon key는 공개 키). `aiEnabled:false`면 AI 버튼이 모두 숨는다(비상 스위치). 주소·키가 비어 있어도 숨는다 |
 | `ai.js` | 서버 AI 교정 `window.TGAI = {ready, warm, remaining, ask, day}`. Supabase JS는 CDN에서 처음 필요할 때 불러오고 익명 로그인. `ask()`는 15초 제한, 실패는 `{reason}`(limit, busy, ai, offline, timeout, auth, off) |
@@ -60,11 +62,11 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 글씨체는 Pretendard 하나뿐이다 (CDN). 큰 제목·숫자는 900, 영어 대문자 제목(`.en`)은 800 + 자간 0.02em. TalkyGrow 로고 글자는 폰트가 아니라 이미지다.
 - **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
-  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id), v74의 `exam`(`{type,grade,date}` 시험 목표·D-Day), `examBadge`(`{type,grade,ts,shot}` 인증 배지), `ui.srPeek`(SeeReal 미리보기 잠금 해제), v92의 `guild`(`{name,grade,cap,rules:{daily,room,pick},intro,joined,ts}` 내가 만든 OPIc 길드, 없으면 `null`)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다. v92에서 `seerealDraft`(사진만 먼저 담아두기)는 없애고 `normSt()`가 지운다.
+  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id), v74의 `exam`(`{type,grade,date}` 시험 목표·D-Day), `examBadge`(`{type,grade,ts,shot}` 인증 배지), `ui.srPeek`(SeeReal 미리보기 잠금 해제), v95의 `restWeeks`(`{week,used,days}` 주간 쉬어가기 티켓), `banner`(`{owned:[],on}` 배너 테마), `profile.motto`(영어 좌우명 48자), `social.challenge`(`{on}` 주간 5인 챌린지 모드), v92의 `guild`(`{name,grade,cap,rules:{daily,room,pick},intro,joined,ts}` 내가 만든 OPIc 길드, 없으면 `null`)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다. v92에서 `seerealDraft`(사진만 먼저 담아두기)는 없애고 `normSt()`가 지운다.
   - 한 번만 도는 변환: `migrate03`(SVG 옷 환불), `migrate04`(통째로 산 코스튬 → 그 세트의 단품 모두, 입던 코스튬 → 단품 모두 착용, `equipped.costume`은 비움), `st.longInit`(처음 열 때 지난 기록으로 넘은 장기 마일스톤을 한 번에 주고 "지난 기록으로 받은 보상" 카드).
   - 아이템·카드·질문팩 id와 질문 순서를 바꾸지 않는다. 새 것은 끝에 붙인다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
-  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180|30, takes:[{blob, mime, secs, text, segments, ts}], target?}`. `target`은 "🎯 써볼 표현" 미션 `{en,ko}`(v74). SeeReal은 `kind:'seereal'`, `mode:30`, `photo`(Blob), `c/q:'SeeReal'` 사진 일기는 `kind:'photo', photo(Blob), prompts:[1]`(2026-12-17 v72부터 한 개, 그 전 기록은 3개), `c/q:'Photo Journal', qid:null`. AI 교정을 받은 테이크에는 `ai:{text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}`(보낸 글자 `text`가 지금 원본과 같을 때만 보여 준다). `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다
+  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180|30, takes:[{blob, mime, secs, text, segments, ts}], target?}`. `target`은 "🎯 써볼 표현" 미션 `{en,ko}`(v74). SeeReal은 `kind:'seereal'`, `mode:30`, `photo`(Blob), `c/q:'SeeReal'` 사진 일기는 `kind:'photo', photo(Blob), prompts:[1]`(2026-12-17 v72부터 한 개, 그 전 기록은 3개), `c/q:'Photo Journal', qid:null`. AI 교정을 받은 테이크에는 `ai:{text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}`(보낸 글자 `text`가 지금 원본과 같을 때만 보여 준다). `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다. v96부터 받아쓰기가 **15단어 미만**이면 `noCert:true`·`words:N`을 남기고 `econ()`·`doneDays()`·`streakInfo()`·`tryRevive()`가 이 기록을 인증에서 뺀다(피드백·녹음은 저장). 받아쓰기가 아예 없을 때는 마이크에 말소리가 들렸는지(`heardVoice`)로 판단한다
   - 이 이름이나 형식을 바꾸면 기존 기록, 연속 기록, 당근이 사라진다. 바꿔야 하면 기존 데이터를 변환하는 코드를 같이 넣는다.
 - **날짜는 로컬 날짜를 쓴다.** `key(new Date())` 함수를 쓰고, `toISOString()`은 쓰지 않는다. UTC로 바뀌어 한국 시간 오전 9시 전 기록이 전날로 잡힌다.
 - **화면 문구는 한국어, 질문과 영어 예문은 미국 영어로 쓴다.** 읽어주기는 `sayUS()`를 쓴다. en-US 목소리만 고르고, 사용자가 여자/남자 목소리를 선택할 수 있다.
@@ -215,3 +217,40 @@ v75~v80 (2026-12-17): v74 검증에서 나온 것들을 고쳤다. SeeReal 잠�
 v74 (2026-12-17): 은진님이 낸 네 가지 차별화 아이디어를 "전체 다" 넣었다 — 같은 질문 멤버 답변 비교와 표현으로 바로 말하기(🎙 → 목표 표현 미션), SeeReal 30초 타임 드롭과 안 올리면 피드 블러 잠금(+미리보기), 시험 D-Day 당일 축하·오픽 길드·실시간 보이스룸 UI·성적 인증 배지, 주간 "내가 말하고 싶었던 문장들" 리포트. 저장 형식은 더하기만 했다(`exam`, `examBadge`, `ui.srPeek`, 세션 `kind:'seereal'`·`target`). `social.js`에 `SOCIAL_SHARED`·`SOCIAL_GUILD`·멤버 `badge`/`target`/`seereal` 예시 데이터.
 
 v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친구끼리 누가 했고 안 했는지 한눈에 보이게) 피드 자리 화면을 실제 기능으로 바꿨다. 오늘 스터디 인증 보드(나 포함 5명, 완료/미완료/콕 찌르기, 진행 바, 남은 시간), 홈 친구 필, 추천/친구 탭 피드 카드(2모드 음성·표현 담기·반응·같은 주제로 말하기), 저장 완료 화면의 피드 공유, 친구 영어 페이지(잔디·사진 3열·음성 일기). 사진은 `assets/social/`(coffee·rain·river·night·breakfast·street). 친구 데이터는 아직 `social.js` 예시이고, 서버가 생기면 이 파일을 API로 바꾼다.
+
+
+## v95~v98 (2026-12-17~18, 은진님 추가 피드백 전면 고도화)
+
+은진님이 "베이지 탈피·폰트 통일·홈 5명 인증 펼치기·주 2회 쉬어가기·오늘 기록에 녹음+피드백·영문 닉네임·토끼 전신·배지 정렬·실시간 피드 요약·읽히는 SeeReal" 10가지를 요청하고, 이어서 생각/말하기 토끼 연출·15단어 인증 기준·토끼 반말 톤·배너/좌우명·SeeReal 시리얼 토끼·종류별 당근·5인 챌린지/혼자 모드·100명 필터까지 16가지로 늘려 "일괄 적용 후 실제 사용자처럼 끝까지 써 보고 다듬어 최종 배포"하라고 했다.
+
+### 디자인
+- **쿨 미스트 팔레트**: 베이지(`#FBF7EE`/`#F1EBDC`)를 버리고 페이지 `#F4F6FA`, 카드 `#FFFFFF`, 보더 `#E4E8F1`, 선크 `#EEF2F8`, 잉크 `#151B26`, 뮤트 `#6A7385`. 시그니처(코발트 `#2453D6`, 머스터드 `#F9B43A`, 당근 `#FF6B35`)는 유지. 두 `:root` 블록과 RENEW 블록, 하드코딩된 웜 색을 모두 바꿨다.
+- **타이포**: 영문/숫자는 Plus Jakarta Sans(Google Fonts), 한글은 Pretendard. `--font:"Plus Jakarta Sans",Pretendard,…`를 body·버튼·입력에 적용(라틴은 Jakarta, 한글은 Pretendard로 자동 폴백). 숫자는 `font-variant-numeric:tabular-nums`.
+- **전신 토끼**: 아바타를 얼굴 크롭(`width:190%` + translate)에서 `object-fit:contain`으로. 보드 54×62, 피드 42×47, SeeReal 이름칩 22×24, 친구 페이지 96×108, 홈 프로필 `.pav` 50×54 — 라운드 카드 + 연한 하늘 배경.
+
+### 홈
+- **인라인 인증 보드**: `#friendPill`을 누르면 피드로 가지 않고 `.prof` 안 `#homeChk`가 펼쳐진다(다시 누르거나 ✕로 접힘, `st.ui.homeChk` 기억). 미완료면 주황 압박 배너.
+- **오늘 기록 리캡**: 오늘(또는 고른 날) 기록 카드에 질문 줄 + `recapPanel()` — 녹음 재생기, 내가 말한 문장, AI/규칙 교정 요약, `피드백 ›`. `▴/▾`로 접고 편다.
+- **실시간 피드 요약 카드** `#liveFeed`: 스터디원 아바타 3 + `방금 N님이 사진과 30초 영어를 올렸어요` + 사진 썸네일/파형 + 피드로 이동. `homeOrder()`에서 달력 아래 마지막.
+- **주간 쉬어가기 티켓**: `restWeek()`/`restTickets()`/`setRest()`, 월~일 2장. `🎟️ 이bben 주 남은 티켓 N/2`, 0장이면 버튼 비활성 `🎟️ 이번 주 티켓 소진 — 오늘은 인증해야 해요` + "광고·Plus 충전 준비 중". 되돌리면 티켓 환급.
+
+### 피드
+- **멤버 닉네임 영문화**: Jun·Junini·Tei·Heewoo(예전 id minji/hyunwook/sujin/taeho는 `normSt()`가 새 id로 옮김). 긴 이름은 한 줄 말줄임.
+- **배지 정렬**: 인증 보드 5칸은 `grid-template-rows:62px 15px 16px 19px 14px` 고정. 배지는 **맨 아래 5번째 줄**에만(없으면 빈 `bslot`) — 가로선이 절대 안 깨진다.
+- **읽히는 SeeReal/피드 카드**: 사진 중심 + `hlSentence()`가 고른 **핵심 1문장 형광펜**(`mark`), 전체 스크립트는 `전체 문장 보기` 토글. `listenRow()`(🎧 원음/✨ 교정음 토글 + 파형), `pickExprOne()`(✨ + 단어장 줍기 · 🎙️ 이 표현으로 말하기). 반응·주제 말하기는 그대로.
+- **챌린지 모드**: `social.challenge.on`(기본 ON). 피드 상단 `cmode` 바에서 `혼자 하기`↔`참여하기`. OFF면 보드 대신 `solo` 카드(내 기록만 + 티켓), `questState()`는 보상 없음. 잠수(2일+) 멤버는 `idle` 값으로 분모에서 빠지고 `💤 잠수` 배지.
+- **100명 대비 필터**: 전체 피드 `최신순 / 인기 표현순(👏+🔥) / SeeReal만`.
+
+### 말하기 화면
+- **생각하는 토끼**: `#session.thinking` — `.rv-in` 고개 까딱(`thinkTilt`), 머리 위 `?`(`.bunq`, `qfloat`), 링은 잔잔하게.
+- **경청하는 토끼**: `#session.recording` — `--lvl`(마이크 레벨)에 따라 몸이 살짝 뛰고(`listenBob`) 링 주변 음파가 커진다. 레벨은 `startMeter()`가 매 프레임 `--lvl`로 넣는다.
+- **무음 넛지**: 5초 조용하면 `#sNudge` — "👂 귀 쫑긋! 아직 안 들려~ 가볍게 한 마디만 먼저 꺼내 봐!".
+- **15단어 인증 기준**: `finish()`가 받아쓰기 단어 수를 세어 15개 미만이면 `noCert` → `openShortSaved()`(0~4 "🐰 3문장(15단어) 이상 들려주면 당근 줄게. 다시 가자!", 5~14 "🥕 15단어만 넘기면 오늘 당근 바로 챙겨줄게!" + `다시 가자!`/`교정 피드백 보기`). 토끼 말투는 친근한 반말.
+
+### 마이 · 친구
+- **배너 5종 + 영어 좌우명**: `#secBanner`에서 좌우명 저장, 배너 썸네일에서 열기/입기. 홈 프로필 아래와 친구 영어 페이지 상단에 배너+좌우명. 친구 예시는 Jun 뉴욕, Junini 런던, Tei LA, Heewoo 시드니.
+- **말하기 종류별 당근 3칸**: `econ().bd = {topic,seereal,opic,bonus}` — 투데이 토픽(1분+1·3분+2), SeeReal(30초+1·카메라+1), OPIc(3분·🎯 표현 미션 +1), 연속·주간 보너스는 따로 표시. `#secCarrot`.
+- **SeeReal 시리얼 토끼**: 생성한 `assets/seereal-bunny.png`를 홈·피드 SeeReal 헤더 아이콘으로(번개 ⚡ 대체).
+
+### 테스트 도구
+`?debug=1` 패널에 `생각 화면`·`말하기 화면`·`짧은 녹음 화면`·`쉬어가기 0/2·1/2·2/2` 추가. `tests/mobile-390.html?debug=1#feed`처럼 debug를 넘기면 390·360 iframe이 테스트 저장소로 열린다.
