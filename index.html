@@ -17,7 +17,7 @@
 /* TalkyGrow 브랜드: 로고(이미지) + 스피치 콘테스트 포스터. 글씨는 Pretendard 하나.
    색 역할: 코발트=메인(버튼, 선택), 머스터드=보상 포인트(화면당 1~2곳), 당근 오렌지=당근만, 분홍·초록=로고만.
    딱딱한 그림자는 주 버튼과 히어로 카드에만. 모서리: 카드 20, 버튼 14, 칩 999. */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fbf7ee,#0d1326);--surface:light-dark(#ffffff,#18203a);--sunk:light-dark(#f4efe2,#222b4a);
 --ink:light-dark(#1a1810,#f6f2e6);--mute:light-dark(#6c6752,#a9b0c8);--line:light-dark(#e3dcc8,#2e3a5f);
 --edge:light-dark(#1a1810,#f6f2e6);--hard:light-dark(#1a1810,#000000);
@@ -27,7 +27,8 @@
 --carrot:#ff7a1a;--carrot-d:#e5600a;--leaf:light-dark(#23874d,#6fd39a);--peach:var(--sunlite);--pink:#ffb4c2;
 --furline:#4b4322;--r:20px;--sh:4px 4px 0 var(--hard);
 --disp:Pretendard,-apple-system,system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 2026-12-17: 기기 다크 모드를 따라가지 않는다. 앱은 항상 밝은 화면 (은진님 요청) */
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip}
@@ -123,10 +124,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .brand .lt{display:block;border-radius:14px}
 .brand img{display:block;height:var(--lh);width:auto;mix-blend-mode:multiply}
 .brand .day{position:absolute;left:calc(100% + 6px);bottom:4px;line-height:1;font-weight:900;font-size:10px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:3px 6px}
-/* 로고 PNG는 흰 배경이라 다크 모드에서는 크림색 타일 위에 올린다 */
 @media (max-width:719px){.brand{margin-right:16px}.brand .day{left:auto;right:-16px;bottom:-5px;font-size:9px;padding:2px 6px}}
-:root[data-theme=dark] .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root[data-theme=dark] .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lt{background:#fbf7ee;padding:calc(var(--lh) * .1)}:root:not([data-theme=light]) .brand img{mix-blend-mode:normal;height:calc(var(--lh) * .8)}}
+/* 흰 배경 PNG 로고는 밝은 화면에서 multiply로 배경에 녹인다 (다크 모드 분기 없음) */
 .datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
 /* 홈 카드 3장(내 토끼 · 연속 기록 · 캘린더)은 같은 틀 (수정 요청 04 9장): 제목 줄 28px → 큰 숫자 줄 44px → 내용 → 바닥 줄(.cfoot) */
 .hcard{padding:20px;display:flex;flex-direction:column}
@@ -1133,7 +1132,7 @@ body{padding-bottom:80px}
    RENEW 2026-12-17 · H!lingual 스타일 (흰 바탕 · #1E1E1E · 주황 #FF5A1F)
    홈은 달력+질문+말하기만, 토끼·샵·로드맵은 마이로. 기존 기능/저장 구조는 그대로.
    ========================================================================== */
-:root{color-scheme:light dark;
+:root{color-scheme:light; /* 기기 다크 모드와 무관하게 항상 밝은 화면 */
  --bg:light-dark(#FFFFFF,#101014);
  --surface:light-dark(#FFFFFF,#17171C);
  --sunk:light-dark(#F7F7F8,#202027);
@@ -1166,26 +1165,27 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .small{font-size:12.5px;color:var(--mute)}
 .empty{border:0;background:var(--sunk);border-radius:14px;color:var(--mute);font-size:13.5px;padding:22px 16px}
 
-/* ---------- 홈: 진한 프로필 헤더 + 흰 시트 ---------- */
-.prof{display:flex;align-items:center;gap:12px;margin:0 -18px;padding:calc(env(safe-area-inset-top) + 16px) 18px 40px;background:#1E1E1E;color:#fff;border-radius:0}
-:root[data-theme=night] .prof{background:#211A33}
-.pav{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#F4F1E9;border:0;padding:0;position:relative}
+/* ---------- 홈: 밝은 프로필 헤더 + 흰 시트 (2026-12-17 은진님 요청: 배경 밝게) ---------- */
+.prof{display:flex;align-items:center;gap:12px;margin:0 -18px;padding:calc(env(safe-area-inset-top) + 16px) 18px 40px;background:#F7F7F8;color:#1E1E1E;border-radius:0}
+:root[data-theme=night] .prof{background:#F3EFFF}
+.pav{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#F4F1E9;border:0;padding:0;position:relative;box-shadow:0 0 0 1px rgba(17,17,20,.06)}
 .pt{flex:1;display:grid;gap:3px;min-width:0;line-height:1.25}
-.pt b{font-size:18px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pst{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.5);line-height:1.3}
-.pst>i{font-style:normal;color:rgba(255,255,255,.28)}
-.tchip{display:inline-flex;align-items:center;gap:3px;background:none;border:0;padding:0;min-height:0;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.55);white-space:nowrap;border-radius:6px}
-.tchip b{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
-.tchip small{font-size:11.5px;color:rgba(255,255,255,.45)}
+.pt b{font-size:18px;font-weight:700;color:#1E1E1E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pst{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:500;color:#6B7280;line-height:1.3}
+.pst>i{font-style:normal;color:#D1D1D6}
+.tchip{display:inline-flex;align-items:center;gap:3px;background:none;border:0;padding:0;min-height:0;font-size:12.5px;font-weight:500;color:#6B7280;white-space:nowrap;border-radius:6px}
+.tchip b{font-size:12.5px;font-weight:600;color:#3F3F46;font-variant-numeric:tabular-nums}
+.tchip small{font-size:11.5px;color:#9CA3AF}
 .tchip .ce,.tchip.coin .ce{display:inline-grid;place-items:center;background:none;box-shadow:none;width:auto;height:auto;font-size:12px;border:0}
-.tchip.coin,.tchip.stk{background:none;border:0;padding:0;color:rgba(255,255,255,.55);min-height:0}
-.tchip.coin b,.tchip.stk b{color:rgba(255,255,255,.62);font-size:12.5px;font-weight:600}
-.tchip.coin small{color:rgba(255,255,255,.45);font-size:11.5px;margin:0}
+.tchip.coin,.tchip.stk{background:none;border:0;padding:0;color:#6B7280;min-height:0}
+.tchip.coin b,.tchip.stk b{color:#3F3F46;font-size:12.5px;font-weight:600}
+.tchip.coin small{color:#9CA3AF;font-size:11.5px;margin:0}
 .tchip.stk .fe{font-size:12px}
 .tchip:hover{filter:none;background:none}
-.bell{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center}
+.bell{width:40px;height:40px;border-radius:50%;color:#1E1E1E;display:grid;place-items:center}
+.bell:hover{background:rgba(17,17,20,.06)}
 .bell .i{width:22px;height:22px;stroke-width:1.8}
-.bell .dot{top:8px;right:9px;background:var(--sun);border:2px solid #1E1E1E}
+.bell .dot{top:8px;right:9px;background:var(--sun);border:2px solid #F7F7F8}
 .datechip{display:none}
 
 .sheet{position:relative;margin:-26px -18px 0;padding:20px 18px 8px;background:var(--bg);border-radius:24px 24px 0 0}
