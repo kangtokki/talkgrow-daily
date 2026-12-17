@@ -7,7 +7,15 @@
 window.SOCIAL_MEMBERS = [
  {
   id: 'minji', name: '민지', level: 6, streak: 14, speaks: 186, done: true, at: '07:42',
+  badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 14 },
   photos: ['coffee', 'breakfast', 'street'],
+  // SeeReal (v74): 오늘의 순간 30초. 사진 한 장 + 30초 말하기 + 교정본
+  seereal: {
+   photo: 'coffee', secs: 27, at: '07:35',
+   text: "Right now I'm on my second coffee and the office is still quiet. I'm listing three things I want to finish before lunch. The first one is a report I keep pushing back, so I'm starting there.",
+   fix: "Right now I'm on my second coffee and the office is still quiet. I'm listing three things I want to finish before lunch. The first one is a report I keep putting off, so I'm starting there.",
+   ex: [{ en: "put off", ko: "미루다", pos: "동사", kind: "구" }, { en: "before lunch", ko: "점심 전에", pos: "부사", kind: "구" }]
+  },
   entries: [
    {
     id: 'minji-1', when: '오늘 07:42', tag: '아침 루틴',
@@ -34,7 +42,14 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'hyunwoo', name: '현우', level: 7, streak: 9, speaks: 240, done: true, at: '08:05',
+  badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 7 },
   photos: ['rain', 'street', 'night'],
+  seereal: {
+   photo: 'rain', secs: 29, at: '08:10',
+   text: "It just stopped raining, so the street is shiny and everybody is walking fast. I'm on my way to a client meeting and I'm practicing my opening line in my head. Wish me luck.",
+   fix: "It just stopped raining, so the street is shiny and everybody is walking fast. I'm on my way to a client meeting, and I'm practicing my opening line in my head. Wish me luck.",
+   ex: [{ en: "on my way to", ko: "~로 가는 길에", pos: "부사", kind: "구" }, { en: "opening line", ko: "첫마디", pos: "명사", kind: "구" }]
+  },
   entries: [
    {
     id: 'hyunwoo-1', when: '오늘 08:05', tag: '오늘 날씨',
@@ -61,7 +76,14 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'sujin', name: '수진', level: 8, streak: 21, speaks: 312, done: true, at: '06:50',
+  badge: { type: 'OPIc', grade: 'AL' }, target: { type: 'OPIc', grade: 'AL', dday: 0 },
   photos: ['river', 'breakfast', 'coffee'],
+  seereal: {
+   photo: 'river', secs: 24, at: '06:55',
+   text: "I'm at the river for a quick walk before the sun goes down. The air is cold but it smells like winter. I'm trying to leave my phone in my pocket for ten minutes.",
+   fix: "I'm at the river for a quick walk before the sun goes down. The air is cold, but it smells like winter. I'm trying to leave my phone in my pocket for ten minutes.",
+   ex: [{ en: "smell like", ko: "~한 냄새가 나다", pos: "동사", kind: "구" }, { en: "for ten minutes", ko: "10분 동안", pos: "부사", kind: "구" }]
+  },
   entries: [
    {
     id: 'sujin-1', when: '오늘 06:50', tag: '주말 충전',
@@ -88,7 +110,9 @@ window.SOCIAL_MEMBERS = [
  },
  {
   id: 'taeho', name: '태호', level: 4, streak: 4, speaks: 58, done: false, at: '',
+  badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
   photos: ['night', 'street', 'rain'],
+  seereal: null, // 아직 오늘 안 올림 (잠금 화면에서 이 사람 자리가 비어 보인다)
   entries: [
    {
     id: 'taeho-1', when: '어제 22:10', tag: '이번 달 목표',
@@ -114,3 +138,116 @@ window.SOCIAL_MEMBERS = [
   ]
  }
 ];
+
+// ================= 같은 질문 멤버 답변 (v74, 2026-12-17 은진님) =================
+// 하루에 한 질문을 골라 세 사람이 답한 예시. 날짜로 돌아가며 나오고(index = 오늘 날짜),
+// 홈의 "같은 질문 멤버 답변 3개 보기"가 이 질문의 답을 피드에 모아 보여 준다.
+// 서버가 생기면 "오늘의 질문"에 실제 멤버 답변이 붙는다. 형식: {id, q, tag, answers:{멤버id:{when, text, fix, ex, clap, fire, photo}}}
+window.SOCIAL_SHARED = [
+ {
+  id: 'sq-work', q: 'What did you do right after work yesterday?', tag: '퇴근 후',
+  answers: {
+   minji: { when: '오늘 07:42', clap: 9, fire: 5,
+    text: "I walked out at six and went straight to a pilates class. It was my first time, so I mostly watched the instructor. On the way home I bought a piece of sweet potato cake and ate it standing in the kitchen.",
+    fix: "I left the office at six and went straight to a pilates class. It was my first time, so I mostly watched the instructor. On the way home I bought a slice of sweet potato cake and ate it standing in the kitchen.",
+    ex: [{ en: 'went straight to', ko: '곧장 ~에 갔다', pos: '동사', kind: '구' }, { en: 'on the way home', ko: '집에 오는 길에', pos: '부사', kind: '구' }] },
+   hyunwoo: { when: '오늘 08:05', clap: 6, fire: 3, photo: 'night',
+    text: "I had a late meeting, so I ordered noodles at my desk. While I was waiting I cleaned my inbox, which felt weirdly satisfying. I got home around nine and fell asleep on the sofa with the lights on.",
+    fix: "I had a late meeting, so I ordered noodles at my desk. While I was waiting, I cleaned my inbox, which felt weirdly satisfying. I got home around nine and fell asleep on the sofa with the lights on.",
+    ex: [{ en: 'weirdly satisfying', ko: '묘하게 뿌듯한', pos: '형용사', kind: '구' }] },
+   sujin: { when: '오늘 06:50', clap: 12, fire: 7, photo: 'river',
+    text: "I took the bus instead of the subway to see the river. I listened to an English podcast and tried to repeat the sentences under my breath. Then I cooked kimchi fried rice and watched one episode of a drama.",
+    fix: "I took the bus instead of the subway to see the river. I listened to an English podcast and tried to repeat the sentences under my breath. Then I cooked kimchi fried rice and watched one episode of a drama.",
+    ex: [{ en: 'under my breath', ko: '작은 소리로', pos: '부사', kind: '구' }, { en: 'instead of', ko: '~대신에', pos: '전치사', kind: '구' }] }
+  }
+ },
+ {
+  id: 'sq-small', q: "What's one small thing that made your day better this week?", tag: '작은 좋은 일',
+  answers: {
+   minji: { when: '오늘 07:30', clap: 14, fire: 8, photo: 'coffee',
+    text: "The barista at the café downstairs remembered my order and asked if I wanted the same as always. It took her two seconds, but it made me feel like a regular. I walked to the office smiling like an idiot.",
+    fix: "The barista at the café downstairs remembered my order and asked whether I wanted the same as always. It took her two seconds, but it made me feel like a regular, and I walked to the office smiling like an idiot.",
+    ex: [{ en: 'a regular', ko: '단골손님', pos: '명사', kind: '구' }, { en: 'the same as always', ko: '여느 때와 같은 것', pos: '명사', kind: '구' }] },
+   hyunwoo: { when: '오늘 08:00', clap: 7, fire: 4, photo: 'rain',
+    text: "I forgot my umbrella, and a coworker walked me to the station under hers. We talked about nothing important for ten minutes. I usually hate rain, but that day it was fine.",
+    fix: "I forgot my umbrella, and a coworker shared hers with me all the way to the station. We talked about nothing important for ten minutes. I usually hate the rain, but that day it was fine.",
+    ex: [{ en: 'walk someone to', ko: '~까지 같이 걸어가 주다', pos: '동사', kind: '구' }] },
+   sujin: { when: '오늘 06:40', clap: 18, fire: 11,
+    text: "An old friend sent me a photo from college with no message. I laughed out loud in the middle of a meeting. We haven't talked in months, so I sent back a stupid sticker and we picked up where we left off.",
+    fix: "An old friend sent me a photo from college with no message. I laughed out loud in the middle of a meeting. We hadn't talked in months, so I sent back a silly sticker and we picked up where we left off.",
+    ex: [{ en: 'pick up where we left off', ko: '하던 데서 다시 이어가다', pos: '동사', kind: '구' }, { en: 'out loud', ko: '소리 내어', pos: '부사', kind: '구' }] }
+  }
+ },
+ {
+  id: 'sq-sunday', q: 'How do you usually spend your Sunday?', tag: '주말 루틴',
+  answers: {
+   minji: { when: '오늘 07:20', clap: 8, fire: 5, photo: 'breakfast',
+    text: "I keep Sunday boring on purpose. I sleep until nine, make a big breakfast, and do laundry while a podcast plays. In the afternoon I plan the week in a notebook. By evening I'm a little nervous about Monday, but at least my fridge is full.",
+    fix: "I keep Sunday boring on purpose. I sleep until nine, make a big breakfast, and do laundry while a podcast plays. In the afternoon I plan the week in a notebook. By evening I'm a little nervous about Monday, but at least my fridge is full.",
+    ex: [{ en: 'on purpose', ko: '일부러', pos: '부사', kind: '구' }] },
+   hyunwoo: { when: '오늘 08:15', clap: 5, fire: 2, photo: 'street',
+    text: "I usually meet my running group at the park around eight. We run for an hour and then eat something greasy together. The rest of the day is for errands and a long nap. It's not exciting, but Monday feels lighter.",
+    fix: "I usually meet my running group at the park around eight. We run for an hour and then eat something greasy together. The rest of the day is for errands and a long nap. It isn't exciting, but Monday feels lighter.",
+    ex: [{ en: 'errands', ko: '볼일, 심부름', pos: '명사', kind: '단어' }, { en: 'feel lighter', ko: '가볍게 느껴지다', pos: '동사', kind: '구' }] },
+   sujin: { when: '오늘 06:30', clap: 11, fire: 6, photo: 'coffee',
+    text: "I go to a bread class every other Sunday. I'm not good at it, but kneading dough clears my head. I bring the leftovers to my parents, and my dad pretends he doesn't like them while eating three.",
+    fix: "I go to a bread class every other Sunday. I'm not good at it, but kneading dough clears my head. I bring the leftovers to my parents, and my dad pretends he doesn't like them while eating three.",
+    ex: [{ en: 'every other Sunday', ko: '격주 일요일마다', pos: '부사', kind: '구' }, { en: 'clear my head', ko: '머리를 비우다', pos: '동사', kind: '구' }] }
+  }
+ },
+ {
+  id: 'sq-place', q: "What's a place in your neighborhood you'd recommend to a friend?", tag: '동네 추천',
+  answers: {
+   minji: { when: '오늘 07:50', clap: 10, fire: 6, photo: 'street',
+    text: "There's a tiny bookstore with a coffee corner near the market. The owner picks a book for you if you tell him your mood. It's slow and a little dusty, and I love it.",
+    fix: "There's a tiny bookstore with a coffee corner near the market. The owner picks a book for you if you tell him your mood. It's slow and a little dusty, and I love it.",
+    ex: [{ en: 'tell someone your mood', ko: '기분을 말하다', pos: '동사', kind: '구' }] },
+   hyunwoo: { when: '오늘 08:20', clap: 6, fire: 3, photo: 'night',
+    text: "I'd take them to the night market behind the station. You can eat five different things for ten dollars and nobody bothers you. Go hungry and bring cash.",
+    fix: "I'd take them to the night market behind the station. You can eat five different things for ten dollars, and nobody bothers you. Go hungry and bring cash.",
+    ex: [{ en: 'go hungry', ko: '배를 비우고 가다', pos: '동사', kind: '구' }] },
+   sujin: { when: '오늘 06:45', clap: 13, fire: 9, photo: 'river',
+    text: "A small park with a view of the river, about ten minutes from my place. There are only three benches, so it's never crowded. I go there when I need to think.",
+    fix: "A small park with a view of the river, about ten minutes from my place. There are only three benches, so it's never crowded. I go there when I need to think.",
+    ex: [{ en: 'never crowded', ko: '붐비지 않는', pos: '형용사', kind: '구' }, { en: 'a view of', ko: '~이 보이는', pos: '명사', kind: '구' }] }
+  }
+ },
+ {
+  id: 'sq-forward', q: 'What are you looking forward to this month?', tag: '이번 달 기대',
+  answers: {
+   minji: { when: '오늘 07:40', clap: 15, fire: 10, photo: 'breakfast',
+    text: "I'm looking forward to my sister's wedding at the end of the month. I have to give a short speech, which scares me, but I've already written the first line. I'm also looking forward to the buffet, honestly.",
+    fix: "I'm looking forward to my sister's wedding at the end of the month. I have to give a short speech, which scares me, but I've already written the first line. I'm also looking forward to the buffet, honestly.",
+    ex: [{ en: 'look forward to', ko: '~을 기대하다', pos: '동사', kind: '구' }] },
+   hyunwoo: { when: '오늘 08:30', clap: 8, fire: 4, photo: 'night',
+    text: "I finally booked a ski trip for the last weekend of December. I haven't been on a slope in four years, so I'll probably fall a lot. I'm looking forward to the hot chocolate more than the skiing.",
+    fix: "I finally booked a ski trip for the last weekend of December. I haven't been on a slope in four years, so I'll probably fall a lot. I'm looking forward to the hot chocolate more than the skiing.",
+    ex: [{ en: 'more than', ko: '~보다 더', pos: '부사', kind: '구' }, { en: 'book a trip', ko: '여행을 예약하다', pos: '동사', kind: '구' }] },
+   sujin: { when: '오늘 06:35', clap: 17, fire: 12, photo: 'coffee',
+    text: "My friend is coming back from Canada, and we're going to eat everything we missed together. I've been keeping a list on my phone. The first item is cold noodles, no question.",
+    fix: "My friend is coming back from Canada, and we're going to eat everything we missed together. I've been keeping a list on my phone. The first item is cold noodles, no question.",
+    ex: [{ en: 'no question', ko: '두말할 것 없이', pos: '부사', kind: '구' }] }
+  }
+ }
+];
+
+// ================= 오픽 길드 · 실시간 보이스룸 (v74) =================
+// 시험 준비를 같이 하는 길드. 서버가 생기면 실제 길드원과 접속 상태로 바뀐다.
+// dday는 "오늘부터 며칠 남았는지" 예시 값이다 (날짜가 지나도 화면이 늙지 않게). 실제 값은 서버에서 받는다.
+window.SOCIAL_GUILD = {
+ id: 'opic-al', name: 'OPIc AL 도전반', emoji: '🎯',
+ players: [
+  { id: 'sujin', name: '수진', dday: 0, badge: { type: 'OPIc', grade: 'AL' }, streak: 21, online: true },
+  { id: 'yujin', name: '유진', dday: 3, badge: null, target: 'OPIc AL', streak: 12, online: true },
+  { id: 'dohyun', name: '도현', dday: 6, badge: null, target: 'OPIc AL', streak: 5, online: true },
+  { id: 'hyunwoo', name: '현우', dday: 7, badge: { type: 'OPIc', grade: 'IH' }, target: 'OPIc AL', streak: 9 },
+  { id: 'seoyeon', name: '서연', dday: 9, badge: null, target: 'OPIc AL', streak: 17 },
+  { id: 'minji', name: '민지', dday: 14, badge: { type: 'OPIc', grade: 'IH' }, target: 'OPIc AL', streak: 14 },
+  { id: 'jiwoo', name: '지우', dday: 18, badge: null, target: 'OPIc IH', streak: 3 },
+  { id: 'haneul', name: '하늘', dday: 21, badge: null, target: 'OPIc AL', streak: 8 },
+  { id: 'junyoung', name: '준영', dday: 25, badge: { type: 'TOEIC Speaking', grade: 'AL(200)' }, target: 'OPIc AL', streak: 31 },
+  { id: 'taeho', name: '태호', dday: 30, badge: null, target: 'OPIc IM3', streak: 4 },
+  { id: 'yerin', name: '예린', dday: 45, badge: null, target: 'OPIc IH', streak: 11 }
+ ],
+ room: { name: '실시간 영어 수다방', online: 3, topic: '오늘의 질문으로 3분 수다' }
+};

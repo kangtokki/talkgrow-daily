@@ -12,7 +12,7 @@
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 앱 전체. HTML, CSS, JS가 한 파일에 있다 (빌드 없음) |
-| `social.js` | 함께 말하기 피드 예시 데이터 `window.SOCIAL_MEMBERS`(친구 4명의 연속·총 말하기·오늘 인증·음성 일기·사진). 서버가 생기면 API로 바꾼다. 사진은 `assets/social/*.webp` |
+| `social.js` | 함께 말하기 피드 예시 데이터. `window.SOCIAL_MEMBERS`(친구 4명의 연속·총 말하기·오늘 인증·음성 일기·사진 + `badge` 인증 배지, `target` 시험 목표, `seereal` 오늘의 순간 30초), `window.SOCIAL_SHARED`(같은 질문 5개 × 멤버 3명 답변, 날짜로 돌아가며 하나), `window.SOCIAL_GUILD`(오픽 길드 11명 D-Day·배지·접속, 보이스룸). 서버가 생기면 API로 바꾼다. 사진은 `assets/social/*.webp` |
 | `questions.js` | 질문 목록 `window.QUESTIONS`, 샵에서 여는 질문팩 `window.PACKS`, 힌트 키워드 `window.HINTS`, 사진 일기 도움 질문 `window.PHOTO_PROMPTS`, 시즌 이벤트 질문 `window.EVENTS`(질문팩 뒤에 붙어 번호가 안 바뀐다) |
 | `items.js` | 당근 샵 아이템 `window.ITEMS` (모자, 안경, 목도리, 장갑, 소품, 펫, 방석, 배경, 스킨)와 학습 아이템 `window.LEARN`. 몸에 입는 칸(모자·안경·목도리·장갑·소품)은 `img` 그림이 있어야 입힌다(없으면 "준비 중"). 배경은 `scene`이면 CSS 장면. 예전 SVG 옷은 `retired`로 남아 있다(id 보존) |
 | `costumes.js` | 코스튬 세트 21종 `window.COSTUMES` `{id, file, name, desc, price, limited, month, group, parts:{hat,outfit,prop}}`. 단품 id는 `<세트>:hat|outfit|prop`, 세트 가격 = 안 가진 단품 합 × 0.9 (파일 머리말 참고). `group:'sport'`는 샵에서 스포츠 묶음 |
@@ -60,11 +60,11 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 글씨체는 Pretendard 하나뿐이다 (CDN). 큰 제목·숫자는 900, 영어 대문자 제목(`.en`)은 800 + 자간 0.02em. TalkyGrow 로고 글자는 폰트가 아니라 이미지다.
 - **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
-  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
+  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id), v74의 `exam`(`{type,grade,date}` 시험 목표·D-Day), `examBadge`(`{type,grade,ts,shot}` 인증 배지), `ui.srPeek`(SeeReal 미리보기 잠금 해제)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다.
   - 한 번만 도는 변환: `migrate03`(SVG 옷 환불), `migrate04`(통째로 산 코스튬 → 그 세트의 단품 모두, 입던 코스튬 → 단품 모두 착용, `equipped.costume`은 비움), `st.longInit`(처음 열 때 지난 기록으로 넘은 장기 마일스톤을 한 번에 주고 "지난 기록으로 받은 보상" 카드).
   - 아이템·카드·질문팩 id와 질문 순서를 바꾸지 않는다. 새 것은 끝에 붙인다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
-  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180, takes:[{blob, mime, secs, text, segments, ts}]}`. 사진 일기는 `kind:'photo', photo(Blob), prompts:[1]`(2026-12-17 v72부터 한 개, 그 전 기록은 3개), `c/q:'Photo Journal', qid:null`. AI 교정을 받은 테이크에는 `ai:{text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}`(보낸 글자 `text`가 지금 원본과 같을 때만 보여 준다). `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다
+  - 세션 형식: `{id, date:'YYYY-MM-DD', ts, qid, c, q, mode:60|180|30, takes:[{blob, mime, secs, text, segments, ts}], target?}`. `target`은 "🎯 써볼 표현" 미션 `{en,ko}`(v74). SeeReal은 `kind:'seereal'`, `mode:30`, `photo`(Blob), `c/q:'SeeReal'` 사진 일기는 `kind:'photo', photo(Blob), prompts:[1]`(2026-12-17 v72부터 한 개, 그 전 기록은 3개), `c/q:'Photo Journal', qid:null`. AI 교정을 받은 테이크에는 `ai:{text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}`(보낸 글자 `text`가 지금 원본과 같을 때만 보여 준다). `mode`는 답변 시간이라 사진 여부는 `kind`로 구분한다
   - 이 이름이나 형식을 바꾸면 기존 기록, 연속 기록, 당근이 사라진다. 바꿔야 하면 기존 데이터를 변환하는 코드를 같이 넣는다.
 - **날짜는 로컬 날짜를 쓴다.** `key(new Date())` 함수를 쓰고, `toISOString()`은 쓰지 않는다. UTC로 바뀌어 한국 시간 오전 9시 전 기록이 전날로 잡힌다.
 - **화면 문구는 한국어, 질문과 영어 예문은 미국 영어로 쓴다.** 읽어주기는 `sayUS()`를 쓴다. en-US 목소리만 고르고, 사용자가 여자/남자 목소리를 선택할 수 있다.
@@ -134,6 +134,15 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **기록 삭제**: 지난 기록 옆 휴지통 버튼 → `delSession()` → `idb.del()`
 - **피드백**: `coach()`가 받아쓰기 글자를 기기 안에서 규칙으로 분석한다 (말한 양, 군말, 표현 다양성, 연결어, 끝나지 않은 문장 `checkSentences()`(받아쓰기 구간 `segments`로 문장을 나누고 CDN compromise로 주어·동사 확인, 스크립트에 물결 밑줄), 자주 틀리는 문법 `FIXES`(`coach-rules.js`), 구어체 `CASUAL`과 줄임말 `CONTR`, 재도전 미션). `polish()`가 고친 표현을 모두 반영한 "다듬은 버전"을 만든다. `renderCoach()`가 완료 화면에 그린다. 더 자세한 피드백은 프롬프트를 복사해 아무 AI 채팅에나 붙여넣는다 (`#copyFb`). 멤버들이 Claude를 쓰지 않으므로 특정 AI 서비스 링크나 이름을 버튼에 넣지 않는다 (운영자 요청)
 
+## 4대 차별화 기능 (v74, 2026-12-17 은진님 "전체 다")
+
+은진님이 아이디어를 내고(같은 질문 답변 비교, 시리얼/SeeReal, 오픽 D-Day·길드·AL 인증, 주간 내 문장) "전체 다" 넣으라고 했다. 네 가지 모두 위 탭 구조 안에 들어간다.
+
+- **① 같은 질문 답변 + 표현으로 바로 말하기**: 홈 질문 카드 아래 `💬 같은 질문 멤버 답변 3개 보기`(`#shqChip`) → 피드가 `feedQ`로 걸러져 같은 질문 배너(`renderSharedList`)와 멤버 3명 카드 + `🎙 이 질문으로 나도 말하기`를 보여 준다. 같은 질문은 `social.js SOCIAL_SHARED`를 날짜(`dnum(todayKey())`)로 돌린 것 — 하루에 한 질문을 세 명이 답한 예시다. 내가 그 질문으로 말하면 내 카드가 맨 위에 같이 붙는다. 피드·친구 페이지·단어장·주간 리포트의 모든 표현에는 `🎙`(`speakExpr`)가 붙어, 누르면 그 표현을 `srTarget`으로 들고 녹음 화면으로 간다. 녹음 화면 위 `#sTarget` 배너(`🎯 오늘 써볼 표현: "look forward to" — ~을 기대하다`)와 `#shint` 미션이 그 표현을 쓰라고 알려 준다. 세션에는 `target:{en,ko}`로 남는다(입력→출력 루프).
+- **② SeeReal(시리얼) 30초 타임 드롭**: 홈 `#srHome`·피드 `#srFeed`. 자정까지 남은 시간이 1초마다 흐른다(`srLeftTxt`, `#srClock`/`#srClockF`). `📸 찍고 30초 말하기`(`srGo`) → 사진(`#srFile`, 폰에서는 카메라) → `shrinkPhoto` → 폴라로이드 `#srPre` → `30초 말하기 시작` → `startFlow(false,true,'seereal')`로 30초 녹음 → `openSrSaved`(사진·스크립트·연속·당근, `SeeReal 피드 보기`). 저장은 `sessions`에 `kind:'seereal'`로 들어가 오늘 인증·연속에도 들어간다(`econ`이 `sr`로 구분, 그날 SeeReal만 있으면 'SeeReal 30초'). 피드 카드는 폴라로이드+파형(`.srbars`)+원본/교정 토글+키 표현이다. **블러 잠금**: 오늘 내 SeeReal이 없으면 카드가 `filter:blur`되고 `🔒 오늘 내 SeeReal을 올리면 친구들의 진짜 일상을 볼 수 있어요` + `📸 지금 올리기`가 덮인다. 옆의 `👀 미리보기`(`st.ui.srPeek`)로 잠금/해제 두 상태를 폰에서 바로 확인할 수 있다.
+- **③ 시험 D-Day · 길드 · AL 배지**: 마이 `#secExam`의 세 줄(`#examRows`) — `🎯 시험 목표 & D-Day`(`#examDlg`: OPIc·TOEIC Speaking·IELTS, 등급, 날짜) / `🏅 내 성적 인증`(`#badgeDlg`: 캡처 올리기 + 등급 선택, 지금은 데모 인증) / `📊 주간 내 문장 리포트`. D-Day는 홈·피드의 `🎯 OPIc AL · D-14` 알약(`#examPill`/`#examPillF`)으로 뜨고, **당일이면** 홈에 색종이가 떨어지는 축하 배너 `#ddayBanner`(`🎉 오늘이 바로 OPIc 시험날!` + `🏅 시험 후 성적 인증하기`)가 나온다. 배지(`badgeEl`, 금색 그라데이션 `.badge`)는 피드·친구 페이지·길드·마이 이름 옆에 붙는다. 피드 세 번째 탭 `🏆 길드`는 `renderGuild`: 길드 히어로(참여 인원·AL 보유), 다크 카드 `🎙️ 실시간 영어 수다방 · 현재 3명 접속 중` + 겹친 얼굴 + `입장하기`(`#roomDlg`). 보이스룸은 서버(WebRTC) 전이라 안내 + **1분 쉐도잉 타이머**(듣기·시작·다시)만 실제로 동작한다. 길드원 D-Day는 `social.js`의 `dday`(오늘부터 며칠) 예시 값이다.
+- **④ 주간 내 문장 리포트**: 마이 세 줄 · 단어장 `📊 주간 리포트` 칩(`#wReport`) → `#wkDlg`. 이번 주(월~일) 말하기 횟수·분·단어, **자주 막힌 원인 TOP 3**(이번 주 테이크에 `correctText`를 돌려 `why`를 `CAUSE_RULES`로 묶어 센다). 이번 주 기록이 없으면 예시 값·예시 문장으로 채우고 `예시`라고 밝힌다. 문장 카드는 `내가 말한 표현`(회색) vs `내 의도를 살린 문장`(코발트) + `🔊 듣기`(sayUS) + `🎙️ 내 것으로 다시 말하기`(`speakExpr`).
+
 ## 테스트 체크리스트
 
 수정 후 최소한 아래를 확인한다.
@@ -151,6 +160,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 12. AI 교정(`config.js`가 채워진 경우): 버튼 → 동의 → 결과, 다시 열어도 서버 호출 없음, 2회째 "내일 다시", `aiEnabled:false`면 숨김, 서버가 꺼져도 기본 코치. `git grep -n "sk-"` 결과에 API 키가 없어야 한다 (수정 요청 06 5장의 키 검사). 서버 코드는 `deno test supabase/functions/correct/core_test.ts`
 11. 단어장: 🔖 담기·빼기, 검색·필터·정렬, 오늘 복습. 마이: 이름 바꾸기, 알림 스위치, 백업 내보내기 → 가져오기(녹음·사진까지)
 8. 읽어주기: 여자/남자 버튼이 다른 목소리로 읽는가, ⚙에서 고른 목소리가 쓰이는가
+13. v74: 홈 `💬 같은 질문 멤버 답변 3개 보기` → 피드에 같은 질문 배너+3명 카드, 표현 `🎙` → 녹음 화면 `🎯 오늘 써볼 표현` 배너 → 저장. 홈·피드 SeeReal 카드의 남은 시간이 1초마다 줄어드는가, `📸 찍고 30초 말하기` → 사진 → 30초 녹음 → `SeeReal 올렸어요!` → 피드 잠금이 풀리는가. `👀 미리보기`로 잠금/해제 두 상태가 다 보이는가. 마이 `🎯 시험 목표 & D-Day`에서 오늘 날짜를 넣으면 홈에 축하 배너와 `D-DAY` 알약이 뜨는가, `🏅 내 성적 인증` 후 이름 옆 배지가 붙는가. 피드 `🏆 길드` 탭의 D-Day 목록·보이스룸 `입장하기`의 1분 타이머가 도는가. `📊 주간 내 문장 리포트`의 통계·TOP 3·문장 카드 `듣기`/`다시 말하기`가 되는가. 네 화면 모두 콘솔 오류 0, 360px 가로 스크롤 없음
 
 Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream` 옵션으로 가짜 마이크를 써서 녹음 흐름까지 자동 테스트할 수 있다.
 
@@ -191,5 +201,7 @@ v68: 말하기 카드에서 연속 칩과 날짜를 같은 줄 오른쪽으로 �
 v70~v71: 콘솔 오류 두 개를 고쳤다. 피드 부제가 `.feedtabs [aria-selected=true]`가 비면 null.dataset에서 멈추던 것(없으면 '추천'을 기본으로), 그리고 `fTab()`이 `.ftabs button` 전체를 잡아 피드 탭 표시까지 지우던 것(`[data-ft]`만). 말하기 카드 머리는 킥(왼) + 날짜·연속 칩(오른) 한 줄.
 
 v72: 은진님이 사진 일기 화면을 보고 두 가지를 고쳐 달라고 했다. ① 큰 네모 사진이 밋밋해 보인다 → `#pjShow` 폴라로이드를 `max-width:230px` 미니 프레임으로 줄이고(패딩 8/8/14, 얇은 테두리, 부드러운 그림자, 4:5), 캡션은 날짜만 연하게, "다른 사진"은 프레임 아래 밑줄 글씨로 옮겼다. ② 도움 질문 3개는 투머치 → `questions.js PHOTO_PROMPTS`를 "What's the story behind this photo?" 한 개로 줄이고 `#pjq`은 가운데 한 줄만 보여 준다(누르면 읽어 주기). 세션의 `prompts`도 1개로 저장하며, 예전 기록의 3개는 그대로 보인다.
+
+v74 (2026-12-17): 은진님이 낸 네 가지 차별화 아이디어를 "전체 다" 넣었다 — 같은 질문 멤버 답변 비교와 표현으로 바로 말하기(🎙 → 목표 표현 미션), SeeReal 30초 타임 드롭과 안 올리면 피드 블러 잠금(+미리보기), 시험 D-Day 당일 축하·오픽 길드·실시간 보이스룸 UI·성적 인증 배지, 주간 "내가 말하고 싶었던 문장들" 리포트. 저장 형식은 더하기만 했다(`exam`, `examBadge`, `ui.srPeek`, 세션 `kind:'seereal'`·`target`). `social.js`에 `SOCIAL_SHARED`·`SOCIAL_GUILD`·멤버 `badge`/`target`/`seereal` 예시 데이터.
 
 v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친구끼리 누가 했고 안 했는지 한눈에 보이게) 피드 자리 화면을 실제 기능으로 바꿨다. 오늘 스터디 인증 보드(나 포함 5명, 완료/미완료/콕 찌르기, 진행 바, 남은 시간), 홈 친구 필, 추천/친구 탭 피드 카드(2모드 음성·표현 담기·반응·같은 주제로 말하기), 저장 완료 화면의 피드 공유, 친구 영어 페이지(잔디·사진 3열·음성 일기). 사진은 `assets/social/`(coffee·rain·river·night·breakfast·street). 친구 데이터는 아직 `social.js` 예시이고, 서버가 생기면 이 파일을 API로 바꾼다.
