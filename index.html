@@ -6224,16 +6224,16 @@ function renderStudio(){
    note.textContent=stu.pick===it.ans?'정답이에요! 이 문장 그대로 소리 내어 말해 봐요':'정답은 ‘'+it.ans+'’예요 · 한 번 더 보고 가요';}
   else note.textContent='정답을 골라 주세요';
   body.append(note);
+  /* 하단: 확인/다음 CTA + 문장 듣기 — 케이크처럼 손 닿는 아래쪽에 */
   const cta=mk('button','st-cta');cta.type='button';
   cta.textContent=!stu.checked?'확인':(stu.i+1<total?'다음':'완료');
   if(!stu.checked)cta.disabled=!stu.pick;
   cta.onclick=()=>{if(!stu.checked){stu.checked=true;if(stu.pick===it.ans)stu.ok++;sayUS(it.sent);renderStudio()}else stuNext()};
-  body.append(cta);
-  /* 하단: 문장 듣기 원형 버튼 */
-  const foot=mk('div','st-foot');
   const hear=mk('button','st-act say');hear.type='button';hear.innerHTML='<i>'+SV.spk+'</i><span>문장 듣기</span>';
   hear.onclick=()=>sayUS(it.sent);
-  foot.append(hear);box.append(foot);
+  const foot=mk('div','st-foot');foot.append(hear);
+  const bottom=mk('div','st-bottom');bottom.append(cta,foot);
+  box.append(bottom);
  }else{
   body.append(mk('span','st-kick','표현 연습 · 소리 내어 말해 보세요'));
   const q=mk('p','st-q'+(it.en.length>22?' long':''),it.en);
@@ -6613,6 +6613,7 @@ async function stuRecord(btn,wave,note){
 .studio .st-note{font-size:12.5px;font-weight:700;color:#8B93A6;margin:0;min-height:18px}
 .studio .st-note.ok{color:#1E8A57}
 .studio .st-note.no{color:#C0392B}
+.studio .st-bottom{display:grid;gap:12px;justify-items:center;flex:none;padding-top:6px}
 .studio .st-cta{width:100%;max-width:360px;min-height:56px;border-radius:16px;background:linear-gradient(180deg,#3062E8,#2453D6);color:#fff;font-size:17px;font-weight:800;box-shadow:0 4px 0 var(--lip),0 12px 22px rgba(36,83,214,.24);transition:transform .09s,box-shadow .09s}
 .studio .st-cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
 .studio .st-cta:disabled{background:#DCE2EE;color:#9AA2B4;box-shadow:0 3px 0 #CDD5E4}
