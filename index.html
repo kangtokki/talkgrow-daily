@@ -3066,7 +3066,7 @@ function grantQuest(){
  if(st.social.quest[k]||!questState().meWin)return false;
  st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
 }
-const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
+const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v95: 5명 칸은 다섯 줄 높이를 고정한다(아바타·이름·상태·불꽃). 배지는 아바타 위에 겹쳐 정렬을 건드리지 않는다
 function chkCell(m){
  const cell=mk('div','chkm '+(m.rest?'rest':m.done?'done':'todo'));
