@@ -1342,9 +1342,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .md.out{opacity:1;color:#DDD5C2}
 .md.fut{opacity:1;color:#C6BD9F}
 .md.pick:hover{background:var(--sunk)}
-.md.done{color:var(--ink);font-weight:700;padding-bottom:10px}
-/* 연습한 날 = 🥕 당근 도장 (TalkyGrow 시그니처). 예전 머스터드 점을 당근으로 바꿨다 (v92) */
-.md.done::before{content:"🥕";position:absolute;left:50%;top:auto;bottom:1px;width:auto;height:auto;transform:translateX(-50%);background:none;border-radius:0;font-size:11.5px;line-height:1;z-index:0;--rot:0deg;filter:drop-shadow(0 1px 1px rgba(160,80,0,.18))}
+.md.done{color:var(--ink);font-weight:700;padding-bottom:12px}
+/* 연습한 날 = 🥕 당근 도장 (TalkyGrow 시그니처). 예전 머스터드 점·파란 원을 당근으로 바꿨다 (v92) */
+.md.done::before{content:"🥕";position:absolute;left:50%;top:auto;bottom:-1px;width:auto;height:auto;transform:translateX(-50%);background:none;border-radius:0;font-size:14px;line-height:1;z-index:0;--rot:0deg;filter:drop-shadow(0 1px 1px rgba(160,80,0,.2))}
 .md.done:nth-child(3n)::before,.md.done:nth-child(3n+1)::before{--rot:0deg}
 .md.photo::before{display:block}
 .md.photo img{display:none}
@@ -1356,8 +1356,8 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .md.now.done{color:var(--ink)}
 /* 선택한 날 = 코발트 블루 원 */
 .md.sel{background:var(--blue);color:#fff!important;font-weight:700;width:38px;height:38px;margin:0 auto;border-radius:50%;outline:0;box-shadow:0 5px 14px rgba(36,83,214,.28)}
-.md.sel.done{padding-bottom:11px}
-.md.sel.done::before{display:block;bottom:0;font-size:10.5px;filter:none}
+.md.sel.done{background:var(--sunlite);color:var(--suntx)!important;box-shadow:0 5px 14px rgba(200,140,20,.22),inset 0 0 0 1.5px var(--sun)}
+.md.sel.done::before{display:block;bottom:-1px;font-size:13px;filter:none}
 .calleg{display:flex;align-items:center;gap:12px;margin:10px 2px 0;font-size:11px;font-weight:600;color:#A1997F}
 .calleg span{display:inline-flex;align-items:center;gap:4px}
 .md.sel.now{box-shadow:0 5px 14px rgba(36,83,214,.28)}
@@ -2897,7 +2897,7 @@ function chkCell(m){
 }
 function renderCheckin(){
  const box=$('#chkBoard');if(!box)return;box.textContent='';
- const q=questState(),rest=isResting();
+ const q=questState(),rest=isResting(),me=q.me;
  const h=mk('div','chkh'),l=mk('div');
  l.append(mk('h3',null,'오늘 스터디 인증'),mk('p',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
  const cnt=mk('b','cnt',q.done.length+'/'+q.total);cnt.append(mk('small',null,'명 완료'));
@@ -2908,7 +2908,6 @@ function renderCheckin(){
  const qt=mk('div','qtop');qt.append(mk('span','qico','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qbadge',q.meWin?'달성!':'+2'));
  quest.append(qt,mk('p','qdesc',q.win?(me&&me.rest?'🎉 친구들은 모두 인증했어요 · 😴 쉬어가기를 누른 나는 오늘 🥕+2를 받지 않아요':'🎉 오늘 인증한 사람에게만 🥕+2를 드렸어요'):'🥕+2는 오늘 인증한 사람만 받아요 · 😴 쉬어가기 누른 사람은 인원에서 빠져요'));
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
- const me=q.me;
  const foot=mk('div','chkfoot');
  foot.append(mk('span','chkleft','⏱ '+socLeft()+' 남음'));
  foot.append(mk('span','chkhint',q.win?(me&&me.rest?'😴 오늘은 내가 쉬어가는 날 · 🥕+2 없음':'전원 인증 완료 🎉'):rest?'오늘은 쉬어가는 날 · 인원에서 빠지고 🥕+2도 못 받아요':me&&me.done?'내 인증 완료 · 친구를 기다려요':'아직 '+(q.total-q.done.length)+'명 남았어요'));
@@ -3303,7 +3302,7 @@ function renderCal(){
  const tail=(7-(first+n)%7)%7;for(let i=1;i<=tail;i++)g.append(cell(new Date(y,m+1,i),true));
  box.append(g);
  $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
- const lg=mk('p','calleg');lg.append(mk('span',null,'🥕 연습한 날'),mk('span',null,'오늘은 링'));box.append(lg);
+ const lg=mk('p','calleg');lg.append(mk('span',null,'🥕 연습한 날'),mk('span',null,'오늘은 진한 원'));box.append(lg);
  const pre=y+'-'+pad(m+1)+'-',ms=sessions.filter(x=>x.date.startsWith(pre)&&x.takes&&x.takes.length);
  const sec=ms.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),three=ms.filter(x=>x.mode===180).length,sm=mk('p','msum');
  [[cnt+'일','연습'],[Math.round(sec/60)+'분','말한 시간'],[three+'번','3분 답변']].forEach(([b,l],i)=>{if(i)sm.append(' · ');sm.append(l+' ',mk('b',null,b))});
