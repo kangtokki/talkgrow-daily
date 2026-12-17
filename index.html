@@ -1929,7 +1929,7 @@ body{padding-bottom:0}
    ========================================================================== */
 .fhsub{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 /* display를 정한 클래스가 hidden을 이기지 않게 */
-.exampill[hidden],.dday[hidden],.tgt[hidden],.srHome[hidden],.srFeed[hidden]{display:none!important}
+.exampill[hidden],.dday[hidden],.tgt[hidden],.srHome[hidden],.srFeed[hidden],.chk[hidden]{display:none!important}
 /* 시험 D-Day 알약 (홈 머리 · 피드 머리) */
 .exampill{display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:5px 11px;border-radius:999px;background:var(--surface);border:1px solid #cfd9ff;color:var(--blue);font-size:12px;font-weight:800;box-shadow:0 1px 2px rgba(26,24,16,.04)}
 .exampill.dday0{background:linear-gradient(135deg,#2453D6,#3f6be8);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(36,83,214,.28)}
@@ -2830,8 +2830,10 @@ function renderFeed(){
  const sub=$('#feedHeadSub');
  if(sub)sub.textContent=feedMode==='fol'?'팔로우한 친구들의 말하기':feedMode==='guild'?'같이 준비하는 오픽 길드':'영어로 말하는 스터디';
  renderCheckin();renderExamBits();
- const srBox=$('#srFeed');if(srBox)srBox.hidden=feedMode==='guild';
- if(feedMode!=='guild')renderSeeRealFeed();
+ const guildView=feedMode==='guild',board=$('#chkBoard'),srBox=$('#srFeed');
+ if(board)board.hidden=guildView;
+ if(srBox)srBox.hidden=guildView;
+ if(!guildView)renderSeeRealFeed();
  const box=$('#feedList');if(!box)return;box.textContent='';
  if(feedMode==='guild'){renderGuild();return}
  if(feedQ){renderSharedList(box);return}
@@ -4569,7 +4571,7 @@ function renderGuild(){
  vt.append(live,mk('h4',null,room.name||'실시간 영어 수다방'));
  v.append(vt,mk('p',null,'현재 '+(room.online||online.length)+'명 접속 중 · '+(room.topic||'오늘의 질문으로 3분 수다')));
  const av=mk('div','gavs');
- online.forEach(p=>{ const s=mk('span'); s.innerHTML=avHTML(); av.append(s) });
+ online.forEach(p=>av.append(mk('span',null,(p.name||'?').slice(0,1))));
  av.append(mk('em',null,online.map(p=>p.name).join(', ')));
  v.append(av);
  const jb=mk('button','btn block','입장하기'); jb.onclick=openRoom; v.append(jb);
@@ -4599,7 +4601,7 @@ function openRoom(){
  const G=window.SOCIAL_GUILD||{}, room=G.room||{}, online=(G.players||[]).filter(p=>p.online);
  const l=mk('div','roomlive'); l.append(mk('i'),document.createTextNode('지금 '+(room.online||online.length)+'명 접속 중')); b.append(l);
  const av=mk('div','gavs');
- online.forEach(p=>{ const s=mk('span'); s.innerHTML=avHTML(); av.append(s) });
+ online.forEach(p=>av.append(mk('span',null,(p.name||'?').slice(0,1))));
  av.append(mk('em',null,online.map(p=>p.name).join(', ')||'수진, 유진, 도현'));
  b.append(av);
  b.append(mk('p','roommsg','실시간 음성 대화는 서버(WebRTC)가 열리면 이 방에서 바로 연결돼요. 지금은 1분 쉐도잉으로 입을 풀어 보세요 — 방에 들어가면 첫 1분은 이렇게 시작해요.'));
