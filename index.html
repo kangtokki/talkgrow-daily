@@ -4081,11 +4081,11 @@ function renderRec(){
 // v92 · 홈 순서: 오늘 아직이면 오늘의 질문이 먼저, 오늘 완료했으면 달력이 먼저 올라오고 그 아래 오늘 기록 카드
 function homeOrder(){
  const sheet=document.querySelector('#vToday .sheet'); if(!sheet)return;
- const day=$('#secDay'),sr=$('#srHome'),cal=$('#secCal'),banner=$('#ddayBanner'),live=$('#liveFeed');
+ const day=$('#secDay'),sr=$('#srHome'),cal=$('#secCal'),banner=$('#ddayBanner'),live=$('#liveFeed'),ms=$('#msHome');
  if(!day||!sr||!cal)return;
  const done=doneDays().has(todayKey())&&!againOpen;
  // v95: 실시간 피드 요약은 달력 아래(마지막)에 둔다
- const seq=done?[cal,day,sr,live].filter(Boolean):[day,sr,cal,live].filter(Boolean);
+ const seq=done?[cal,day,ms,sr,live].filter(Boolean):[day,ms,sr,cal,live].filter(Boolean);
  let prev=banner&&banner.parentNode===sheet?banner:sheet.firstElementChild;
  if(prev===seq[0])prev=null;
  seq.forEach(el=>{
@@ -6130,7 +6130,6 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
 idb.all().then(all=>{sessions=all||[];loaded=true;migrateCarrots();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
 
 /* ==========================================================================
    v120 · 표현 연습 스튜디오 (케이크·랭플릭스식 풀스크린 모달)
@@ -6311,6 +6310,7 @@ async function stuRecord(btn,wave,note){
  }catch(e){
   if(note){note.className='st-note no';note.textContent='마이크를 쓸 수 없어요 · 브라우저 설정에서 마이크를 허용해 주세요'}
  }
+}
 }
 </script>
 <style>
@@ -6634,6 +6634,15 @@ async function stuRecord(btn,wave,note){
 .bklaunch .bl-go{margin-top:10px;min-height:48px;border-radius:14px;background:linear-gradient(180deg,#3062E8,#2453D6);color:#fff;font-size:14.5px;font-weight:800;box-shadow:0 3px 0 var(--lip)}
 .bklaunch .bl-go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
 .rvlaunch{min-height:52px;border-radius:16px;background:linear-gradient(180deg,#3062E8,#2453D6);color:#fff;font-weight:800;box-shadow:0 3px 0 var(--lip);font-size:15px}
+
+.chkbar{height:10px;border-radius:999px;background:#EDF1F8;overflow:hidden}
+.chkbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6E93FF,#2453D6);transition:width .6s}
+.quest{border:0;background:#F6F8FC;border-radius:16px}
+.quest .qbadge{border:0;box-shadow:0 1px 2px rgba(21,27,38,.05)}
+/* 홈 SeeReal 스트립 버튼도 택타일 */
+.srbtn{border-radius:999px;min-height:42px;box-shadow:0 3px 0 var(--lip),0 10px 20px rgba(36,83,214,.2)}
+.srbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
+.srthumb{border:0;box-shadow:0 2px 8px rgba(30,45,80,.12)}
 
 /* ---- 퀵 버튼: 이모지 대신 라인 아이콘 ---- */
 .quickrow{border-top:1px solid #EAEEF6;margin-top:20px;padding-top:16px}
