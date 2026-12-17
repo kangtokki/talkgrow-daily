@@ -563,13 +563,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </section>
  <div class="sheet">
  <div class="card bellbox" id="bellBox" hidden></div>
- <section class="hcal" id="secCal" aria-label="출석 달력">
-  <div class="hch"><button class="cvbtn" id="cvBtn" aria-expanded="false" aria-controls="cvMenu"><span id="cvLabel"></span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="calnav" id="calNav"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
-  <div class="cvseg" id="cvMenu" role="group" aria-label="달력 보기" hidden><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
-  <div class="mcal" id="recMonth"></div>
-  <div class="wkv" id="recWeek" hidden></div>
-  <div class="dstrip" id="recDayIn" hidden></div>
- </section>
  <section class="selday" id="secDay" aria-label="선택한 날">
   <div class="sdh"><b id="sdDate"></b><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span></div>
   <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
@@ -598,6 +591,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
   </div>
   <div class="dayv" id="recDay"></div>
+ </section>
+ <section class="hcal" id="secCal" aria-label="출석 달력">
+  <div class="hch"><button class="cvbtn" id="cvBtn" aria-expanded="false" aria-controls="cvMenu"><span id="cvLabel"></span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="calnav" id="calNav"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
+  <div class="cvseg" id="cvMenu" role="group" aria-label="달력 보기" hidden><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
+  <div class="mcal" id="recMonth"></div>
+  <div class="wkv" id="recWeek" hidden></div>
+  <div class="dstrip" id="recDayIn" hidden></div>
  </section>
  <div class="quickrow">
   <button class="qbtn" id="pjGo"><span class="emo" aria-hidden="true">📷</span>사진 일기</button>
@@ -1232,7 +1232,8 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .dstrip{padding:2px 0}
 .dstrip button{width:34px;height:34px;border-radius:10px;background:var(--sunk)}
 
-.selday{display:grid;gap:14px;margin-top:16px;padding-top:18px;border-top:1px solid var(--line)}
+.selday{display:grid;gap:14px;margin-top:0;padding-top:0;border-top:0}
+.selday+.hcal{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .sdh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:24px}
 .sdh b{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
 .sdst{background:none;padding:0;font-size:13px;font-weight:500;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
@@ -1679,7 +1680,8 @@ body{padding-bottom:0}
 .hch{margin-bottom:8px}
 .md{height:40px}
 .mgrid{row-gap:0}
-.selday{margin-top:14px;padding-top:14px}
+.selday{margin-top:0;padding-top:0}
+.selday+.hcal{margin-top:16px;padding-top:14px}
 #todayBox{gap:12px}
 .qcard{padding:14px 16px 15px}
 .seg button{min-height:40px}
@@ -2535,7 +2537,7 @@ const calView=()=>(st.ui&&st.ui.calView)||'month';
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 function recDefault(){return todayKey()}
 function pickDay(k,scroll){if(k>todayKey())return;if(k!==recSel)againOpen=false;recSel=k;recPicked=true;recWk=null;const d=kd(k);calM=new Date(d.getFullYear(),d.getMonth(),1);renderCal();renderHist();renderRec();
- if(scroll&&tab==='home'&&innerWidth<1100){const r=$('#secDay').getBoundingClientRect();if(r.top>innerHeight*.7)requestAnimationFrame(()=>$('#secDay').scrollIntoView({behavior:smooth(),block:'start'}))}}
+ if(scroll&&tab==='home'&&innerWidth<1100){const r=$('#secDay').getBoundingClientRect();if(r.top>innerHeight*.7||r.top<0)requestAnimationFrame(()=>$('#secDay').scrollIntoView({behavior:smooth(),block:'start'}))}}
 // 주차: 월요일 시작, 그 달 첫 월요일이 든 주가 1주차
 const wkLabel=mon=>{const sun=new Date(mon);sun.setDate(mon.getDate()+6);return[`${mon.getMonth()+1}월 ${Math.ceil(mon.getDate()/7)}주차`,`${mon.getMonth()+1}/${mon.getDate()}–${sun.getMonth()+1}/${sun.getDate()}`]};
 const WDF=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
