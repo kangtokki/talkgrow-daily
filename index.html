@@ -747,14 +747,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </section>
 
   <section class="mysec" id="secPlus">
-   <div class="sech"><h3>TalkyGrow Plus</h3><span class="soon">출시 예정</span></div>
+   <div class="sech"><h3>질문팩</h3><small>🥕로 열기</small></div>
    <div class="card plus">
-    <h3><img src="logo-wordmark.png" alt="TalkyGrow" width="675" height="125"><em>Plus</em></h3>
-    <ul>
-     <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><div>AI 코치 피드백<span>기본 코치 피드백은 지금 무료로 사용 중이에요. 더 똑똑한 AI 코치는 준비 중</span></div></li>
-     <li><svg class="i" viewBox="0 0 24 24"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><div>발음 점수<span>단어별 정확도와 강세를 점수로 확인</span></div></li>
-     <li><svg class="i" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9z"/></svg><div>클라우드 백업<span>폰을 바꿔도 기록과 토끼가 그대로</span></div></li>
-    </ul>
     <div class="packs" id="packs"></div>
    </div>
   </section>
@@ -2877,8 +2871,8 @@ function renderCheckin(){
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
  // 전원 퀘스트 (v81)
  const quest=mk('div','quest'+(q.win?' win':''));
- const qt=mk('div','qtop');qt.append(mk('span','qi','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qn',`${q.done.length}/${q.total}명 완료`));
- quest.append(qt,mk('p','qb',q.win?'🎉 전원 퀘스트 달성! 모두에게 🥕+2':'전원 달성 시 모두에게 🥕+2 보너스 · 쉬어가는 사람은 인원에서 빼요'));
+ const qt=mk('div','qtop');qt.append(mk('span','qi','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qn',q.win?'달성!':'🥕+2'));
+ quest.append(qt,mk('p','qb',q.win?'🎉 오늘 전원이 인증했어요! 모두에게 🥕+2 보너스를 드렸어요':'전원이 인증하면 모두 🥕+2 · 😴 쉬어가는 사람은 인원에서 빼요'));
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const me=q.all.find(x=>x.me);
  const foot=mk('div','chkfoot');
@@ -3120,7 +3114,7 @@ function closeMember(){$('#memPage').hidden=true;document.body.style.overflow=''
 $('#memX').onclick=closeMember;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#memPage')&&!$('#memPage').hidden)closeMember()});
 $('#friendPill').onclick=()=>go('feed');
-function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState();t.textContent=`친구 ${q.done.length}/${q.total}명 오늘 완료`}
+function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState();t.textContent=`오늘 ${q.done.length}/${q.total}명 인증`}
 document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.feedtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));feedMode=b.dataset.fd;feedQ=null;renderFeed()});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
@@ -4086,6 +4080,8 @@ function fragSentence(t){
 function correctText(text,segs){
  const raw=text.replace(/\s+/g,' ').trim();if(!raw)return{sents:[],items:[],plain:''};
  const rude=softRude(raw),ko=koToEn(rude.out),t=ko.out;
+ // 전체 문장에서 먼저 다듬은 경우(비속어·한국어), 어느 문장이든 그 이유를 함께 보여 준다
+ const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];
  // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다
  if(isFragmented(t)){
   const sug=fragSentence(t),why=[];
@@ -4095,8 +4091,7 @@ function correctText(text,segs){
   return{sents:[coach],items:[{me:raw,coach,why:[...new Set(why)].slice(0,2)}],plain:sug,frag:true}
  }
  const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
- sl.forEach(x=>{const raw0=x.s,rn=softRude(raw0),s0=rn.out,ed=[],why=[];let m;
-  if(rn.n)why.push(RUDE_WHY);
+ sl.forEach(x=>{const raw0=x.s,s0=raw0,ed=[],why=gwhy.slice();let m;
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
@@ -4113,7 +4108,7 @@ function correctText(text,segs){
    if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}}
    else segsOut=[{t:ex,mark:true}];void base}
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
-  sents.push(segsOut);if(why.length)items.push({me:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
+  sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function renderFix(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
@@ -4244,7 +4239,7 @@ function wordCard(w,opts={}){
   if(memo)d.append(mk('p','wmemo',memo));
   const mb=mk('button','wmem'+(memo?' on':''),'✏️ 메모');
   mb.setAttribute('aria-label',w.en+' 메모 추가/수정');mb.setAttribute('aria-pressed',String(!!memo));
-  mb.onclick=()=>openMemo();top.prepend(mb);
+  mb.onclick=()=>openMemo();top.append(mb);
   let ed=null;
   function openMemo(){
    if(ed){ed.classList.remove('hide');const t=ed.querySelector('textarea');t&&t.focus();return}
@@ -4590,7 +4585,6 @@ function renderSeeReal(){
   bd.append(mk('p',null,dr?'오늘 사진을 담아뒀어요. 30초만 말하면 올라가요':'사진 한 장 찍고 30초만 말해 보세요. 오늘 올리면 친구들의 진짜 순간이 열려요'));
   const btn=mk('button','srbtn',dr?'💾 이어서 30초 말하기':'📸 찍고 30초 말하기'); btn.onclick=dr?openSrDraft:srGo;
   row.append(bd,btn); box.append(row);
-  if(dr){const chip=mk('button','srdraft','💾 담아 둔 사진 있어요 · 이어 말하기');chip.onclick=openSrDraft;box.append(chip)}
  }
 }
 function srGo(){
@@ -4676,7 +4670,7 @@ const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload
 const closeDlg=id=>{const d=document.getElementById(id);if(!d)return;if(d.close)d.close();else d.removeAttribute('open')};
 function openSrPick(){
  const dr=srDraft(),b=$('#srPickDraft');
- if(b){b.classList.toggle('has',!!dr);const sub=$('#srPickDraftSub');
+ if(b){b.classList.toggle('has',!!dr);b.disabled=!dr;const sub=$('#srPickDraftSub');
   if(sub)sub.textContent=dr?'오늘 담아 둔 사진이 있어요 · 30초만 말하면 올라가요':'아직 담아 둔 사진이 없어요'}
  const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
@@ -5090,6 +5084,7 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .srpickbtn.ghost{background:var(--sunk)}
 .srpickbtn.has{border-color:var(--sun);background:var(--sunlite)}
 .srpickbtn.has b{color:var(--suntx)}
+.srpickbtn:disabled{opacity:.55;cursor:default}
 
 /* 단어장 메모 */
 .wmem{font-size:11px;font-weight:800;color:var(--mute);background:var(--sunk);border:1px solid var(--line);
