@@ -2523,7 +2523,7 @@ function chkCell(m){
   const on=socNudged(m.id);
   const n=mk('button','nudge'+(on?' on':''),on?'찌름 ✓':'👋 콕 찌르기');
   n.setAttribute('aria-label',m.name+'님에게 콕 찌르기');
-  n.onclick=()=>{const v=!socNudged(m.id);setNudge(m.id,v);toast(v?`${m.name}님에게 영어 1분 말하기 콕 찌르기를 보냈어요!`:`${m.name}님 콕 찌르기를 취소했어요`);renderFeed()};
+  n.onclick=()=>{const v=!socNudged(m.id);setNudge(m.id,v);toast(v?`${m.name}님에게 영어 1분 말하기 콕 찌르기를 보냈어요!`:`${m.name}님 콕 찌르기를 취소했어요`);renderCheckin()};
   cell.append(n);
  }else{
   const b=mk('button','nudge','👋 나도 1분');
@@ -2667,7 +2667,7 @@ function footEl(x){
   const b=mk('button','react'+(myr[k]?' on':''));
   b.append(document.createTextNode(emo+' '),mk('b',null,String((base[k]||0)+(myr[k]?1:0))));
   b.setAttribute('aria-pressed',String(!!myr[k]));
-  b.onclick=()=>{const r=st.social.reactions[id]=st.social.reactions[id]||{};if(r[k])delete r[k];else r[k]=1;saveSt();renderFeed()};
+  b.onclick=()=>{const r=st.social.reactions[id]=st.social.reactions[id]||{};if(r[k])delete r[k];else r[k]=1;saveSt();const on=!!r[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=String((base[k]||0)+(on?1:0))};
   f.append(b);
  });
  const say=mk('button','fsay','🎙️ 나도 이 주제로 말하기');
