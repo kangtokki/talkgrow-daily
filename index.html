@@ -5562,7 +5562,7 @@ function srCtl(x,opt){
  const bPick=mk('button');bPick.type='button';bPick.innerHTML=IC.plus;bPick.title='표현 줍기';bPick.setAttribute('aria-label','표현 단어장에 줍기');
  const bSay=mk('button');bSay.type='button';bSay.innerHTML=IC.mic;bSay.title='쉐도잉';bSay.setAttribute('aria-label','이 표현으로 쉐도잉');
  const sync=()=>{
-  bSpd.textContent=S.rate===1?'1×':'0.8×';
+  bSpd.textContent='0.8×';
   bSpd.classList.toggle('on',S.rate!==1);bSpd.setAttribute('aria-pressed',String(S.rate!==1));
   bLoop.classList.toggle('on',S.loop);bLoop.setAttribute('aria-pressed',String(S.loop));
   bMode.classList.toggle('on',S.mode==='c');bMode.setAttribute('aria-pressed',String(S.mode==='c'));
@@ -6519,7 +6519,7 @@ async function stuRecord(btn,wave,note){
 .msbh b{font-size:15px;font-weight:800;letter-spacing:-.03em}
 .msbh span{font-size:12.5px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
 .mstrack{height:10px;border-radius:999px;background:#EDF1F8;overflow:hidden;margin:12px 0 10px}
-.mstrack i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6E93FF,#2453D6);box-shadow:0 0 14px rgba(36,83,214,.35);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.mstrack i{display:block;height:100%;min-width:8px;border-radius:999px;background:linear-gradient(90deg,#6E93FF,#2453D6);box-shadow:0 0 14px rgba(36,83,214,.35);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .msb p{margin:0;font-size:12px;color:var(--mute);font-weight:600}
 .msb p b{color:var(--ink);font-weight:800}
 
@@ -6544,7 +6544,12 @@ async function stuRecord(btn,wave,note){
 .srcard{width:258px;padding:0;border:0;border-radius:24px;overflow:hidden;background:#0B1120;box-shadow:0 18px 40px rgba(11,17,32,.22);gap:0}
 .srcard .srph{border-radius:0;aspect-ratio:4/5;background:#0B1120}
 .srcard .srph img{filter:saturate(1.04)}
-.srcard .srph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,20,0) 30%,rgba(6,10,20,.44) 58%,rgba(6,10,20,.9) 100%);pointer-events:none}
+.srcard .srph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,10,20,0) 30%,rgba(6,10,20,.44) 58%,rgba(6,10,20,.9) 100%);pointer-events:none}
+/* 하단은 블러로 사진을 늘어뜨린다 (애플뮤직·랭플릭스식) */
+.srcard .srph::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;z-index:1;pointer-events:none;
+ -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);mask-image:linear-gradient(180deg,transparent,#000 55%)}
+.srcard.wait .srph::before{display:none}
 .srcard.wait .srph::after,.srcard.wait .srph img{display:none}
 .srcard .srph .srname{top:10px;left:10px;z-index:2;background:rgba(12,18,32,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:10.5px}
 .srcard .srph .srname .fav2{background:#fff}
@@ -6643,6 +6648,17 @@ async function stuRecord(btn,wave,note){
 .srbtn{border-radius:999px;min-height:42px;box-shadow:0 3px 0 var(--lip),0 10px 20px rgba(36,83,214,.2)}
 .srbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
 .srthumb{border:0;box-shadow:0 2px 8px rgba(30,45,80,.12)}
+
+/* ---- 하단 탭: 떠 있는 글래스 필 바 (현재 탭은 코발트 알약) ---- */
+.tabbar{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 28px);max-width:402px;bottom:calc(12px + env(safe-area-inset-bottom));
+ z-index:9;display:flex!important;justify-content:space-between;gap:4px;padding:7px;border:0;border-radius:26px;
+ background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
+ box-shadow:0 10px 32px rgba(21,27,38,.16),0 0 0 1px rgba(21,27,38,.04)}
+.tabbar a{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;min-height:50px;padding:0;border-radius:19px;
+ font-size:10.5px;font-weight:700;color:#9AA2B4;letter-spacing:-.01em;transition:background .18s,color .18s}
+.tabbar a[aria-current=page]{color:#fff;background:linear-gradient(180deg,#3062E8,#2453D6);box-shadow:0 6px 16px rgba(36,83,214,.3)}
+.tabbar a[aria-current=page] .ti{fill:#fff}
+.tabbar .dexn{top:6px;left:calc(50% + 9px)}
 
 /* ---- 퀵 버튼: 이모지 대신 라인 아이콘 ---- */
 .quickrow{border-top:1px solid #EAEEF6;margin-top:20px;padding-top:16px}
