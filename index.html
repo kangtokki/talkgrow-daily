@@ -651,8 +651,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
   <section class="card chk" id="chkBoard" aria-label="오늘의 스터디 인증"></section>
-  <section class="card srFeed" id="srFeed" aria-label="SeeReal 오늘의 순간"></section>
   <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="rec" aria-selected="true">추천</button><button role="tab" data-fd="fol" aria-selected="false">친구</button><button role="tab" data-fd="guild" aria-selected="false">🏆 길드</button></div>
+  <section class="card srFeed" id="srFeed" aria-label="SeeReal 오늘의 순간"></section>
   <div class="flist" id="feedList"></div>
   <p class="fend">친구의 표현을 담고 같은 주제로 한 번 더 말해 보세요. 말할수록 말이 늘어요.</p>
  </div>
@@ -1998,7 +1998,7 @@ body{padding-bottom:0}
 .srcard .fexrow .et b{font-size:11px}.srcard .fexrow .et span{font-size:9.5px}
 .srcard .fexrow .add,.srcard .fexrow .sayx{font-size:9.5px;padding:3px 6px;width:auto;height:auto}
 .srwrap{position:relative}
-.srwrap.locked .srrowh{filter:blur(9px) saturate(.75);pointer-events:none;user-select:none}
+.srwrap.locked .srrowh{filter:blur(9px) saturate(.75);pointer-events:none;user-select:none;max-height:252px;overflow-y:hidden}
 .srlock{position:absolute;inset:0;display:grid;place-items:center;padding:6px 14px;background:linear-gradient(180deg,rgba(251,247,238,.35),rgba(251,247,238,.92) 60%)}
 .srlockin{display:grid;gap:7px;justify-items:center;text-align:center;max-width:280px}
 .srlockin .lk{font-size:24px;line-height:1}
@@ -2829,7 +2829,9 @@ function renderFeed(){
  feedMode=fsel?fsel.dataset.fd:'rec';
  const sub=$('#feedHeadSub');
  if(sub)sub.textContent=feedMode==='fol'?'팔로우한 친구들의 말하기':feedMode==='guild'?'같이 준비하는 오픽 길드':'영어로 말하는 스터디';
- renderCheckin();renderSeeRealFeed();renderExamBits();
+ renderCheckin();renderExamBits();
+ const srBox=$('#srFeed');if(srBox)srBox.hidden=feedMode==='guild';
+ if(feedMode!=='guild')renderSeeRealFeed();
  const box=$('#feedList');if(!box)return;box.textContent='';
  if(feedMode==='guild'){renderGuild();return}
  if(feedQ){renderSharedList(box);return}
