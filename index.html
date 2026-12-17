@@ -2364,7 +2364,10 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])
 function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
 // 피드 (수정 요청 05 6장): 2단계(서버, 로그인) 전까지 자리만. 알림 받기는 st.feedWaitlist만 저장
 function renderFeed(){$('#feedBunny').innerHTML=myRabbit(stageOf(econ().xp),{mood:'carrot'});const b=$('#feedWait');b.textContent=st.feedWaitlist?'✓ 알림 신청했어요':'알림 받기';b.disabled=!!st.feedWaitlist;
- $('#feedSub').textContent=document.querySelector('.feedtabs [aria-selected=true]').dataset.fd==='fol'?'팔로우한 멤버의 말하기가 여기에 모여요. 피드가 열리면 멤버를 찾아 팔로우할 수 있어요.':'멤버들이 올린 말하기 카드에 공감하고, 서로의 표현을 단어장에 담을 수 있게 준비하고 있어요.'}
+ // 탭 표시가 비어 있으면 '추천'을 기본으로 (예전에는 null.dataset에서 콘솔 오류가 났다)
+ let fsel=document.querySelector('.feedtabs [aria-selected=true]');
+ if(!fsel){const fr=document.querySelector('.feedtabs button[data-fd="rec"]');if(fr){fr.setAttribute('aria-selected','true');fsel=fr}}
+ $('#feedSub').textContent=fsel&&fsel.dataset.fd==='fol'?'팔로우한 멤버의 말하기가 여기에 모여요. 피드가 열리면 멤버를 찾아 팔로우할 수 있어요.':'멤버들이 올린 말하기 카드에 공감하고, 서로의 표현을 단어장에 담을 수 있게 준비하고 있어요.'}
 $('#feedWait').onclick=()=>{st.feedWaitlist=true;saveSt();renderFeed();toast('피드가 열리면 알려 드릴게요')};
 document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.feedtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));renderFeed()});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
