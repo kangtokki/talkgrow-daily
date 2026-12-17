@@ -4398,6 +4398,7 @@ function srCard(m){
  bo.setAttribute('aria-pressed','true'); bc.setAttribute('aria-pressed','false');
  const setMode=v=>{ bo.setAttribute('aria-pressed',String(v==='o')); bc.setAttribute('aria-pressed',String(v==='c')); tx.textContent=v==='o'?s.text:(s.fix||s.text) };
  bo.onclick=()=>setMode('o'); bc.onclick=()=>setMode('c');
+ tr.append(bo,bc);
  const bar=mk('div','srbar'), pp=mk('button','pp'); pp.innerHTML=PLAY_SVG; pp.setAttribute('aria-label',m.name+' SeeReal 듣기');
  const bars=mk('div','srbars');
  for(let i=0;i<13;i++){ const b=mk('i'); b.style.height=(5+((i*7)%9))+'px'; bars.append(b) }
