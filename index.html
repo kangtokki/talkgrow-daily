@@ -660,6 +660,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <!-- ===== 피드 탭: 오늘 스터디 인증 + 친구들의 말하기 (2026-12-17 은진님) ===== -->
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
+  <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
   <section class="card chk" id="chkBoard" aria-label="오늘의 스터디 인증"></section>
   <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="room" aria-selected="true">내 스터디 방</button><button role="tab" data-fd="all" aria-selected="false">전체 피드</button><button role="tab" data-fd="guild" aria-selected="false">🏆 길드</button></div>
   <section class="card srFeed" id="srFeed" aria-label="SeeReal 오늘의 순간"></section>
@@ -672,6 +673,11 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="pagehead"><h2>마이페이지</h2></div>
   <div id="myTop"></div>
   <div class="card pastgot" id="pastGot" hidden></div>
+
+  <section class="mysec" id="secCarrot">
+   <div class="sech"><h3>말하기 종류별 당근</h3><small>투데이 토픽 · SeeReal · OPIc</small></div>
+   <div class="card carrotbd" id="carrotBd"></div>
+  </section>
 
   <section class="mysec" id="secBanner">
    <div class="sech"><h3>내 배너 · 영어 좌우명</h3><small>당근으로 여는 여행 핫스팟</small></div>
@@ -2407,6 +2413,42 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 #sNudge{position:absolute;left:0;right:0;top:calc(100% + 10px);margin:0 auto;max-width:300px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 12px;border-radius:12px;background:rgba(249,180,58,.16);border:1px solid rgba(249,180,58,.55);color:#FFE3AC;font-size:12px;font-weight:700;line-height:1.45;word-break:keep-all;animation:nudgeIn .3s ease-out both;z-index:2}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mid>div{position:relative}
+/* ---------- v98: 말하기 종류별 당근 3칸 ---------- */
+.carrotbd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 11px 11px}
+.carrotbd .cbt{display:grid;justify-items:center;gap:2px;text-align:center;padding:9px 4px 8px;border-radius:13px;background:var(--mist);border:1px solid #E3E9F5}
+.carrotbd .cbt .e{font-size:15px;line-height:1}
+.carrotbd .cbt b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.carrotbd .cbt .n{font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.carrotbd .cbt small{font-size:8.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.carrotbd .cbfoot{grid-column:1/-1;margin:1px 0 0;font-size:9.5px;font-weight:600;color:var(--mute);text-align:center;line-height:1.5}
+
+/* ---------- v98: SeeReal 시리얼 토끼 아이콘 ---------- */
+.srh .sleo{width:30px;height:30px;border-radius:9px;background:none;box-shadow:none;overflow:visible;display:block;flex:none}
+.srh .sleo img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(30,45,80,.18))}
+
+/* ---------- v98: 주간 5인 챌린지 모드 · 100명 대비 필터 ---------- */
+.chkmode{margin:0 0 10px}
+.chkmode:empty{display:none}
+.cmode{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--card-sh)}
+.cmode .ci{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--bluesoft);font-size:15px;flex:none}
+.cmode .ct{flex:1;min-width:0;display:grid;gap:1px}
+.cmode .ct b{font-size:12.5px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cmode .ct small{font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.4;word-break:keep-all}
+.cmode .sw{flex:none;font-size:10.5px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.cmode.on .ci{background:var(--sunlite)}
+.cmode .pill{font-size:9px;font-weight:800;color:#2F7A52;background:#E4F5EA;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.cmode.off{background:linear-gradient(135deg,#F7FAFF,#fff)}
+.cmode .join{background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(36,83,214,.22)}
+.solo{padding:15px 14px 13px;display:grid;gap:9px;border-radius:18px;border:1.5px solid var(--line);background:linear-gradient(160deg,#F7FAFF,#fff)}
+.solo h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.025em}
+.solo p{margin:0;font-size:11.5px;color:var(--mute);font-weight:600;line-height:1.5;word-break:keep-all}
+.solo .row{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:var(--mist);border:1px solid #E3E9F5;font-size:11.5px;font-weight:700}
+.solo .row b{font-size:12px}
+.solo .btn{min-height:42px;font-size:13px}
+.filters{display:flex;gap:5px;margin:8px 0 2px;flex-wrap:wrap}
+.filters button{font-size:10.5px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--mute)}
+.filters button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+
 /* ---------- v97: 배너 · 영어 좌우명 ---------- */
 .homebn{margin:2px 0 0}
 .homebn:empty{display:none}
@@ -2604,6 +2646,8 @@ function normSt(){
  st.social.follow=[...new Set(st.social.follow.map(x=>OLD[x]||x).filter(x=>IDS.includes(x)))];
  if(!st.social.follow.length)st.social.follow=[...IDS];
  ['nudges','reactions','shared','quest'].forEach(k=>{if(!st.social[k]||typeof st.social[k]!=='object')st.social[k]={}});
+ st.social.challenge=Object.assign({on:true},st.social.challenge);
+ if(typeof st.social.challenge.on!=='boolean')st.social.challenge.on=true;
  // v81: 오늘 쉬어가기, 전원 퀘스트 보상 기록 / v95: 주간 티켓 {week,used,days}
  if(typeof st.restToday!=='string')st.restToday=null;
  if(!st.restWeeks||typeof st.restWeeks!=='object')st.restWeeks={week:null,used:0,days:[]};
@@ -2695,18 +2739,27 @@ const eventDays=ev=>[...doneDays()].filter(d=>d.startsWith(ev.id.slice(0,7))).le
 // - 하루 기본 1분 +1 / 3분 +2, 연속 보너스, 재도전 보너스 +1: 그날 한 번만
 // - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
 function econ(){
- const rec={};sessions.forEach(s=>{if(!s.takes||!s.takes.length||s.noCert)return;const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{},photo:false,ask:false,sr:false});if(s.mode===180)r.base=2;const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
+ const rec={},dcat={},dtg={};
+ sessions.forEach(s=>{if(!s.takes||!s.takes.length||s.noCert)return;
+  const cat=s.kind==='seereal'?'seereal':(s.mode===180||s.target)?'opic':'topic';
+  (dcat[s.date]||(dcat[s.date]=[])).push(cat);if(s.target)dtg[s.date]=1;
+  const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{},photo:false,ask:false,sr:false});
+  if(s.mode===180)r.base=2;const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
+  if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
+ // v98: 말하기 종류별 당근 합계 (투데이 토픽 / SeeReal / OPIc) + 연속·주간 보너스는 bonus
+ const catOf=d=>{const a=dcat[d]||[];if(a.includes('opic'))return 'opic';if(a.length&&a.every(x=>x==='seereal'))return 'seereal';return 'topic'};
  const shield=new Set(st.shop.shieldDays.filter(d=>!rec[d])); // 방패 날은 연속만 잇고 당근·총 연습일에는 안 들어간다
  const days=[...new Set([...Object.keys(rec),...shield])].sort();
- const parts={},mile={},runAt={};let xp=0,run=0,prev=null,best=0;
- const add=(d,l,a)=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a};
+ const parts={},mile={},runAt={},bd={topic:0,seereal:0,opic:0,bonus:0};let xp=0,run=0,prev=null,best=0;
+ const add=(d,l,a,cat='bonus')=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a;bd[cat]=(bd[cat]||0)+a};
  days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
-  if(rec[d]){add(d,rec[d].base===2?'3분 답변':(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':'1분 답변',rec[d].base);const b=streakBonus(run);if(b)add(d,'연속 보너스',b);if(rec[d].retry)add(d,'재도전 보너스',1);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1)}
-  if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run])}});
+  if(rec[d]){const c=catOf(d);add(d,rec[d].base===2?'3분 답변':(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':'1분 답변',rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
+  if(dtg[d])add(d,'OPIc 표현 미션',1,'opic');
+  if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
- const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10);weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5);perfect.push(w)}}
- st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount));
- return{xp,wallet:Math.max(0,xp-st.wallet.spent),parts,mile,weeks,perfect,best,runAt,rec,shield,wk};
+ const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10,'bonus');weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5,'bonus');perfect.push(w)}}
+ st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount,/SeeReal/.test(b.reason||'')?'seereal':'bonus'));
+ return{xp,wallet:Math.max(0,xp-st.wallet.spent),parts,mile,weeks,perfect,best,runAt,rec,shield,wk,bd};
 }
 const carrotsTotal=()=>econ().xp;
 function streakInfo(){
@@ -3089,6 +3142,13 @@ function useBanner(id){
  }else{st.banner.on=id;saveSt();toast('배너를 바꿨어요 · '+b.name)}
  renderHomeBanner();renderChips();renderMy();if(memId)renderMember();
 }
+function renderCarrotBd(){
+ const box=$('#carrotBd');if(!box)return;const b=econ().bd||{topic:0,seereal:0,opic:0,bonus:0};
+ box.textContent='';
+ [['💬','투데이 토픽',b.topic,'1분 +1 · 3분 +2'],['🐰','SeeReal',b.seereal,'30초 +1 · 카메라 +1'],['🎯','OPIc',b.opic,'3분·표현 미션 +1']].forEach(([e,n,v,d])=>{
+  const t=mk('div','cbt');t.append(mk('span','e',e),mk('b',null,'🥕 '+v),mk('span','n',n),mk('small',null,d));box.append(t)});
+ box.append(mk('p','cbfoot','🔥 연속·주간 보너스 🥕 +'+b.bonus+'는 따로 쌓여요'));
+}
 // 프로필 띠 (수정 요청 05 2장): 토끼 얼굴, 이름, 총 N회 · 🔥 N일 연속 · 🥕 N
 function renderProf(e,k){
  $('#pAv').innerHTML=myRabbit(stageOf(e.xp),{still:true});$('#pName').textContent=st.profile.name||'나';
@@ -3150,7 +3210,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])
 function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
 // ================= 함께 말하기: 오늘 인증 보드 · 피드 · 친구 영어 페이지 (2026-12-17 은진님) =================
 // 친구 데이터는 social.js(window.SOCIAL_MEMBERS). 나의 인증 여부는 기록에서 실시간으로 (streakInfo().doneToday).
-let feedMode='room',feedTopic=null,memId=null;
+let feedMode='room',feedTopic=null,memId=null,feedFilter='new';
 const SOC=()=>window.SOCIAL_MEMBERS||[];
 const memberById=id=>SOC().find(m=>m.id===id)||null;
 const AV_IMG='assets/rabbit/base.webp';
@@ -3163,6 +3223,11 @@ function toggleFollow(id){const a=st.social.follow,i=a.indexOf(id);if(i<0)a.push
 const isFollowed=id=>st.social.follow.includes(id);
 // 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명
 const isResting=()=>st.restToday===todayKey();
+// v98: 이번 주 5인 챌린지 매칭 (ON) / 혼자 모드 (OFF). 기본은 도전(ON)
+const challengeOn=()=>!(st.social&&st.social.challenge&&st.social.challenge.on===false);
+function setChallenge(on){st.social.challenge=Object.assign({on:true},st.social.challenge);st.social.challenge.on=!!on;saveSt();renderFeed();renderHome();renderFriendPill();toast(on?'🏁 이번 주 5인 챌린지에 참여했어요 · 도전하는 5명만 매칭돼요':'🌿 혼자 모드로 바꿨어요 · 압박 없이 내 기록만 봐요')}
+const idleOf=m=>+((m&&m.idle)||0);
+const isSleeper=m=>idleOf(m)>=2;
 // v95: 😴 쉬어가기 주간 티켓 — 월~일 기준 2장. 다 쓰면 그날은 인증해야 한다 (광고·Plus 충전은 다음 단계)
 const REST_MAX=2;
 function restWeek(){const w=st.restWeeks=st.restWeeks||{week:null,used:0,days:[]};const wk=weekKey(todayKey());
@@ -3183,12 +3248,13 @@ function boardMembers(){
  const k=streakInfo();
  const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday,rest:isResting()};
  const all=[me,...SOC().map(m=>({...m,me:false}))];
- return [...all.filter(x=>x.done&&!x.rest),...all.filter(x=>!x.done&&!x.rest),...all.filter(x=>x.rest)]; // 한 사람 먼저, 아직 안 한 사람 다음, 쉬는 사람 맨 뒤
+ // 잠수(2일 연속 무응답) 멤버는 맨 뒤로 보내고 분모에서 뺀다 (questState)
+ return [...all.filter(x=>x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>!x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>x.rest&&!isSleeper(x)),...all.filter(x=>isSleeper(x))];
 }
 // v81: 전원 퀘스트 (쉬어가는 사람은 인원에서 빼서 친구들에게 부담을 주지 않는다)
 // v92: 보상(🥕+2)은 '오늘 실제로 인증한 사람'에게만. 내가 쉬어가기를 눌렀으면 나는 받지 않는다
 function questState(){
- const all=boardMembers(),active=all.filter(x=>!x.rest),done=active.filter(x=>x.done),me=all.find(x=>x.me);
+ const all=boardMembers(),active=all.filter(x=>!x.rest&&!isSleeper(x)),done=active.filter(x=>x.done),me=all.find(x=>x.me);
  const win=active.length>0&&done.length===active.length;
  const meWin=win&&!!me&&me.done&&!me.rest;
  return {all,active,done,n:done.length,total:active.length,win,meWin,me}
@@ -3201,12 +3267,14 @@ function grantQuest(){
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v95: 5명 칸은 다섯 줄 높이를 고정한다(아바타·이름·상태·불꽃). 배지는 아바타 위에 겹쳐 정렬을 건드리지 않는다
 function chkCell(m){
- const cell=mk('div','chkm '+(m.rest?'rest':m.done?'done':'todo'));
+ const cell=mk('div','chkm '+(isSleeper(m)?'rest':m.rest?'rest':m.done?'done':'todo'));
  const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
  const nm=mk('button','nmbtn',m.name);nm.title=m.name;nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
- const stp=mk('span','st '+(m.rest?'rest':m.done?'ok':'no'),m.rest?'😴 쉬어가기':m.done?'✅ 완료':'⏳ 미완료');
+ const sleep=isSleeper(m);
+ const stp=mk('span','st '+(sleep?'rest':m.rest?'rest':m.done?'ok':'no'),sleep?'💤 잠수':m.rest?'😴 쉬어가기':m.done?'✅ 완료':'⏳ 미완료');
  let last;
- if(m.rest)last=mk('span','slot');
+ if(sleep)last=mk('span','slot');
+ else if(m.rest)last=mk('span','slot');
  else if(m.done)last=m.streak?mk('span','fire','🔥 '+m.streak+'일'):mk('span','slot');
  else if(!m.me){
   const on=socNudged(m.id);
@@ -3244,8 +3312,37 @@ function ticketEl(){
  box.append(mk('p','tkhint',t.left?'티켓은 매주 월요일에 2장으로 새로 채워져요 · 다 쓰면 그날은 인증해야 해요':'🎟️ 이번 주 티켓을 다 썼어요 · <b>광고 보기·Plus로 충전</b>은 준비 중이에요'));
  return box;
 }
+function renderSolo(){
+ const k=streakInfo(),t=restTickets();
+ const card=mk('div','solo');
+ card.append(mk('h3',null,'🌿 혼자 모드'),mk('p',null,'압박 없이 내 캘린더와 전체 피드만 볼게요. 준비되면 이번 주 5인 챌린지에 다시 참여할 수 있어요'));
+ const row=mk('div','row');
+ row.append(mk('span',null,'🔥'),mk('b',null,k.doneToday?'오늘 인증 완료!':'오늘 아직 안 했어요'),mk('span',null,'· '+k.cur+'일 연속'));
+ card.append(row);
+ const b=mk('button','btn pri','🏁 이번 주 5인 챌린지 참여하기');b.onclick=()=>setChallenge(true);card.append(b);
+ card.append(ticketEl());
+ return card;
+}
+function renderChkMode(){
+ const box=$('#chkMode');if(!box)return;box.textContent='';
+ if(!tab||tab!=='feed')return;
+ const gv=document.querySelector('.feedtabs [aria-selected=true]');
+ if(gv&&gv.dataset.fd==='guild'){box.hidden=true;return}
+ box.hidden=false;
+ const on=challengeOn(),card=mk('div','cmode '+(on?'on':'off'));
+ const ic=mk('span','ci',on?'🏁':'🌿');
+ const ct=mk('div','ct'),b=mk('b');
+ b.append(document.createTextNode(on?'이번 주 5인 챌린지':'혼자 모드'));
+ if(on){const p=mk('span','pill','🛡 잠수 2일 자동 제외');b.append(p)}
+ ct.append(b,mk('small',null,on?'월~일 · 도전하는 5명만 매칭 · 쉬어가기·잠수 멤버는 분모에서 빠져요':'내 캘린더와 전체 피드만 · 언제든 다시 참여할 수 있어요'));
+ const sw=mk('button','sw'+(on?'':' join'),on?'혼자 하기':'참여하기');sw.type='button';
+ sw.setAttribute('aria-pressed',String(on));
+ sw.onclick=()=>setChallenge(!on);
+ card.append(ic,ct,sw);box.append(card);
+}
 function renderCheckin(){
  const box=$('#chkBoard');if(!box)return;box.textContent='';
+ if(!challengeOn()){box.append(renderSolo());return}
  const q=questState(),rest=isResting(),me=q.me;
  const h=mk('div','chkh'),l=mk('div');
  l.append(mk('h3',null,'오늘 스터디 인증'),mk('p',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
@@ -3274,6 +3371,15 @@ function toggleHomeChk(force){
 }
 function renderHomeChk(){
  const box=$('#homeChk');if(!box||box.hidden)return;box.textContent='';
+ if(!challengeOn()){
+  const card=mk('div','hchk'),top=mk('div','hchkh'),l=mk('div');
+  l.append(mk('b',null,'🌿 혼자 모드'),mk('small',null,'압박 없이 내 기록만 · 다시 참여는 피드에서'));
+  const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','접기');x.onclick=()=>toggleHomeChk(false);
+  top.append(l,x);card.append(top);
+  const k=streakInfo();card.append(mk('p','pressure',k.doneToday?'✅ 오늘 인증 완료 · 🔥 '+k.cur+'일 연속':'⏳ 오늘 아직 안 했어요 · 1분만 말해 봐요'));
+  const b=mk('button','btn pri','🏁 이번 주 5인 챌린지 참여하기');b.onclick=()=>{setChallenge(true);renderHomeChk()};card.append(b);
+  card.append(ticketEl());box.append(card);return;
+ }
  const q=questState(),me=q.me,rest=isResting(),mine=!!(me&&me.done&&!me.rest);
  const card=mk('div','hchk');
  const top=mk('div','hchkh'),l=mk('div');
@@ -3305,10 +3411,10 @@ function renderFeed(){
  feedMode=fsel?fsel.dataset.fd:'room';
  const sub=$('#feedHeadSub');
  if(sub)sub.textContent=feedMode==='room'?'같이 인증하는 내 스터디 방':feedMode==='guild'?'같이 준비하는 오픽 길드':'부담 없는 전체 피드';
- renderCheckin();renderExamBits();
+ renderCheckin();renderExamBits();renderChkMode();
  const guildView=feedMode==='guild',allView=feedMode==='all',board=$('#chkBoard'),srBox=$('#srFeed');
  if(board)board.hidden=guildView||allView;
- if(srBox)srBox.hidden=guildView||allView;
+ if(srBox)srBox.hidden=guildView||(allView&&feedFilter!=='sr');
  if(!guildView&&!allView)renderSeeRealFeed();
  const box=$('#feedList');if(!box)return;box.textContent='';
  if(feedMode==='guild'){renderGuild();return}
@@ -3316,11 +3422,21 @@ function renderFeed(){
  if(allView){
   const soft=mk('div','card softfeed');
   soft.append(mk('b',null,'🌱 전체 피드'),mk('p',null,'부담 없이 구경만 해도 돼요. 마음에 드는 표현은 담고, 응원(👏 🔥)만 눌러 주세요. 인증·퀘스트는 내 스터디 방에서 해요'));
+  const fr=mk('div','filters');
+  [['new','최신순'],['pop','인기 표현순'],['sr','SeeReal만']].forEach(([k,l])=>{
+   const b=mk('button',null,l);b.type='button';b.setAttribute('aria-pressed',String(feedFilter===k));
+   b.onclick=()=>{feedFilter=k;renderFeed()};fr.append(b)});
+  soft.append(fr);
   box.append(soft)
  }
  const it=feedItems();
- it.mine.forEach(x=>box.append(mineCard(x)));
- it.list.forEach(x=>box.append(feedCard(x)));
+ if(allView&&feedFilter==='sr'){
+  if(!box.querySelector('.srnote')){const n=mk('p','fempty srnote','📸 SeeReal만 모아 봐요 · 위의 오늘의 순간 카드에서 바로 듣고 표현을 주워 보세요');box.append(n)}
+ }else{
+  it.mine.forEach(x=>box.append(mineCard(x)));
+  if(allView&&feedFilter==='pop')it.list.sort((a,b)=>((b.e.clap||0)+(b.e.fire||0))-((a.e.clap||0)+(a.e.fire||0)));
+  it.list.forEach(x=>box.append(feedCard(x)));
+ }
  if(!box.children.length)box.append(mk('p','fempty','아직 공유한 기록이 없어요. 1분 말하고 피드에 공유해 보세요'));
 }
 // v95: 긴 글 대신 사진 + 형광펜 1문장. 전체 스크립트는 접어 둔다
@@ -3607,7 +3723,7 @@ $('#memX').onclick=closeMember;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#memPage')&&!$('#memPage').hidden)closeMember()});
 $('#friendPill').onclick=()=>toggleHomeChk();
 function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState(),me=q.me;
- t.textContent=`오늘 ${q.done.length}/${q.total}명 인증`;
+ t.textContent=challengeOn()?`오늘 ${q.done.length}/${q.total}명 인증`:(streakInfo().doneToday?'오늘 인증 완료 · 혼자 모드':'혼자 모드 · 오늘 1분');
  const dot=$('#fpillDot');if(dot)dot.hidden=!!(me&&(me.done||me.rest));}
 $('#mottoForm').onsubmit=ev=>{ev.preventDefault();const v=($('#mottoIn').value||'').replace(/\s+/g,' ').trim().slice(0,48);
  st.profile.motto=v;saveSt();renderHomeBanner();renderHome();if(memId)renderMember();renderBannerSec();
@@ -3635,7 +3751,7 @@ function renderMy(){
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  renderBook();renderVoice();renderAiRow();renderExamRows();
- renderBannerSec();
+ renderBannerSec();renderCarrotBd();
  if(!$('#myVer').textContent)fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/tgdaily-v(\d+)/);$('#myVer').textContent=m?'v'+m[1]:'-'}).catch(()=>{$('#myVer').textContent='오프라인'})}
 // 알림 (PWA): 정확한 예약 알림 대신, 앱을 열었을 때 알림 시간이 지났고 오늘 안 했으면 아이콘 배지
 function appBadge(k){if(!('setAppBadge' in navigator))return;try{const t=(st.notify.time||'20:30').split(':').map(Number),n=new Date(),late=n.getHours()*60+n.getMinutes()>=t[0]*60+t[1];
@@ -5190,7 +5306,8 @@ function renderSeeReal(){
  const box=$('#srHome'); if(!box)return; box.textContent='';
  const mine=srToday();
  const h=mk('div','srh');
- h.append(mk('span','sleo','⚡'),mk('b',null,'SeeReal · 오늘의 순간 30초 영어로'));
+ const ic=mk('span','sleo'),icim=new Image();icim.src='assets/seereal-bunny.png';icim.alt='';ic.append(icim);
+ h.append(ic,mk('b',null,'SeeReal · 오늘의 순간 30초 영어로'));
  const cl=mk('span','srclock'); cl.id='srClock'; cl.textContent=srLeftTxt(); h.append(cl);
  box.append(h);
  if(mine){
@@ -5280,7 +5397,8 @@ function renderSeeRealFeed(){
  const box=$('#srFeed'); if(!box)return; box.textContent='';
  const mine=srToday(), locked=seeRealLocked();
  const h=mk('div','srh');
- h.append(mk('span','sleo','⚡'),mk('b',null,'SeeReal · 오늘의 순간'));
+ const ic2=mk('span','sleo'),icim2=new Image();icim2.src='assets/seereal-bunny.png';icim2.alt='';ic2.append(icim2);
+ h.append(ic2,mk('b',null,'SeeReal · 오늘의 순간'));
  const cl=mk('span','srclock'); cl.id='srClockF'; cl.textContent=srLeftTxt(); h.append(cl);
  const pk=mk('button','srpeek',locked?'👀 미리보기':'🔒 잠그기');
  pk.setAttribute('aria-pressed',String(!locked));
