@@ -1856,7 +1856,8 @@ body{padding-bottom:0}
 .grass i.gl1{background:#d7e3ff}.grass i.gl2{background:var(--blue)}
 .grass i.today{outline:2px solid var(--sun);outline-offset:-2px}
 .grass i.empty{background:none}
-.grasslegend{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:10px;font-weight:700;color:var(--mute)}
+.grasslegend{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:10px;font-weight:700;color:var(--mute)}
+.grasslegend i:last-of-type{margin-right:2px}
 .grasslegend i{width:9px;height:9px;border-radius:2px;background:var(--sunk)}.grasslegend i.a{background:#d7e3ff}.grasslegend i.b{background:var(--blue)}
 .pgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 .pgrid2 .pt{aspect-ratio:1/1;overflow:hidden;border-radius:2px;background:var(--sunk)}
@@ -2683,14 +2684,17 @@ function memberData(id){
   const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('📷 '+(((s.prompts||[])[0])||'Photo Journal')):s.q,when:whenOf(s.ts),tag:s.kind==='photo'?'사진 일기':'오늘의 질문',text:(t.ai&&t.ai.corrected)||t.text||'',ex:[]}});
   return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries};
  }
- const m=memberById(id);return m?{...m,me:false}:null;
+ const m=memberById(id);return m?{...m,me:false,photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
+}
+function memDayLevel(d,day,today){
+ const pre=todayKey().slice(0,7);
+ if(d.me)return doneDays().has(pre+'-'+pad(day))?2:0;
+ if(day===today)return d.done?2:0;
+ const seed=(d.level*13+day*7+d.streak*5+d.id.length*3)%11;return seed<4?2:seed<8?1:0;
 }
 function thisMonthDays(d){
- const pre=todayKey().slice(0,7);
- if(d.me){return [...doneDays()].filter(k=>k.startsWith(pre)).length}
- // 친구는 예시 데이터라 규칙적으로 (연속이 길수록 촘촘하게) 채운다
- const now=new Date(),today=now.getDate();let c=0;
- for(let day=1;day<=today;day++){if(day===today&&!d.done)continue;const seed=(d.level*13+day*7+d.streak*5+d.id.length*3)%11;if(seed<4||day>today-3&&d.done)c++}
+ const today=new Date().getDate();let c=0;
+ for(let day=1;day<=today;day++)if(memDayLevel(d,day,today)===2)c++;
  return c;
 }
 function renderMember(){
@@ -2709,17 +2713,12 @@ function renderMember(){
  b.append(h);
  // 이번 달 잔디
  const now=new Date(),mo=now.getMonth(),today=now.getDate(),first=new Date(now.getFullYear(),mo,1).getDay();
- const doneSet=d.me?doneDays():null;
  const cards=mk('section','memcard'),mh=mk('div','mh');
  mh.append(mk('h3',null,'이번 달 출석'),mk('small',null,(mo+1)+'월 · '+thisMonthDays(d)+'일 인증'));
  const grid=mk('div','grass');
  for(let i=0;i<first;i++)grid.append(mk('i','empty'));
  for(let day=1;day<=today;day++){
-  const key=todayKey().slice(0,7)+'-'+pad(day);
-  let lvl;
-  if(d.me)lvl=doneSet.has(key)?2:0;
-  else if(day===today)lvl=d.done?2:0;
-  else{const seed=(d.level*13+day*7+d.streak*5+d.id.length*3)%11;lvl=seed<4?2:seed<8?1:0}
+  const lvl=memDayLevel(d,day,today);
   const cell=mk('i','gl'+lvl+(day===today?' today':''));
   cell.title=(mo+1)+'월 '+day+'일'+(lvl===2?' · 인증':lvl===1?' · 조금':' · 쉼');
   grid.append(cell);
