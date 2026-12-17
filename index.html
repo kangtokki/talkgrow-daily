@@ -2875,7 +2875,7 @@ function renderCheckin(){
  // 전원 퀘스트 (v81)
  const quest=mk('div','quest'+(q.win?' win':''));
  const qt=mk('div','qtop');qt.append(mk('span','qico','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qbadge',q.win?'달성!':'🥕+2'));
- quest.append(qt,mk('p','qdesc',q.win?'🎉 오늘 전원이 인증했어요! 모두에게 🥕+2 보너스를 드렸어요':'전원이 인증하면 모두 🥕+2 · 😴 쉬어가는 사람은 인원에서 빼요'));
+ quest.append(qt,mk('p','qdesc',q.win?'🎉 오늘 전원이 인증했어요! 모두에게 🥕+2를 드렸어요':'😴 쉬어가는 사람은 인원에서 빼요'));
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const me=q.all.find(x=>x.me);
  const foot=mk('div','chkfoot');
