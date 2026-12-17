@@ -1,0 +1,6 @@
+# GitHub Pages(Jekyll) 설정
+# ios/ 안의 깨진 심볼릭 링크(ios/App/CapApp-SPM/symlinks/capacitor-ios -> node_modules, 커밋 안 됨)를
+# Jekyll이 읽다가 빌드가 실패하므로 해당 폴더를 배포 대상에서 제외한다.
+exclude:
+  - ios
+  - node_modules
