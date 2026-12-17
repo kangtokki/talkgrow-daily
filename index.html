@@ -4128,8 +4128,11 @@ function renderFix(text){
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
   const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)});
  if(!c.frag){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
-  marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean);
-  const pick=marks.slice().sort((a,b)=>a.split(/\s+/).length-b.split(/\s+/).length)[0]||'';
+  marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean)
+   .map(a=>({a,n:a.split(/\s+/).length,at:sent.indexOf(a)})).filter(x=>x.at>=0);
+  // 짧은 교정을 먼저, 같은 길이면 문장 뒤쪽을 골라 빈칸이 문장 맨 앞에 오지 않게 한다
+  marks.sort((x,y)=>x.n-y.n||y.at-x.at);
+  const pick=marks.length?marks[0].a:'';
   return{sent,ans:pick}});
   const card=blankPractice(rows);if(card)L.append(card)}}
 function renderFixAI(A){
