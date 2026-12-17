@@ -22,8 +22,9 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   const out=document.getElementById('out'),f=document.getElementById('f');
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   f.src='../index.html?debug=1&test=nocert&ts='+Date.now()+'#home';
-  await new Promise(r=>f.addEventListener('load',r,{once:true}));
-  await wait(2600);
+  for(let i=0;i<450&&!(f.contentWindow.tgDebug&&f.contentWindow.tgDebug.testFinish&&f.contentWindow.document.querySelector('#qtext').textContent);i++) await wait(200);
+  if(!f.contentWindow.tgDebug){out.textContent='앱을 불러오지 못했어요 (시간 초과)';return}
+  await wait(500);
   const w=f.contentWindow,D=w.tgDebug,R={};
   try{
     D.clearToday(); await wait(80);

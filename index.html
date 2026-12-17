@@ -601,7 +601,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <button data-m="180" aria-pressed="false"><b>3분</b><span>🥕 2</span></button>
    </div>
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
-   <p class="note" id="startNote">15초 생각한 뒤 자동으로 녹음돼요</p>
+   <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼요</p>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -833,6 +833,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 </style>
 <div id="studio" class="studio" hidden role="dialog" aria-modal="true" aria-label="표현 연습 스튜디오"></div>
 <section id="session" hidden>
+ <div class="trig" id="sTrigger" aria-live="polite"></div>
  <div class="stop">
   <button class="close" id="cancel" aria-label="그만두기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <div class="phase" id="phase"></div>
@@ -844,7 +845,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
-    <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:15</b><span id="clockSub"></span></div></div>
+    <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:10</b><span id="clockSub"></span></div></div>
    <div class="meter" id="meter" hidden></div>
   </div>
  </div>
@@ -2616,7 +2617,7 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayKey=()=>key(new Date());
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 const WD=['일','월','화','수','목','금','토'];
-const PREP=15;
+const PREP=10;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
 // 레벨 (기획서 2.3): 누적 당근(XP) 기준 10레벨, 250 이후 100마다 별 1개
@@ -4431,7 +4432,7 @@ function renderPMode(){
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
- $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'15초 생각한 뒤 자동으로 녹음돼요';
+ $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'10초 생각한 뒤 자동으로 녹음돼요';
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작'}
 $('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
@@ -4459,9 +4460,20 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  $('#session').hidden=false;document.body.style.overflow='hidden';
  same||now?record():prep();
 }
+let trigT=null;
+// v122: 생각 시작 · 말하기 시작을 확실히 알리는 임팩트 타이포 (~0.9초)
+function showTrig(w1,w2,kind){
+ const el=$('#sTrigger');if(!el)return;
+ clearTimeout(trigT);
+ const tw=mk('span','tw');tw.append(mk('span','t1',w1),mk('span','t2',w2));
+ el.className='trig '+kind;el.textContent='';el.setAttribute('aria-label',w1+' '+w2);el.append(tw);
+ void el.offsetWidth;el.classList.add('on');
+ trigT=setTimeout(()=>{el.classList.remove('on');el.textContent='';el.removeAttribute('aria-label')},950);
+}
 function prep(){
  phase='prep';$('#phase').textContent='생각하는 중';$('#clockSub').textContent='말할 내용을 떠올려요';
  $('#sBtn').textContent='바로 녹음 시작';$('#shint').textContent='키워드 2~3개만 떠올려도 충분해요';
+ showTrig("Let's",'Think!','think');
  const hb=$('#hintBtn');hb.hidden=!st.shop.hints;hb.textContent=`힌트 키워드 보기 · ${st.shop.hints}개 남음`;
  meter.hidden=true;$('#ring').classList.remove('hot');
  // v96: 정적인 원 대신 고개를 까딱이는 생각하는 토끼 + 떠다니는 물음표
@@ -4472,6 +4484,7 @@ function prep(){
 }
 function record(){
  clearInterval(tmr);phase='rec';$('#hintBtn').hidden=true;
+ showTrig("Let's",'Start!','start');
  const S=$('#session');S.classList.remove('thinking');S.classList.add('recording');
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('span','rd'),document.createTextNode('녹음 중'));
@@ -6165,8 +6178,9 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    S.classList.toggle('thinking',m2==='prep');S.classList.toggle('recording',m2==='rec');
    const mb=$('#miniBunny');if(m2==='prep'&&mb&&!mb.querySelector('.bunq'))mb.append(mk('span','bunq','?'));
    $('#phase').textContent=m2==='prep'?'생각하는 중':'녹음 중';
-   $('#clock').textContent=m2==='prep'?'0:15':'1:00';
+   $('#clock').textContent=m2==='prep'?'0:10':'1:00';
    $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':'1분 답변';
+   showTrig("Let's",m2==='prep'?'Think!':'Start!',m2==='prep'?'think':'start');
    $('#sBtn').textContent=m2==='prep'?'바로 녹음 시작':'끝내기';
    $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해~':'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
@@ -6175,6 +6189,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬어가기 티켓을 '+w.used+'장 쓴 상태로 만들었어요 (테스트)')},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
+  trig(kind='think',hold=true){showTrig("Let's",kind==='think'?'Think!':'Start!',kind==='think'?'think':'start');if(hold){clearTimeout(trigT);const el=$('#sTrigger');el.classList.add('hold')}},
   // 테스트 하네스(tests/nocert-test.html)용: 가짜 녹음기로 finish()를 실제 흐름대로 실행하고 결과를 돌려준다
   async testFinish(fin=[],heard=true,id='test'){
    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6768,6 +6783,26 @@ async function stuRecord(btn,wave,note){
 .hqline p{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.035em;margin:8px 0 6px;color:#101623;word-break:keep-all;overflow-wrap:anywhere}
 .hqline p.long{font-size:24px;line-height:1.28}
 .hqline .act.ghost2{background:var(--sunk);border:0;color:#4A5468;font-size:12px;font-weight:800;padding:9px 14px;min-height:38px;justify-self:start}
+
+/* ---- v122: 생각 시작(Let's Think!) · 말하기 시작(Let's Start!) 임팩트 타이포 ---- */
+#sTrigger{position:absolute;left:0;right:0;top:32%;transform:translateY(-50%);display:grid;place-items:center;pointer-events:none;z-index:8;opacity:0}
+#sTrigger.on{opacity:1}
+#sTrigger .tw{position:relative;z-index:1;display:inline-flex;align-items:baseline;gap:.12em;font-family:var(--disp);font-weight:800;font-size:clamp(50px,15.5vw,66px);letter-spacing:-.045em;line-height:1;white-space:nowrap;transform-origin:50% 50%;filter:drop-shadow(0 10px 26px rgba(0,0,0,.45))}
+#sTrigger.on .tw{animation:trigPop .9s cubic-bezier(.2,.9,.25,1.2) both}
+#sTrigger::before{content:"";position:absolute;z-index:0;width:min(84vw,340px);height:min(84vw,340px);border-radius:50%;background:radial-gradient(circle,rgba(255,210,94,.32),rgba(255,210,94,0) 68%);opacity:0;transform:scale(.35)}
+#sTrigger.start::before{background:radial-gradient(circle,rgba(255,107,53,.38),rgba(255,107,53,0) 68%)}
+#sTrigger.on::before{animation:trigBurst .9s ease-out both}
+#sTrigger.think .t1{color:#fff}
+#sTrigger.think .t2{color:#FFD25E;text-shadow:0 4px 26px rgba(249,180,58,.55)}
+#sTrigger.start .t1{color:#8AB0FF;text-shadow:0 4px 26px rgba(70,120,255,.6)}
+#sTrigger.start .t2{color:#FF8B45;text-shadow:0 4px 28px rgba(255,107,53,.6)}
+@keyframes trigPop{0%{opacity:0;transform:scale(.32) rotate(-8deg)}25%{opacity:1;transform:scale(1.14) rotate(2.5deg)}42%{transform:scale(.93) rotate(-1.5deg)}60%{transform:scale(1.06) rotate(.8deg)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+@keyframes trigBurst{0%{opacity:0;transform:scale(.3)}22%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+/* 스크린샷 확인용 정지 상태 (디버그) */
+#sTrigger.hold{opacity:1}
+#sTrigger.hold .tw{animation:none!important;transform:scale(1.06) rotate(-1deg)}
+#sTrigger.hold::before{animation:none!important;opacity:.85;transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){#sTrigger.on .tw,#sTrigger.on::before{animation:none!important}#sTrigger.on .tw{transform:none}}
 </style>
 </body>
 </html>
