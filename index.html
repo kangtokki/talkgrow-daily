@@ -2468,11 +2468,31 @@ button.pressure:active{transform:translateY(1px)}
 .mcal .md.now:not(.done) .dn{box-shadow:inset 0 0 0 1.8px var(--blue);color:var(--bluetx);font-weight:900}
 .mcal .md.now.done .dn::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1.6px rgba(255,107,53,.28),0 0 10px rgba(255,107,53,.22);z-index:-2;pointer-events:none}
 .mcal .md.now::after{display:none}
-/* 마이/친구 영어 페이지의 이번 달 출석 달력 */
-.memcal{padding:2px 0 0}
-.memcal .mgrid{margin:0 -2px}
-.memcal .md{height:44px}
-.memcal .md .dn{font-size:14px}
+/* 마이/친구 영어 페이지: 케이크식 '이번 주 말하기 리듬' 카드 (v121.1 은진님 선택) */
+.wkrweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:2px 0 12px}
+.wkrd{display:grid;justify-items:center;gap:5px}
+.wkrd .dn{position:relative;isolation:isolate;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sunk);color:var(--mute);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.wkrd em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--mute);line-height:1}
+.wkrd.done .dn{background:none;color:#fff;font-weight:900;text-shadow:0 1px 1.5px rgba(150,45,8,.45)}
+.wkrd.done .dn .cdg{position:absolute;left:50%;top:calc(50% + 1px);width:36px;height:42px;transform:translate(-50%,-50%);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(200,72,20,.25))}
+.wkrd.done em{color:var(--suntx)}
+.wkrd.now:not(.done) .dn{background:none;box-shadow:inset 0 0 0 2px var(--blue);color:var(--bluetx);font-weight:900}
+.wkrd.now em{color:var(--blue);font-weight:800}
+.wkrd.now.done .dn::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1.6px rgba(255,107,53,.28),0 0 10px rgba(255,107,53,.22);z-index:-2;pointer-events:none}
+.wkrd.fut .dn{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:#C9CFDC;opacity:.8}
+.wkrd.fut em{opacity:.6}
+.wkrd.out{opacity:.45}
+.wkrgoal{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.wkrgh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.wkrgh>b{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.wkrgh span{font-size:11px;font-weight:700;color:var(--mute)}
+.wkrgh span b{color:var(--carrot-d);font-weight:900}
+.wkrbar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.wkrbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF9C5E,#FF6B35)}
+.wkrstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
+.wkrstats div{background:var(--sunk);border-radius:12px;padding:9px 4px 8px;display:grid;gap:2px;justify-items:center;text-align:center}
+.wkrstats b{font-size:15px;font-weight:900;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.wkrstats span{font-size:9.5px;font-weight:700;color:var(--mute);white-space:nowrap}
 /* 선택한 날: 칸 배경만 살짝 (동그라미 색은 그대로, 오늘은 이미 링이 있어서 생략) */
 .mcal .md.sel{background:rgba(36,83,214,.08);width:auto;height:42px;margin:0;border-radius:10px;outline:0;box-shadow:none;color:var(--ink)}
 .mcal .md.sel.done{background:rgba(36,83,214,.08);color:var(--ink);box-shadow:none}
@@ -3780,25 +3800,33 @@ function renderMember(){
   acts.append(f);h.append(acts)}
  b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));
  b.append(h);
- // v121: 이번 달 출석 — 파란 잔디 히트맵 대신 홈과 같은 월간 달력(진짜 당근 날짜 배지)
- const now=new Date(),yr=now.getFullYear(),mo=now.getMonth(),today=now.getDate(),first=new Date(yr,mo,1).getDay(),lastDay=new Date(yr,mo+1,0).getDate();
+ // v121.1: 이번 달 출석 자리 — 파란 잔디 대신 케이크식 '이번 주 말하기 리듬' 카드 (은진님 선택)
+ const now=new Date(),mo=now.getMonth(),today=now.getDate(),tk=todayKey(),ym=tk.slice(0,7);
+ const dow=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow),doneSet=doneDays();
+ const weekDone=dt=>{const kk=key(dt);if(kk>tk)return false;if(d.me)return doneSet.has(kk);return dt.getMonth()===mo?memDayLevel(d,dt.getDate(),today)===2:false};
+ const monthDays=thisMonthDays(d),GOAL=15,monthPct=Math.min(100,Math.round(monthDays/GOAL*100));
+ const secs=arr=>arr.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0);
+ const monthMin=d.me?Math.round(secs(sessions.filter(x=>x.date.startsWith(ym)))/60):Math.round(monthDays*1.4);
+ const totalMin=d.me?Math.round(secs(sessions)/60):Math.round(d.speaks*1.3);
+ const best=d.me?streakInfo().best:Math.max(d.streak,monthDays);
  const cards=mk('section','memcard'),mh=mk('div','mh');
- mh.append(mk('h3',null,'이번 달 출석'),mk('small',null,(mo+1)+'월 · '+thisMonthDays(d)+'일 인증'));
- const cal=mk('div','mcal memcal'),grid=mk('div','mgrid');
- WD.forEach((w,i)=>grid.append(mk('div','w'+(i===0?' sun':i===6?' sat':''),w)));
- for(let i=0;i<first;i++){const o=mk('div','md out');o.setAttribute('aria-hidden','true');grid.append(o)}
- for(let day=1;day<=lastDay;day++){
-  const kk=key(new Date(yr,mo,day)),lvl=memDayLevel(d,day,today),isT=day===today;
-  const cell=mk('div','md'+(isT?' now':'')+(day>today?' fut':'')+(lvl===2?' done':''));
+ mh.append(mk('h3',null,'이번 주 말하기 리듬'),mk('small',null,(mo+1)+'월 · '+monthDays+'일 인증'));
+ const wkr=mk('div','wkr'),week=mk('div','wkrweek');
+ for(let i=0;i<7;i++){
+  const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),kk=key(dt),ok=weekDone(dt),isT=kk===tk,isFut=kk>tk;
+  const cell=mk('div','wkrd'+(ok?' done':'')+(isT?' now':'')+(isFut?' fut':'')+(dt.getMonth()!==mo?' out':''));
   const dn=mk('span','dn');
-  if(lvl===2){dn.innerHTML=CARROT_SVG;dn.append(document.createTextNode(day));
-   if(d.me){const ph=photoOn(kk);if(ph){cell.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';dn.append(im)}}}
-  else dn.textContent=day;
-  cell.append(dn);
-  cell.title=(mo+1)+'월 '+day+'일'+(lvl===2?' · 인증':lvl===1?' · 조금':' · 쉼');
-  grid.append(cell);
+  if(ok){dn.innerHTML=CARROT_SVG;dn.append(document.createTextNode(dt.getDate()))}else dn.textContent=dt.getDate();
+  cell.append(dn,mk('em',null,WD[dt.getDay()]));
+  cell.title=`${dt.getMonth()+1}월 ${dt.getDate()}일`+(ok?' · 인증':isFut?' · 아직':isT?' · 오늘':' · 쉼');
+  week.append(cell);
  }
- cal.append(grid);cards.append(mh,cal);b.append(cards);
+ const goal=mk('div','wkrgoal'),gh=mk('div','wkrgh');gh.append(mk('b',null,'이달 목표'));
+ const gs=mk('span');gs.append(mk('b',null,monthDays+'일'),document.createTextNode(' / '+GOAL+'일 달성'));gh.append(gs);
+ const bar=mk('div','wkrbar'),fill=mk('i');fill.style.width=monthPct+'%';bar.append(fill);goal.append(gh,bar);
+ const stt=mk('div','wkrstats');
+ [[monthMin+'분','이번 달 말한 시간'],[totalMin+'분','총 말한 시간'],[best+'일','최장 연속']].forEach(([v,l])=>{const x=mk('div');x.append(mk('b',null,v),mk('span',null,l));stt.append(x)});
+ wkr.append(week,goal,stt);cards.append(mh,wkr);b.append(cards);
  // 사진 일기 3열
  const ps=mk('section','memcard'),ph=mk('div','mh');
  ph.append(mk('h3',null,'SeeReal'),mk('small',null,d.photos.length+'장'));
