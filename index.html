@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal</title>
 <meta name="description" content="TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal. 랜덤·공통 주제로 1분 말하고, 오픽 길드에서 같이 준비하고, 사진 한 장으로 30초를 말하는 SeeReal. 당근을 모아 토끼도 키워요">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F4F6FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TalkyGrow">
@@ -3776,7 +3776,7 @@ function recapPanel(s,open){
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
  if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:x.coach,ko:x.why}))}
+ else if(!fix&&orig){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
  if(fix)f.append(mk('p',null,fix));
  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
