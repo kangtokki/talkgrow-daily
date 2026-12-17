@@ -3022,8 +3022,8 @@ $('#save').onclick=async()=>{
 };
 $('#again').onclick=()=>{fx=null;closeDone();cur=ds;cur.mission='';startFlow(true)};
 // 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
-function fTab(t){document.querySelectorAll('.ftabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ft===t)));$('#fGram').hidden=t!=='gram';$('#fPhr').hidden=t!=='phr';if(t==='phr'&&typeof renderPhr==='function')renderPhr()}
-document.querySelectorAll('.ftabs button').forEach(b=>b.onclick=()=>fTab(b.dataset.ft));
+function fTab(t){document.querySelectorAll('.ftabs button[data-ft]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ft===t)));$('#fGram').hidden=t!=='gram';$('#fPhr').hidden=t!=='phr';if(t==='phr'&&typeof renderPhr==='function')renderPhr()}
+document.querySelectorAll('.ftabs button[data-ft]').forEach(b=>b.onclick=()=>fTab(b.dataset.ft));
 const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
 function setFv(v){st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';if(v==='orig')requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
