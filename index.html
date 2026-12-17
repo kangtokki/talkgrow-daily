@@ -4169,7 +4169,7 @@ function recapPanel(s,open){
  const box=mk('div','recap');
  const h=mk('div','rh');
  h.append(mk('span','rico','🎧'),mk('b',null,'내 녹음 · 교정 피드백'));
- if(s.noCert)h.append(mk('small',null,'15단어 미만 · 인증 아님'));
+ if(s.noCert)h.append(mk('small',null,((t.text||'').match(/[A-Za-z']+/g)||[]).length?'15단어 미만 · 인증 아님':'인식된 말 없음 · 인증 아님'));
  else if(takes.length>1)h.append(mk('small',null,takes.length+'개 중 1개'));
  const body=mk('div','blk');
  const chev=mk('button','rcmore chev',open?'▴':'▾');
@@ -4182,25 +4182,32 @@ function recapPanel(s,open){
  body.style.gap='8px';
  body.append(miniPlayer(t));
  const orig=(t.text||'').trim();
+ const wc=(orig.match(/[A-Za-z']+/g)||[]).length,noCert=!!s.noCert||wc<15;
  const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어요'));body.append(o);
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
  if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
- if(fix)f.append(mk('p',null,fix));
- if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
-  if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
- else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐 🐰'));
- if(praise)f.append(mk('p','pr','💬 '+praise));
+ if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'))}
+ else{
+  if(fix)f.append(mk('p',null,fix));
+  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
+   if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
+  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐 🐰'));
+  if(praise)f.append(mk('p','pr','💬 '+praise));
+ }
  body.append(f);
  const cta=mk('div','rcta');
- const again=mk('button','pri2','🎧 다시 듣기');
+ if(noCert){const retry=mk('button','pri2','🎙 다시 말하기');retry.onclick=()=>{renderHome();setTimeout(()=>startFlow(false),80)};cta.append(retry)}
+ const again=mk('button',noCert?null:'pri2','🎧 다시 듣기');
  again.onclick=()=>{const pb=body.querySelector('.mini button');if(pb)pb.click()};
  cta.append(again);
- const ph=(ai&&ai.phrases&&ai.phrases[0])||null;
- if(ph){const sp=mk('button',null,'🎙 이 표현으로 말하기');sp.onclick=()=>speakExpr(ph.en,ph.ko,s.q,'내 기록');cta.append(sp)}
- const rd=mk('button',null,'✍️ 내 말 다시 보기');rd.onclick=()=>openDone(s,false);cta.append(rd);
+ if(!noCert){
+  const ph=(ai&&ai.phrases&&ai.phrases[0])||null;
+  if(ph){const sp=mk('button',null,'🎙 이 표현으로 말하기');sp.onclick=()=>speakExpr(ph.en,ph.ko,s.q,'내 기록');cta.append(sp)}
+  const rd=mk('button',null,'✍️ 내 말 다시 보기');rd.onclick=()=>openDone(s,false);cta.append(rd);
+ }
  body.append(cta);
  box.append(body);
  return box;
@@ -4222,7 +4229,7 @@ function dayDetail(el,k,nav,home){
   if(home){
    const w=mk('div','hrec'),ql=mk('div','hqline');
    ql.append(mk('span','lb',isP0?(s.kind==='seereal'?'SEEREAL · 30초':'PHOTO JOURNAL'):"TODAY'S QUESTION"));
-   ql.append(mk('p',null,qt0||'오늘의 순간'));
+   const qp=mk('p',null,qt0||'오늘의 순간');qp.classList.toggle('long',(qt0||'').length>64);ql.append(qp);
    const lsn=mk('button','act ghost2','🔊 질문 듣기');lsn.onclick=()=>sayUS(qt0,null,lsn);
    ql.append(lsn);w.append(ql);
    if(isP0&&s.photo){const ph=new Image();ph.className='hph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';w.append(ph)}
@@ -4533,9 +4540,9 @@ function finish(){
  rec.onstop=()=>{setTimeout(()=>{
    const blob=new Blob(chunks,{type:mime});
    const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
-   // v96: 상용화 최소 발화 기준 — 받아쓰기 15단어 이상이어야 인증(당근·연속). 받아쓰기가 아예 없으면 말소리가 들렸는지로 판단한다
+   // v122: 상용화 최소 발화 기준 — 받아쓰기가 없거나 15단어 미만이면 마이크 음량과 무관하게 무조건 미인증(당근·연속 0)
    const words=(text.match(/[A-Za-z']+/g)||[]).length;
-   cur.words=words;cur.noCert=words>0?words<15:!heardVoice;heardVoice=false;
+   cur.words=words;cur.noCert=words<15;heardVoice=false;
    const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
    // 받아쓰기 final 결과 단위(말이 잠깐 멈춘 곳)를 문장 경계 후보로 같이 저장한다 (수정 요청 04 5.1 a)
    const segments=[...finals,interim].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -4574,8 +4581,8 @@ function openShortSaved(s,before){
  const words=s.words||0,started=words>=5;
  const w=mk('div','shortwrap');
  const bn=mk('div','bn');bn.innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'sad',still:true});
- w.append(bn,mk('h2',null,started?'오 첫 마디 좋다!':'엇, 너무 짧아서 못 들었어!'));
- w.append(mk('p','svsub',started?'🥕 15단어만 넘기면 오늘 당근 바로 챙겨줄게!':'🐰 3문장(15단어) 이상 들려주면 당근 줄게. 다시 가자!'));
+ w.append(bn,mk('h2',null,words===0?'인식된 말이 없어요!':started?'오 첫 마디 좋다!':'엇, 너무 짧아서 못 들었어!'));
+ w.append(mk('p','svsub',words===0?'영어로 3문장(15단어) 이상 말해야 당근을 받을 수 있어요':started?'🥕 15단어만 넘기면 오늘 당근 바로 챙겨줄게!':'🐰 3문장(15단어) 이상 들려주면 당근 줄게. 다시 가자!'));
  const m=mk('div','shortmeter'),tm=mk('div','tm'),fl=mk('i');fl.style.width=Math.max(3,Math.min(100,Math.round(words/15*100)))+'%';tm.append(fl);
  m.append(tm,mk('b',null,words+' / 15단어'));w.append(m);
  const tx=(s.takes&&s.takes[0]&&s.takes[0].text||'').trim();
@@ -4998,7 +5005,10 @@ function renderFix(text){
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
  const L=$('#fbList');L.textContent='';
  if(!c.plain){$('#fbH').textContent='';return}
- if(!c.items.length){$('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
+ const tw=(text.match(/[A-Za-z']+/g)||[]).length;
+ if(!c.items.length){
+  if(ds.noCert||tw<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
+  $('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
  $('#fbH').textContent='';$('#fbH').append('주요 피드백 ',mk('b',null,c.items.length+'개'),'를 알려드릴게요!');
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
@@ -5014,7 +5024,10 @@ function renderFix(text){
 function renderFixAI(A){
  const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
  const L=$('#fbList');L.textContent='';
- if(!A.items.length){$('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
+ if(!A.items.length){
+  const tw2=($('#tx').value.match(/[A-Za-z']+/g)||[]).length;
+  if(ds.noCert||tw2<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
+  $('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
  $('#fbH').textContent='';$('#fbH').append('AI 코치 피드백 ',mk('b',null,A.items.length+'개'),'를 알려드릴게요!');
  A.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag ai','AI 코치'),mk('b',null,it.fix));
@@ -5282,7 +5295,7 @@ function renderAI(){
  const tk=ds&&ds.takes[ti],text=$('#tx').value;
  if(!aiOk()||!tk||(!aiOf(tk,text)&&(text.match(/[A-Za-z']+/g)||[]).length<5)){box.hidden=true;return}
  box.hidden=false;const a=aiOf(tk,text);
- if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));box.append(h,mk('p','aipr',a.praise));return}
+ if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<15)?mk('p','small','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
  box.className='card aibox';
  if(aiState.busy){const r=mk('div','aiwait');r.innerHTML=myRabbit(stageOf(econ().xp),{still:true});r.append(mk('span',null,'🤔'));box.append(r,mk('p','aih','AI 코치가 답변을 읽고 있어요…'),mk('p','small','최대 15초쯤 걸려요'));return}
  if(tk.ai&&!a)box.append(mk('p','small','원본을 고쳐서 AI 교정 대신 기본 코치로 보여 드려요. 이 답변은 이미 AI 교정을 받았어요.'));
@@ -6716,6 +6729,14 @@ async function stuRecord(btn,wave,note){
 .qbtn{border:0;background:var(--surface);box-shadow:var(--card-sh2);border-radius:16px;min-height:52px;font-size:14px;font-weight:700;gap:8px}
 .qbtn .emo{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--bluesoft);color:var(--blue);font-size:13px}
 .qbtn .emo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- v122: 완료 후 TODAY'S QUESTION도 미완료 에디토리얼 히어로처럼 크게 ---- */
+.hrec{gap:12px}
+.hqline{background:var(--surface);border:0;border-radius:26px;padding:20px 20px 16px;box-shadow:var(--card-sh3);gap:4px}
+.hqline .lb{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--blue)}
+.hqline p{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.035em;margin:8px 0 6px;color:#101623;word-break:keep-all;overflow-wrap:anywhere}
+.hqline p.long{font-size:24px;line-height:1.28}
+.hqline .act.ghost2{background:var(--sunk);border:0;color:#4A5468;font-size:12px;font-weight:800;padding:9px 14px;min-height:38px;justify-self:start}
 </style>
 </body>
 </html>
