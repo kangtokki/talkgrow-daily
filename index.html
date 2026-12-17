@@ -5004,7 +5004,7 @@ function renderFix(text){
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
  const L=$('#fbList');L.textContent='';
- if(!c.plain){$('#fbH').textContent='';return}
+ if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
  const tw=(text.match(/[A-Za-z']+/g)||[]).length;
  if(!c.items.length){
   if(ds.noCert||tw<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
