@@ -16,7 +16,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   <iframe id="f" title="TalkyGrow 390px 테스트 화면"></iframe>
   <pre id="out">running…</pre>
 </div>
-<!-- 운영자 확인용: 받아쓰기가 없거나 15단어 미만일 때 무조건 미인증인지 실제 finish() 흐름으로 검사한다. 앱 화면 자체는 이 파일을 쓰지 않는다 -->
+<!-- 운영자 확인용: 받아쓰기가 없거나 15단어 미만일 때 무조건 미인증인지 실제 finish() 흐름으로 검사한다 (?debug=1 테스트 저장소만 사용). 앱 화면 자체는 이 파일을 쓰지 않는다 -->
 <script>
 (async()=>{
   const out=document.getElementById('out'),f=document.getElementById('f');
@@ -24,91 +24,33 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   f.src='../index.html?debug=1&test=nocert#home';
   await new Promise(r=>f.addEventListener('load',r,{once:true}));
   await wait(2600);
-  const w=f.contentWindow;
-  let R;
-  try{ R=await w.eval(`(async()=>{
-    const res={},sleep=ms=>new Promise(r=>setTimeout(r,ms));
-    tgDebug.clearToday(); await sleep(80);
-    const base={xp:econ().xp,parts:(econ().parts[todayKey()]||[]).length,done:doneDays().has(todayKey()),streak:streakInfo().cur};
-    res.base=base;
-    const realStopAll=stopAll,realStartFlow=startFlow;
-    stopAll=function(){};
-    const runFinish=async(fin,id)=>{
-      phase='rec'; finals=fin; interim=''; heardVoice=true; chunks=[]; dur=30; t0=performance.now()-5000;
-      cur={mission:'',id:id+'-'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'Daily Life',q:'What is your favorite hobby?',mode:60,takes:[],target:null};
-      rec={mimeType:'audio/webm',onstop:null,requestData(){},stop(){setTimeout(()=>this.onstop&&this.onstop(),0)}};
-      finish(); await sleep(1300);
-    };
+  const w=f.contentWindow,D=w.tgDebug,R={};
+  try{
+    D.clearToday(); await wait(80);
     // 1) 빈 받아쓰기 + 마이크 음량(heardVoice) true — 예전엔 음량 폴백으로 인증되던 경우
-    await runFinish([],'test-empty');
-    const e1=econ();
-    res.empty={noCert:cur.noCert,words:cur.words,savedVisible:!document.getElementById('saved').hidden,
-      h2:(document.querySelector('#saved h2')||{}).textContent,
-      sub:(document.querySelector('#saved .svsub')||{}).textContent,
-      go:document.getElementById('savedGo').textContent,
-      savedHasPraise:document.getElementById('saved').innerText.includes('오늘은 크게 고칠 거 없었어'),
-      xpDelta:e1.xp-base.xp,partsToday:(e1.parts[todayKey()]||[]).length,
-      doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur};
-    document.getElementById('saved').hidden=true;document.body.style.overflow='';
-    openDone(cur,false); await sleep(200);
-    res.empty.donePraise=document.getElementById('done').innerText.includes('오늘은 크게 고칠 거 없었어');
-    res.empty.doneGuide=document.getElementById('done').innerText.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?');
-    res.empty.doneAgainBtn=!!Array.from(document.querySelectorAll('#done button')).find(b=>b.textContent.trim()==='다시 말하기');
-    closeDone(); await sleep(100);
-    const rp=recapPanel(cur,true);document.body.append(rp);
-    res.empty.recapPraise=rp.innerText.includes('오늘은 크게 고칠 거 없었어');
-    res.empty.recapGuide=rp.innerText.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?');
-    res.empty.recapRetry=!!Array.from(rp.querySelectorAll('button')).find(b=>b.textContent.trim()==='🎙 다시 말하기');
-    rp.remove();
+    R.empty=await D.testFinish([],true,'empty');
     // 2) 15단어 미만 (8단어)
-    await runFinish(['I like to play the guitar on weekends.'],'test-short');
-    const e2=econ();
-    res.short={noCert:cur.noCert,words:cur.words,savedVisible:!document.getElementById('saved').hidden,
-      h2:(document.querySelector('#saved h2')||{}).textContent,
-      sub:(document.querySelector('#saved .svsub')||{}).textContent,
-      go:document.getElementById('savedGo').textContent,
-      savedHasPraise:document.getElementById('saved').innerText.includes('오늘은 크게 고칠 거 없었어'),
-      xpDelta:e2.xp-base.xp,partsToday:(e2.parts[todayKey()]||[]).length,
-      doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur};
-    document.getElementById('saved').hidden=true;document.body.style.overflow='';
-    openDone(cur,false); await sleep(200);
-    res.short.donePraise=document.getElementById('done').innerText.includes('오늘은 크게 고칠 거 없었어');
-    res.short.doneGuide=document.getElementById('done').innerText.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?')||document.getElementById('done').innerText.includes('단어만 인식됐어요');
-    closeDone(); await sleep(100);
-    const rp2=recapPanel(cur,true);document.body.append(rp2);
-    res.short.recapPraise=rp2.innerText.includes('오늘은 크게 고칠 거 없었어');
-    res.short.recapGuide=rp2.innerText.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?');
-    res.short.recapRetry=!!Array.from(rp2.querySelectorAll('button')).find(b=>b.textContent.trim()==='🎙 다시 말하기');
-    rp2.remove();
-    // 3) 2단어 — 재도전 화면 제목과 '다시 가자!' 동작
-    await runFinish(['Hello','there'],'test-tiny');
-    res.tiny={noCert:cur.noCert,words:cur.words,
-      h2:(document.querySelector('#saved h2')||{}).textContent,
-      sub:(document.querySelector('#saved .svsub')||{}).textContent,
-      go:document.getElementById('savedGo').textContent,
-      doneToday:doneDays().has(todayKey())};
-    let retryCalled=0;startFlow=function(){retryCalled++};
-    document.getElementById('savedGo').click(); await wait(260);
-    res.retry={called:retryCalled};
-    startFlow=realStartFlow;stopAll=realStopAll;
-    document.getElementById('saved').hidden=true;document.body.style.overflow='';
-    tgDebug.clearToday();renderHome();
-    return JSON.stringify(res);
-  })()`); }catch(e){ out.textContent='테스트 실행 오류: '+(e&&e.stack||e); return; }
+    R.short=await D.testFinish(['I like to play the guitar on weekends.'],true,'short');
+    // 3) 2단어 — 재도전 화면 문구와 '다시 가자!' 클릭 동작
+    R.tiny=await D.testFinish(['Hello','there'],true,'tiny');
+    R.retry=await D.testRetry();
+    D.clearToday(); w.eval('renderHome()');
+  }catch(e){ out.textContent='테스트 실행 오류: '+(e&&e.stack||e); return; }
   const A=[];
-  const chk=(name,cond)=>{A.push({name,pass:!!cond})};
-  chk('빈 받아쓰기 → noCert=true',R.empty.noCert===true);
-  chk('빈 받아쓰기 → 단어 0',R.empty.words===0);
-  chk('빈 받아쓰기 → 당근 0 (증가 0)',R.empty.xpDelta===0&&R.empty.partsToday===0);
-  chk('빈 받아쓰기 → 오늘 인증 안 됨',R.empty.doneToday===false&&R.empty.streakNow===R.base.streak);
-  chk('빈 받아쓰기 → 재도전 화면',R.empty.savedVisible&&R.empty.h2==='인식된 말이 없어요!'&&R.empty.sub==='영어로 3문장(15단어) 이상 말해야 당근을 받을 수 있어요'&&/다시 가자!/.test(R.empty.go));
-  chk('빈 받아쓰기 → 칭찬 문구 미노출(화면·피드백·리캡)',!R.empty.savedHasPraise&&!R.empty.donePraise&&!R.empty.recapPraise);
-  chk('빈 받아쓰기 → 피드백/리캡 안내 문구 + 다시 말하기',R.empty.doneGuide&&R.empty.doneAgainBtn&&R.empty.recapGuide&&R.empty.recapRetry);
-  chk('짧은 발화(8단어) → noCert=true · 당근 0 · 인증 안 됨',R.short.noCert===true&&R.short.words===8&&R.short.xpDelta===0&&R.short.partsToday===0&&R.short.doneToday===false&&R.short.streakNow===R.base.streak);
-  chk('짧은 발화 → 재도전 화면',R.short.savedVisible&&/다시 가자!/.test(R.short.go));
-  chk('짧은 발화 → 칭찬 문구 미노출',!R.short.savedHasPraise&&!R.short.donePraise&&!R.short.recapPraise);
-  chk('짧은 발화 → 피드백/리캡 안내 + 다시 말하기',R.short.doneGuide&&R.short.recapGuide&&R.short.recapRetry);
-  chk('2단어 → 재도전 화면 문구 + 다시 가자! 클릭 시 startFlow 호출',R.tiny.noCert===true&&R.tiny.h2==='인식된 말이 없어요!'&&R.tiny.sub==='영어로 3문장(15단어) 이상 말해야 당근을 받을 수 있어요'&&R.tiny.go==='🎙 다시 가자!'&&R.retry.called===1);
+  const chk=(name,cond)=>A.push({name,pass:!!cond});
+  const E=R.empty,S=R.short,T=R.tiny;
+  chk('빈 받아쓰기 → noCert=true',E.noCert===true);
+  chk('빈 받아쓰기 → 단어 0',E.words===0);
+  chk('빈 받아쓰기 → 당근 0 (증가 0, 오늘 배분 없음)',E.xpDelta===0&&E.partsToday===0);
+  chk('빈 받아쓰기 → 오늘 인증·연속·달력 미반영',E.doneToday===false&&E.streakNow===E.base.streak&&E.calTodayDone===false);
+  chk('빈 받아쓰기 → 재도전 화면 문구 + 다시 가자!',E.savedVisible&&E.h2==='인식된 말이 없어요!'&&E.sub==='영어로 3문장(15단어) 이상 말해야 당근을 받을 수 있어요'&&/다시 가자!/.test(E.go));
+  chk('빈 받아쓰기 → 칭찬 문구 미노출(재도전·피드백·리캡)',!E.savedPraise&&!E.donePraise&&!E.recapPraise);
+  chk('빈 받아쓰기 → 피드백/리캡 안내 문구 + 다시 말하기',E.doneGuide&&E.doneAgainBtn&&E.recapGuide&&E.recapRetry);
+  chk('짧은 발화(8단어) → noCert=true · 당근 0 · 인증/연속/달력 미반영',S.noCert===true&&S.words===8&&S.xpDelta===0&&S.partsToday===0&&S.doneToday===false&&S.streakNow===S.base.streak&&S.calTodayDone===false);
+  chk('짧은 발화 → 재도전 화면 + 다시 가자!',S.savedVisible&&/다시 가자!/.test(S.go));
+  chk('짧은 발화 → 칭찬 문구 미노출(재도전·피드백·리캡)',!S.savedPraise&&!S.donePraise&&!S.recapPraise);
+  chk('짧은 발화 → 피드백/리캡 안내 + 다시 말하기',S.doneGuide&&S.recapGuide&&S.recapRetry);
+  chk('2단어 → 재도전 화면 문구 + 다시 가자! 클릭 시 startFlow 1회',T.noCert===true&&T.h2==='인식된 말이 없어요!'&&T.sub==='영어로 3문장(15단어) 이상 말해야 당근을 받을 수 있어요'&&T.go==='🎙 다시 가자!'&&R.retry===1);
   const fails=A.filter(x=>!x.pass);
   out.innerHTML=(fails.length?'<span class="no">FAIL '+fails.length+' / '+A.length+'</span>':'<span class="ok">PASS '+A.length+' / '+A.length+'</span>')+'\n'+A.map(x=>(x.pass?'✓ ':'✗ ')+x.name).join('\n')+'\n\n'+JSON.stringify(R,null,1);
 })();
