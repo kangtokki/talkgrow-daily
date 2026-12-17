@@ -1915,23 +1915,15 @@ body{padding-bottom:0}
 .chk .cnt small{font-size:11px;font-weight:700;color:var(--mute);margin-left:2px;letter-spacing:0}
 .chkbar{height:7px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .chkbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#4d7cf0);transition:width .5s}
-.chkrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:3px 0 1px}
-.chkm{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.chkrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:1px 0 0}
+.chkm{display:grid;justify-items:center;gap:2px;text-align:center;min-width:0}
 .chkm .mav{width:50px;height:50px;border-radius:50%;overflow:hidden;background:var(--sunk);display:grid;padding:0;position:relative}
 .chkm .mav,.fh .av,.memh .av{position:relative;overflow:hidden}
 .chkm .mav img,.fh .av img,.memh .av img{position:absolute;left:50%;top:50%;width:190%;height:auto;transform:translate(-50%,-52%)}
-.chkm.done .mav{box-shadow:0 0 0 2.5px var(--blue);background:#fff}
-.chkm.todo .mav{outline:2px dashed #cbd2e0;outline-offset:2px;filter:grayscale(.9) opacity(.6)}
-.chkm .nmbtn{font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.1;padding:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chkm .st{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap;line-height:1.25}
-.chkm .st.ok{background:#e9f0ff;color:var(--blue)}
-.chkm .st.no{background:var(--sunk);color:var(--mute)}
-.chkm .fire{font-size:9.5px;font-weight:800;color:var(--suntx);background:var(--sunlite);padding:2px 6px;border-radius:999px;white-space:nowrap;line-height:1.25}
-.chkm .nudge{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--sunlite);color:var(--suntx);border:1px solid #f0dcae;white-space:nowrap;line-height:1.3}
-.chkm .nudge.on{background:var(--surface);color:var(--mute);border-color:var(--line)}
 .chkfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--mute)}
 .chkfoot .chkleft{font-variant-numeric:tabular-nums}
 .chkfoot .chkhint{color:var(--bluetx);font-weight:800}
+.chkfoot .chkcta{font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap;padding:0}
 /* 피드 카드 */
 .flist{display:grid;gap:12px;margin-top:12px}
 .fend{margin:16px 2px 0;font-size:11.5px;line-height:1.6;color:var(--mute);text-align:center}
@@ -1988,6 +1980,9 @@ body{padding-bottom:0}
 .memh .memstat span{font-size:10px;font-weight:700;color:var(--mute)}
 .memfollow{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 20px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(36,83,214,.24)}
 .memfollow.on{background:var(--surface);color:var(--mute);border:1.5px solid var(--line);box-shadow:none}
+.memacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.memfollow.nudgeb{background:var(--sunlite);color:var(--suntx);box-shadow:none;padding:0 14px;font-size:12px}
+.memfollow.nudgeb.on{background:var(--surface);color:var(--mute);border:1.5px solid var(--line)}
 .memcard{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:13px 13px 14px;margin-top:12px}
 .memcard .mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
 .memcard .mh h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
@@ -2251,32 +2246,38 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 /* ---------- 전신 토끼 아바타 (얼굴 크롭 제거: 귀부터 발까지) ---------- */
 .chkm .mav,.fh .av,.srwho .fav,.memh .av,.livecard .la{background:linear-gradient(180deg,#F8FAFF,#E7EEFB);overflow:hidden}
 .chkm .mav img,.fh .av img,.srwho .fav img,.memh .av img,.livecard .la img{position:static;left:auto;top:auto;width:100%;height:100%;transform:none;object-fit:contain;object-position:50% 100%;display:block}
-.chkm .mav{width:54px;height:62px;border-radius:17px;padding:3px 2px 1px;display:block;overflow:hidden}
-.chkm.done .mav{box-shadow:0 0 0 2.5px var(--blue)}
 .fh .av{width:42px;height:47px;border-radius:14px;padding:2px 1px 0}
 .srwho .fav{width:22px;height:24px;border-radius:8px;padding:1px}
 .memh .av{width:96px;height:108px;border-radius:26px;padding:5px 4px 2px}
 .pav{width:50px;height:54px;border-radius:16px;background:linear-gradient(180deg,#F8FAFF,#E7EEFB)}
 .pav .rv{position:absolute;inset:3px 2px 1px;transform:none;transform-origin:50% 100%}
 
-/* ---------- 스터디 인증 보드: 5명 줄 고정 높이 + 배지 오버레이 ---------- */
+/* ---------- 스터디 인증 보드 (v119): 노란 링=완료 · 회색 점선=미완료 · 😴=쉬어가기 ---------- */
 .chkrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.chkm{position:relative;display:grid;grid-template-rows:62px 15px 16px 19px 14px;gap:3px;align-items:start;justify-items:center;min-width:0}
-.chkm .badge{justify-self:center;height:14px;font-size:8px;padding:1px 6px 1px 5px;background:#fff;border-color:#DCE3F2;box-shadow:0 1px 3px rgba(30,45,80,.10);gap:3px}
+.chkm{position:relative;display:grid;grid-template-rows:58px 15px 16px 14px;gap:2px;align-items:start;justify-items:center;min-width:0}
+.chkm .avw{position:relative;display:block;width:52px;height:58px;border-radius:17px}
+.chkm .mav{width:100%;height:100%;border-radius:17px;padding:3px 2px 1px;display:block;overflow:hidden;outline:0;border:0}
+.chkm.done .avw{box-shadow:0 0 0 3px #F9B43A,0 4px 10px rgba(249,180,58,.18)}
+.chkm.done .mav{box-shadow:none;background:linear-gradient(180deg,#FFFDF6,#FFF3D6)}
+.chkm.todo .avw{outline:2px dashed #CBD3E2;outline-offset:2px}
+.chkm.todo .mav{filter:grayscale(.92) opacity(.55);background:linear-gradient(180deg,#F6F7FA,#ECEEF3)}
+.chkm.rest .avw{box-shadow:0 0 0 2px #DDE2EB}
+.chkm.rest .mav{filter:grayscale(.45) opacity(.82);background:linear-gradient(180deg,#F6F7FA,#ECEEF3)}
+.chkm .avtag{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #E4E8F0;display:grid;place-items:center;font-size:10px;line-height:1;box-shadow:0 1px 3px rgba(30,45,80,.12);pointer-events:none}
+.chkm .nmbtn{width:100%;height:15px;line-height:15px;font-size:11px;font-weight:800;letter-spacing:-.03em;text-align:center;padding:0;color:var(--ink)}
+.chkm.rest .nmbtn{color:var(--mute)}
+.chkm .meta{display:flex;align-items:center;justify-content:center;height:16px;line-height:16px;font-size:9.5px;font-weight:700;color:var(--mute);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chkm .fire{display:inline-flex;align-items:center;justify-content:center;height:16px;line-height:16px;font-size:9.5px;font-weight:800;color:var(--suntx);background:none;padding:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.chkm .badge{justify-self:center;height:13px;font-size:7.5px;padding:0 5px 0 4px;background:#fff;border-color:#E1E7F2;box-shadow:0 1px 2px rgba(30,45,80,.08);gap:3px}
 .chkm .badge .bdot{width:4px;height:4px}
-.chkm .badge .btx{font-size:8px;letter-spacing:.03em}
-.chkm .bslot{display:block;height:14px}
-.chkm .nmbtn{width:100%;height:15px;line-height:15px;font-size:11px;font-weight:800;letter-spacing:-.03em;text-align:center}
-.chkm .st{height:16px;line-height:12px;font-size:9px;padding:2px 6px;max-width:100%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:2px}
-.chkm .fire{height:17px;line-height:13px;font-size:9px;padding:2px 6px;max-width:100%;overflow:hidden;display:inline-flex;align-items:center}
-.chkm .nudge{font-size:9px;padding:2px 6px;height:18px;line-height:13px;display:inline-flex;align-items:center;gap:2px;max-width:100%;overflow:hidden}
-.chkm .slot{display:block;height:17px}
-.chkm.rest .mav{filter:grayscale(.35)}
+.chkm .badge .btx{font-size:7.5px;letter-spacing:.03em}
+.chkm .bslot{display:block;height:13px}
 @media (max-width:360px){
- .chkm{grid-template-rows:56px 14px 15px 18px 13px}
- .chkm .mav{width:48px;height:56px;border-radius:15px}
+ .chkm{grid-template-rows:52px 14px 15px 13px}
+ .chkm .avw{width:46px;height:52px;border-radius:15px}
+ .chkm .mav{border-radius:15px}
  .chkm .nmbtn{font-size:10px}
- .chkm .st,.chkm .fire,.chkm .nudge{font-size:8px;padding:1px 5px}
+ .chkm .fire,.chkm .meta{font-size:8.5px}
 }
 
 /* ---------- 홈 상단 인라인 인증 보드 (피드로 가지 않고 펼침) ---------- */
@@ -2295,15 +2296,20 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .hchkx{width:27px;height:27px;border-radius:999px;background:var(--sunk);color:var(--mute);font-size:12px;font-weight:800;flex:none;display:grid;place-items:center}
 .pressure{display:flex;align-items:center;gap:6px;margin:0;padding:8px 10px;border-radius:11px;background:linear-gradient(90deg,#FFF3E9,#FFF9F4);border:1px solid #FFD8C2;color:#B4470F;font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
 .pressure b{color:#8F3300;font-weight:800}
+button.pressure{width:100%;text-align:left;cursor:pointer}
+button.pressure:active{transform:translateY(1px)}
 .hchkfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;color:var(--mute)}
 .hchkfoot .goall{font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap}
 
-/* ---------- 주간 쉬어가기 티켓 ---------- */
-.ticket{display:grid;gap:6px;margin-top:9px}
-.ticket .tk{display:inline-flex;align-items:center;justify-self:start;gap:4px;font-size:10.5px;font-weight:800;color:var(--suntx);background:var(--sunlite);padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em}
+/* ---------- 주간 쉬어가기 티켓 (v119: 한 줄로 가볍게) ---------- */
+.ticket{display:grid;gap:4px;margin-top:0}
+.ticket .tkrow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ticket .tk{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:var(--suntx);background:var(--sunlite);padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em}
 .ticket .tk.out{background:#F1F4F9;color:var(--mute)}
-.restbtn[disabled]{opacity:.62;cursor:default;border-style:dashed}
-.ticket .tkhint{font-size:10px;font-weight:600;color:var(--mute);line-height:1.45}
+.ticket .restbtn{margin:0;width:auto;min-height:0;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mute);font-size:10.5px;font-weight:800;line-height:1.3;white-space:nowrap;cursor:pointer}
+.ticket .restbtn.on{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--bluesoft)}
+.ticket .restbtn[disabled]{opacity:.55;cursor:default;border-style:dashed}
+.ticket .tkhint{margin:0;font-size:9.5px;font-weight:600;color:var(--mute);line-height:1.45}
 .ticket .tkhint b{color:var(--blue);font-weight:800}
 
 /* ---------- 홈 오늘 기록: 녹음 + 교정 피드백 바로 펼침 ---------- */
@@ -3329,38 +3335,32 @@ function grantQuest(){
  st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
-// v95: 5명 칸은 다섯 줄 높이를 고정한다(아바타·이름·상태·불꽃). 배지는 아바타 위에 겹쳐 정렬을 건드리지 않는다
+// v119: 다섯 칸을 이름·연속일·배지만 남기고 다이어트. 상태는 아바타 테두리로 구분한다
+//  완료=노란 링(#F9B43A) · 미완료=회색 점선+흐린 토끼 · 쉬어가기=은은한 회색 실선+😴 코너
 function chkCell(m){
- const cell=mk('div','chkm '+(isSleeper(m)?'rest':m.rest?'rest':m.done?'done':'todo'));
- const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
- const nm=mk('button','nmbtn',m.name);nm.title=m.name;nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
  const sleep=isSleeper(m);
- const stp=mk('span','st '+(sleep?'rest':m.rest?'rest':m.done?'ok':'no'),sleep?'💤 잠수':m.rest?'😴 쉬어가기':m.done?'✅ 완료':'⏳ 미완료');
- let last;
- if(sleep)last=mk('span','slot');
- else if(m.rest)last=mk('span','slot');
- else if(m.done)last=m.streak?mk('span','fire','🔥 '+m.streak+'일'):mk('span','slot');
- else if(!m.me){
-  const on=socNudged(m.id);
-  const n=mk('button','nudge'+(on?' on':''),on?'찌름 ✓':'👋 콕 찌르기');
-  n.setAttribute('aria-label',m.name+'님에게 콕 찌르기');
-  n.onclick=()=>{const v=!socNudged(m.id);setNudge(m.id,v);toast(v?`${m.name}님에게 영어 1분 말하기 콕 찌르기를 보냈어요!`:`${m.name}님 콕 찌르기를 취소했어요`);renderCheckin();renderHomeChk()};
-  last=n;
- }else{
-  const b=mk('button','nudge','👋 나도 1분');
-  b.setAttribute('aria-label','홈에서 1분 말하고 오늘 인증하기');
-  b.onclick=()=>{go('home');toast('1분만 말하면 오늘 인증 완료!')};
-  last=b;
- }
- // v95: 배지는 맨 아래 고정 줄에만 — 있는 사람/없는 사람 모두 같은 높이라 가로선이 맞는다
- cell.append(av,nm,stp,last,m.badge?badgeEl(m.badge,'xs'):mk('span','bslot'));
+ const cell=mk('div','chkm '+(sleep?'rest':m.rest?'rest':m.done?'done':'todo'));
+ const avw=mk('span','avw');
+ const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
+ avw.append(av);
+ if(sleep)avw.append(mk('span','avtag','💤'));
+ else if(m.rest)avw.append(mk('span','avtag','😴'));
+ const nm=mk('button','nmbtn',m.name);nm.title=m.name;nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
+ let meta;
+ if(sleep)meta=mk('span','meta','잠수');
+ else if(m.rest)meta=mk('span','meta','쉬어가기');
+ else if(m.streak)meta=mk('span','fire','🔥 '+m.streak+'일');
+ else meta=mk('span','meta');
+ const bd=m.badge?badgeEl(m.badge,'xs'):null;
+ cell.append(avw,nm,meta,bd||mk('span','bslot'));
  return cell;
 }
 // 쉬어가기 티켓 줄 (피드 보드·홈 보드 공용)
 function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
- box.append(mk('span','tk'+(t.left?'':' out'),'🎟️ 이번 주 남은 티켓 '+t.left+'/'+t.max));
- const rb=mk('button','restbtn'+(rest?' on':''),rest?'😴 오늘 쉬는 중 · 다시 참여하기':t.left?'😴 오늘 쉬어가기':'🎟️ 이번 주 티켓 소진 — 오늘은 인증해야 해요');
+ const row=mk('div','tkrow');
+ row.append(mk('span','tk'+(t.left?'':' out'),'🎟️ 남은 티켓 '+t.left+'/'+t.max));
+ const rb=mk('button','restbtn'+(rest?' on':''),rest?'😴 쉬는 중 · 다시 참여':t.left?'😴 오늘 쉬어가기':'🎟️ 티켓 소진');
  rb.type='button';rb.setAttribute('aria-pressed',String(rest));
  rb.disabled=!rest&&!t.left;
  rb.setAttribute('aria-label','오늘 쉬어가기 (이번 주 남은 티켓 '+t.left+'장)');
@@ -3372,9 +3372,9 @@ function ticketEl(){
   toast(rest?(after.left<REST_MAX?`다시 함께해요! 티켓 1장을 돌려받았어요 (남은 티켓 ${after.left}/${REST_MAX})`:'오늘 다시 함께해요! 인증하면 🥕+2를 받을 수 있어요')
    :`😴 오늘은 쉬어가요 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 🥕+2도 받지 않아요`);
  };
- box.append(rb);
- if(t.left)box.append(mk('p','tkhint','티켓은 매주 월요일에 2장으로 새로 채워져요 · 다 쓰면 그날은 인증해야 해요'));
- else{const h=mk('p','tkhint');h.append(document.createTextNode('🎟️ 이번 주 티켓을 다 썼어요 · '),mk('b',null,'광고 보기·Plus로 충전'),document.createTextNode('은 준비 중이에요'));box.append(h)}
+ row.append(rb);box.append(row);
+ if(t.left)box.append(mk('p','tkhint','매주 월요일 2장 충전 · 다 쓰면 그날은 인증해요'));
+ else{const h=mk('p','tkhint');h.append(document.createTextNode('이번 주 티켓을 다 썼어요 · '),mk('b',null,'광고 보기·Plus로 충전'),document.createTextNode('은 준비 중이에요'));box.append(h)}
  return box;
 }
 function renderSolo(){
@@ -3421,7 +3421,8 @@ function renderCheckin(){
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const foot=mk('div','chkfoot');
  foot.append(mk('span','chkleft','⏱ '+socLeft()+' 남음'));
- foot.append(mk('span','chkhint',q.win?(me&&me.rest?'😴 오늘은 내가 쉬어가는 날 · 🥕+2 없음':'전원 인증 완료 🎉'):rest?'오늘은 쉬어가는 날 · 인원에서 빠지고 🥕+2도 못 받아요':me&&me.done?'내 인증 완료 · 친구를 기다려요':'아직 '+(q.total-q.done.length)+'명 남았어요'));
+ if(!rest&&me&&!me.done){const b=mk('button','chkcta','🔥 1분 말하고 인증 ›');b.type='button';b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
+ else foot.append(mk('span','chkhint',q.win?(me&&me.rest?'😴 오늘은 내가 쉬어가는 날 · 🥕+2 없음':'전원 인증 완료 🎉'):rest?'오늘은 쉬어가는 날 · 인원에서 빠지고 🥕+2도 못 받아요':me&&me.done?'내 인증 완료 · 친구를 기다려요':'아직 '+(q.total-q.done.length)+'명 남았어요'));
  box.append(h,bar,quest,row,foot,ticketEl());
  if(q.meWin&&grantQuest())toast('🎉 전원 퀘스트 달성! 오늘 인증한 사람에게 🥕+2를 드렸어요');
 }
@@ -3451,7 +3452,7 @@ function renderHomeChk(){
  l.append(mk('b',null,'오늘 스터디 인증 '+q.done.length+'/'+q.total),mk('small',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
  const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','인증 보드 접기');x.onclick=()=>toggleHomeChk(false);
  top.append(l,x);card.append(top);
- if(!mine&&!rest){const pr=mk('p','pressure');pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분만 말하면 나도 인증!'));card.append(pr)}
+ if(!mine&&!rest){const pr=mk('button','pressure');pr.type='button';pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분만 말하면 나도 인증!'));pr.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');pr.onclick=()=>{pmode='q';startFlow(false)};card.append(pr)}
  if(rest)card.append(mk('p','pressure','😴 오늘은 쉬어가는 날이에요 · 인원에서 빠지고 🥕+2도 받지 않아요'));
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);card.append(bar);
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
@@ -3744,8 +3745,14 @@ function renderMember(){
  const stats=mk('div','memstat');
  [[(d.streak>0?'🔥 ':'')+d.streak+'일','연속'],['🎙️ '+d.speaks,'총 말하기'],[thisMonthDays(d)+'일','이번 달']].forEach(([v,l])=>{const x=mk('div');x.append(mk('b',null,v),mk('span',null,l));stats.append(x)});
  h.append(stats);
- if(!d.me){const f=mk('button','memfollow'+(isFollowed(d.id)?' on':''),isFollowed(d.id)?'✓ 친구':'+ 팔로우');
-  f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+'님과 친구가 됐어요':d.name+'님 팔로우를 그만뒀어요')};h.append(f)}
+ if(!d.me){const acts=mk('div','memacts');
+  if(!d.done){const nd=socNudged(d.id);const nb=mk('button','memfollow nudgeb'+(nd?' on':''),nd?'찌름 ✓':'👋 콕 찌르기');
+   nb.type='button';nb.setAttribute('aria-label',d.name+'님에게 영어 1분 말하기 콕 찌르기');
+   nb.onclick=()=>{const v=!socNudged(d.id);setNudge(d.id,v);renderMember();renderCheckin();renderHomeChk();toast(v?d.name+'님에게 영어 1분 말하기 콕 찌르기를 보냈어요!':d.name+'님 콕 찌르기를 취소했어요')};
+   acts.append(nb)}
+  const f=mk('button','memfollow'+(isFollowed(d.id)?' on':''),isFollowed(d.id)?'✓ 친구':'+ 팔로우');
+  f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+'님과 친구가 됐어요':d.name+'님 팔로우를 그만뒀어요')};
+  acts.append(f);h.append(acts)}
  b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));
  b.append(h);
  // 이번 달 잔디
@@ -6020,8 +6027,7 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .restbtn{margin-top:10px;width:100%;min-height:40px;border-radius:11px;border:1px dashed var(--line);
  background:var(--surface);color:var(--mute);font-size:12.5px;font-weight:700;cursor:pointer}
 .restbtn.on{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--bluesoft)}
-.chkm.rest{opacity:.75}
-.chkm .st.rest{background:var(--sunk);color:var(--mute)}
+.chkm.rest{opacity:1}
 .softfeed{background:var(--sunk);border:1px dashed var(--line);padding:12px 14px;margin-bottom:12px}
 .softfeed b{font-size:13px;font-weight:800;color:var(--ink)}
 .softfeed p{margin:4px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}
