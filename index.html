@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TalkyGrow Daily</title>
-<meta name="description" content="매일 영어 질문 하나에 1분 말하고, 당근을 모아 토끼를 Golden Mic까지 키우는 TalkyGrow 스피킹 습관 앱">
+<title>TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal</title>
+<meta name="description" content="TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal. 랜덤·공통 주제로 1분 말하고, 오픽 길드에서 같이 준비하고, 사진 한 장으로 30초를 말하는 SeeReal. 당근을 모아 토끼도 키워요">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -125,6 +125,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .brand img{display:block;height:var(--lh);width:auto;mix-blend-mode:multiply}
 .brand .day{position:absolute;left:calc(100% + 6px);bottom:4px;line-height:1;font-weight:900;font-size:10px;letter-spacing:.08em;color:var(--bg);background:var(--edge);border-radius:999px;padding:3px 6px}
 @media (max-width:719px){.brand{margin-right:16px}.brand .day{left:auto;right:-16px;bottom:-5px;font-size:9px;padding:2px 6px}}
+.postag{margin:0 0 4px;font-size:11.5px;font-weight:800;color:var(--mute);letter-spacing:-.01em}
+.postag span{color:var(--blue)}
 /* 흰 배경 PNG 로고는 밝은 화면에서 multiply로 배경에 녹인다 (다크 모드 분기 없음) */
 .datechip{flex:none;font-size:13px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
 /* 홈 카드 3장(내 토끼 · 연속 기록 · 캘린더)은 같은 틀 (수정 요청 04 9장): 제목 줄 28px → 큰 숫자 줄 44px → 내용 → 바닥 줄(.cfoot) */
@@ -553,6 +555,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vToday">
  <h1 class="sr">TalkyGrow Daily</h1>
  <section class="prof" id="prof" aria-label="내 프로필">
+  <p class="postag">매일 1분 영어 스피킹 <span aria-hidden="true">&amp;</span> SeeReal</p>
   <div class="brandbar"><div class="brand"><img src="assets/logo-lockup.png" alt="TalkyGrow"></div>
    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button></div>
   <div class="prow">
@@ -637,7 +640,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <select id="wSort" aria-label="정렬"><option value="new">최근 저장순</option><option value="abc">가나다</option></select>
   </div>
   <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
-  <button class="wrev" id="wReview"><span class="emo" aria-hidden="true">🃏</span><span>오늘 복습</span></button>
+  <button class="wrev" id="wReview"><span class="emo" aria-hidden="true">🃏</span><span>카드 복습</span></button>
   <div class="wlist" id="wList"></div>
   <section class="mysec" id="secDex">
    <div class="sech"><h3>표현 카드 도감</h3></div>
@@ -651,7 +654,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
   <section class="card chk" id="chkBoard" aria-label="오늘의 스터디 인증"></section>
-  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="rec" aria-selected="true">추천</button><button role="tab" data-fd="fol" aria-selected="false">친구</button><button role="tab" data-fd="guild" aria-selected="false">🏆 길드</button></div>
+  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="room" aria-selected="true">내 스터디 방</button><button role="tab" data-fd="all" aria-selected="false">전체 피드</button><button role="tab" data-fd="guild" aria-selected="false">🏆 길드</button></div>
   <section class="card srFeed" id="srFeed" aria-label="SeeReal 오늘의 순간"></section>
   <div class="flist" id="feedList"></div>
   <p class="fend">친구의 표현을 담고 같은 주제로 한 번 더 말해 보세요. 말할수록 말이 늘어요.</p>
@@ -731,6 +734,17 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <a class="srow" href="privacy.html" target="_blank" rel="noopener"><div class="st"><b>개인정보 처리방침</b></div><span class="chev" aria-hidden="true">›</span></a>
    <div class="srow"><div class="st"><b>버전 정보</b></div><span class="small" id="myVer"></span></div>
   </div>
+
+  <section class="mysec" id="secMember">
+   <div class="sech"><h3>멤버십 · 개인정보</h3><small>Free / Plus</small></div>
+   <div class="card rows">
+    <button class="rowx" id="plusRow" type="button">
+     <span class="ri" aria-hidden="true">💎</span>
+     <span class="rt"><b>Plus 멤버십 &amp; 개인정보 안내</b><small>지금은 Free · Plus에서 달라지는 것, 내 사진·녹음이 어디 있는지</small></span>
+     <span class="rv">보기</span><span class="chev" aria-hidden="true">›</span>
+    </button>
+   </div>
+  </section>
 
   <section class="mysec" id="secPlus">
    <div class="sech"><h3>TalkyGrow Plus</h3><span class="soon">출시 예정</span></div>
@@ -1142,7 +1156,7 @@ body{padding-bottom:80px}
  <div class="rvbtns"><button class="btn ghost" id="aiNo">취소</button><button class="btn pri" id="aiYes">동의하고 교정 받기</button></div>
 </dialog>
 <dialog class="vdlg rvdlg" id="rvDlg" aria-labelledby="rvT">
- <div class="vdh"><b id="rvT">오늘 복습</b><button class="minibtn" id="rvX">닫기</button></div>
+ <div class="vdh"><b id="rvT">🃏 카드 복습</b><button class="minibtn" id="rvX">닫기</button></div>
  <div id="rvBody"></div>
 </dialog>
 
@@ -1152,8 +1166,18 @@ body{padding-bottom:80px}
  <div class="srpre" id="srPreShow"></div>
  <p class="srq">지금 이 순간을 30초 동안 영어로 말해 보세요.<br>무엇이 보이고, 무슨 생각이 드나요?</p>
  <button class="flink srhear" id="srPreHear" type="button">🔊 질문 듣기</button>
+ <button class="btn ghost block srkeep" id="srKeep" type="button">💾 사진만 먼저 담아두기</button>
+ <p class="small srkeephint">지하철·버스 안이면 사진만 담아 두고, 말할 수 있을 때 이어서 30초만 하면 돼요</p>
  <div class="rvbtns"><button class="btn ghost" id="srPreChange">다른 사진</button><button class="btn pri" id="srBegin">🎙 30초 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
+ <input type="file" id="srFileGal" accept="image/*" hidden>
+</dialog>
+<dialog class="vdlg srpick" id="srPick" aria-labelledby="srPickT">
+ <div class="vdh"><b id="srPickT">⚡ 오늘의 순간 사진</b><button class="minibtn" data-x="srPick">닫기</button></div>
+ <p class="small">지금 찍어도 되고, 이동 중이면 앨범에서 골라도 돼요. 사진만 먼저 담아 두고 말하기는 나중에 해도 돼요</p>
+ <button class="srpickbtn" id="srPickLive" type="button"><span class="emo" aria-hidden="true">📸</span><b>지금 찍기</b><small>LIVE · 카메라는 🥕+1 보너스</small></button>
+ <button class="srpickbtn" id="srPickGal" type="button"><span class="emo" aria-hidden="true">🖼️</span><b>앨범에서 고르기</b><small>GALLERY · 오늘 찍어 둔 사진</small></button>
+ <button class="srpickbtn ghost" id="srPickDraft" type="button"><span class="emo" aria-hidden="true">💾</span><b id="srPickDraftT">담아 둔 사진 이어 말하기</b><small id="srPickDraftSub">아직 담아 둔 사진이 없어요</small></button>
 </dialog>
 <dialog class="vdlg" id="examDlg" aria-labelledby="examT">
  <div class="vdh"><b id="examT">🎯 시험 목표 &amp; D-Day</b><button class="minibtn" data-x="examDlg">닫기</button></div>
@@ -1172,6 +1196,31 @@ body{padding-bottom:80px}
   <label class="fld"><span>등급</span><select id="bGrade"></select></label>
  </div>
  <button class="btn pri block" id="bAward">🏅 배지 받기</button>
+</dialog>
+<dialog class="vdlg plusdlg" id="plusDlg" aria-labelledby="plusT">
+ <div class="vdh"><b id="plusT">💎 Plus 멤버십 &amp; 개인정보</b><button class="minibtn" data-x="plusDlg">닫기</button></div>
+ <div class="plcur"><span class="plk">지금 플랜</span><b>Free</b><small>결제 정보 없음 · Plus는 출시 준비 중</small></div>
+ <table class="plt">
+  <thead><tr><th scope="col">기능</th><th scope="col">Free</th><th scope="col">Plus</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">AI 코치 교정</th><td>하루 1회</td><td>무제한 정밀 코칭</td></tr>
+   <tr><th scope="row">읽어주기 목소리</th><td>미리 녹음한 자연스러운 목소리</td><td>클라우드 고품질 음성 전체</td></tr>
+   <tr><th scope="row">OPIc 길드 방</th><td>1개 방</td><td>무제한 길드 방</td></tr>
+   <tr><th scope="row">발음 점수</th><td>—</td><td>단어별 정확도·강세</td></tr>
+   <tr><th scope="row">클라우드 백업</th><td>기기 안 저장</td><td>폰을 바꿔도 그대로</td></tr>
+  </tbody>
+ </table>
+ <div class="plpriv">
+  <b>🔒 내 사진과 녹음은 어디에 있나요?</b>
+  <ul>
+   <li>녹음·사진은 이 기기(브라우저)에만 저장돼요. 서버에 올리지 않아요</li>
+   <li>피드에 공유한 기록만 친구에게 보여요. 공유를 끄면 다시 나만 봐요</li>
+   <li>AI 교정은 받아쓰기 <b>글자</b>만 보내요. 녹음 파일과 사진은 보내지 않아요</li>
+   <li>마이 → 데이터 백업으로 언제든 내 기록을 파일로 내보낼 수 있어요</li>
+  </ul>
+  <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 보기 ›</a>
+ </div>
+ <p class="small">Plus는 아직 출시 전이에요. 출시하면 이 화면에서 바로 신청할 수 있어요</p>
 </dialog>
 <dialog class="vdlg wkdlg" id="wkDlg" aria-labelledby="wkT">
  <div class="vdh"><b id="wkT">📊 주간 내 문장 리포트</b><button class="minibtn" data-x="wkDlg">닫기</button></div>
@@ -2277,7 +2326,10 @@ function normSt(){
  // 함께 말하기 (2026-12-17): 팔로우한 친구, 오늘 콕 찔러 둔 친구, 내가 누른 반응, 피드에 공유한 내 기록
  st.social=Object.assign({follow:['minji','hyunwoo','sujin','taeho'],nudges:{},reactions:{},shared:{}},st.social);
  if(!Array.isArray(st.social.follow))st.social.follow=['minji','hyunwoo','sujin','taeho'];
- ['nudges','reactions','shared'].forEach(k=>{if(!st.social[k]||typeof st.social[k]!=='object')st.social[k]={}});
+ ['nudges','reactions','shared','quest'].forEach(k=>{if(!st.social[k]||typeof st.social[k]!=='object')st.social[k]={}});
+ // v81: 오늘 쉬어가기, 전원 퀘스트 보상 기록, SeeReal 사진만 먼저 담아두기
+ if(typeof st.restToday!=='string')st.restToday=null;
+ if(!('seerealDraft' in st))st.seerealDraft=null;
  // v74: 시험 목표·D-Day, 성적 인증 배지, SeeReal 미리보기(잠금 해제) 토글
  st.exam=Object.assign({type:'',grade:'',date:''},st.exam);
  st.examBadge=(st.examBadge&&st.examBadge.grade)?st.examBadge:null;
@@ -2762,7 +2814,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])
 function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
 // ================= 함께 말하기: 오늘 인증 보드 · 피드 · 친구 영어 페이지 (2026-12-17 은진님) =================
 // 친구 데이터는 social.js(window.SOCIAL_MEMBERS). 나의 인증 여부는 기록에서 실시간으로 (streakInfo().doneToday).
-let feedMode='rec',feedTopic=null,memId=null;
+let feedMode='room',feedTopic=null,memId=null;
 const SOC=()=>window.SOCIAL_MEMBERS||[];
 const memberById=id=>SOC().find(m=>m.id===id)||null;
 const AV_IMG='assets/rabbit/base.webp';
@@ -2774,20 +2826,33 @@ function setNudge(id,on){const k=todayKey(),n=st.social.nudges[k]=st.social.nudg
 function toggleFollow(id){const a=st.social.follow,i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);saveSt()}
 const isFollowed=id=>st.social.follow.includes(id);
 // 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명
+const isResting=()=>st.restToday===todayKey();
+function setRest(on){if(on)st.restToday=todayKey();else if(isResting())st.restToday=null;saveSt()}
 function boardMembers(){
  const k=streakInfo();
- const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday};
+ const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday,rest:isResting()};
  const all=[me,...SOC().map(m=>({...m,me:false}))];
- return [...all.filter(x=>x.done),...all.filter(x=>!x.done)]; // 한 사람 먼저, 아직 안 한 사람 뒤로
+ return [...all.filter(x=>x.done&&!x.rest),...all.filter(x=>!x.done&&!x.rest),...all.filter(x=>x.rest)]; // 한 사람 먼저, 아직 안 한 사람 다음, 쉬는 사람 맨 뒤
+}
+// v81: 전원 퀘스트 (쉬어가는 사람은 인원에서 빼서 친구들에게 부담을 주지 않는다)
+function questState(){
+ const all=boardMembers(),active=all.filter(x=>!x.rest),done=active.filter(x=>x.done);
+ return {all,active,done,n:done.length,total:active.length,win:active.length>0&&done.length===active.length}
+}
+function grantQuest(){
+ const k=todayKey();st.social.quest=st.social.quest||{};
+ if(st.social.quest[k]||!questState().win)return false;
+ st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:2,reason:'전원 퀘스트 달성'});saveSt();return true
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 function chkCell(m){
- const cell=mk('div','chkm '+(m.done?'done':'todo'));
+ const cell=mk('div','chkm '+(m.rest?'rest':m.done?'done':'todo'));
  const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
  const nm=mk('button','nmbtn',m.name);nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
- cell.append(av,nm,mk('span','st '+(m.done?'ok':'no'),m.done?'✅ 완료':'⏳ 미완료'));
+ cell.append(av,nm,mk('span','st '+(m.rest?'rest':m.done?'ok':'no'),m.rest?'😴 쉬어가기':m.done?'✅ 완료':'⏳ 미완료'));
  const bcell=m.badge?badgeEl(m.badge,'xs'):null;if(bcell)cell.append(bcell)
- if(m.done){if(m.streak)cell.append(mk('span','fire','🔥 '+m.streak+'일'))}
+ if(m.rest){}
+ else if(m.done){if(m.streak)cell.append(mk('span','fire','🔥 '+m.streak+'일'))}
  else if(!m.me){
   const on=socNudged(m.id);
   const n=mk('button','nudge'+(on?' on':''),on?'찌름 ✓':'👋 콕 찌르기');
@@ -2804,41 +2869,56 @@ function chkCell(m){
 }
 function renderCheckin(){
  const box=$('#chkBoard');if(!box)return;box.textContent='';
- const all=boardMembers(),done=all.filter(x=>x.done).length;
+ const q=questState(),rest=isResting();
  const h=mk('div','chkh'),l=mk('div');
  l.append(mk('h3',null,'오늘 스터디 인증'),mk('p',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
- const cnt=mk('b','cnt',done+'/'+all.length);cnt.append(mk('small',null,'명 완료'));
+ const cnt=mk('b','cnt',q.done.length+'/'+q.total);cnt.append(mk('small',null,'명 완료'));
  h.append(l,cnt);
- const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(done/Math.max(1,all.length)*100)+'%';bar.append(fill);
- const row=mk('div','chkrow');all.forEach(m=>row.append(chkCell(m)));
- const me=all.find(x=>x.me);
+ const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
+ // 전원 퀘스트 (v81)
+ const quest=mk('div','quest'+(q.win?' win':''));
+ const qt=mk('div','qtop');qt.append(mk('span','qi','🎯'),mk('b',null,'전원 퀘스트'),mk('span','qn',`${q.done.length}/${q.total}명 완료`));
+ quest.append(qt,mk('p','qb',q.win?'🎉 전원 퀘스트 달성! 모두에게 🥕+2':'전원 달성 시 모두에게 🥕+2 보너스 · 쉬어가는 사람은 인원에서 빼요'));
+ const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
+ const me=q.all.find(x=>x.me);
  const foot=mk('div','chkfoot');
  foot.append(mk('span','chkleft','⏱ '+socLeft()+' 남음'));
- foot.append(mk('span','chkhint',done===all.length?'전원 인증 완료 🎉':me&&me.done?'내 인증 완료 · 친구를 기다려요':'아직 '+(all.length-done)+'명 남았어요'));
- box.append(h,bar,row,foot);
+ foot.append(mk('span','chkhint',q.win?'전원 인증 완료 🎉':rest?'오늘은 쉬어가는 날 · 퀘스트 인원에서 빠졌어요':me&&me.done?'내 인증 완료 · 친구를 기다려요':'아직 '+(q.total-q.done.length)+'명 남았어요'));
+ const rb=mk('button','restbtn'+(rest?' on':''),rest?'😴 오늘 쉬는 중 · 다시 참여하기':'😴 오늘 쉬어가기');
+ rb.type='button';rb.setAttribute('aria-pressed',String(rest));
+ rb.setAttribute('aria-label','오늘 쉬어가기 토글');
+ rb.onclick=()=>{setRest(!rest);renderCheckin();renderFriendPill();
+  toast(rest?'오늘 다시 함께해요!':'오늘은 쉬어가요 · 퀘스트 인원에서 빠져서 친구들에게 부담이 없어요')};
+ box.append(h,bar,quest,row,foot,rb);
+ if(q.win&&grantQuest())toast('🎉 전원 퀘스트 달성! 모두에게 🥕+2 보너스를 드렸어요');
 }
-// 피드 카드: 추천 = 모두, 친구 = 팔로우한 사람 + 내가 공유한 기록
+// 피드 카드: 내 스터디 방 = 팔로우한 친구 + 내가 공유한 기록, 전체 피드 = 모두 (v81)
 function feedItems(){
  const mine=sessions.filter(s=>s.takes&&s.takes.length&&st.social.shared[s.id]).sort((a,b)=>b.ts-a.ts).slice(0,8).map(s=>({id:s.id,mine:true,s}));
  const theirs=[];
  SOC().forEach((m,mi)=>m.entries.forEach((e,ei)=>theirs.push({id:e.id,m,e,t:(e.when.indexOf('오늘')===0?0:1)*100+mi*10+ei})));
  theirs.sort((a,b)=>a.t-b.t);
- return{mine,list:feedMode==='fol'?theirs.filter(x=>isFollowed(x.m.id)):theirs};
+ return{mine,list:feedMode==='room'?theirs.filter(x=>isFollowed(x.m.id)):theirs};
 }
 function renderFeed(){
  let fsel=document.querySelector('.feedtabs [aria-selected=true]');
- if(!fsel){const fr=document.querySelector('.feedtabs button[data-fd="rec"]');if(fr){fr.setAttribute('aria-selected','true');fsel=fr}}
- feedMode=fsel?fsel.dataset.fd:'rec';
+ if(!fsel){const fr=document.querySelector('.feedtabs button[data-fd="room"]');if(fr){fr.setAttribute('aria-selected','true');fsel=fr}}
+ feedMode=fsel?fsel.dataset.fd:'room';
  const sub=$('#feedHeadSub');
- if(sub)sub.textContent=feedMode==='fol'?'팔로우한 친구들의 말하기':feedMode==='guild'?'같이 준비하는 오픽 길드':'영어로 말하는 스터디';
+ if(sub)sub.textContent=feedMode==='room'?'같이 인증하는 내 스터디 방':feedMode==='guild'?'같이 준비하는 오픽 길드':'부담 없는 전체 피드';
  renderCheckin();renderExamBits();
- const guildView=feedMode==='guild',board=$('#chkBoard'),srBox=$('#srFeed');
- if(board)board.hidden=guildView;
- if(srBox)srBox.hidden=guildView;
- if(!guildView)renderSeeRealFeed();
+ const guildView=feedMode==='guild',allView=feedMode==='all',board=$('#chkBoard'),srBox=$('#srFeed');
+ if(board)board.hidden=guildView||allView;
+ if(srBox)srBox.hidden=guildView||allView;
+ if(!guildView&&!allView)renderSeeRealFeed();
  const box=$('#feedList');if(!box)return;box.textContent='';
  if(feedMode==='guild'){renderGuild();return}
  if(feedQ){renderSharedList(box);return}
+ if(allView){
+  const soft=mk('div','card softfeed');
+  soft.append(mk('b',null,'🌱 전체 피드'),mk('p',null,'부담 없이 구경만 해도 돼요. 마음에 드는 표현은 담고, 응원(👏 🔥)만 눌러 주세요. 인증·퀘스트는 내 스터디 방에서 해요'));
+  box.append(soft)
+ }
  const it=feedItems();
  it.mine.forEach(x=>box.append(mineCard(x)));
  it.list.forEach(x=>box.append(feedCard(x)));
@@ -2903,7 +2983,7 @@ function playerEl(x){
  let mode='m',playing=false,rafId=0;
  const raw=()=>x.mine?((x.s.takes&&x.s.takes[0])||{}):null;
  const txt=()=>x.mine?((raw().ai&&raw().ai.corrected)||raw().text||''):(mode==='m'?x.e.text:x.e.fix);
- const est=()=>Math.max(2,Math.round(((txt().match(/[A-Za-z']+/g)||[]).length)*0.42+1));
+ const est=()=>socSecs(txt())||Math.max(2,Math.round(((txt().match(/[A-Za-z']+/g)||[]).length)*0.42+1));
  const reset=()=>{cancelAnimationFrame(rafId);playing=false;fill.style.width='0';time.textContent='0:00';pp.innerHTML=PLAY_SVG;pp.setAttribute('aria-label','재생')};
  const tick=(t0,d)=>{const f=()=>{const k=Math.min(1,(performance.now()-t0)/1000/d);fill.style.width=(k*100)+'%';time.textContent=fmt(Math.round(k*d));if(k<1&&playing)rafId=requestAnimationFrame(f)};f()};
  pp.onclick=()=>{
@@ -2912,7 +2992,7 @@ function playerEl(x){
   const d=est();tick(performance.now(),d);
   const me={stop:reset};socCur=me;
   const done=()=>{if(socCur===me){socCur=null;reset()}};
-  const spoken=()=>sayTxt(txt(),mode==='c'?st.voice:socGender(x),done);
+  const spoken=()=>socSay(txt(),mode==='c'?st.voice:socGender(x),done);
   if(x.mine&&mode==='m'&&raw().blob){const u=URL.createObjectURL(raw().blob);socAudio.src=u;
    socAudio.onended=()=>{URL.revokeObjectURL(u);done()};
    socAudio.onerror=()=>{URL.revokeObjectURL(u);spoken()};
@@ -3021,7 +3101,7 @@ function renderMember(){
  if(!d.entries.length)es.append(mk('p','mempty','아직 공유한 음성 일기가 없어요'));
  d.entries.forEach(e=>{
   const row=mk('div','mentry'),p=mk('button','mp');p.innerHTML=PLAY_SVG;p.setAttribute('aria-label',e.q+' 듣기');
-  p.onclick=()=>{socStop();p.classList.add('on');sayTxt(e.text,d.me?st.voice:(d.id==='hyunwoo'||d.id==='taeho'?'m':'f'),()=>p.classList.remove('on'))};
+  p.onclick=()=>{socStop();p.classList.add('on');socSay(e.text,d.me?st.voice:(d.id==='hyunwoo'||d.id==='taeho'?'m':'f'),()=>p.classList.remove('on'))};
   const tx=mk('div','mtx');tx.append(mk('b',null,e.q),mk('small',null,e.when+' · '+e.tag));
   if(e.ex&&e.ex.length){const ex=mk('div','mex');e.ex.forEach(x=>{
    const id=phId(x),b=mk('button',null,(st.words[id]?'✓ ':'+ ')+x.en);
@@ -3040,7 +3120,7 @@ function closeMember(){$('#memPage').hidden=true;document.body.style.overflow=''
 $('#memX').onclick=closeMember;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#memPage')&&!$('#memPage').hidden)closeMember()});
 $('#friendPill').onclick=()=>go('feed');
-function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const all=boardMembers(),done=all.filter(x=>x.done).length;t.textContent=`친구 ${done}/${all.length}명 오늘 완료`}
+function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState();t.textContent=`친구 ${q.done.length}/${q.total}명 오늘 완료`}
 document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.feedtabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));feedMode=b.dataset.fd;feedQ=null;renderFeed()});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
@@ -3381,15 +3461,32 @@ function loadVoicesQuiet(){try{const a=speechSynthesis.getVoices().filter(v=>/^e
 // 읽어주기 (수정 요청 04 7장). 순서: 미리 만든 MP3(assets/voice/<f|m>/<hash>.mp3, tools/make-voice.mjs) → 받아 둔 Kokoro(브라우저에서 생성) → 기기 시스템 목소리
 const vhash=t=>{t=String(t).replace(/\s+/g,' ').trim();let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)}; // tools/make-voice.mjs와 같은 계산
 let VIDX={};fetch('assets/voice/index.json').then(r=>r.ok?r.json():{}).then(j=>{VIDX=j||{};renderVoice()}).catch(()=>{});
+// v81: 피드·SeeReal·주간 리포트 문장은 assets/voice/social/ 에 따로 담는다 (tools/make-voice.mjs ②)
+let SVIDX={};fetch('assets/voice/social/index.json').then(r=>r.ok?r.json():{}).then(j=>{SVIDX=j||{}}).catch(()=>{});
 const vaudio=new Audio();let sayTok=0;
 function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}vaudio.pause()}
 function playUrl(url,fallback){const t=sayTok;let fb=false;const f=()=>{if(t===sayTok&&!fb){fb=true;fallback()}};vaudio.onerror=f;vaudio.src=url;vaudio.play().catch(e=>{if(e.name!=='AbortError')f()})}
 function sayUS(text,voice,btn){
  stopSay();
- if(!voice){const h=vhash(text);
-  if(VIDX[h]){playUrl(`assets/voice/${st.voice==='m'?'m':'f'}/${h}.mp3`,()=>saySys(text));return}
+ if(!voice){const h=vhash(text),g=st.voice==='m'?'m':'f';
+  if(VIDX[h]){playUrl(`assets/voice/${g}/${h}.mp3`,()=>saySys(text));return}
+  if(SVIDX[h]){playUrl(`assets/voice/social/${g}/${h}.mp3`,()=>saySys(text));return}
   if(st.kokoro){kokSay(text,btn);return}}
  saySys(text,voice)}
+// 피드·SeeReal·주간 리포트 읽어주기: social MP3 → 기기 목소리 (v81)
+function socSay(text,g,done){
+ if(!text||!text.trim()){toast('읽을 내용이 없어요');done&&done();return}
+ const h=vhash(text);
+ if(SVIDX[h]){
+  const t=++sayTok;
+  const fb=()=>{if(t===sayTok)sayTxt(text,g,done)};
+  socAudio.onended=()=>{if(t===sayTok)done&&done()};
+  socAudio.onerror=fb;
+  socAudio.src=`assets/voice/social/${g==='m'?'m':'f'}/${h}.mp3`;
+  socAudio.play().catch(e=>{if(e.name!=='AbortError')fb()});
+  return}
+ sayTxt(text,g,done)}
+const socSecs=text=>SVIDX[vhash(text)]||0;
 // Kokoro-82M (Apache-2.0)를 브라우저에서 돌린다. 설정에서 "자연스러운 목소리 받기"를 누른 사람만 (st.kokoro). 모델은 브라우저가 캐시한다
 const KOKORO_JS='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js',KVOICE={f:'af_heart',m:'am_michael'};
 const kok={tts:null,p:null,state:'off',pct:0};
@@ -3511,7 +3608,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라 주세요');return}
-   cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[],target:null};
+   cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[],target:null};
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'Photo Journal',q:'Photo Journal',mode:st.mode,takes:[],target:tg};
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
  const isP=cur.kind==='photo'||cur.kind==='seereal';$('#sq').hidden=isP;$('#sph').hidden=!isP;$('#sq').textContent=isP?'':cur.q;
@@ -3929,10 +4026,77 @@ function coach(text,secs,mode,q,segs){
 // ===== 교정본 (수정 요청 05 4.1): 서버 없이 규칙으로 고친다 =====
 // 문장마다 군말(um, uh) 빼기, 같은 단어 반복 빼기, coach-rules.js 문법, 원어민 말투, i → I, 첫 글자 대문자, 마침표, 끝나지 않은 문장은 예시로 잇기
 const FILL_RE=/\b(?:um+|uh+|uhm|er+|hmm+|ah+)\b[,.]?\s*/gi;
+// ===== v81: 단어 위주/끊긴 말, 비속어, 한국어 섞인 말 다듬기 =====
+// 은진님 피드백: API 키 없이도 "단어 단어", 욕설, "I, E" 같은 입력이 똑똑하게 문장으로 이어져야 한다
+const RUDE_WHY='비속어/거친 표현이 들어가 있어 자연스러운 회화 표현으로 다듬었어요';
+const KO_WHY='한국어로 말한 단어는 영어 단어로 바꿔 드렸어요';
+const FRAG_WHY='단어 위주로 말씀하셔서 자연스러운 문장으로 이어 드렸어요';
+const RUDE_MAP=[
+ [/\bwhat the (?:f+u+c+k+|hell|heck)\b/gi,'what on earth'],
+ [/\bf+u+c+k+ (?:you|off|this|that)\b/gi,'forget it'],
+ [/\bf+u+c+k+in'?g?\b/gi,'really'],
+ [/\bf+u+c+k+ed\b/gi,'messed up'],
+ [/\bf+u+c+k+\b/gi,'shoot'],
+ [/\bbullshit\b/gi,'nonsense'],
+ [/\bshit(?:ty)?\b/gi,'stuff'],
+ [/\bgoddamn\b/gi,'darn'],
+ [/\bdamn(?:ed)?\b/gi,'darn'],
+ [/\bhell\b/gi,'heck'],
+ [/\bbitch(?:es)?\b/gi,'jerk'],
+ [/\basshole\b/gi,'jerk'],
+ [/\bass\b/gi,'butt'],
+ [/\bcrap\b/gi,'stuff'],
+ [/\bwtf\b/gi,'what on earth'],
+ [/\bscrewed\b/gi,'messed'],
+ [/\bscrew\b/gi,'mess'],
+ [/\bpiss(?:ed)\b/gi,'annoyed'],
+];
+function softRude(t){let n=0,out=t;RUDE_MAP.forEach(([re,to])=>{out=out.replace(re,m=>{n++;return(/^[A-Z]/.test(m)?cap1:same=>same)(to)})});return{out,n}}
+const KO_EN={커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
+function koToEn(t){let n=0;const out=t.replace(/[가-힣]+/g,w=>{const e=KO_EN[w];if(!e)return w;n++;return e});return{out,n}}
+const FRAG_VERBS=new Set('am is are was were be been being have has had do does did can could will would shall should may might must go goes went gone come came get got make made take took see saw say said tell told think thought know knew want wanted need needed like liked love loved work worked study studied play played eat ate drink drank sleep slept feel felt find found give gave keep kept leave left meet met run ran walk walked talk talked speak spoke read write wrote buy bought bring brought start started stop stopped try tried use used help helped show showed hear heard sit sat stand stood pay paid wait waited live lived hate hated miss missed enjoy enjoyed cook cooked clean cleaned watch watched listen listened call called send sent open opened close closed'.split(' '));
+const FRAG_STOP=new Set('a an the my our your his her their its this that these those some any very really so too and or but i me we you it is am are was were be to of in on at for with about from as by not no yes what on earth forget stuff darn heck shoot nonsense jerk butt mess messed annoyed'.split(' '));
+const FRAG_ADJ=new Set('tired happy busy sad hungry sleepy stressed excited nervous angry bored thirsty lonely proud grateful ready late early sick worried confused relaxed'.split(' '));
+const wordsOf=t=>(t.match(/[A-Za-z']+/g)||[]);
+const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase()));
+function isFragmented(t){
+ const w=wordsOf(t);
+ if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true; // 한국어 위주로 짧게 말한 경우
+ if(!w.length)return false;
+ const toks=t.split(/[\s,;/]+/).map(x=>x.trim()).filter(Boolean);
+ const single=w.filter(x=>x.length===1);
+ if(w.length<=3)return true;
+ if(single.length>=2&&single.length/Math.max(1,w.length)>=0.4)return true;
+ const chunks=t.split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+ if(chunks.length>=3&&chunks.filter(c=>wordsOf(c).length<=2).length>=chunks.length-1)return true;
+ if(w.length<=8&&!hasVerb(w))return true;
+ return false}
+function fragSentence(t){
+ let w=wordsOf(t).map(x=>x.toLowerCase());
+ if(/[가-힣]/.test(t)){const ko=t.match(/[가-힣]+/g)||[];ko.forEach(k=>{const e=KO_EN[k];if(e)w.push(...e.toLowerCase().split(' '))})}
+ const uniq=[...new Set(w.filter(x=>x&&!FRAG_STOP.has(x)))];
+ if(!uniq.length||uniq.every(x=>x.length===1))return "I'd like to talk about my day. Let me start with what happened this morning.";
+ const adj=uniq.filter(x=>FRAG_ADJ.has(x)),other=uniq.filter(x=>!FRAG_ADJ.has(x));
+ if(!other.length)return `Lately I've been feeling ${adj.slice(0,3).join(' and ')}. Let me explain why.`;
+ if(adj.length&&other.length)return `I'd like to talk about ${other.slice(0,2).join(' and ')}. Honestly, I'm ${adj.slice(0,2).join(' and ')} today.`;
+ const L=other.slice(0,3);
+ if(L.length===1)return `I'd like to talk about ${L[0]} today. It has been on my mind a lot lately.`;
+ if(L.length===2)return `I'd like to talk about ${L[0]} and ${L[1]}. Both came up today, so let me explain.`;
+ return `I'd like to talk about ${L[0]}, ${L[1]}, and ${L[2]}. Let me start with ${L[0]}.`}
 function correctText(text,segs){
- const t=text.replace(/\s+/g,' ').trim();if(!t)return{sents:[],items:[],plain:''};
+ const raw=text.replace(/\s+/g,' ').trim();if(!raw)return{sents:[],items:[],plain:''};
+ const rude=softRude(raw),ko=koToEn(rude.out),t=ko.out;
+ // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다
+ if(isFragmented(t)){
+  const sug=fragSentence(t),why=[];
+  if(rude.n)why.push(RUDE_WHY);else if(ko.n)why.push(KO_WHY);
+  why.push(FRAG_WHY);
+  const coach=[{t:sug,mark:true}];
+  return{sents:[coach],items:[{me:raw,coach,why:[...new Set(why)].slice(0,2)}],plain:sug,frag:true}
+ }
  const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
- sl.forEach(x=>{const s0=x.s,ed=[],why=[];let m;
+ sl.forEach(x=>{const raw0=x.s,rn=softRude(raw0),s0=rn.out,ed=[],why=[];let m;
+  if(rn.n)why.push(RUDE_WHY);
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
@@ -3949,7 +4113,7 @@ function correctText(text,segs){
    if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}}
    else segsOut=[{t:ex,mark:true}];void base}
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
-  sents.push(segsOut);if(why.length)items.push({me:s0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
+  sents.push(segsOut);if(why.length)items.push({me:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function renderFix(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
@@ -3964,7 +4128,9 @@ function renderFix(text){
  $('#fbH').textContent='';$('#fbH').append('주요 피드백 ',mk('b',null,c.items.length+'개'),'를 알려드릴게요!');
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag co','코치'));it.coach.forEach(y=>co.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));
-  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)})}
+  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)});
+ if(!c.frag){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),mkd=it.coach.filter(y=>y.mark).map(y=>y.t).join(' ').replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim();return{sent,ans:mkd}});
+  const card=blankPractice(rows);if(card)L.append(card)}}
 function renderFixAI(A){
  const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
  const L=$('#fbList');L.textContent='';
@@ -3972,7 +4138,34 @@ function renderFixAI(A){
  $('#fbH').textContent='';$('#fbH').append('AI 코치 피드백 ',mk('b',null,A.items.length+'개'),'를 알려드릴게요!');
  A.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','me'),document.createTextNode(it.me));co.append(mk('span','tag ai','AI 코치'),mk('b',null,it.fix));
-  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,co,why);L.append(d)})}
+  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,co,why);L.append(d)});
+ const card=blankPractice(A.items.map(it=>({sent:A.corrected,ans:it.fix})));if(card)L.append(card)}
+// 🧩 빈칸 채워 말하기 (v81): 고친 부분을 빈칸으로 남겨 두고, 직접 되짚어 말하게 한다
+function blankPractice(rows){
+ const use=[];const seen=new Set();
+ (rows||[]).forEach(r=>{
+  if(!r||!r.sent||!r.ans)return;
+  const ans=String(r.ans).replace(/\s+/g,' ').trim(),sent=String(r.sent).replace(/\s+/g,' ').trim();
+  if(ans.length<2||seen.has(sent))return;
+  const at=sent.toLowerCase().indexOf(ans.toLowerCase());if(at<0)return;
+  seen.add(sent);use.push({sent,ans,at})
+ });
+ if(!use.length)return null;
+ const box=mk('div','card blanks'),h=mk('div','bkh');
+ h.append(mk('b',null,'🧩 틀린 부분 빈칸 복습'),mk('small',null,'빈칸을 눌러 확인하고, 소리 내어 말해 보세요'));
+ box.append(h);
+ use.slice(0,3).forEach((r,i)=>{
+  const line=mk('p','bksent'),pre=r.sent.slice(0,r.at),post=r.sent.slice(r.at+r.ans.length);
+  const slot=mk('button','bkslot','_____');slot.setAttribute('aria-label','빈칸 정답 보기');slot.setAttribute('aria-pressed','false');
+  slot.onclick=()=>{if(slot.classList.contains('on'))return;slot.textContent=r.ans;slot.classList.add('on');slot.setAttribute('aria-pressed','true')};
+  line.append(document.createTextNode((i?'':'')+pre),slot,document.createTextNode(post));
+  const acts=mk('div','bkacts');
+  const hear=mk('button','bkl','🔊 문장 듣기');hear.onclick=()=>sayUS(r.sent);
+  const sp=mk('button','bkl','🎙 이 문장으로 말하기');
+  sp.onclick=()=>{try{fx=null;closeDone()}catch(e){}speakExpr(r.ans,'',null,'빈칸 복습')};
+  acts.append(hear,sp);box.append(line,acts)
+ });
+ return box}
 // 스크립트 뒤 칸: 끝나지 않은 문장에 물결 밑줄
 function paintTx(text,unf){const bg=$('#txbg');bg.textContent='';let at=0;
  (unf||[]).slice().sort((a,b)=>a.i-b.i).forEach((u,k)=>{if(u.i<at)return;bg.append(document.createTextNode(text.slice(at,u.i)));const m=mk('mark',null,text.slice(u.i,u.i+u.len));m.dataset.i=u.i;bg.append(m);at=u.i+u.len});
@@ -4045,6 +4238,27 @@ function wordCard(w,opts={}){
  if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 단어장에 담기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{toggleWord(w,b);opts.after&&opts.after()};top.append(b)}
  const en=mk('h4',null,w.en),ko=mk('b','pko',w.ko);d.append(top,en,ko);
  if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));d.append(ex)}
+ // v81: 내 메모 (은진님 리뷰 asdfq13 요청) — 이 표현을 내 상황에 붙여 둔다
+ if(opts.bm!==false){
+  const memo=(st.words[w.id]&&st.words[w.id].memo)||'';
+  if(memo)d.append(mk('p','wmemo',memo));
+  const mb=mk('button','wmem'+(memo?' on':''),'✏️ 메모');
+  mb.setAttribute('aria-label',w.en+' 메모 추가/수정');mb.setAttribute('aria-pressed',String(!!memo));
+  mb.onclick=()=>openMemo();top.prepend(mb);
+  let ed=null;
+  function openMemo(){
+   if(ed){ed.classList.remove('hide');const t=ed.querySelector('textarea');t&&t.focus();return}
+   ed=mk('div','wmedit');
+   const ta=mk('textarea');
+   ta.value=memo;ta.rows=2;ta.placeholder='이 표현을 내 상황에 붙여 메모 (예: 면접 자기소개에서)';
+   const row=mk('div','wmact');
+   const sv=mk('button','btn pri','저장'),cl=mk('button','btn ghost','닫기');
+   sv.onclick=()=>{if(!st.words[w.id])toggleWord(w);st.words[w.id].memo=ta.value.trim();saveSt();toast(ta.value.trim()?'메모를 저장했어요':'메모를 비웠어요');(opts.after||renderWords)()};
+   cl.onclick=()=>ed.classList.add('hide');
+   row.append(sv,cl);ed.append(ta,row);d.append(ed);
+   setTimeout(()=>ta.focus(),30);
+  }
+ }
  return d}
 function renderPhr(){
  const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},A=aiOf(tk);
@@ -4054,7 +4268,8 @@ function renderPhr(){
  const g=mk('div','plist');list.forEach(w=>{const c=wordCard(w);if(w.why)c.append(mk('p','pwhy',w.why));g.append(c)});box.append(g)}
 // 단어장: 북마크 + 모은 표현 카드(자동)
 let wFilter='all';
-const W_FILTERS=[['all','전체'],['동사','동사'],['명사','명사'],['형용사','형용사'],['숙어','숙어'],['card','표현 카드']];
+const W_FILTERS=[['all','전체'],['unknown','모르는 단어만'],['동사','동사'],['명사','명사'],['형용사','형용사'],['숙어','숙어'],['card','표현 카드']];
+const isUnknown=w=>!(w.known>0); // 카드 복습에서 '알아요'를 한 번도 못 받은 표현 (v81)
 function wordsAll(){
  const m=new Map(Object.entries(st.words).map(([id,w])=>[id,{id,...w}]));
  Object.keys(st.cards.owned||{}).forEach(cid=>{const c=CARDS.find(x=>x.id===cid);if(!c)return;const w=cardWord(c);if(!m.has(w.id))m.set(w.id,{...w,ts:0,auto:true})});
@@ -4062,14 +4277,14 @@ function wordsAll(){
 function renderWords(){
  const all=wordsAll(),q=$('#wSearch').value.trim().toLowerCase(),srt=$('#wSort').value;
  const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords()};ch.append(b)});
- let L=all.filter(w=>wFilter==='all'||(wFilter==='card'?w.src==='card':wFilter==='숙어'?w.kind==='숙어':w.pos===wFilter));
- if(q)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')).toLowerCase().includes(q));
+ let L=all.filter(w=>wFilter==='all'||(wFilter==='unknown'?isUnknown(w):wFilter==='card'?w.src==='card':wFilter==='숙어'?w.kind==='숙어':w.pos===wFilter));
+ if(q)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(q));
  L.sort(srt==='abc'?(a,b)=>a.ko.localeCompare(b.ko,'ko'):(a,b)=>(b.ts||0)-(a.ts||0));
  $('#wCount').textContent=`${Object.keys(st.words).length}개 저장`;
  const box=$('#wList');box.textContent='';
- if(!L.length)box.append(mk('div','card empty',all.length?'찾는 표현이 없어요':'피드백 화면의 추천 표현에서 🔖를 누르면 여기에 모여요'));
+ if(!L.length)box.append(mk('div','card empty',all.length?(wFilter==='unknown'?'모르는 단어가 없어요. 카드 복습으로 한 번 더 확인해 봐요':'찾는 표현이 없어요'):'피드백 화면의 추천 표현에서 🔖를 누르면 여기에 모여요'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,after:renderWords})));
- const bm=Object.keys(st.words).length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 오늘 복습 · ${Math.min(5,bm)}개`:' 오늘 복습 (담은 표현이 없어요)';
+ const bm=Object.keys(st.words).length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 카드 복습 · ${Math.min(5,bm)}개`:' 카드 복습 (담은 표현이 없어요)';
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
 $('#wSearch').oninput=()=>renderWords();$('#wSort').onchange=()=>renderWords();
 // 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
@@ -4080,12 +4295,12 @@ function openReview(){
  rv={ids:pick,i:0,ok:0,flip:false};renderReview();const d=$('#rvDlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function renderReview(){
  const b=$('#rvBody');b.textContent='';
- if(rv.i>=rv.ids.length){b.append(mk('p','rvend',`${rv.ids.length}개 중 ${rv.ok}개 맞혔어요`),mk('p','small',rv.ok===rv.ids.length?'완벽해요! 내일 또 복습해요':'모르는 표현은 다음 복습에 먼저 나와요'));const c=mk('button','btn pri block','닫기');c.onclick=closeReview;b.append(c);return}
+ if(rv.i>=rv.ids.length){b.append(mk('p','rvend',`${rv.ids.length}개 중 ${rv.ok}개 알아요`),mk('p','small',rv.ok===rv.ids.length?'완벽해요! 내일 또 복습해요':'몰라요를 누른 표현은 다음 복습에 먼저 나와요'));const c=mk('button','btn pri block','닫기');c.onclick=closeReview;b.append(c);return}
  const w=st.words[rv.ids[rv.i]],card=mk('button','rvcard'+(rv.flip?' flip':''));card.setAttribute('aria-label',rv.flip?'영어 표현':'뒤집기');
  card.append(mk('small',null,`${rv.i+1} / ${rv.ids.length}`),mk('b',null,rv.flip?w.en:w.ko));if(rv.flip&&w.ex)card.append(mk('span',null,w.ex));if(!rv.flip)card.append(mk('span',null,'영어로 뭐라고 할까요? 눌러서 확인'));
  card.onclick=()=>{if(!rv.flip){rv.flip=true;renderReview();sayUS(w.en)}};b.append(card);
- if(rv.flip){const r=mk('div','rvbtns'),no=mk('button','btn ghost','모르겠어요'),ok=mk('button','btn pri','맞혔어요');
-  const next=good=>{w.seen=(w.seen||0)+1;if(good){w.known=(w.known||0)+1;rv.ok++}saveSt();rv.i++;rv.flip=false;renderReview()};no.onclick=()=>next(false);ok.onclick=()=>next(true);r.append(no,ok);b.append(r)}}
+ if(rv.flip){const r=mk('div','rvbtns'),no=mk('button','btn ghost','몰라요'),ok=mk('button','btn pri','알아요');
+  const next=good=>{w.seen=(w.seen||0)+1;if(good){w.known=(w.known||0)+1;rv.ok++}saveSt();rv.i++;rv.flip=false;renderReview()};no.onclick=()=>next(false);ok.onclick=()=>next(true);r.append(no,ok);b.append(r);b.append(mk('p','rvex','몰라요를 누른 표현은 단어장의 "모르는 단어만"에 남아요'))}}
 function closeReview(){const d=$('#rvDlg');d.close?d.close():d.removeAttribute('open');renderWords()}
 $('#wReview').onclick=openReview;$('#rvX').onclick=closeReview;
 
@@ -4371,15 +4586,16 @@ function renderSeeReal(){
   row.append(th,bd); box.append(row);
  }else{
   const row=mk('div','srrow'), bd=mk('div','srbody');
-  bd.append(mk('p',null,'사진 한 장 찍고 30초만 말해 보세요. 오늘 올리면 친구들의 진짜 순간이 열려요'));
-  const btn=mk('button','srbtn','📸 찍고 30초 말하기'); btn.onclick=srGo;
+  const dr=srDraft();
+  bd.append(mk('p',null,dr?'오늘 사진을 담아뒀어요. 30초만 말하면 올라가요':'사진 한 장 찍고 30초만 말해 보세요. 오늘 올리면 친구들의 진짜 순간이 열려요'));
+  const btn=mk('button','srbtn',dr?'💾 이어서 30초 말하기':'📸 찍고 30초 말하기'); btn.onclick=dr?openSrDraft:srGo;
   row.append(bd,btn); box.append(row);
+  if(dr){const chip=mk('button','srdraft','💾 담아 둔 사진 있어요 · 이어 말하기');chip.onclick=openSrDraft;box.append(chip)}
  }
 }
 function srGo(){
  if(srToday()){ toast('오늘 SeeReal은 이미 올렸어요 · 친구들의 순간을 봐요'); go('feed'); return }
- if(!navigator.mediaDevices||!window.MediaRecorder){ toast('이 브라우저는 녹음을 지원하지 않아요'); return }
- const f=$('#srFile'); if(f)f.click();
+ openSrPick();
 }
 function srWaitCard(m){
  const c=mk('article','srcard');
@@ -4415,7 +4631,7 @@ function srCard(m){
   socStop(); playing=true; bars.classList.add('on'); pp.innerHTML=PAUSE_SVG; pp.setAttribute('aria-label','일시정지');
   const fin=()=>{ playing=false; bars.classList.remove('on'); pp.innerHTML=PLAY_SVG; pp.setAttribute('aria-label',m.name+' SeeReal 듣기') };
   const me={stop:fin}; socCur=me;
-  sayTxt(tx.textContent, m.id==='hyunwoo'||m.id==='taeho'?'m':'f', ()=>{ if(socCur===me)socCur=null; fin() });
+  socSay(tx.textContent, m.id==='hyunwoo'||m.id==='taeho'?'m':'f', ()=>{ if(socCur===me)socCur=null; fin() });
  };
  c.append(ph,who,tx,tr,bar);
  if(s.ex&&s.ex.length)c.append(exprRows({m,e:{ex:s.ex.slice(0,1)}}));
@@ -4433,6 +4649,7 @@ function renderSeeRealFeed(){
  pk.onclick=()=>{ st.ui.srPeek=!st.ui.srPeek; saveSt(); renderSeeRealFeed() };
  h.append(pk);
  box.append(h);
+ if(!mine&&srDraft()){const chip=mk('button','srdraft','💾 담아 둔 사진으로 이어 말하기');chip.onclick=openSrDraft;box.append(chip)}
  const posted=SOC().filter(m=>m.seereal), waiting=SOC().filter(m=>!m.seereal);
  box.append(mk('p','srsub',mine?('내 SeeReal 올림 ✓ · 친구 '+posted.length+'명의 오늘 순간')
    :('친구 '+posted.length+'명이 오늘의 순간을 올렸어요'+(locked?' · 내 걸 올리면 열려요':''))));
@@ -4452,24 +4669,63 @@ function renderSeeRealFeed(){
  }
  box.append(wrap);
 }
-$('#srFile').onchange=async e=>{
- const f=e.target.files&&e.target.files[0]; e.target.value='';
+// ---- v81: 카메라(LIVE)와 앨범(GALLERY), 사진만 먼저 담아두기 ----
+let srSrc='live';
+const srDraft=()=>{const d=st.seerealDraft; if(!d||!d.dataUrl||d.date!==todayKey())return null; return d};
+const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+const closeDlg=id=>{const d=document.getElementById(id);if(!d)return;if(d.close)d.close();else d.removeAttribute('open')};
+function openSrPick(){
+ const dr=srDraft(),b=$('#srPickDraft');
+ if(b){b.classList.toggle('has',!!dr);const sub=$('#srPickDraftSub');
+  if(sub)sub.textContent=dr?'오늘 담아 둔 사진이 있어요 · 30초만 말하면 올라가요':'아직 담아 둔 사진이 없어요'}
+ const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+}
+function showSrPre(){
+ if(!srPhoto)return;
+ const show=$('#srPreShow'); show.textContent='';
+ const mt=mk('div','matt'), im=new Image(); im.src=srPhoto.url; im.alt='오늘의 순간 사진'; mt.append(im);
+ mt.append(mk('div','cap',new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
+ const bd=mk('span','srbadge '+(srSrc==='live'?'live':'gal'),srSrc==='live'?'LIVE':'GALLERY');
+ show.append(mt,bd);
+ const d=$('#srPre'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+}
+async function srPickPhoto(f,src){
  if(!f)return;
  try{
   const blob=await shrinkPhoto(f);
   if(srPhoto&&srPhoto.url)URL.revokeObjectURL(srPhoto.url);
-  srPhoto={blob,url:URL.createObjectURL(blob)};
-  const show=$('#srPreShow'); show.textContent='';
-  const mt=mk('div','matt'), im=new Image(); im.src=srPhoto.url; im.alt='오늘의 순간 사진'; mt.append(im);
-  mt.append(mk('div','cap',new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
-  show.append(mt);
-  const d=$('#srPre'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+  srPhoto={blob,url:URL.createObjectURL(blob)}; srSrc=src;
+  closeDlg('srPick'); showSrPre();
  }catch(err){ toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요') }
-};
-$('#srPreChange').onclick=()=>$('#srFile').click();
+}
+async function openSrDraft(){
+ const dr=srDraft(); if(!dr){toast('담아 둔 사진이 없어요');return}
+ try{
+  const blob=await (await fetch(dr.dataUrl)).blob();
+  if(srPhoto&&srPhoto.url)URL.revokeObjectURL(srPhoto.url);
+  srPhoto={blob,url:URL.createObjectURL(blob)}; srSrc=dr.src||'gallery';
+  closeDlg('srPick'); showSrPre();
+ }catch(e){toast('담아 둔 사진을 열지 못했어요')}
+}
+$('#srPickLive').onclick=()=>{closeDlg('srPick');$('#srFile').click()};
+$('#srPickGal').onclick=()=>{closeDlg('srPick');$('#srFileGal').click()};
+$('#srPickDraft').onclick=()=>openSrDraft();
+$('#srFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'live')};
+$('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'gallery')};
+$('#srPreChange').onclick=()=>{closeDlg('srPre');openSrPick()};
 $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
+$('#srKeep').onclick=async()=>{
+ if(!srPhoto){toast('사진을 먼저 골라 주세요');return}
+ try{
+  const dataUrl=await blobToDataUrl(srPhoto.blob);
+  st.seerealDraft={date:todayKey(),ts:Date.now(),src:srSrc,dataUrl}; saveSt();
+  closeDlg('srPre'); renderSeeReal();
+  toast('사진만 담아뒀어요 · 말할 수 있을 때 이어서 30초만 하면 돼요',4200);
+ }catch(e){toast('사진을 담아두지 못했어요')}
+};
 $('#srBegin').onclick=()=>{
- const d=$('#srPre'); if(d.close)d.close(); else d.removeAttribute('open');
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
+ closeDlg('srPre');
  srTarget=null; srRecord();
 };
 async function srRecord(){ pmode='q'; await startFlow(false,true,'seereal') }
@@ -4493,7 +4749,10 @@ function openSrSaved(s,before){
  const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
  if(gl.length){ const u=mk('div','gl'); gl.forEach(([l,a])=>u.append(mk('span',null,l+' 🥕 +'+a))); c.append(u) }
  const got=claimRewards(); if(got.length){ got.forEach(addNote); saveSt(); const u=mk('div','gifts'); got.forEach(g=>u.append(mk('span',null,g))); c.append(u) }
- st.ui.srPeek=false; saveSt();
+ st.ui.srPeek=false; st.seerealDraft=null;
+ if(s.srSrc==='live'){ st.social.srLive=st.social.srLive||{};
+  if(!st.social.srLive[todayKey()]){ st.social.srLive[todayKey()]=1; st.wallet.bonus.push({date:todayKey(),amount:1,reason:'SeeReal 카메라 보너스'}) } }
+ saveSt();
  const sg=$('#savedGo'); sg.textContent='SeeReal 피드 보기';
  sg.onclick=()=>{ $('#saved').hidden=true; document.body.style.overflow=''; renderHome(); go('feed');
   setTimeout(()=>{ const b=$('#srFeed'); if(b)b.scrollIntoView({behavior:smooth(),block:'start'}) },160) };
@@ -4537,8 +4796,8 @@ function renderSharedList(box){
 }
 $('#shqChip').onclick=()=>{
  feedQ=sharedToday();
- document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd==='rec')));
- feedMode='rec'; go('feed');
+ document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd==='room')));
+ feedMode='room'; go('feed');
  setTimeout(()=>{ const el=$('#feedList'); if(el)el.scrollIntoView({behavior:smooth(),block:'start'}) },140);
 };
 
@@ -4731,6 +4990,9 @@ function openWeekly(){
  const d=$('#wkDlg'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
 $('#wReport').onclick=openWeekly;
+// v81: Plus 멤버십 & 개인정보 안내 (Readwell·GenTeam 참고)
+function openPlus(){const d=$('#plusDlg');if(!d)return;if(d.showModal)d.showModal();else d.setAttribute('open','')}
+if($('#plusRow'))$('#plusRow').onclick=openPlus;
 
 // ---------- 마이: 시험 준비 줄 ----------
 function renderExamRows(){
@@ -4789,5 +5051,92 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<style>
+/* ===== v81 (2026-12-17 은진님 피드백): 전원 퀘스트·쉬어가기·2단 피드·SeeReal 앨범·카드 복습·빈칸 복습·Plus ===== */
+.chkh .cnt b{font-variant-numeric:tabular-nums}
+.quest{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.quest .qtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quest .qi{font-size:15px;line-height:1}
+.quest .qtop b{font-size:13px;font-weight:800;color:var(--ink)}
+.quest .qn{margin-left:auto;font-size:12px;font-weight:800;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.quest .qb{margin:4px 0 0;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.45}
+.quest.win{background:var(--sunlite);border-color:var(--sun)}
+.quest.win .qtop b{color:var(--suntx)}
+.quest.win .qn{color:var(--suntx);border-color:var(--sun)}
+.quest.win .qb{color:var(--suntx);font-weight:800}
+.restbtn{margin-top:10px;width:100%;min-height:40px;border-radius:11px;border:1px dashed var(--line);
+ background:var(--surface);color:var(--mute);font-size:12.5px;font-weight:700;cursor:pointer}
+.restbtn.on{border-style:solid;border-color:var(--blue);color:var(--blue);background:var(--bluesoft)}
+.chkm.rest{opacity:.75}
+.chkm .st.rest{background:var(--sunk);color:var(--mute)}
+.softfeed{background:var(--sunk);border:1px dashed var(--line);padding:12px 14px;margin-bottom:12px}
+.softfeed b{font-size:13px;font-weight:800;color:var(--ink)}
+.softfeed p{margin:4px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}
+
+/* SeeReal 사진 고르기 · LIVE/GALLERY · 담아 두기 */
+.srbadge{position:absolute;top:10px;left:10px;font-size:10.5px;font-weight:900;letter-spacing:.08em;
+ padding:4px 8px;border-radius:999px;color:#fff;background:var(--blue)}
+.srbadge.gal{background:var(--suntx)}
+.srpre{position:relative}
+.srkeep{margin-top:10px;min-height:46px}
+.srkeephint{margin:6px 0 10px;text-align:center}
+.srdraft{display:block;width:100%;margin:8px 0 0;min-height:36px;border-radius:10px;border:1px solid var(--sun);
+ background:var(--sunlite);color:var(--suntx);font-size:12px;font-weight:800;cursor:pointer}
+.srpickbtn{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;min-height:58px;padding:10px 12px;
+ border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer}
+.srpickbtn .emo{font-size:22px;line-height:1}
+.srpickbtn b{display:block;font-size:13.5px;font-weight:800;color:var(--ink)}
+.srpickbtn small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.srpickbtn.ghost{background:var(--sunk)}
+.srpickbtn.has{border-color:var(--sun);background:var(--sunlite)}
+.srpickbtn.has b{color:var(--suntx)}
+
+/* 단어장 메모 */
+.wmem{font-size:11px;font-weight:800;color:var(--mute);background:var(--sunk);border:1px solid var(--line);
+ border-radius:999px;padding:4px 8px;cursor:pointer}
+.wmem.on{color:var(--blue);border-color:var(--blue);background:var(--bluesoft)}
+.wmemo{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--sun);background:var(--sunlite);
+ border-radius:0 8px 8px 0;font-size:12px;color:var(--suntx);line-height:1.5}
+.wmedit{margin-top:8px}
+.wmedit.hide{display:none}
+.wmedit textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+ font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface);resize:vertical}
+.wmact{display:flex;gap:6px;margin-top:6px}
+.wmact .btn{min-height:34px;font-size:12px;padding:0 12px}
+
+/* 피드백: 빈칸 채워 말하기 */
+.blanks{padding:12px 14px}
+.blanks .bkh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.blanks .bkh b{font-size:13px;font-weight:800;color:var(--ink)}
+.blanks .bkh small{font-size:11px;color:var(--mute)}
+.bksent{margin:8px 0 0;font-size:14px;line-height:1.7;color:var(--ink)}
+.bkslot{display:inline-block;min-width:64px;border:0;border-bottom:2px solid var(--blue);background:var(--bluesoft);
+ color:var(--blue);font:inherit;font-weight:800;padding:0 6px;border-radius:6px 6px 0 0;cursor:pointer}
+.bkslot.on{background:var(--sunlite);color:var(--suntx);border-bottom-color:var(--sun);cursor:default}
+.bkacts{display:flex;gap:6px;margin:6px 0 2px}
+.bkl{min-height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+ font-size:11px;font-weight:700;color:var(--mute);padding:0 10px;cursor:pointer}
+.rvex{margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)}
+
+/* Plus 멤버십 · 개인정보 */
+.plusdlg{max-width:520px}
+.plcur{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;
+ background:var(--bluesoft);margin:4px 0 12px}
+.plcur .plk{font-size:11px;font-weight:800;color:var(--blue)}
+.plcur b{font-size:18px;font-weight:900;color:var(--blue)}
+.plcur small{margin-left:auto;font-size:11px;color:var(--mute)}
+.plt{width:100%;border-collapse:collapse;font-size:12px}
+.plt th,.plt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.plt thead th{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.plt tbody th{font-weight:700;color:var(--ink);width:34%}
+.plt td{color:var(--mute)}
+.plt td:last-child{color:var(--blue);font-weight:700}
+.plpriv{margin:14px 0 8px;padding:12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.plpriv b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:6px}
+.plpriv ul{margin:0;padding-left:18px}
+.plpriv li{font-size:11.5px;color:var(--mute);line-height:1.6;margin:2px 0}
+.plpriv a{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--blue)}
+@media (prefers-color-scheme:dark){.quest,.srpickbtn.ghost,.plpriv{background:var(--sunk)}}
+</style>
 </body>
 </html>

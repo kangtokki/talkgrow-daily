@@ -1,7 +1,7 @@
 {
-  "name": "TalkyGrow Daily",
+  "name": "TalkyGrow — 매일 1분 영어 스피킹 & SeeReal",
   "short_name": "TalkyGrow",
-  "description": "매일 영어로 말하고 당근을 모아 토끼를 키워요",
+  "description": "매일 1분 영어 스피킹 & SeeReal — 랜덤·공통 주제 말하기, 오픽 길드, 사진 한 장 30초",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
