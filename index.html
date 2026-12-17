@@ -3457,7 +3457,7 @@ async function makeTalkCard(s){
  const maxL=Math.max(1,Math.min(isP?4:8,Math.floor((room-74)/lh)));
  const lines=wrapLines(x,body,cw-104,maxL);
  const natural=lines.length*lh+74;
- const ch=Math.max(natural,Math.min(room,350));
+ const ch=Math.max(natural,Math.min(room,560));
  x.save();x.shadowColor='rgba(26,24,16,.07)';x.shadowBlur=24;x.shadowOffsetY=8;
  x.fillStyle='#FFFFFF';rrect(x,M,cTop,cw,ch,22);x.fill();x.restore();
  x.strokeStyle=LINE;x.lineWidth=2;rrect(x,M,cTop,cw,ch,22);x.stroke();
