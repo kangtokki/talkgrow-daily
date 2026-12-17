@@ -1654,6 +1654,17 @@ body{padding-bottom:0}
 
 .qcard .pjdate{font-size:12px;font-weight:500;color:var(--mute)}
 #vShop{padding-top:calc(env(safe-area-inset-top) + 16px)}
+/* 다듬기: 비교 카드는 글자 흐름 그대로, 목록은 한 줄에 하나 */
+.fme,.fco{display:block;position:relative;padding-left:34px;font-size:15px;line-height:1.62}
+.fme .tag,.fco .tag{position:absolute;left:0;top:4px;margin:0}
+.fco b{display:inline}
+.fbi p{margin:0}
+.plist,.wlist{grid-template-columns:minmax(0,1fr)!important}
+.wlist .empty,.plist .empty{width:100%}
+#vToday .mini i{background:var(--sunlite,#FFF1EA)}
+.road{scrollbar-width:none;-ms-overflow-style:none}
+.road::-webkit-scrollbar{display:none;height:0}
+.rbun{max-height:216px}
 /* 오래된 데스크톱 2단 배치를 끄고, 어디서나 폰 한 화면으로 */
 @media (min-width:720px){
  .app{max-width:430px!important;padding-left:18px;padding-right:18px}
