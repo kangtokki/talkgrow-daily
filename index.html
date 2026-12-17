@@ -2178,6 +2178,7 @@ body{padding-bottom:0}
 /* 표현으로 바로 말하기 */
 .fexrow .sayx{flex:none;width:26px;height:26px;border-radius:999px;background:#e9f0ff;color:var(--blue);display:grid;place-items:center;font-size:12px;border:0}
 .pcard .wspk{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--blue);background:#e9f0ff;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.pcard .bm{margin-left:0}
 .mentry .mspk{margin-top:6px;font-size:10px;font-weight:800;color:var(--blue);background:#e9f0ff;border-radius:999px;padding:4px 9px}
 /* 녹음 화면 목표 표현 배너 */
 .tgt{margin:18px 2px 0;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(249,180,58,.6);display:grid;gap:2px}
@@ -4923,7 +4924,7 @@ function guildMine(g,x,k){
  const slots=mk('div','gslots'),show=Math.min(g.cap,8);
  for(let idx=0;idx<show;idx++){
   const s=mk('span','gslot'+((idx===0&&g.joined)?' me':''));
-  if(idx===0&&g.joined){s.append(mk('span','gsav',(st.profile.name||'나').slice(0,1)),mk('em',null,'나'));s.title='나 · '+(k.cur?k.cur+'일 연속':'오늘부터 시작')}
+  if(idx===0&&g.joined){s.append(mk('span','gsav',(st.profile.name||'나').slice(0,1)),mk('em',null,k.cur?k.cur+'일':'나'));s.title='나 · '+(k.cur?k.cur+'일 연속':'오늘부터 시작')}
   else{s.append(mk('b',null,'🥕'),mk('em',null,'자리'))}
   slots.append(s);
  }
@@ -5263,7 +5264,7 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .plcur b{font-size:18px;font-weight:900;color:var(--blue)}
 .plcur small{margin-left:auto;font-size:11px;color:var(--mute)}
 .plt{width:100%;border-collapse:collapse;font-size:12px}
-.plt th,.plt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.plt th,.plt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;word-break:keep-all}
 .plt thead th{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .plt tbody th{font-weight:700;color:var(--ink);width:34%}
 .plt td{color:var(--mute)}
