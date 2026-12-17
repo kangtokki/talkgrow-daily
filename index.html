@@ -1172,9 +1172,9 @@ body{padding-bottom:80px}
 <dialog class="vdlg srpick" id="srPick" aria-labelledby="srPickT">
  <div class="vdh"><b id="srPickT">⚡ 오늘의 순간 사진</b><button class="minibtn" data-x="srPick">닫기</button></div>
  <p class="small">지금 찍어도 되고, 이동 중이면 앨범에서 골라도 돼요. 사진만 먼저 담아 두고 말하기는 나중에 해도 돼요</p>
- <button class="srpickbtn" id="srPickLive" type="button"><span class="emo" aria-hidden="true">📸</span><b>지금 찍기</b><small>LIVE · 카메라는 🥕+1 보너스</small></button>
- <button class="srpickbtn" id="srPickGal" type="button"><span class="emo" aria-hidden="true">🖼️</span><b>앨범에서 고르기</b><small>GALLERY · 오늘 찍어 둔 사진</small></button>
- <button class="srpickbtn ghost" id="srPickDraft" type="button"><span class="emo" aria-hidden="true">💾</span><b id="srPickDraftT">담아 둔 사진 이어 말하기</b><small id="srPickDraftSub">아직 담아 둔 사진이 없어요</small></button>
+ <button class="srpickbtn" id="srPickLive" type="button"><span class="emo" aria-hidden="true">📸</span><span class="spt"><b>지금 찍기</b><small>LIVE · 카메라는 🥕+1 보너스</small></span></button>
+ <button class="srpickbtn" id="srPickGal" type="button"><span class="emo" aria-hidden="true">🖼️</span><span class="spt"><b>앨범에서 고르기</b><small>GALLERY · 오늘 찍어 둔 사진</small></span></button>
+ <button class="srpickbtn ghost" id="srPickDraft" type="button"><span class="emo" aria-hidden="true">💾</span><span class="spt"><b id="srPickDraftT">담아 둔 사진으로 말하기</b><small id="srPickDraftSub">아직 담아 둔 사진이 없어요</small></span></button>
 </dialog>
 <dialog class="vdlg" id="examDlg" aria-labelledby="examT">
  <div class="vdh"><b id="examT">🎯 시험 목표 &amp; D-Day</b><button class="minibtn" data-x="examDlg">닫기</button></div>
@@ -5094,7 +5094,8 @@ if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:')navigato
 .srpickbtn{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;min-height:58px;padding:10px 12px;
  border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer}
 .srpickbtn .emo{font-size:22px;line-height:1}
-.srpickbtn b{display:block;font-size:13.5px;font-weight:800;color:var(--ink)}
+.srpickbtn .spt{flex:1;min-width:0;display:block;text-align:left}
+.srpickbtn b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srpickbtn small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 .srpickbtn.ghost{background:var(--sunk)}
 .srpickbtn.has{border-color:var(--sun);background:var(--sunlite)}
