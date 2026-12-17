@@ -561,6 +561,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <section class="prof" id="prof" aria-label="내 프로필">
   <p class="postag">매일 1분 영어 스피킹 <span aria-hidden="true">&amp;</span> SeeReal</p>
   <div class="brandbar"><div class="brand"><img src="assets/logo-lockup.png" alt="TalkyGrow"></div>
+   <span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span>
    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button></div>
   <div class="prow">
   <button class="pav" id="pAv" data-go="shop" aria-label="내 토끼 꾸미기"></button>
@@ -568,7 +569,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <span class="pst"><span id="pSub">총 0회</span><i aria-hidden="true">·</i><button class="tchip stk" id="chipStreak" title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button><i aria-hidden="true">·</i><button class="tchip coin" id="chipCarrot" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b></button></span>
   </div>
   </div>
-  <div class="homebn" id="homeBanner"></div>
   <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span aria-hidden="true">👥</span><b id="fpillTxt">오늘 0/5명 인증</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
   <div class="homechk" id="homeChk" hidden></div>
   <button class="exampill" id="examPill" type="button" hidden></button>
@@ -617,7 +617,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="dstrip" id="recDayIn" hidden></div>
  </section>
  <div class="quickrow">
-  <button class="qbtn" id="pjGo"><span class="emo" aria-hidden="true">📷</span>사진 일기</button>
+  <button class="qbtn" id="pjGo"><span class="emo" aria-hidden="true">📸</span>SeeReal</button>
   <button class="qbtn" data-go="my" data-anchor="secHist"><span class="emo" aria-hidden="true">🗂</span>지난 기록</button>
  </div>
  </div>
@@ -1268,6 +1268,11 @@ body{padding-bottom:80px}
  <label class="fld"><span>한 줄 소개</span><input id="gIntro" maxlength="40" placeholder="예: 매일 아침 1분, AL까지 같이 가요" autocomplete="off"></label>
  <div class="rvbtns"><button class="btn ghost" id="gDel" type="button">길드 삭제</button><button class="btn pri" id="gSave" type="button">길드 만들기</button></div>
 </dialog>
+<div class="photoview" id="photoView" hidden role="dialog" aria-label="사진 크게 보기">
+ <button class="pvx" id="pvX" aria-label="닫기">✕</button>
+ <img id="pvImg" alt="">
+ <p id="pvCap"></p>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <style>
@@ -2391,6 +2396,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .act.say{background:var(--bluesoft);color:var(--blue)}
 .act.ghost2{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .fact{justify-content:space-between}
+.sechead{display:flex;align-items:baseline;gap:7px;margin:14px 2px 2px}
+.sechead b{font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.sechead small{font-size:10.5px;font-weight:600;color:var(--mute)}
 
 /* ---------- SeeReal 카드 (사진 중심) ---------- */
 .srrowh{gap:11px;padding:11px 13px 3px}
@@ -2428,6 +2436,23 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 #sNudge{position:absolute;left:0;right:0;top:calc(100% + 10px);margin:0 auto;max-width:300px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 12px;border-radius:12px;background:rgba(249,180,58,.16);border:1px solid rgba(249,180,58,.55);color:#FFE3AC;font-size:12px;font-weight:700;line-height:1.45;word-break:keep-all;animation:nudgeIn .3s ease-out both;z-index:2}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mid>div{position:relative}
+/* ---------- v100: SeeReal 사진 크게 보기 ---------- */
+.photoview{position:fixed;inset:0;z-index:30;background:rgba(12,16,26,.9);display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+.photoview img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.photoview .pvx{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:15px}
+.photoview p{margin:10px 0 0;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);text-align:center}
+
+/* ---------- v100: 캘린더 날짜 칸 고정 높이 + 당근 슬롯 ---------- */
+.brandmotto{flex:1;min-width:0;margin:0 4px 0 8px;text-align:right;font-size:11px;font-weight:700;font-style:italic;letter-spacing:-.01em;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcal .mgrid{align-items:start}
+.mcal .md{height:46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 0 0;gap:1px;line-height:1.1;border-radius:12px}
+.mcal .md.done{padding-bottom:0}
+.mcal .md.done::before{position:static;display:block;left:auto;top:auto;bottom:auto;width:auto;height:auto;transform:none;font-size:12px;line-height:1;filter:drop-shadow(0 1px 1px rgba(160,80,0,.18));z-index:0;--rot:0deg}
+.mcal .md.sel{width:38px;height:38px;margin:4px auto 0;justify-content:center;padding:0;border-radius:50%}
+.mcal .md.sel.done::before{font-size:11px;margin-top:1px}
+.mcal .md.photo img{width:20px;height:20px;position:static;transform:none;margin-top:1px;border-width:1.5px}
+.mcal .md.now::after{bottom:0}
+
 /* ---------- v99: 피드 모드 태그 ---------- */
 .fqmin .mtag{flex:none;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--bluesoft);border-radius:6px;padding:2px 6px;white-space:nowrap}
 .fqmin .mtag+.mtag{margin-left:2px}
@@ -2443,8 +2468,8 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .carrotbd .cbfoot{grid-column:1/-1;margin:1px 0 0;font-size:9.5px;font-weight:600;color:var(--mute);text-align:center;line-height:1.5}
 
 /* ---------- v98: SeeReal 시리얼 토끼 아이콘 ---------- */
-.srh .sleo{width:30px;height:30px;border-radius:9px;background:none;box-shadow:none;overflow:visible;display:block;flex:none}
-.srh .sleo img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(30,45,80,.18))}
+.srh .sleo{width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#FFFFFF,#F1F5FF);border:1px solid #E3E9F5;box-shadow:0 3px 9px rgba(30,45,80,.10);overflow:hidden;display:block;flex:none;padding:3px}
+.srh .sleo img{width:100%;height:100%;object-fit:contain;display:block}
 
 /* ---------- v98: 주간 5인 챌린지 모드 · 100명 대비 필터 ---------- */
 .chkmode{margin:0 0 10px}
@@ -3132,9 +3157,11 @@ function bannerEl(id,o={}){
  d.append(t);return d;
 }
 function renderHomeBanner(){
- const box=$('#homeBanner');if(!box)return;box.textContent='';
- if(!st.banner||!BNS().length)return;
- box.append(bannerEl(st.banner.on,{motto:st.profile.motto,cls:'mini'}));
+ // v100: 홈 큰 배너 대신 로고 옆 한 줄 좌우명 (배너 꾸미기는 마이·내 영어 페이지에 그대로)
+ const el=$('#brandMotto');if(!el)return;
+ const m=(st.profile.motto||'').trim();
+ el.textContent=m?'“'+m+'”':'';
+ el.hidden=!m;
 }
 function renderBannerSec(){
  const prev=$('#myBannerPrev');if(!prev)return;
@@ -3455,6 +3482,8 @@ function renderFeed(){
  if(allView&&feedFilter==='sr'){
   if(!box.querySelector('.srnote')){const n=mk('p','fempty srnote','📸 SeeReal만 모아 봐요 · 위의 오늘의 순간 카드에서 바로 듣고 표현을 주워 보세요');box.append(n)}
  }else{
+  const th=mk('div','sechead');th.append(mk('b',null,'Today Topic'),mk('small',null,'오늘의 질문으로 말한 기록'));
+  box.append(th);
   it.mine.forEach(x=>box.append(mineCard(x)));
   if(allView&&feedFilter==='pop')it.list.sort((a,b)=>((b.e.clap||0)+(b.e.fire||0))-((a.e.clap||0)+(a.e.fire||0)));
   it.list.forEach(x=>box.append(feedCard(x)));
@@ -3719,16 +3748,16 @@ function renderMember(){
  cards.append(mh,grid,lg);b.append(cards);
  // 사진 일기 3열
  const ps=mk('section','memcard'),ph=mk('div','mh');
- ph.append(mk('h3',null,'사진 일기'),mk('small',null,d.photos.length+'장'));
+ ph.append(mk('h3',null,'SeeReal'),mk('small',null,d.photos.length+'장'));
  const pg=mk('div','pgrid2');
- if(d.photos.length)d.photos.forEach(src=>{const t=mk('div','pt'),im=new Image();im.src=src;im.alt='';im.loading='lazy';t.append(im);pg.append(t)});
- else{const p=mk('p','mempty','아직 사진 일기가 없어요');p.style.gridColumn='1/-1';pg.append(p)}
+ if(d.photos.length)d.photos.forEach(src=>{const t=mk('button','pt'),im=new Image();im.src=src;im.alt='';im.loading='lazy';t.append(im);t.setAttribute('aria-label',d.name+' SeeReal 사진 크게 보기');t.onclick=()=>openPhotoView(src,d.name+' · SeeReal');pg.append(t)});
+ else{const p=mk('p','mempty','아직 SeeReal 사진이 없어요');p.style.gridColumn='1/-1';pg.append(p)}
  ps.append(ph,pg);b.append(ps);
  // 음성 일기
  const es=mk('section','memcard'),eh=mk('div','mh');
- eh.append(mk('h3',null,'음성 일기'),mk('small',null,d.entries.length+'개'));
+ eh.append(mk('h3',null,'Today Topic'),mk('small',null,d.entries.length+'개'));
  es.append(eh);
- if(!d.entries.length)es.append(mk('p','mempty','아직 공유한 음성 일기가 없어요'));
+ if(!d.entries.length)es.append(mk('p','mempty','아직 공유한 Today Topic 답변이 없어요'));
  d.entries.forEach(e=>{
   const row=mk('div','mentry'),p=mk('button','mp');p.innerHTML=PLAY_SVG;p.setAttribute('aria-label',e.q+' 듣기');
   p.onclick=()=>{socStop();p.classList.add('on');socSay(e.text,d.me?st.voice:(['jun','tei'].includes(d.id)?'m':'f'),()=>p.classList.remove('on'))};
@@ -3745,6 +3774,14 @@ function renderMember(){
  });
  b.append(es);
 }
+function openPhotoView(src,cap){
+ const v=$('#photoView');if(!v)return;$('#pvImg').src=src;$('#pvImg').alt=cap||'사진';$('#pvCap').textContent=cap||'';
+ v.hidden=false;document.body.style.overflow='hidden';
+}
+function closePhotoView(){const v=$('#photoView');if(!v)return;v.hidden=true;$('#pvImg').removeAttribute('src');document.body.style.overflow=memId?'hidden':''}
+$('#pvX').onclick=closePhotoView;
+$('#photoView').onclick=e=>{if(e.target.id==='photoView')closePhotoView()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#photoView')&&!$('#photoView').hidden)closePhotoView()});
 function openMember(id){memId=id;renderMember();$('#memPage').hidden=false;$('#memPage').scrollTop=0;document.body.style.overflow='hidden'}
 function closeMember(){$('#memPage').hidden=true;document.body.style.overflow='';memId=null}
 $('#memX').onclick=closeMember;
@@ -3911,7 +3948,7 @@ function renderCal(){
  const tail=(7-(first+n)%7)%7;for(let i=1;i<=tail;i++)g.append(cell(new Date(y,m+1,i),true));
  box.append(g);
  $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
- const lg=mk('p','calleg');lg.append(mk('span',null,'🥕 연습한 날'),mk('span',null,'오늘은 진한 원'));box.append(lg);
+ const lg=mk('p','calleg');lg.append(mk('span',null,'🥕 인증한 날'),mk('span',null,'오늘은 진한 원'));box.append(lg);
  const pre=y+'-'+pad(m+1)+'-',ms=sessions.filter(x=>x.date.startsWith(pre)&&x.takes&&x.takes.length);
  const sec=ms.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),three=ms.filter(x=>x.mode===180).length,sm=mk('p','msum');
  [[cnt+'일','연습'],[Math.round(sec/60)+'분','말한 시간'],[three+'번','3분 답변']].forEach(([b,l],i)=>{if(i)sm.append(' · ');sm.append(l+' ',mk('b',null,b))});
