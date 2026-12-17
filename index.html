@@ -2010,6 +2010,7 @@ body{padding-bottom:0}
 .badge .bem{font-size:10px;line-height:1}
 .badge.glow{box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 0 0 1px #F2CE7E,0 0 12px rgba(249,180,58,.55)}
 .badge.sm{font-size:8.5px;padding:1px 5px 1px 4px}
+.badge.xs{font-size:7.8px;padding:1px 4px 1px 3px;gap:2px}.badge.xs .bem{font-size:8px}
 /* 마이 · 시험 준비 묶음 */
 .rows{padding:4px 0}
 .rowx{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;text-align:left;background:none;border:0;color:var(--ink)}
@@ -2785,7 +2786,7 @@ function chkCell(m){
  const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
  const nm=mk('button','nmbtn',m.name);nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
  cell.append(av,nm,mk('span','st '+(m.done?'ok':'no'),m.done?'✅ 완료':'⏳ 미완료'));
- const bcell=m.badge?badgeEl(m.badge,'sm'):null;if(bcell){bcell.style.transform='scale(.86)';bcell.style.transformOrigin='center';cell.append(bcell)}
+ const bcell=m.badge?badgeEl(m.badge,'xs'):null;if(bcell)cell.append(bcell)
  if(m.done){if(m.streak)cell.append(mk('span','fire','🔥 '+m.streak+'일'))}
  else if(!m.me){
   const on=socNudged(m.id);
