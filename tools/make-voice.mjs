@@ -102,7 +102,7 @@ if (args.includes('--sample')) {
 async function build(list, sub, label) {
   const dir = sub ? path.join(OUT, sub) : OUT;
   // --part 로 나눠 돌리면 각자 자기 파일에 적고, 끝난 뒤 합친다 (동시에 같은 파일을 쓰면 잃어버린다)
-  const idxFile = path.join(dir, PART[1] > 1 ? `index.p${PART[0]}.json` : 'index.json');
+  const idxFile = path.join(dir, PART[1] > 1 ? `index.p${PART[0]}.json` : 'index.json'); // index.p*.json은 합친 뒤 지운다 (커밋하지 않는다)
   const idx = Object.assign({}, ...['index.json', path.basename(idxFile)].map((f) => {
     const q = path.join(dir, f);
     return fs.existsSync(q) && !ALL ? JSON.parse(fs.readFileSync(q, 'utf8')) : {};
