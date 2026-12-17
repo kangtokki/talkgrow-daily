@@ -17,9 +17,9 @@ iframe{width:390px;height:844px;border:0;background:#FBF7EE;border-radius:18px;b
 <figure><figcaption>TalkyGrow · 360 × 780 (작은 안드로이드)</figcaption><iframe id="g" title="TalkyGrow 360px 화면"></iframe></figure>
 <p class="note">운영자 확인용 화면이에요. 주소 뒤에 #feed #words #my 를 붙이면 그 탭으로 열려요. 앱 화면 자체는 이 파일을 쓰지 않아요.</p>
 <script>
-var h=location.hash||'#home';
-document.getElementById('f').src='../index.html'+h;
-document.getElementById('g').src='../index.html'+h;
+var h=location.hash||'#home', bust='?d='+Date.now();
+document.getElementById('f').src='../index.html'+bust+h;
+document.getElementById('g').src='../index.html'+bust+h;
 </script>
 </body>
 </html>
