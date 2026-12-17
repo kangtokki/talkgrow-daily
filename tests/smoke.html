@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>TalkyGrow 스모크 테스트</title>
+<style>
+html,body{margin:0;background:#0F1424;color:#E7ECF8;font:13px/1.5 ui-monospace,Menlo,monospace}
+#wrap{display:flex;gap:16px;padding:14px;align-items:flex-start}
+iframe{width:390px;height:844px;border:0;border-radius:16px;background:#F4F6FA;flex:none}
+pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:520px}
+b{color:#7FE3A1}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="f" title="TalkyGrow 390px 화면"></iframe>
+  <pre id="out">running…</pre>
+</div>
+<!-- 운영자 확인용: 앱을 srcdoc으로 띄워 로드 중 콘솔 오류를 모은다. 앱 화면 자체는 이 파일을 쓰지 않는다 -->
+<script>
+(async()=>{
+  const out=document.getElementById('out'),f=document.getElementById('f');
+  let html='';
+  try{ html=await (await fetch('../index.html',{cache:'no-store'})).text(); }
+  catch(e){ out.textContent='index.html을 읽지 못했어요: '+e; return; }
+  const hook='<base href="../"><script>window.__errs=[];'
+   +'window.addEventListener("error",function(e){'
+   +'if(e.target&&e.target.tagName)__errs.push("RESOURCE "+(e.target.src||e.target.href));'
+   +'else __errs.push("ERROR "+(e.message||"")+" @line "+(e.lineno||"?"));},true);'
+   +'window.addEventListener("unhandledrejection",function(e){__errs.push("REJECT "+((e.reason&&e.reason.message)||e.reason));});'
+   +'<\/script>';
+  f.srcdoc=html.replace('<head>','<head>'+hook);
+  f.addEventListener('load',()=>{
+    setTimeout(()=>{
+      const w=f.contentWindow,d=w.document;
+      const q=s=>d.querySelector(s);
+      const r={
+        title:d.title,
+        question:(q('#qtext')||{}).textContent||'',
+        milestone:!!q('#msHome .msb'),
+        seeRealCards:d.querySelectorAll('#srFeed .srcard').length,
+        feedCards:d.querySelectorAll('#feed .fcard').length,
+        calendarDays:d.querySelectorAll('#recMonth .md').length,
+        studioEl:!!q('#studio'),
+        studioApi:[typeof w.eval('typeof openStudio'),typeof w.eval('typeof openStudioQuiz'),typeof w.eval('typeof srCtl')].join(','),
+        tabs:d.querySelectorAll('.tabbar a').length,
+        errors:w.__errs||[]
+      };
+      out.innerHTML=(r.errors.length?'<b style="color:#FF8A75">오류 '+r.errors.length+'개</b>':'<b>오류 0개</b>')+'\n'+JSON.stringify(r,null,1);
+    },2500);
+  });
+})();
+</script>
+</body>
+</html>
