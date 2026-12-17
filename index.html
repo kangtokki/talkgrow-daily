@@ -2314,7 +2314,10 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .recap .rh{display:flex;align-items:center;gap:6px}
 .recap .rh .rico{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;background:var(--bluesoft);font-size:12px;flex:none}
 .recap .rh b{font-size:12px;font-weight:800;letter-spacing:-.02em}
-.recap .rh .rcmore{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--blue);white-space:nowrap;padding:3px 2px}
+.recap .rh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recap .rh .rcmore{flex:none;font-size:10.5px;font-weight:800;color:var(--blue);white-space:nowrap;padding:3px 2px}
+.recap .rh .rcmore.chev{width:24px;height:24px;border-radius:999px;background:var(--sunk);color:var(--mute);font-size:11px;padding:0;display:grid;place-items:center}
+.recap .mini button{width:30px;height:30px}
 .recap .blk{display:grid;gap:3px}
 .recap .blk small{font-size:8.5px;letter-spacing:.12em;font-weight:800;color:var(--mute)}
 .recap .blk p{margin:0;font-size:12.5px;line-height:1.62;font-weight:500;color:var(--ink);word-break:keep-all}
@@ -4018,11 +4021,13 @@ function recapPanel(s,open){
  if(s.noCert)h.append(mk('small',null,'15단어 미만 · 인증 아님'));
  else if(takes.length>1)h.append(mk('small',null,takes.length+'개 중 1개'));
  const body=mk('div','blk');
- const chev=mk('button','rcmore',open?'접기 ▴':'펼쳐 보기 ▾');
- const more=mk('button','rcmore','피드백 화면 ›');more.onclick=()=>openDone(s,false);
+ const chev=mk('button','rcmore chev',open?'▴':'▾');
+ chev.setAttribute('aria-label',open?'녹음·교정 접기':'녹음·교정 펼치기');
+ chev.setAttribute('aria-expanded',String(!!open));
+ const more=mk('button','rcmore','피드백 ›');more.onclick=()=>openDone(s,false);
  h.append(chev,more);box.append(h);
  body.hidden=!open;
- chev.onclick=()=>{open=!open;body.hidden=!open;chev.textContent=open?'접기 ▴':'펼쳐 보기 ▾'};
+ chev.onclick=()=>{open=!open;body.hidden=!open;chev.textContent=open?'▴':'▾';chev.setAttribute('aria-expanded',String(open));chev.setAttribute('aria-label',open?'녹음·교정 접기':'녹음·교정 펼치기')};
  body.style.gap='8px';
  body.append(miniPlayer(t));
  const orig=(t.text||'').trim();
@@ -5888,7 +5893,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해~':'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
    S.style.setProperty('--lvl',m2==='rec'?'0.45':'0');
-   if(m2==='rec')[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});
+   if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});setTimeout(()=>{if(!$('#session').hidden&&$('#session').classList.contains('recording'))$('#sNudge').hidden=false},700)}
   },
   restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬어가기 티켓을 '+w.used+'장 쓴 상태로 만들었어요 (테스트)')},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
