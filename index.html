@@ -2426,6 +2426,11 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 #sNudge{position:absolute;left:0;right:0;top:calc(100% + 10px);margin:0 auto;max-width:300px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 12px;border-radius:12px;background:rgba(249,180,58,.16);border:1px solid rgba(249,180,58,.55);color:#FFE3AC;font-size:12px;font-weight:700;line-height:1.45;word-break:keep-all;animation:nudgeIn .3s ease-out both;z-index:2}
 @keyframes nudgeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mid>div{position:relative}
+/* ---------- v99: 피드 모드 태그 ---------- */
+.fqmin .mtag{flex:none;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--bluesoft);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.fqmin .mtag+.mtag{margin-left:2px}
+.fh .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ---------- v98: 말하기 종류별 당근 3칸 ---------- */
 .carrotbd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 11px 11px}
 .carrotbd .cbt{display:grid;justify-items:center;gap:2px;text-align:center;padding:9px 4px 8px;border-radius:13px;background:var(--mist);border:1px solid #E3E9F5}
@@ -3527,16 +3532,12 @@ function feedCard(x){
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',m.name));
  if(m.badge){const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd)}
  if(m.streak)nm.append(mk('span','fs','🔥 '+m.streak+'일'));
- who.append(nm,mk('small',null,e.when+' · '+e.tag));
+ who.append(nm,mk('small',null,koWhen(e.when)+' · '+e.tag));
  const go2=mk('button','go','›');go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
  h.append(av,who,go2);
- const qmin=mk('div','fqmin');qmin.append(mk('em',null,'Q'),mk('b',null,e.q));
+ // v99: Today Topic·OPIc 카드는 사진 없이 (사진은 SeeReal 카드에만)
+ const qmin=mk('div','fqmin');qmin.append(mk('span','mtag','Today Topic'),mk('b',null,e.q));
  card.append(h,qmin);
- if(e.photo){
-  const hero=mk('div','fhero'),im=new Image();im.src='assets/social/'+e.photo+'.webp';im.alt='';im.loading='lazy';
-  const chip=mk('span','hchip');[5,9,4,7].forEach(n=>{const i=mk('i');i.style.height=n+'px';chip.append(i)});chip.append(document.createTextNode(e.when||'오늘'));
-  hero.append(im,chip);card.append(hero);
- }
  const sent=hlSentence(e.text,(e.ex||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(e.text||''));
  card.append(hl);
@@ -3553,11 +3554,12 @@ function mineCard(x){
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));nm.append(mk('span','fs','🔥 '+streakInfo().cur+'일'));
  who.append(nm,mk('small',null,'방금 · 내가 피드에 공유한 말하기'));
  h.append(av,who);
- const kick=s.kind==='photo'?'PHOTO JOURNAL':s.kind==='seereal'?'SEEREAL':'TODAY\'S QUESTION';
+ const kick=s.kind==='photo'?'Photo Journal':modeOf(s);
  const qtxt=s.kind==='photo'?('📷 '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'SeeReal · 오늘의 순간 30초':s.q;
- const qmin=mk('div','fqmin');qmin.append(mk('em',null,kick),mk('b',null,qtxt));
+ const qmin=mk('div','fqmin');qmin.append(mk('span','mtag',kick),mk('b',null,qtxt));
  card.append(h,qmin);
- if(s.photo){const hero=mk('div','fhero'),im=new Image();im.src=photoUrl(s);im.alt='';hero.append(im);card.append(hero)}
+ // v99: 사진은 SeeReal·사진 일기에만
+ if(s.photo&&(s.kind==='seereal'||s.kind==='photo')){const hero=mk('div','fhero'),im=new Image();im.src=photoUrl(s);im.alt='';hero.append(im);card.append(hero)}
  const otxt=t.text||'',ftxt=(t.ai&&t.ai.corrected)||'';
  const sent=hlSentence(otxt,((t.ai&&t.ai.phrases)||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(otxt||'녹음만 저장했어요'));
@@ -3651,15 +3653,24 @@ function footEl(x){
  return f;
 }
 // 친구 영어 페이지: 토끼 · 연속 · 이번 달 잔디 · 사진 일기 3열 · 음성 일기
+// v99: 24시간 표기를 직관적인 한국어로 (오늘 오전 7시 42분 · 어제 오후 9시 반)
+function koWhen(w,withDay=true){
+ const m=/^(오늘|어제)\s*(\d{1,2}):(\d{2})$/.exec(String(w||'').trim());
+ if(!m)return String(w||'');
+ const d=m[1],h=+m[2],mi=+m[3],ap=h<12?'오전':'오후',hh=h%12||12;
+ const mm=mi===0?'':` ${mi}분`;
+ return (withDay?d+' ':'')+ap+' '+hh+'시'+mm;
+}
+const modeOf=s=>s&&s.kind==='seereal'?'SeeReal':s&&(s.mode===180||s.target)?'OPIc':'Today Topic';
 const whenOf=ts=>{const d=new Date(ts),n=new Date();const same=d.toDateString()===n.toDateString();return same?'오늘 '+pad(d.getHours())+':'+pad(d.getMinutes()):`${d.getMonth()+1}월 ${d.getDate()}일`};
 function memberData(id){
  if(id==='me'){
   const k=streakInfo(),mine=sessions.filter(s=>s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts);
   const photos=sessions.filter(s=>s.photo).sort((a,b)=>b.ts-a.ts).slice(0,6).map(s=>photoUrl(s));
-  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('📷 '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'⚡ SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':'오늘의 질문',text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
+  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('📷 '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'⚡ SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),mode:modeOf(s),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':'오늘의 질문',text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
   return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries,badge:st.examBadge,banner:st.banner.on,motto:st.profile.motto};
  }
- const m=memberById(id);return m?{...m,me:false,photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
+ const m=memberById(id);return m?{...m,me:false,entries:(m.entries||[]).map(e=>({...e,when:koWhen(e.when)})),photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
 }
 function memDayLevel(d,day,today){
  const pre=todayKey().slice(0,7);
@@ -5396,7 +5407,7 @@ function srCard(m){
  im.src='assets/social/'+s.photo+'.webp'; im.alt=m.name+' 오늘의 순간'; im.loading='lazy';
  const nm=mk('span','srname'),f2=mk('span','fav2');f2.innerHTML=avHTML();nm.append(f2,mk('b',null,m.name));
  const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd);
- ph.append(im,nm,mk('span','srtime',(s.at?s.at+' · ':'')+(s.secs||30)+'초'));
+ ph.append(im,nm,mk('span','srtime',s.at?koWhen('오늘 '+s.at,false)+' · '+(s.secs||30)+'초':(s.secs||30)+'초'));
  c.append(ph);
  const sent=hlSentence(s.text,(s.ex||[])[0]);
  const hl=mk('p','srhl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(s.text||''));
