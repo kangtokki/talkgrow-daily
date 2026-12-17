@@ -2448,7 +2448,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .mcal .mgrid{align-items:center;row-gap:4px}
 .mcal .md{height:42px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:14.5px;font-weight:800;line-height:1}
 .mcal .md.done{padding:0;color:var(--ink)}
-.mcal .md .dn{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink);font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.mcal .md .dn{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:inherit;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+/* 선택한 날은 숫자도 진하게 */
+.mcal .md.sel .dn{color:var(--ink)}
 /* 인증한 날 = 당근 동그라미: 주황 원 + 위쪽 초록 잎 2장 */
 .mcal .md.done .dn{color:#fff;font-weight:900;background:radial-gradient(125% 125% at 32% 22%,#FF9354 0%,#FF6B35 54%,#EF5A20 100%);box-shadow:0 2px 5px rgba(224,86,31,.30),inset 0 1px 0 rgba(255,255,255,.34)}
 .mcal .md.done .dn::before,.mcal .md.done .dn::after{content:"";position:absolute;top:-4px;width:8px;height:6px;background:linear-gradient(150deg,#4CAF6E,#23874D);box-shadow:0 1px 1px rgba(20,80,45,.16)}
@@ -2457,13 +2459,12 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 /* 오늘: 미완료면 코발트 테두리 원, 완료면 당근 동그라미 + 은은한 바깥 링 */
 .mcal .md.now:not(.done){box-shadow:none;width:auto;height:42px;margin:0;border-radius:12px;color:var(--bluetx);font-weight:800}
 .mcal .md.now:not(.done) .dn{box-shadow:inset 0 0 0 1.8px var(--blue);color:var(--bluetx);font-weight:900}
-.mcal .md.now.done .dn{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px rgba(255,107,53,.32),0 3px 7px rgba(224,86,31,.24)}
+.mcal .md.now.done .dn{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px rgba(255,107,53,.4),0 3px 7px rgba(224,86,31,.24)}
 .mcal .md.now::after{display:none}
 /* 선택한 날: 칸 배경만 살짝 (동그라미 색은 그대로, 오늘은 이미 링이 있어서 생략) */
 .mcal .md.sel{background:rgba(36,83,214,.08);width:auto;height:42px;margin:0;border-radius:10px;outline:0;box-shadow:none;color:var(--ink)}
 .mcal .md.sel.done{background:rgba(36,83,214,.08);color:var(--ink);box-shadow:none}
-.mcal .md.now.sel{background:transparent}
-/* 사진 일기가 있는 날: 당근 동그라미 오른쪽 아래에 작은 사진 배지 */
+.mcal .md.now.sel{background:transparent}/* 사진 일기가 있는 날: 당근 동그라미 오른쪽 아래에 작은 사진 배지 */
 .mcal .md .dn img{position:absolute;left:auto;top:auto;right:-3px;bottom:-3px;width:14px;height:14px;transform:none;border:1.5px solid var(--surface);border-radius:50%;object-fit:cover;box-shadow:0 1px 3px rgba(21,27,38,.22);z-index:3}
 /* 방패로 지킨 날 */
 .mcal .md.shield .dn{color:var(--suntx)}
