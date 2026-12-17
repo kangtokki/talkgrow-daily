@@ -1176,9 +1176,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .prof{display:grid;gap:8px;margin:0 -18px;padding:calc(env(safe-area-inset-top) + 10px) 18px 30px;background:var(--bg);color:var(--ink);border-radius:0}
 :root[data-theme=night] .prof{background:#F3EFFF}
 /* 로고: logo-full에서 tagline을 덜어낸 락업을 크림 위에 multiply로 얹어 흰 배경을 없앤다 */
-.brandbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;margin:0 -2px}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin:0 -2px}
 .brand{display:inline-flex;align-items:center;line-height:0;border-radius:10px}
-.brand img{display:block;height:42px;width:auto;mix-blend-mode:multiply}
+.brand img{display:block;height:46px;width:auto;mix-blend-mode:multiply}
 .prow{display:flex;align-items:center;gap:12px}
 .pav{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#FFF6E4;border:0;padding:0;position:relative;box-shadow:0 0 0 1px rgba(26,24,16,.07)}
 .pt{flex:1;display:grid;gap:3px;min-width:0;line-height:1.25}
@@ -1295,7 +1295,7 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 .pjstamp{display:block;margin:11px 2px 0;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .pjshow .minibtn{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-weight:700;padding:5px 11px;box-shadow:0 4px 12px rgba(26,24,16,.12)}
 /* 피드백의 이날 사진도 같은 마테 프레임 */
-.dphoto{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:10px solid #fff;border-bottom-width:16px;border-radius:16px;box-shadow:0 8px 24px rgba(26,24,16,.08);background:var(--sunk);margin:0 0 12px}
+.dphoto{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border:10px solid #fff;border-bottom-width:16px;border-radius:16px;box-shadow:0 8px 24px rgba(26,24,16,.08);background:var(--sunk);margin:0 0 12px}
 .qcard .pjq li button{background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:700}
 .qside{display:grid;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:3px;margin:0;border-radius:12px;background:var(--sunk);border:0}
@@ -1507,7 +1507,7 @@ p.sleft{font-size:12.5px;font-weight:700;color:var(--suntx);margin:4px 0 0}
 /* ---------- 피드 ---------- */
 .ftabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:0 -18px}
 .ftabs button{padding:14px 0;font-weight:600;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;background:none}
-.ftabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.ftabs button[aria-selected=true]{color:var(--blue);font-weight:700;border-color:var(--blue)}
 .feedtabs{margin:0 -18px}
 .feedsoon{padding:56px 14px 10px;gap:12px;max-width:100%}
 .feedsoon b{font-size:17px;font-weight:700;line-height:1.45}
@@ -1534,8 +1534,8 @@ p.sleft{font-size:12.5px;font-weight:700;color:var(--suntx);margin:4px 0 0}
 .fq summary::after{color:var(--mute)}
 .fq .dq{font-size:15px;font-weight:700;margin:0 0 12px;line-height:1.5}
 #done .player{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:2px}
-#done .play{background:var(--ink);width:42px;height:42px}
-#done .play svg{fill:var(--bg)}
+#done .play{background:var(--blue);width:42px;height:42px;box-shadow:0 4px 12px rgba(36,83,214,.24)}
+#done .play svg{fill:#fff}
 .bar{height:6px;background:var(--sunk)}
 .bar i{background:var(--blue)}
 .times{font-size:11.5px;color:var(--mute)}
@@ -3417,15 +3417,15 @@ async function makeTalkCard(s){
  // 바탕: 웜 크림 + 맨 위 코발트 띠
  x.fillStyle=CREAM;x.fillRect(0,0,W,H);x.fillStyle=BLUE;x.fillRect(0,0,W,8);
  x.textAlign='left';
- // 머리: 머스터드 점 + 킥 · 날짜
+ // 머리: 머스터드 점 + 킥(왼) · 날짜와 연속 칩(오른)
  x.fillStyle=SUN;x.beginPath();x.arc(M+7,112,7,0,7);x.fill();
  x.font=`800 24px ${F}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S QUESTION",M+26,120,5);
- x.textAlign='right';x.font=`700 22px ${F}`;x.fillStyle=MUTE;
- x.fillText(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()+' '+d.getFullYear(),W-M,120);
- x.textAlign='left';
- // 연속 기록 = 머스터드 칩
+ let rx=W-M;
  if(k.cur>0){x.font=`800 25px ${F}`;const t=`🔥 ${k.cur}일 연속`,tw=x.measureText(t).width;
-  x.fillStyle=SUN;rrect(x,M,150,tw+52,56,28);x.fill();x.fillStyle=INK;x.fillText(t,M+26,187)}
+  x.fillStyle=SUN;rrect(x,rx-(tw+54),94,tw+54,52,26);x.fill();x.fillStyle=INK;x.fillText(t,rx-(tw+54)+27,131);rx-=tw+54+22}
+ x.textAlign='right';x.font=`700 22px ${F}`;x.fillStyle=MUTE;
+ x.fillText(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()+' '+d.getFullYear(),rx,120);
+ x.textAlign='left';
  // 오늘 답한 문장 (교정본 앞 3~4문장)
  const tk=s.takes[s.takes.length-1]||{},A=aiOf(tk);
  const sents=A?(A.corrected.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[]).map(v=>v.trim()).slice(0,4):correctText(tk.text||'',tk.segments).sents.slice(0,4).map(z=>z.map(v=>v.t).join(''));
@@ -3433,7 +3433,7 @@ async function makeTalkCard(s){
  // 사진 일기는 폴라로이드 프레임에 사진을 넣는다
  let qy=300,qMax=3,qSize=52;
  if(isP){
-  const pw=W-M*2,pad=22,iw=pw-pad*2,ih=Math.round(iw*.56),py=190,mh=pad+ih+54;
+  const pw=W-M*2,pad=22,iw=pw-pad*2,ih=Math.round(iw*.52),py=178,mh=pad+ih+54;
   x.save();x.shadowColor='rgba(26,24,16,.12)';x.shadowBlur=30;x.shadowOffsetY=12;
   x.fillStyle='#FFFFFF';rrect(x,M,py,pw,mh,18);x.fill();x.restore();
   x.strokeStyle=LINE;x.lineWidth=2;rrect(x,M,py,pw,mh,18);x.stroke();
@@ -3444,7 +3444,7 @@ async function makeTalkCard(s){
    x.save();rrect(x,M+pad,py+pad,iw,ih,6);x.clip();x.drawImage(im,sx,sy,sw,sh,M+pad,py+pad,iw,ih);x.restore();drew=true}}catch(e){}
   if(!drew){x.fillStyle=CREAM;rrect(x,M+pad,py+pad,iw,ih,6);x.fill()}
   x.font=`800 18px ${F}`;x.fillStyle=MUTE;spacedText(x,'TALKYGROW DAILY · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase(),M+pad,py+pad+ih+35,3.2);
-  qy=py+mh+84;qMax=2;qSize=44;
+  qy=py+mh+82;qMax=2;qSize=44;
  }
  // 오늘의 질문 (사진 카드는 사진이 주인공이라 작게)
  const q=isP?((s.prompts||[])[0]||'Photo Journal'):s.q;
