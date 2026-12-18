@@ -4518,9 +4518,9 @@ function trackBun(p,instant){
 function tick(sec,done,isRec){
  clearInterval(tmr);t0=performance.now();dur=sec;let buzz=false;
  trackBun(0,true);
- const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el);
-  $('#clock').textContent=fmt(Math.ceil(left));fg.style.strokeDashoffset=CIRC*(1-left/sec);
-  trackBun(Math.min(1,el/sec));
+ const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el),prog=Math.min(1,el/sec);
+  $('#clock').textContent=fmt(Math.ceil(left));fg.style.strokeDashoffset=CIRC*(1-prog); // v125.2: 진행률 0→100%가 위에서 시계 방향으로 차오른다 (토끼가 링 끝점에서 달림)
+  trackBun(prog);
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
   if(left<=0){clearInterval(tmr);done()}};
