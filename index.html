@@ -845,6 +845,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
+    <span class="trackbun" id="trackBun" aria-hidden="true"><i></i></span>
     <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:10</b><span id="clockSub"></span></div></div>
    <div class="meter" id="meter" hidden></div>
   </div>
@@ -2255,9 +2256,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 
 /* ---------- 스터디 인증 보드 (v119): 노란 링=완료 · 회색 점선=미완료 · 😴=쉬어가기 ---------- */
 .chkrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.chkm{position:relative;display:grid;grid-template-rows:58px 15px 16px 14px;gap:2px;align-items:start;justify-items:center;min-width:0}
-.chkm .avw{position:relative;display:block;width:52px;height:58px;border-radius:17px}
-.chkm .mav{width:100%;height:100%;border-radius:17px;padding:3px 2px 1px;display:block;overflow:hidden;outline:0;border:0}
+.chkm{position:relative;display:grid;grid-template-rows:84px 15px 16px 14px;gap:2px;align-items:start;justify-items:center;min-width:0}
+.chkm .avw{position:relative;display:block;width:56px;height:84px;border-radius:18px}
+.chkm .mav{width:100%;height:100%;border-radius:18px;padding:2px 1px 1px;display:block;overflow:hidden;outline:0;border:0}
 .chkm.done .avw{box-shadow:0 0 0 3px #F9B43A,0 4px 10px rgba(249,180,58,.18)}
 .chkm.done .mav{box-shadow:none;background:linear-gradient(180deg,#FFFDF6,#FFF3D6)}
 .chkm.todo .avw{outline:2px dashed #CBD3E2;outline-offset:2px}
@@ -2274,9 +2275,9 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.024em}
 .chkm .badge .btx{font-size:7.5px;letter-spacing:.03em}
 .chkm .bslot{display:block;height:13px}
 @media (max-width:360px){
- .chkm{grid-template-rows:52px 14px 15px 13px}
- .chkm .avw{width:46px;height:52px;border-radius:15px}
- .chkm .mav{border-radius:15px}
+ .chkm{grid-template-rows:74px 14px 15px 13px}
+ .chkm .avw{width:50px;height:74px;border-radius:16px}
+ .chkm .mav{border-radius:16px}
  .chkm .nmbtn{font-size:10px}
  .chkm .fire,.chkm .meta{font-size:8.5px}
 }
@@ -2433,11 +2434,18 @@ button.pressure:active{transform:translateY(1px)}
 #session.thinking .bunq{opacity:1;animation:qfloat 2.2s ease-in-out infinite}
 #session .ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(249,180,58,.5);transform:scale(calc(.96 + var(--lvl,0)*.22));opacity:calc(.18 + var(--lvl,0)*.75);transition:transform .09s linear,opacity .09s linear;pointer-events:none}
 #session.thinking .ring::before{opacity:.12;transform:scale(.97)}
+/* ---------- v125: 타이머 링 트랙을 따라 달리는 팬티 토끼 (4프레임 스프라이트) ---------- */
+#session .ring .trackbun{position:absolute;left:50%;top:50%;width:40px;height:50px;overflow:hidden;pointer-events:none;opacity:0;z-index:3;transition:transform .11s linear,opacity .18s;will-change:transform}
+#session.thinking .ring .trackbun,#session.recording .ring .trackbun{opacity:1}
+#session .ring .trackbun i{display:block;width:400%;height:100%;background:url(assets/rabbit/run-sheet.webp) 0 0/100% 100% no-repeat;animation:tgRun .52s steps(4) infinite;will-change:transform}
+#session.thinking .ring .trackbun i{animation-duration:.88s}
+#session.recording .ring .trackbun i{animation-duration:.52s}
+@keyframes tgRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @keyframes thinkTilt{0%,100%{transform:rotate(-3deg) translateY(0) scale(1)}50%{transform:rotate(2.8deg) translateY(-2px) scale(1.012)}}
 @keyframes qfloat{0%,100%{transform:translateY(0) rotate(-7deg);opacity:.55}50%{transform:translateY(-10px) rotate(7deg);opacity:1}}
 /* v121: 녹음 중 경청 모션 — 뒤로 물러나는 대신 미세하게 앞으로 커지며 부드럽게 들썩인다 */
 @keyframes listenBob{0%,100%{transform:scale(calc(1.03 + var(--lvl,0)*.055)) translateY(0) rotate(-.6deg)}50%{transform:scale(calc(1.06 + var(--lvl,0)*.07)) translateY(-2.5px) rotate(-1.4deg)}}
-@media (prefers-reduced-motion:reduce){#session .mini .rv-in,#session .bunq,#session .ring::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#session .mini .rv-in,#session .bunq,#session .ring::before,#session .ring .trackbun i{animation:none!important}#session .ring .trackbun{transition:none!important}}
 /* v121: 무음 넛지는 링 아래·끝내기 버튼 위 흐름 자리에 놓아 버튼과 겹치지 않는다 */
 #sNudge{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;margin:0 auto;width:100%;max-width:320px;padding:8px 12px;border-radius:12px;background:rgba(249,180,58,.20);border:1px solid rgba(249,180,58,.6);color:#FFE3AC;font-size:12px;font-weight:700;line-height:1.4;word-break:keep-all;animation:nudgeIn .28s ease-out both}
 #sNudge[hidden]{display:none!important}
@@ -4497,10 +4505,22 @@ function record(){
  rec.start(1000);startSR();startMeter();
  tick(cur.mode,finish,true);
 }
+// v125: 타이머 링 트랙을 따라 도는 팬티 토끼 — 링 진행 끝점에 놓고 진행 방향으로 살짝 기울인다
+function trackBun(p,instant){
+ const tb=$('#trackBun'),ring=$('#ring');if(!tb||!ring)return;
+ const d=ring.clientWidth||264,R=d*.45,th=p*Math.PI*2;
+ const x=R*Math.sin(th),y=-R*Math.cos(th),dx=Math.cos(th),dy=Math.sin(th);
+ const flip=dx<0?-1:1,lean=(14*dy*flip).toFixed(1);
+ const tr=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${lean}deg) scaleX(${flip})`;
+ if(instant){tb.style.transition='none';tb.style.transform=tr;void tb.offsetWidth;tb.style.transition=''}
+ else tb.style.transform=tr;
+}
 function tick(sec,done,isRec){
  clearInterval(tmr);t0=performance.now();dur=sec;let buzz=false;
+ trackBun(0,true);
  const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el);
   $('#clock').textContent=fmt(Math.ceil(left));fg.style.strokeDashoffset=CIRC*(1-left/sec);
+  trackBun(Math.min(1,el/sec));
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
   if(left<=0){clearInterval(tmr);done()}};
