@@ -6206,6 +6206,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
    S.style.setProperty('--lvl',m2==='rec'?'0.45':'0');
    if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});setTimeout(()=>{if(!$('#session').hidden&&$('#session').classList.contains('recording'))$('#sNudge').hidden=false},700)}
+   tick(m2==='prep'?PREP:(st.mode||60),()=>{},m2==='rec'); // v125.1: 미리보기에서도 타이머 링과 달리는 토끼가 실제로 움직이게
   },
   restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬어가기 티켓을 '+w.used+'장 쓴 상태로 만들었어요 (테스트)')},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
