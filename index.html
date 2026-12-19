@@ -6851,7 +6851,28 @@ function sameQuestionData(target){
  const src=SHARED().find(sq=>sameQuestion(sq.q,sq.qid,cur));
  return {sq:{id:src?src.id:'',q:cur.q,tag:(src&&src.tag)||''},list,mine,total:list.length+mine.length};
 }
-function sharedFeed(){ const q=feedQ||currentQuestion(); if(!q)return {sq:null,list:[],mine:[],total:0}; return sameQuestionData(q) }
+// v154: 날짜별 질문 — 오늘은 오늘의 질문, 지난 날은 그날 내가 말한 질문(그래서 내가 한 날만 넘겨 볼 수 있다)
+let feedDay=null;
+const isDailySess=s=>s.takes&&s.takes.length&&!s.noCert&&s.kind!=='seereal'&&s.kind!=='photo'&&s.q;
+function dayQuestion(k){
+ const t=todayKey();if(!k||k===t)return feedQ||currentQuestion();
+ const s0=sessions.filter(s=>s.date===k&&isDailySess(s)).sort((a,b)=>a.ts-b.ts)[0];
+ return s0?{qid:s0.qid,q:s0.q,c:s0.c}:null;
+}
+function feedDays(){const t=todayKey();return [...new Set([...sessions.filter(isDailySess).map(s=>s.date).filter(d=>d<t),t])].sort()}
+const feedDayKey=()=>{const t=todayKey();return feedDay&&feedDay<t&&dayQuestion(feedDay)?feedDay:t};
+function sharedFeed(){ const q=dayQuestion(feedDayKey()); if(!q)return {sq:null,list:[],mine:[],total:0}; return sameQuestionData(q) }
+function dayNav(){
+ const k=feedDayKey(),t=todayKey(),days=feedDays(),i=days.indexOf(k);
+ const nav=mk('div','shday');
+ const mkB=(dir,to)=>{const b=mk('button','shdayb',dir<0?'‹':'›');b.type='button';b.disabled=!to;
+  b.setAttribute('aria-label',dir<0?'이전 날 질문':'다음 날 질문');b.onclick=()=>{feedDay=to;renderFeed()};return b};
+ const [y,m,d]=k.split('-').map(Number),dw=WD[new Date(y,m-1,d).getDay()];
+ const lb=mk('b','shdayl');lb.append(document.createTextNode(`${m}월 ${d}일 (${dw})`));
+ if(k===t)lb.append(mk('span','shdayt','오늘'));
+ nav.append(mkB(-1,i>0?days[i-1]:null),lb,mkB(1,i>=0&&i<days.length-1?days[i+1]:null));
+ return nav;
+}
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
@@ -6862,7 +6883,7 @@ function renderShqChip(){
 const todayDailyDone=()=>sessions.some(s=>s.date===todayKey()&&s.takes&&s.takes.length&&!s.noCert&&s.kind!=='seereal'&&s.kind!=='photo');
 function openShqSheet(){
  // v152: 피드 끝으로 내리지 않고 데일리 퀘스트 탭 맨 위에 같은 질문 배너 + 답변을 바로 연다
- feedQ=currentQuestion(); feedTab='quest'; feedMode='room';
+ feedQ=currentQuestion(); feedTab='quest'; feedMode='room'; feedDay=null;
  if(tab==='feed')renderFeed(); go('feed');
  setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60);
 }
@@ -6870,16 +6891,17 @@ function openShqSheet(){
 function renderSharedList(box,inline){
  const {sq,list,mine,total}=sharedFeed();
  if(!sq){ if(!inline)box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
- const locked=!todayDailyDone();
+ const dk=feedDayKey(),isToday=dk===todayKey();
+ const locked=isToday&&!todayDailyDone();
  const b=mk('div','card shban'+(inline?' inline':'')), top=mk('div','shbantop');
- top.append(mk('span','kick2',inline?'오늘의 질문 · 멤버 답변':'같은 질문 · 지금 나의 질문'));
+ top.append(dayNav());
  if(!inline){const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
-  x.onclick=()=>{ feedQ=null; renderFeed() };
+  x.onclick=()=>{ feedQ=null; feedDay=null; renderFeed() };
   top.append(x)}
- b.append(top,mk('p','shq2',sq.q));
+ b.append(top,mk('span','shkick',isToday?'오늘의 질문':'그날의 질문'),mk('p','shq2',sq.q));
  const sub=mk('div','shsub');
- if(!locked&&total)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어`),mk('p',null,'표현을 담고, 바로 말해 봐!'));
- else if(!locked)sub.append(mk('p',null,'아직 이 질문으로 말한 멤버가 없어. 먼저 말하고 답변을 남겨 봐!'));
+ if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 담고 바로 말해 봐!`));
+ else if(!locked)sub.append(mk('p',null,isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));
  if(sub.childNodes.length)b.append(sub);box.append(b);
  if(locked){
   // v139: 오늘 내 답변 전에는 멤버 답변을 잠가 둔다 (블러 미리보기 + 잠금 안내)
@@ -9496,6 +9518,24 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 /* v153: 데일리 퀘스트 탭 맨 위 '오늘의 질문' 섹션 */
 .shban.inline{margin-top:4px}
 #vFeed .flist>.sechead{margin-top:22px}
+</style>
+<style>
+/* v154: 질문 카드 날짜 이동 ‹ 12월 20일 (일) 오늘 › */
+.shbantop{gap:10px}
+.shday{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.shdayb{width:34px;height:34px;flex:none;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;font-size:20px;font-weight:800;line-height:1;display:grid;place-items:center;padding:0 0 2px;box-shadow:0 2px 0 #111827;cursor:pointer}
+.shdayb:active{transform:translateY(2px);box-shadow:none}
+.shdayb:disabled{opacity:.3;box-shadow:none;cursor:default}
+.shdayl{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:#111827;white-space:nowrap}
+.shdayt{font-size:11px;font-weight:900;color:#111827;background:#C8FF3D;border:1.5px solid #111827;border-radius:999px;padding:1px 8px}
+.shkick{display:block;margin:12px 0 2px;font-size:12px;font-weight:800;color:#2453D6}
+.shban{position:relative}.shbantop{min-height:34px}.shbantop>.ib{position:absolute;top:16px;right:14px}
+@media (max-width:370px){.shbantop{padding-right:30px}}
+</style>
+<style>
+/* v154: 연속(불꽃) 칩 — 라임 배경 없이 불꽃 아이콘 + 숫자만 깔끔하게 (피드 카드·친구 페이지) */
+#vFeed .fcard .fs,.fh .fs,.memh .nm .fs,#memPage .fs{background:none!important;border:0!important;padding:0 0 0 2px!important;color:#111827!important;font-size:12.5px!important;font-weight:800;display:inline-flex;align-items:center;gap:2px;box-shadow:none!important}
+#vFeed .fcard .fs .tgi,.fh .fs .tgi,.memh .nm .fs .tgi,#memPage .fs .tgi{font-size:13px;width:13px;height:13px}
 </style>
 </body>
 </html>
