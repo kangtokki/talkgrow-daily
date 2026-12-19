@@ -7869,7 +7869,16 @@ body{color:var(--ink)}
 #secDay .sdh .qbtns .ib .i{width:17px;height:17px}
 #secDay .sdh .qbtns .ib .radio{width:21px;height:18px}
 #secDay .qcard .qtext{margin-top:12px}
+/* v136 (2026-12-19): 질문이 카드의 주인공 — 질문 글자는 한 단계 더 크게, '말하기 시작' 버튼은 슬림하게 */
+.qcard .qtext{font-size:clamp(22px,calc(6.9vw - 2px),28px)}
+.qtext.long{font-size:clamp(19px,calc(6vw - 2.4px),24px)}
+#start{min-height:52px;font-size:16px}
+#start .i{width:20px;height:20px}
 @media (min-width:720px){#secDay{padding:16px 18px 18px}}
+@media (min-width:720px){
+ .qcard .qtext{font-size:28px}
+ .qtext.long{font-size:24px}
+}
 </style>
 </body>
 </html>
