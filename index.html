@@ -1324,7 +1324,7 @@ body{padding-bottom:80px}
  <div class="srpw" id="srPlayerBox"></div>
 </dialog>
 <dialog class="vdlg" id="rerollDlg" aria-labelledby="rerollT">
- <div class="vdh"><b id="rerollT">정말 질문 바꿀래?</b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
+ <div class="vdh"><b id="rerollT">정말 질문 바꿀래?</b></div>
  <p class="rrbody" id="rerollBody"></p>
  <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg> 운명에 맡기기</button></div>
 </dialog>
@@ -3730,8 +3730,9 @@ function renderChkMode(){
  sw.onclick=()=>setChallenge(!on);
  head.append(ic,ct,sw);card.append(head);
  if(on){const dots=mk('div','cmweek');dots.setAttribute('aria-label',`이번 주 인증 ${wd}/5`);
-  for(let i=0;i<5;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');dots.append(d)}
-  card.append(dots);
+  for(let i=0;i<5;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');else d.textContent=String(i+1);dots.append(d)}
+  const wl=mk('p','cmweekl');wl.append(mk('b',null,'이번 주 인증'),mk('span',null,`${wd}/5 · 5칸 채우면 성공`));
+  card.append(wl,dots);
   const meta=mk('p','cmeta');meta.innerHTML=TGI('flame');meta.append(document.createTextNode(` 오늘 ${q.done.length}/${q.total}명 인증`));card.append(meta)}
  card.append(challengeReserveRow());
  box.append(card);
@@ -4979,7 +4980,7 @@ function record(){
  showTrig("Let's",'Start!','start');kwOpen(false);
  const S=$('#session');S.classList.remove('thinking','silent','talking');S.classList.add('recording');
  $('#sNudge').hidden=true;
- const ph=$('#phase');ph.textContent='';ph.append(mk('span','rd'),document.createTextNode('녹음 중'));
+ const ph=$('#phase');ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live');
  $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal 30초':cur.mode===180?'3분 답변':'1분 답변';
  $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
  chunks=[];finals=[];interim='';heardVoice=false;
@@ -6465,7 +6466,10 @@ function srCtl(x,opt){
  el._stop=stop;
  return el;
 }
-function seeRealLocked(){ return !srToday() && !st.ui.srPeek }
+// v150: 내 시리얼로그를 올려야 전부 열린다. 미리보기(srPeek)는 맨 위 SR_PEEK장 썸네일만
+const SR_PEEK=4;
+function seeRealLocked(){ return !srToday() }
+const seeRealPeek=()=>!srToday()&&!!st.ui.srPeek;
 // ================= v142: 시리얼로그 (SeeReal Log) — 전체 공개 · 핀터레스트 2열 그리드 · 읽음 표시 =================
 let srCat='all';
 const SR_CATS=[['all','전체'],['일상','일상'],['카페','카페'],['여행','여행'],['작업','작업'],['OPIc','OPIc']];
@@ -6492,30 +6496,36 @@ const srLogById=id=>srLogAll().find(c=>c.id===id)||null;
 const srPickEx=(text,ex)=>{const t=(text||'').toLowerCase();return (ex||[]).find(e=>e&&e.en&&t.includes(String(e.en).toLowerCase()))||(ex||[])[0]||null};
 function srLogLine(c){const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||'');const s=hlSentence(main,srPickEx(main,c.ex));return (s.hl||main||'').trim()}
 // 2열 그리드 타일 하나 — 안 읽음: 라임 NEW 점 + 코발트/잉크 테두리 · 읽음: 도트 사라지고 차분
-function srTile(c){
+// v150: 타일은 사진이 주인공 — 사진 위에는 이름 칩·안 읽음 라임 점만, 사진 아래 흰 띠에 핵심 문장 한 줄(표현 형광펜)
+function srTile(c,peekOnly){
  const read=srIsRead(c.id);
  const b=mk('button','srtile '+(read?'read':'unread'));b.type='button';b.dataset.id=c.id;
- b.setAttribute('aria-label',`${c.name}의 시리얼로그 · ${c.cat} · ${c.secs}초${read?' · 읽음':' · 안 읽음 NEW'}`);
+ b.setAttribute('aria-label',`${c.name}의 시리얼로그${read?' · 읽음':' · 안 읽음'}`);
  const im=mk('span','srimg '+c.ar);
  const img=new Image();img.src=c.photo;img.alt=c.name+' 시리얼로그 사진';img.loading='lazy';img.decoding='async';im.append(img);
- if(!read){const nw=mk('span','srnew');nw.append(mk('i'),document.createTextNode('NEW'));im.append(nw)}
- im.append(mk('span','srdur',c.secs+'초'));
- const cap=mk('span','srcap');
+ if(!read){const nw=mk('span','srdot');nw.setAttribute('aria-hidden','true');im.append(nw)}
  const who=mk('span','srwho2');
  const av=mk('span','srav',c.name.slice(0,1).toUpperCase());av.style.background=srNameColor(c.name);
- who.append(av,mk('b',null,c.name));
- if(c.streak){const fs=mk('span','srfs');fs.innerHTML=TGI('flame');fs.append(String(c.streak));who.append(fs)}
- who.append(mk('span','srtag',c.cat));
- const line=mk('span','srline');line.textContent=srLogLine(c);
- cap.append(who,line);im.append(cap);
+ who.append(av,mk('b',null,c.name));im.append(who);
  b.append(im);
- b.onclick=()=>openSrPlayer(c.id);
+ const line=mk('span','srline');
+ if(peekOnly){line.classList.add('hid');line.textContent='내 시리얼로그를 올리면 보여'}
+ else{let tx=srLogLine(c);const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||''),ex=srPickEx(main,c.ex);let mp=markPhrase(tx,ex);
+  // 한 줄 말줄임에서도 형광펜 표현이 보이게: 표현이 뒤쪽이면 앞을 줄이고 '…'로 시작
+  if(mp&&mp.at>16){const cut=tx.lastIndexOf(' ',mp.at-13);if(cut>0){tx='…'+tx.slice(cut+1);mp=markPhrase(tx,ex)}}
+  if(mp){line.append(document.createTextNode(tx.slice(0,mp.at)),mk('mark',null,tx.slice(mp.at,mp.at+mp.len)),document.createTextNode(tx.slice(mp.at+mp.len)))}
+  else line.textContent=tx}
+ b.append(line);
+ b.onclick=()=>{if(peekOnly){openSrLockTip();return}openSrPlayer(c.id)};
  return b;
 }
+function openSrLockTip(){toast('살짝 미리보기 중이야 · 내 시리얼로그를 1장 올리면 전부 열려');const w=document.querySelector('#srFeed .srlockcta');if(w)w.scrollIntoView({behavior:smooth(),block:'center'})}
 function renderSeeRealFeed(){
  const box=$('#srFeed'); if(!box)return; box.textContent='';
- const list=srTodayAll(), n=list.length, locked=seeRealLocked();
- const all=srLogAll();
+ const list=srTodayAll(), n=list.length, locked=seeRealLocked(), peek=seeRealPeek();
+ // v150: 내 스터디 방은 같이 인증하는 멤버 것만, 전체 피드는 모두
+ const roomView=feedMode==='room',roomIds=new Set(boardMembers().map(m=>m.id));
+ const all=srLogAll().filter(c=>!roomView||roomIds.has(c.id));
  const unread=all.filter(c=>!srIsRead(c.id)).length;
  // 1) 헤더 — 시리얼로그 · SeeReal Log
  const h=mk('div','srlogh');
@@ -6523,17 +6533,17 @@ function renderSeeRealFeed(){
  const ttl=mk('b','srlogttl');ttl.append(mk('span',null,'시리얼로그'),mk('em',null,'SeeReal Log'));
  h.append(ic2,ttl);
  const cl=mk('span','srclock');cl.id='srClockF';cl.textContent=srLeftTxt();h.append(cl);
- const pk=mk('button','srpeek');pk.innerHTML=TGI(locked?'eye':'lock');pk.append(document.createTextNode(locked?' 미리보기':' 잠그기'));
- pk.setAttribute('aria-pressed',String(!locked));
- pk.onclick=()=>{st.ui.srPeek=!st.ui.srPeek;saveSt();renderSeeRealFeed()};
- h.append(pk);
+ if(locked){const pk=mk('button','srpeek');pk.innerHTML=TGI(peek?'lock':'eye');pk.append(document.createTextNode(peek?' 미리보기 닫기':' 살짝 보기'));
+  pk.setAttribute('aria-pressed',String(peek));
+  pk.onclick=()=>{st.ui.srPeek=!st.ui.srPeek;saveSt();renderSeeRealFeed()};
+  h.append(pk)}
  box.append(h);
  // 2) 처음 보는 사람도 왜 시리얼인지 바로 알게 — 안내 한 줄
  const gd=mk('p','srlogguide');gd.innerHTML='<b>시리얼로그</b>는 <mark>진짜(Real)</mark> 내 일상을 보고(<mark>See</mark>) <b>30초 영어</b>로 남기는 기록';
  box.append(gd);
  // 3) 전체 공개 통계 + 안 읽은 개수
  const sub=mk('p','srlogsub');
- sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':'전체 공개'),document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`));
+ sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':roomView?'내 스터디 방':'전체 공개'),document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`));
  if(unread){const u=mk('span','srunread');u.append(mk('i'),document.createTextNode(`안 읽은 ${unread}개`));sub.append(u)}
  box.append(sub);
  // 4) 내 오늘의 시리얼로그 슬롯 (하루 최대 5장)
@@ -6550,24 +6560,33 @@ function renderSeeRealFeed(){
   my.append(slots);box.append(my);
   if(n<SR_MAX)box.append(mk('p','srhint',`한 장 더 올려도 돼 · 하루 ${SR_MAX}장까지`));
  }
- // 5) 카테고리 필터 칩 — 전체 · 일상 · 카페 · 여행 · 작업 · OPIc
- const ch=mk('div','srchips');ch.setAttribute('role','group');ch.setAttribute('aria-label','시리얼로그 카테고리');
- SR_CATS.forEach(([k,l])=>{const b=mk('button',null,l);b.type='button';b.setAttribute('aria-pressed',String(srCat===k));b.onclick=()=>{srCat=k;renderSeeRealFeed()};ch.append(b)});
- box.append(ch);
- // 6) 2열 핀터레스트 Masonry 그리드 (전체 공개 / 잠금이면 블러 실루엣)
- const cards=all.filter(c=>srCat==='all'||c.cat===srCat);
- const wrap=mk('div','srgridwrap'+(locked?' locked':'')), grid=mk('div','srgrid');
- cards.forEach(c=>grid.append(srTile(c)));
- if(!cards.length)grid.append(mk('p','srgridempty','이 카테고리의 시리얼로그는 아직 없어 · 첫 번째로 남겨 봐!'));
- wrap.append(grid);
- if(locked){
+ // 5) v150: 카테고리 칩 없이 한 줄로 쭉 — 잠금이면 블러, 살짝 보기면 맨 위 SR_PEEK장만 썸네일
+ const cards=all;
+ const lockBox=()=>{
   const lk=mk('div','srlock'), inr=mk('div','srlockin');
-  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,'오늘 내 시리얼로그를 남기면 모두의 진짜 일상이 열려'));
-  const b=mk('button','btn pri srlockcta');b.innerHTML=TGI('cam');b.append(document.createTextNode(' + 오늘의 순간 남기기'));b.onclick=srGo;inr.append(b);
-  const pv=mk('button','mini');pv.innerHTML=TGI('eye');pv.append(document.createTextNode(' 미리보기(잠금 해제)'));pv.id='srPeekMini';
-  pv.onclick=()=>{st.ui.srPeek=true;saveSt();renderSeeRealFeed();toast('미리보기로 열었어 · 내가 올리면 모두에게 열려')};
-  inr.append(pv);lk.append(inr);wrap.append(lk);
+  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,peek?'나머지는 내 시리얼로그를 올리면 열려':'오늘 내 시리얼로그를 남기면 모두의 진짜 일상이 열려'));
+  const btns=mk('div','srlockbtns');
+  const b=mk('button','btn pri srlockcta');b.type='button';b.innerHTML=TGI('cam');b.append(document.createTextNode(' 오늘의 순간 남기기'));b.onclick=srGo;btns.append(b);
+  if(!peek){const pv=mk('button','srlockpv');pv.type='button';pv.innerHTML=TGI('eye');pv.append(document.createTextNode(' 살짝 미리보기'));pv.id='srPeekMini';
+   pv.onclick=()=>{st.ui.srPeek=true;saveSt();renderSeeRealFeed();toast(`맨 위 ${SR_PEEK}장만 살짝 보여 줄게 · 전부 보려면 내 것도 올려 줘`)};btns.append(pv)}
+  inr.append(btns);lk.append(inr);return lk;
+ };
+ let wrap;
+ if(!cards.length){wrap=mk('div','srgridwrap');wrap.append(mk('p','srgridempty',roomView?'스터디 멤버의 시리얼로그가 아직 없어 · 첫 번째로 남겨 봐!':'아직 시리얼로그가 없어 · 첫 번째로 남겨 봐!'))}
+ else if(locked&&peek){
+  wrap=mk('div','srgridwrap peek');
+  const g1=mk('div','srgrid');cards.slice(0,SR_PEEK).forEach(c=>g1.append(srTile(c,true)));wrap.append(g1);
+  const rest=cards.slice(SR_PEEK);
+  if(rest.length){const w2=mk('div','srgridwrap locked'),g2=mk('div','srgrid');rest.forEach(c=>g2.append(srTile(c,true)));w2.append(g2,lockBox());wrap.append(w2)}
+  else wrap.append(lockBox());
+ }else{
+  wrap=mk('div','srgridwrap'+(locked?' locked':''));const grid=mk('div','srgrid');
+  cards.forEach(c=>grid.append(srTile(c,locked)));wrap.append(grid);
+  if(locked)wrap.append(lockBox());
  }
+ if(roomView){const more=mk('button','srmore');more.type='button';more.append(document.createTextNode('전체 시리얼로그 보기 ›'));
+  more.onclick=()=>{const t=document.querySelector('.feedtabs button[data-fd="all"]');if(t)t.click();setTimeout(()=>{const f=$('#srFeed');if(f)f.scrollIntoView({behavior:smooth(),block:'start'})},60)};
+  box.append(wrap,more);return}
  box.append(wrap);
 }
 // ---- v142: 시리얼로그 몰입형 30초 플레이어 — 타일을 탭하면 열리고, 닫으면 읽음 처리 ----
@@ -7233,7 +7252,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const S=$('#session');S.hidden=false;document.body.style.overflow='hidden';
    S.classList.toggle('thinking',m2==='prep');S.classList.toggle('recording',m2==='rec');
    const mb=$('#miniBunny');if(m2==='prep'&&mb&&!mb.querySelector('.bunq'))mb.append(mk('span','bunq','?'));
-   $('#phase').textContent=m2==='prep'?'생각하는 중':'녹음 중';
+   $('#phase').textContent=m2==='prep'?'WARM UP':'ON AIR';
    $('#clock').textContent=m2==='prep'?'0:10':'1:00';$('#tClock').textContent=m2==='prep'?'0:10':'0:55';$('#tFill').style.width=m2==='prep'?'35%':'8%';
    phase=m2==='prep'?'prep':'idle';cur.kw=['brunch','늦잠','Netflix','한강 산책'];kwOpen(m2==='prep');if(m2!=='prep'){$('#kwStrip').hidden=false;kwRender();$('#kwStrip').hidden=false}
    $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':'1분 답변';
@@ -9392,6 +9411,37 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 /* v147: 긴 질문 띄어쓰기 — 자간을 덜 좁히고 단어 사이를 넓혀 한눈에 읽히게 (은진님 IMG_0819) */
 .qcard .qtext{letter-spacing:-.022em!important;word-spacing:.14em}
 .qcard .qtext.long{letter-spacing:-.018em!important;word-spacing:.16em}
+</style>
+<style>
+/* ===== v150: 시리얼로그 타일 정리 · 잠금 버튼 정렬 · 살짝 보기 · 이번 주 인증 칸 ===== */
+#vFeed .srFeed .srimg::after{background:linear-gradient(180deg,rgba(4,8,18,0) 70%,rgba(4,8,18,.35) 100%)}
+.srtile{background:#fff;border-radius:19px;padding:0 0 9px;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;overflow:hidden}
+.srtile.unread{border-color:#2453D6;box-shadow:0 0 0 1px #111827,0 3px 0 #111827}
+#vFeed .srFeed .srtile .srimg,.srtile .srimg{border:0!important;box-shadow:none!important;border-radius:0}
+.srtile.read .srimg img{filter:saturate(.8)}
+.srdot{position:absolute;top:8px;left:8px;z-index:3;width:12px;height:12px;border-radius:50%;background:#C8FF3D;border:2px solid #111827;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.srtile .srwho2{position:absolute;left:7px;bottom:7px;z-index:3;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 14px);padding:3px 8px 3px 3px;border-radius:999px;background:rgba(12,18,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.srtile .srwho2 b{font-size:11px}
+.srtile .srline{display:block;margin:8px 10px 0;color:#111827;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;-webkit-line-clamp:unset}
+.srtile .srline mark{background:#C8FF3D;color:#111827;border-radius:4px;padding:0 2px;font-weight:800}
+.srtile .srline.hid{color:#8C8576;font-weight:700}
+.srtile.read .srline{opacity:.78}
+.srdur,.srtile .srtag,.srtile .srfs,.srnew{display:none!important}
+/* 잠금 카드 버튼: 같은 폭·높이로 가운데 정렬 */
+.srlockbtns{display:grid;gap:8px;width:min(100%,260px);margin:2px auto 0}
+#vFeed .srFeed .srlockin .srlockbtns>button{width:100%;min-height:46px;margin:0;padding:0 16px;border-radius:999px;border:1.5px solid #111827;box-shadow:0 3px 0 #111827;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:800;line-height:1}
+#vFeed .srFeed .srlockin .srlockpv{background:#fff;color:#111827}
+#vFeed .srFeed .srlockin .srlockpv .tgi{font-size:15px;color:#2453D6}
+#vFeed .srFeed .srlockin .srlockbtns>button:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.srgridwrap.peek>.srlock{position:static;background:none;padding:6px 0 0}
+.srgridwrap.peek .srgridwrap.locked{margin-top:0}
+.srmore{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:6px 0 2px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;box-shadow:0 3px 0 #111827;font-size:14px;font-weight:800;cursor:pointer}
+.srmore:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+/* 이번 주 인증 칸: 제목 + 빈칸 번호 */
+.cmode .cmweekl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 -4px}
+.cmode .cmweekl b{font-size:12.5px;font-weight:800;color:#111827}
+.cmode .cmweekl span{font-size:11.5px;font-weight:700;color:#8C8576}
+.cmode .cmweek i{font-style:normal;font-size:11.5px;font-weight:800;color:#A9A08C;font-family:var(--disp)}
 </style>
 </body>
 </html>
