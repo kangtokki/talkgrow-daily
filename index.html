@@ -3943,8 +3943,8 @@ function renderMember(){
   const shield=d.me&&st.shop.shieldDays.includes(kk),miss=!ok&&!isFut&&!isT&&!shield; // v129: 지난 미인증일은 귀여운 채찍
   const cell=mk('div','wkrd'+(ok?' done':'')+(miss?' miss':'')+(isT?' now':'')+(isFut?' fut':'')+(dt.getMonth()!==mo?' out':''));
   const dn=mk('span','dn');
-  if(ok){dn.innerHTML=CARROT_IMG;dn.append(mk('span','dnum',String(dt.getDate())))}
-  else if(miss){dn.innerHTML=WHIP_IMG;dn.append(mk('span','dnum',String(dt.getDate())))}
+  if(ok){dn.innerHTML=CARROT_IMG} /* v130: 당근·채찍 위 날짜 숫자 배지 제거 */
+  else if(miss){dn.innerHTML=WHIP_IMG}
   else dn.textContent=dt.getDate();
   cell.append(dn,mk('em',null,WD[dt.getDay()]));
   cell.title=`${dt.getMonth()+1}월 ${dt.getDate()}일`+(ok?' · 인증':isFut?' · 아직':isT?' · 오늘':' · 쉼');
@@ -4153,9 +4153,9 @@ function renderCal(){
  const cell=(dt,out)=>{const kk=key(dt),d=dt.getDate(),wd=dt.getDay(),e=mk(out?'div':'button','md'+(wd===0?' sun':wd===6?' sat':'')+(out?' out':'')),dn=mk('span','dn',d);e.append(dn);
   if(out){e.setAttribute('aria-hidden','true');return e}
   e.type='button';let lab=`${m+1}월 ${d}일`;
-  if(days.has(kk)){e.classList.add('done');cnt++;lab+=' 연습함';dn.innerHTML=CARROT_IMG;dn.append(mk('span','dnum',String(d)));const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';dn.append(im);lab+=' · 사진 일기'}}
+  if(days.has(kk)){e.classList.add('done');cnt++;lab+=' 연습함';dn.innerHTML=CARROT_IMG; /* v130: 당근·채찍 위 날짜 숫자 배지 제거 */const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';dn.append(im);lab+=' · 사진 일기'}}
   else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');lab+=' 방패로 연속 유지';e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
-  else if(kk<tk){e.classList.add('miss');lab+=' 기록 없음';dn.textContent='';dn.innerHTML=WHIP_IMG;dn.append(mk('span','dnum',String(d)))}
+  else if(kk<tk){e.classList.add('miss');lab+=' 기록 없음';dn.textContent='';dn.innerHTML=WHIP_IMG}
   if(kk===tk){e.classList.add('now');lab+=' · 오늘'}
   if(kk>tk){e.classList.add('fut');e.disabled=true}else{e.classList.add('pick');e.onclick=()=>pickDay(kk,true)}
   if(kk===recSel)e.classList.add('sel');e.setAttribute('aria-label',lab);if(kk===recSel)e.setAttribute('aria-pressed','true');return e};
@@ -7719,6 +7719,32 @@ body{color:var(--ink)}
 /* 말하기 시작 등 주요 CTA: 완전 알약 + 잉크 테두리 2px + 솔리드 하드 오프셋 쉐도우 + 꾹 누름 */
 #start,.btn.pri,.cta,#savedGo,#cardSave,.aibox .aigo,#session .btn.pri,.fbg-ad,.studio .st-cta{border-radius:999px;border:2px solid #111827;box-shadow:0 3px 0 #111827}
 #start:active,.btn.pri:active,.cta:active,#savedGo:active,#cardSave:active,.aibox .aigo:active,#session .btn.pri:active,.fbg-ad:active,.studio .st-cta:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+/* ==========================================================================
+   v130 (2026-12-19): 홈 가로 폭 확대 + 오늘의 질문을 한눈에 (은진님: "가로 크기 더 넓혀줘 오늘의 문장 한눈에 안보여")
+   앱 바깥 여백 14→10px, 카드 안쪽 여백 축소, 질문 글자 크기·자간·줄간격을 화면 폭에 맞춰 조절 · 넓은 화면 셸 max-width 여유 있게
+   ========================================================================== */
+.app.main{padding-left:10px;padding-right:10px}
+.prof{margin:calc(env(safe-area-inset-top) + 10px) 0 0;padding:16px 12px 18px}
+#secDay{padding:18px 14px 16px}
+.qcard .qtext{font-size:clamp(20px,calc(6.6vw - 3.2px),25px);line-height:1.24;letter-spacing:-.04em}
+.qtext.long{font-size:clamp(18px,calc(5.6vw - 2.6px),22px);line-height:1.3}
+.hcal{padding:16px 8px 12px}
+.srentry{padding:9px 12px 9px 9px}
+.feedtabs{margin:10px -10px 0}
+.tabbar{width:calc(100% - 20px);max-width:410px}
+@media (min-width:720px){
+ .app.main{max-width:500px!important;padding-left:16px;padding-right:16px}
+ .prof{margin:calc(env(safe-area-inset-top) + 10px) 0 0;padding:16px 14px 18px}
+ #secDay{padding:20px 18px 18px}
+ .qcard .qtext{font-size:28px}
+ .qtext.long{font-size:25px}
+ .feedtabs{margin:10px auto 0}
+ .tabbar{max-width:468px}
+}
+@media (min-width:1100px){
+ .app.main{max-width:560px!important}
+ .tabbar{max-width:528px}
+}
 </style>
 </body>
 </html>

@@ -317,3 +317,11 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **1분/3분 세그먼트**: `.qside .seg`를 왼쪽 정렬 컴팩트 알약(`display:inline-flex;justify-self:start;border-radius:999px;background:var(--lilacsoft);border:1.5px solid #111827`). 선택 쪽만 `#fff` 알약 + 1.5px 잉크 테두리 + `0 2px 0 #111827` + 작은 스톱워치 `#tgi-timer`(`.stopw`, 선택 시에만 표시). 보상 `🥕 N`은 그대로 둔다.
 - **알약 CTA**: `#start`·`.btn.pri`·`.cta`·`#savedGo`·`#cardSave`·`.aibox .aigo`·`#session .btn.pri`·`.fbg-ad`·`.studio .st-cta`를 `border-radius:999px;border:2px solid #111827;box-shadow:0 3px 0 #111827`, `:active`는 `translateY(2px)` + `0 1px 0 #111827`.
 - `sw.js` `VERSION = 'tgdaily-v129'`, `FILES`에서 클레이 PNG 제거. 캘린더 아이콘은 인라인 SVG라 추가 네트워크 요청 없음.
+
+## v130 (2026-12-19, 은진님 "가로 크기 더 넓혀줘 오늘의 문장 한눈에 안보여" · "당근에 날짜 없애줘")
+
+- **홈 가로 폭 확대**: `.app.main` 좌우 여백 14→10px, `.prof` 좌우 마진 4px→0(카드와 같은 폭)에 패딩 16px 12px 18px, `#secDay` 패딩 20px→`18px 14px 16px`, `.hcal` 패딩 `16px 8px 12px`, `.srentry` 패딩 `9px 12px 9px 9px`. `.tabbar` 폭 `calc(100% - 20px)`·max-width 410px로 카드와 정렬, `.feedtabs` 좌우 마진 -10px.
+- **오늘의 질문 한눈에**: `.qcard .qtext` `font-size:clamp(20px,calc(6.6vw - 3.2px),25px); line-height:1.24; letter-spacing:-.04em` — 430px에서 25px·2줄, 360px까지 2줄(20.5px). `.qtext.long`은 `clamp(18px,calc(5.6vw - 2.6px),22px)`. 넓은 화면(≥720px)은 `.qtext` 28px / `.long` 25px.
+- **넓은 화면 셸 여유**: `@media (min-width:720px){.app.main{max-width:500px!important;padding-left:16px;padding-right:16px}.tabbar{max-width:468px}}`, `@media (min-width:1100px){.app.main{max-width:560px!important}.tabbar{max-width:528px}}`, `#secDay` 패딩 20px 18px 18px.
+- **당근·채찍 위 날짜 숫자 배지 제거**: `renderCal()`(홈 월간)·`renderMember()`(마이/친구 주간 리듬)의 `.md.done`/`.md.miss`/`.wkrd.done`/`.wkrd.miss`에서 `.dnum` span을 더 이상 넣지 않는다. 기록 없는 날·오늘 숫자는 그대로.
+- `sw.js` `VERSION = 'tgdaily-v130'`.
