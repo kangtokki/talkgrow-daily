@@ -8171,5 +8171,34 @@ body{color:var(--ink)}
 .shlockcap .btn .tgi{font-size:16px;filter:brightness(0) invert(1)}
 .dayv .shq{margin-top:12px}
 </style>
+<style>
+/* ---- v140: 타이머 화면 정리 (은진님 "너무 밤티") ----
+   토끼는 종이공예 토끼 하나만(링 위 만화 토끼·물음표 없앰), 배경은 딥 코발트 한 색, 링은 얇게,
+   진행은 생각=흰색 · 녹음=라임(라이브), 큰 글로 효과는 평평하게, 주 버튼은 라임 스티커 알약 */
+#session{background:#2453D6!important;background-image:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%)!important}
+#session .ring .trackbun,#session .bunq{display:none!important}
+#session .ring::before{display:none!important}
+#session .ring{width:min(272px,70vw)}
+#session .ring>svg .bg{stroke:rgba(255,255,255,.18)!important;stroke-width:6!important}
+#session .ring>svg .fg{stroke:#fff!important;stroke-width:6!important}
+#session.recording .ring>svg .fg{stroke:#C8FF3D!important}
+#session .ring .mini{width:118px!important;height:118px!important;margin-bottom:2px}
+#session .ring .num b{font-size:clamp(48px,13vw,60px)!important;font-weight:800;letter-spacing:-.03em;color:#fff}
+#session .ring .num span{color:rgba(255,255,255,.72)!important;font-size:13px;font-weight:600}
+#session .phase{background:rgba(255,255,255,.16)!important;color:#fff!important}
+#session .phase .rd{background:#C8FF3D!important}
+#session .close{background:rgba(255,255,255,.16)!important;color:#fff!important;border:0!important}
+#session .sq{color:#fff}
+#session .meter i{background:#C8FF3D!important;opacity:.9}
+#sNudge{background:rgba(255,255,255,.14)!important;border:0!important;color:#fff!important}
+#session .shint{color:rgba(255,255,255,.75)!important}
+#session .btn.pri{background:#C8FF3D!important;color:#111827!important;border:2px solid #111827!important;border-radius:999px!important;box-shadow:0 3px 0 #111827!important;min-height:56px;font-size:17px;font-weight:800}
+#session .btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #111827!important}
+#sTrigger .tw{filter:none!important;text-shadow:none!important}
+#sTrigger .tw *{filter:none!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+#sTrigger .tw>*:first-child{color:#fff!important}
+#sTrigger .tw>*:last-child{color:#C8FF3D!important}
+#sTrigger::before,#sTrigger::after,#sTrigger .tw::before,#sTrigger .tw::after{display:none!important}
+</style>
 </body>
 </html>
