@@ -559,19 +559,16 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vToday">
  <h1 class="sr">TalkyGrow Daily</h1>
  <section class="prof" id="prof" aria-label="내 프로필">
-  <p class="postag">매일 1분 영어 스피킹 <span aria-hidden="true">&amp;</span> SeeReal</p>
   <div class="brandbar"><div class="brand"><img src="assets/logo-lockup.png" alt="TalkyGrow"></div>
-   <span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span>
    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button></div>
-  <div class="prow">
-  <button class="pav" id="pAv" data-go="shop" aria-label="내 토끼 꾸미기"></button>
-  <div class="pt"><b id="pName">나</b>
-   <span class="pst"><span id="pSub">총 0회</span><i aria-hidden="true">·</i><button class="tchip stk" id="chipStreak" title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button><i aria-hidden="true">·</i><button class="tchip coin" id="chipCarrot" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b></button></span>
+  <div class="homebar">
+   <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo emo" aria-hidden="true">🔥</span><b id="fpillTxt">오늘 스터디 0/5</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
+   <span class="hspace" aria-hidden="true"></span>
+   <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce emo" aria-hidden="true">🥕</span><b id="topCarrot">0</b></button>
+   <button class="tchip stk hstreak" id="chipStreak" hidden title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button>
+   <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="내 토끼 꾸미기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
   </div>
-  </div>
-  <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span aria-hidden="true">👥</span><b id="fpillTxt">오늘 0/5명 인증</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
   <div class="homechk" id="homeChk" hidden></div>
-  <button class="exampill" id="examPill" type="button" hidden></button>
   <span class="datechip" id="todayLabel" hidden></span>
  </section>
  <div class="sheet">
@@ -607,9 +604,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
   <div class="dayv" id="recDay"></div>
  </section>
- <section class="msbar" id="msHome" aria-label="스트릭 챌린지"></section>
- <section class="card srHome" id="srHome" aria-label="SeeReal 오늘의 순간"></section>
- <section class="liveFeed" id="liveFeed" aria-label="실시간 피드 미리보기"></section>
  <section class="hcal" id="secCal" aria-label="출석 달력">
   <div class="hch"><button class="cvbtn" id="cvBtn" aria-expanded="false" aria-controls="cvMenu"><span id="cvLabel"></span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="calnav" id="calNav"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
   <div class="cvseg" id="cvMenu" role="group" aria-label="달력 보기" hidden><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
@@ -617,10 +611,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="wkv" id="recWeek" hidden></div>
   <div class="dstrip" id="recDayIn" hidden></div>
  </section>
- <div class="quickrow">
-  <button class="qbtn" id="pjGo"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-2h7.2l1.2 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg></span>SeeReal</button>
-  <button class="qbtn" data-go="my" data-anchor="secHist"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>지난 기록</button>
- </div>
  </div>
  </div>
 
@@ -845,7 +835,50 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
-    <span class="trackbun" id="trackBun" aria-hidden="true"><i></i></span>
+    <span class="trackbun" id="trackBun" aria-hidden="true"><svg id="bunny-rig" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+     <defs>
+      <linearGradient id="rigFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#F0E1C7"/></linearGradient>
+      <linearGradient id="rigEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD6CF"/><stop offset="1" stop-color="#EEB0A8"/></linearGradient>
+      <clipPath id="rigShorts"><path d="M40 92 Q60 86 80 92 L83 108 Q72 116 60 112 Q48 116 37 108 Z"/></clipPath>
+     </defs>
+     <ellipse cx="60" cy="143" rx="27" ry="4" fill="#0B1120" opacity=".16"/>
+     <g id="leg-left"><path d="M46 104 L58 104 L58 127 C58 136 52 141 44 140 C37 139 33 132 35 125 C37 118 41 110 46 104 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
+     <g id="leg-right"><path d="M74 104 L62 104 L62 127 C62 136 68 141 76 140 C83 139 87 132 85 125 C83 118 79 110 74 104 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
+     <g id="torso">
+      <ellipse cx="60" cy="100" rx="21" ry="20" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/>
+      <g id="carrot-panties">
+       <path d="M40 92 Q60 86 80 92 L83 108 Q72 116 60 112 Q48 116 37 108 Z" fill="#F7FAFF" stroke="#DCE5F4" stroke-width="1"/>
+       <g clip-path="url(#rigShorts)">
+        <path d="M36 99 Q60 93 84 99" stroke="#6A9BE8" stroke-width="2.6" fill="none"/>
+        <path d="M36 105 Q60 99.5 84 105" stroke="#8FB6F0" stroke-width="2.2" fill="none"/>
+        <path d="M36 111 Q60 106 84 111" stroke="#6A9BE8" stroke-width="2.6" fill="none"/>
+        <path d="M40 92 Q60 86 80 92 L80.8 96.2 Q60 90.2 39.2 96.2 Z" fill="#3F78DA"/>
+        <path d="M37 108 Q44 113 54 112.6 L54 117 L34 117 Z" fill="#3F78DA" opacity=".9"/>
+        <path d="M83 108 Q76 113 66 112.6 L66 117 L86 117 Z" fill="#3F78DA" opacity=".9"/>
+       </g>
+       <path d="M58.4 100.8 L61.6 100.8 L60.7 107.6 L59.3 107.6 Z" fill="#FF7A33"/>
+       <path d="M60 100.6 q-2 -2.8 -3.4 -1.4 M60 100.6 q2 -2.8 3.4 -1.4" stroke="#4DB36A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </g>
+      <g id="arm-left"><path d="M44 86 C36 88 30 97 29 104 C28.5 108.5 32.5 110.5 35.5 108 C40 104.5 45 96.5 47 89 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
+      <g id="arm-right"><path d="M76 86 C84 88 90 97 91 104 C91.5 108.5 87.5 110.5 84.5 108 C80 104.5 75 96.5 73 89 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
+      <g id="head">
+       <g id="ear-left"><ellipse cx="36" cy="20" rx="9.5" ry="21" transform="rotate(-14 36 20)" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/><ellipse cx="36" cy="22" rx="4.6" ry="14" transform="rotate(-14 36 22)" fill="url(#rigEar)"/></g>
+       <g id="ear-right"><ellipse cx="84" cy="20" rx="9.5" ry="21" transform="rotate(15 84 20)" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/><ellipse cx="84" cy="22" rx="4.6" ry="14" transform="rotate(15 84 22)" fill="url(#rigEar)"/></g>
+       <ellipse cx="60" cy="57" rx="35" ry="30" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/>
+       <path d="M27 66 Q60 92 93 66 Q88 84 60 87 Q32 84 27 66 Z" fill="#E7D6B8" opacity=".4"/>
+       <ellipse cx="36" cy="68" rx="6.5" ry="3.8" fill="#FFB3A4" opacity=".5"/>
+       <ellipse cx="84" cy="68" rx="6.5" ry="3.8" fill="#FFB3A4" opacity=".5"/>
+       <g id="eyes">
+        <ellipse cx="45" cy="57.5" rx="4.4" ry="5.6" fill="#3A2A20"/>
+        <ellipse cx="75" cy="57.5" rx="4.4" ry="5.6" fill="#3A2A20"/>
+        <circle cx="46.6" cy="55.4" r="1.5" fill="#fff"/>
+        <circle cx="76.6" cy="55.4" r="1.5" fill="#fff"/>
+       </g>
+       <path d="M55.6 67 Q60 65.8 64.4 67 Q63.2 71.2 60 71.8 Q56.8 71.2 55.6 67 Z" fill="#F2A49C"/>
+       <path d="M60 71.8 v3.4 M60 75.2 q-4.4 3.6 -7.8 1.2 M60 75.2 q4.4 3.6 7.8 1.2" fill="none" stroke="#8A6A52" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+     </g>
+    </svg></span>
     <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:10</b><span id="clockSub"></span></div></div>
    <div class="meter" id="meter" hidden></div>
   </div>
@@ -2803,7 +2836,11 @@ const persist=s=>{idb.put(s).catch(()=>{})};
 // 이벤트 달에는 반쯤은 이벤트 질문에서 뽑는다 (15개가 "추가로 섞여" 나오게)
 function draw(){const ev=eventNow(),ok=i=>QS[i].event?!!ev&&QS[i].event===ev.key:!QS[i].pack||st.shop.packs.includes(QS[i].pack),all=QS.map((_,i)=>i).filter(ok);
  const evPool=ev?all.filter(i=>QS[i].event&&!st.seen.includes(i)):[];if(evPool.length&&Math.random()<.5){const i=evPool[Math.floor(Math.random()*evPool.length)];st.seen.push(i);return i}
- let pool=all.filter(i=>!st.seen.includes(i));if(!pool.length){st.seen=st.seen.filter(i=>!all.includes(i));pool=all}const i=pool[Math.floor(Math.random()*pool.length)];st.seen.push(i);return i}
+ let pool=all.filter(i=>!st.seen.includes(i));if(!pool.length){st.seen=st.seen.filter(i=>!all.includes(i));pool=all}
+ // v126: 같은 질문 멤버 답변 예시가 있는 질문을 아직 안 나온 동안 먼저 뽑는다 (오늘의 질문과 답변이 항상 같은 주제가 되게)
+ const sp=pool.filter(i=>SHARED().some(sq=>sameQuestion(sq.q,sq.qid,{qid:i,q:QS[i].q})));
+ if(sp.length)pool=sp;
+ const i=pool[Math.floor(Math.random()*pool.length)];st.seen.push(i);return i}
 function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false};saveSt()}}
 
 // ================= progress =================
@@ -3191,9 +3228,9 @@ function renderHome(){
  $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 🥕 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderGoal(k);renderAlert(k);renderPacks();
  $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
- renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();renderMilestone();renderSeeReal();renderLiveFeed();
- // v95: 홈 인증 보드는 펼쳐 둔 상태를 기억한다
- {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){homeChkOpen=!!(st.ui&&st.ui.homeChk);hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk()}}
+ renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();
+ // v95: 홈 인증 보드는 펼쳐 둔 상태를 기억한다. v126: 3일 챌린지는 이 카드(펼쳤을 때) 안쪽 맨 아래에만 보인다
+ {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){homeChkOpen=!!(st.ui&&st.ui.homeChk);hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk();else hc.textContent=''}}
  if(tab==='my')renderMy();
  renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mk('span',null,'🏅 '+st.titles[st.titles.length-1]));
@@ -3397,6 +3434,7 @@ function chkCell(m){
  const avw=mk('span','avw');
  const av=mk('button','mav');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지 보기');av.onclick=()=>openMember(m.id);
  avw.append(av);
+ if(m.done&&!m.rest&&!sleep)avw.append(mk('span','chk-ok','✓'));
  if(sleep)avw.append(mk('span','avtag','💤'));
  else if(m.rest)avw.append(mk('span','avtag','😴'));
  const nm=mk('button','nmbtn',m.name);nm.title=m.name;nm.setAttribute('aria-label',m.name+' 영어 페이지 보기');nm.onclick=()=>openMember(m.id);
@@ -3413,10 +3451,13 @@ function chkCell(m){
 function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
  const row=mk('div','tkrow');
- row.append(mk('span','tk'+(t.left?'':' out'),'🎟️ 남은 티켓 '+t.left+'/'+t.max));
+ const tk=mk('span','tk'+(t.left?'':' out'),'🎟️ 남은 티켓 '+t.left+'/'+t.max);
+ tk.title='매주 월요일 2장 충전 · 다 쓰면 그날은 인증해요';
+ row.append(tk);
  const rb=mk('button','restbtn'+(rest?' on':''),rest?'😴 쉬는 중 · 다시 참여':t.left?'😴 오늘 쉬어가기':'🎟️ 티켓 소진');
  rb.type='button';rb.setAttribute('aria-pressed',String(rest));
  rb.disabled=!rest&&!t.left;
+ rb.title=t.left?'오늘 쉬어가기 · 이번 주 남은 티켓 '+t.left+'장':'이번 주 티켓을 다 썼어요';
  rb.setAttribute('aria-label','오늘 쉬어가기 (이번 주 남은 티켓 '+t.left+'장)');
  rb.onclick=()=>{
   if(!rest&&!restTickets().left){toast('🎟️ 이번 주 티켓을 다 썼어요 — 오늘은 인증해야 해요');return}
@@ -3427,8 +3468,6 @@ function ticketEl(){
    :`😴 오늘은 쉬어가요 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 🥕+2도 받지 않아요`);
  };
  row.append(rb);box.append(row);
- if(t.left)box.append(mk('p','tkhint','매주 월요일 2장 충전 · 다 쓰면 그날은 인증해요'));
- else{const h=mk('p','tkhint');h.append(document.createTextNode('이번 주 티켓을 다 썼어요 · '),mk('b',null,'광고 보기·Plus로 충전'),document.createTextNode('은 준비 중이에요'));box.append(h)}
  return box;
 }
 function renderSolo(){
@@ -3491,31 +3530,43 @@ function toggleHomeChk(force){
 }
 function renderHomeChk(){
  const box=$('#homeChk');if(!box||box.hidden)return;box.textContent='';
+ const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','인증 보드 접기');x.onclick=()=>toggleHomeChk(false);
  if(!challengeOn()){
-  const card=mk('div','hchk'),top=mk('div','hchkh'),l=mk('div');
-  l.append(mk('b',null,'🌿 혼자 모드'),mk('small',null,'압박 없이 내 기록만 · 다시 참여는 피드에서'));
-  const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','접기');x.onclick=()=>toggleHomeChk(false);
-  top.append(l,x);card.append(top);
-  const k=streakInfo();card.append(mk('p','pressure',k.doneToday?'✅ 오늘 인증 완료 · 🔥 '+k.cur+'일 연속':'⏳ 오늘 아직 안 했어요 · 1분만 말해 봐요'));
+  const card=mk('div','hchk schk'),head=mk('div','sch-head'),tt=mk('div','sch-tt');
+  tt.append(mk('b','sch-title','🌿 혼자 모드'),mk('small',null,'압박 없이 내 기록만 · 다시 참여는 피드에서'));
+  head.append(tt,x);card.append(head);
+  const k=streakInfo();card.append(mk('p','sch-note',k.doneToday?'✅ 오늘 인증 완료 · 🔥 '+k.cur+'일 연속':'⏳ 오늘 아직 안 했어요 · 1분만 말해 봐요'));
   const b=mk('button','btn pri','🏁 이번 주 5인 챌린지 참여하기');b.onclick=()=>{setChallenge(true);renderHomeChk()};card.append(b);
-  card.append(ticketEl());box.append(card);return;
+  card.append(ticketEl());
+  const ms0=mk('section','msbar');ms0.id='msHome';ms0.setAttribute('aria-label','스트릭 챌린지');card.append(ms0);
+  box.append(card);renderMilestone();return;
  }
  const q=questState(),me=q.me,rest=isResting(),mine=!!(me&&me.done&&!me.rest);
- const card=mk('div','hchk');
- const top=mk('div','hchkh'),l=mk('div');
- l.append(mk('b',null,'오늘 스터디 인증 '+q.done.length+'/'+q.total),mk('small',null,'1분만 말하면 인증 완료 · 자정에 새로 시작해요'));
- const x=mk('button','hchkx','✕');x.type='button';x.setAttribute('aria-label','인증 보드 접기');x.onclick=()=>toggleHomeChk(false);
- top.append(l,x);card.append(top);
- if(!mine&&!rest){const pr=mk('button','pressure');pr.type='button';pr.append(document.createTextNode('🔥 아직 '+(q.total-q.done.length)+'명이 남았어요 — '),mk('b',null,'지금 1분만 말하면 나도 인증!'));pr.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');pr.onclick=()=>{pmode='q';startFlow(false)};card.append(pr)}
- if(rest)card.append(mk('p','pressure','😴 오늘은 쉬어가는 날이에요 · 인원에서 빠지고 🥕+2도 받지 않아요'));
- const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);card.append(bar);
+ const card=mk('div','hchk schk');
+ // 1) 타이틀: 오늘 스터디 인증 4/5 + 접기
+ const head=mk('div','sch-head'),tt=mk('div','sch-tt');
+ const title=mk('b','sch-title');title.append(document.createTextNode('오늘 스터디 인증 '),mk('span','sch-cnt',q.done.length+'/'+q.total));
+ tt.append(title);head.append(tt,x);card.append(head);
+ // 2) 진행 바 + 상태 칩
+ const strow=mk('div','sch-status');
+ const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);strow.append(bar);
+ if(rest)strow.append(mk('span','sch-chip rest','😴 쉬어가는 날'));
+ else if(mine)strow.append(mk('span','sch-chip ok',q.win?'🎉 전원 인증 완료':'✅ 나 인증 완료'));
+ else{const pr=mk('button','sch-chip go');pr.type='button';pr.append(document.createTextNode('🔥 '+(q.total-q.done.length)+'명 남음 · '),mk('b',null,'지금 말하기'));pr.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');pr.onclick=()=>{pmode='q';startFlow(false)};strow.append(pr)}
+ card.append(strow);
+ // 3) 멤버 5명 (스토리 링)
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
- const foot=mk('div','hchkfoot');
- foot.append(mk('span',null,'⏱ '+socLeft()+' 남음'));
+ // 4) 남은 시간 · 피드에서 전체 보기
+ const foot=mk('div','sch-foot');
+ foot.append(mk('span','sch-left','⏱ '+socLeft()+' 남음'));
  const all=mk('button','goall','피드에서 전체 보기 ›');all.type='button';all.onclick=()=>go('feed');
  foot.append(all);card.append(foot);
+ // 5) 남은 티켓 · 오늘 쉬어가기 (컴팩트 칩)
  card.append(ticketEl());
+ // 6) 3일 챌린지 — 이 카드를 열었을 때만 보인다 (맨 아래)
+ const ms=mk('section','msbar');ms.id='msHome';ms.setAttribute('aria-label','스트릭 챌린지');card.append(ms);
  box.append(card);
+ renderMilestone();
 }
 // 피드 카드: 내 스터디 방 = 팔로우한 친구 + 내가 공유한 기록, 전체 피드 = 모두 (v81)
 function feedItems(){
@@ -3878,7 +3929,7 @@ $('#memX').onclick=closeMember;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#memPage')&&!$('#memPage').hidden)closeMember()});
 $('#friendPill').onclick=()=>toggleHomeChk();
 function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questState(),me=q.me;
- t.textContent=challengeOn()?`오늘 ${q.done.length}/${q.total}명 인증`:(streakInfo().doneToday?'오늘 인증 완료 · 혼자 모드':'혼자 모드 · 오늘 1분');
+ t.textContent=challengeOn()?`오늘 스터디 ${q.done.length}/${q.total}`:(streakInfo().doneToday?'오늘 스터디 완료 · 혼자':'오늘 스터디 · 혼자');
  const dot=$('#fpillDot');if(dot)dot.hidden=!!(me&&(me.done||me.rest));}
 $('#mottoForm').onsubmit=ev=>{ev.preventDefault();const v=($('#mottoIn').value||'').replace(/\s+/g,' ').trim().slice(0,48);
  st.profile.motto=v;saveSt();renderHomeBanner();renderHome();if(memId)renderMember();renderBannerSec();
@@ -4130,17 +4181,18 @@ function renderRec(){
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
  homeOrder();
  tickLeft();
+ renderShqChip();
 }
 // v92 · 홈 순서: 오늘 아직이면 오늘의 질문이 먼저, 오늘 완료했으면 달력이 먼저 올라오고 그 아래 오늘 기록 카드
 function homeOrder(){
  const sheet=document.querySelector('#vToday .sheet'); if(!sheet)return;
- const day=$('#secDay'),sr=$('#srHome'),cal=$('#secCal'),banner=$('#ddayBanner'),live=$('#liveFeed'),ms=$('#msHome');
- if(!day||!sr||!cal)return;
+ const day=$('#secDay'),cal=$('#secCal'),banner=$('#ddayBanner');
+ if(!day||!cal)return;
  const done=doneDays().has(todayKey())&&!againOpen;
- // v95: 실시간 피드 요약은 달력 아래(마지막)에 둔다
- const seq=done?[cal,day,ms,sr,live].filter(Boolean):[day,ms,sr,cal,live].filter(Boolean);
+ // v126: 홈은 오늘의 질문(히어로)과 달력만. 오늘 했으면 달력이 먼저, 오늘 기록이 그 아래
+ const seq=done?[cal,day]:[day,cal];
  let prev=banner&&banner.parentNode===sheet?banner:sheet.firstElementChild;
- if(prev===seq[0])prev=null;
+ if(seq.includes(prev))prev=null;
  seq.forEach(el=>{
   const next=prev?prev.nextElementSibling:sheet.firstElementChild;
   if(next!==el)sheet.insertBefore(el,next);
@@ -4442,7 +4494,7 @@ function renderPMode(){
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
  $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'10초 생각한 뒤 자동으로 녹음돼요';
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작'}
-$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
+if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
 document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
 $('#pjPick').onclick=$('#pjChange').onclick=()=>$('#pjFile').click();
@@ -4491,7 +4543,7 @@ function prep(){
  tick(PREP,record);
 }
 function record(){
- clearInterval(tmr);phase='rec';$('#hintBtn').hidden=true;
+ stopTick();phase='rec';$('#hintBtn').hidden=true;
  showTrig("Let's",'Start!','start');
  const S=$('#session');S.classList.remove('thinking');S.classList.add('recording');
  $('#sNudge').hidden=true;
@@ -4515,16 +4567,22 @@ function trackBun(p,instant){
  if(instant){tb.style.transition='none';tb.style.transform=tr;void tb.offsetWidth;tb.style.transition=''}
  else tb.style.transform=tr;
 }
+// v126: 타이머 틱을 requestAnimationFrame으로 돌려 링·토끼가 60fps로 부드럽게 움직인다
+function stopTick(){if(tmr){cancelAnimationFrame(tmr);clearInterval(tmr);tmr=null}}
 function tick(sec,done,isRec){
- clearInterval(tmr);t0=performance.now();dur=sec;let buzz=false;
+ stopTick();t0=performance.now();dur=sec;let buzz=false,lastS=-1;
  trackBun(0,true);
- const step=()=>{const el=(performance.now()-t0)/1000,left=Math.max(0,sec-el),prog=Math.min(1,el/sec);
-  $('#clock').textContent=fmt(Math.ceil(left));fg.style.strokeDashoffset=CIRC*(1-prog); // v125.2: 진행률 0→100%가 위에서 시계 방향으로 차오른다 (토끼가 링 끝점에서 달림)
-  trackBun(prog);
+ const step=()=>{
+  const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec),s=Math.ceil(left);
+  if(s!==lastS){lastS=s;$('#clock').textContent=fmt(s)}
+  fg.style.strokeDashoffset=CIRC*(1-prog); // 진행률 0→100%가 위에서 시계 방향으로 차오른다
+  trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
-  if(left<=0){clearInterval(tmr);done()}};
- step();tmr=setInterval(step,100);
+  if(left<=0){stopTick();done();return}
+  tmr=requestAnimationFrame(step);
+ };
+ tmr=requestAnimationFrame(step);
 }
 // 받아쓰기는 녹음하는 동안 화면에 보여 주지 않고, 끝난 뒤 완료 화면에서 보여 준다 (말하는 데 집중)
 // 앱에서는 브라우저 받아쓰기가 없거나 불안정해서 speech-recognition 플러그인을 쓴다 (07 2.4)
@@ -4562,7 +4620,7 @@ function startMeter(){
    bars.forEach((b,i)=>{const w=1-Math.abs(i-6)/7;b.style.height=(6+lvl*38*w*(.7+Math.random()*.3))+'px'});raf=requestAnimationFrame(loop)};loop()}catch(e){}
 }
 function stopAll(){
- clearInterval(tmr);cancelAnimationFrame(raf);
+ stopTick();cancelAnimationFrame(raf);
  const p=sr;sr=null;if(p){try{p.stop()}catch(e){}}stopNativeSR();
  if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}stream=null;showMic();
 }
@@ -5367,7 +5425,7 @@ document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(
  saveSt();loadVoices();sayUS("Hi! I'll read your questions.")});
 $('#vpick').onclick=openVoicePicker;$('#vdlgX').onclick=()=>{const d=$('#vdlg');d.close?d.close():d.removeAttribute('open')};
 $('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-$('#reroll').onclick=()=>{if(st.today.rerolled){if(!st.shop.rerolls)return;st.shop.rerolls--;st.today.qid=draw();saveSt();renderHome();toast(`다른 질문권을 썼어요 · 남은 ${st.shop.rerolls}개`);return}
+$('#reroll').onclick=()=>{feedQ=null;if(st.today.rerolled){if(!st.shop.rerolls)return;st.shop.rerolls--;st.today.qid=draw();saveSt();renderHome();toast(`다른 질문권을 썼어요 · 남은 ${st.shop.rerolls}개`);return}
  st.today.qid=draw();st.today.rerolled=true;saveSt();renderHome();toast(st.shop.rerolls?`다른 질문은 하루 한 번이에요 · 다른 질문권 ${st.shop.rerolls}개`:'다른 질문은 하루 한 번이에요')};
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
@@ -5792,31 +5850,55 @@ function openSrSaved(s,before){
  $('#saved').hidden=false; $('#saved').scrollTop=0; document.body.style.overflow='hidden';
 }
 
-// ---------- 같은 질문 멤버 답변 ----------
-let feedQ=null;
+// ---------- 같은 질문 멤버 답변 (v126 버그 수정) ----------
+// 예전에는 날짜로 돌아가는 예시 질문(sharedToday)을 보여 줘서 지금 Today's Question과 다른 주제의 답변이 떴다.
+// 이제는 오직 현재 Today's Question과 질문 id(qid) 또는 질문 텍스트가 같은 답변만 모으고,
+// 칩의 개수(N개 보기)는 실제로 열리는 카드 수(멤버 답변 + 내 답변)와 똑같이 센다.
+let feedQ=null; // 같은 질문 목록을 열 때 기준이 되는 질문 {qid,q,c}
 const SHARED=()=>window.SOCIAL_SHARED||[];
-function sharedToday(){ const p=SHARED(); if(!p.length)return null; return p[Math.floor(dnum(todayKey()))%p.length] }
-function sharedFeed(){
- const sq=feedQ||sharedToday(); if(!sq)return {sq:null,list:[],mine:[]};
- const list=[];
- Object.keys(sq.answers||{}).forEach(id=>{
-  const m=memberById(id), a=sq.answers[id]; if(!m||!a)return;
-  list.push({id:sq.id+'-'+id,m,e:{q:sq.q,text:a.text,fix:a.fix||a.text,ex:a.ex||[],
-   photo:a.photo||(m.photos&&m.photos[0])||null,when:a.when||'오늘',tag:sq.tag||'',clap:a.clap||0,fire:a.fire||0}});
+const qKey=s=>String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').replace(/[?.!]+$/,'').trim();
+function currentQuestion(){const it=QS[st.today.qid];return{qid:st.today.qid,q:it.q,c:it.c}}
+function sameQuestion(q,qid,cur){
+ if(!cur)return false;
+ if(qid!=null&&cur.qid!=null&&+qid===+cur.qid&&(!q||qKey(q)===qKey(cur.q)))return true;
+ return !!q&&qKey(q)===qKey(cur.q);
+}
+function sameQuestionData(target){
+ const cur=target||currentQuestion();
+ const list=[],seen={};
+ SHARED().forEach(sq=>{
+  if(!sameQuestion(sq.q,sq.qid,cur))return;
+  Object.keys(sq.answers||{}).forEach(id=>{
+   const m=memberById(id),a=sq.answers[id]; if(!m||!a||seen[id])return; seen[id]=1;
+   list.push({id:sq.id+'-'+id,m,e:{q:cur.q,text:a.text,fix:a.fix||a.text,ex:a.ex||[],
+    photo:a.photo||(m.photos&&m.photos[0])||null,when:a.when||'오늘',tag:sq.tag||'',clap:a.clap||0,fire:a.fire||0}});
+  });
  });
- const mine=sessions.filter(s=>s.takes&&s.takes.length&&s.q===sq.q).sort((a,b)=>b.ts-a.ts).slice(0,2).map(s=>({id:s.id,mine:true,s}));
- return {sq,list,mine};
+ SOC().forEach(m=>{
+  if(seen[m.id])return;
+  (m.entries||[]).forEach(e=>{ if(sameQuestion(e.q,null,cur)){ seen[m.id]=1; list.push({id:e.id,m,e:Object.assign({},e,{q:cur.q})}) } });
+ });
+ const mine=sessions.filter(s=>s.takes&&s.takes.length&&sameQuestion(s.q,s.qid,cur)).sort((a,b)=>b.ts-a.ts).slice(0,2).map(s=>({id:s.id,mine:true,s}));
+ const src=SHARED().find(sq=>sameQuestion(sq.q,sq.qid,cur));
+ return {sq:{id:src?src.id:'',q:cur.q,tag:(src&&src.tag)||''},list,mine,total:list.length+mine.length};
+}
+function sharedFeed(){ return sameQuestionData(feedQ||currentQuestion()) }
+function renderShqChip(){
+ const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
+ const n=sameQuestionData(currentQuestion()).total;
+ const txt=`같은 질문 멤버 답변 ${n}개 보기`;
+ b.textContent=txt; chip.setAttribute('aria-label',txt);
 }
 function renderSharedList(box){
- const {sq,list,mine}=sharedFeed();
+ const {sq,list,mine,total}=sharedFeed();
  if(!sq){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어요')); return }
  const b=mk('div','card shban'), top=mk('div','shbantop');
- top.append(mk('span','kick2','같은 질문 · 오늘의 공통 질문'));
+ top.append(mk('span','kick2','같은 질문 · 지금 나의 질문'));
  const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
  x.onclick=()=>{ feedQ=null; renderFeed() };
  top.append(x);
  b.append(top,mk('p','shq2',sq.q),
-  mk('p','small','멤버 '+list.length+'명이 이 질문으로 말했어요. 표현을 담고, 바로 말해 보세요'));
+  mk('p','small',total?`멤버 ${list.length}명이 이 질문으로 말했어요 · 답변 ${total}개`+(mine.length?` (내 답변 ${mine.length}개 포함)`:'')+'. 표현을 담고, 바로 말해 보세요':'아직 이 질문으로 말한 멤버가 없어요. 먼저 말하고 답변을 남겨 보세요'));
  const goB=mk('button','btn pri block','🎙 이 질문으로 나도 말하기');
  goB.onclick=()=>{ srTarget=null; feedTopic={q:sq.q,c:'같은 질문'}; pmode='q'; againOpen=true; renderRec(); startFlow(false) };
  b.append(goB); box.append(b);
@@ -5827,7 +5909,7 @@ function renderSharedList(box){
  box.append(end);
 }
 $('#shqChip').onclick=()=>{
- feedQ=sharedToday();
+ feedQ=currentQuestion();
  document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd==='room')));
  feedMode='room'; go('feed');
  setTimeout(()=>{ const el=$('#feedList'); if(el)el.scrollIntoView({behavior:smooth(),block:'start'}) },140);
@@ -6824,6 +6906,135 @@ async function stuRecord(btn,wave,note){
 #sTrigger.hold .tw{animation:none!important;transform:scale(1.06) rotate(-1deg)}
 #sTrigger.hold::before{animation:none!important;opacity:.85;transform:scale(1.1)}
 @media (prefers-reduced-motion:reduce){#sTrigger.on .tw,#sTrigger.on::before{animation:none!important}#sTrigger.on .tw{transform:none}}
+
+/* ==========================================================================
+   v126 (2026-12-19 은진님 실기기 캡처): 홈 집중 · 스토리형 스터디 인증 · 3일 챌린지 인라인 · 관절 토끼
+   ========================================================================== */
+/* 홈 머리: 로고 + 컴팩트한 🔥 오늘 스터디 알약 + 🥕 배지 */
+.prof{gap:10px;padding-bottom:26px}
+.homebar{display:flex;align-items:center;gap:8px}
+.homebar .hspace{flex:1}
+.homebar .fpill{margin:0;display:inline-flex;justify-self:auto;align-items:center;gap:6px;padding:10px 14px 10px 12px;border-radius:999px;background:var(--surface);border:0;box-shadow:var(--card-sh2);font-size:13px;font-weight:700;color:#5A6478}
+.homebar .fpill .femo{font-size:14px;line-height:1}
+.homebar .fpill b{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.homebar .fpill .fparw{color:#B3BACB;font-weight:800}
+.homebar .fpill[aria-expanded=true]{background:#EAF0FF;box-shadow:none}
+.homebar .fpill[aria-expanded=true] b{color:var(--blue)}
+.homebar .hcarrot{display:inline-flex;align-items:center;gap:4px;background:var(--surface);box-shadow:var(--card-sh2);border-radius:999px;padding:9px 14px 9px 11px;min-height:0}
+.homebar .hcarrot .ce{font-size:14px;line-height:1}
+.homebar .hcarrot b{font-size:14px;font-weight:800;color:var(--ink)}
+.hprof{display:none!important}
+#secDay+#secCal{margin-top:18px;padding-top:14px}
+#secCal+#secDay{margin-top:18px;padding-top:14px}
+
+/* 스터디 인증 카드(홈 펼침): 스토리 링 */
+.hchk.schk{border:0;border-radius:24px;padding:16px 15px 18px;background:var(--surface);box-shadow:0 2px 4px rgba(21,27,38,.04),0 18px 44px rgba(30,45,80,.13);gap:12px}
+.sch-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sch-tt{display:grid;gap:2px;min-width:0}
+.sch-title{font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.sch-title .sch-cnt{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:900;margin-left:2px}
+.sch-head small{font-size:11.5px;color:var(--mute);font-weight:600}
+.sch-note{margin:0;font-size:12px;color:var(--mute);font-weight:700}
+.sch-status{display:flex;align-items:center;gap:8px}
+.sch-status .chkbar{flex:1;height:8px;background:#EDF1F8}
+.sch-chip{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.sch-chip.go{background:linear-gradient(90deg,#FFF1E3,#FFF7EF);color:#B4470F;box-shadow:inset 0 0 0 1px #FFD8C2}
+.sch-chip.go b{font-weight:900;color:#8F3300}
+.sch-chip.ok{background:#E8F7EF;color:#187A4C}
+.sch-chip.rest{background:#EEF2F8;color:var(--mute)}
+
+/* 5명 스토리형 프로필 (홈 펼침·피드 보드 공용) */
+.chkrow{gap:4px;padding:2px 0 0}
+.chkm{grid-template-rows:68px 18px 17px 15px;gap:1px}
+.chkm .avw{width:60px;height:60px;border-radius:50%;padding:2.5px;background:linear-gradient(150deg,#FFE08A,#F9B43A 42%,#FFB347 70%,#FFD66B)}
+.chkm .mav{width:100%;height:100%;border-radius:50%;padding:0;border:2.5px solid #fff;background:linear-gradient(180deg,#FFFDF6,#FFF1D2);overflow:hidden;position:relative;display:block}
+.chkm .mav img{position:absolute;left:50%;top:-6%;width:auto;height:178%;max-width:none;object-fit:initial;transform:translateX(-50%);display:block;pointer-events:none}
+.chkm.done .avw{box-shadow:0 3px 10px rgba(249,180,58,.28)}
+.chkm.todo .avw{background:none;border:2px dashed #C9D2E1;padding:2.5px;outline:0;box-shadow:none}
+.chkm.todo .mav{border-color:transparent;background:#F2F5FA;filter:grayscale(1) opacity(.48)}
+.chkm.rest .avw{background:none;box-shadow:inset 0 0 0 2px #DCE2EC;padding:2.5px}
+.chkm.rest .mav{border-color:transparent;background:#F2F5FA;filter:grayscale(.6) opacity(.7)}
+.chkm .chk-ok{position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;border-radius:50%;background:#F9B43A;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(180,120,20,.28);pointer-events:none;line-height:1}
+.chkm .avtag{top:-2px;right:-2px;z-index:1}
+.chkm .nmbtn{height:18px;line-height:18px;font-size:11.5px;font-weight:800}
+.chkm .meta,.chkm .fire{height:17px;line-height:17px;font-size:10px}
+.chkm .badge{height:15px;font-size:8.5px;padding:0 6px 0 5px;background:#F1F4FA;border:0;box-shadow:none}
+.chkm .badge .bdot{width:5px;height:5px}
+.chkm .badge .btx{font-size:8.5px}
+.chkm .bslot{display:block;height:15px}
+@media (max-width:360px){
+ .chkm{grid-template-rows:58px 17px 16px 14px}
+ .chkm .avw{width:52px;height:52px}
+ .chkm .nmbtn{font-size:10.5px}
+}
+/* 하단: 남은 시간 · 전체 보기 · 컴팩트 칩(티켓·쉬어가기) */
+.sch-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:var(--mute)}
+.sch-foot .sch-left{font-variant-numeric:tabular-nums}
+.sch-foot .goall{font-size:11.5px;font-weight:800;color:var(--blue);white-space:nowrap}
+.schk .ticket .tkrow{justify-content:flex-start;gap:6px}
+.schk .ticket .restbtn{margin-left:auto}
+/* 3일 챌린지: 스터디 인증 카드 안쪽 맨 아래 */
+.hchk .msbar{margin:2px 0 0}
+.hchk .msb{background:#F5F7FC;box-shadow:none;border-radius:16px;padding:12px 14px 11px}
+.hchk .msb p{font-size:11.5px}
+/* 피드 보드도 같은 링·여백 */
+.chk .chkm{grid-template-rows:68px 18px 17px 15px}
+
+/* ---- v126: 관절 분리형 타이머 토끼 (#bunny-rig) ---- */
+#session .ring .trackbun{width:50px;height:60px;overflow:visible;transition:opacity .18s;will-change:transform}
+#session .ring .trackbun svg{width:100%;height:100%;display:block;overflow:visible}
+#bunny-rig g{transform-box:fill-box}
+#bunny-rig #head{transform-origin:50% 92%}
+#bunny-rig #ear-left{transform-origin:78% 100%}
+#bunny-rig #ear-right{transform-origin:22% 100%}
+#bunny-rig #eyes{transform-origin:50% 50%}
+#bunny-rig #torso{transform-origin:50% 96%}
+#bunny-rig #carrot-panties{transform-origin:50% 30%}
+#bunny-rig #arm-left{transform-origin:82% 8%}
+#bunny-rig #arm-right{transform-origin:18% 8%}
+#bunny-rig #leg-left{transform-origin:55% 4%}
+#bunny-rig #leg-right{transform-origin:45% 4%}
+/* 생각(Let's Think!): 고개 갸웃 + 귀 쫑긋 + 눈 깜빡 + 잔잔한 숨쉬기 */
+#session.thinking #bunny-rig #head{animation:rigHeadThink 2.6s cubic-bezier(.37,0,.63,1) infinite}
+#session.thinking #bunny-rig #ear-left{animation:rigEarL 2.1s ease-in-out infinite}
+#session.thinking #bunny-rig #ear-right{animation:rigEarR 2.5s ease-in-out infinite}
+#session.thinking #bunny-rig #eyes{animation:rigBlink 3.1s linear infinite}
+#session.thinking #bunny-rig #torso{animation:rigBreathe 2.4s ease-in-out infinite}
+#session.thinking #bunny-rig #arm-left{animation:rigArmThinkL 2.8s ease-in-out infinite}
+#session.thinking #bunny-rig #arm-right{animation:rigArmThinkR 2.8s ease-in-out infinite}
+#session.thinking #bunny-rig #leg-left{animation:rigLegTap 1.8s ease-in-out infinite}
+/* 말하기(Let's Start!): 링 트랙을 달리며 팔·다리 교차 + 귀 탄력 + 몸통 바운스 */
+#session.recording #bunny-rig #leg-left{animation:rigRunLegL .46s linear infinite}
+#session.recording #bunny-rig #leg-right{animation:rigRunLegR .46s linear infinite}
+#session.recording #bunny-rig #arm-left{animation:rigRunArmL .46s linear infinite}
+#session.recording #bunny-rig #arm-right{animation:rigRunArmR .46s linear infinite}
+#session.recording #bunny-rig #torso{animation:rigRunBob .23s ease-in-out infinite}
+#session.recording #bunny-rig #carrot-panties{animation:rigPanties .23s ease-in-out infinite}
+#session.recording #bunny-rig #head{animation:rigRunHead .46s ease-in-out infinite}
+#session.recording #bunny-rig #ear-left{animation:rigRunEarL .46s ease-in-out infinite}
+#session.recording #bunny-rig #ear-right{animation:rigRunEarR .46s ease-in-out infinite}
+#session.recording #bunny-rig #eyes{animation:rigBlink 3.4s linear infinite}
+@keyframes rigHeadThink{0%,100%{transform:rotate(-5deg) translateY(0)}30%{transform:rotate(4.5deg) translateY(-1px)}58%{transform:rotate(0deg) translateY(.4px)}78%{transform:rotate(-2.5deg) translateY(0)}}
+@keyframes rigEarL{0%,100%{transform:rotate(0)}16%{transform:rotate(-10deg)}30%{transform:rotate(3deg)}46%{transform:rotate(-6deg)}62%{transform:rotate(2deg)}}
+@keyframes rigEarR{0%,100%{transform:rotate(0)}22%{transform:rotate(9deg)}38%{transform:rotate(-3deg)}58%{transform:rotate(6deg)}74%{transform:rotate(-1deg)}}
+@keyframes rigBlink{0%,90%,100%{transform:scaleY(1)}93%,96%{transform:scaleY(.1)}}
+@keyframes rigBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.2px) scaleY(1.03)}}
+@keyframes rigArmThinkL{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+@keyframes rigArmThinkR{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+@keyframes rigLegTap{0%,70%,100%{transform:rotate(0)}82%{transform:rotate(-8deg)}}
+@keyframes rigRunLegL{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-26deg)}}
+@keyframes rigRunLegR{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(26deg)}}
+@keyframes rigRunArmL{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(32deg)}}
+@keyframes rigRunArmR{0%,100%{transform:rotate(34deg)}50%{transform:rotate(-32deg)}}
+@keyframes rigRunBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes rigPanties{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(.97) translateY(1px)}}
+@keyframes rigRunHead{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes rigRunEarL{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+@keyframes rigRunEarR{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){
+ #session #bunny-rig g{animation:none!important}
+ #session .ring .trackbun{transition:none!important}
+}
 </style>
 </body>
 </html>

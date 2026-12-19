@@ -275,3 +275,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **표현 연습 스튜디오**: `#studio`(풀스크린). 단어장 `카드 복습` → `openStudioWords()`, 피드백 `빈칸 복습`(`blankPractice()`의 런처) → `openStudioQuiz()`. 상단 `01 / 05` + 진행 바 + `✕`, 중앙 큰 영문, 빈칸 퀴즈는 보기 칩 3개 + `확인`(정답 초록·오답 빨강), 단어는 예문 + 파형 + `다시 / 따라 말하기(MediaRecorder) / 알아요`. 끝나면 `N/총` 요약.
 - **정리**: 하단 탭은 떠 있는 글래스 알약 바(현재 탭 코발트), 퀵 버튼·같은 질문·SeeReal 버튼의 이모지를 라인 SVG로, 프로필 아바타는 크림 배경(흰 토끼가 보이게).
 - **검증 도구**: `tests/smoke.html` — 앱을 srcdoc으로 띄워 홈·피드·단어장·스튜디오·마이를 차례로 열고 콘솔 오류 수를 보여 준다.
+
+
+## v126 (2026-12-19, 은진님 실기기 캡처 2장 피드백)
+
+- **홈 집중 리디자인**: 홈에서 `#srHome`(SeeReal 미리보기)·`#liveFeed`(실시간 피드 요약)·`.quickrow`(SeeReal·지난 기록 버튼)·`#examPill`을 뺐다. 머리는 로고/알림 벨 + 컴팩트한 `🔥 오늘 스터디 N/M` 알약(`#friendPill`) + 🥕 배지(`#chipCarrot`)만 남기고, 히어로(오늘의 질문 · 1분/3분 · 말하기 시작 · 같은 질문 멤버 답변 N개 보기) 아래에 월간 당근 캘린더만 둔다. 피드·SeeReal·단어장·마이는 하단 탭으로 간다. 프로필(`#pAv`·`#pName`·`#pSub`·`#chipStreak`)은 JS 호환을 위해 `.hprof`(숨김) 안에 남겨 두었다. `#pjGo` 핸들러는 요소가 없으면 건너뛴다.
+- **오늘 스터디 인증 리디자인**: 홈에서 알약을 누르면 펼쳐지는 카드(`renderHomeChk`)를 타이틀(`오늘 스터디 인증 4/5`) + 진행 바 + 컴팩트 상태 칩(`🔥 1명 남음 · 지금 말하기` / `✅ 나 인증 완료` / `😴 쉬어가는 날`) + 5명 스토리형 원형 링(`chkCell` — 완료는 골드 그라데이션 링 + ✓, 미완료는 회색 점선 링 + 모노톤, 쉬어가기는 회색 링 + 😴) + 하단(`⏱ 남은 시간` · `피드에서 전체 보기 ›` · 컴팩트 티켓/쉬어가기 칩)으로 정리했다. `ticketEl()`의 장문 안내(`tkhint`)는 없애고 title·aria-label로 옮겼다. 피드 보드 `#chkBoard`도 같은 링 스타일을 쓴다.
+- **3일 챌린지 이동**: `#msHome`(케이크식 스트릭 마일스톤 바, `renderMilestone`)을 홈 본문에서 빼고 `renderHomeChk`가 만드는 스터디 인증 카드 안쪽 맨 아래에만 붙인다. 알약이 접혀 있으면 홈에 보이지 않는다.
+- **같은 질문 멤버 답변 버그 수정**: 예전 `sharedToday()`는 날짜로 돌아가는 예시 질문(SOCIAL_SHARED)을 보여 줘서 지금 Today's Question과 다른 주제의 답이 떴다. 이제 `sameQuestionData(cur)`가 현재 질문(`QS[st.today.qid]`)과 질문 id(`qid`) 또는 질문 텍스트(`qKey`)가 같은 SOCIAL_SHARED 답변 + 멤버 entries + 내 기록만 모으고, 칩 문구(`같은 질문 멤버 답변 N개 보기`)와 목록 카드 수(멤버+내 답변)가 항상 같다. `renderShqChip()`이 홈을 그릴 때마다(`renderRec` 끝) 개수를 다시 센다. `draw()`는 아직 안 나온 질문 중 멤버 답변 예시가 있는 질문을 먼저 뽑는다. `social.js`에 질문 10·112의 예시 답변을 추가했다(`qid` 필드).
+- **관절 분리형 SVG 토끼 `#bunny-rig`**: 타이머 링 트랙의 4컷 스프라이트(`run-sheet.webp`)를 크림 토끼 + 파란 스트라이프 당근 팬티 벡터 SVG로 교체. `head`·`ear-left`·`ear-right`·`eyes`·`torso`·`carrot-panties`·`arm-left`·`arm-right`·`leg-left`·`leg-right` 그룹으로 나눠 CSS로 움직인다. `#session.thinking`은 고개 갸웃·귀 쫑긋·눈 깜빡임, `#session.recording`은 팔·다리 교차 달리기·귀 탄력·몸통 바운스. `tick()`은 `requestAnimationFrame`으로 돌아 링·토끼가 60fps로 움직이고, 생각 중에는 토끼가 링 위(12시)에 앉아 있고 녹음 중에만 진행률을 따라 달린다. `prefers-reduced-motion`이면 멈춘다.

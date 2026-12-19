@@ -232,6 +232,41 @@ window.SOCIAL_SHARED = [
     fix: "My friend is coming back from Canada, and we're going to eat everything we missed together. I've been keeping a list on my phone. The first item is cold noodles, no question.",
     ex: [{ en: 'no question', ko: '두말할 것 없이', pos: '부사', kind: '구' }] }
   }
+ },
+ // v126: 현재 Today's Question과 같은 질문의 답만 보여 주도록, 실제 질문 목록(questions.js)의 질문에 맞춘 예시 답변을 추가했다.
+ {
+  id: 'sq-phone', qid: 112, q: 'If you lost your phone for a week, how would your life change?', tag: '휴대폰 없이 일주일',
+  answers: {
+   jun: { when: '오늘 07:50', clap: 13, fire: 7, photo: 'coffee',
+    text: "Honestly, the first day would feel like a small vacation. I'd sleep in, read a real book, and cook without looking up recipes. By day three I'd probably get lost driving because I trust my phone for every route. I might talk to strangers more, and that part sounds nice.",
+    fix: "Honestly, the first day would feel like a small vacation. I'd sleep in, read a real book, and cook without looking up recipes. By day three, I'd probably get lost driving because I rely on my phone for every route. I might talk to strangers more, and that part sounds nice.",
+    ex: [{ en: 'look up', ko: '(정보를) 찾아보다', pos: '동사', kind: '구' }, { en: 'rely on', ko: '~에 의지하다', pos: '동사', kind: '구' }] },
+   junini: { when: '오늘 08:10', clap: 9, fire: 5, photo: 'street',
+    text: "I think I'd be more productive at first. I'd use my laptop for work and go to bed earlier because there is nothing to scroll in bed. But I would miss to take pictures of small things and texting my sister. By the end of the week, I might actually enjoy the quiet.",
+    fix: "I think I'd be more productive at first. I'd use my laptop for work and go to bed earlier because there's nothing to scroll in bed. But I would miss taking pictures of small things and texting my sister. By the end of the week, I might actually enjoy the quiet.",
+    ex: [{ en: 'by the end of', ko: '~이 끝날 무렵', pos: '전치사', kind: '구' }, { en: 'miss -ing', ko: '~하는 게 그립다', pos: '동사', kind: '구' }] },
+   tei: { when: '오늘 06:55', clap: 11, fire: 6, photo: 'river',
+    text: "It would be a little scary, to be honest. I'd have to memorize my subway stops and write down directions before I leave. Instead of text my friends, I'd probably call them. I'd also notice the birds and the traffic again. I might even like it.",
+    fix: "It would be a little scary, to be honest. I'd have to memorize my subway stops and write down directions before I leave. Instead of texting my friends, I'd probably call them. I'd also notice the birds and the traffic again. I might even like it.",
+    ex: [{ en: 'instead of', ko: '~대신에', pos: '전치사', kind: '구' }, { en: 'write down', ko: '적어 두다', pos: '동사', kind: '구' }] }
+  }
+ },
+ {
+  id: 'sq-homefood', qid: 10, q: 'What kind of food do you cook or eat most often at home?', tag: '집에서 자주 먹는 음식',
+  answers: {
+   jun: { when: '오늘 07:35', clap: 12, fire: 8, photo: 'breakfast',
+    text: "Rice bowls are my go-to. I cook rice, stir-fry whatever vegetables are in the fridge, and put a fried egg on top. I add a spoon of chili oil and it takes ten minutes. I make it at least three times a week, so it has become my comfort food.",
+    fix: "Rice bowls are my go-to. I cook rice, stir-fry whatever vegetables are in the fridge, and put a fried egg on top. I add a spoonful of chili oil, and it takes ten minutes. I make them at least three times a week, so rice bowls have become my comfort food.",
+    ex: [{ en: 'go-to', ko: '단골 선택', pos: '명사', kind: '단어' }, { en: 'comfort food', ko: '위로가 되는 음식', pos: '명사', kind: '구' }] },
+   junini: { when: '오늘 08:20', clap: 8, fire: 4, photo: 'coffee',
+    text: "I make a big pot of kimchi stew on Sunday and eat it for two or three days. I add tofu and mushrooms, and a few rice cakes make it more filling. It's cheap and warm, and honestly it tastes better the next day.",
+    fix: "I make a big pot of kimchi stew on Sunday and eat it for two or three days. I add tofu and mushrooms, and a few rice cakes make it more filling. It's cheap and warm, and honestly it tastes even better the next day.",
+    ex: [{ en: 'filling', ko: '배가 부르게 하는', pos: '형용사', kind: '단어' }, { en: 'the next day', ko: '다음 날', pos: '부사', kind: '구' }] },
+   tei: { when: '오늘 06:45', clap: 15, fire: 9, photo: 'river',
+    text: "Most nights I cook pasta with garlic, olive oil, and whatever greens I have in the fridge. When I'm too tired, I just toast bread and fry an egg, and call it breakfast for dinner. I always keep frozen dumplings for lazy days.",
+    fix: "Most nights I cook pasta with garlic, olive oil, and whatever greens I have in the fridge. When I'm too tired, I just toast bread and fry an egg, and call it breakfast for dinner. I always keep frozen dumplings in the freezer for lazy days.",
+    ex: [{ en: 'breakfast for dinner', ko: '저녁에 먹는 아침 식사', pos: '명사', kind: '구' }, { en: 'lazy day', ko: '축 늘어지는 날', pos: '명사', kind: '구' }] }
+  }
  }
 ];
 
