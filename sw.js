@@ -1,10 +1,11 @@
 // 앱 파일을 캐시해서 오프라인에서도 열리게 해요. 앱을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'tgdaily-v137';
+const VERSION = 'tgdaily-v138';
 // 읽어주기 MP3(assets/voice/)는 처음부터 받지 않고, 한 번 재생한 파일만 따로 캐시해요 (수정 요청 04 7.1). 파일 이름이 문장 해시라 VERSION이 바뀌어도 지우지 않아요
 const VOICE = 'tgdaily-voice';
 const FILES = ['./', './index.html', './questions.js', './items.js', './costumes.js', './cards.js', './coach-rules.js', './phrases.js', './banners.js', './social.js', './privacy.html', './config.js', './ai.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo-wordmark.png', './logo-full.png', './assets/brand-logo.png', './assets/rabbit/base.webp', './assets/rabbit/run-sheet.webp', './assets/rabbit/seereal.png', './assets/calendar/carrot-vivid.png', './assets/calendar/whip-vivid.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== VOICE).map(k => caches.delete(k))))); self.clients.claim(); });
+// v138 (2026-12-19): 새 버전 설치가 끝나면 바로 대기열을 건너뛰어 활성화(skipWaiting), 활성화되면 열려 있던 탭도 새 워커가 제어(clients.claim) — 탭은 controllerchange에서 한 번 새로고침해요
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== VOICE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // 오디오 태그는 Range 요청을 보내서, 캐시한 전체 파일에서 필요한 부분을 잘라 206으로 돌려준다
 async function voiceResp(req) {
   const c = await caches.open(VOICE);
@@ -24,5 +25,9 @@ self.addEventListener('fetch', e => {
   // AI 교정 서버(Supabase) 요청은 캐시하지 않는다 (수정 요청 06 3.4)
   if (/\.supabase\.(co|in)$/.test(u.hostname)) return;
   if (u.origin === location.origin && u.pathname.includes('/assets/voice/') && u.pathname.endsWith('.mp3')) { e.respondWith(voiceResp(e.request)); return; }
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)).catch(()=>{}); return r; }).catch(() => caches.match(e.request)));
+  // v138: HTML 문서는 브라우저 HTTP 캐시를 건너뛰고 항상 네트워크에서 새 버전을 받아요. 오프라인이면 캐시로 폴백
+  const nav = u.origin === location.origin && (e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html'));
+  const net = nav ? fetch(u.href, { cache: 'no-store', credentials: 'same-origin' }) : fetch(e.request);
+  e.respondWith(net.then(r => { if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)).catch(()=>{}); } return r; })
+    .catch(() => caches.match(e.request).then(r => r || (nav ? caches.match('./index.html') : null))));
 });
