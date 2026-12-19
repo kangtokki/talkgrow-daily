@@ -301,7 +301,7 @@ window.SOCIAL_SEEREAL_LOG = [
   secs: 28, at: '오늘 21:10', streak: 12, badge: { type: 'OPIc', grade: 'IH' }, clap: 34, fire: 21,
   text: "Right now my friends and I are lying on the floor sofa under one blanket. We projected a cartoon on the wall and the whole room feels like a tiny theater. I made popcorn and someone already ate half of it. I feel warm and a little sleepy, but really happy.",
   fix: "Right now my friends and I are lying on the floor sofa under one blanket. We projected a cartoon onto the wall, and the whole room feels like a tiny theater. I made popcorn and someone already ate half of it. I feel warm and a little sleepy, but really happy.",
-  ex: [{ en: 'project onto', ko: '~에 비추다', pos: '동사', kind: '구' }, { en: 'a tiny theater', ko: '작은 극장', pos: '명사', kind: '구' }]
+  ex: [{ en: 'under one blanket', ko: '담요 하나를 같이 덮고', pos: '부사', kind: '구' }, { en: 'a tiny theater', ko: '작은 극장', pos: '명사', kind: '구' }]
  },
  {
   id: 'leo', name: 'Leo', g: 'm', cat: '일상', ar: 'p916', photo: 'assets/seereal/leo-rainysubway.webp',
@@ -322,7 +322,7 @@ window.SOCIAL_SEEREAL_LOG = [
   secs: 29, at: '오늘 20:05', streak: 16, badge: null, clap: 52, fire: 33,
   text: "I just got to Tokyo tonight and this alley looked like a movie set. The rain stopped a minute ago, so the whole street is shining with neon colors. I don't even know the name of this street, but I'm okay with getting lost. That's the best part of traveling alone.",
   fix: "I just got to Tokyo tonight, and this alley looked like a movie set. The rain stopped a minute ago, so the whole street is shining with neon colors. I don't even know the name of this street, but I'm okay with getting lost. That's the best part of traveling alone.",
-  ex: [{ en: 'look like a movie set', ko: '영화 세트장 같다', pos: '동사', kind: '구' }, { en: 'get lost', ko: '길을 잃다', pos: '동사', kind: '구' }]
+  ex: [{ en: 'movie set', ko: '영화 세트장', pos: '명사', kind: '구' }, { en: 'get lost', ko: '길을 잃다', pos: '동사', kind: '구' }]
  },
  {
   id: 'yuna', name: 'Yuna', g: 'f', cat: '여행', ar: 'p45', photo: 'assets/seereal/yuna-eurostreet.webp',
