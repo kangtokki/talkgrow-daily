@@ -2893,7 +2893,7 @@ function normSt(){
  // v74: 시험 목표·D-Day, 성적 인증 배지, SeeReal 미리보기(잠금 해제) 토글
  st.exam=Object.assign({type:'',grade:'',date:''},st.exam);
  st.examBadge=(st.examBadge&&st.examBadge.grade)?st.examBadge:null;
- st.ui=st.ui||{};if(typeof st.ui.srPeek!=='boolean')st.ui.srPeek=false;
+ st.ui=st.ui||{};st.ui.srPeek=false; // v153: 살짝 보기는 저장하지 않는다 — 앱을 열 때마다 처음엔 가려 둔다
  if(!st.srRead||typeof st.srRead!=='object')st.srRead={}; // v142: 시리얼로그 읽음 표시 {cardId: ts}
  if(!st.ui.fbUnlocked||typeof st.ui.fbUnlocked!=='object')st.ui.fbUnlocked={};
  // v140: 당근 차감·일회성 내역 기록 (적립은 sessions·bonus에서 자동 도출하고, 차감·구매는 여기에 남긴다)
@@ -3516,7 +3516,7 @@ function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!
 // 친구 데이터는 social.js(window.SOCIAL_MEMBERS). 나의 인증 여부는 기록에서 실시간으로 (streakInfo().doneToday).
 // v152: feedTab = 피드 큰 탭(quest 데일리 퀘스트 · sr 시리얼로그 · guild 길드), feedMode = 보기 범위(room 내 스터디 방 · all 전체)
 let feedTab='quest',feedMode='room',feedTopic=null,memId=null,feedFilter='new';
-function openFeedTab(t,scope){feedTab=t;if(scope)feedMode=scope;if(t!=='quest')feedQ=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}
+function openFeedTab(t,scope){if(t==='sr'&&feedTab!=='sr')st.ui.srPeek=false;feedTab=t;if(scope)feedMode=scope;if(t!=='quest')feedQ=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}
 const SOC=()=>window.SOCIAL_MEMBERS||[];
 const memberById=id=>SOC().find(m=>m.id===id)||null;
 const AV_IMG='assets/rabbit/base.webp';
@@ -3864,9 +3864,13 @@ function renderFeed(){
   box.append(soft)
  }
  const it=feedItems();
+ // v153: 맨 위에 그날 질문 + 그 질문으로 말한 멤버 답변, 그 아래 다른 질문 기록
+ renderSharedList(box,true);
+ const shd=sharedFeed(),shIds=new Set([...(shd.list||[]).map(x=>x.id),...(shd.mine||[]).map(x=>x.id)]);
+ it.mine=it.mine.filter(x=>!shIds.has(x.id));it.list=it.list.filter(x=>!shIds.has(x.id));
  {
-  const th=mk('div','sechead');th.append(mk('b',null,'Today Topic'),mk('small',null,'오늘의 질문으로 말한 기록'));
-  box.append(th);
+  const th=mk('div','sechead');th.append(mk('b',null,'다른 질문 기록'),mk('small',null,'멤버들이 지난 질문으로 말한 기록'));
+  if(it.mine.length||it.list.length)box.append(th);
   it.mine.forEach(x=>box.append(mineCard(x)));
   if(allView&&feedFilter==='pop')it.list.sort((a,b)=>((b.e.clap||0)+(b.e.fire||0))-((a.e.clap||0)+(a.e.fire||0)));
   it.list.forEach(x=>box.append(feedCard(x)));
@@ -4202,7 +4206,7 @@ function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questSta
 $('#mottoForm').onsubmit=ev=>{ev.preventDefault();const v=($('#mottoIn').value||'').replace(/\s+/g,' ').trim().slice(0,48);
  st.profile.motto=v;saveSt();renderHomeBanner();renderHome();if(memId)renderMember();renderBannerSec();
  toast(v?'영어 좌우명을 저장했어요':'좌우명을 비웠어요')};
-document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{if(feedTab===b.dataset.fd&&!feedQ)return;feedTab=b.dataset.fd;feedQ=null;renderFeed();window.scrollTo({top:0,behavior:'auto'})});
+document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{if(feedTab===b.dataset.fd&&!feedQ)return;if(b.dataset.fd==='sr')st.ui.srPeek=false;feedTab=b.dataset.fd;feedQ=null;renderFeed();window.scrollTo({top:0,behavior:'auto'})});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
 let nameEdit=false;
@@ -6575,20 +6579,25 @@ function renderSeeRealFeed(){
   const btns=mk('div','srlockbtns');
   const b=mk('button','btn pri srlockcta');b.type='button';b.innerHTML=TGI('cam');b.append(document.createTextNode(' 오늘의 순간 남기기'));b.onclick=srGo;btns.append(b);
   if(!peek){const pv=mk('button','srlockpv');pv.type='button';pv.innerHTML=TGI('eye');pv.append(document.createTextNode(' 살짝 미리보기'));pv.id='srPeekMini';
-   pv.onclick=()=>{st.ui.srPeek=true;saveSt();renderSeeRealFeed();toast(`맨 위 ${SR_PEEK}장만 살짝 보여 줄게 · 전부 보려면 내 것도 올려 줘`)};btns.append(pv)}
+   pv.onclick=()=>{st.ui.srPeek=true;saveSt();renderSeeRealFeed();toast('맨 위 몇 장만 살짝 보여 줄게 · 전부 보려면 내 것도 올려 줘')};btns.append(pv)}
   inr.append(btns);lk.append(inr);return lk;
  };
+ // v153: 두 줄 Masonry — 비율로 키를 어림해 낮은 쪽 줄에 넣어 양쪽 높이를 맞춘다
+ const AR_H={p45:1.25,p34:1.333,p916:1.778,p11:1};
+ const masonry=(list,peekOnly)=>{const g=mk('div','srgrid'),cols=[mk('div','srcol'),mk('div','srcol')],h=[0,0];
+  list.forEach(c=>{const i=h[0]<=h[1]?0:1;cols[i].append(srTile(c,peekOnly));h[i]+=(AR_H[c.ar]||1.25)+.22});g.append(...cols);return g};
+ const peekN=cards.length>=5?SR_PEEK:cards.length>=3?2:1;
  let wrap;
  if(!cards.length){wrap=mk('div','srgridwrap');wrap.append(mk('p','srgridempty',roomView?'스터디 멤버의 시리얼로그가 아직 없어 · 첫 번째로 남겨 봐!':'아직 시리얼로그가 없어 · 첫 번째로 남겨 봐!'))}
  else if(locked&&peek){
   wrap=mk('div','srgridwrap peek');
-  const g1=mk('div','srgrid');cards.slice(0,SR_PEEK).forEach(c=>g1.append(srTile(c,true)));wrap.append(g1);
-  const rest=cards.slice(SR_PEEK);
-  if(rest.length){const w2=mk('div','srgridwrap locked'),g2=mk('div','srgrid');rest.forEach(c=>g2.append(srTile(c,true)));w2.append(g2,lockBox());wrap.append(w2)}
+  wrap.append(masonry(cards.slice(0,peekN),true));
+  const rest=cards.slice(peekN);
+  if(rest.length){const w2=mk('div','srgridwrap locked');w2.append(masonry(rest,true),lockBox());wrap.append(w2)}
   else wrap.append(lockBox());
  }else{
-  wrap=mk('div','srgridwrap'+(locked?' locked':''));const grid=mk('div','srgrid');
-  cards.forEach(c=>grid.append(srTile(c,locked)));wrap.append(grid);
+  wrap=mk('div','srgridwrap'+(locked?' locked':''));
+  wrap.append(masonry(cards,locked));
   if(locked)wrap.append(lockBox());
  }
  if(roomView){const more=mk('button','srmore');more.type='button';more.append(document.createTextNode('전체 시리얼로그 보기 ›'));
@@ -6817,7 +6826,7 @@ function openSrSaved(s,before){
 let feedQ=null; // 같은 질문 목록을 열 때 기준이 되는 질문 {qid,q,c}
 const SHARED=()=>window.SOCIAL_SHARED||[];
 const qKey=s=>String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').replace(/[?.!]+$/,'').trim();
-function currentQuestion(){const it=QS[st.today.qid];return{qid:st.today.qid,q:it.q,c:it.c}}
+function currentQuestion(){const it=st.today&&QS[st.today.qid];if(!it)return null;return{qid:st.today.qid,q:it.q,c:it.c}}
 function sameQuestion(q,qid,cur){
  if(!cur)return false;
  if(qid!=null&&cur.qid!=null&&+qid===+cur.qid&&(!q||qKey(q)===qKey(cur.q)))return true;
@@ -6842,7 +6851,7 @@ function sameQuestionData(target){
  const src=SHARED().find(sq=>sameQuestion(sq.q,sq.qid,cur));
  return {sq:{id:src?src.id:'',q:cur.q,tag:(src&&src.tag)||''},list,mine,total:list.length+mine.length};
 }
-function sharedFeed(){ return sameQuestionData(feedQ||currentQuestion()) }
+function sharedFeed(){ const q=feedQ||currentQuestion(); if(!q)return {sq:null,list:[],mine:[],total:0}; return sameQuestionData(q) }
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
@@ -6857,15 +6866,16 @@ function openShqSheet(){
  if(tab==='feed')renderFeed(); go('feed');
  setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60);
 }
-function renderSharedList(box){
+// v153: inline=true면 데일리 퀘스트 탭 맨 위 '오늘의 질문' 섹션(닫기·전체 보기 버튼 없음)으로 그린다
+function renderSharedList(box,inline){
  const {sq,list,mine,total}=sharedFeed();
- if(!sq){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
+ if(!sq){ if(!inline)box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
  const locked=!todayDailyDone();
- const b=mk('div','card shban'), top=mk('div','shbantop');
- top.append(mk('span','kick2','같은 질문 · 지금 나의 질문'));
- const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
- x.onclick=()=>{ feedQ=null; renderFeed() };
- top.append(x);
+ const b=mk('div','card shban'+(inline?' inline':'')), top=mk('div','shbantop');
+ top.append(mk('span','kick2',inline?'오늘의 질문 · 멤버 답변':'같은 질문 · 지금 나의 질문'));
+ if(!inline){const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
+  x.onclick=()=>{ feedQ=null; renderFeed() };
+  top.append(x)}
  b.append(top,mk('p','shq2',sq.q));
  const sub=mk('div','shsub');
  if(!locked&&total)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어`),mk('p',null,'표현을 담고, 바로 말해 봐!'));
@@ -6881,6 +6891,7 @@ function renderSharedList(box){
   const goB=mk('button','btn pri');goB.type='button';goB.innerHTML=TGI('mic');goB.append(' 오늘 내 답변 먼저 말하기');
   goB.onclick=()=>{ feedQ=null; go('home'); setTimeout(()=>{ pmode='q'; againOpen=true; renderRec(); startFlow(false) },200) };
   cap.append(goB);lk.append(cap);box.append(lk);
+  if(inline)return;
   const end=mk('button','btn ghost block shclose','데일리 퀘스트 전체 보기');
   end.onclick=()=>{ feedQ=null; renderFeed() };
   box.append(end);
@@ -6888,6 +6899,7 @@ function renderSharedList(box){
  }
  if(mine.length)mine.forEach(x2=>box.append(mineCard(x2,true)));
  list.forEach(x2=>box.append(feedCard(x2,true)));
+ if(inline)return;
  const end=mk('button','btn ghost block shclose','데일리 퀘스트 전체 보기');
  end.onclick=()=>{ feedQ=null; renderFeed() };
  box.append(end);
@@ -9464,6 +9476,26 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 #vFeed #feedList[hidden],#vFeed #srFeed[hidden]{display:none!important}
 #vFeed #chkMode+.feedtabs{margin-top:12px}
 #srPick h2 span{margin:0 0 0 8px;vertical-align:5px;font-size:.5em;padding:2px 9px}
+</style>
+<style>
+/* v153: 시리얼로그 탭 정렬 — 두 줄 Masonry(양쪽 같은 폭·맨 위 정렬), 잠금 카드는 그리드 폭 그대로, 버튼 글자 세로 가운데 */
+#vFeed .srFeed .srgrid,.srgrid{column-count:auto!important;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.srcol{display:grid;gap:10px;min-width:0;align-content:start}
+.srcol .srtile{margin:0!important;width:100%}
+.srtile .srimg{width:100%}
+#vFeed .srFeed .srgridwrap{margin-top:8px}
+#vFeed .srFeed .srgridwrap.peek .srgridwrap.locked{margin-top:10px}
+#vFeed .srFeed .srgridwrap.locked .srlock{padding:12px 0}
+#vFeed .srFeed .srlockin{width:100%;max-width:none!important;box-sizing:border-box}
+.srgridwrap.peek>.srlock{padding:10px 0 0!important}
+.srgridwrap.peek>.srlock .srlockin{width:100%}
+.srlockbtns{width:min(100%,280px)}
+#vFeed .srFeed .srmore{display:flex!important;align-items:center;justify-content:center;height:48px;min-height:48px;padding:0 16px;margin:12px 0 0;line-height:1;box-sizing:border-box}
+</style>
+<style>
+/* v153: 데일리 퀘스트 탭 맨 위 '오늘의 질문' 섹션 */
+.shban.inline{margin-top:4px}
+#vFeed .flist>.sechead{margin-top:22px}
 </style>
 </body>
 </html>
