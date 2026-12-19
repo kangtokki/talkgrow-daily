@@ -342,9 +342,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **기타**: `.fbg-ic`·`.fbg-plus`·`.cmode .pill` → `#F3ECE0`(Plus 버튼 글자는 `#565048`→`#111827`), `.calnav button:hover`·`.bell:hover` → 크림. 딥 코발트 헤더/CTA · 버터 크림 바탕 `#FAF3E0` · 화이트 카드 · 라임 포인트 · 당근 오렌지 · 잉크 블랙 테두리는 그대로.
 - `sw.js` `VERSION = 'tgdaily-v132'`.
 
-## v133 (2026-12-19, 은진님 — SeeReal 1번 스타일 유지 + 토끼 빼고 당근 시리얼 가득 + 옆에 시리얼 박스)
+## v133 (2026-12-19, 은진님 — SeeReal 1번 스타일 유지 + 토끼 빼고 당근 시리얼 산더미 + 옆에 시리얼 박스)
 
-- **SeeReal 아이콘 교체**: `downloads/sr-carrot/raw/raw-1.png`(코발트 볼·하양 우유·라임 스푼·굵은 잉크 라인)을 바탕으로 토끼를 빼고 미니 당근 시리얼을 가득 쏟아지게, 그릇 오른쪽에 라임/코발트 시리얼 박스(앞면 `SeeReal` + 웃는 당근)를 배치해 새로 생성. 순백 배경을 테두리 연결 성분으로 투명화한 512×512 RGBA PNG를 `assets/rabbit/seereal.png`로 저장(`downloads/seereal-carrot-box-icon.png`에도 복사).
+- **SeeReal 아이콘 교체**: `downloads/sr-carrot/raw/raw-1.png`(코발트 볼·하양 우유·라임 스푼·굵은 잉크 라인) 스타일에 `raw-3.png`처럼 미니 당근 시리얼을 볼 위로 산더미처럼 수북이 쌓고(우유와 함께) 토끼는 빼고, 그릇 오른쪽에 라임/코발트 시리얼 박스(앞면 `SeeReal` + 웃는 당근)를 배치해 새로 생성. 순백 배경을 테두리 연결 성분으로 투명화한 512×512 RGBA PNG를 `assets/rabbit/seereal.png`로 저장(`downloads/seereal-carrot-box-icon.png`에도 복사).
 - **경로 교체**: `index.html` 홈 진입 배지 `#srEntry`(`renderSrEntry`) · 피드/홈 SeeReal 헤더(`renderSeeReal`, `renderSeeRealFeed`)가 `assets/seereal-bunny.png` 대신 `assets/rabbit/seereal.png`를 쓴다. 기존 `assets/seereal-bunny.png` 삭제.
 - **크기**: `.srentry .sre-ic img` 36→42px, `object-fit:contain` 유지(가로형 아이콘이 찌그러지지 않게). `.srh .sleo` 38px 칩도 `object-fit:contain` 그대로.
 - `sw.js` `VERSION = 'tgdaily-v133'`, `FILES`에 `./assets/seereal-bunny.png` → `./assets/rabbit/seereal.png`.
