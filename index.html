@@ -7864,16 +7864,20 @@ body{color:var(--ink)}
 #rerollGo{padding-left:10px;padding-right:10px;white-space:nowrap}
 .rrbody .hvcarrot,#rerollGo .hvcarrot{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 1px}
 #rerollGo .hvcarrot{width:18px;height:18px;vertical-align:-4px;margin:0}
-#secDay .sdh .qbtns{margin-left:auto;gap:4px}
-#secDay .sdh .qbtns .ib{width:34px;height:34px;border:0;border-radius:50%;background:#F7F0E1;color:#565048}
-#secDay .sdh .qbtns .ib .i{width:17px;height:17px}
-#secDay .sdh .qbtns .ib .radio{width:21px;height:18px}
+#secDay .sdh .qbtns{margin-left:auto;gap:5px}
+/* v137 (2026-12-19): 질문 듣기·질문 바꾸기 버튼을 또렷한 활성 버튼으로 — 잉크 아이콘·흰 바탕·잉크 테두리 (진짜 비활성일 때만 흐리게) */
+#secDay .sdh .qbtns .ib{width:36px;height:36px;border:1.5px solid #111827;border-radius:50%;background:#fff;color:#111827;box-shadow:0 2px 0 #111827}
+#secDay .sdh .qbtns .ib .i{width:18px;height:18px;stroke-width:2.4}
+#secDay .sdh .qbtns .ib .radio{width:22px;height:19px}
+#secDay .sdh .qbtns .ib:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+#secDay .sdh .qbtns .ib:disabled{opacity:.38;box-shadow:none;background:#F7F0E1;color:#8C8576;border-color:#C9C1B1}
 #secDay .qcard .qtext{margin-top:12px}
 /* v136 (2026-12-19): 질문이 카드의 주인공 — 질문 글자는 한 단계 더 크게, '말하기 시작' 버튼은 슬림하게 */
 .qcard .qtext{font-size:clamp(22px,calc(6.9vw - 2px),28px)}
 .qtext.long{font-size:clamp(19px,calc(6vw - 2.4px),24px)}
-#start{min-height:52px;font-size:16px}
-#start .i{width:20px;height:20px}
+/* v137 (2026-12-19): '말하기 시작' 버튼을 더 담백하게 — 폰트 14px·높이 46px·마이크 17px */
+#start{min-height:46px;font-size:14px;font-weight:700;gap:7px;letter-spacing:-.01em}
+#start .i{width:17px;height:17px;stroke-width:2.2}
 @media (min-width:720px){#secDay{padding:16px 18px 18px}}
 @media (min-width:720px){
  .qcard .qtext{font-size:28px}
