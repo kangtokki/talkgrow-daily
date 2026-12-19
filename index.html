@@ -6898,7 +6898,7 @@ function renderSharedList(box,inline){
  if(!inline){const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
   x.onclick=()=>{ feedQ=null; feedDay=null; renderFeed() };
   top.append(x)}
- b.append(top,mk('span','shkick',isToday?'오늘의 질문':'그날의 질문'),mk('p','shq2',sq.q));
+ b.append(top,mk('span','shkick',isToday?"Today's Question":"That Day's Question"),mk('p','shq2',sq.q));
  const sub=mk('div','shsub');
  if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 담고 바로 말해 봐!`));
  else if(!locked)sub.append(mk('p',null,isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));
