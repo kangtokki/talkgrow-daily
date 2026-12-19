@@ -132,6 +132,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="tgi-cam" viewBox="0 0 24 24"><path d="M3.4 9A2.4 2.4 0 0 1 5.8 6.6h1.7l1.2-2h6.6l1.2 2h1.7A2.4 2.4 0 0 1 20.6 9v8.2a2.4 2.4 0 0 1-2.4 2.4H5.8a2.4 2.4 0 0 1-2.4-2.4z" fill="#E8EFFC" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" fill="#fff" stroke="currentColor" stroke-width="1.8"/></symbol>
  <symbol id="tgi-leaf" viewBox="0 0 24 24"><path d="M19.5 4.5c-7.8-.4-13 3.2-13 8.4 0 1.6.6 3 1.5 4.1 1.1.9 2.5 1.5 4.1 1.5 5.2 0 8.8-5.2 8.4-13z" fill="#DFF3E4" stroke="#23874D" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 19.5c3-4.2 6.4-7 10.5-9.2" fill="none" stroke="#23874D" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="tgi-trophy" viewBox="0 0 24 24"><path d="M7 3.6h10v2.2h3.2v1.6a4.2 4.2 0 0 1-3.9 4.2A5.3 5.3 0 0 1 13 14.8v2.4h3.4v2.4H7.6v-2.4H11v-2.4a5.3 5.3 0 0 1-3.3-3.2A4.2 4.2 0 0 1 3.8 7.4V5.8H7z" fill="#C8FF3D" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 6.2H5.2v1a2.6 2.6 0 0 0 2.3 2.6M17 6.2h1.8v1a2.6 2.6 0 0 1-2.3 2.6" fill="none" stroke="#2453D6" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-dice" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.4" cy="8.4" r="1.45" fill="currentColor"/><circle cx="15.6" cy="8.4" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor"/><circle cx="8.4" cy="15.6" r="1.45" fill="currentColor"/><circle cx="15.6" cy="15.6" r="1.45" fill="currentColor"/></symbol>
 </svg>
 <div class="app main">
 
@@ -593,7 +594,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="card bellbox" id="bellBox" hidden></div>
  <section class="dday" id="ddayBanner" hidden aria-label="시험 D-Day 축하"></section>
  <section class="selday" id="secDay" aria-label="선택한 날">
-  <div class="sdh"><b id="sdDate"></b><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span></div>
+  <div class="sdh"><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></div>
   <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
   <div id="todayBox">
   <div class="pmode" role="group" aria-label="말하기 모드" hidden><button data-pm="q" aria-pressed="true">Today's Question</button><button data-pm="p" aria-pressed="false">Photo Journal</button></div>
@@ -606,7 +607,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <input type="file" id="pjFile" accept="image/*" hidden>
    </div>
    <div id="qq">
-    <div class="qmeta"><span class="lbl" id="cat"></span><span class="qno" id="qno">오늘의 질문<span id="qdate" hidden></span></span><span class="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></div>
     <p class="qtext" id="qtext"></p>
    </div>
   </section>
@@ -1278,9 +1278,9 @@ body{padding-bottom:80px}
  <div class="srvw" id="srViewBox"></div>
 </dialog>
 <dialog class="vdlg" id="rerollDlg" aria-labelledby="rerollT">
- <div class="vdh"><b id="rerollT">정말 질문 바꿀래? 🎲</b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
+ <div class="vdh"><b id="rerollT">정말 질문 바꿀래? <svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg></b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
  <p class="rrbody" id="rerollBody"></p>
- <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button">🎲 운명에 맡기기</button></div>
+ <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg> 운명에 맡기기</button></div>
 </dialog>
 <dialog class="vdlg" id="examDlg" aria-labelledby="examT">
  <div class="vdh"><b id="examT">🎯 시험 목표 &amp; D-Day</b><button class="minibtn" data-x="examDlg">닫기</button></div>
@@ -2848,6 +2848,8 @@ function normSt(){
  if(!st.ui.fbUnlocked||typeof st.ui.fbUnlocked!=='object')st.ui.fbUnlocked={};
 }
 normSt();
+// v135: '오늘 스터디' 드로어는 앱을 열 때 항상 닫힌 상태로 시작한다 (예전에 열어 둔 상태가 저장돼 있으면 지운다)
+if(st.ui&&st.ui.homeChk){st.ui.homeChk=false;saveSt()}
 // 수정 요청 03 2.3: 새 토끼에 맞지 않는 예전 SVG 옷은 산 가격만큼 당근으로 돌려준다 (한 번만)
 // 연속 보상 한정은 바꿔 준다: 14일 비니는 🧢 캡으로(같은 id), 30일 골드 마이크는 우주비행사 코스튬
 let migrateMsg=null;
@@ -3245,7 +3247,7 @@ const applyTheme=()=>{const t=st.theme&&st.themes.includes(st.theme)?st.theme:''
 function renderHome(){
  ensureToday();
  const now=new Date();
- $('#todayLabel').textContent=$('#qdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;
+ $('#todayLabel').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;{const qd=$('#qdate');if(qd)qd.textContent=$('#todayLabel').textContent}
  const it=QS[st.today.qid];
  $('#cat').textContent=catEn(it.c);$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
  const canRestore=st.today.rerolled&&st.today.origQid!=null&&!st.today.restored;
@@ -3276,8 +3278,8 @@ function renderHome(){
  renderGoal(k);renderAlert(k);renderPacks();
  $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
  renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();renderSrEntry();
- // v95: 홈 인증 보드는 펼쳐 둔 상태를 기억한다. v128: 3일 챌린지는 없애고 주간 랜덤 챌린지 예약 줄을 둔다
- {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){homeChkOpen=!!(st.ui&&st.ui.homeChk);hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk();else hc.textContent=''}}
+ // v135: 홈 '오늘 스터디' 드로어는 앱 진입 시 항상 닫힘 (열림 상태를 저장하지 않는다 · 사용자가 알약을 누를 때만 열림)
+ {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk();else hc.textContent=''}}
  if(tab==='my')renderMy();
  renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mk('span',null,'🏅 '+st.titles[st.titles.length-1]));
@@ -3589,7 +3591,6 @@ let homeChkOpen=false;
 function toggleHomeChk(force){
  const box=$('#homeChk'),pill=$('#friendPill');if(!box||!pill)return;
  homeChkOpen=typeof force==='boolean'?force:!homeChkOpen;
- st.ui=st.ui||{};st.ui.homeChk=homeChkOpen;saveSt();
  box.hidden=!homeChkOpen;pill.setAttribute('aria-expanded',String(homeChkOpen));
  if(homeChkOpen)renderHomeChk();
 }
@@ -4124,7 +4125,7 @@ function renderAlert(k){
 function tickLeft(k){
  clearTimeout(alertT);k=k||streakInfo();const L=leftToMidnight(),a=$('#alert'),on=!k.doneToday;
  const cl=$('#chipLeft');cl.hidden=!on||!k.cur;cl.textContent='⏳ '+L.txt;
- const sd=$('#sdLeft');sd.hidden=!on||recSel!==todayKey();sd.textContent='⏱ '+L.txt+' 남았어';
+ const sd=$('#sdLeft');sd.hidden=!on||recSel!==todayKey();sd.innerHTML=TGI('hourglass')+`<span>${String(Math.floor(L.m/60)).padStart(2,'0')}:${String(L.m%60).padStart(2,'0')}</span>`;
  const sl=$('#streakLeft');sl.hidden=!on;sl.textContent='';if(on)sl.append(document.createTextNode('오늘 자정까지 '),mk('b',null,'⏳ '+L.txt),document.createTextNode(' 남았어'));
  if(on&&!a.classList.contains('lost')){
   const b=$('#alertB'),t=$('#alertT'),sh=k.cur&&st.shop.shields?` · 🛡 방패 ${st.shop.shields}개가 있어서 하루는 지켜줘`:'';b.textContent='';
@@ -4247,9 +4248,10 @@ function renderRec(){
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=recSel>=tk;pv.onclick=()=>pickDay(kOf(dnum(recSel)-1));nx.onclick=()=>pickDay(kOf(dnum(recSel)+1));
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
  const isT=recSel===tk,done=doneDays().has(recSel);
- $('#sdDate').textContent=`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
+ $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
  const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='쉼';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
+ syncQHead();
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
  homeOrder();
  tickLeft();
@@ -4559,13 +4561,15 @@ async function shrinkPhoto(file){
  let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
  const w=img.width,h=img.height,k=Math.min(1,1080/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  const tb=t=>new Promise(r=>c.toBlob(r,t,.85));let b=await tb('image/webp');if(!b||b.type!=='image/webp')b=await tb('image/jpeg');if(!b)throw new Error('toBlob');return b}
+// v135: 카테고리 칩과 듣기·바꾸기 버튼을 날짜 대신 카드 맨 윗줄에 둔다. 오늘의 질문 카드가 보일 때만 보인다
+function syncQHead(){const c=$('#cat'),bt=$('#qbtns'),tb=$('#todayBox');const on=!!(tb&&!tb.hidden)&&pmode!=='p';if(c)c.hidden=!on;if(bt)bt.hidden=!on;}
 function renderPMode(){
  const p=pmode==='p';document.querySelectorAll('.pmode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===pmode)));
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
  $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
- $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작'}
+ $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작';syncQHead()}
 if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
 document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
@@ -5541,20 +5545,22 @@ document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(
  saveSt();loadVoices();sayUS("Hi! I'll read your questions.")});
 $('#vpick').onclick=openVoicePicker;$('#vdlgX').onclick=()=>{const d=$('#vdlg');d.close?d.close():d.removeAttribute('open')};
 $('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-// v134: ⇄는 바로 바꾸지 않고 확인 한 번 — 무료 교환은 오늘 1번, 바꾼 뒤 원래 질문으로 돌아가려면 🥕 1개
+// v134: ⇄는 바로 바꾸지 않고 확인 한 번 — 무료 교환은 오늘 1번, 바꾼 뒤 원래 질문으로 돌아가려면 당근 1개
+// v135: 모달의 시스템 이모지(🎲·🥕)를 자체 잉크 라인 아이콘과 당근 이미지로 바꾸고, 문장을 짧게 끊어 읽기 쉽게
+const RR_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="당근" aria-hidden="true">';
 function drawOtherQ(){const prev=st.today.qid;let q=draw();for(let i=0;i<8&&q===prev;i++)q=draw();return q}
 let rrMode='swap';
 function openRerollDlg(mode){
  const d=$('#rerollDlg');if(!d)return;rrMode=mode;
  const t=$('#rerollT'),b=$('#rerollBody'),g=$('#rerollGo');
  if(mode==='swap'){
-  t.textContent='정말 질문 바꿀래? 🎲';
-  b.textContent='무료 교환은 오늘 딱 한 번뿐이고, 그냥은 원래 질문으로 못 돌아가. (원래 질문으로 되돌리려면 🥕 당근 1개가 들어!) 네 운명에 맡겨 볼래?';
-  g.textContent='🎲 운명에 맡기기';
+  t.innerHTML='정말 질문 바꿀래? '+TGI('dice');
+  b.innerHTML='무료 교환은 오늘 딱 한 번만 돼.<br>원래 질문으로 되돌리려면 '+RR_CARROT+' 1개가 필요해.<br><br>네 운명에 맡겨 볼래?';
+  g.innerHTML=TGI('dice')+' 운명에 맡기기';
  }else{
-  t.textContent='원래 질문으로 되돌릴래? 🥕';
-  b.textContent='원래 질문으로 되돌리면 🥕 당근 1개가 사용돼. 되돌린 뒤에는 오늘 무료 교환은 할 수 없어.';
-  g.textContent='🥕 당근 1개로 되돌리기';
+  t.innerHTML='원래 질문으로 되돌릴래? '+RR_CARROT;
+  b.innerHTML='원래 질문으로 되돌리면 '+RR_CARROT+' 1개가 사용돼.<br>되돌린 뒤에는 오늘 무료 교환은 할 수 없어.<br><br>원래 질문으로 돌아갈래?';
+  g.innerHTML=RR_CARROT+' 당근 1개로 되돌리기';
  }
  if(d.showModal)d.showModal();else d.setAttribute('open','');
 }
@@ -5565,17 +5571,17 @@ $('#rerollGo').onclick=()=>{
   if(st.today.rerolled)return;
   st.today.origQid=st.today.qid;st.today.qid=drawOtherQ();st.today.rerolled=true;st.today.restored=false;saveSt();
   feedQ=null;renderHome();
-  toast('질문을 바꿨어 🎲 원래 질문으로 돌아가려면 ⇄를 눌러 🥕 1개를 내면 돼');
+  toast('질문을 바꿨어 · 원래 질문으로 돌아가려면 ⇄를 눌러 당근 1개를 내면 돼');
  }else if(rrMode==='restore'){
-  if(econ().wallet<1){toast('당근이 부족해 · 되돌리려면 🥕 1개가 필요해');return}
+  if(econ().wallet<1){toast('당근이 부족해 · 되돌리려면 당근 1개가 필요해');return}
   st.wallet.spent+=1;st.today.qid=st.today.origQid;st.today.origQid=null;st.today.restored=true;saveSt();
-  feedQ=null;renderHome();renderChips();toast('원래 질문으로 돌아왔어 · 🥕 -1');
+  feedQ=null;renderHome();renderChips();toast('원래 질문으로 돌아왔어 · 당근 -1');
  }
 };
 $('#reroll').onclick=()=>{feedQ=null;
  if(!st.today.rerolled){openRerollDlg('swap');return}
  if(st.today.origQid!=null&&!st.today.restored){
-  if(econ().wallet<1){toast('당근이 부족해 · 원래 질문으로 돌아가려면 🥕 1개가 필요해');return}
+  if(econ().wallet<1){toast('당근이 부족해 · 원래 질문으로 돌아가려면 당근 1개가 필요해');return}
   openRerollDlg('restore');return;
  }
  if(!st.shop.rerolls){toast('오늘은 원래 질문으로 돌아왔어 · 무료 교환은 하루 한 번이야');return}
@@ -7841,6 +7847,29 @@ body{color:var(--ink)}
 .brand{background:none;border-radius:0;padding:0;box-shadow:none;margin:0}
 .brand img{display:block;height:49px;width:auto;mix-blend-mode:normal}
 .brandbar{min-height:49px}
+/* ==========================================================================
+   v135 (2026-12-19): 오늘 카드 — 날짜 알약 제거, 카테고리를 맨 윗줄 왼쪽으로, 듣기·바꾸기 버튼을 그 줄 오른쪽으로
+   남은 시간은 모래시계 + HH:MM (⏳ 04:22) · 상단 여백을 줄여 더 컴팩트하게
+   ========================================================================== */
+#secDay{padding:14px 14px 16px}
+#secDay .sdh{gap:6px;margin-bottom:10px;align-items:center}
+#secDay .sdh .lbl{display:inline-flex;align-items:center;background:#F3ECE0;color:#565048;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;line-height:1.3}
+#secDay .sdh .sdleft{display:inline-flex;align-items:center;gap:4px;margin-left:0;padding:5px 10px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#secDay .sdh .sdleft .tgi{font-size:14px;line-height:1}
+/* v135: 질문 교환·원복 모달 — 자체 주사위 아이콘·당근 이미지, 짧게 끊은 문장 */
+#rerollT .tgi{font-size:19px;color:#2453D6}
+#rerollT .hvcarrot{display:inline-block;width:19px;height:19px;vertical-align:-4px}
+#rerollGo .tgi{font-size:18px}
+#rerollDlg .rvbtns{grid-template-columns:.82fr 1.18fr}
+#rerollGo{padding-left:10px;padding-right:10px;white-space:nowrap}
+.rrbody .hvcarrot,#rerollGo .hvcarrot{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 1px}
+#rerollGo .hvcarrot{width:18px;height:18px;vertical-align:-4px;margin:0}
+#secDay .sdh .qbtns{margin-left:auto;gap:4px}
+#secDay .sdh .qbtns .ib{width:34px;height:34px;border:0;border-radius:50%;background:#F7F0E1;color:#565048}
+#secDay .sdh .qbtns .ib .i{width:17px;height:17px}
+#secDay .sdh .qbtns .ib .radio{width:21px;height:18px}
+#secDay .qcard .qtext{margin-top:12px}
+@media (min-width:720px){#secDay{padding:16px 18px 18px}}
 </style>
 </body>
 </html>
