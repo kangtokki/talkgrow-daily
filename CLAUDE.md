@@ -308,3 +308,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **피드백 광고 게이트**: 데일리 1분/3분(`kind!=='seereal'`, `mode 60|180`, 오늘 세션)을 마치고 `#done`의 상세 교정 피드백을 볼 때 `#fbGate`가 보인다(`#done.fb-locked` 클래스가 `#fCorr`·`#dpanes`·`#fbList`·`#coach`·`#aiBox`·`#copyFb`·`#fPhr` 탭을 숨김). 버튼 `🎬 광고 보고 피드백 무료 열기`(`openFbAd()` → `#fbAdDlg` 3초 카운트다운 → `fbUnlockNow`) / `💎 Plus는 광고 없이 바로 보기`(`unlockFbPlus()`). 해제된 세션 id는 `st.ui.fbUnlocked[id]`에 저장한다.
 - **남은 이모지 SVG화**: 홈 상단 `🥕` 배지(`#chipCarrot`), 1분/3분 당근 아이콘, 피드 `길드` 탭(`#tgi-trophy`)을 자체 SVG로 바꿨다.
 - `sw.js` `VERSION = 'tgdaily-v128'`, `FILES`에 `assets/calendar/*.png` 추가. `tests/smoke.html` 홈/피드 확인 항목 갱신.
+
+
+## v129 (2026-12-19, 귀여운 플랫 일러스트 당근·채찍 캘린더 · IMG_0777 스티커 질감)
+
+- **캘린더 일러스트**: v128의 클레이 PNG(`assets/calendar/carrot-clay.png`·`whip-clay.png`, 삭제) 대신 인라인 SVG 심볼 `#cal-carrot`(오렌지 몸통 + 초록 잎 3갈래, 둥근 플랫 일러스트)과 `#cal-whip`(갈색 손잡이 + 슬레이트 블루 링·술 + 작은 반짝이)을 스프라이트 `<svg>`에 정의. `CARROT_IMG`/`WHIP_IMG`가 `<svg class="cdg|wdg" viewBox="0 0 64 64"><use href="#cal-…"/></svg>`를 반환한다(배경 투명·무거운 원 테두리 없음). 홈 월간 캘린더 `.mcal .md.done/.miss .dn .cdg/.wdg` 40px, 마이·친구 주간 리듬 `.wkrd.done .cdg` 36px · `.wkrd.miss .wdg` 34px. 주간 리듬도 지난 미인증일(방패 제외·오늘·미래 제외)에 `.miss` 채찍을 보여 준다. 날짜 숫자 `.dnum`은 오른쪽 아래 17px 흰 배지(10px)로 아이콘 모서리만 살짝 겹치게 정리.
+- **IMG_0777 스티커 질감**(색은 v128 그대로): `.prof`·`#secDay`·`.hcal`·`.srentry`에 `border:1.5px solid #111827;box-shadow:0 3px 0 #111827`. 상단 `.homebar .fpill`·`.hcarrot`는 `border-radius:999px` + 같은 잉크 테두리·하드 쉐도우. `#secDay .shq` 위 구분선은 1.5px 잉크. `.qcard .qtext`(질문)는 코발트 → `#111827`.
+- **1분/3분 세그먼트**: `.qside .seg`를 왼쪽 정렬 컴팩트 알약(`display:inline-flex;justify-self:start;border-radius:999px;background:var(--lilacsoft);border:1.5px solid #111827`). 선택 쪽만 `#fff` 알약 + 1.5px 잉크 테두리 + `0 2px 0 #111827` + 작은 스톱워치 `#tgi-timer`(`.stopw`, 선택 시에만 표시). 보상 `🥕 N`은 그대로 둔다.
+- **알약 CTA**: `#start`·`.btn.pri`·`.cta`·`#savedGo`·`#cardSave`·`.aibox .aigo`·`#session .btn.pri`·`.fbg-ad`·`.studio .st-cta`를 `border-radius:999px;border:2px solid #111827;box-shadow:0 3px 0 #111827`, `:active`는 `translateY(2px)` + `0 1px 0 #111827`.
+- `sw.js` `VERSION = 'tgdaily-v129'`, `FILES`에서 클레이 PNG 제거. 캘린더 아이콘은 인라인 SVG라 추가 네트워크 요청 없음.
