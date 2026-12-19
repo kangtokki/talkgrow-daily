@@ -23,7 +23,7 @@
 | `cards.js` | 표현 카드 60장 `window.CARDS`, 테마 `window.CARD_SETS` |
 | `coach-rules.js` | 문법·표현 교정 규칙 `window.COACH_RULES` `{re, fix, ko, skip?}` 33개. index.html의 `FIXES`가 이것을 읽는다. 규칙 추가는 이 파일 끝에 |
 | `banners.js` | 배너 테마 `window.BANNERS` — 클린 스튜디오(무료) · 뉴욕 센트럴 파크 🥕8 · 런던 템즈강 🥕12 · LA 산타모니카 🥕16 · 시드니 하버 🥕20. `{id,name,emoji,price,g1,g2,art(SVG)}` |
-| `assets/rabbit/seereal.png` | SeeReal 시그니처(v133) — 딥 코발트 볼 + 하얀 우유 + 형광 라임 스푼 + 당근 시리얼 + 시리얼 박스 아이콘(투명 PNG 512, 잉크 블랙 라인 팝). 홈·피드 SeeReal 헤더에 쓴다 |
+| `assets/seereal-bunny.png` | SeeReal 시그니처 — 시리얼 박스를 든 토끼 아이콘(투명 PNG 256). 홈·피드 SeeReal 헤더에 쓴다 |
 | `phrases.js` | 추천 표현 `window.PHRASES` (기본 카테고리 7개 × 10, `{en, ko, pos, kind, ex}`), 질문팩·이벤트 → 기본 카테고리 `PHRASE_MAP`, 카테고리 → 카드 테마 `PHRASE_CARDS`. 북마크 id는 `ph-` + 영어(소문자, 하이픈) |
 | `config.js` | 서버 설정 `window.TG_CONFIG = {supabaseUrl, supabaseAnonKey, aiEnabled, freePerDay}`. 공개 값만(anon key는 공개 키). `aiEnabled:false`면 AI 버튼이 모두 숨는다(비상 스위치). 주소·키가 비어 있어도 숨는다 |
 | `ai.js` | 서버 AI 교정 `window.TGAI = {ready, warm, remaining, ask, day}`. Supabase JS는 CDN에서 처음 필요할 때 불러오고 익명 로그인. `ask()`는 15초 제한, 실패는 `{reason}`(limit, busy, ai, offline, timeout, auth, off) |
@@ -250,7 +250,7 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 ### 마이 · 친구
 - **배너 5종 + 영어 좌우명**: `#secBanner`에서 좌우명 저장, 배너 썸네일에서 열기/입기. 홈 프로필 아래와 친구 영어 페이지 상단에 배너+좌우명. 친구 예시는 Jun 뉴욕, Junini 런던, Tei LA, Heewoo 시드니.
 - **말하기 종류별 당근 3칸**: `econ().bd = {topic,seereal,opic,bonus}` — 투데이 토픽(1분+1·3분+2), SeeReal(30초+1·카메라+1), OPIc(3분·🎯 표현 미션 +1), 연속·주간 보너스는 따로 표시. `#secCarrot`.
-- **SeeReal 시리얼 토끼**: 생성한 `assets/seereal-bunny.png`를 홈·피드 SeeReal 헤더 아이콘으로(번개 ⚡ 대체). (v133에서 토끼 없는 당근 시리얼+박스 `assets/rabbit/seereal.png`로 교체, `assets/seereal-bunny.png` 삭제)
+- **SeeReal 시리얼 토끼**: 생성한 `assets/seereal-bunny.png`를 홈·피드 SeeReal 헤더 아이콘으로(번개 ⚡ 대체).
 
 ### 테스트 도구
 `?debug=1` 패널에 `생각 화면`·`말하기 화면`·`짧은 녹음 화면`·`쉬어가기 0/2·1/2·2/2` 추가. `tests/mobile-390.html?debug=1#feed`처럼 debug를 넘기면 390·360 iframe이 테스트 저장소로 열린다.
@@ -263,7 +263,7 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **배너·좌우명 위치**: 홈 큰 배너는 없애고 `#brandMotto`로 로고 옆 한 줄. 배너 카드(`bannerEl`)는 마이 `#secBanner`와 친구 영어 페이지 상단에만.
 - **캘린더(v118)**: 인증한 날은 숫자를 `span.dn`으로 감싼 **당근 동그라미**(주황 원 `#FF6B35` + 흰 숫자 + 위쪽 초록 잎 2장, `.dn::before/::after`). 오늘 미완료는 코발트 1.8px 테두리 원, 오늘 완료는 당근 동그라미 + 흰 간격 + 은은한 오렌지 링. 고른 날은 칸 배경만 `--sunk`. 숫자 아래 🥕 이모지 슬롯과 `🥕 인증한 날 · 오늘은 진한 원` 범례는 없앴다(캘린더만 깔끔하게). 사진 일기가 있는 날은 동그라미 오른쪽 아래 14px 사진 배지.
 - **인증 보드(v119)**: 5인 보드 상태를 테두리로만 구분한다. 완료 `#F9B43A` 3px 링 + 연한 노랑 배경, 미완료 `outline:2px dashed #CBD3E2` + `grayscale/opacity`, 쉬어가기 회색 실선 + 코너 `😴`(`avtag`). 셀은 아바타(`avw`)·이름·`🔥 N일`·배지 4줄 고정, 토큰·티켓 줄은 한 줄로 축소. 콕 찌르기는 친구 페이지로 이동.
-- **SeeReal 사진**: 4:5 세로 비율로 통일(`.srph`, `.pgrid2 .pt`). 친구 페이지 사진을 누르면 `#photoView`로 크게 본다. SeeReal 아이콘은 `assets/rabbit/seereal.png`(512px, 투명, v133) 38px 칩.
+- **SeeReal 사진**: 4:5 세로 비율로 통일(`.srph`, `.pgrid2 .pt`). 친구 페이지 사진을 누르면 `#photoView`로 크게 본다. SeeReal 아이콘은 `assets/seereal-bunny.png`(320px, 투명) 38px 칩.
 - **용어**: 화면의 `음성 일기` → `Today Topic`, `사진 일기` → `SeeReal`(저장 형식 `kind:'photo'`는 그대로).
 
 ### v120 상용화 힙·컨셉츄얼 리디자인 (2026-12-18)
@@ -341,10 +341,3 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **하단 탭 바 활성 탭**: 라벤더 → 연한 코발트 틴트 `#E8EFFC` + `inset 0 0 0 1px #D5E1FB` (코발트 아이콘·라임 점 유지).
 - **기타**: `.fbg-ic`·`.fbg-plus`·`.cmode .pill` → `#F3ECE0`(Plus 버튼 글자는 `#565048`→`#111827`), `.calnav button:hover`·`.bell:hover` → 크림. 딥 코발트 헤더/CTA · 버터 크림 바탕 `#FAF3E0` · 화이트 카드 · 라임 포인트 · 당근 오렌지 · 잉크 블랙 테두리는 그대로.
 - `sw.js` `VERSION = 'tgdaily-v132'`.
-
-## v133 (2026-12-19, 은진님 — SeeReal 1번 스타일 유지 + 토끼 빼고 당근 시리얼 가득 + 옆에 시리얼 박스)
-
-- **SeeReal 아이콘 교체**: `downloads/sr-carrot/raw/raw-1.png`(코발트 볼·하양 우유·라임 스푼·굵은 잉크 라인)을 바탕으로 토끼를 빼고 미니 당근 시리얼을 가득 쏟아지게, 그릇 오른쪽에 라임/코발트 시리얼 박스(앞면 `SeeReal` + 웃는 당근)를 배치해 새로 생성. 순백 배경을 테두리 연결 성분으로 투명화한 512×512 RGBA PNG를 `assets/rabbit/seereal.png`로 저장(`downloads/seereal-carrot-box-icon.png`에도 복사).
-- **경로 교체**: `index.html` 홈 진입 배지 `#srEntry`(`renderSrEntry`) · 피드/홈 SeeReal 헤더(`renderSeeReal`, `renderSeeRealFeed`)가 `assets/seereal-bunny.png` 대신 `assets/rabbit/seereal.png`를 쓴다. 기존 `assets/seereal-bunny.png` 삭제.
-- **크기**: `.srentry .sre-ic img` 36→42px, `object-fit:contain` 유지(가로형 아이콘이 찌그러지지 않게). `.srh .sleo` 38px 칩도 `object-fit:contain` 그대로.
-- `sw.js` `VERSION = 'tgdaily-v133'`, `FILES`에 `./assets/seereal-bunny.png` → `./assets/rabbit/seereal.png`.
