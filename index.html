@@ -6913,7 +6913,10 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    finish();await sleep(1300);
    const e=econ(),s=cur,sv=$('#saved');
    const res={base:b,noCert:s.noCert,words:s.words,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
-    savedVisible:!sv.hidden,h2:(sv.querySelector('h2')||{}).textContent||'',sub:(sv.querySelector('.svsub')||{}).textContent||'',go:$('#savedGo').textContent,savedPraise:sv.innerText.includes('오늘은 크게 고칠 거 없었어')};
+    savedVisible:!sv.hidden,h2:(sv.querySelector('h2')||{}).textContent||'',sub:(sv.querySelector('.svsub')||{}).textContent||'',go:$('#savedGo').textContent,savedPraise:sv.innerText.includes('오늘은 크게 고칠 거 없었어'),
+    noSpeech:!!sv.querySelector('.nospeech'),noSpeechText:(sv.querySelector('.nospeech h2')||{}).textContent||'',meter:(sv.querySelector('.shortmeter')||{}).innerText||''};
+   // v140: 받아쓰기 없음·짧음은 저장하지 않고 재시도 안내만 띄운다 (피드백·리캡 없음)
+   if(s.noCert){res.share=$('#savedShare').textContent;res.donePraise=false;res.recapPraise=false;res.recapGuide=false;res.recapRetry=false;res.doneGuide=false;res.doneAgainBtn=false;res.savedPraise=false;return res}
    sv.hidden=true;document.body.style.overflow='';
    openDone(s,false);await sleep(150);
    const dt=$('#done').innerText;
