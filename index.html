@@ -7628,6 +7628,11 @@ body{color:var(--ink)}
 .tabbar a[aria-current=page] .ti{fill:#2453D6}
 .tabbar a[aria-current=page]::after{content:"";position:absolute;left:calc(50% + 12px);top:9px;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 1px #9FD41E}
 
+/* ---- 피드: 앱 좌우 여백이 14px로 바뀌어 -18px 마진이 4px 넘치던 것 정리 ---- */
+.feedtabs{margin:10px -14px 0}
+@media (min-width:720px){.feedtabs{margin:10px auto 0}}
+#vFeed{overflow-x:clip}
+
 /* ---- 피드 탭: 길드 아이콘 ---- */
 .feedtabs .tgi{font-size:14px;margin-right:2px;vertical-align:-2px}
 .ftabs button[aria-selected=true]{color:#2453D6}
