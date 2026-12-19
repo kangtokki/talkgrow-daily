@@ -1278,7 +1278,7 @@ body{padding-bottom:80px}
  <div class="srvw" id="srViewBox"></div>
 </dialog>
 <dialog class="vdlg" id="rerollDlg" aria-labelledby="rerollT">
- <div class="vdh"><b id="rerollT">정말 질문 바꿀래? <svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg></b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
+ <div class="vdh"><b id="rerollT">정말 질문 바꿀래?</b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
  <p class="rrbody" id="rerollBody"></p>
  <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg> 운명에 맡기기</button></div>
 </dialog>
@@ -5547,6 +5547,7 @@ $('#vpick').onclick=openVoicePicker;$('#vdlgX').onclick=()=>{const d=$('#vdlg');
 $('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 // v134: ⇄는 바로 바꾸지 않고 확인 한 번 — 무료 교환은 오늘 1번, 바꾼 뒤 원래 질문으로 돌아가려면 당근 1개
 // v135: 모달의 시스템 이모지(🎲·🥕)를 자체 잉크 라인 아이콘과 당근 이미지로 바꾸고, 문장을 짧게 끊어 읽기 쉽게
+// v136: 모달 제목("정말 질문 바꿀래?"·"원래 질문으로 되돌릴래?")에서는 아이콘을 빼고 텍스트만 (버튼 아이콘·당근은 유지)
 const RR_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="당근" aria-hidden="true">';
 function drawOtherQ(){const prev=st.today.qid;let q=draw();for(let i=0;i<8&&q===prev;i++)q=draw();return q}
 let rrMode='swap';
@@ -5554,12 +5555,12 @@ function openRerollDlg(mode){
  const d=$('#rerollDlg');if(!d)return;rrMode=mode;
  const t=$('#rerollT'),b=$('#rerollBody'),g=$('#rerollGo');
  if(mode==='swap'){
-  t.innerHTML='정말 질문 바꿀래? '+TGI('dice');
-  b.innerHTML='무료 교환은 오늘 딱 한 번만 돼.<br>원래 질문으로 되돌리려면 '+RR_CARROT+' 1개가 필요해.<br><br>네 운명에 맡겨 볼래?';
+  t.textContent='정말 질문 바꿀래?';
+  b.innerHTML='질문 변경은 오늘 딱 한 번만 돼.<br>더 어려운 질문이 나올 수도 있고,<br>원래 질문으로 되돌리려면 '+RR_CARROT+' 1개가 필요해.<br><br>네 운명에 맡겨 볼래?';
   g.innerHTML=TGI('dice')+' 운명에 맡기기';
  }else{
-  t.innerHTML='원래 질문으로 되돌릴래? '+RR_CARROT;
-  b.innerHTML='원래 질문으로 되돌리면 '+RR_CARROT+' 1개가 사용돼.<br>되돌린 뒤에는 오늘 무료 교환은 할 수 없어.<br><br>원래 질문으로 돌아갈래?';
+  t.textContent='원래 질문으로 되돌릴래?';
+  b.innerHTML='원래 질문으로 되돌리면 '+RR_CARROT+' 1개가 사용돼.<br>되돌린 뒤에는 오늘 질문 변경을 다시 할 수 없어.<br><br>원래 질문으로 돌아갈래?';
   g.innerHTML=RR_CARROT+' 당근 1개로 되돌리기';
  }
  if(d.showModal)d.showModal();else d.setAttribute('open','');
@@ -5584,7 +5585,7 @@ $('#reroll').onclick=()=>{feedQ=null;
   if(econ().wallet<1){toast('당근이 부족해 · 원래 질문으로 돌아가려면 당근 1개가 필요해');return}
   openRerollDlg('restore');return;
  }
- if(!st.shop.rerolls){toast('오늘은 원래 질문으로 돌아왔어 · 무료 교환은 하루 한 번이야');return}
+ if(!st.shop.rerolls){toast('오늘은 원래 질문으로 돌아왔어 · 질문 변경은 하루 한 번이야');return}
  st.shop.rerolls--;st.today.qid=drawOtherQ();saveSt();renderHome();toast(`다른 질문권을 썼어 · 남은 ${st.shop.rerolls}개`)};
 $('#rerollDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('rerollDlg')});
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
@@ -7857,8 +7858,7 @@ body{color:var(--ink)}
 #secDay .sdh .sdleft{display:inline-flex;align-items:center;gap:4px;margin-left:0;padding:5px 10px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 #secDay .sdh .sdleft .tgi{font-size:14px;line-height:1}
 /* v135: 질문 교환·원복 모달 — 자체 주사위 아이콘·당근 이미지, 짧게 끊은 문장 */
-#rerollT .tgi{font-size:19px;color:#2453D6}
-#rerollT .hvcarrot{display:inline-block;width:19px;height:19px;vertical-align:-4px}
+/* v136 (2026-12-19): 모달 제목에서는 뒤에 붙던 주사위·당근 아이콘을 제거해 텍스트만 표시 */
 #rerollGo .tgi{font-size:18px}
 #rerollDlg .rvbtns{grid-template-columns:.82fr 1.18fr}
 #rerollGo{padding-left:10px;padding-right:10px;white-space:nowrap}
