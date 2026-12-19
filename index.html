@@ -582,7 +582,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="homebar">
    <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="fpillTxt">오늘 스터디 0/5</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
    <span class="hspace" aria-hidden="true"></span>
-   <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-carrot"/></svg></span><b id="topCarrot">0</b></button>
+   <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt=""></span><b id="topCarrot">0</b></button>
    <button class="tchip stk hstreak" id="chipStreak" hidden title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button>
    <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="내 토끼 꾸미기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
   </div>
@@ -600,7 +600,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <section class="qcard" id="ask" aria-label="오늘의 질문">
    <div class="pj" id="pj" hidden>
     <div class="qmeta"><span class="lbl">📷 Photo Journal</span><span class="pjdate" id="pjdate"></span><button class="minibtn" id="pjBack">오늘의 질문으로</button></div>
-    <button class="pjpick" id="pjPick"><span class="emo" aria-hidden="true">📷</span><b>사진 고르기</b><small>오늘 찍은 사진 한 장을 골라 영어로 말해요. 사진은 이 기기에만 저장돼요</small></button>
+    <button class="pjpick" id="pjPick"><span class="emo" aria-hidden="true">📷</span><b>사진 고르기</b><small>오늘 찍은 사진 한 장을 골라 영어로 말해봐. 사진은 이 기기에만 저장돼</small></button>
     <div class="pjshow" id="pjShow" hidden><div class="pjmatt"><img id="pjImg" alt="고른 사진"><span class="pjstamp" id="pjStamp"></span></div><button class="minibtn" id="pjChange">다른 사진</button></div>
     <ul class="pjq" id="pjq" hidden></ul>
     <input type="file" id="pjFile" accept="image/*" hidden>
@@ -612,11 +612,11 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </section>
   <div class="qside">
    <div class="seg" role="group" aria-label="답변 시간">
-    <button data-m="60" aria-pressed="true"><svg class="stopw" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg><b>1분</b><span><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-carrot"/></svg> 1</span></button>
-    <button data-m="180" aria-pressed="false"><svg class="stopw" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg><b>3분</b><span><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-carrot"/></svg> 2</span></button>
+    <button data-m="60" aria-pressed="true"><svg class="stopw" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg><b>1분</b><span><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> 1</span></button>
+    <button data-m="180" aria-pressed="false"><svg class="stopw" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg><b>3분</b><span><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> 2</span></button>
    </div>
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
-   <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼요</p>
+   <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼</p>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -1257,25 +1257,30 @@ body{padding-bottom:80px}
 <dialog class="vdlg" id="srPre" aria-labelledby="srPreT">
  <div class="vdh"><b id="srPreT">⚡ SeeReal · 오늘의 순간</b><button class="minibtn" data-x="srPre">닫기</button></div>
  <div class="srpre" id="srPreShow"></div>
- <p class="srq">지금 이 순간을 30초 동안 영어로 말해 보세요.<br>무엇이 보이고, 무슨 생각이 드나요?</p>
+ <p class="srq">지금 이 순간을 30초 동안 영어로 말해 봐.<br>무엇이 보이고, 무슨 생각이 드나?</p>
  <button class="flink srhear" id="srPreHear" type="button">🔊 질문 듣기</button>
  <div class="srvoice" role="group" aria-label="SeeReal 목소리 방식">
   <button type="button" data-sv="ai" aria-pressed="true"><b>✨ AI 음성</b><small>기본</small></button>
   <button type="button" data-sv="mine" aria-pressed="false"><b>🎙 내 목소리</b><small>+🥕1</small></button>
  </div>
- <p class="srvhint" id="srVoiceHint">AI 음성이 기본이에요 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1</p>
+ <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1</p>
  <div class="rvbtns"><button class="btn ghost" id="srPreChange">다른 사진</button><button class="btn pri" id="srBegin">🎙 30초 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
  <input type="file" id="srFileGal" accept="image/*" hidden>
 </dialog>
 <dialog class="vdlg srpick" id="srPick" aria-labelledby="srPickT">
  <div class="vdh"><b id="srPickT">⚡ 오늘의 순간 사진</b><button class="minibtn" data-x="srPick">닫기</button></div>
- <p class="small" id="srPickSub">사진 한 장을 고르면 30초 말하기로 이어져요. 지금 찍거나, 앨범에서 오늘 사진을 골라 주세요</p>
+ <p class="small" id="srPickSub">사진 한 장을 고르면 30초 말하기로 이어져. 지금 찍거나, 앨범에서 오늘 사진을 골라 봐</p>
  <button class="srpickbtn" id="srPickLive" type="button"><span class="emo" aria-hidden="true">📸</span><span class="spt"><b>지금 찍기</b><small>LIVE · 카메라는 🥕+1 보너스</small></span></button>
  <button class="srpickbtn" id="srPickGal" type="button"><span class="emo" aria-hidden="true">🖼️</span><span class="spt"><b>앨범에서 고르기</b><small>GALLERY · 오늘 찍어 둔 사진</small></span></button>
 </dialog>
 <dialog class="vdlg srvdlg" id="srView" aria-labelledby="srViewT">
  <div class="srvw" id="srViewBox"></div>
+</dialog>
+<dialog class="vdlg" id="rerollDlg" aria-labelledby="rerollT">
+ <div class="vdh"><b id="rerollT">정말 질문 바꿀래? 🎲</b><button class="minibtn" data-x="rerollDlg">닫기</button></div>
+ <p class="rrbody" id="rerollBody"></p>
+ <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button">🎲 운명에 맡기기</button></div>
 </dialog>
 <dialog class="vdlg" id="examDlg" aria-labelledby="examT">
  <div class="vdh"><b id="examT">🎯 시험 목표 &amp; D-Day</b><button class="minibtn" data-x="examDlg">닫기</button></div>
@@ -2881,7 +2886,8 @@ function draw(){const ev=eventNow(),ok=i=>QS[i].event?!!ev&&QS[i].event===ev.key
  const sp=pool.filter(i=>SHARED().some(sq=>sameQuestion(sq.q,sq.qid,{qid:i,q:QS[i].q})));
  if(sp.length)pool=sp;
  const i=pool[Math.floor(Math.random()*pool.length)];st.seen.push(i);return i}
-function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false};saveSt()}}
+function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false,origQid:null,restored:false};saveSt()}
+ else{if(st.today.origQid===undefined)st.today.origQid=null;if(st.today.restored===undefined)st.today.restored=false}}
 
 // ================= progress =================
 const doneDays=()=>new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date));
@@ -3242,7 +3248,8 @@ function renderHome(){
  $('#todayLabel').textContent=$('#qdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;
  const it=QS[st.today.qid];
  $('#cat').textContent=catEn(it.c);$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
- $('#reroll').disabled=st.today.rerolled&&!st.shop.rerolls;
+ const canRestore=st.today.rerolled&&st.today.origQid!=null&&!st.today.restored;
+ const rr=$('#reroll');if(rr){rr.disabled=st.today.rerolled&&!canRestore&&!st.shop.rerolls;const rl=canRestore?'원래 질문으로 되돌리기 (🥕 1)':st.today.rerolled?(st.shop.rerolls?'다른 질문권으로 바꾸기':'오늘은 질문 교환을 다 썼어'):'질문 바꾸기';rr.setAttribute('aria-label',rl);rr.title=rl}
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===st.mode)));
  renderVoice();
 
@@ -3339,7 +3346,7 @@ function renderProf(e,k){
 // 알림 목록: 마일스톤·이벤트 소식만 (최근 30개)
 function addNote(text){st.notes.unshift({ts:Date.now(),text});st.notes=st.notes.slice(0,30)}
 function renderBell(){const b=$('#bellBox');b.textContent='';b.append(mk('h3',null,'알림'));
- if(!st.notes.length){b.append(mk('p','small','아직 알림이 없어요. 연속 마일스톤이나 시즌 이벤트 소식이 여기에 와요'));return}
+ if(!st.notes.length){b.append(mk('p','small','아직 알림이 없어. 연속 마일스톤이나 시즌 이벤트 소식이 여기에 와'));return}
  const u=mk('ul');st.notes.forEach(x=>{const d=new Date(x.ts),li=mk('li',x.ts>(st.notesSeen||0)?'new':null);li.append(mk('span',null,x.text),mk('small',null,`${d.getMonth()+1}/${d.getDate()}`));u.append(li)});b.append(u)}
 $('#bell').onclick=()=>{const b=$('#bellBox'),o=b.hidden;if(o)renderBell();b.hidden=!o;$('#bell').setAttribute('aria-expanded',String(o));if(o){st.notesSeen=Date.now();saveSt();$('#bellDot').hidden=true}};
 // 헤더 칩: 연속, 보유 당근, 받을 카드 수
@@ -3415,7 +3422,7 @@ function toggleChallengeReserve(){
  const wk=nextWeekKey(),on=!(c.reserve&&c.reserve.week===wk&&c.reserve.on);
  c.reserve={week:wk,on};saveSt();
  renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
- toast(on?'다음 주 주간 랜덤 챌린지 참가를 예약했어요 · 월요일에 랜덤 매칭돼요':'다음 주 챌린지 예약을 취소했어요');
+ toast(on?'다음 주 주간 랜덤 챌린지 참가를 예약했어 · 월요일에 랜덤 매칭돼':'다음 주 챌린지 예약을 취소했어');
 }
 function challengeReserveRow(){
  const on=challengeReserved();
@@ -3429,7 +3436,7 @@ function challengeReserveRow(){
  box.append(rule,sub,b);
  return box;
 }
-function setChallenge(on){st.social.challenge=Object.assign({on:true},st.social.challenge);st.social.challenge.on=!!on;saveSt();renderFeed();renderHome();renderFriendPill();toast(on?'🏁 주간 랜덤 챌린지에 참여했어요 · 참여 인원 2~5명이 랜덤으로 매칭돼요':'🌿 혼자 모드로 바꿨어요 · 압박 없이 내 기록만 봐요')}
+function setChallenge(on){st.social.challenge=Object.assign({on:true},st.social.challenge);st.social.challenge.on=!!on;saveSt();renderFeed();renderHome();renderFriendPill();toast(on?'🏁 주간 랜덤 챌린지에 참여했어 · 참여 인원 2~5명이 랜덤으로 매칭돼':'🌿 혼자 모드로 바꿨어 · 압박 없이 내 기록만 봐')}
 const idleOf=m=>+((m&&m.idle)||0);
 const isSleeper=m=>idleOf(m)>=2;
 // v95: 😴 쉬어가기 주간 티켓 — 월~일 기준 2장. 다 쓰면 그날은 인증해야 한다 (광고·Plus 충전은 다음 단계)
@@ -3481,7 +3488,7 @@ function chkCell(m){
  const avw=mk('span','avw');
  const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.onclick=()=>openSrView(m.me?'me':m.id);
  avw.append(av);
- if(stt==='carrot'){const b=mk('span','chk-ok carrotb');b.setAttribute('aria-hidden','true');b.innerHTML=TGI('carrot');avw.append(b)}
+ if(stt==='carrot'){const b=mk('span','chk-ok carrotb');b.setAttribute('aria-hidden','true');b.innerHTML=HV_CARROT;avw.append(b)}
  else if(stt==='mango'){const b=mk('span','chk-ok');b.setAttribute('aria-hidden','true');b.innerHTML=TGI('check');avw.append(b)}
  if(sleep||m.rest){const t=mk('span','avtag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
  const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name;nm.setAttribute('aria-label',label);nm.onclick=()=>openSrView(m.me?'me':m.id);
@@ -3499,20 +3506,20 @@ function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
  const row=mk('div','tkrow');
  const tk=mk('span','tk'+(t.left?'':' out'));tk.innerHTML=TGI('ticket');tk.append(document.createTextNode('티켓 '+t.left+'/'+t.max));
- tk.title='매주 월요일 2장 충전 · 다 쓰면 그날은 인증해요';
+ tk.title='매주 월요일 2장 충전 · 다 쓰면 그날은 인증해';
  row.append(tk);
  const rb=mk('button','restbtn'+(rest?' on':''));rb.innerHTML=TGI('moon');rb.append(document.createTextNode(rest?'쉬는 중 · 다시 참여':t.left?'오늘 쉬어가기':'티켓 없음'));
  rb.type='button';rb.setAttribute('aria-pressed',String(rest));
  rb.disabled=!rest&&!t.left;
- rb.title=t.left?'오늘 쉬어가기 · 이번 주 남은 티켓 '+t.left+'장':'이번 주 티켓을 다 썼어요';
+ rb.title=t.left?'오늘 쉬어가기 · 이번 주 남은 티켓 '+t.left+'장':'이번 주 티켓을 다 썼어';
  rb.setAttribute('aria-label','오늘 쉬어가기 (이번 주 남은 티켓 '+t.left+'장)');
  rb.onclick=()=>{
-  if(!rest&&!restTickets().left){toast('이번 주 티켓을 다 썼어요 — 오늘은 인증해야 해요');return}
+  if(!rest&&!restTickets().left){toast('이번 주 티켓을 다 썼어 — 오늘은 인증해야 해');return}
   if(!setRest(!rest))return;
   const after=restTickets();
   renderCheckin();renderFriendPill();renderHomeChk();
-  toast(rest?(after.left<REST_MAX?`다시 함께해요! 티켓 1장을 돌려받았어요 (남은 티켓 ${after.left}/${REST_MAX})`:'오늘 다시 함께해요! 인증하면 당근 +2를 받을 수 있어요')
-   :`오늘은 쉬어가요 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 당근 +2도 받지 않아요`);
+  toast(rest?(after.left<REST_MAX?`다시 함께해! 티켓 1장을 돌려받았어 (남은 티켓 ${after.left}/${REST_MAX})`:'오늘 다시 함께해! 인증하면 당근 +2를 받을 수 있어')
+   :`오늘은 쉬어가 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 당근 +2도 받지 않아`);
  };
  row.append(rb);box.append(row);
  return box;
@@ -3565,7 +3572,7 @@ function renderCheckin(){
  const qt=mk('div','qtop');
  const qi=mk('span','qico');qi.innerHTML=TGI('target');
  const qbadge=mk('span','qbadge');
- qbadge.innerHTML=TGI(q.meWin?'spark':q.win?'shield':'carrot');
+ qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('shield'):HV_CARROT;
  qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 나 제외':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);
@@ -4084,7 +4091,7 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if
 function renderWeekly(e){wkInto($('#wkm'),e,weekKey(todayKey()),'이번 주 미션');
  const ev=eventNow();let ee=$('#evt');if(!ev){if(ee)ee.remove();return}
  if(!ee){ee=mk('div','evt');ee.id='evt';$('#wkm').after(ee)}const n=eventDays(ev),c=EVENT_COS[ev.key]&&costumeOf(EVENT_COS[ev.key]);ee.textContent='';
- ee.append(`${ev.emoji} `,mk('b',null,ev.en),` 이벤트 · 이번 달 ${Math.min(n,EVENT_DAYS)}/${EVENT_DAYS}일 · `+(c?`15일 연습하면 ${c.name}`:'시즌 질문이 섞여 나와요'))}
+ ee.append(`${ev.emoji} `,mk('b',null,ev.en),` 이벤트 · 이번 달 ${Math.min(n,EVENT_DAYS)}/${EVENT_DAYS}일 · `+(c?`15일 연습하면 ${c.name}`:'시즌 질문이 섞여 나와'))}
 function wkInto(el,e,w,title){
  const t=todayKey(),days=new Set(e.wk[w]||[]),n=days.size;el.textContent='';
  const h=mk('div','wh');h.append(mk('b',null,title),mk('span',n>=5?'ok':null,n>=7?'개근 +5🥕 · 미션 완료!':n>=5?`주간 미션 완료 · 개근까지 ${7-n}일`:`${n}/7 · 미션까지 ${5-n}일 · 개근까지 ${7-n}일`));
@@ -4104,8 +4111,8 @@ function renderAlert(k){
  const a=$('#alert');clearTimeout(alertT);a.classList.remove('hot','lost');
  const rv=reviveState();
  if(rv&&!k.doneToday){a.hidden=false;a.classList.add('lost');$('#alertF').innerHTML=flameSvg(0);
-  const b=$('#alertB');b.textContent='';b.append(mk('em',null,rv.run+'일 연속'),document.createTextNode('이 끊겼어요'));
-  $('#alertT').textContent=rv.can?'오늘 3분 답변을 하면 되살릴 수 있어요 · 한 달에 1번':`최고 기록 ${k.best}일 · 오늘부터 새로운 1일째`;
+  const b=$('#alertB');b.textContent='';b.append(mk('em',null,rv.run+'일 연속'),document.createTextNode('이 끊겼어'));
+  $('#alertT').textContent=rv.can?'오늘 3분 답변을 하면 되살릴 수 있어 · 한 달에 1번':`최고 기록 ${k.best}일 · 오늘부터 새로운 1일째`;
   $('#alertGo').textContent=rv.can?'3분으로 되살리기':'다시 시작';
   $('#alertGo').onclick=()=>{if(rv.can){st.mode=180;saveSt();renderHome()}startFlow(false,true)};tickLeft(k);return}
  $('#alertGo').textContent='지금 말하기';$('#alertGo').onclick=()=>startFlow(false,true);
@@ -4117,13 +4124,13 @@ function renderAlert(k){
 function tickLeft(k){
  clearTimeout(alertT);k=k||streakInfo();const L=leftToMidnight(),a=$('#alert'),on=!k.doneToday;
  const cl=$('#chipLeft');cl.hidden=!on||!k.cur;cl.textContent='⏳ '+L.txt;
- const sd=$('#sdLeft');sd.hidden=!on||recSel!==todayKey();sd.textContent='⏱ '+L.txt+' 남았어요';
- const sl=$('#streakLeft');sl.hidden=!on;sl.textContent='';if(on)sl.append(document.createTextNode('오늘 자정까지 '),mk('b',null,'⏳ '+L.txt),document.createTextNode(' 남았어요'));
+ const sd=$('#sdLeft');sd.hidden=!on||recSel!==todayKey();sd.textContent='⏱ '+L.txt+' 남았어';
+ const sl=$('#streakLeft');sl.hidden=!on;sl.textContent='';if(on)sl.append(document.createTextNode('오늘 자정까지 '),mk('b',null,'⏳ '+L.txt),document.createTextNode(' 남았어'));
  if(on&&!a.classList.contains('lost')){
-  const b=$('#alertB'),t=$('#alertT'),sh=k.cur&&st.shop.shields?` · 🛡 방패 ${st.shop.shields}개가 있어서 하루는 지켜줘요`:'';b.textContent='';
+  const b=$('#alertB'),t=$('#alertT'),sh=k.cur&&st.shop.shields?` · 🛡 방패 ${st.shop.shields}개가 있어서 하루는 지켜줘`:'';b.textContent='';
   if(!k.cur){b.append(document.createTextNode('오늘 말하면 '),mk('em',null,'🔥 1일 연속'),document.createTextNode(' 시작'));t.textContent=`오늘 남은 시간 ${L.txt}`}
   else if(L.late){b.append(mk('em',null,`🔥 꺼지기 ${L.txt} 전!`));t.textContent=`지금 말하면 ${k.cur+1}일 연속`+sh}
-  else{b.append(mk('em',null,`🔥 ${k.cur}일 연속`),document.createTextNode('이 꺼지기까지 '),mk('i',null,L.txt));t.textContent=`오늘 자정 전에 1분만 말하면 ${k.cur+1}일이 돼요`+sh}
+  else{b.append(mk('em',null,`🔥 ${k.cur}일 연속`),document.createTextNode('이 꺼지기까지 '),mk('i',null,L.txt));t.textContent=`오늘 자정 전에 1분만 말하면 ${k.cur+1}일이 돼`+sh}
   a.classList.toggle('hot',L.late&&k.cur>0)}
  if(!on)return;
  const ms=6e4-Date.now()%6e4+50;
@@ -4141,6 +4148,7 @@ $('#secCal .cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal();re
 const photoOn=k=>sessions.filter(s=>s.date===k&&s.kind==='photo'&&s.photo&&s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts)[0];
 // v131: 캘린더 당근·채찍 — 3번(쨍한 플랫 듀오톤) 투명 PNG 에셋(assets/calendar/carrot-vivid.png·whip-vivid.png)이라 작게 줄여도 또렷하고 배경이 투명해요
 const CARROT_IMG='<img class="cdg" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">';
+const HV_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">'; // v134: 작은 당근 표시도 같은 3번 당근
 const WHIP_IMG='<img class="wdg" src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true" draggable="false">';
 // 홈 달력: 인증한 날은 숫자 자체를 '당근 동그라미'(주황 원 + 초록 잎)로, 오늘은 링으로 구분한다 (v118)
 function renderCal(){
@@ -4240,7 +4248,7 @@ function renderRec(){
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
  const isT=recSel===tk,done=doneDays().has(recSel);
  $('#sdDate').textContent=`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
- const stt=$('#sdState');if(done)stt.innerHTML=TGI('carrot')+' 완료';else if(isT)stt.textContent='미완료';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='쉼';stt.className='sdst'+(done?' ok':'');
+ const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='쉼';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
  homeOrder();
@@ -4273,7 +4281,7 @@ function renderWeekView(){
  for(let i=0;i<7;i++){const k=kOf(dnum(mk0)+i),dd=kd(k),ss=sessions.filter(x=>x.date===k&&x.takes&&x.takes.length).sort((a,b)=>a.ts-b.ts);
   const r=mk('button','wrow'+(k===recSel?' sel':'')+(ss.length?'':' off')+(k>tk?' fut':'')),wd=mk('span','wd');wd.append(WDK[dd.getDay()],mk('b',null,dd.getDate()));
   const sec=ss.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),f=ss[0];
-  const q=f?(f.kind==='photo'?'📷 '+((f.prompts||[])[0]||'Photo Journal'):f.q)+(ss.length>1?` 외 ${ss.length-1}개`:''):k>tk?'':k===tk?'아직 안 했어요':st.shop.shieldDays.includes(k)?'🛡 방패로 지킨 날':'쉼';
+  const q=f?(f.kind==='photo'?'📷 '+((f.prompts||[])[0]||'Photo Journal'):f.q)+(ss.length>1?` 외 ${ss.length-1}개`:''):k>tk?'':k===tk?'아직 안 했어':st.shop.shieldDays.includes(k)?'🛡 방패로 지킨 날':'쉼';
   r.append(wd,mk('span','wq',q),mk('span','wt',f?`${fmt(sec)} · ${lenLabel(ss.find(x=>x.mode===180)||ss[0])}`:''));
   r.setAttribute('aria-label',`${dd.getMonth()+1}월 ${dd.getDate()}일 ${f?'연습함':'쉼'}`);r.onclick=()=>pickDay(k,true);el.append(r)}
  const wm=mk('div','wkm');wkInto(wm,e,mk0,'주간 미션');el.append(wm)}
@@ -4282,11 +4290,11 @@ const PLAY_I='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE_I=
 function miniPlayer(tk){
  const w=mk('div','mini'),b=mk('button'),bar=mk('i'),t=mk('span',null,fmt(tk.secs||0));b.innerHTML=PLAY_I;b.setAttribute('aria-label','녹음 듣기');
  b.onclick=()=>{if(rBtn===b&&rAudio&&!rAudio.paused){rAudio.pause();return}
-  if(!tk.blob){toast('녹음 파일이 없어요');return}
+  if(!tk.blob){toast('녹음 파일이 없어');return}
   if(!rAudio){rAudio=new Audio();rAudio.onpause=rAudio.onended=()=>{if(rBtn)rBtn.innerHTML=PLAY_I};rAudio.onplay=()=>{if(rBtn)rBtn.innerHTML=PAUSE_I};rAudio.ontimeupdate=()=>{if(!rBtn)return;const m=rBtn.parentNode;m.querySelector('i').style.setProperty('--p',(rAudio.currentTime/(rAudio.duration&&isFinite(rAudio.duration)?rAudio.duration:(+m.dataset.s||1))*100)+'%');m.querySelector('span').textContent=fmt(rAudio.currentTime)}}
   rAudio.pause();if(rBtn&&rBtn!==b){rBtn.innerHTML=PLAY_I;rBtn.parentNode.querySelector('span').textContent=fmt(+rBtn.parentNode.dataset.s||0)}
   if(rBtn!==b){if(rUrl)URL.revokeObjectURL(rUrl);rUrl=URL.createObjectURL(tk.blob);rAudio.src=rUrl;rBtn=b}
-  rAudio.play().catch(()=>toast('재생하지 못했어요'))};
+  rAudio.play().catch(()=>toast('재생하지 못했어'))};
  w.dataset.s=tk.secs||0;w.append(b,bar,t);return w}
 // v95: 홈에서 오늘 기록을 누르면 내 녹음 + 원문 + 교정 피드백 요약이 바로 이어서 펼쳐진다
 function recapPanel(s,open){
@@ -4308,13 +4316,13 @@ function recapPanel(s,open){
  body.append(miniPlayer(t));
  const orig=(t.text||'').trim();
  const wc=(orig.match(/[A-Za-z']+/g)||[]).length,noCert=!!s.noCert||wc<15;
- const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어요'));body.append(o);
+ const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));body.append(o);
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
  if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
  else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
- if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'))}
+ if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'))}
  else{
   if(fix)f.append(mk('p',null,fix));
   if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
@@ -4345,8 +4353,8 @@ function dayDetail(el,k,nav,home){
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=k>=tk;pv.onclick=()=>pickDay(kOf(dnum(k)-1));nx.onclick=()=>pickDay(kOf(dnum(k)+1));n.append(pv,nx);h.append(n)}
  if(home){h.firstChild.remove();if(h.childNodes.length)el.append(h)}else el.append(h);
  if(!ss.length){const r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:k===tk?null:'sleepy',still:true});
-  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어요'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
-  else r.append(mk('span',null,st.shop.shieldDays.includes(k)?'🛡 이날은 쉬었지만 방패로 연속을 지켰어요':'이날은 쉬었어요'));
+  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
+  else r.append(mk('span',null,st.shop.shieldDays.includes(k)?'🛡 이날은 쉬었지만 방패로 연속을 지켰어':'이날은 쉬었어'));
   el.append(r);return}
  ss.forEach(s=>{
   const isP0=s.kind==='photo'||s.kind==='seereal';
@@ -4369,7 +4377,7 @@ function dayDetail(el,k,nav,home){
   if(isP)(s.prompts||[]).forEach(x=>bub.append(mk('p',null,x)));else bub.append(mk('p',null,s.q));
   qb.append(av,bub);t.append(qb);
   s.takes.forEach(tk0=>{const ab=mk('div','ab'),b=mk('div','bub');b.append(miniPlayer(tk0));const txt=(tk0.text||'').trim();
-   b.append(txt?mk('p',null,txt):mk('p','none','받아쓰기 없음 · 녹음만 있어요'));ab.append(b);
+   b.append(txt?mk('p',null,txt):mk('p','none','받아쓰기 없음 · 녹음만 있어'));ab.append(b);
    if(txt){const r=coach(txt,tk0.secs||1,s.mode,isP?(s.prompts||[]).join(' '):s.q,tk0.segments),c=mk('span','csum');c.append(`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`);if(r.unf&&r.unf.length)c.append(' · ',mk('em',null,`끝나지 않은 문장 ${r.unf.length}`));ab.append(c)}
    t.append(ab)});
   const more=mk('button','dmore','피드백 보기 ›');more.onclick=()=>openDone(s,false);t.append(more);el.append(t)});
@@ -4556,24 +4564,24 @@ function renderPMode(){
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
- $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해요':'10초 생각한 뒤 자동으로 녹음돼요';
+ $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 3분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작'}
 if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
 document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
 $('#pjPick').onclick=$('#pjChange').onclick=()=>$('#pjFile').click();
 $('#pjFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pickPrompt()};renderPMode()}catch(err){toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}};
+ try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pickPrompt()};renderPMode()}catch(err){toast('이 사진은 열 수 없어. 다른 사진을 골라 봐')}};
 async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기) · kind:'seereal'이면 30초 SeeReal
  const tg0=srTarget; srTarget=null; // 목표 표현은 한 번만 쓰고 바로 비운다 (마이크 실패 때 다음 녹음으로 새지 않게)
  if(!same&&!kind&&pmode==='p'&&!pj){$('#pjFile').click();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
- catch(e){toast('마이크를 허용해 주세요 · 아래 \'마이크 허용 방법\'을 참고하세요',4000);return}
+ catch(e){toast('마이크를 허용해야 녹음할 수 있어 · 아래 \'마이크 허용 방법\'을 참고해',4000);return}
  if(!same){const tg=tg0;
   if(kind==='seereal'){
-   if(!srPhoto){toast('사진을 먼저 골라 주세요');return}
+   if(!srPhoto){toast('사진을 먼저 골라');return}
    cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[],target:null};
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'Photo Journal',q:'Photo Journal',mode:st.mode,takes:[],target:tg};
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
@@ -5203,10 +5211,10 @@ function renderFix(text){
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
  const L=$('#fbList');L.textContent='';
- if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
+ if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
  const tw=(text.match(/[A-Za-z']+/g)||[]).length;
  if(!c.items.length){
-  if(ds.noCert||tw<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
+  if(ds.noCert||tw<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
   $('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
  $('#fbH').textContent='';$('#fbH').append('주요 피드백 ',mk('b',null,c.items.length+'개'),'를 알려드릴게요!');
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
@@ -5225,7 +5233,7 @@ function renderFixAI(A){
  const L=$('#fbList');L.textContent='';
  if(!A.items.length){
   const tw2=($('#tx').value.match(/[A-Za-z']+/g)||[]).length;
-  if(ds.noCert||tw2<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'));return}
+  if(ds.noCert||tw2<15){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
   $('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
  $('#fbH').textContent='';$('#fbH').append('AI 코치 피드백 ',mk('b',null,A.items.length+'개'),'를 알려드릴게요!');
  A.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
@@ -5494,7 +5502,7 @@ function renderAI(){
  const tk=ds&&ds.takes[ti],text=$('#tx').value;
  if(!aiOk()||!tk||(!aiOf(tk,text)&&(text.match(/[A-Za-z']+/g)||[]).length<5)){box.hidden=true;return}
  box.hidden=false;const a=aiOf(tk,text);
- if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<15)?mk('p','small','인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
+ if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<15)?mk('p','small','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
  box.className='card aibox';
  if(aiState.busy){const r=mk('div','aiwait');r.innerHTML=myRabbit(stageOf(econ().xp),{still:true});r.append(mk('span',null,'🤔'));box.append(r,mk('p','aih','AI 코치가 답변을 읽고 있어요…'),mk('p','small','최대 15초쯤 걸려요'));return}
  if(tk.ai&&!a)box.append(mk('p','small','원본을 고쳐서 AI 교정 대신 기본 코치로 보여 드려요. 이 답변은 이미 AI 교정을 받았어요.'));
@@ -5533,8 +5541,46 @@ document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(
  saveSt();loadVoices();sayUS("Hi! I'll read your questions.")});
 $('#vpick').onclick=openVoicePicker;$('#vdlgX').onclick=()=>{const d=$('#vdlg');d.close?d.close():d.removeAttribute('open')};
 $('#vdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-$('#reroll').onclick=()=>{feedQ=null;if(st.today.rerolled){if(!st.shop.rerolls)return;st.shop.rerolls--;st.today.qid=draw();saveSt();renderHome();toast(`다른 질문권을 썼어요 · 남은 ${st.shop.rerolls}개`);return}
- st.today.qid=draw();st.today.rerolled=true;saveSt();renderHome();toast(st.shop.rerolls?`다른 질문은 하루 한 번이에요 · 다른 질문권 ${st.shop.rerolls}개`:'다른 질문은 하루 한 번이에요')};
+// v134: ⇄는 바로 바꾸지 않고 확인 한 번 — 무료 교환은 오늘 1번, 바꾼 뒤 원래 질문으로 돌아가려면 🥕 1개
+function drawOtherQ(){const prev=st.today.qid;let q=draw();for(let i=0;i<8&&q===prev;i++)q=draw();return q}
+let rrMode='swap';
+function openRerollDlg(mode){
+ const d=$('#rerollDlg');if(!d)return;rrMode=mode;
+ const t=$('#rerollT'),b=$('#rerollBody'),g=$('#rerollGo');
+ if(mode==='swap'){
+  t.textContent='정말 질문 바꿀래? 🎲';
+  b.textContent='무료 교환은 오늘 딱 한 번뿐이고, 그냥은 원래 질문으로 못 돌아가. (원래 질문으로 되돌리려면 🥕 당근 1개가 들어!) 네 운명에 맡겨 볼래?';
+  g.textContent='🎲 운명에 맡기기';
+ }else{
+  t.textContent='원래 질문으로 되돌릴래? 🥕';
+  b.textContent='원래 질문으로 되돌리면 🥕 당근 1개가 사용돼. 되돌린 뒤에는 오늘 무료 교환은 할 수 없어.';
+  g.textContent='🥕 당근 1개로 되돌리기';
+ }
+ if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+$('#rerollCancel').onclick=()=>closeDlg('rerollDlg');
+$('#rerollGo').onclick=()=>{
+ closeDlg('rerollDlg');
+ if(rrMode==='swap'){
+  if(st.today.rerolled)return;
+  st.today.origQid=st.today.qid;st.today.qid=drawOtherQ();st.today.rerolled=true;st.today.restored=false;saveSt();
+  feedQ=null;renderHome();
+  toast('질문을 바꿨어 🎲 원래 질문으로 돌아가려면 ⇄를 눌러 🥕 1개를 내면 돼');
+ }else if(rrMode==='restore'){
+  if(econ().wallet<1){toast('당근이 부족해 · 되돌리려면 🥕 1개가 필요해');return}
+  st.wallet.spent+=1;st.today.qid=st.today.origQid;st.today.origQid=null;st.today.restored=true;saveSt();
+  feedQ=null;renderHome();renderChips();toast('원래 질문으로 돌아왔어 · 🥕 -1');
+ }
+};
+$('#reroll').onclick=()=>{feedQ=null;
+ if(!st.today.rerolled){openRerollDlg('swap');return}
+ if(st.today.origQid!=null&&!st.today.restored){
+  if(econ().wallet<1){toast('당근이 부족해 · 원래 질문으로 돌아가려면 🥕 1개가 필요해');return}
+  openRerollDlg('restore');return;
+ }
+ if(!st.shop.rerolls){toast('오늘은 원래 질문으로 돌아왔어 · 무료 교환은 하루 한 번이야');return}
+ st.shop.rerolls--;st.today.qid=drawOtherQ();saveSt();renderHome();toast(`다른 질문권을 썼어 · 남은 ${st.shop.rerolls}개`)};
+$('#rerollDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('rerollDlg')});
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
@@ -5597,7 +5643,7 @@ function renderExamBits(){
  btns.append(a,c);
  b.append(conf,
   mk('h3',null,'🎉 오늘이 바로 '+x.type+(x.grade?' '+x.grade:'')+' 시험날!'),
-  mk('p',null,'그동안 쌓은 1분들이 오늘 빛날 거예요. 떨려도 괜찮아요 — 화이팅!'),
+  mk('p',null,'그동안 쌓은 1분들이 오늘 빛날 거야. 떨려도 괜찮아 — 화이팅!'),
   btns);
 }
 function fillSel(sel,list,val){ if(!sel)return; sel.textContent='';
@@ -5615,16 +5661,16 @@ function openExam(){
 $('#exType').onchange=()=>fillSel($('#exGrade'),EXAM_GRADES[$('#exType').value]||[],null);
 $('#exSave').onclick=()=>{
  const type=$('#exType').value, grade=$('#exGrade').value, date=$('#exDate').value;
- if(!date){ toast('시험 날짜를 골라 주세요'); return }
+ if(!date){ toast('시험 날짜를 골라 줘'); return }
  st.exam={type,grade,date}; saveSt();
  const d=$('#examDlg'); if(d.close)d.close(); else d.removeAttribute('open');
  refreshAll();
- toast('🎯 '+type+' '+grade+' · '+ddLabel(ddayOf(date))+' 목표를 세웠어요');
+ toast('🎯 '+type+' '+grade+' · '+ddLabel(ddayOf(date))+' 목표를 세웠어');
 };
 $('#exClear').onclick=()=>{
  st.exam={type:'',grade:'',date:''}; saveSt();
  const d=$('#examDlg'); if(d.close)d.close(); else d.removeAttribute('open');
- refreshAll(); toast('시험 목표를 지웠어요');
+ refreshAll(); toast('시험 목표를 지웠어');
 };
 ['#examPill','#examPillF'].forEach(sel=>{ const el=$(sel); if(el)el.onclick=openExam });
 
@@ -5650,32 +5696,35 @@ $('#bFile').onchange=e=>{
 };
 $('#bAward').onclick=()=>{
  const type=$('#bType').value, grade=$('#bGrade').value;
- if(!grade){ toast('등급을 골라 주세요'); return }
+ if(!grade){ toast('등급을 골라 줘'); return }
  st.examBadge={type,grade,ts:Date.now(),shot:!!bShotUrl}; saveSt();
- addNote('🏅 '+type+' '+grade+' 성적 배지를 받았어요. 이름 옆에 붙어요'); saveSt();
+ addNote('🏅 '+type+' '+grade+' 성적 배지를 받았어. 이름 옆에 붙어'); saveSt();
  const d=$('#badgeDlg'); if(d.close)d.close(); else d.removeAttribute('open');
  refreshAll();
- toast('🏅 '+type+' '+grade+' 배지를 받았어요!');
+ toast('🏅 '+type+' '+grade+' 배지를 받았어!');
 };
 
 // ---------- SeeReal 30초 ----------
 let srPhoto=null, srTarget=null, srVoiceMode='ai';
-const SR_MAX=3; // v128: SeeReal 하루 최대 3장 (당근 일일 상한은 하루 1회 유지)
+const SR_MAX=5; // v134: SeeReal 하루 최대 5장 (당근 일일 상한은 하루 1회 유지)
 const srTodayAll=()=>sessions.filter(s=>s.kind==='seereal'&&s.date===todayKey()&&s.takes&&s.takes.length).sort((a,b)=>a.ts-b.ts);
 const srToday=()=>srTodayAll()[0]||null;
 const srCount=()=>srTodayAll().length;
 function syncSrVoice(){
  document.querySelectorAll('.srvoice button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sv===srVoiceMode)));
- const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려요 · 오늘 첫 1장을 내 목소리로 올리면 당근 +1':'AI 음성이 기본이에요 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1';
+ const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 첫 1장을 내 목소리로 올리면 당근 +1':'AI 음성이 기본이야 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1';
 }
 function renderSrEntry(){
  const b=$('#srEntry'); if(!b)return; const n=srCount();
  b.textContent='';
  const ic=mk('span','sre-ic'); const im=new Image(); im.src='assets/rabbit/seereal.png'; im.alt=''; ic.append(im);
- const tx=mk('span','sre-tx'); tx.append(mk('b',null,'SeeReal'), mk('span','sre-sub', n>=SR_MAX?'오늘 3/3 완료 · 내일 또 만나요':'오늘의 순간 30초 · 사진으로 남겨요'));
- const cnt=mk('span','sre-cnt'+(n>=SR_MAX?' full':''), n+'/'+SR_MAX);
- b.append(ic,tx,cnt,mk('span','sre-arw','›'));
- b.setAttribute('aria-label','SeeReal 오늘의 순간 '+n+'/'+SR_MAX+' 보기');
+ // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
+ const sub=n<=0?'오늘의 순간 30초 · 사진으로 남겨봐':n>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · 내일 또 만나!`:`오늘 인증 완료 · 원하면 하루 ${SR_MAX}장까지 올릴 수 있어`;
+ const tx=mk('span','sre-tx'); tx.append(mk('b',null,'SeeReal'), mk('span','sre-sub', sub));
+ b.append(ic,tx);
+ if(n>0)b.append(mk('span','sre-cnt'+(n>=SR_MAX?' full':''),'✓ 완료'));
+ b.append(mk('span','sre-arw','›'));
+ b.setAttribute('aria-label',n>0?'SeeReal 오늘 인증 완료 · 보기':'SeeReal 오늘의 순간 남기기');
 }
 const srLeftTxt=()=>{ const n=new Date(),e=new Date(n); e.setHours(24,0,0,0); const ms=Math.max(0,e-n);
  return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+':'+pad(Math.floor(ms%6e4/1e3)) };
@@ -5690,18 +5739,18 @@ function renderSeeReal(){
  box.append(h);
  if(mine){
   const tk=(mine.takes&&mine.takes[0])||{};
-  box.append(mk('p','srsub','오늘 올렸어요 · '+(tk.secs||30)+'초 · 친구들의 SeeReal이 열렸어요 🔓'));
+  box.append(mk('p','srsub','오늘 올렸어 · '+(tk.secs||30)+'초 · 친구들의 SeeReal이 열렸어 🔓'));
   const row=mk('div','srrow'), th=mk('div','srthumb'), im=new Image();
   im.src=photoUrl(mine); im.alt='오늘의 순간'; th.append(im);
   const bd=mk('div','srbody');
-  bd.append(mk('p',null,(tk.ai&&tk.ai.corrected)||tk.text||'녹음만 저장했어요'));
+  bd.append(mk('p',null,(tk.ai&&tk.ai.corrected)||tk.text||'녹음만 저장했어'));
   const btn=mk('button','srbtn','친구 SeeReal 보기');
   btn.onclick=()=>{ st.ui.srPeek=false; saveSt(); go('feed'); setTimeout(()=>{const s=$('#srFeed'); if(s)s.scrollIntoView({behavior:smooth(),block:'start'})},140) };
   bd.append(btn);
   row.append(th,bd); box.append(row);
  }else{
   const row=mk('div','srrow'), bd=mk('div','srbody');
-  bd.append(mk('p',null,'사진 한 장 찍고 30초만 말해 보세요. 오늘 올리면 친구들의 진짜 순간이 열려요'));
+  bd.append(mk('p',null,'사진 한 장 찍고 30초만 말해 봐. 오늘 올리면 친구들의 진짜 순간이 열려'));
   const btn=mk('button','srbtn');btn.innerHTML='<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-2h7.2l1.2 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>찍고 30초 말하기';btn.onclick=srGo;
   row.append(bd,btn); box.append(row);
  }
@@ -5739,7 +5788,7 @@ function renderLiveFeed(){
 }
 function srGo(){
  const n=srCount();
- if(n>=SR_MAX){ if(tab!=='feed')go('feed'); setTimeout(()=>toast('오늘 SeeReal 3장을 다 올렸어요 · 내일 또 만나요'),80); return }
+ if(n>=SR_MAX){ if(tab!=='feed')go('feed'); setTimeout(()=>toast(`오늘 SeeReal ${SR_MAX}장을 다 올렸어 · 내일 또 만나!`),80); return }
  srVoiceMode='ai'; syncSrVoice();
  openSrPick();
 }
@@ -5754,7 +5803,7 @@ function pokeBtn(m,cls){
  b.setAttribute('aria-label',m.name+'님에게 SeeReal 콕 찌르기');
  b.onclick=()=>{
   const v=!socNudged(m.id);setNudge(m.id,v);sync();
-  toast(v?m.name+'님에게 SeeReal 콕 찌르기를 보냈어요!':m.name+'님 콕 찌르기를 취소했어요');
+  toast(v?m.name+'님에게 SeeReal 콕 찌르기를 보냈어!':m.name+'님 콕 찌르기를 취소했어');
   renderSeeRealFeed();
  };
  return b;
@@ -5766,7 +5815,7 @@ function srWaitCard(m){
  const glass=mk('div','srmyst');
  glass.append(mk('i','srmb b1'),mk('i','srmb b2'));
  const orb=mk('span','srmorb');orb.innerHTML=TGI('hourglass');
- const tx=mk('div','srmtx');tx.append(mk('b',null,'아직 안 올렸어요'),mk('small',null,'SeeReal · 30초'));
+ const tx=mk('div','srmtx');tx.append(mk('b',null,'아직 안 올렸어'),mk('small',null,'SeeReal · 30초'));
  glass.append(orb,tx);
  const nr=mk('div','srmname');
  const fav=mk('span','srmav');fav.innerHTML=avHTML();
@@ -5808,7 +5857,7 @@ function openSrView(id){
   const wait=mk('div','srvwait');
   wait.append(mk('i','srmb b1'),mk('i','srmb b2'));
   const orb=mk('span','srmorb big');orb.innerHTML=TGI('hourglass');
-  wait.append(orb,mk('b','srvwt',m.me?'오늘 내 SeeReal이 없어요':'아직 안 올렸어요'),mk('small','srvws',m.me?'사진 한 장 + 30초 말하기':'SeeReal · 오늘의 순간 30초'));
+  wait.append(orb,mk('b','srvwt',m.me?'오늘 내 SeeReal이 없어':'아직 안 올렸어'),mk('small','srvws',m.me?'사진 한 장 + 30초 말하기':'SeeReal · 오늘의 순간 30초'));
   if(m.me){
    const go=mk('button','pokeb');go.type='button';go.innerHTML=TGI('cam');go.append(document.createTextNode(' 30초 셋로그 올리기'));
    go.onclick=()=>{closeSrView();srGo()};
@@ -5823,7 +5872,7 @@ function openSrView(id){
   const ov=mk('div','srvov');
   ov.append(mk('span','srvkick','SeeReal · 오늘의 순간 30초'));
   const sent=hlSentence(data.text,(data.ex||[])[0]);
-  ov.append(mk('p','srvln',sent.hl||data.text||'녹음만 저장했어요'));
+  ov.append(mk('p','srvln',sent.hl||data.text||'녹음만 저장했어'));
   const play=mk('button','srvplay');play.type='button';play.innerHTML=IC.play;play.setAttribute('aria-label','셋로그 듣기');
   let playing=false;
   const stopPl=()=>{playing=false;play.classList.remove('on');play.innerHTML=IC.play;play.setAttribute('aria-label','셋로그 듣기')};
@@ -5835,7 +5884,7 @@ function openSrView(id){
   ph.append(im,tl,ov,play);
   box.append(ph);
   const body=mk('div','srvbody');
-  body.append(mk('p','srvtext',data.text||'녹음만 저장했어요'));
+  body.append(mk('p','srvtext',data.text||'녹음만 저장했어'));
   if(data.fix&&data.fix!==data.text)body.append(mk('p','srvfix','교정본 · '+data.fix));
   if((data.ex||[]).length){const ex=mk('div','srvex');data.ex.slice(0,3).forEach(p=>{const s=mk('span','srvexp');s.append(mk('b',null,p.en||''),document.createTextNode(p.ko?' · '+p.ko:''));ex.append(s)});body.append(ex)}
   box.append(body);
@@ -5864,7 +5913,7 @@ function srCard(m){
  ov.append(mk('span','srkick','오늘의 순간 · 30초 스피킹'));
  const ln=mk('p','ln'), mp=markPhrase(sent.hl,(s.ex||[])[0]);
  if(mp)ln.append(document.createTextNode(mp.sent.slice(0,mp.at)),mk('mark',null,mp.sent.substr(mp.at,mp.len)),document.createTextNode(mp.sent.slice(mp.at+mp.len)));
- else ln.append(document.createTextNode(sent.hl||srMain||'녹음만 저장했어요'));
+ else ln.append(document.createTextNode(sent.hl||srMain||'녹음만 저장했어'));
  ov.append(ln);
  const badge=mk('span','srplay');badge.innerHTML=IC.play;badge.setAttribute('aria-hidden','true');
  ph.append(badge);
@@ -5957,15 +6006,15 @@ function srCtl(x,opt){
   };
   run();
  };
- bSpd.onclick=()=>{const was=S.playing;S.rate=S.rate===1?.8:1;if(was){stop();play()}else sync();toast(S.rate===1?'보통 속도로 들어요':'0.8배속 · 천천히 들어요')};
- bLoop.onclick=()=>{S.loop=!S.loop;sync();toast(S.loop?'이 문장을 계속 반복해요':'반복을 껐어요')};
- bMode.onclick=()=>{const was=S.playing;S.mode=S.mode==='o'?'c':'o';if(was){stop();play()}else sync();toast(S.mode==='o'?'원음으로 들어요':'교정된 문장으로 들어요')};
+ bSpd.onclick=()=>{const was=S.playing;S.rate=S.rate===1?.8:1;if(was){stop();play()}else sync();toast(S.rate===1?'보통 속도로 들어':'0.8배속 · 천천히 들어')};
+ bLoop.onclick=()=>{S.loop=!S.loop;sync();toast(S.loop?'이 문장을 계속 반복해':'반복을 껐어')};
+ bMode.onclick=()=>{const was=S.playing;S.mode=S.mode==='o'?'c':'o';if(was){stop();play()}else sync();toast(S.mode==='o'?'원음으로 들어':'교정된 문장으로 들어')};
  const e0=(x.e.ex||[])[0];
  const syncPick=()=>{const on=e0&&!!st.words[phId(e0)];bPick.classList.toggle('on',!!on);bPick.setAttribute('aria-pressed',String(!!on));bPick.innerHTML=on?'<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>':IC.plus};
  bPick.onclick=()=>{
-  if(!e0){toast('이 순간에는 담을 표현이 없어요');return}
+  if(!e0){toast('이 순간에는 담을 표현이 없어');return}
   toggleWord({id:phId(e0),en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'});
-  syncPick();toast(st.words[phId(e0)]?'단어장에 담았어요 · '+e0.en:'단어장에서 뺐어요');
+  syncPick();toast(st.words[phId(e0)]?'단어장에 담았어 · '+e0.en:'단어장에서 뺐어');
  };
  bSay.onclick=()=>{const t=e0||{en:txt(),ko:''};speakExpr(t.en,t.ko||'',x.e.q,'친구 피드')};
  if(opt.photo)opt.photo.onclick=ev=>{if(ev.target.closest('button'))return;play()};
@@ -5981,8 +6030,8 @@ function renderSeeRealFeed(){
  const h=mk('div','srh');
  const ic2=mk('span','sleo'),icim2=new Image();icim2.src='assets/rabbit/seereal.png';icim2.alt='';ic2.append(icim2);
  const ttl=mk('b',null,'SeeReal · 오늘의 순간');
- const nb=mk('span','srcount'+(n>=SR_MAX?' full':''),n+'/'+SR_MAX);
- h.append(ic2,ttl,nb);
+ // v134: 0/5 같은 분수 배지는 두지 않는다
+ h.append(ic2,ttl);
  const cl=mk('span','srclock'); cl.id='srClockF'; cl.textContent=srLeftTxt(); h.append(cl);
  const pk=mk('button','srpeek');pk.innerHTML=TGI(locked?'eye':'lock');pk.append(document.createTextNode(locked?' 미리보기':' 잠그기'));
  pk.setAttribute('aria-pressed',String(!locked));
@@ -5990,33 +6039,36 @@ function renderSeeRealFeed(){
  h.append(pk);
  box.append(h);
  const posted=SOC().filter(m=>m.seereal), waiting=SOC().filter(m=>!m.seereal);
- box.append(mk('p','srsub',n?(`내 SeeReal ${n}/${SR_MAX}${n>=SR_MAX?' 완료':''} · 친구 ${posted.length}명의 오늘 순간`)
-   :('친구 '+posted.length+'명이 오늘의 순간을 올렸어요'+(locked?' · 내 걸 올리면 열려요':''))));
- // v128: 내 오늘의 SeeReal 3칸 슬롯 (하루 최대 3장)
+ // v134: 분수 대신 반말 한 줄 — 0장은 가볍게, 1장 이상은 '원하면 하루 5장까지' 안내
+ const sub=n>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · 내일 또 만나! · 친구 ${posted.length}명의 오늘 순간`
+   :n?`오늘 인증 완료 · 친구 ${posted.length}명의 오늘 순간`
+   :(posted.length?`친구 ${posted.length}명이 오늘의 순간을 올렸어`:'아직 친구들의 오늘의 순간이 없어')+(locked?' · 내 걸 올리면 열려':'');
+ box.append(mk('p','srsub',sub));
+ // 내 오늘의 SeeReal 슬롯: 올린 만큼만 보여 주고, 더 올리고 싶을 때만 + 버튼 (하루 최대 5장)
  if(n){
   const slots=mk('div','srmslots');
-  for(let i=0;i<SR_MAX;i++){
-   const s0=list[i], sl=mk('button','srslot'+(s0?' on':' empty'));
-   sl.type='button';
-   if(s0){const im=new Image();im.src=photoUrl(s0);im.alt='';sl.append(im,mk('span','srslotn',String(i+1)));sl.setAttribute('aria-label','내 SeeReal '+(i+1)+'장 보기');sl.onclick=()=>openSrView('me')}
-   else if(i===n){sl.innerHTML='<span aria-hidden="true">+</span>';sl.setAttribute('aria-label','SeeReal 한 장 더 올리기');sl.onclick=srGo}
-   else{sl.disabled=true;sl.setAttribute('aria-hidden','true');sl.tabIndex=-1}
+  list.forEach((s0,i)=>{
+   const sl=mk('button','srslot on');sl.type='button';
+   const im=new Image();im.src=photoUrl(s0);im.alt='';sl.append(im,mk('span','srslotn',String(i+1)));
+   sl.setAttribute('aria-label','내 SeeReal '+(i+1)+'장 보기');sl.onclick=()=>openSrView('me');
    slots.append(sl);
-  }
+  });
+  if(n<SR_MAX){const add=mk('button','srslot empty');add.type='button';add.innerHTML='<span aria-hidden="true">+</span>';add.setAttribute('aria-label','SeeReal 한 장 더 올리기');add.onclick=srGo;slots.append(add)}
   box.append(slots);
-  if(n<SR_MAX){const addb=mk('button','srbtn srmore');addb.type='button';addb.innerHTML=TGI('cam');addb.append(document.createTextNode(` 한 장 더 올리기 · ${n}/${SR_MAX}`));addb.onclick=srGo;box.append(addb)}
  }
+ if(n&&n<SR_MAX)box.append(mk('p','srhint',`원하면 하루 ${SR_MAX}장까지 올릴 수 있어`));
+ if(n<SR_MAX&&(n>0||!locked)){const addb=mk('button','srbtn srmore');addb.type='button';addb.append(document.createTextNode(n?'+ 한 장 더 올리기':'오늘의 순간 남기기'));addb.onclick=srGo;box.append(addb)}
  const wrap=mk('div','srwrap'+(locked?' locked':'')), row=mk('div','srrowh');
  posted.forEach(m=>row.append(srCard(m)));
  waiting.forEach(m=>row.append(srWaitCard(m)));
  wrap.append(row);
  if(locked){
   const lk=mk('div','srlock'), inr=mk('div','srlockin');
-  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,'오늘 내 SeeReal을 올리면 친구들의 진짜 일상을 볼 수 있어요'));
+  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,'오늘 내 SeeReal을 올리면 친구들의 진짜 일상을 볼 수 있어'));
   const b=mk('button','btn pri');b.innerHTML=TGI('cam');b.append(document.createTextNode(' 지금 올리기')); b.onclick=srGo; inr.append(b);
   const pv=mk('button','mini');pv.innerHTML=TGI('eye');pv.append(document.createTextNode(' 미리보기(잠금 해제)'));
   pv.id='srPeekMini';
-  pv.onclick=()=>{ st.ui.srPeek=true; saveSt(); renderSeeRealFeed(); toast('미리보기로 열었어요 · 내가 올리면 모두에게 열려요') };
+  pv.onclick=()=>{ st.ui.srPeek=true; saveSt(); renderSeeRealFeed(); toast('미리보기로 열었어 · 내가 올리면 모두에게 열려') };
   inr.append(pv);
   lk.append(inr); wrap.append(lk);
  }
@@ -6026,7 +6078,7 @@ function renderSeeRealFeed(){
 let srSrc='live';
 const closeDlg=id=>{const d=document.getElementById(id);if(!d)return;if(d.close)d.close();else d.removeAttribute('open')};
 function openSrPick(){
- const sub=$('#srPickSub'); if(sub)sub.textContent=`오늘 ${srCount()}/${SR_MAX}장 · 사진 한 장을 고르면 30초 말하기로 이어져요. 지금 찍거나, 앨범에서 오늘 사진을 골라 주세요`;
+ const sub=$('#srPickSub'); if(sub)sub.textContent='사진 한 장을 고르면 30초 말하기로 이어져. 지금 찍거나, 앨범에서 오늘 사진을 골라 봐';
  const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
 function showSrPre(){
@@ -6046,13 +6098,13 @@ async function srPickPhoto(f,src){
   if(srPhoto&&srPhoto.url)URL.revokeObjectURL(srPhoto.url);
   srPhoto={blob,url:URL.createObjectURL(blob)}; srSrc=src;
   closeDlg('srPick'); showSrPre();
- }catch(err){ toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요') }
+ }catch(err){ toast('이 사진은 열 수 없어. 다른 사진을 골라 봐') }
 }
 $('#srPickLive').onclick=()=>{closeDlg('srPick');$('#srFile').click()};
 $('#srPickGal').onclick=()=>{closeDlg('srPick');$('#srFileGal').click()};
 $('#srFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'live')};
 $('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'gallery')};
-document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'🎙 내 목소리로 올려요 · 오늘 첫 1장이면 당근 +1':'✨ AI 음성으로 올려요 (기본)')});
+document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'🎙 내 목소리로 올려 · 오늘 첫 1장이면 당근 +1':'✨ AI 음성으로 올려 (기본)')});
 $('#srEntry')&&($('#srEntry').onclick=()=>{go('feed');setTimeout(()=>{const el=$('#srFeed');if(el)el.scrollIntoView({behavior:smooth(),block:'start'})},140)});
 $('#srPreChange').onclick=()=>{closeDlg('srPre');openSrPick()};
 $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
@@ -6076,7 +6128,7 @@ function openSrSaved(s,before){
  matt.append(mk('div','cap','SEEREAL · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
  mt.append(matt);
  const sc0=srCount();
- c.append(mk('h2',null,sc0>=SR_MAX?'SeeReal 3/3 완료!':`SeeReal ${sc0}/3 올렸어요!`),mk('p','svsub',sc0>=SR_MAX?'오늘 3장을 다 올렸어요. 내일 또 새로운 순간을 남겨요 · 친구들의 오늘 순간이 열렸어요 🔓':'30초가 쌓이면 말하는 근육이 돼요. 한 장 더 올릴 수 있어요 · 친구들의 오늘 순간이 열렸어요 🔓'),mt);
+ c.append(mk('h2',null,sc0>=SR_MAX?`SeeReal ${SR_MAX}장 완료!`:'SeeReal 남겼어!'),mk('p','svsub',sc0>=SR_MAX?`오늘 ${SR_MAX}장을 다 올렸어. 내일 또 새로운 순간을 남겨 · 친구들의 오늘 순간이 열렸어 🔓`:`30초가 쌓이면 말하는 근육이 돼. 원하면 하루 ${SR_MAX}장까지 올릴 수 있어 · 친구들의 오늘 순간이 열렸어 🔓`),mt);
  const tk=(s.takes&&s.takes[0])||{};
  if(tk.text)c.append(mk('p','srsavedtx',tk.text));
  const ch=mk('div','svchips'), n=mk('span','n'), fl=mk('span','fl'+(k.cur>(before.streak.cur||0)?' grow':''));
@@ -6557,12 +6609,12 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    openDone(s,false);await sleep(150);
    const dt=$('#done').innerText;
    res.donePraise=dt.includes('오늘은 크게 고칠 거 없었어');
-   res.doneGuide=dt.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?');
+   res.doneGuide=dt.includes('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');
    res.doneAgainBtn=!![...document.querySelectorAll('#done button')].find(x=>x.textContent.trim()==='다시 말하기');
    closeDone();await sleep(80);
    const rp=recapPanel(s,true);document.body.append(rp);
    res.recapPraise=rp.innerText.includes('오늘은 크게 고칠 거 없었어');
-   res.recapGuide=rp.innerText.includes('인식된 문장이 없어서 교정할 수 없어요. 영어로 한 번 더 말해 볼래?');
+   res.recapGuide=rp.innerText.includes('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');
    res.recapRetry=!![...rp.querySelectorAll('button')].find(x=>x.textContent.trim()==='🎙 다시 말하기');
    rp.remove();
    return res;
@@ -7531,14 +7583,14 @@ body{color:var(--ink)}
 #secDay .shq .arw{color:#2453D6;font-size:20px;margin-left:auto}
 #secDay .alert{border-radius:16px}
 
-/* ---- 홈 ↔ SeeReal 컴팩트 진입 버튼 (SeeReal 0/3 ›) ---- */
+/* ---- 홈 ↔ SeeReal 컴팩트 진입 버튼 (v134: 분수 배지 없이) ---- */
 .srentry{width:100%;display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 14px 9px 9px;border-radius:20px;
  background:var(--surface);box-shadow:var(--card-sh2);text-align:left}
 .srentry .sre-ic{width:42px;height:42px;flex:none;border-radius:14px;background:linear-gradient(160deg,#FFF3D9,#FFE6C7);display:grid;place-items:center;overflow:hidden}
 .srentry .sre-ic img{width:42px;height:42px;object-fit:contain;display:block}
 .srentry .sre-tx{flex:1;min-width:0;display:grid;gap:1px}
 .srentry .sre-tx>b{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#111827}
-.srentry .sre-sub{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srentry .sre-sub{font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.35;word-break:keep-all}
 .srentry .sre-cnt{flex:none;font-size:14px;font-weight:900;letter-spacing:-.01em;color:#2453D6;background:var(--bluesoft);border-radius:999px;padding:5px 11px;font-variant-numeric:tabular-nums}
 .srentry .sre-cnt.full{background:var(--lime);color:#111827}
 .srentry .sre-arw{color:#2453D6;font-size:21px;font-weight:800;line-height:1}
@@ -7639,11 +7691,15 @@ body{color:var(--ink)}
 @media (min-width:720px){.feedtabs{margin:10px auto 0}}
 #vFeed{overflow-x:clip}
 
+.rrbody{margin:10px 0 16px;font-size:14px;line-height:1.65;font-weight:600;color:var(--ink);word-break:keep-all}
+#rerollDlg .rvbtns .btn{min-height:46px}
+/* ---- SeeReal 더 올리기 안내 한 줄 (v134) ---- */
+.srhint{margin:6px 13px 0;font-size:11px;font-weight:600;color:var(--mute)}
 /* ---- 피드 탭: 길드 아이콘 ---- */
 .feedtabs .tgi{font-size:14px;margin-right:2px;vertical-align:-2px}
 .ftabs button[aria-selected=true]{color:#2453D6}
 
-/* ---- SeeReal: 하루 최대 3장 · 내 목소리 토글 ---- */
+/* ---- SeeReal: 하루 최대 5장 · 내 목소리 토글 ---- */
 #srFeed .srcount{font-size:11.5px;font-weight:900;background:var(--lime);color:#111827;border-radius:999px;padding:2px 8px;margin-left:2px;font-variant-numeric:tabular-nums;flex:none}
 #srFeed .srcount.full{background:#2453D6;color:#fff}
 .srmslots{display:flex;gap:8px;padding:11px 13px 2px}
@@ -7755,7 +7811,7 @@ body{color:var(--ink)}
 .qcard .lbl{background:#F3ECE0;color:#565048}
 /* 1분/3분 토글 바깥 배경: 라벤더 → 소프트 크림 (선택 쪽 흰 알약 + 잉크 테두리는 그대로) */
 .qside .seg{background:#F3ECE0}
-/* SeeReal 0/3 배지: 라벤더 → 웜 크림 알약 + 코발트 숫자 */
+/* SeeReal 완료 배지: 라벤더 → 웜 크림 알약 + 코발트 글자 */
 .srentry .sre-cnt{background:#F3ECE0;color:#2453D6}
 /* 하단 탭 바 활성 탭: 라벤더 → 연한 코발트 틴트 (코발트 아이콘·라임 점은 그대로) */
 .tabbar a[aria-current=page]{background:#E8EFFC;box-shadow:inset 0 0 0 1px #D5E1FB}
@@ -7764,6 +7820,18 @@ body{color:var(--ink)}
 .fbg-plus{background:#F3ECE0;color:#111827}
 /* 주간 챌린지 pill: 라벤더 → 웜 뉴트럴 크림 */
 .cmode .pill{background:#F3ECE0;color:#565048}
+
+/* ==========================================================================
+   v134 (2026-12-19): 상단 당근 알약(.hcarrot)·1분/3분 등 작은 당근도
+   캘린더와 같은 3번 쨍한 플랫 듀오톤 당근 이미지로 통일
+   ========================================================================== */
+.hvcarrot{display:block;width:26px;height:26px;object-fit:contain;flex:none;pointer-events:none}
+.homebar .hcarrot .ce{width:26px;height:26px}
+.homebar .hcarrot .ce .hvcarrot{width:26px;height:26px}
+.qside .seg button span .hvcarrot{width:15px;height:15px}
+.chkm .chk-ok.carrotb .hvcarrot{width:14px;height:14px}
+.quest .qbadge .hvcarrot{width:12px;height:12px}
+#secDay .sdst .hvcarrot{width:14px;height:14px}
 
 /* ==========================================================================
    v133 (2026-12-19): 앱 아이콘·헤더 로고 — 2탄 1번 '당근 이퀄라이저'
