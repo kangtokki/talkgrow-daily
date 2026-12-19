@@ -3319,6 +3319,8 @@ function renderHome(){
  renderVoice();
 
  guardStreak();const got=claimRewards();
+ // v142: 전원 퀘스트 🥕 +2 — 피드 보드가 없어져도 홈을 그릴 때 자동으로 확인·지급한다
+ if(questState().meWin&&grantQuest()){got.push('전원 퀘스트 달성 · 🥕 +2');setTimeout(()=>toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요'),450)}
  // 이 버전을 처음 연 사람: 지난 기록으로 이미 넘은 마일스톤 보상을 한 번에 주고 카드로 보여 준다 (수정 요청 04 11.9)
  if(loaded&&!st.longInit){st.longInit=true;const e0=econ();[14,50,200].forEach(r=>{if(e0.mile[r])got.push(`${r}일 연속 · 🥕 +${MILE_CARROT[r]}`)});saveSt();if(got.length)pastGot=got}
  if(got.length)got.forEach(addNote);
@@ -3678,29 +3680,37 @@ function renderHomeChk(){
  }
  const q=questState(),me=q.me,rest=isResting(),mine=!!(me&&me.done&&!me.rest);
  const card=mk('div','hchk schk');
- // 1) 타이틀: 오늘 스터디 인증 4/5 + 접기
+ // 1) 타이틀: 오늘 스터디 인증 4/5명 완료 + 접기
  const head=mk('div','sch-head'),tt=mk('div','sch-tt');
- const title=mk('b','sch-title');title.append(document.createTextNode('오늘 스터디 인증 '),mk('span','sch-cnt',q.done.length+'/'+q.total));
+ const title=mk('b','sch-title');title.append(document.createTextNode('오늘 스터디 인증 '),mk('span','sch-cnt',q.done.length+'/'+q.total),mk('span','sch-cntx','명 완료'));
  tt.append(title);head.append(tt,x);card.append(head);
- // 2) 진행 바 + 상태 칩
+ // 2) 라임 진행 막대기 (v142: 피드 보드에서 홈 드로어로 옮김)
  const strow=mk('div','sch-status');
  const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);strow.append(bar);
- if(rest){const c=mk('span','sch-chip rest');c.innerHTML=TGI('moon');c.append(' 쉬어가는 날');strow.append(c)}
- else if(mine){const c=mk('span','sch-chip ok');c.innerHTML=TGI(q.win?'spark':'check');c.append(q.win?' 전원 인증':' 내 인증 완료');strow.append(c)}
- else{const pr=mk('button','sch-chip go');pr.type='button';pr.innerHTML=TGI('flame');pr.append(document.createTextNode(' '+(q.total-q.done.length)+'명 남음 · '),mk('b',null,'지금 말하기'));pr.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');pr.onclick=()=>{pmode='q';startFlow(false)};strow.append(pr)}
  card.append(strow);
- // 3) 멤버 (전신 토끼 스토리 링)
+ // 3) 전원 퀘스트 🥕 +2 배지 (v142: 피드에서 홈으로 이동)
+ const quest=mk('div','quest'+(q.win?' win':''));
+ const qt=mk('div','qtop');
+ const qi=mk('span','qico');qi.innerHTML=TGI('target');
+ const qbadge=mk('span','qbadge');
+ qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('shield'):HV_CARROT;
+ qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 나 제외':' +2'));
+ qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
+ quest.append(qt);card.append(quest);
+ // 4) 멤버 (전신 토끼 스토리 링) — 미완료/미인증 멤버를 탭하면 SeeReal 뷰어(없으면 콕 찌르기)
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
- // 4) 남은 시간 · 피드에서 전체 보기
+ // 5) 남은 시간 · 1분 말하고 인증 CTA / 상태 한 줄
  const foot=mk('div','sch-foot');
  const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
- const all=mk('button','goall','피드에서 전체 보기 ›');all.type='button';all.onclick=()=>go('feed');
- foot.append(all);card.append(foot);
- // 5) 남은 티켓 · 오늘 쉬어가기 (컴팩트 칩)
+ if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
+ else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'쉬어가는 날':'전원 인증'):rest?'쉬어가는 날':left?left+'명 남음':'완료'))}
+ card.append(foot);
+ // 6) 남은 티켓 · 오늘 쉬어가기 (컴팩트 칩)
  card.append(ticketEl());
- // 6) 주간 랜덤 챌린지 — 다음 주 참가 예약 (v128)
+ // 7) 주간 랜덤 챌린지 — 다음 주 참가 예약 (v128)
  card.append(challengeReserveRow());
  box.append(card);
+ if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
 }
 // 피드 카드: 내 스터디 방 = 팔로우한 친구 + 내가 공유한 기록, 전체 피드 = 모두 (v81)
 function feedItems(){
@@ -9066,6 +9076,23 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 .srpbtn.on{color:#C8FF3D}
 .srpbtn.on .ic{background:#C8FF3D;color:#111827}
 .srpbtn:active .ic{transform:scale(.93)}
+/* v142: 홈 오늘 스터디 드로어 — 피드에서 옮겨 온 라임 막대·전원 퀘스트·CTA */
+#homeChk .sch-title .sch-cntx{font-size:13px;font-weight:800;color:#111827;margin-left:2px}
+#homeChk .sch-status .chkbar{flex:1;height:11px;background:#F4EDDB;border:1.5px solid #111827;border-radius:999px;overflow:hidden}
+#homeChk .sch-status .chkbar i{background:linear-gradient(90deg,#C8FF3D,#9BE01C);border-radius:999px}
+#homeChk .quest{margin:0;padding:10px 12px;border-radius:16px;background:#FBF4E4;border:1.5px solid #111827;box-shadow:0 2px 0 #111827}
+#homeChk .quest .qtop{gap:6px;flex-wrap:nowrap}
+#homeChk .quest .qico .tgi{font-size:18px;color:#2453D6}
+#homeChk .quest .qtop b{font-size:13.5px;font-weight:800;color:#111827}
+#homeChk .quest .qbadge{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #111827;box-shadow:0 1px 0 #111827;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:900;color:#111827}
+#homeChk .quest .qbadge .hvcarrot{width:15px;height:15px}
+#homeChk .quest.win{background:#FFF0CC}
+#homeChk .quest.win .qtop b{color:#8A5500}
+#homeChk .quest.win .qbadge{color:#8A5500;border-color:#111827}
+#homeChk .sch-foot .chkcta{background:#2453D6;color:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:999px;padding:7px 12px;font-weight:800;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+#homeChk .sch-foot .chkcta .tgi{color:#fff;font-size:13px}
+#homeChk .sch-foot .chkcta:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+#homeChk .sch-foot .sch-hint{font-size:11.5px;font-weight:800;color:#565048}
 </style>
 </body>
 </html>
