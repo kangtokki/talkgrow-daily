@@ -295,3 +295,16 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **SeeReal 미업로드·콕 찌르기 카드**: `srWaitCard`를 다크 글래스/미스터리 블러 카드(코발트·당근 블롭 + 글래스 모래시계 `#tgi-hourglass`)로 다시 그렸다. 흰 글씨 이름 + 전신 토끼 미니 아치 + 자체 불꽃 스트릭, 아래 당근 오렌지 스티커형 `콕 찌르기`(`.pokeb`, 누르면 눌림·찌름 상태). SeeReal 피드 머리의 미리보기/잠그기, 잠금 오버레이도 `#tgi-eye/lock/cam`으로 바꿨다.
 - **캘린더 당근과 채찍**: `CARROT_SVG`를 날씬하고 살짝 휘어진 아날로그 일러스트 당근(손그림 윤곽·잎맥·하이라이트·줄무늬)으로 교체하고, 오늘 이전의 기록 없는 날에 `.md.miss` + `WHIP_SVG`(손잡이 + 감긴 채찍)를 넣었다. 미래 날짜는 빈 칸, 오늘은 링(미완료)/당근(완료) 그대로.
 - **하단 탭 바 가림 수정**: `.app.main` 아래 여백을 `safe-area + 128px`로 키우고 `#vFeed`에 56px, `#feedList` scroll-margin을 줘서 `같은 질문 · 지금 나의 질문` 시트의 `이 질문으로 나도 말하기` 버튼이 탭 바에 가리지 않는다.
+
+
+## v128 (2026-12-19, 시그니처 컬러 확정 · 클레이 당근/채찍 · 주간 랜덤 챌린지 · SeeReal 3장 · 피드백 광고 게이트)
+
+- **시그니처 컬러 — 딥 코발트 × 버터 크림 × 일렉트릭 라임 · 소프트 라일락** (mix-opt5 베이스 + mix-opt2 넓고 큰 레이아웃): 마지막 v128 스타일 블록의 `:root`가 최종 토큰이다. `--bg:#FAF3E0`(버터 크림), `--surface:#FFFFFF`, `--sunk:#F6EFDE`, `--ink:#111827`, `--blue:#2453D6`(딥 코발트), `--lime:#C8FF3D`(`--sun`도 라임), `--lilac:#E9DBFF`/`--lilacsoft:#F3EBFF`(`--bluesoft`도 라일락 틴트), `--carrot:#FF7A2F`. 라임 위 글자는 항상 잉크 블랙 `#111827`. 상단 `.prof`는 딥 코발트 라운드 밴드(흰 로고 칩·흰 벨·흰 `오늘 스터디` 알약 + 라임 `4/5` 배지 + 라일락 `🥕` 배지). 홈 시트는 투명, `#secDay`·`.hcal`이 각각 화이트 카드. 하단 탭은 화이트 글래스 + 활성 탭 라일락 알약 + 라임 점. 앱 셸 밖 배경 `#F1E6CC`.
+- **타이포·여백 확대**: `#secDay` 패딩 20px, `.qtext` 30px(긴 질문 25px, 코발트), 날짜/상태/남은 시간 알약, 1분/3분 세그 42px, `#start` 62px·19px, `.hcal` 셀 높이 54px.
+- **3D 매트 클레이 당근·채찍 캘린더**: `downloads/cw-opt3-ceramic.png`에서 배경을 지우고 분리한 투명 PNG `assets/calendar/carrot-clay.png`, `assets/calendar/whip-clay.png`(256px). 캘린더 `renderCal()`·주간 리듬 `renderMember()`가 `CARROT_IMG`/`WHIP_IMG`를 쓰고 날짜 숫자는 오른쪽 아래 `.dnum` 흰 배지로 겹쳐 읽는다. 오늘은 `TODAY` 라임 스티커 + 라임 원(미완료)·라임 링(완료). `CARROT_SVG`/`WHIP_SVG`는 없앴다.
+- **3일 챌린지 삭제 · 주간 랜덤 챌린지**: `renderMilestone()`·`#msHome`·`.ms*` CSS를 완전히 지웠다. `이번 주 5인 챌린지`는 **주간 랜덤 챌린지**(참여 인원 2~5명 랜덤 매칭)로 바꾸고 `renderChkMode`/`renderHomeChk`/`renderSolo`를 정비. 이번 주 카드와 홈 인증 드로어에 규칙(`월요일 시작 · 주 5회 인증 · 2일 티켓 휴식` / `(예약해야 월요일 랜덤 매칭) · 참여 인원 2~5명 랜덤 매칭`)과 **`다음 주 챌린지 참가 예약`↔`다음 주 챌린지 예약 완료`** 토글(`challengeReserveRow()`, `toggleChallengeReserve()`, `st.social.challenge.reserve={week,on}`)을 추가.
+- **홈 ↔ SeeReal · 하루 최대 3장 · 음성 선택**: 홈 오늘 카드 아래 `#srEntry`(`SeeReal 0/3 ›`)가 피드 `#srFeed`로 이동. `SR_MAX=3`, `srTodayAll()`/`srCount()`. 피드는 `N/3` 배지와 내 오늘 3칸 슬롯(`.srmslots`), 1~2장이면 `한 장 더 올리기`, 3장이면 한도 완료. 다만 당근(`econ()`)은 하루 1회 지급 그대로. 업로드 전 `#srPre`의 `.srvoice` 토글 `✨ AI 음성(기본)` / `🎙 내 목소리 (+🥕1)` — 세션 `srVoice:'ai'|'mine'`, 내 목소리로 그날 첫 1장을 올리면 `st.social.srVoiceBonus[날짜]`와 보너스 +1.
+- **교정본 메인 피드**: `scriptToggle()`은 이제 `원문 보기 ▾`만(원문 텍스트 토글). `feedCard`/`mineCard`/`srCard` 메인 문장은 `fix`(교정본) 기준으로 `hlSentence`·`markPhrase`를 그리고, `listenRow`는 교정본이 있으면 기본 모드 `c`(`✨ 교정본`)다.
+- **피드백 광고 게이트**: 데일리 1분/3분(`kind!=='seereal'`, `mode 60|180`, 오늘 세션)을 마치고 `#done`의 상세 교정 피드백을 볼 때 `#fbGate`가 보인다(`#done.fb-locked` 클래스가 `#fCorr`·`#dpanes`·`#fbList`·`#coach`·`#aiBox`·`#copyFb`·`#fPhr` 탭을 숨김). 버튼 `🎬 광고 보고 피드백 무료 열기`(`openFbAd()` → `#fbAdDlg` 3초 카운트다운 → `fbUnlockNow`) / `💎 Plus는 광고 없이 바로 보기`(`unlockFbPlus()`). 해제된 세션 id는 `st.ui.fbUnlocked[id]`에 저장한다.
+- **남은 이모지 SVG화**: 홈 상단 `🥕` 배지(`#chipCarrot`), 1분/3분 당근 아이콘, 피드 `길드` 탭(`#tgi-trophy`)을 자체 SVG로 바꿨다.
+- `sw.js` `VERSION = 'tgdaily-v128'`, `FILES`에 `assets/calendar/*.png` 추가. `tests/smoke.html` 홈/피드 확인 항목 갱신.
