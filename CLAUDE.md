@@ -325,3 +325,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **넓은 화면 셸 여유**: `@media (min-width:720px){.app.main{max-width:500px!important;padding-left:16px;padding-right:16px}.tabbar{max-width:468px}}`, `@media (min-width:1100px){.app.main{max-width:560px!important}.tabbar{max-width:528px}}`, `#secDay` 패딩 20px 18px 18px.
 - **당근·채찍 위 날짜 숫자 배지 제거**: `renderCal()`(홈 월간)·`renderMember()`(마이/친구 주간 리듬)의 `.md.done`/`.md.miss`/`.wkrd.done`/`.wkrd.miss`에서 `.dnum` span을 더 이상 넣지 않는다. 기록 없는 날·오늘 숫자는 그대로.
 - `sw.js` `VERSION = 'tgdaily-v130'`.
+
+## v131 (2026-12-19, 은진님이 고른 3번 '쨍한 플랫 듀오톤' 당근·채찍)
+
+- **캘린더 당근·채찍 PNG 에셋**: `downloads/cw-vivid-3-carrot.png`·`cw-vivid-3-whip.png`를 256px 최적화 투명 RGBA PNG로 저장 → `assets/calendar/carrot-vivid.png`(43KB), `assets/calendar/whip-vivid.png`(54KB). 굵은 잉크 외곽선의 쨍한 플랫 듀오톤 일러스트.
+- **`CARROT_IMG`/`WHIP_IMG`**: 인라인 SVG(`#cal-carrot`/`#cal-whip`, 삭제) 대신 `<img class="cdg" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">`, `<img class="wdg" src="assets/calendar/whip-vivid.png" ...>`를 반환. 홈 월간 캘린더(`renderCal`)와 마이/친구 주간 리듬(`renderMember`)이 그대로 이 상수를 쓴다.
+- **크기**: 홈 월간 `.mcal .md.done/.miss .dn img.cdg/.wdg` 40px, 주간 리듬 `.wkrd.done .dn img.cdg` 36px · `.wkrd.miss .dn img.wdg` 34px. `.mcal .md .dn img`(사진 일기 배지) 규칙이 PNG 아이콘에 닿지 않도록 `border:0;border-radius:0;object-fit:contain;box-shadow:none;background:none`과 중립 드롭섀도를 명시. v130대로 날짜 숫자 `.dnum` 배지는 넣지 않는다.
+- `sw.js` `VERSION = 'tgdaily-v131'`, `FILES`에 `./assets/calendar/carrot-vivid.png`, `./assets/calendar/whip-vivid.png` 추가.
