@@ -332,3 +332,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **`CARROT_IMG`/`WHIP_IMG`**: 인라인 SVG(`#cal-carrot`/`#cal-whip`, 삭제) 대신 `<img class="cdg" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">`, `<img class="wdg" src="assets/calendar/whip-vivid.png" ...>`를 반환. 홈 월간 캘린더(`renderCal`)와 마이/친구 주간 리듬(`renderMember`)이 그대로 이 상수를 쓴다.
 - **크기**: 홈 월간 `.mcal .md.done/.miss .dn img.cdg/.wdg` 40px, 주간 리듬 `.wkrd.done .dn img.cdg` 36px · `.wkrd.miss .dn img.wdg` 34px. `.mcal .md .dn img`(사진 일기 배지) 규칙이 PNG 아이콘에 닿지 않도록 `border:0;border-radius:0;object-fit:contain;box-shadow:none;background:none`과 중립 드롭섀도를 명시. v130대로 날짜 숫자 `.dnum` 배지는 넣지 않는다.
 - `sw.js` `VERSION = 'tgdaily-v131'`, `FILES`에 `./assets/calendar/carrot-vivid.png`, `./assets/calendar/whip-vivid.png` 추가.
+
+## v132 (2026-12-19, 은진님 "라벤더 색깔까지 있으니까 부산스러워. 당근 갯수 세는 것도 라벤더 배경색 강조하지 말고 몇 개인지만 깔끔하게")
+
+- **라벤더/라일락 틴트 제거**: v128에서 넣었던 소프트 라일락 계열을 전부 코발트 틴트·웜 뉴트럴 크림으로 교체. `:root` 토큰은 `--bluesoft:#E8EFFC`(연한 코발트 틴트), `--lilac:#F3ECE0`·`--lilacsoft:#F3ECE0`(웜 크림), `--lilaxtx:#565048`(뉴트럴 잉크). 하드코딩 색도 함께 정리(`#F1E9FF`·`#EFE4FF`→`#E8EFFC`, `#D9C9FF`·`#DDD0FF`·`#E6DAFF`·`#E5D7FF`·`#E6D6FF`→`#C6D5FA`, `#E0D2FF`→`#E6DCC6`, `#E9DBFF`·`#F3EBFF`→`#F3ECE0`, `#4B2E86`·`#3B2568`→`#565048`, `#EFE6FF`→`#E8EFFC`, `#F4F0FF`·`#9A93A8`→`#F6EFDE`·`#8C8576`, 아이콘 심볼 `#E4D6FF`→`#E8EFFC`).
+- **상단 당근 개수 알약**(`.homebar .hcarrot b`): 숫자 뒤 라벤더 알약 배경 제거. 흰 알약(잉크 테두리) 안에 🥕 아이콘 + `59` 숫자만. (`background:transparent;color:#111827;padding:0`)
+- **홈 칩 정리**: `· 미완료`(`#secDay .sdst`) · `WHAT IF`(`.qcard .lbl`) → 웜 크림 `#F3ECE0` + 뉴트럴 글자 `#565048`. `1분/3분` 토글 바깥(`.qside .seg`) → `#F3ECE0`. `SeeReal 0/3`(`.srentry .sre-cnt`) → `#F3ECE0` 알약 + 코발트 숫자(가득 찬 상태는 라임 유지).
+- **하단 탭 바 활성 탭**: 라벤더 → 연한 코발트 틴트 `#E8EFFC` + `inset 0 0 0 1px #D5E1FB` (코발트 아이콘·라임 점 유지).
+- **기타**: `.fbg-ic`·`.fbg-plus`·`.cmode .pill` → `#F3ECE0`(Plus 버튼 글자는 `#565048`→`#111827`), `.calnav button:hover`·`.bell:hover` → 크림. 딥 코발트 헤더/CTA · 버터 크림 바탕 `#FAF3E0` · 화이트 카드 · 라임 포인트 · 당근 오렌지 · 잉크 블랙 테두리는 그대로.
+- `sw.js` `VERSION = 'tgdaily-v132'`.
