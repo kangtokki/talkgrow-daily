@@ -2928,7 +2928,10 @@ function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:
  else{if(st.today.origQid===undefined)st.today.origQid=null;if(st.today.restored===undefined)st.today.restored=false}}
 
 // ================= progress =================
-const doneDays=()=>new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date));
+// v144: 2026-12-19부터 오늘 인증은 Today's Quest(데일리 질문)가 있어야 한다. SeeReal만 한 날은 인증·연속에 안 들어간다(당근은 보너스로 받음). 그 전 기록은 예전 규칙 그대로
+const QUEST_FROM='2026-12-19';
+const certSess=s=>s.takes&&s.takes.length&&!s.noCert&&(s.date<QUEST_FROM||(s.kind!=='seereal'&&s.kind!=='photo'));
+const doneDays=()=>{const ok=new Set(sessions.filter(certSess).map(s=>s.date));return new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date).filter(d=>ok.has(d)))};
 // 날짜 계산용: 'YYYY-MM-DD' ↔ 날짜 번호 (시간대 영향 없이)
 const dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const kOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
@@ -2972,6 +2975,8 @@ function econ(){
   if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
  // v98: 말하기 종류별 당근 합계 (투데이 토픽 / SeeReal / OPIc) + 연속·주간 보너스는 bonus
  const catOf=d=>{const a=dcat[d]||[];if(a.includes('opic'))return 'opic';if(a.length&&a.every(x=>x==='seereal'))return 'seereal';return 'topic'};
+ // v144: QUEST_FROM 이후 데일리 질문 없이 SeeReal(·사진)만 한 날은 인증이 아니다 → rec에서 빼고 당근만 따로
+ const srOnly={};Object.keys(rec).forEach(d=>{if(d>=QUEST_FROM&&!rec[d].ask){srOnly[d]=rec[d];delete rec[d]}});
  const shield=new Set(st.shop.shieldDays.filter(d=>!rec[d])); // 방패 날은 연속만 잇고 당근·총 연습일에는 안 들어간다
  const days=[...new Set([...Object.keys(rec),...shield])].sort();
  const parts={},mile={},runAt={},bd={topic:0,seereal:0,opic:0,bonus:0};let xp=0,run=0,prev=null,best=0;
@@ -2980,6 +2985,7 @@ function econ(){
   if(rec[d]){const c=catOf(d);add(d,rec[d].base===2?'3분 답변':(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':'1분 답변',rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
   if(dtg[d])add(d,'OPIc 표현 미션',1,'opic');
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
+ Object.keys(srOnly).forEach(d=>add(d,srOnly[d].sr?'SeeReal 30초':'1분 답변',1,srOnly[d].sr?'seereal':'topic'));
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
  const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10,'bonus');weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5,'bonus');perfect.push(w)}}
  st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount,/SeeReal/.test(b.reason||'')?'seereal':'bonus'));
@@ -3567,19 +3573,21 @@ function chkSrDone(m){return m&&m.me?!!srToday():!!(m&&m.seereal)}
 function chkCell(m){
  const sleep=isSleeper(m);
  const sr=chkSrDone(m);
- const stt=(sleep||m.rest)?'rest':m.done?(sr?'carrot':'mango'):'todo';
+ const stt=(sleep||m.rest)?'rest':m.done?(sr?'carrot':'mango'):sr?'sronly':'todo';
  const cell=mk('div','chkm '+stt);
- const label=stt==='carrot'?m.name+' · 데일리 질문과 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 데일리 질문 완료 · SeeReal 아직':stt==='rest'?m.name+' · 쉬어가는 중':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
+ const label=stt==='carrot'?m.name+' · 데일리 질문과 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 데일리 질문 완료 · SeeReal 아직':stt==='rest'?m.name+' · 쉬어가는 중':stt==='sronly'?m.name+' · SeeReal만 올림 · 데일리 질문 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
  const avw=mk('span','avw');
  const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.onclick=()=>openSrView(m.me?'me':m.id);
  avw.append(av);
  if(stt==='carrot'){const b=mk('span','chk-ok carrotb');b.setAttribute('aria-hidden','true');b.innerHTML=HV_CARROT;avw.append(b)}
  else if(stt==='mango'){const b=mk('span','chk-ok');b.setAttribute('aria-hidden','true');b.innerHTML=TGI('check');avw.append(b)}
+ if(stt==='sronly'){const t=mk('img','srcut');t.src='assets/rabbit/seereal.png';t.alt='';t.setAttribute('aria-hidden','true');t.draggable=false;avw.append(t)}
  if(sleep||m.rest){const t=mk('span','avtag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
  const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name;nm.setAttribute('aria-label',label);nm.onclick=()=>openSrView(m.me?'me':m.id);
  let meta;
  if(sleep)meta=mk('span','meta','잠수');
  else if(m.rest)meta=mk('span','meta','쉬어가기');
+ else if(stt==='sronly')meta=mk('span','meta qleft','퀘스트 남음');
  else if(m.streak){meta=mk('span','fire');meta.innerHTML=TGI('flame');meta.append(String(m.streak))}
  else meta=mk('span','meta');
  const bd=m.badge?badgeEl(m.badge,'xs'):null;
@@ -6666,6 +6674,7 @@ function openSrSaved(s,before){
  c.append(mk('h2',null,sc0>=SR_MAX?`SeeReal ${SR_MAX}장 완료!`:'SeeReal 남겼어!'),mk('p','svsub',sc0>=SR_MAX?`오늘 ${SR_MAX}장을 다 올렸어. 내일 또 새로운 순간을 남겨 · 친구들의 오늘 순간이 열렸어 🔓`:`30초가 쌓이면 말하는 근육이 돼. 원하면 하루 ${SR_MAX}장까지 올릴 수 있어 · 친구들의 오늘 순간이 열렸어 🔓`),mt);
  const tk=(s.takes&&s.takes[0])||{};
  if(tk.text)c.append(mk('p','srsavedtx',tk.text));
+ if(!k.doneToday)c.append(mk('p','srqhint',"오늘 인증은 Today's Quest까지 해야 완료돼. 1분만 말하고 연속 이어 가자!"));
  const ch=mk('div','svchips'), n=mk('span','n'), fl=mk('span','fl'+(k.cur>(before.streak.cur||0)?' grow':''));
  fl.innerHTML=flameSvg(k.cur);
  const em=mk('em',null,(before.streak.doneToday?k.cur:(before.streak.cur||0))+'일');
@@ -9208,6 +9217,14 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 #session .sph:not([hidden])~.tfig .tpill{top:8px}
 @media (max-height:720px){.tfig{transform:scale(.86);transform-origin:50% 0;margin-bottom:-50px}}
 @media (prefers-reduced-motion:reduce){.tin img{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* v144: SeeReal만 올린 사람 — 인증 아님(점선 유지) + 시리얼 누끼 스티커 */
+.chkm.sronly .avw{background:none;border:2px dashed #FFB27F;padding:2px;box-shadow:none}
+.chkm.sronly .mav img{filter:grayscale(1);opacity:.6}
+.chkm .srcut{position:absolute;left:-7px;top:-5px;width:26px;height:26px;object-fit:contain;transform:rotate(-12deg);filter:drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 3px rgba(17,24,39,.28));pointer-events:none;z-index:2}
+.chkm .meta.qleft{color:#C2551A;font-weight:800}
+.srqhint{margin:6px auto 0;max-width:300px;font-size:12.5px;font-weight:700;color:#C2551A;text-align:center;line-height:1.45;word-break:keep-all}
 </style>
 </body>
 </html>
