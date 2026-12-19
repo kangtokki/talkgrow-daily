@@ -23,7 +23,7 @@
 | `cards.js` | 표현 카드 60장 `window.CARDS`, 테마 `window.CARD_SETS` |
 | `coach-rules.js` | 문법·표현 교정 규칙 `window.COACH_RULES` `{re, fix, ko, skip?}` 33개. index.html의 `FIXES`가 이것을 읽는다. 규칙 추가는 이 파일 끝에 |
 | `banners.js` | 배너 테마 `window.BANNERS` — 클린 스튜디오(무료) · 뉴욕 센트럴 파크 🥕8 · 런던 템즈강 🥕12 · LA 산타모니카 🥕16 · 시드니 하버 🥕20. `{id,name,emoji,price,g1,g2,art(SVG)}` |
-| `assets/seereal-bunny.png` | SeeReal 시그니처 — 시리얼 박스를 든 토끼 아이콘(투명 PNG 256). 홈·피드 SeeReal 헤더에 쓴다 |
+| `assets/rabbit/seereal.png` | SeeReal 시그니처 — v133부터 시리얼 볼+숟가락+SeeReal 시리얼 박스 아이콘(투명 PNG 512, `downloads/seereal-v3-spoon-icon.png`). 홈 `#srEntry`·피드 SeeReal 헤더에 쓴다 (v132까지의 `assets/seereal-bunny.png`는 삭제) |
 | `phrases.js` | 추천 표현 `window.PHRASES` (기본 카테고리 7개 × 10, `{en, ko, pos, kind, ex}`), 질문팩·이벤트 → 기본 카테고리 `PHRASE_MAP`, 카테고리 → 카드 테마 `PHRASE_CARDS`. 북마크 id는 `ph-` + 영어(소문자, 하이픈) |
 | `config.js` | 서버 설정 `window.TG_CONFIG = {supabaseUrl, supabaseAnonKey, aiEnabled, freePerDay}`. 공개 값만(anon key는 공개 키). `aiEnabled:false`면 AI 버튼이 모두 숨는다(비상 스위치). 주소·키가 비어 있어도 숨는다 |
 | `ai.js` | 서버 AI 교정 `window.TGAI = {ready, warm, remaining, ask, day}`. Supabase JS는 CDN에서 처음 필요할 때 불러오고 익명 로그인. `ask()`는 15초 제한, 실패는 `{reason}`(limit, busy, ai, offline, timeout, auth, off) |
@@ -32,8 +32,10 @@
 | `capacitor.config.json`, `package.json`, `ios/`, `tools/sync-www.sh` | 앱(Capacitor) 껍데기 (수정 요청 07 1단계). 웹 파일을 `www/`로 복사해 감싼다. 웹 코드는 `isApp()`일 때만 기기 음성 인식을 쓴다 |
 | `sw.js` | 오프라인 캐시용 서비스 워커. 맨 위 `VERSION` 문자열이 캐시 이름. 목소리 MP3는 따로 `tgdaily-voice` 캐시(버전을 올려도 안 지운다, Range 요청은 206) |
 | `manifest.webmanifest` | 홈 화면 설치 정보 (이름, 색, 아이콘) |
-| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | 앱 아이콘 |
-| `logo-full.png`, `logo-wordmark.png`, `logo-tagline.png` | 모임 로고 이미지. 전체 로고(헤더 왼쪽 위), 워드마크(Plus 카드), 슬로건(지금은 화면에서 안 씀, 예비) |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | 앱 아이콘 (v133부터 2탄 1번 '당근 이퀄라이저' `downloads/appicon-v2/raw/icon-01.png`에서 생성. iOS `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`도 같은 원본 1024) |
+| `assets/brand-logo.png` | 홈 코발트 헤더 왼쪽 위 로고 락업 (v133). 스쿼클 당근 이퀄라이저 아이콘(버터 크림 스티커 링 + 잉크 테두리 + 하드 쉐도우) + `Talky` 화이트·`Grow` 라임 워드마크. 높이 49px로 표시 (693×196, 4x) |
+| `assets/rabbit/seereal.png` | SeeReal v3 아이콘 (512×512 RGBA) — 홈 `#srEntry` 42×42px·`.sleo` 38px 칩 |
+| `logo-full.png`, `logo-wordmark.png`, `logo-tagline.png` | 모임 로고 이미지. 전체 로고(말하기 카드·privacy), 워드마크(지금은 화면에서 안 씀), 슬로건(지금은 안 씀, 예비) |
 | `docs/` | 기획서(`next-update-plan.md`, 2단계 설계 메모 8장), 수정 요청(`update-request-02.md`~`07`). 캐릭터 참고 시안(`docs/rabbit-3d/` 등, `reference/`)은 `.gitignore`에 있다 |
 
 ## 로컬에서 실행
@@ -74,7 +76,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **질문 추가는 `questions.js`만 고친다.** 기존 질문 순서를 바꾸면 "이미 나온 질문" 기록이 어긋나므로, 새 질문은 카테고리 끝에 붙인다.
 - **디자인 토큰은 `:root` 변수를 쓴다.** 값은 `light-dark()`로 정의되어 있지만, 2026-12-17부터 앱은 기기 다크 모드를 따라가지 않는다(`:root{color-scheme:light}`). 그래서 항상 앞의 라이트 값만 쓰인다. 다크 모드를 되살리려면 `color-scheme`을 `light dark`로 되돌린다.
 - **브랜드는 TalkyGrow 모임 정체성을 따른다.** 원본은 운영자의 모임 로고와 스피치 콘테스트 포스터다.
-  - 로고: TalkyGrow 글자는 폰트로 흉내 내지 말고 로고 이미지를 쓴다 (운영자 요청). 홈 머리는 크림 바탕의 브랜드 바 `.brandbar`다: 왼쪽에 `assets/logo-lockup.png`(logo-full.png에서 `Talk More, Grow More.` 태그라인만 덜어낸 락업, 높이 42px)를 `mix-blend-mode:multiply`로 배경에 녹여 얹고, 오른쪽에 알림 벨. 그 아래 줄 `.prow`가 토끼 프로필(`#pAv`)·이름·연속·당근이다. 말하기 카드처럼 큰 자리에는 `logo-full.png`를 흰 라운드 칩에 얹는다. 흰 배경 PNG라 `mix-blend-mode:multiply`로 배경에 녹인다(밝은 화면 하나만 쓴다). 색은 분홍 `--talky`, 초록 `--grow`, 올리브 `--olive`. 연두 라디오 그림(`#radio` 심볼, 듣기 버튼과 푸터)
+  - 로고: TalkyGrow 글자는 폰트로 흉내 내지 말고 로고 이미지를 쓴다 (운영자 요청). 홈 머리는 딥 코발트 밴드 `.prof` 안의 브랜드 바 `.brandbar`다: 왼쪽에 `assets/brand-logo.png`(v133 — 스쿼클 당근 이퀄라이저 아이콘 + `TalkyGrow` 워드마크 락업, 높이 49px, 흰 종이 칩 없이 밴드 위에 바로 얹는다)를 두고, 오른쪽에 흰 원형 알림 벨. (v132까지는 `assets/logo-lockup.png` 두 마리 토끼 로고를 흰 칩에 얹었다 — v133에서 교체·파일 삭제). 그 아래 줄 `.prow`가 토끼 프로필(`#pAv`)·이름·연속·당근이다. 말하기 카드처럼 큰 자리에는 `logo-full.png`를 흰 라운드 칩에 얹는다. 흰 배경 PNG라 `mix-blend-mode:multiply`로 배경에 녹인다(밝은 화면 하나만 쓴다). 색은 분홍 `--talky`, 초록 `--grow`, 올리브 `--olive`. 연두 라디오 그림(`#radio` 심볼, 듣기 버튼과 푸터)
   - 포스터: 코발트 블루 `--blue`(오늘의 질문 카드, 녹음 화면, 완료 카드), 머스터드 `--sun`(주 버튼, 스티커, 수평 띠). 토마토 `--tomato`는 경고(연습 필요, 녹음 끝 10초, 밤 9시 이후 위험 배너)에만
   - 색은 역할 하나씩: 코발트 `--blue` 메인(주요 버튼, 선택 상태), 머스터드 `--sun` 보상 포인트(화면당 1~2곳), 당근 오렌지는 당근에만, 분홍·초록은 로고에만. 나머지는 중립색
   - 그림자는 소프트하게만: 주요 버튼은 `--blue-sh`(0 8px 20px rgba(36,83,214,.24)), 카드는 `--card-sh`(1px 2px + 8px 22px, 아주 옅게). 딱딱한 그림자(`4px 4px 0`)와 두꺼운 잉크 테두리는 쓰지 않는다
@@ -341,3 +343,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **하단 탭 바 활성 탭**: 라벤더 → 연한 코발트 틴트 `#E8EFFC` + `inset 0 0 0 1px #D5E1FB` (코발트 아이콘·라임 점 유지).
 - **기타**: `.fbg-ic`·`.fbg-plus`·`.cmode .pill` → `#F3ECE0`(Plus 버튼 글자는 `#565048`→`#111827`), `.calnav button:hover`·`.bell:hover` → 크림. 딥 코발트 헤더/CTA · 버터 크림 바탕 `#FAF3E0` · 화이트 카드 · 라임 포인트 · 당근 오렌지 · 잉크 블랙 테두리는 그대로.
 - `sw.js` `VERSION = 'tgdaily-v132'`.
+
+## v133 (2026-12-19, 은진님 승인 "응" — 2탄 1번 당근 이퀄라이저 앱 아이콘·헤더 로고)
+
+- **앱 아이콘 교체**: `downloads/appicon-v2/raw/icon-01.png`(1024×1024, 코발트 바탕 + 오렌지 5줄 당근 이퀄라이저 + 라임 잎)를 `icon-512.png`· `icon-192.png`·`apple-touch-icon.png`(180)로 LANCZOS 축소해 교체. `manifest.webmanifest`의 아이콘 경로(`icon-192.png`, `icon-512.png`, maskable 포함)와 `index.html`의 `<link rel="icon">`·`<link rel="apple-touch-icon">`는 기존 경로 그대로라 내용만 바뀐다. iOS 네이티브 아이콘 `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`도 Capacitor 기본 자리표시자에서 같은 원본 1024로 교체.
+- **홈 헤더 로고 락업**: 두 마리 토끼 `assets/logo-lockup.png`(삭제) 흰 칩을 내리고 `assets/brand-logo.png`(693×196, 4x)로 교체. 구성: icon-01을 중심 700px로 크롭한 스쿼클 표시(초타원 n=5) + 잉크 `#111827` 2.25px 테두리 + 버터 크림 `#FAF3E0` 3px 스티커 링 + `0 3px 0` 하드 잉크 쉐도우 + Plus Jakarta Sans 800 워드마크 `Talky` 화이트·`Grow` 라임 `#C8FF3D`(-0.025em). `.brand`의 흰 배경·패딩·그림자를 없애고 `.brand img{height:49px}`·`.brandbar{min-height:49px}`. `index.html`의 `img src`만 교체.
+- **SeeReal v3 아이콘 교체**(추가 승인): `downloads/seereal-v3-spoon-icon.png`(512×512 투명 PNG, 시리얼 볼+숟가락+SeeReal 시리얼 박스)를 `assets/rabbit/seereal.png`로 복사. `index.html`의 `assets/seereal-bunny.png` 3곳(`renderSrEntry` 홈 `#srEntry`, `renderSeeReal` `#srHome`, `renderSeeRealFeed` `#srFeed`)을 `assets/rabbit/seereal.png`로 교체하고 홈 `.srentry .sre-ic img`를 `42px×42px; object-fit:contain`으로 변경. `assets/seereal-bunny.png`는 삭제.
+- `sw.js` `VERSION = 'tgdaily-v133'`, `FILES`에 `./apple-touch-icon.png`·`./assets/brand-logo.png`·`./assets/rabbit/seereal.png` 추가, `./assets/logo-lockup.png`·`./assets/seereal-bunny.png` 제거.
