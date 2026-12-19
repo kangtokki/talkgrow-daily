@@ -378,3 +378,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **홈 헤더 닉네임**: 스토리 링 옆 `TalkyGrow` 워드마크 → 내 닉네임(`#brandName` = `st.profile.name||'나'`, 마이에서 이름을 바꾸면 즉시 반영). 그 아래 부제는 `시리얼로그 남기기`(0장) / `오늘 시리얼로그 · N장`(1장+, 분수 없음). 홈 `#srEntry` 카드 제목도 `시리얼로그 SeeReal Log` + 안내 한 줄.
 - **홈 순서**: `homeOrder()`가 `#srEntry`를 달력 바로 위로 옮긴다 — 아직 안 했으면 `#secDay → #srEntry → #secCal`, 오늘 완료했으면 `#srEntry → #secCal → #secDay`(오늘 완료 시 달력이 먼저 오는 규칙 유지).
 - `sw.js` `VERSION = 'tgdaily-v142'`.
+
+## v143 (2026-12-19, 타이머 화면 — 은진님 시안 확정)
+
+- **대표 토끼 얼굴 + 이름표 타이머**: 링·만화 토끼·"Let's Think!/Start!" 팝업을 숨기고(`#session .mid`, `#sTrigger`, `#meter` display:none) `#tFig`를 쓴다. 토끼는 `assets/rabbit/face/`의 `body.webp`(머리·몸통) + `earL.webp` + `earR.webp`(접힌 귀) + `earUp.webp`(왼귀를 뒤집어 만든 펴진 오른귀) 네 장을 겹치고, 흰 스티커 테두리는 이미지에 들어 있다. 시간은 얼굴 아래 흰 알약 `.tpill`(`#tClock`, 진행 `#tFill` — 생각 연코발트, 녹음 라임). `tick(sec,done,isRec,el0)`가 `#clock`과 함께 갱신한다.
+- **라벨·제목**: `showTrig()`가 이제 팝업 대신 `#phase`(WARM UP / ON AIR, `.live`)와 제목 `#sHead`(`Plan your talk.` / `Talk it out.`)를 바꾼다. 글꼴 Unbounded 800/900은 `assets/fonts/`에 직접 둔다(오프라인 캐시).
+- **키워드**: 생각 15초에 `#kwBox`에서 영어·한국어 키워드를 6개까지 적는다(`kwForm`, 칩을 누르면 빠짐). 입력칸에 포커스가 있으면 생각 타이머가 멈추고 나가면 이어진다(`kwPause`). 녹음 중에는 `#kwStrip`에 보이고, 받아쓰기에 나온 영어 키워드는 라임으로 지운다(`kwMark()`, 0.5초마다). 세션에 `kw:[문자열]`로 저장한다(없으면 필드 없음). SeeReal은 키워드 칸을 띄우지 않고, 사진 화면은 토끼 없이 알약만 보인다.
+- **귀 반응**: `startMeter()`가 3초 넘게 조용하면 `#session.silent`(접힌 귀가 펴지며 두 귀 길어짐 + `!`), 소리가 나면 `.talking`(`--lvl`만큼 귀 움찔 + 양옆 음파 막대 `.teq`). 생각 중에는 귀가 천천히 까딱인다.

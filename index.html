@@ -859,8 +859,23 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <span style="width:44px"></span>
  </div>
  <div class="tgt" id="sTarget" hidden></div>
+ <p class="shl" id="sHead"></p>
  <p class="sq" id="sq"></p>
  <div class="sph" id="sph" hidden><img id="sphImg" alt=""><ul id="sphQ"></ul></div>
+ <div class="tfig" id="tFig" aria-hidden="true">
+  <div class="tglow"></div>
+  <div class="teq l"><i style="--k:.45"></i><i style="--k:.8"></i><i style="--k:1"></i><i style="--k:.7"></i><i style="--k:.4"></i></div>
+  <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
+  <div class="tpr"><div class="tin"><img class="eL" src="assets/rabbit/face/earL.webp" alt=""><img class="eR" src="assets/rabbit/face/earR.webp" alt=""><img class="eU" src="assets/rabbit/face/earUp.webp" alt=""><img class="tb" src="assets/rabbit/face/body.webp" alt=""></div></div>
+  <i class="bang l">!</i><i class="bang r">!</i>
+  <div class="tpill"><i id="tFill"></i><b id="tClock">0:15</b></div>
+ </div>
+ <div class="kwbox" id="kwBox" hidden>
+  <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
+  <div class="kwchips" id="kwChips"></div>
+  <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="submit" aria-label="키워드 추가">+</button></form>
+ </div>
+ <div class="kwstrip" id="kwStrip" hidden></div>
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
@@ -913,7 +928,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
  </div>
  <div class="sact">
-  <div class="nudge" id="sNudge" hidden role="status"><span aria-hidden="true">👂</span> 귀 쫑긋! 아직 안 들려~ 가볍게 한 마디만 먼저 꺼내 봐!</div>
+  <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
   <button class="btn pri" id="sBtn"></button>
   <p class="shint" id="shint"></p>
   <button class="hintbtn" id="hintBtn" hidden></button>
@@ -4823,8 +4838,25 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  same||now?record():prep();
 }
 let trigT=null;
+// v143: 생각 15초에 키워드를 적고(영어·한국어), 녹음 중에는 위에 띄워 두고 말한 영어 키워드는 지운다
+let kwPause=null;
+function kwRender(){const L=(cur&&cur.kw)||[],c=$('#kwChips'),sp=$('#kwStrip');c.textContent='';sp.textContent='';
+ L.forEach((w,i)=>{const ko=/[\uac00-\ud7a3]/.test(w),b=mk('button','kc'+(ko?' ko':''),w);b.type='button';b.title='누르면 빼요';b.onclick=()=>{cur.kw.splice(i,1);kwRender()};c.append(b);
+  const t=mk('span','k'+(ko?' ko':''),w);t.dataset.w=w.toLowerCase();sp.append(t)});
+ if(L.length)sp.prepend(mk('span','lb','MY KEYWORDS'));sp.hidden=!(phase==='rec'&&L.length)}
+function kwOpen(on){const P=cur&&(cur.kind==='seereal');$('#kwBox').hidden=!on||P;if(cur&&!cur.kw)cur.kw=[];kwRender();if(!on){$('#kwIn').blur()}}
+function kwMark(){const sp=$('#kwStrip');if(sp.hidden)return;const t=' '+(finals.join(' ')+' '+interim).toLowerCase().replace(/[^a-z' ]/g,' ')+' ';
+ sp.querySelectorAll('.k[data-w]').forEach(e=>{const w=e.dataset.w;if(/[a-z]/.test(w)&&t.includes(' '+w.replace(/[^a-z' ]/g,' ').trim()+' '))e.classList.add('done')})}
+$('#kwForm').onsubmit=ev=>{ev.preventDefault();const v=$('#kwIn').value.replace(/\s+/g,' ').trim().slice(0,20);if(!v||!cur)return;cur.kw=cur.kw||[];if(cur.kw.length>=6){toast('키워드는 6개까지');return}if(!cur.kw.some(x=>x.toLowerCase()===v.toLowerCase()))cur.kw.push(v);$('#kwIn').value='';kwRender()};
+// 키워드를 적는 동안에는 생각 타이머를 잠깐 멈춘다
+$('#kwIn').addEventListener('focus',()=>{if(phase!=='prep')return;kwPause=Math.max(0,(performance.now()-t0)/1000);stopTick();$('#session').classList.add('paused')});
+$('#kwIn').addEventListener('blur',()=>{$('#session').classList.remove('paused');if(phase!=='prep'||kwPause==null)return;const e=kwPause;kwPause=null;tick(PREP,record,false,e)});
 // v122: 생각 시작 · 말하기 시작을 확실히 알리는 임팩트 타이포 (~0.9초)
 function showTrig(w1,w2,kind){
+ // v143: 큰 글자 팝업 대신 상단 라벨(WARM UP / ON AIR)과 제목(Plan your talk. / Talk it out.)
+ const h=$('#sHead');if(h){h.textContent='';h.append(document.createTextNode(kind==='think'?'Plan your ':'Talk it '),mk('em',null,kind==='think'?'talk.':'out.'))}
+ const ph=$('#phase');if(ph){ph.textContent='';ph.append(mk('i','dot'),document.createTextNode(kind==='think'?'WARM UP':'ON AIR'));ph.classList.toggle('live',kind!=='think')}
+ return;
  const el=$('#sTrigger');if(!el)return;
  clearTimeout(trigT);
  const tw=mk('span','tw');tw.append(mk('span','t1',w1),mk('span','t2',w2));
@@ -4834,8 +4866,8 @@ function showTrig(w1,w2,kind){
 }
 function prep(){
  phase='prep';$('#phase').textContent='생각하는 중';$('#clockSub').textContent='말할 내용을 떠올려요';
- $('#sBtn').textContent='바로 녹음 시작';$('#shint').textContent='키워드 2~3개만 떠올려도 충분해요';
- showTrig("Let's",'Think!','think');
+ $('#sBtn').textContent='준비 끝, 바로 말하기';$('#shint').textContent='';
+ showTrig("Let's",'Think!','think');kwOpen(true);
  const hb=$('#hintBtn');hb.hidden=!st.shop.hints;hb.textContent=`힌트 키워드 보기 · ${st.shop.hints}개 남음`;
  meter.hidden=true;$('#ring').classList.remove('hot');
  // v96: 정적인 원 대신 고개를 까딱이는 생각하는 토끼 + 떠다니는 물음표
@@ -4846,8 +4878,8 @@ function prep(){
 }
 function record(){
  stopTick();phase='rec';$('#hintBtn').hidden=true;
- showTrig("Let's",'Start!','start');
- const S=$('#session');S.classList.remove('thinking');S.classList.add('recording');
+ showTrig("Let's",'Start!','start');kwOpen(false);
+ const S=$('#session');S.classList.remove('thinking','silent','talking');S.classList.add('recording');
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('span','rd'),document.createTextNode('녹음 중'));
  $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal 30초':cur.mode===180?'3분 답변':'1분 답변';
@@ -4871,13 +4903,13 @@ function trackBun(p,instant){
 }
 // v126: 타이머 틱을 requestAnimationFrame으로 돌려 링·토끼가 60fps로 부드럽게 움직인다
 function stopTick(){if(tmr){cancelAnimationFrame(tmr);clearInterval(tmr);tmr=null}}
-function tick(sec,done,isRec){
- stopTick();t0=performance.now();dur=sec;let buzz=false,lastS=-1;
+function tick(sec,done,isRec,el0=0){
+ stopTick();t0=performance.now()-el0*1000;dur=sec;let buzz=false,lastS=-1;
  trackBun(0,true);
  const step=()=>{
   const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec),s=Math.ceil(left);
-  if(s!==lastS){lastS=s;$('#clock').textContent=fmt(s)}
-  fg.style.strokeDashoffset=CIRC*(1-prog); // 진행률 0→100%가 위에서 시계 방향으로 차오른다
+  if(s!==lastS){lastS=s;$('#clock').textContent=fmt(s);$('#tClock').textContent=fmt(s)}
+  fg.style.strokeDashoffset=CIRC*(1-prog);$('#tFill').style.width=(prog*100).toFixed(2)+'%'; // v143 이름표 타이머 // 진행률 0→100%가 위에서 시계 방향으로 차오른다
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -4911,7 +4943,7 @@ function startSR(){
 function startMeter(){
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();msrc=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=256;msrc.connect(an);meter.hidden=false;
   const data=new Uint8Array(an.frequencyBinCount),bars=[...meter.children],S=$('#session'),nd=$('#sNudge');
-  let quietAt=0,nudged=false,shownAt=0,lvlSm=0;
+  let quietAt=0,nudged=false,shownAt=0,lvlSm=0,kwChk=0;
   const loop=()=>{an.getByteTimeDomainData(data);let sum=0;for(const v of data)sum+=(v-128)**2;const lvl=Math.min(1,Math.sqrt(sum/data.length)/40);
    lvlSm+=(lvl-lvlSm)*.16; // v121: 목소리 크기를 완만하게 이어 토끼·링 모션이 뚝뚝 끊기지 않게
    S.style.setProperty('--lvl',lvlSm.toFixed(2));
@@ -4919,6 +4951,9 @@ function startMeter(){
    else if(!quietAt)quietAt=performance.now();
    // v96: 5초 동안 아무 소리도 없으면 부드럽게 한 번 넛지
    if(phase==='rec'&&!nudged&&quietAt&&performance.now()-quietAt>5000){nudged=true;nd.hidden=false;shownAt=performance.now()}
+   // v143: 3초 넘게 조용하면 접힌 귀가 펴지며 쫑긋(.silent), 말소리가 들리면 귀가 움찔(.talking, --lvl)
+   const nowT=performance.now();S.classList.toggle('silent',phase==='rec'&&!!quietAt&&nowT-quietAt>3000);S.classList.toggle('talking',phase==='rec'&&lvlSm>.08);
+   if(nowT-kwChk>500){kwChk=nowT;kwMark()}
    bars.forEach((b,i)=>{const w=1-Math.abs(i-6)/7;b.style.height=(6+lvl*38*w*(.7+Math.random()*.3))+'px'});raf=requestAnimationFrame(loop)};loop()}catch(e){}
 }
 function stopAll(){
@@ -4938,17 +4973,18 @@ function finish(){
    const words=(text.match(/[A-Za-z']+/g)||[]).length;
    cur.words=words;cur.noCert=words<15;heardVoice=false;
    if(cur.noCert){
-     stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording');
+     stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking');
      openNoSpeech(cur,words);
      return;
    }
    const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
    // 받아쓰기 final 결과 단위(말이 잠깐 멈춘 곳)를 문장 경계 후보로 같이 저장한다 (수정 요청 04 5.1 a)
    const segments=[...finals,interim].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+   if(cur.kw&&cur.kw.length)cur.kw=cur.kw.slice(0,6); // v143 생각 15초에 적은 키워드 (없으면 필드 없음)
    cur.takes.push({blob,mime,secs,text,segments,ts:Date.now()});
    sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
    before.revived=tryRevive(cur);before.card=cardsOnFinish(text);
-   stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording');
+   stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking');
    if(cur.kind==='photo'&&pj&&cur.photo===pj.blob){URL.revokeObjectURL(pj.url);pj=null}
    const k1=streakInfo(),ml=k1.cur>before.streak.cur&&MILES.find(([d])=>d===k1.cur);
    if(cur.kind==='seereal'){openSrSaved(cur,before);renderHome();return}
@@ -4959,7 +4995,7 @@ function finish(){
 }
 function cancel(){
  if(phase==='rec'&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
- phase='idle';stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording');
+ phase='idle';stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording','silent','talking');
 }
 
 // ================= done =================
@@ -7099,7 +7135,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    S.classList.toggle('thinking',m2==='prep');S.classList.toggle('recording',m2==='rec');
    const mb=$('#miniBunny');if(m2==='prep'&&mb&&!mb.querySelector('.bunq'))mb.append(mk('span','bunq','?'));
    $('#phase').textContent=m2==='prep'?'생각하는 중':'녹음 중';
-   $('#clock').textContent=m2==='prep'?'0:10':'1:00';
+   $('#clock').textContent=m2==='prep'?'0:10':'1:00';$('#tClock').textContent=m2==='prep'?'0:10':'0:55';$('#tFill').style.width=m2==='prep'?'35%':'8%';
+   phase=m2==='prep'?'prep':'idle';cur.kw=['brunch','늦잠','Netflix','한강 산책'];kwOpen(m2==='prep');if(m2!=='prep'){$('#kwStrip').hidden=false;kwRender();$('#kwStrip').hidden=false}
    $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':'1분 답변';
    showTrig("Let's",m2==='prep'?'Think!':'Start!',m2==='prep'?'think':'start');clearTimeout(trigT);$('#sTrigger').classList.add('hold');
    $('#sBtn').textContent=m2==='prep'?'바로 녹음 시작':'끝내기';
@@ -9096,6 +9133,81 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 #homeChk .sch-foot .chkcta .tgi{color:#fff;font-size:13px}
 #homeChk .sch-foot .chkcta:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
 #homeChk .sch-foot .sch-hint{font-size:11.5px;font-weight:800;color:#565048}
+</style>
+<style>
+/* ---- v143: 타이머 화면 — 대표 토끼 얼굴 + 이름표 타이머 + 키워드 + 귀 반응 (은진님 시안 확정 2026-12-19) ----
+   토끼는 assets/rabbit/face/(몸통·왼귀·접힌 오른귀·펴진 오른귀) 네 장을 겹친다. 귀는 몸통 뒤.
+   .silent(3초 조용) = 접힌 귀가 펴지며 두 귀가 길어짐 + ! / .talking = --lvl만큼 귀 움찔 + 양옆 음파 막대 */
+@font-face{font-family:"Unbounded";src:url(assets/fonts/unbounded-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Unbounded";src:url(assets/fonts/unbounded-800.woff2) format("woff2");font-weight:800;font-display:swap}
+#session .mid,#session #sTrigger,#session #meter{display:none!important}
+#session .stop{position:relative;z-index:5}
+#session .phase{display:inline-flex;align-items:center;gap:8px;font:900 12.5px/1 "Unbounded",sans-serif!important;letter-spacing:.06em;padding:9px 14px!important;border-radius:999px;background:#111827!important;color:#fff!important;border:2px solid #111827}
+#session .phase .dot{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
+#session .phase .rd{display:none}
+#session .phase.live{background:#C8FF3D!important;color:#111827!important}
+#session .phase.live .dot{background:#FF3B30;box-shadow:0 0 0 3px rgba(255,59,48,.25);animation:blink 1s infinite}
+#session .shl{margin:14px 0 0;text-align:center;font:900 30px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:-.035em;color:#fff}
+#session .shl em{font-style:normal;color:#C8FF3D}
+#session .sq{margin:8px 6px 0;font:800 clamp(16px,4.4vw,19px)/1.3 Pretendard,sans-serif;letter-spacing:-.02em;color:#fff;opacity:.96}
+.tfig{position:relative;width:300px;height:380px;margin:4px auto 0;flex:none}
+#session.thinking .tfig{height:332px}
+.tglow{position:absolute;left:50%;top:96px;width:300px;height:300px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0))}
+.tpr{position:absolute;left:50%;top:10px;width:250px;height:316px;transform:translateX(-50%);clip-path:inset(-40% -40% 0 -40%)}
+#session.thinking .tpr{width:226px;top:0;height:286px}
+.tin{position:absolute;left:0;top:0;width:100%;aspect-ratio:521/960}
+.tin img{position:absolute;left:0;top:0;width:100%;display:block;-webkit-user-drag:none}
+.tin .eL{transform-origin:28.8% 32.3%;transform:rotate(calc(-3deg - var(--lvl,0)*18deg));transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.tin .eR{transform-origin:67% 32.8%;transform:rotate(calc(2deg + var(--lvl,0)*16deg));transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .12s}
+.tin .eU{transform-origin:71% 32.3%;opacity:0;transform:translate(-1.2%,-.4%) rotate(5deg) scaleY(.6);transition:transform .35s cubic-bezier(.3,1.8,.5,1),opacity .12s}
+#session.thinking .tin .eL{animation:tgEarThinkL 2.6s ease-in-out infinite}
+#session.thinking .tin .eR{animation:tgEarThinkR 2.6s ease-in-out infinite}
+@keyframes tgEarThinkL{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-7deg)}}
+@keyframes tgEarThinkR{0%,100%{transform:rotate(2deg)}50%{transform:rotate(6deg)}}
+#session.talking .tin .eL{animation:tgTwL .22s ease-in-out infinite alternate}
+#session.talking .tin .eR{animation:tgTwR .26s ease-in-out infinite alternate}
+@keyframes tgTwL{from{transform:rotate(calc(-4deg - var(--lvl,0)*14deg))}to{transform:rotate(calc(-1deg - var(--lvl,0)*22deg))}}
+@keyframes tgTwR{from{transform:rotate(calc(3deg + var(--lvl,0)*12deg))}to{transform:rotate(calc(1deg + var(--lvl,0)*20deg))}}
+#session.silent .tin .eL{animation:none;transform:rotate(-5deg) scaleY(1.12)}
+#session.silent .tin .eR{opacity:0}
+#session.silent .tin .eU{opacity:1;transform:translate(-1.2%,-.4%) rotate(5deg) scaleY(1.12)}
+.tfig .bang{position:absolute;top:92px;font:900 34px/1 "Unbounded",sans-serif;font-style:normal;color:#C8FF3D;text-shadow:0 3px 0 #111827;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.3,1.8,.5,1);z-index:4}
+.tfig .bang.l{left:4px}.tfig .bang.r{right:4px}
+#session.silent .tfig .bang{opacity:1;transform:scale(1)}
+.teq{position:absolute;top:150px;display:flex;align-items:center;gap:5px;height:90px;opacity:0;transition:opacity .2s}
+.teq.l{left:-6px}.teq.r{right:-6px}
+.teq i{display:block;width:6px;border-radius:6px;background:#C8FF3D;height:calc(10px + var(--lvl,0)*var(--k)*80px);transition:height .08s}
+#session.recording .teq{opacity:1}
+#session.silent .teq{opacity:.35}
+.tpill{position:absolute;left:50%;top:296px;transform:translateX(-50%);width:206px;height:70px;border-radius:999px;background:#fff;border:3px solid #111827;box-shadow:0 4px 0 #111827;overflow:hidden;display:grid;place-items:center;color:#111827;z-index:3}
+#session.thinking .tpill{top:262px}
+.tpill i{position:absolute;left:0;top:0;bottom:0;width:0;background:#E8EFFC;border-right:2.5px solid #111827}
+#session.recording .tpill i{background:#C8FF3D}
+.tpill b{position:relative;font:900 44px/1 "Unbounded",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#session.recording .tpill.hot,#session .ring.hot~*{}
+#session.paused .tpill b{opacity:.55}
+.kwbox{margin:4px 0 0;background:#fff;color:#111827;border-radius:22px;border:2px solid #111827;box-shadow:0 4px 0 #111827;padding:12px 14px}
+.kwh b{font:800 14px Pretendard,sans-serif}.kwh small{font:600 12px Pretendard,sans-serif;color:#6A7385;margin-left:6px}
+.kwchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kwchips:empty{display:none}
+.kwchips .kc{font:700 14px Pretendard,sans-serif;padding:6px 12px;border-radius:999px;background:#E8EFFC;color:#173DA9;border:1.5px solid #C6D5FA}
+.kwchips .kc.ko{background:#FFF1E6;color:#B4470E;border-color:#FFD2B5}
+.kwin{display:flex;gap:8px;margin-top:8px}
+.kwin input{flex:1;min-width:0;height:42px;border-radius:999px;border:1.5px dashed #B9C3D6;padding:0 14px;font:600 15px Pretendard,sans-serif;color:#111827;background:#fff}
+.kwin input:focus{outline:none;border-style:solid;border-color:#2453D6}
+.kwin button{width:42px;height:42px;flex:none;border-radius:50%;background:#C8FF3D;border:2px solid #111827;font:900 22px/1 "Unbounded",sans-serif;color:#111827}
+.kwstrip{margin:6px 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.kwstrip .lb{width:100%;text-align:center;font:800 10.5px "Unbounded",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.kwstrip .k{font:700 14px Pretendard,sans-serif;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.3);color:#fff;transition:background .2s}
+.kwstrip .k.done{background:#C8FF3D;color:#111827;border-color:#111827;text-decoration:line-through}
+#session .sact{margin-top:auto;padding-top:10px}
+#sNudge{background:#111827!important;color:#fff!important;border-radius:999px!important;font:800 13px Pretendard,sans-serif!important;width:auto!important;margin:0 auto 4px!important}
+#session.recording .sq{opacity:.9}
+/* 사진(SeeReal·사진 일기) 화면은 사진이 주인공: 토끼 없이 이름표 타이머만 */
+#session .sph:not([hidden])~.tfig{height:90px}
+#session .sph:not([hidden])~.tfig .tpr,#session .sph:not([hidden])~.tfig .tglow,#session .sph:not([hidden])~.tfig .teq,#session .sph:not([hidden])~.tfig .bang{display:none}
+#session .sph:not([hidden])~.tfig .tpill{top:8px}
+@media (max-height:720px){.tfig{transform:scale(.86);transform-origin:50% 0;margin-bottom:-50px}}
+@media (prefers-reduced-motion:reduce){.tin img{animation:none!important;transition:none!important}}
 </style>
 </body>
 </html>
