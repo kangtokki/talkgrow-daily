@@ -3558,7 +3558,7 @@ function toggleChallengeReserve(){
 function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
- const rule=mk('p','chrule','월요일 시작 · 주 5회 인증 · 잠수 2번');
+ const rule=mk('p','chrule','월요일 시작 · 주 5회 인증 · 쉬기 2번');
  const sub=mk('small','chsub','일요일 밤 8시까지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
@@ -3592,7 +3592,7 @@ function setRest(on){
  const w=restWeek(),tk=todayKey();st.restLog=st.restLog||{};
  if(on){
   if(isResting())return true;
-  if(restTickets().left<=0){toast('이번 주 잠수 2번을 다 썼어 — 오늘은 말하고 인증하자!');return false}
+  if(restTickets().left<=0){toast('이번 주 쉬기 2번을 다 썼어 — 오늘은 말하고 인증하자!');return false}
   w.used=Math.min(REST_MAX,restTickets().used+1);if(!w.days.includes(tk))w.days.push(tk);st.restToday=tk;st.restLog[tk]='me';
  }else if(isResting()){
   st.restToday=null;if(w.days.includes(tk)){w.days=w.days.filter(d=>d!==tk);w.used=Math.max(0,w.used-1)}delete st.restLog[tk];
@@ -3615,9 +3615,9 @@ function autoDive(){
  if(usedW<REST_MAX){
   st.restLog[y]='auto';dv[y]='auto';
   const w=st.restWeeks;if(w&&w.week===wk){if(!w.days.includes(y))w.days.push(y);w.used=Math.min(REST_MAX,usedW+1)}
-  saveSt();setTimeout(()=>toast('어제는 잠수권으로 쉬었어 · 이번 주 잠수 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
+  saveSt();setTimeout(()=>toast('어제는 쉬는 날로 처리했어 · 이번 주 남은 쉬기 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
  }else{
-  dv[y]='fail';saveSt();setTimeout(()=>toast('어제 인증을 놓쳤어 · 잠수를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'),600);
+  dv[y]='fail';saveSt();setTimeout(()=>toast('어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'),600);
  }
 }
 function boardMembers(){
@@ -3650,7 +3650,7 @@ function chkCell(m){
  const sr=chkSrDone(m);
  const stt=(sleep||m.rest)?'rest':m.done?(sr?'carrot':'mango'):sr?'sronly':'todo';
  const cell=mk('div','chkm '+stt);
- const label=stt==='carrot'?m.name+' · 1분 말하기와 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 1분 말하기 완료 · SeeReal 아직':stt==='rest'?m.name+(sleep?' · 연락 두절':' · 잠수 중'):stt==='sronly'?m.name+' · SeeReal만 올림 · 1분 말하기 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
+ const label=stt==='carrot'?m.name+' · 1분 말하기와 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 1분 말하기 완료 · SeeReal 아직':stt==='rest'?m.name+(sleep?' · 연락 두절':' · 쉬는 중'):stt==='sronly'?m.name+' · SeeReal만 올림 · 1분 말하기 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
  const avw=mk('span','avw');
  const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.onclick=()=>openSrView(m.me?'me':m.id);
  avw.append(av);
@@ -3661,7 +3661,7 @@ function chkCell(m){
  const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name;nm.setAttribute('aria-label',label);nm.onclick=()=>openSrView(m.me?'me':m.id);
  let meta;
  if(sleep)meta=mk('span','meta','연락 두절');
- else if(m.rest)meta=mk('span','meta dive','잠수 중');
+ else if(m.rest)meta=mk('span','meta dive','쉬는 중');
  else if(stt==='sronly')meta=mk('span','meta qleft','말하기 남음');
  else if(m.streak){meta=mk('span','fire');meta.innerHTML=TGI('flame');meta.append(String(m.streak))}
  else meta=mk('span','meta');
@@ -3673,21 +3673,21 @@ function chkCell(m){
 function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
  const row=mk('div','tkrow');
- const tk=mk('span','tk'+(t.left?'':' out'));tk.innerHTML=TGI('moon');tk.append(document.createTextNode('잠수 '+t.left+'/'+t.max));
- tk.title='매주 월요일 2번 충전 · 인증 못 한 날은 남은 잠수가 자동으로 쓰여';
+ const tk=mk('span','tk'+(t.left?'':' out'));tk.innerHTML=TGI('moon');tk.append(document.createTextNode('쉬기 '+t.left+'/'+t.max));
+ tk.title='매주 월요일 2번 충전 · 인증 못 한 날은 남은 쉬기가 자동으로 쓰여';
  row.append(tk);
- const rb=mk('button','restbtn'+(rest?' on':''));rb.innerHTML=TGI('moon');rb.append(document.createTextNode(rest?'잠수 중 · 다시 참여':t.left?'오늘 잠수':'잠수 소진'));
+ const rb=mk('button','restbtn'+(rest?' on':''));rb.innerHTML=TGI('moon');rb.append(document.createTextNode(rest?'쉬는 중 · 다시 참여':t.left?'오늘 쉬기':'쉬기 소진'));
  rb.type='button';rb.setAttribute('aria-pressed',String(rest));
  rb.disabled=!rest&&!t.left;
- rb.title=t.left?'오늘 잠수 · 이번 주 남은 잠수 '+t.left+'번':'이번 주 잠수를 다 썼어';
- rb.setAttribute('aria-label',rest?'잠수 중 · 누르면 다시 참여':'오늘 잠수 (이번 주 남은 잠수 '+t.left+'번)');
+ rb.title=t.left?'오늘 쉬기 · 이번 주 남은 쉬기 '+t.left+'번':'이번 주 쉬기를 다 썼어';
+ rb.setAttribute('aria-label',rest?'쉬는 중 · 누르면 다시 참여':'오늘 쉬기 (이번 주 남은 쉬기 '+t.left+'번)');
  rb.onclick=()=>{
-  if(!rest&&!restTickets().left){toast('이번 주 잠수를 다 썼어 — 오늘은 말하고 인증하자!');return}
+  if(!rest&&!restTickets().left){toast('이번 주 쉬기를 다 썼어 — 오늘은 말하고 인증하자!');return}
   if(!setRest(!rest))return;
   const after=restTickets();
   renderCheckin();renderFriendPill();renderHomeChk();if(tab==='feed')renderChkMode();
-  toast(rest?`물 밖으로 컴백! 잠수 1번 돌려받았어 (남은 잠수 ${after.left}/${REST_MAX})`
-   :`오늘은 잠수 중 · 이번 주 남은 잠수 ${after.left}/${REST_MAX} · 인원에서 빠지고 전원 퀘스트 당근도 쉬어`);
+  toast(rest?`다시 함께해! 쉬기 1번 돌려받았어 (남은 쉬기 ${after.left}/${REST_MAX})`
+   :`오늘은 쉬는 중 · 이번 주 남은 쉬기 ${after.left}/${REST_MAX} · 인원에서 빠지고 전원 퀘스트 당근도 쉬어`);
  };
  row.append(rb);box.append(row);
  return box;
@@ -3723,7 +3723,7 @@ function renderChkMode(){
  ct.append(b);
  const wd=Math.min(5,weekDone()),t=restTickets();
  if(on){const n=q.all.filter(x=>!isSleeper(x)).length;
-  ct.append(mk('small','cmsub',`${n}명 · 이번 주 ${wd}/5 · 잠수 ${t.left}/${t.max}`))}
+  ct.append(mk('small','cmsub',`${n}명 · 이번 주 ${wd}/5 · 쉬기 ${t.left}/${t.max}`))}
  else ct.append(mk('small','cmsub',`압박 없이 내 기록만 · 이번 주 ${wd}일 말했어`));
  const sw=mk('button','sw'+(on?'':' join'),on?'혼자 하기':'참여하기');sw.type='button';
  sw.setAttribute('aria-pressed',String(on));
@@ -3750,14 +3750,14 @@ function renderCheckin(){
  const qi=mk('span','qico');qi.innerHTML=TGI('target');
  const qbadge=mk('span','qbadge');
  qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 잠수 중':' +2'));
+ qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 쉬는 중':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const foot=mk('div','chkfoot');
  const lf=mk('span','chkleft');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
  if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','chkhint',q.win?(me&&me.rest?'잠수 중 · 꿀잠':'전원 인증'):rest?'잠수 중 · 꿀잠':left?left+'명 남음':'완료'))}
+ else{const left=q.total-q.done.length;foot.append(mk('span','chkhint',q.win?(me&&me.rest?'쉬는 중':'전원 인증'):rest?'쉬는 중':left?left+'명 남음':'완료'))}
  box.append(h,bar,quest,row,foot,ticketEl());
  if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
 }
@@ -3801,7 +3801,7 @@ function renderHomeChk(){
  const qi=mk('span','qico');qi.innerHTML=TGI('target');
  const qbadge=mk('span','qbadge');
  qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 잠수 중':' +2'));
+ qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 쉬는 중':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);card.append(quest);
  // 4) 멤버 (전신 토끼 스토리 링) — 미완료/미인증 멤버를 탭하면 SeeReal 뷰어(없으면 콕 찌르기)
@@ -3812,7 +3812,7 @@ function renderHomeChk(){
  const foot=mk('div','sch-foot');
  const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
  if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'잠수 중 · 꿀잠':'전원 인증'):rest?'잠수 중 · 꿀잠':left?left+'명 남음':'완료'))}
+ else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'쉬는 중':'전원 인증'):rest?'쉬는 중':left?left+'명 남음':'완료'))}
  card.append(foot);
  // 6) 남은 잠수 · 오늘 잠수 (컴팩트 칩)
  card.append(ticketEl());
@@ -7245,7 +7245,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});setTimeout(()=>{if(!$('#session').hidden&&$('#session').classList.contains('recording'))$('#sNudge').hidden=false},700)}
    tick(m2==='prep'?PREP:(st.mode||60),()=>{},m2==='rec'); // v125.1: 미리보기에서도 타이머 링과 달리는 토끼가 실제로 움직이게
   },
-  restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];if(st.restLog)Object.keys(st.restLog).forEach(d=>{if(weekKey(d)===w.week)delete st.restLog[d]});saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 잠수를 '+w.used+'번 쓴 상태로 바꿨어')},
+  restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];if(st.restLog)Object.keys(st.restLog).forEach(d=>{if(weekKey(d)===w.week)delete st.restLog[d]});saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬기를 '+w.used+'번 쓴 상태로 바꿨어')},
   chPhase(p){chPhaseForce=p||null;renderFeed();renderHomeChk();return chPhase()},
   autoDive(){if(st.social.dive)delete st.social.dive[kOf(dnum(todayKey())-1)];autoDive();return st.social.dive},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
@@ -7302,7 +7302,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   setQ(q){const i=QS.findIndex(x=>x.q===q);if(i>=0){st.today={date:todayKey(),qid:i,rerolled:false,origQid:null,restored:false};saveSt();renderHome()}return i},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['잠수 0/2',()=>tgDebug.restUsed(2)],['잠수 1/2',()=>tgDebug.restUsed(1)],['잠수 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  document.body.append(pnl);
  if(location.hash==='#poses'){ // 10레벨 × 표정 6종 한눈에 보기
