@@ -366,3 +366,14 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 
 - **상단 스토리 링 전신 토끼 아치 프레임**: 원형 54×54 링 안에서 얼굴만 보이던 크롭(`transform:translateY(-12%) scale(1.7)`)을 없애고, 세로 살짝 긴 아치 링 **48×54**(`border-radius:24px 24px 17px 17px`, 점선 2.5px 라임 / 완료 3px 당근 오렌지, 헤더 높이 54px 그대로)로 바꿨다. `.storyav` 안(`border-radius:20px 20px 13px 13px`)에서 `.storyav .rv-fig{height:91%;bottom:2%;font-size:91cqh}`로 전신 토끼를 레벨 크기와 무관하게 꽉 채워 귀 끝부터 발·팬티/코스튬까지 아치 곡선에 잘리지 않고 다 보인다(아치 안 실루엣 100% 유지 확인). `.storyplus`는 `right:-6px;bottom:-3px;width:20px;height:20px`. `@media (min-width:720px)`는 54×60 아치(`border-radius:27px 27px 19px 19px`, `.storyav` 22px 22px 14px 14px). 코스튬·기본 팬티는 `renderStoryRing()`이 `myRabbit(...,{still:true})`로 그대로 그려 샵에서 입기/벗기 후 홈으로 오면 즉시 반영된다.
 - `sw.js` `VERSION = 'tgdaily-v141'`.
+
+## v142 (2026-12-19, 은진님 — 시리얼로그 핀터레스트 2열 그리드 · 전체 공개 · 읽음 표시 · 헤더 닉네임 · 홈 정리)
+
+- **시리얼로그(SeeReal Log) 전체 공개 피드**: 피드의 SeeReal 가로 캐러셀(`srcard`·`srWaitCard`)을 핀터레스트 2열 Masonry(`.srgrid{column-count:2}` · `.srtile`)로 교체했다. 헤더는 시리얼 로고 + `시리얼로그` + `SeeReal Log` 배지 + 남은 시간 + 미리보기/잠그기. 안내 한 줄은 `.srlogguide` — "시리얼로그는 **진짜(Real)** 내 일상을 보고(**See**) **30초 영어**로 남기는 기록". 카테고리 칩 `전체·일상·카페·여행·작업·OPIc`(`srCat`, `.srchips` 가로 스크롤). `social.js`의 `window.SOCIAL_SEEREAL_LOG`에 글로벌 유저 12명(Mina·Leo·Sora·Noah·Yuna·Alex·Hana·Theo·Riko·Chloe·Jay·Nari) + 기존 멤버 3명(Jun·Junini·Tei의 `seereal.src`) = 15장. 사진은 `assets/seereal/*.webp`(720px, 4:5/3:4/9:16/1:1 비율 변주 `ar`: p45·p34·p916·p11).
+- **읽음/안 읽음**: 안 읽음 타일은 일렉트릭 라임 `#C8FF3D` `● NEW` 배지 + 코발트 2.5px/잉크 테두리, 읽음 타일은 도트 없이 얇은 테두리·채도를 낮춘다. 읽음 상태는 `st.srRead = {cardId: ts}`(localStorage `tgdaily-v1`, `normSt()`가 기본값 채움). 타일을 탭하면 모달이 열리고 **닫으면**(✕·ESC·배경 클릭·따라 말하기) `srMarkRead()`로 읽음 처리 후 피드를 다시 그린다. 헤더 아래 `안 읽은 N개` 칩.
+- **몰입형 30초 플레이어 `#srPlayer`**: 랭플릭스식 풀스크린 다크 모달(430px · 100dvh). 사진 히어로 + 이름/연속/배지/길이 + 큰 재생 버튼 + 진행 바/시간, 오늘의 한 문장(표현 하이라이트) + 원문 보기, 표현 목록 `+ 담기`, 하단 5버튼 **0.8× · 반복 · 원음/교정 · + 표현 줍기 · 따라 말하기**(`srpCtl` — 0.8배속은 audio.playbackRate/TTS rate, 반복은 실제 재생 반복, 따라 말하기는 `speakExpr`로 녹음 흐름).
+- **잠금 상태**: 오늘 내 시리얼로그 미업로드 + 미리보기 전이면 `.srgridwrap.locked` — 2열 그리드가 블러 실루엣으로 비치고 그 위에 `+ 오늘의 순간 남기기`(srGo)와 미리보기 버튼.
+- **피드 정리**: 피드 탭의 `오늘 스터디 인증` 보드(`#chkBoard`)를 뺐다(홈 상단 `오늘 스터디` 토글에 있음) — 피드 진입 시 주간 랜덤 챌린지 → 내 스터디 방/전체 피드/길드 → 시리얼로그 그리드. 시리얼로그는 전체 피드 탭에서도 보이고 길드 탭만 숨긴다. 전체 피드 필터 문구 `SeeReal만` → `시리얼로그만`.
+- **홈 헤더 닉네임**: 스토리 링 옆 `TalkyGrow` 워드마크 → 내 닉네임(`#brandName` = `st.profile.name||'나'`, 마이에서 이름을 바꾸면 즉시 반영). 그 아래 부제는 `시리얼로그 남기기`(0장) / `오늘 시리얼로그 · N장`(1장+, 분수 없음). 홈 `#srEntry` 카드 제목도 `시리얼로그 SeeReal Log` + 안내 한 줄.
+- **홈 순서**: `homeOrder()`가 `#srEntry`를 달력 바로 위로 옮긴다 — 아직 안 했으면 `#secDay → #srEntry → #secCal`, 오늘 완료했으면 `#srEntry → #secCal → #secDay`(오늘 완료 시 달력이 먼저 오는 규칙 유지).
+- `sw.js` `VERSION = 'tgdaily-v142'`.

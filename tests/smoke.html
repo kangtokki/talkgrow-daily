@@ -37,7 +37,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:520px}
     const R={};
     R.home={question:(q('#qtext')||{}).textContent,hero:!!q('#secDay .qcard'),cta:(q('#start')||{}).textContent,srEntry:(q('#srEntry')||{}).textContent.replace(/\s+/g,' ').trim()||'',seeRealHome:!!q('#srEntry')};
     w.location.hash='#feed'; await wait(900);
-    R.feed={seeRealCards:qa('#srFeed .srcard').length,controls:qa('#srFeed .srctl button').length,board:!!q('#chkBoard .chkrow'),cards:qa('#feed .fcard').length,challenge:(q('#chkMode .ct b')||{}).textContent||'',reserve:!!q('#chkMode .chresbtn')};
+    R.feed={seeRealCards:qa('#srFeed .srtile').length,chips:qa('#srFeed .srchips button').length,board:!!q('#chkBoard'),cards:qa('#feed .fcard').length,challenge:(q('#chkMode .ct b')||{}).textContent||'',reserve:!!q('#chkMode .chresbtn')};
     w.location.hash='#words'; await wait(700);
     R.words={reviewBtn:!!q('#wReview'),list:qa('#w .pcard, #wList .pcard').length,saved:(q('#wCount')||{}).textContent};
     if(q('#wReview')&&!q('#wReview').disabled){ q('#wReview').click(); await wait(500); }
