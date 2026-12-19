@@ -133,6 +133,10 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="tgi-leaf" viewBox="0 0 24 24"><path d="M19.5 4.5c-7.8-.4-13 3.2-13 8.4 0 1.6.6 3 1.5 4.1 1.1.9 2.5 1.5 4.1 1.5 5.2 0 8.8-5.2 8.4-13z" fill="#DFF3E4" stroke="#23874D" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 19.5c3-4.2 6.4-7 10.5-9.2" fill="none" stroke="#23874D" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="tgi-trophy" viewBox="0 0 24 24"><path d="M7 3.6h10v2.2h3.2v1.6a4.2 4.2 0 0 1-3.9 4.2A5.3 5.3 0 0 1 13 14.8v2.4h3.4v2.4H7.6v-2.4H11v-2.4a5.3 5.3 0 0 1-3.3-3.2A4.2 4.2 0 0 1 3.8 7.4V5.8H7z" fill="#C8FF3D" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 6.2H5.2v1a2.6 2.6 0 0 0 2.3 2.6M17 6.2h1.8v1a2.6 2.6 0 0 1-2.3 2.6" fill="none" stroke="#2453D6" stroke-width="1.6" stroke-linecap="round"/></symbol>
  <symbol id="tgi-dice" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.4" cy="8.4" r="1.45" fill="currentColor"/><circle cx="15.6" cy="8.4" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor"/><circle cx="8.4" cy="15.6" r="1.45" fill="currentColor"/><circle cx="15.6" cy="15.6" r="1.45" fill="currentColor"/></symbol>
+ <symbol id="tgi-volume" viewBox="0 0 24 24"><path d="M4 9.4h3.2L12 5.2v13.6l-4.8-4.2H4z" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 8.5a4.9 4.9 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="#2453D6" stroke-width="1.9" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-headphones" viewBox="0 0 24 24"><path d="M4.4 13.8v-1.9a7.6 7.6 0 0 1 15.2 0v1.9" fill="none" stroke="#2453D6" stroke-width="1.9" stroke-linecap="round"/><rect x="3.4" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.7"/><rect x="16.1" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.7"/></symbol>
+ <symbol id="tgi-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="10.8" rx="3" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.2M8.8 21h6.4" fill="none" stroke="#2453D6" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-pen" viewBox="0 0 24 24"><path d="m5 19 1-4.1L16.4 4.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18z" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 6 3.2 3.2M6 14.9l3.1 3.1" fill="none" stroke="#2453D6" stroke-width="1.6" stroke-linecap="round"/><path d="m5 19 1-4.1 3.1 3.1z" fill="#FF7A2F"/></symbol>
 </svg>
 <div class="app main">
 
@@ -3750,7 +3754,7 @@ function pickExprOne(x){
  sp.onclick=()=>speakExpr(e0.en,e0.ko,x.mine?x.s.q:(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
  return {b,sp};
 }
-function feedCard(x){
+function feedCard(x,noSay){
  const m=x.m,e=x.e,card=mk('article','fcard');
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지');av.onclick=()=>openMember(m.id);
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',m.name));
@@ -3770,10 +3774,10 @@ function feedCard(x){
  card.append(listenRow(x));
  const pe=pickExprOne(x);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
- card.append(footEl(x));
+ card.append(footEl(x,noSay));
  return card;
 }
-function mineCard(x){
+function mineCard(x,noSay){
  const s=x.s,t=(s.takes&&s.takes[0])||{},card=mk('article','fcard mine');
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label','내 영어 페이지');av.onclick=()=>openMember('me');
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
@@ -3794,7 +3798,7 @@ function mineCard(x){
  card.append(listenRow(x));
  const pe=pickExprOne(x);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
- card.append(footEl(x));
+ card.append(footEl(x,noSay));
  return card;
 }
 // 2모드 음성 플레이어: 🎧 멤버 음성(내 카드는 내 녹음) / ✨ 교정 음성(기기 TTS)
@@ -3864,7 +3868,7 @@ function exprRows(x){
  });
  return box;
 }
-function footEl(x){
+function footEl(x,noSay){
  const f=mk('div','fact'),id=x.id,base=x.mine?{}:(x.e||{}),myr=st.social.reactions[id]||{};
  [['clap','👏'],['fire','🔥']].forEach(([k,emo])=>{
   const b=mk('button','react'+(myr[k]?' on':''));
@@ -3873,9 +3877,9 @@ function footEl(x){
   b.onclick=()=>{const r=st.social.reactions[id]=st.social.reactions[id]||{};if(r[k])delete r[k];else r[k]=1;saveSt();const on=!!r[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=String((base[k]||0)+(on?1:0))};
   f.append(b);
  });
- const say=mk('button','fsay','🎙️ 나도 이 주제로 말하기');
- say.onclick=()=>{feedTopic={q:x.mine?x.s.q:x.e.q,c:x.mine?'내 기록':(x.m.name+' 피드')};pmode='q';startFlow(false)};
- f.append(say);
+ if(!noSay){const say=mk('button','fsay','🎙️ 나도 이 주제로 말하기');
+  say.onclick=()=>{feedTopic={q:x.mine?x.s.q:x.e.q,c:x.mine?'내 기록':(x.m.name+' 피드')};pmode='q';startFlow(false)};
+  f.append(say)}
  return f;
 }
 // 친구 영어 페이지: 토끼 · 연속 · 이번 달 잔디 · 사진 일기 3열 · 음성 일기
@@ -4303,7 +4307,8 @@ function recapPanel(s,open){
  const takes=s.takes||[],t=takes[0]||{};
  const box=mk('div','recap');
  const h=mk('div','rh');
- h.append(mk('span','rico','🎧'),mk('b',null,'내 녹음 · 교정 피드백'));
+ const rico=mk('span','rico');rico.innerHTML=TGI('headphones');
+ h.append(rico,mk('b',null,'내 녹음 · 교정 피드백'));
  if(s.noCert)h.append(mk('small',null,((t.text||'').match(/[A-Za-z']+/g)||[]).length?'15단어 미만 · 인증 아님':'인식된 말 없음 · 인증 아님'));
  else if(takes.length>1)h.append(mk('small',null,takes.length+'개 중 1개'));
  const body=mk('div','blk');
@@ -4329,48 +4334,134 @@ function recapPanel(s,open){
   if(fix)f.append(mk('p',null,fix));
   if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
    if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
-  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐 🐰'));
-  if(praise)f.append(mk('p','pr','💬 '+praise));
+  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
+  if(praise)f.append(mk('p','pr','“'+praise+'”'));
  }
  body.append(f);
  const cta=mk('div','rcta');
- if(noCert){const retry=mk('button','pri2','🎙 다시 말하기');retry.onclick=()=>{renderHome();setTimeout(()=>startFlow(false),80)};cta.append(retry)}
- const again=mk('button',noCert?null:'pri2','🎧 다시 듣기');
+ if(noCert){const retry=mk('button','pri2');retry.innerHTML=TGI('mic');retry.append(' 다시 말하기');retry.onclick=()=>{renderHome();setTimeout(()=>startFlow(false),80)};cta.append(retry)}
+ const again=mk('button',noCert?null:'pri2');again.innerHTML=TGI('headphones');again.append(' 다시 듣기');
  again.onclick=()=>{const pb=body.querySelector('.mini button');if(pb)pb.click()};
  cta.append(again);
  if(!noCert){
   const ph=(ai&&ai.phrases&&ai.phrases[0])||null;
-  if(ph){const sp=mk('button',null,'🎙 이 표현으로 말하기');sp.onclick=()=>speakExpr(ph.en,ph.ko,s.q,'내 기록');cta.append(sp)}
-  const rd=mk('button',null,'✍️ 내 말 다시 보기');rd.onclick=()=>openDone(s,false);cta.append(rd);
+  if(ph){const sp=mk('button',null);sp.innerHTML=TGI('mic');sp.append(' 이 표현으로 말하기');sp.onclick=()=>speakExpr(ph.en,ph.ko,s.q,'내 기록');cta.append(sp)}
+  const rd=mk('button',null);rd.innerHTML=TGI('pen');rd.append(' 내 말 다시 보기');rd.onclick=()=>openDone(s,false);cta.append(rd);
  }
  body.append(cta);
  box.append(body);
  return box;
 }
+// v139: 날짜 상세 시도 선택 상태와 도우미들
+let dqPick={},srPick={};
+const attWords=t=>((t&&t.text||'').match(/[A-Za-z']+/g)||[]).length;
+function dayAttempts(grp){const a=[];grp.forEach(s=>(s.takes||[]).forEach((t,ti)=>a.push({s,t,ti})));return a}
+// 한 시도의 녹음 재생 · 받아쓰기 · 교정 피드백 · 내 답변 보러 가기 (recapPanel 과 같은 데이터 규칙)
+function dayAttemptBody(s,t,ti,opts={}){
+ const b=mk('div','recap att-body');
+ b.append(miniPlayer(t));
+ const orig=(t.text||'').trim(),wc=attWords(t),noCert=!!s.noCert||wc<15;
+ let statLine=`단어 ${wc} · ${fmt(t.secs||0)}`;
+ try{if(orig&&!noCert){const r=coach(orig,t.secs||1,s.mode,s.q,(t.segments||[]));statLine=`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`}}catch(e){}
+ const meta=mk('div','att-meta');if(opts.label)meta.append(mk('b',null,opts.label));meta.append(mk('span','csum',statLine));b.append(meta);
+ const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));b.append(o);
+ const ai=t.ai||null;
+ let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
+ if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
+ else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
+ if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼까?'))}
+ else{
+  if(fix)f.append(mk('p',null,fix));
+  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
+  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
+  if(praise)f.append(mk('p','pr','“'+praise+'”'));
+ }
+ b.append(f);
+ const goB=mk('button','att-go');goB.type='button';goB.innerHTML=TGI('pen');goB.append(' 내 답변 보러 가기 ›');
+ goB.setAttribute('aria-label',`${opts.label||''} 내 답변 보러 가기`);goB.onclick=()=>openDone(s,false,null,ti);
+ b.append(goB);
+ return b;
+}
 function dayDetail(el,k,nav,home){
  el.textContent='';const tk=todayKey(),d=kd(k),e=econ(),ss=sessions.filter(x=>x.date===k&&x.takes&&x.takes.length).sort((a,b)=>a.ts-b.ts);
  const h=mk('div','dyh');h.append(mk('b',null,`${d.getMonth()+1}월 ${d.getDate()}일 (${WDK[d.getDay()]})`));
- if(e.rec[k]){h.append(mk('span','dchip stk',`🔥 연속 ${e.runAt[k]}일째`));const c=(e.parts[k]||[]).reduce((a,x)=>a+x[1],0);if(c)h.append(mk('span','dchip coin',`🥕 +${c}`))}
+ if(e.rec[k]){const c1=mk('span','dchip stk');c1.innerHTML=TGI('flame');c1.append(` 연속 ${e.runAt[k]}일째`);h.append(c1);const c=(e.parts[k]||[]).reduce((a,x)=>a+x[1],0);if(c){const c2=mk('span','dchip coin');c2.innerHTML=HV_CARROT;c2.append(` +${c}`);h.append(c2)}}
  if(nav){const n=mk('span','nav'),pv=mk('button'),nx=mk('button');pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=k>=tk;pv.onclick=()=>pickDay(kOf(dnum(k)-1));nx.onclick=()=>pickDay(kOf(dnum(k)+1));n.append(pv,nx);h.append(n)}
  if(home){h.firstChild.remove();if(h.childNodes.length)el.append(h)}else el.append(h);
  if(!ss.length){const r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:k===tk?null:'sleepy',still:true});
   if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
-  else r.append(mk('span',null,st.shop.shieldDays.includes(k)?'🛡 이날은 쉬었지만 방패로 연속을 지켰어':'이날은 쉬었어'));
+  else if(st.shop.shieldDays.includes(k)){const sp=mk('span');sp.innerHTML=TGI('shield');sp.append(' 이날은 쉬었지만 방패로 연속을 지켰어');r.append(sp)}
+  else r.append(mk('span',null,'이날은 쉬었어'));
   el.append(r);return}
- ss.forEach(s=>{
-  const isP0=s.kind==='photo'||s.kind==='seereal';
-  const qt0=s.kind==='seereal'?'SeeReal · 오늘의 순간 30초':isP0?(s.prompts||[]).join(' '):s.q;
-  if(home){
-   const w=mk('div','hrec'),ql=mk('div','hqline');
-   ql.append(mk('span','lb',isP0?(s.kind==='seereal'?'SEEREAL · 30초':'PHOTO JOURNAL'):"TODAY'S QUESTION"));
-   const qp=mk('p',null,qt0||'오늘의 순간');qp.classList.toggle('long',(qt0||'').length>64);ql.append(qp);
-   const lsn=mk('button','act ghost2','🔊 질문 듣기');lsn.onclick=()=>sayUS(qt0,null,lsn);
-   ql.append(lsn);w.append(ql);
-   if(isP0&&s.photo){const ph=new Image();ph.className='hph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';w.append(ph)}
-   w.append(recapPanel(s,k===tk));
-   el.append(w);return;
+ if(!home)return dayTalk(el,ss);
+ // ---- v139: 달력 날짜 상세 (home) ----
+ // 1) 데일리 말하기: 같은 질문은 카드 1개 + 1~N차 시도 탭 (같은 날 여러 번 쌓이지 않게)
+ const daily=ss.filter(s=>s.kind!=='seereal'&&s.kind!=='photo'),seereals=ss.filter(s=>s.kind==='seereal'),photos=ss.filter(s=>s.kind==='photo');
+ const groups=new Map();daily.forEach(s=>{const gk=qKey(s.q);if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push(s)});
+ groups.forEach(grp=>{
+  const atts=dayAttempts(grp);if(!atts.length)return;
+  const key=k+'|'+qKey(grp[0].q);let sel=dqPick[key];if(sel==null||sel>=atts.length)sel=atts.length-1;dqPick[key]=sel;
+  const w=mk('div','hrec dqgrp'),ql=mk('div','hqline');
+  ql.append(mk('span','lb',"TODAY'S QUESTION"));
+  const qp=mk('p',null,grp[0].q||'오늘의 질문');qp.classList.toggle('long',(grp[0].q||'').length>64);ql.append(qp);
+  const lsn=mk('button','act ghost2');lsn.type='button';lsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';
+  lsn.setAttribute('aria-label','질문 듣기');lsn.onclick=()=>sayUS(grp[0].q,null,lsn);ql.append(lsn);w.append(ql);
+  const tabs=mk('div','att-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','시도 선택');
+  atts.forEach((a,i)=>{const b=mk('button','att-tab'+(i===sel?' on':''),`${i+1}차 시도`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===sel));
+   b.onclick=()=>{if(dqPick[key]===i)return;dqPick[key]=i;dayDetail(el,k,nav,home)};tabs.append(b)});
+  w.append(tabs);
+  if(atts.length>1){const wc=atts.map(a=>attWords(a.t)),g=mk('div','att-growth');
+   g.append(mk('span','ag-lb','성장 기록'),mk('b',null,`1차 ${wc[0]}단어`),mk('i',null,'→'),mk('b',null,`${atts.length}차 ${wc[wc.length-1]}단어`));
+   const diff=wc[wc.length-1]-wc[0];if(diff)g.append(mk('em',diff>0?'up':'down',(diff>0?'+':'−')+Math.abs(diff)+'단어'));
+   w.append(g)}
+  const cur=atts[sel];
+  w.append(dayAttemptBody(cur.s,cur.t,cur.ti,{label:`${sel+1}차 시도`}));
+  el.append(w);
+ });
+ // 2) SeeReal: 1장은 크게, 2~5장은 한눈에 보는 그리드 + 선택한 사진의 30초 상세
+ if(seereals.length){
+  const key=k+'|sr';let sel=srPick[key];if(sel==null||sel>=seereals.length)sel=seereals.length-1;srPick[key]=sel;
+  const w=mk('div','hrec srgrp'),head=mk('div','srg-h');
+  const hic=mk('span','srg-ic'),him=new Image();him.src='assets/rabbit/seereal.png';him.alt='';hic.append(him);
+  const htx=mk('div','srg-tx');htx.append(mk('span','lb','SEEREAL · 오늘의 순간 30초'),mk('b',null,seereals.length===1?'오늘의 순간 한 장':'오늘의 순간 '+seereals.length+'장'));
+  const hlsn=mk('button','act ghost2');hlsn.type='button';hlsn.setAttribute('aria-label','SeeReal 질문 듣기');
+  hlsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';hlsn.onclick=()=>sayUS(SR_PROMPT,null,hlsn);
+  head.append(hic,htx,hlsn);w.append(head);
+  if(seereals.length===1){const fig=mk('div','srg-solo'),im=new Image();im.src=photoUrl(seereals[0]);im.alt='SeeReal 오늘의 순간';fig.append(im);w.append(fig)}
+  else{
+   const grid=mk('div','srg-grid n'+Math.min(seereals.length,5));
+   seereals.slice(0,5).forEach((s,i)=>{const b=mk('button','srg-tile'+(i===sel?' on':''));b.type='button';b.setAttribute('aria-pressed',String(i===sel));b.setAttribute('aria-label',`SeeReal ${i+1}번째 사진 보기`);
+    const im=new Image();im.src=photoUrl(s);im.alt='';im.loading='lazy';b.append(im,mk('span','srg-n',String(i+1)));
+    b.onclick=()=>{if(srPick[key]===i)return;srPick[key]=i;dayDetail(el,k,nav,home)};grid.append(b)});
+   w.append(grid);
   }
+  const cur=seereals[sel]||seereals[0],det=mk('div','srg-det');
+  const dtop=mk('div','srg-dtop');dtop.append(mk('b',null,seereals.length>1?`${sel+1}번째 사진 · 30초 녹음`:'30초 녹음'));
+  det.append(dtop,dayAttemptBody(cur,cur.takes[0]||{},0,{}));
+  w.append(det);el.append(w);
+ }
+ // 3) 사진 일기 (Photo Journal)
+ photos.forEach(s=>{
+  const qt0=(s.prompts||[]).join(' '),w=mk('div','hrec'),ql=mk('div','hqline');
+  ql.append(mk('span','lb','PHOTO JOURNAL'));
+  const qp=mk('p',null,qt0||'오늘의 순간');qp.classList.toggle('long',(qt0||'').length>64);ql.append(qp);
+  const lsn=mk('button','act ghost2');lsn.type='button';lsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';lsn.setAttribute('aria-label','질문 듣기');lsn.onclick=()=>sayUS(qt0,null,lsn);ql.append(lsn);w.append(ql);
+  if(s.photo){const ph=new Image();ph.className='hph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';w.append(ph)}
+  w.append(dayAttemptBody(s,s.takes[0]||{},0,{}));el.append(w);
+ });
+ if(k===tk){
+  const shq=mk('button','shq day-shq');shq.type='button';
+  const n=sameQuestionData(currentQuestion()).total;
+  shq.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span>';
+  shq.append(mk('b',null,`같은 질문 멤버 답변 ${n}개 보기`),mk('span','arw','›'));shq.onclick=openShqSheet;el.append(shq);
+  const b=mk('button','btn ghost dmore2');b.innerHTML=TGI('mic');b.append(' 한 번 더 말하기');b.onclick=()=>{againOpen=true;renderRec();requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'center'}))};el.append(b);
+ }
+}
+// 예전 기록 탭 말풍선 보기 (지금은 home 만 쓰지만 남겨 둔다)
+function dayTalk(doc,el,ss){
+ ss.forEach(s=>{
   const isP=s.kind==='photo'||s.kind==='seereal',t=mk('div','talk'),qb=mk('div','qb'),av=mk('span','av'),im=new Image();im.src=RABBIT_IMG;im.alt='';av.append(im);
   const bub=mk('div','bub');
   if(isP&&s.photo){const ph=new Image();ph.className='ph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';bub.append(ph)}
@@ -4383,7 +4474,6 @@ function dayDetail(el,k,nav,home){
    if(txt){const r=coach(txt,tk0.secs||1,s.mode,isP?(s.prompts||[]).join(' '):s.q,tk0.segments),c=mk('span','csum');c.append(`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`);if(r.unf&&r.unf.length)c.append(' · ',mk('em',null,`끝나지 않은 문장 ${r.unf.length}`));ab.append(c)}
    t.append(ab)});
   const more=mk('button','dmore','피드백 보기 ›');more.onclick=()=>openDone(s,false);t.append(more);el.append(t)});
- if(home&&k===tk){const b=mk('button','btn ghost dmore2','🎙 한 번 더 말하기');b.onclick=()=>{againOpen=true;renderRec();requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'center'}))};el.append(b)}
 }
 document.querySelectorAll('.cvseg button').forEach(b=>b.onclick=()=>{st.ui=st.ui||{};st.ui.calView=b.dataset.cv;saveSt();cvMenu(false);renderCal();renderRec()});
 const cvMenu=o=>{$('#cvMenu').hidden=!o;$('#cvBtn').setAttribute('aria-expanded',String(o))};
@@ -4733,8 +4823,8 @@ function cancel(){
 
 // ================= done =================
 const audio=new Audio();let curUrl=null,ds=null,ti=0;
-function openDone(s,fresh,before){
- ds=s;ti=s.takes.length-1;aiState.err='';
+function openDone(s,fresh,before,takeIdx){
+ ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}`;$('.fq').open=false;
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
@@ -6197,31 +6287,50 @@ function renderShqChip(){
  const txt=`같은 질문 멤버 답변 ${n}개 보기`;
  b.textContent=txt; chip.setAttribute('aria-label',txt);
 }
+// v139: 오늘 데일리 말하기(질문 답변)를 인증 완료했는지 — 멤버 답변은 오늘 내가 먼저 말해야 열린다
+const todayDailyDone=()=>sessions.some(s=>s.date===todayKey()&&s.takes&&s.takes.length&&!s.noCert&&s.kind!=='seereal'&&s.kind!=='photo');
+function openShqSheet(){
+ feedQ=currentQuestion();
+ document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd==='room')));
+ feedMode='room'; go('feed');
+ setTimeout(()=>{ const el=$('#feedList'); if(el)el.scrollIntoView({behavior:smooth(),block:'start'}) },140);
+}
 function renderSharedList(box){
  const {sq,list,mine,total}=sharedFeed();
- if(!sq){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어요')); return }
+ if(!sq){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
+ const locked=!todayDailyDone();
  const b=mk('div','card shban'), top=mk('div','shbantop');
  top.append(mk('span','kick2','같은 질문 · 지금 나의 질문'));
  const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
  x.onclick=()=>{ feedQ=null; renderFeed() };
  top.append(x);
- b.append(top,mk('p','shq2',sq.q),
-  mk('p','small',total?`멤버 ${list.length}명이 이 질문으로 말했어요 · 답변 ${total}개`+(mine.length?` (내 답변 ${mine.length}개 포함)`:'')+'. 표현을 담고, 바로 말해 보세요':'아직 이 질문으로 말한 멤버가 없어요. 먼저 말하고 답변을 남겨 보세요'));
- const goB=mk('button','btn pri block','🎙 이 질문으로 나도 말하기');
- goB.onclick=()=>{ srTarget=null; feedTopic={q:sq.q,c:'같은 질문'}; pmode='q'; againOpen=true; renderRec(); startFlow(false) };
- b.append(goB); box.append(b);
- if(mine.length)mine.forEach(x2=>box.append(mineCard(x2)));
- list.forEach(x2=>box.append(feedCard(x2)));
+ b.append(top,mk('p','shq2',sq.q));
+ const sub=mk('div','shsub');
+ if(!locked&&total)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어`),mk('p',null,'표현을 담고, 바로 말해 봐!'));
+ else if(!locked)sub.append(mk('p',null,'아직 이 질문으로 말한 멤버가 없어. 먼저 말하고 답변을 남겨 봐!'));
+ if(sub.childNodes.length)b.append(sub);box.append(b);
+ if(locked){
+  // v139: 오늘 내 답변 전에는 멤버 답변을 잠가 둔다 (블러 미리보기 + 잠금 안내)
+  const lk=mk('div','card shlock'),bl=mk('div','shlockblur');bl.setAttribute('aria-hidden','true');
+  for(let i=0;i<3;i++){const c=mk('div','shlb');c.append(mk('i'),mk('i'));bl.append(c)}
+  lk.append(bl);
+  const cap=mk('div','shlockcap'),ic=mk('span','shlockic');ic.innerHTML=TGI('lock');
+  cap.append(ic,mk('b',null,'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'));
+  const goB=mk('button','btn pri');goB.type='button';goB.innerHTML=TGI('mic');goB.append(' 오늘 내 답변 먼저 말하기');
+  goB.onclick=()=>{ feedQ=null; go('home'); setTimeout(()=>{ pmode='q'; againOpen=true; renderRec(); startFlow(false) },200) };
+  cap.append(goB);lk.append(cap);box.append(lk);
+  const end=mk('button','btn ghost block shclose','전체 피드 보기');
+  end.onclick=()=>{ feedQ=null; renderFeed() };
+  box.append(end);
+  return;
+ }
+ if(mine.length)mine.forEach(x2=>box.append(mineCard(x2,true)));
+ list.forEach(x2=>box.append(feedCard(x2,true)));
  const end=mk('button','btn ghost block shclose','전체 피드 보기');
  end.onclick=()=>{ feedQ=null; renderFeed() };
  box.append(end);
 }
-$('#shqChip').onclick=()=>{
- feedQ=currentQuestion();
- document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd==='room')));
- feedMode='room'; go('feed');
- setTimeout(()=>{ const el=$('#feedList'); if(el)el.scrollIntoView({behavior:smooth(),block:'start'}) },140);
-};
+$('#shqChip').onclick=openShqSheet;
 
 // ---------- 표현 → 바로 말하기 ----------
 function speakExpr(en,ko,q,c){
@@ -6622,7 +6731,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const rp=recapPanel(s,true);document.body.append(rp);
    res.recapPraise=rp.innerText.includes('오늘은 크게 고칠 거 없었어');
    res.recapGuide=rp.innerText.includes('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');
-   res.recapRetry=!![...rp.querySelectorAll('button')].find(x=>x.textContent.trim()==='🎙 다시 말하기');
+   res.recapRetry=!![...rp.querySelectorAll('button')].find(x=>/다시 말하기/.test(x.textContent));
    rp.remove();
    return res;
   },
@@ -6632,9 +6741,12 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    startFlow=real;$('#saved').hidden=true;document.body.style.overflow='';renderHome();
    return n;
   },
+  demo17(){return seedDemo17(true).then(n=>{renderHome();toast('12월 17일 예시 '+(n||0)+'개를 넣었어')})},
+  state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
+  setQ(q){const i=QS.findIndex(x=>x.q===q);if(i>=0){st.today={date:todayKey(),qid:i,rerolled:false,origQid:null,restored:false};saveSt();renderHome()}return i},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬어가기 0/2',()=>tgDebug.restUsed(2)],['쉬어가기 1/2',()=>tgDebug.restUsed(1)],['쉬어가기 2/2',()=>tgDebug.restUsed(0)],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬어가기 0/2',()=>tgDebug.restUsed(2)],['쉬어가기 1/2',()=>tgDebug.restUsed(1)],['쉬어가기 2/2',()=>tgDebug.restUsed(0)],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  document.body.append(pnl);
  if(location.hash==='#poses'){ // 10레벨 × 표정 6종 한눈에 보기
@@ -6642,7 +6754,90 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   STAGES.forEach((x,i)=>[null,'rec','carrot','levelup','sleepy','sad'].forEach(p=>{const c=mk('div');c.style.cssText='text-align:center;font-size:11px;font-weight:800';const b=mk('div');b.style.cssText='width:100%;aspect-ratio:1';b.innerHTML=rabbitView({level:i,mood:p,still:true});c.append(b,mk('div',null,`Lv.${i+1} ${p||'idle'}`));g.append(c)}));
   document.body.append(g)}
 }
-idb.all().then(all=>{sessions=all||[];loaded=true;migrateCarrots();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+// v139: ?debug=1 예시 데이터 — 12월 17일 데일리 말하기 5차 시도 + SeeReal 5장 (실제 기록과 분리된 debug 저장소에만)
+async function seedDemo17(force){
+ if(!DEBUG)return 0;
+ const k17='2026-12-17',pre='demo17-';
+ if(!force&&sessions.some(s=>s.id&&s.id.indexOf(pre)===0))return 0;
+ if(force){const old=sessions.filter(s=>s.id&&s.id.indexOf(pre)===0);old.forEach(s=>idb.del(s.id));sessions=sessions.filter(s=>!(s.id&&s.id.indexOf(pre)===0))}
+ const ts=(h,m)=>new Date(2026,11,17,h,m,0,0).getTime();
+ const DQ="What do you usually talk about with your friends?",CAT='나와 일상';
+ const dq=[
+  {h:7,m:30,secs:18,
+   text:"I usually talk about our weekends and food. Sometimes we talk about work, but not too much.",
+   corrected:"I usually talk with my friends about our weekends and food. Sometimes we talk about work, but not too much.",
+   item:{me:"talk about our weekends",fix:"talk with my friends about our weekends",ko:"누구와 이야기하는지 with my friends를 넣어 봐"},
+   phrase:{en:"talk with my friends",ko:"친구들과 이야기하다",pos:"동사",kind:"구"},
+   praise:"첫 시도치고 핵심을 바로 말했어! 다음엔 누구와 이야기하는지도 넣어 봐."},
+  {h:12,m:40,secs:30,
+   text:"I usually talk with my friends about our weekends and what we ate. Sometimes we talk about work, but we try not to talk about it too much because it is stressful.",
+   corrected:"I usually talk with my friends about our weekends and what we ate. Sometimes we talk about work, but we try not to talk about it too much because it's stressful.",
+   item:{me:"because it is stressful",fix:"because it's stressful",ko:"말할 때는 it's처럼 줄여 말하면 더 자연스러워"},
+   phrase:{en:"what we ate",ko:"우리가 먹은 것",pos:"명사",kind:"구"},
+   praise:"먹은 것까지 넣으니 훨씬 생생해졌어!"},
+  {h:16,m:10,secs:40,
+   text:"I usually talk with my friends about our weekends, food, and small things that happened. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we talk about trips we want to take together.",
+   corrected:"I usually talk with my friends about our weekends, food, and small things that happened. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we've been talking about trips we want to take together.",
+   item:{me:"Lately we talk about trips",fix:"Lately we've been talking about trips",ko:"요즘 계속 이어지는 일은 have been -ing로 말해"},
+   phrase:{en:"take a trip",ko:"여행을 떠나다",pos:"동사",kind:"구"},
+   praise:"세 문장으로 늘었어! 최근 이야기를 꺼낸 것도 좋아."},
+  {h:19,m:5,secs:50,
+   text:"I usually talk with my friends about our weekends, food, and small things that happened during the week. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we've been talking about trips we want to take together, like a short beach trip in spring. It's fun because we always come up new ideas.",
+   corrected:"I usually talk with my friends about our weekends, food, and small things that happened during the week. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we've been talking about trips we want to take together, like a short beach trip in spring. It's fun because we always come up with new ideas.",
+   item:{me:"we always come up new ideas",fix:"we always come up with new ideas",ko:"~을 떠올리다는 come up with로 써"},
+   phrase:{en:"come up with",ko:"~을 떠올리다",pos:"동사",kind:"구"},
+   praise:"이유와 예시를 넣어서 대화하듯 자연스러워졌어!"},
+  {h:21,m:30,secs:58,
+   text:"I usually talk with my friends about our weekends, food, and small things that happened during the week. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we've been talking about trips we want to take together, like a short beach trip in spring. It's fun because we always come up with new ideas, and I look forward our talks.",
+   corrected:"I usually talk with my friends about our weekends, food, and small things that happened during the week. Sometimes we talk about work, but we try not to talk about it too much because it's stressful. Lately we've been talking about trips we want to take together, like a short beach trip in spring. It's fun because we always come up with new ideas, and I look forward to our talks.",
+   item:{me:"I look forward our talks",fix:"I look forward to our talks",ko:"~을 기대하다는 look forward to로 써"},
+   phrase:{en:"look forward to",ko:"~을 기대하다",pos:"동사",kind:"구"},
+   praise:"다섯 번 만에 17단어에서 70단어로! 이유와 예시까지 갖춘 완성형 답변이야."}
+ ];
+ const out=[];
+ dq.forEach((x,i)=>{const text=x.text,t={blob:null,mime:'audio/webm',secs:x.secs,text,segments:[],ts:ts(x.h,x.m),
+   ai:{text,corrected:x.corrected,items:[x.item],phrases:x.phrase?[x.phrase]:[],praise:x.praise,ts:ts(x.h,x.m)}};
+  out.push({id:pre+'d'+(i+1),date:k17,ts:ts(x.h,x.m),qid:null,c:CAT,q:DQ,mode:60,takes:[t],words:attWords(t),noCert:false});
+ });
+ const srs=[
+  {h:8,m:10,secs:27,img:'assets/social/coffee.webp',
+   text:"Right now I'm sitting by the window with a warm latte. The rain is tapping on the glass, and it makes me feel calm. I want to finish my book before noon.",
+   corrected:"Right now I'm sitting by the window with a warm latte. Rain is tapping on the glass, and it makes me feel calm. I want to finish my book before noon.",
+   item:{me:"The rain is tapping",fix:"Rain is tapping",ko:"바로 눈앞의 풍경을 말할 때는 The를 빼도 자연스러워"},
+   phrase:{en:"by the window",ko:"창가에",pos:"부사",kind:"구"},praise:"창가 풍경을 바로 떠올려 말한 게 좋아!"},
+  {h:12,m:20,secs:29,img:'assets/social/breakfast.webp',
+   text:"This is my breakfast this morning: toast with butter, strawberries, and a glass of milk. I usually eat quickly, but today I am taking my time. A slow morning makes the whole day better.",
+   corrected:"This is my breakfast this morning: toast with butter, strawberries, and a glass of milk. I usually eat quickly, but today I'm taking my time. A slow morning makes the whole day better.",
+   item:{me:"today I am taking my time",fix:"today I'm taking my time",ko:"입으로 말할 때는 I'm으로 줄여 말해"},
+   phrase:{en:"take my time",ko:"천천히 하다",pos:"동사",kind:"구"},praise:"아침 식탁이 눈에 그려지는 설명이었어!"},
+  {h:15,m:5,secs:30,img:'assets/social/river.webp',
+   text:"I'm walking by the river with my dog. The trees are yellow and the air is fresh. My dog keeps looking back at me, so we are walking slowly. This is my favorite part of autumn.",
+   corrected:"I'm walking by the river with my dog. The trees are yellow and the air is fresh. My dog keeps looking back at me, so we're walking slowly. This is my favorite part of autumn.",
+   item:{me:"so we are walking slowly",fix:"so we're walking slowly",ko:"we are도 we're로 줄여 말하면 더 자연스러워"},
+   phrase:{en:"look back at",ko:"뒤돌아보다",pos:"동사",kind:"구"},praise:"강가 산책 풍경이 생생하게 느껴져!"},
+  {h:18,m:40,secs:28,img:'assets/social/street.webp',
+   text:"It is raining on the street, so everyone is walking fast with umbrellas. I am waiting for the bus after work. The city looks a little different when it is wet, but I like the lights.",
+   corrected:"It's raining on the street, so everyone is walking fast with umbrellas. I'm waiting for the bus after work. The city looks a little different when it's wet, but I like the lights.",
+   item:{me:"I am waiting for the bus",fix:"I'm waiting for the bus",ko:"지금 하고 있는 일은 I'm -ing로 말해"},
+   phrase:{en:"wait for the bus",ko:"버스를 기다리다",pos:"동사",kind:"구"},praise:"비 오는 거리 분위기를 잘 담았어!"},
+  {h:22,m:10,secs:30,img:'assets/social/night.webp',
+   text:"It is late at night, and I am still at my desk with my laptop and a cup of tea. I am writing down three things from today. It is quiet, and I feel peaceful.",
+   corrected:"It's late at night, and I'm still at my desk with my laptop and a cup of tea. I'm writing down three things from today. It's quiet, and I feel peaceful.",
+   item:{me:"It is late at night",fix:"It's late at night",ko:"It's로 줄여 말하면 회화가 훨씬 자연스러워"},
+   phrase:{en:"write down",ko:"적어 내려가다",pos:"동사",kind:"구"},praise:"하루의 끝을 차분하게 잘 표현했어!"}
+ ];
+ for(let i=0;i<srs.length;i++){
+  const x=srs[i];let blob=null;
+  try{const r=await fetch(x.img);if(r.ok)blob=await r.blob()}catch(e){}
+  if(!blob)continue;
+  const text=x.text,t={blob:null,mime:'audio/webm',secs:x.secs,text,segments:[],ts:ts(x.h,x.m),
+   ai:{text,corrected:x.corrected,items:[x.item],phrases:x.phrase?[x.phrase]:[],praise:x.praise,ts:ts(x.h,x.m)}};
+  out.push({id:pre+'sr'+(i+1),date:k17,ts:ts(x.h,x.m),qid:null,kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[t],words:attWords(t),noCert:false});
+ }
+ out.forEach(s=>{sessions=[s,...sessions];persist(s)});
+ return out.length;
+}
+idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();loaded=true;migrateCarrots();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -7900,6 +8095,81 @@ body{color:var(--ink)}
  .qcard .qtext{font-size:30px}
  .qtext.long{font-size:26px}
 }
+
+/* ==========================================================================
+   v139 (2026-12-19): 달력 날짜 상세 개편
+   - 데일리 말하기: 같은 질문은 TODAY'S QUESTION 카드 1개 + 1~N차 시도 탭 + 성장 기록 + 선택한 시도 상세
+   - SeeReal: 사진 1장은 크게, 2~5장은 한눈에 보는 그리드 + 선택한 사진의 30초 상세
+   - 말하기 시작 버튼 50px·15.5px·마이크 19px (은진님 "조금만 더 키워줘")
+   - 같은 질문 멤버 답변 잠금 카드
+   ========================================================================== */
+#secDay #start{min-height:50px;font-size:15.5px;font-weight:800;gap:8px}
+#secDay #start .i{width:19px;height:19px;stroke-width:2.2}
+
+/* 날짜 상세 안 공통 아이콘 */
+.dchip{display:inline-flex;align-items:center;gap:4px}
+.dchip .tgi{font-size:14px}
+.dchip .hvcarrot{width:15px;height:15px}
+.dyh .rest .tgi{font-size:17px;vertical-align:-3px}
+.dayv .hrec{margin-top:14px}
+.hqline .act.ghost2{display:inline-flex;align-items:center;gap:6px}
+.hqline .act.ghost2 .radio{width:20px;height:17px;flex:none}
+.hqline .act.ghost2 .tgi{font-size:15px}
+
+/* 시도 탭 · 성장 기록 · 선택한 시도 상세 */
+.att-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.att-tab{min-height:34px;padding:0 9px;border-radius:999px;background:#F3ECE0;color:#565048;font-size:11.5px;font-weight:800;letter-spacing:-.03em;border:1.5px solid transparent;white-space:nowrap}
+.att-tab.on{background:#2453D6;color:#fff;border-color:#111827;box-shadow:0 2px 0 #111827}
+.att-growth{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;font-weight:800;color:#565048;background:#FBF1D9;border-radius:999px;padding:6px 12px;justify-self:start}
+.att-growth .ag-lb{color:#8A8271;font-weight:800;margin-right:2px}
+.att-growth b{color:#111827;font-weight:800}
+.att-growth i{font-style:normal;color:#2453D6;font-weight:900}
+.att-growth em{font-style:normal;color:#2453D6;font-weight:900;margin-left:2px}
+.att-body .att-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.att-body .att-meta b{font-size:12.5px;font-weight:900;color:#111827}
+.att-body .csum{font-size:11.5px;font-weight:800;color:var(--mute);background:var(--mist);border:1px solid #EFE6D3;border-radius:999px;padding:3px 9px}
+.att-go{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:999px;border:1.5px solid #111827;background:#fff;box-shadow:0 2px 0 #111827;font-size:13px;font-weight:800;color:#111827}
+.att-go .tgi{font-size:15px}
+.att-go:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+
+/* SeeReal 사진 그리드 + 선택한 사진 상세 */
+.srgrp .srg-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:20px;background:var(--surface);box-shadow:var(--card-sh3);border:1.5px solid #111827}
+.srg-ic{width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(160deg,#FFF3D9,#FFE6C7);display:grid;place-items:center;overflow:hidden}
+.srg-ic img{width:34px;height:34px;object-fit:contain;display:block}
+.srg-tx{flex:1;min-width:0;display:grid;gap:1px}
+.srg-tx .lb{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--blue)}
+.srg-tx b{font-size:15px;font-weight:900;color:#111827;letter-spacing:-.02em}
+.srg-h .act.ghost2{display:inline-flex;align-items:center;gap:5px;background:#F3ECE0;border:0;color:#565048;font-size:11.5px;font-weight:800;padding:8px 11px;border-radius:999px;white-space:nowrap}
+.srg-h .act.ghost2 .radio{width:18px;height:15px}
+.srg-solo{border-radius:20px;overflow:hidden;border:1.5px solid #111827;box-shadow:0 3px 0 #111827;background:#000}
+.srg-solo img{display:block;width:100%;aspect-ratio:1/1;max-height:330px;object-fit:cover}
+.srg-grid{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.srg-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srg-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srg-tile{position:relative;display:block;padding:0;border:1.5px solid #111827;border-radius:14px;overflow:hidden;background:#F3ECE0;aspect-ratio:1/1;box-shadow:0 2px 0 rgba(17,24,39,.9)}
+.srg-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.srg-tile .srg-n{position:absolute;left:6px;top:6px;min-width:20px;height:20px;border-radius:999px;background:rgba(255,255,255,.92);color:#111827;font-size:10.5px;font-weight:900;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums}
+.srg-tile.on{border-color:#2453D6;box-shadow:0 0 0 2px #2453D6,0 3px 0 #111827}
+.srg-tile.on .srg-n{background:#2453D6;color:#fff}
+.srg-det{display:grid;gap:8px}
+.srg-dtop{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#565048;padding:2px 2px 0}
+
+/* 같은 질문 멤버 답변: 반말 안내 + 잠금 카드 */
+.shsub{display:grid;gap:2px;margin:0}
+.shsub p{margin:0;font-size:13px;font-weight:700;color:#565048;line-height:1.45;word-break:keep-all}
+.shlock{position:relative;overflow:hidden;border-radius:20px;padding:0;background:var(--surface);border:1.5px solid #111827;box-shadow:0 3px 0 #111827}
+.shlockblur{padding:16px 14px;display:grid;gap:10px;filter:blur(6px);opacity:.65;pointer-events:none;user-select:none}
+.shlockblur .shlb{display:flex;gap:8px;align-items:center}
+.shlockblur .shlb i{display:block;height:12px;border-radius:6px;background:#E7DDC9}
+.shlockblur .shlb i:first-child{width:34px;height:34px;border-radius:50%;flex:none;background:#D9CFBB}
+.shlockblur .shlb i:last-child{flex:1}
+.shlockcap{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:18px 16px;background:linear-gradient(180deg,rgba(255,253,248,.55),rgba(255,253,248,.92))}
+.shlockcap b{font-size:15px;font-weight:900;color:#111827;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+.shlockic{width:40px;height:40px;border-radius:14px;background:#F3ECE0;display:grid;place-items:center;color:#2453D6}
+.shlockic .tgi{font-size:22px}
+.shlockcap .btn{width:auto;padding:0 18px;margin-top:2px}
+.shlockcap .btn .tgi{font-size:16px;filter:brightness(0) invert(1)}
+.dayv .shq{margin-top:12px}
 </style>
 </body>
 </html>
