@@ -439,3 +439,13 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 
 - 홈에서 `#srEntry`(시리얼로그 카드) 바로 아래 달력 `#secCal`이 간격 없이 붙어 있던 것을 고쳤다. 원인은 예전 `#secCal{margin-top:0}`이 `.hcal{margin-top:14px}`를 이긴 것. `.sheet>` 안의 `#secDay`·`#srEntry`·`#secCal`이 어떤 순서로 와도 사이 간격은 14px(마지막 `<style>` 블록, `!important`).
 - `sw.js` `VERSION = 'tgdaily-v151'`.
+
+## v152 (2026-12-20, 은진님 — 피드를 데일리 퀘스트 · 시리얼로그 · 길드로 나누기)
+
+- **피드 큰 탭**: `.feedtabs`가 `data-fd` `quest`(데일리 퀘스트) · `sr`(시리얼로그) · `guild`(길드). 상태는 `feedTab`, 예전 `feedMode`는 이제 **보기 범위**(`room` 내 스터디 방 / `all` 전체)로만 쓰고 탭 아래 알약 토글 `#feedScope`(`renderFeedScope()`, 길드·같은 질문 보기에서는 숨김)로 바꾼다.
+  - 데일리 퀘스트: 랜덤 챌린지 상태 바 `#chkMode` + Today Topic 카드(`#feedList`). 전체 범위면 `전체 데일리 퀘스트` 안내 + 최신순/인기 표현순(`시리얼로그만` 필터는 뺐다).
+  - 시리얼로그: `#srFeed`만(잠금·살짝 보기·내 슬롯). 범위 토글이 스터디 방 멤버 것만 / 전체 15장. `전체 시리얼로그 보기 ›`는 범위를 전체로 바꾼다.
+  - 길드: `renderGuild()` 그대로.
+- **바로가기**: `openFeedTab(t,scope)`가 탭을 고르고 맨 위로 연다. 홈 `#srEntry`·SeeReal 저장 화면 `SeeReal 피드 보기`·뷰어·5장 다 올렸을 때는 시리얼로그 탭, 실시간 피드 카드는 데일리 퀘스트 탭. **같은 질문 멤버 답변 보기**(`openShqSheet`)는 피드 끝으로 스크롤하지 않고 데일리 퀘스트 탭 맨 위에 같은 질문 배너 + 답변을 연다. 아래 버튼은 `데일리 퀘스트 전체 보기`.
+- **시리얼로그 사진 시트 제목**: `시리얼(SeeReal)로그` → `시리얼로그` + 뒤에 라임 칩 `SeeReal Log`.
+- `sw.js` `VERSION = 'tgdaily-v152'`.
