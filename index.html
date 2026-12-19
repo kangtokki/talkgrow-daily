@@ -3558,7 +3558,7 @@ function toggleChallengeReserve(){
 function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
- const rule=mk('p','chrule','월요일 시작 · 주 5회 인증 · 쉬기 2번');
+ const rule=mk('p','chrule','월요일 시작 · 최소 주 5회 인증 · 최대 쉬기 2번 가능');
  const sub=mk('small','chsub','일요일 밤 8시까지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
