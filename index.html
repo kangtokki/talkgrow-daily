@@ -130,6 +130,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="tgi-lock" viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="10" rx="3" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="#2453D6" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#2453D6"/></symbol>
  <symbol id="tgi-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.3 5.8 12 5.8 21.2 12 21.2 12 17.7 18.2 12 18.2 2.8 12 2.8 12z" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#fff" stroke="#2453D6" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="#2453D6"/></symbol>
  <symbol id="tgi-cam" viewBox="0 0 24 24"><path d="M3.4 9A2.4 2.4 0 0 1 5.8 6.6h1.7l1.2-2h6.6l1.2 2h1.7A2.4 2.4 0 0 1 20.6 9v8.2a2.4 2.4 0 0 1-2.4 2.4H5.8a2.4 2.4 0 0 1-2.4-2.4z" fill="#E8EFFC" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" fill="#fff" stroke="currentColor" stroke-width="1.8"/></symbol>
+ <symbol id="tgi-image" viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3" fill="#E8EFFC" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.6" r="1.8" fill="#FF7A2F" stroke="currentColor" stroke-width="1.4"/><path d="m4.2 17.4 4.6-4.4 3.4 3 3-2.6 4.6 4" fill="#C8FF3D" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="tgi-leaf" viewBox="0 0 24 24"><path d="M19.5 4.5c-7.8-.4-13 3.2-13 8.4 0 1.6.6 3 1.5 4.1 1.1.9 2.5 1.5 4.1 1.5 5.2 0 8.8-5.2 8.4-13z" fill="#DFF3E4" stroke="#23874D" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 19.5c3-4.2 6.4-7 10.5-9.2" fill="none" stroke="#23874D" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="tgi-trophy" viewBox="0 0 24 24"><path d="M7 3.6h10v2.2h3.2v1.6a4.2 4.2 0 0 1-3.9 4.2A5.3 5.3 0 0 1 13 14.8v2.4h3.4v2.4H7.6v-2.4H11v-2.4a5.3 5.3 0 0 1-3.3-3.2A4.2 4.2 0 0 1 3.8 7.4V5.8H7z" fill="#C8FF3D" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 6.2H5.2v1a2.6 2.6 0 0 0 2.3 2.6M17 6.2h1.8v1a2.6 2.6 0 0 1-2.3 2.6" fill="none" stroke="#2453D6" stroke-width="1.6" stroke-linecap="round"/></symbol>
  <symbol id="tgi-dice" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.4" cy="8.4" r="1.45" fill="currentColor"/><circle cx="15.6" cy="8.4" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor"/><circle cx="8.4" cy="15.6" r="1.45" fill="currentColor"/><circle cx="15.6" cy="15.6" r="1.45" fill="currentColor"/></symbol>
@@ -757,6 +758,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
   <div class="card myset" id="mySet">
    <h3>설정</h3>
+   <div class="srow nickrow"><div class="st"><b>닉네임</b><span>홈 머리와 스터디 방에 보이는 이름 · 20자</span></div><form class="nickf" id="nickForm" autocomplete="off"><input id="nickIn" maxlength="20" placeholder="나" aria-label="닉네임 (20자까지)" enterkeyhint="done"><button class="minibtn" type="submit">저장</button></form></div>
    <div class="srow vrowm"><div class="st"><b>읽어주기 목소리</b><span>질문과 예문을 읽어 주는 목소리</span></div>
       <div class="voice" role="group" aria-label="읽어주기 목소리">
        <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button><button class="vgear" id="vpick" aria-label="목소리 직접 고르기" title="목소리 직접 고르기">⚙</button>
@@ -1293,16 +1295,27 @@ body{padding-bottom:80px}
   <button type="button" data-sv="ai" aria-pressed="true"><b>✨ AI 음성</b><small>기본</small></button>
   <button type="button" data-sv="mine" aria-pressed="false"><b>🎙 내 목소리</b><small>+🥕1</small></button>
  </div>
- <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1</p>
+ <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더</p>
  <div class="rvbtns"><button class="btn ghost" id="srPreChange">다른 사진</button><button class="btn pri" id="srBegin">🎙 30초 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
  <input type="file" id="srFileGal" accept="image/*" hidden>
 </dialog>
 <dialog class="vdlg srpick" id="srPick" aria-labelledby="srPickT">
- <div class="vdh"><b id="srPickT">⚡ 오늘의 순간 사진</b><button class="minibtn" data-x="srPick">닫기</button></div>
- <p class="small" id="srPickSub">사진 한 장을 고르면 30초 말하기로 이어져. 지금 찍거나, 앨범에서 오늘 사진을 골라 봐</p>
- <button class="srpickbtn" id="srPickLive" type="button"><span class="emo" aria-hidden="true">📸</span><span class="spt"><b>지금 찍기</b><small>LIVE · 카메라는 🥕+1 보너스</small></span></button>
- <button class="srpickbtn" id="srPickGal" type="button"><span class="emo" aria-hidden="true">🖼️</span><span class="spt"><b>앨범에서 고르기</b><small>GALLERY · 오늘 찍어 둔 사진</small></span></button>
+ <button class="srpx" type="button" data-x="srPick" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+ <div class="srph-hero">
+  <span class="srpk-logo"><img src="assets/rabbit/seereal.png" alt="" aria-hidden="true" draggable="false"></span>
+  <span class="srpk-kick">SEE · REAL · 30 SEC</span>
+  <h2 id="srPickT">시리얼<span>(SeeReal)</span>로그</h2>
+ </div>
+ <ul class="srpk-lines" id="srPickSub">
+  <li><b>너의 오늘</b>을 30초로 들려줘</li>
+  <li>친구들이랑 영어로 일상을 나눠 봐</li>
+  <li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>하루 5장까지</small></li>
+ </ul>
+ <div class="srpk-btns">
+  <button class="srpickbtn live" id="srPickLive" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-cam"/></svg></span><span class="spt"><b>지금 찍기</b><small>바로 이 순간</small></span><span class="spa" aria-hidden="true">›</span></button>
+  <button class="srpickbtn gal" id="srPickGal" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-image"/></svg></span><span class="spt"><b>앨범에서 고르기</b><small>오늘 찍어 둔 사진</small></span><span class="spa" aria-hidden="true">›</span></button>
+ </div>
 </dialog>
 <dialog class="vdlg srvdlg" id="srView" aria-labelledby="srViewT">
  <div class="srvw" id="srViewBox"></div>
@@ -2860,6 +2873,8 @@ function normSt(){
  st.social.challenge=Object.assign({on:true},st.social.challenge);
  if(typeof st.social.challenge.on!=='boolean')st.social.challenge.on=true;
  if(!st.social.srVoiceBonus||typeof st.social.srVoiceBonus!=='object')st.social.srVoiceBonus={};
+ if(!st.social.dive||typeof st.social.dive!=='object')st.social.dive={}; // v146: 놓친 날 처리 {날짜:'auto'|'rest'|'fail'}
+ if(!st.restLog||typeof st.restLog!=='object')st.restLog={}; // v146: 잠수 쓴 날 {날짜:'me'|'auto'}
  // v81: 오늘 쉬어가기, 전원 퀘스트 보상 기록 / v95: 주간 티켓 {week,used,days}
  if(typeof st.restToday!=='string')st.restToday=null;
  if(!st.restWeeks||typeof st.restWeeks!=='object')st.restWeeks={week:null,used:0,days:[]};
@@ -2930,6 +2945,8 @@ function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:
 // ================= progress =================
 // v144: 2026-12-19부터 오늘 인증은 Today's Quest(데일리 질문)가 있어야 한다. SeeReal만 한 날은 인증·연속에 안 들어간다(당근은 보너스로 받음). 그 전 기록은 예전 규칙 그대로
 const QUEST_FROM='2026-12-19';
+// v146: 2026-12-20부터 SeeReal은 카메라·앨범 상관없이 한 장마다 당근 +1 (하루 최대 5장). 카메라 보너스는 없앴다(예전에 받은 것은 그대로)
+const SR_FROM='2026-12-20',SR_MAX=5; // SeeReal 하루 최대 5장 · 한 장마다 🥕+1
 // v145: 오늘의 퀘스트 = 영어로 1분 이상 말하기. 질문·OPIc·앞으로 생길 리그전 등 어떤 모드든 60초 이상이면 인증, SeeReal·사진(30초)은 덤
 const certSess=s=>s.takes&&s.takes.length&&!s.noCert&&(s.date<QUEST_FROM||(s.kind!=='seereal'&&s.kind!=='photo'&&(s.mode||60)>=60));
 const doneDays=()=>{const ok=new Set(sessions.filter(certSess).map(s=>s.date));return new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date).filter(d=>ok.has(d)))};
@@ -2967,10 +2984,11 @@ const eventDays=ev=>[...doneDays()].filter(d=>d.startsWith(ev.id.slice(0,7))).le
 // - 하루 기본 1분 +1 / 3분 +2, 연속 보너스, 재도전 보너스 +1: 그날 한 번만
 // - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
 function econ(){
- const rec={},dcat={},dtg={};
+ const rec={},dcat={},dtg={},srN={};
  sessions.forEach(s=>{if(!s.takes||!s.takes.length||s.noCert)return;
   const cat=s.kind==='seereal'?'seereal':(s.mode===180||s.target)?'opic':'topic';
   (dcat[s.date]||(dcat[s.date]=[])).push(cat);if(s.target)dtg[s.date]=1;
+  if(s.kind==='seereal')srN[s.date]=(srN[s.date]||0)+1;
   const r=rec[s.date]||(rec[s.date]={base:1,retry:false,q:{},photo:false,ask:false,sr:false});
   if(s.mode===180)r.base=2;const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
   if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
@@ -2986,13 +3004,17 @@ function econ(){
   if(rec[d]){const c=catOf(d);add(d,rec[d].base===2?'3분 답변':(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':'1분 답변',rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
   if(dtg[d])add(d,'OPIc 표현 미션',1,'opic');
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
- Object.keys(srOnly).forEach(d=>add(d,srOnly[d].sr?'SeeReal 30초':'1분 답변',1,srOnly[d].sr?'seereal':'topic'));
+ // v146: SR_FROM부터 SeeReal은 한 장마다 🥕+1 (하루 최대 SR_MAX장). 인증과는 상관없다
+ Object.keys(srOnly).forEach(d=>{if(d>=SR_FROM&&srOnly[d].sr&&!srOnly[d].photo)return;add(d,srOnly[d].sr&&d<SR_FROM?'SeeReal 30초':'1분 답변',1,srOnly[d].sr&&d<SR_FROM?'seereal':'topic')});
+ Object.keys(srN).forEach(d=>{if(d<SR_FROM)return;for(let i=0;i<Math.min(SR_MAX,srN[d]);i++)add(d,'SeeReal 30초',1,'seereal')});
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
  const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10,'bonus');weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5,'bonus');perfect.push(w)}}
  st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount,/SeeReal/.test(b.reason||'')?'seereal':'bonus'));
  return{xp,wallet:Math.max(0,xp-st.wallet.spent),parts,mile,weeks,perfect,best,runAt,rec,shield,wk,bd};
 }
 const carrotsTotal=()=>econ().xp;
+// v146: 오늘 새로 생긴 당근 줄 (같은 줄이 여러 번 생겨도 — SeeReal 한 장마다 +1 — 개수로 비교)
+function newParts(before){const left=(before.parts||[]).slice();return (econ().parts[todayKey()]||[]).filter(x=>{const i=left.indexOf(x.join());if(i<0)return true;left.splice(i,1);return false})}
 // v140: 당근 히스토리 — 적립은 econ().parts(세션·보너스에서 자동 도출), 차감·구매·되돌리기 등은 carrotLog에 기록해 합쳐 보여 준다
 const CARROT_LBL={'1분 답변':'데일리 1분 말하기','3분 답변':'데일리 3분 말하기','SeeReal 30초':'SeeReal 올리기','전원 퀘스트 달성 (인증한 사람)':'전원 퀘스트','SeeReal 내 목소리 보너스':'SeeReal 내 목소리 보너스','SeeReal 카메라 보너스':'SeeReal 카메라 보너스','OPIc 표현 미션':'OPIc 표현 미션','질문 + 사진 일기':'질문 + 사진 일기'};
 const carrotLbl=l=>CARROT_LBL[l]||l;
@@ -3509,22 +3531,50 @@ const challengeOn=()=>!(st.social&&st.social.challenge&&st.social.challenge.on==
 // v128: 주간 랜덤 챌린지 (참여 인원 2~5명 유동) + 다음 주 참가 사전 예약
 const nextWeekKey=()=>weekKey(kOf(dnum(todayKey())+7));
 const challengeReserved=()=>{const c=(st.social&&st.social.challenge)||{};return !!(c.reserve&&c.reserve.week===nextWeekKey()&&c.reserve.on)};
+// v146: 주간 랜덤 챌린지 일정 — 일요일 밤 8시(로컬)까지 예약 → 밤 10시 랜덤 매칭 → 월요일 시작
+//  서버가 없어서 매칭은 기기에서 예시로: 예약했으면 social.js 멤버 중 1~4명과 매칭 → st.social.challenge.match={week,members}
+let chPhaseForce=null; // ?debug=1 확인용 ('open'|'closed'|'matched')
+function chPhase(){if(chPhaseForce)return chPhaseForce;const n=new Date(),dw=n.getDay(),h=n.getHours();if(dw===0&&h>=22)return 'matched';if(dw===0&&h>=20)return 'closed';return 'open'}
+const chMatchAt=wk=>{const[y,m,d]=wk.split('-').map(Number);return new Date(y,m-1,d,0,0,0).getTime()-2*36e5}; // 그 주 월요일 0시 - 2시간 = 일요일 밤 10시
+function ensureMatch(){
+ const c=st.social.challenge||{},r=c.reserve;
+ if(!r||!r.on)return null;
+ if(c.match&&c.match.week===r.week)return c.match;
+ const due=Date.now()>=chMatchAt(r.week)||(r.week===nextWeekKey()&&chPhase()==='matched');
+ if(!due)return null;
+ const pool=SOC().map(m=>m.id).sort(()=>Math.random()-.5),n=1+Math.floor(Math.random()*Math.min(4,pool.length));
+ c.match={week:r.week,members:pool.slice(0,n),ts:Date.now()};st.social.challenge=c;saveSt();return c.match;
+}
+// 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
+function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
+ if(chPhase()!=='open'){toast('이번 주 예약은 마감됐어 · 밤 10시에 매칭돼');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
  const wk=nextWeekKey(),on=!(c.reserve&&c.reserve.week===wk&&c.reserve.on);
  c.reserve={week:wk,on};saveSt();
  renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
- toast(on?'다음 주 주간 랜덤 챌린지 참가를 예약했어 · 월요일에 랜덤 매칭돼':'다음 주 챌린지 예약을 취소했어');
+ toast(on?'다음 주 챌린지 예약 완료! 일요일 밤 10시에 랜덤 매칭돼':'다음 주 챌린지 예약을 취소했어');
 }
 function challengeReserveRow(){
- const on=challengeReserved();
+ const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
- const rule=mk('p','chrule','월요일 시작 · 주 5회 인증 · 2일 티켓 휴식');
- const sub=mk('small','chsub','(예약해야 월요일 랜덤 매칭) · 참여 인원 2~5명 랜덤 매칭');
- const b=mk('button','chresbtn'+(on?' on':''));b.type='button';b.setAttribute('aria-pressed',String(on));
- b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 다음 주 챌린지 예약 완료':' 다음 주 챌린지 참가 예약'));
- b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소':'다음 주 챌린지 참가 예약');
- b.onclick=toggleChallengeReserve;
+ const rule=mk('p','chrule','월요일 시작 · 주 5회 인증 · 잠수 2번');
+ const sub=mk('small','chsub','일요일 밤 8시까지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
+ const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
+ if(ph==='open'){
+  b.setAttribute('aria-pressed',String(on));
+  b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 다음 주 챌린지 예약 완료':' 다음 주 챌린지 참가 예약'));
+  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소':'다음 주 챌린지 참가 예약');
+  b.onclick=toggleChallengeReserve;
+ }else{
+  b.classList.add('state');b.disabled=true;
+  const mt=ph==='matched'&&on?ensureMatch():null;
+  if(mt){const names=mt.members.map(id=>(memberById(id)||{}).name).filter(Boolean);
+   b.classList.add('on');b.innerHTML=TGI('check');b.append(document.createTextNode(' 매칭 완료 · 월요일 시작'));
+   box.append(rule,sub,b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'));return box}
+  b.innerHTML=TGI('clock');
+  b.append(document.createTextNode(ph==='closed'?(on?' 예약 완료 · 밤 10시 매칭':' 이번 주 예약 마감 · 밤 10시 매칭'):' 이번 주 예약 마감 · 다음 주에 만나'));
+ }
  box.append(rule,sub,b);
  return box;
 }
@@ -3533,24 +3583,48 @@ const idleOf=m=>+((m&&m.idle)||0);
 const isSleeper=m=>idleOf(m)>=2;
 // v95: 😴 쉬어가기 주간 티켓 — 월~일 기준 2장. 다 쓰면 그날은 인증해야 한다 (광고·Plus 충전은 다음 단계)
 const REST_MAX=2;
-function restWeek(){const w=st.restWeeks=st.restWeeks||{week:null,used:0,days:[]};const wk=weekKey(todayKey());
+function restWeek(){const w=st.restWeeks=st.restWeeks||{week:null,used:0,days:[]};if(!Array.isArray(w.days))w.days=[];const wk=weekKey(todayKey());
  if(w.week!==wk){w.week=wk;w.used=0;w.days=[]}return w}
-function restTickets(){const w=restWeek();return{used:w.used,left:Math.max(0,REST_MAX-w.used),max:REST_MAX}}
+// v146: 잠수(예전 이름 쉬어가기 티켓) — 쓴 날을 st.restLog에도 남겨서 주가 바뀌어도 지난주 사용 수를 안다
+const restDaysOf=wk=>{const set=new Set(Object.keys(st.restLog||{}).filter(d=>weekKey(d)===wk));const w=st.restWeeks;if(w&&w.week===wk)(w.days||[]).forEach(d=>set.add(d));return set};
+function restTickets(){const w=restWeek();const used=Math.min(REST_MAX,Math.max(w.used||0,restDaysOf(w.week).size));return{used,left:Math.max(0,REST_MAX-used),max:REST_MAX}}
 function setRest(on){
- const w=restWeek(),tk=todayKey();
+ const w=restWeek(),tk=todayKey();st.restLog=st.restLog||{};
  if(on){
   if(isResting())return true;
-  if(w.left<=0){toast('🎟️ 이번 주 쉬어가기 티켓을 다 썼어요 — 오늘은 인증해야 해요');return false}
-  w.used=Math.min(REST_MAX,w.used+1);if(!w.days.includes(tk))w.days.push(tk);st.restToday=tk;
+  if(restTickets().left<=0){toast('이번 주 잠수 2번을 다 썼어 — 오늘은 말하고 인증하자!');return false}
+  w.used=Math.min(REST_MAX,restTickets().used+1);if(!w.days.includes(tk))w.days.push(tk);st.restToday=tk;st.restLog[tk]='me';
  }else if(isResting()){
-  st.restToday=null;if(w.days.includes(tk)){w.days=w.days.filter(d=>d!==tk);w.used=Math.max(0,w.used-1)}
+  st.restToday=null;if(w.days.includes(tk)){w.days=w.days.filter(d=>d!==tk);w.used=Math.max(0,w.used-1)}delete st.restLog[tk];
  }
  saveSt();return true
+}
+// v146: 놓친 날 처리 — 챌린지 중 어제 인증을 못 했으면 그 주 잠수가 남았을 때 자동으로 1번 쓰고, 없으면 실패로 적는다
+//  잠수는 챌린지용이다. 연속(streak)은 예전 방패 규칙 그대로 (guardStreak)
+function autoDive(){
+ if(!loaded||!challengeOn())return;
+ const t=todayKey(),y=kOf(dnum(t)-1);
+ const dv=st.social.dive=st.social.dive||{};
+ if(dv[y])return;
+ const dd=doneDays();
+ if(dd.has(y))return;
+ if(![...dd].some(d=>d<y))return; // 아직 한 번도 인증 안 한 새 사용자는 건너뛴다
+ st.restLog=st.restLog||{};
+ if(st.restLog[y]){dv[y]='rest';saveSt();return} // 어제 직접 잠수를 눌렀다
+ const wk=weekKey(y),usedW=Math.max(restDaysOf(wk).size,st.restWeeks&&st.restWeeks.week===wk?(st.restWeeks.used||0):0);
+ if(usedW<REST_MAX){
+  st.restLog[y]='auto';dv[y]='auto';
+  const w=st.restWeeks;if(w&&w.week===wk){if(!w.days.includes(y))w.days.push(y);w.used=Math.min(REST_MAX,usedW+1)}
+  saveSt();setTimeout(()=>toast('어제는 잠수권으로 쉬었어 · 이번 주 잠수 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
+ }else{
+  dv[y]='fail';saveSt();setTimeout(()=>toast('어제 인증을 놓쳤어 · 잠수를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'),600);
+ }
 }
 function boardMembers(){
  const k=streakInfo();
  const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday,rest:isResting()};
- const all=[me,...SOC().map(m=>({...m,me:false}))];
+ const mt=challengeOn()?weekMatch():null; // v146: 이번 주 랜덤 매칭이 있으면 매칭된 멤버만
+ const all=[me,...SOC().filter(m=>!mt||mt.members.includes(m.id)).map(m=>({...m,me:false}))];
  // 잠수(2일 연속 무응답) 멤버는 맨 뒤로 보내고 분모에서 뺀다 (questState)
  return [...all.filter(x=>x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>!x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>x.rest&&!isSleeper(x)),...all.filter(x=>isSleeper(x))];
 }
@@ -3576,7 +3650,7 @@ function chkCell(m){
  const sr=chkSrDone(m);
  const stt=(sleep||m.rest)?'rest':m.done?(sr?'carrot':'mango'):sr?'sronly':'todo';
  const cell=mk('div','chkm '+stt);
- const label=stt==='carrot'?m.name+' · 1분 말하기와 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 1분 말하기 완료 · SeeReal 아직':stt==='rest'?m.name+' · 쉬어가는 중':stt==='sronly'?m.name+' · SeeReal만 올림 · 1분 말하기 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
+ const label=stt==='carrot'?m.name+' · 1분 말하기와 SeeReal 완료 · 오늘 셋로그 보기':stt==='mango'?m.name+' · 1분 말하기 완료 · SeeReal 아직':stt==='rest'?m.name+(sleep?' · 연락 두절':' · 잠수 중'):stt==='sronly'?m.name+' · SeeReal만 올림 · 1분 말하기 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
  const avw=mk('span','avw');
  const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.onclick=()=>openSrView(m.me?'me':m.id);
  avw.append(av);
@@ -3586,8 +3660,8 @@ function chkCell(m){
  if(sleep||m.rest){const t=mk('span','avtag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
  const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name;nm.setAttribute('aria-label',label);nm.onclick=()=>openSrView(m.me?'me':m.id);
  let meta;
- if(sleep)meta=mk('span','meta','잠수');
- else if(m.rest)meta=mk('span','meta','쉬어가기');
+ if(sleep)meta=mk('span','meta','연락 두절');
+ else if(m.rest)meta=mk('span','meta dive','잠수 중');
  else if(stt==='sronly')meta=mk('span','meta qleft','말하기 남음');
  else if(m.streak){meta=mk('span','fire');meta.innerHTML=TGI('flame');meta.append(String(m.streak))}
  else meta=mk('span','meta');
@@ -3595,25 +3669,25 @@ function chkCell(m){
  cell.append(avw,nm,meta,bd||mk('span','bslot'));
  return cell;
 }
-// 쉬어가기 티켓 줄 (피드 보드·홈 보드 공용)
+// v146: 잠수 줄 (예전 쉬어가기 티켓, 피드·홈 보드 공용) — 매주 월요일 2번 충전
 function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
  const row=mk('div','tkrow');
- const tk=mk('span','tk'+(t.left?'':' out'));tk.innerHTML=TGI('ticket');tk.append(document.createTextNode('티켓 '+t.left+'/'+t.max));
- tk.title='매주 월요일 2장 충전 · 다 쓰면 그날은 인증해';
+ const tk=mk('span','tk'+(t.left?'':' out'));tk.innerHTML=TGI('moon');tk.append(document.createTextNode('잠수 '+t.left+'/'+t.max));
+ tk.title='매주 월요일 2번 충전 · 인증 못 한 날은 남은 잠수가 자동으로 쓰여';
  row.append(tk);
- const rb=mk('button','restbtn'+(rest?' on':''));rb.innerHTML=TGI('moon');rb.append(document.createTextNode(rest?'쉬는 중 · 다시 참여':t.left?'오늘 쉬어가기':'티켓 없음'));
+ const rb=mk('button','restbtn'+(rest?' on':''));rb.innerHTML=TGI('moon');rb.append(document.createTextNode(rest?'잠수 중 · 다시 참여':t.left?'오늘 잠수':'잠수 소진'));
  rb.type='button';rb.setAttribute('aria-pressed',String(rest));
  rb.disabled=!rest&&!t.left;
- rb.title=t.left?'오늘 쉬어가기 · 이번 주 남은 티켓 '+t.left+'장':'이번 주 티켓을 다 썼어';
- rb.setAttribute('aria-label','오늘 쉬어가기 (이번 주 남은 티켓 '+t.left+'장)');
+ rb.title=t.left?'오늘 잠수 · 이번 주 남은 잠수 '+t.left+'번':'이번 주 잠수를 다 썼어';
+ rb.setAttribute('aria-label',rest?'잠수 중 · 누르면 다시 참여':'오늘 잠수 (이번 주 남은 잠수 '+t.left+'번)');
  rb.onclick=()=>{
-  if(!rest&&!restTickets().left){toast('이번 주 티켓을 다 썼어 — 오늘은 인증해야 해');return}
+  if(!rest&&!restTickets().left){toast('이번 주 잠수를 다 썼어 — 오늘은 말하고 인증하자!');return}
   if(!setRest(!rest))return;
   const after=restTickets();
-  renderCheckin();renderFriendPill();renderHomeChk();
-  toast(rest?(after.left<REST_MAX?`다시 함께해! 티켓 1장을 돌려받았어 (남은 티켓 ${after.left}/${REST_MAX})`:'오늘 다시 함께해! 인증하면 당근 +2를 받을 수 있어')
-   :`오늘은 쉬어가 · 이번 주 티켓 ${after.left}/${REST_MAX} · 인원에서 빠지고 당근 +2도 받지 않아`);
+  renderCheckin();renderFriendPill();renderHomeChk();if(tab==='feed')renderChkMode();
+  toast(rest?`물 밖으로 컴백! 잠수 1번 돌려받았어 (남은 잠수 ${after.left}/${REST_MAX})`
+   :`오늘은 잠수 중 · 이번 주 남은 잠수 ${after.left}/${REST_MAX} · 인원에서 빠지고 전원 퀘스트 당근도 쉬어`);
  };
  row.append(rb);box.append(row);
  return box;
@@ -3632,6 +3706,8 @@ function renderSolo(){
  card.append(challengeReserveRow());
  return card;
 }
+// v146: 피드 맨 위 상태 바 — 랜덤 챌린지 진행 중 · N명 · 이번 주 M/5 / 혼자 모드 진행 중
+function weekDone(){const wk=weekKey(todayKey());return [...doneDays()].filter(d=>weekKey(d)===wk).length}
 function renderChkMode(){
  const box=$('#chkMode');if(!box)return;box.textContent='';
  if(!tab||tab!=='feed')return;
@@ -3642,14 +3718,21 @@ function renderChkMode(){
  const head=mk('div','cmhead');
  const ic=mk('span','ci');ic.innerHTML=TGI(on?'flag':'leaf');
  const ct=mk('div','ct'),b=mk('b');
- b.append(document.createTextNode(on?'주간 랜덤 챌린지':'혼자 모드'));
- if(on){const p=mk('span','pill');p.innerHTML=TGI('shield');p.append(document.createTextNode('잠수 2일 제외'));b.append(p)}
+ const live=mk('span','cmlive');live.setAttribute('aria-hidden','true');
+ b.append(live,document.createTextNode(on?'랜덤 챌린지 진행 중':'혼자 모드 진행 중'));
  ct.append(b);
+ const wd=Math.min(5,weekDone()),t=restTickets();
+ if(on){const n=q.all.filter(x=>!isSleeper(x)).length;
+  ct.append(mk('small','cmsub',`${n}명 · 이번 주 ${wd}/5 · 잠수 ${t.left}/${t.max}`))}
+ else ct.append(mk('small','cmsub',`압박 없이 내 기록만 · 이번 주 ${wd}일 말했어`));
  const sw=mk('button','sw'+(on?'':' join'),on?'혼자 하기':'참여하기');sw.type='button';
  sw.setAttribute('aria-pressed',String(on));
  sw.onclick=()=>setChallenge(!on);
  head.append(ic,ct,sw);card.append(head);
- if(on){const meta=mk('p','cmeta');meta.innerHTML=TGI('flame');meta.append(document.createTextNode(` 이번 주 참여 ${q.total}명 · 2~5명 랜덤 매칭 · 오늘 ${q.done.length}명 인증`));card.append(meta)}
+ if(on){const dots=mk('div','cmweek');dots.setAttribute('aria-label',`이번 주 인증 ${wd}/5`);
+  for(let i=0;i<5;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');dots.append(d)}
+  card.append(dots);
+  const meta=mk('p','cmeta');meta.innerHTML=TGI('flame');meta.append(document.createTextNode(` 오늘 ${q.done.length}/${q.total}명 인증`));card.append(meta)}
  card.append(challengeReserveRow());
  box.append(card);
 }
@@ -3666,15 +3749,15 @@ function renderCheckin(){
  const qt=mk('div','qtop');
  const qi=mk('span','qico');qi.innerHTML=TGI('target');
  const qbadge=mk('span','qbadge');
- qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('shield'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 나 제외':' +2'));
+ qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
+ qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 잠수 중':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);
  const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
  const foot=mk('div','chkfoot');
  const lf=mk('span','chkleft');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
  if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','chkhint',q.win?(me&&me.rest?'쉬어가는 날':'전원 인증'):rest?'쉬어가는 날':left?left+'명 남음':'완료'))}
+ else{const left=q.total-q.done.length;foot.append(mk('span','chkhint',q.win?(me&&me.rest?'잠수 중 · 꿀잠':'전원 인증'):rest?'잠수 중 · 꿀잠':left?left+'명 남음':'완료'))}
  box.append(h,bar,quest,row,foot,ticketEl());
  if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
 }
@@ -3717,19 +3800,21 @@ function renderHomeChk(){
  const qt=mk('div','qtop');
  const qi=mk('span','qico');qi.innerHTML=TGI('target');
  const qbadge=mk('span','qbadge');
- qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('shield'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 나 제외':' +2'));
+ qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
+ qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 잠수 중':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);card.append(quest);
  // 4) 멤버 (전신 토끼 스토리 링) — 미완료/미인증 멤버를 탭하면 SeeReal 뷰어(없으면 콕 찌르기)
- const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));card.append(row);
+ const row=mk('div','chkrow');q.all.forEach(m=>{const c=chkCell(m);
+  if(!m.me&&!m.done&&!m.rest&&!isSleeper(m))c.append(pokeBtn(m,'pokemini',true));else c.append(mk('span','pkslot'));
+  row.append(c)});card.append(row);
  // 5) 남은 시간 · 1분 말하고 인증 CTA / 상태 한 줄
  const foot=mk('div','sch-foot');
  const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
  if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'쉬어가는 날':'전원 인증'):rest?'쉬어가는 날':left?left+'명 남음':'완료'))}
+ else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'잠수 중 · 꿀잠':'전원 인증'):rest?'잠수 중 · 꿀잠':left?left+'명 남음':'완료'))}
  card.append(foot);
- // 6) 남은 티켓 · 오늘 쉬어가기 (컴팩트 칩)
+ // 6) 남은 잠수 · 오늘 잠수 (컴팩트 칩)
  card.append(ticketEl());
  // 7) 주간 랜덤 챌린지 — 다음 주 참가 예약 (v128)
  card.append(challengeReserveRow());
@@ -4113,12 +4198,15 @@ document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{document
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
 let nameEdit=false;
+// v146: 마이 → 설정의 닉네임 칸. 바꾸면 홈 머리(#brandName)·스터디 방 이름이 바로 바뀐다
+function saveNick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,20);st.profile.name=v||'나';saveSt();nameEdit=false;renderMy();renderHome();if(homeChkOpen)renderHomeChk();toast('닉네임을 '+st.profile.name+'(으)로 바꿨어!')}
+$('#nickForm')&&($('#nickForm').onsubmit=ev=>{ev.preventDefault();const i=$('#nickIn');saveNick(i.value);i.blur()});
 function renderMy(){
  const el=$('#myTop');el.textContent='';const e=econ(),k=streakInfo();
  const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true});
  const nm=mk('div','mpn');
  if(nameEdit){const f=mk('form','mnf'),inp=mk('input');inp.maxLength=20;inp.value=st.profile.name||'';inp.setAttribute('aria-label','이름 (20자까지)');const ok=mk('button','minibtn','저장');ok.type='submit';
-  f.onsubmit=ev=>{ev.preventDefault();const v=inp.value.replace(/\s+/g,' ').trim().slice(0,20);st.profile.name=v||'나';saveSt();nameEdit=false;renderMy();renderHome()};f.append(inp,ok);nm.append(f);requestAnimationFrame(()=>inp.focus())}
+  f.onsubmit=ev=>{ev.preventDefault();saveNick(inp.value)};f.append(inp,ok);nm.append(f);requestAnimationFrame(()=>inp.focus())}
  else{const b=mk('b',null,st.profile.name||'나'),ed=mk('button','ib');ed.textContent='✏';ed.setAttribute('aria-label','이름 바꾸기');ed.onclick=()=>{nameEdit=true;renderMy()};nm.append(b,ed)}
  const s0=STAGES[stageOf(e.xp)];
  const pl=mk('span','small',`Lv.${stageOf(e.xp)+1} ${s0.name}`+(st.titles.length?' · 🏅 '+st.titles[st.titles.length-1]:''));
@@ -4132,6 +4220,7 @@ function renderMy(){
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  renderBook();renderVoice();renderAiRow();renderExamRows();
+ const ni=$('#nickIn');if(ni&&document.activeElement!==ni)ni.value=st.profile.name||'';
  renderBannerSec();renderCarrotBd();
  if(!$('#myVer').textContent)fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/tgdaily-v(\d+)/);$('#myVer').textContent=m?'v'+m[1]:'-'}).catch(()=>{$('#myVer').textContent='오프라인'})}
 // 알림 (PWA): 정확한 예약 알림 대신, 앱을 열었을 때 알림 시간이 지났고 오늘 안 했으면 아이콘 배지
@@ -5111,7 +5200,7 @@ function openSaved(s,before){
  if(gain>0){const g=mk('span','gain');g.setAttribute('aria-label',`당근 ${gain}개`);g.append(mk('span','emo','🥕'),' +'+gain);ch.append(g)}
  c.append(ch);
  c.append(mk('p','svmsg',before.streak.doneToday?`오늘 ${s.takes.length}번째 녹음! 반복할수록 말이 매끄러워져요`:tomorrowMsg(k.cur)));
- const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
+ const gl=newParts(before);
  if(gl.length){const u=mk('div','gl');gl.forEach(([l,a])=>u.append(mk('span',null,`${l} 🥕 +${a}`)));c.append(u)}
  const got=claimRewards(),bc=before.card||{};if(before.revived)got.unshift(`연속 되살리기 성공 · ${before.revived}일 연속`);
  if(got.length)got.forEach(addNote);
@@ -6017,13 +6106,13 @@ $('#bAward').onclick=()=>{
 
 // ---------- SeeReal 30초 ----------
 let srPhoto=null, srTarget=null, srVoiceMode='ai';
-const SR_MAX=5; // v134: SeeReal 하루 최대 5장 (당근 일일 상한은 하루 1회 유지)
+// SR_MAX는 econ보다 먼저 쓰여서 위로 옮겼다 (v146)
 const srTodayAll=()=>sessions.filter(s=>s.kind==='seereal'&&s.date===todayKey()&&s.takes&&s.takes.length).sort((a,b)=>a.ts-b.ts);
 const srToday=()=>srTodayAll()[0]||null;
 const srCount=()=>srTodayAll().length;
 function syncSrVoice(){
  document.querySelectorAll('.srvoice button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sv===srVoiceMode)));
- const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 첫 1장을 내 목소리로 올리면 당근 +1':'AI 음성이 기본이야 · 내 목소리로 올리면 오늘 첫 1장에 한해 당근 +1';
+ const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더 (하루 1번)':'AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더';
 }
 // v140: 홈 상단 내 토끼 프로필 스토리 링 — 현재 코스튬/팬티 그대로, 탭·꾹 눌러서 SeeReal
 function renderStoryRing(){
@@ -6032,7 +6121,7 @@ function renderStoryRing(){
  av.innerHTML=myRabbit(stageOf(carrotsTotal()),{still:true});
  btn.classList.toggle('done',done);
  const plus=$('#storyPlus');if(plus){plus.classList.toggle('on',done);plus.setAttribute('aria-label',done?'시리얼로그 한 장 더 올리기':'시리얼로그 바로 올리기')}
- if(sub){sub.textContent=done?`오늘 시리얼로그 · ${n}장`:'시리얼로그 남기기';sub.classList.toggle('done',done)}
+ if(sub){sub.textContent=done?`오늘 시리얼로그 · ${n}장`:'';sub.hidden=!done;sub.classList.toggle('done',done)}
  const nm=$('#brandName');if(nm){const myn=st.profile.name||'나';nm.textContent=myn;nm.setAttribute('aria-label','내 닉네임 '+myn)}
  btn.setAttribute('aria-label',done?`오늘 내 시리얼로그 ${n}장 보기 · 꾹 누르면 새로 올리기`:'시리얼로그 바로 남기기 · 탭하거나 꾹 눌러');
  btn.title=done?'탭: 오늘 내 시리얼로그 보기 · 꾹 누르기: 한 장 더':'탭하거나 꾹 눌러서 시리얼로그 남기기';
@@ -6135,14 +6224,17 @@ function srGo(){
  openSrPick();
 }
 // v127: 콕 찌르기 버튼 (미업로드 카드·뷰어 공용) — 자체 SVG 아이콘 + 당근 오렌지 스티커 버튼
-function pokeBtn(m,cls){
+function pokeBtn(m,cls,short){
  const b=mk('button',cls||'pokeb');b.type='button';
  const sync=()=>{
   const v=!!socNudged(m.id);b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));
-  b.innerHTML=TGI(v?'check':'poke');b.append(document.createTextNode(v?' 찌름':' 콕 찌르기'));
+  b.innerHTML=TGI(v?'check':'poke');b.append(document.createTextNode(v?' 찌름':short?' 콕':' 콕 찌르기'));
  };
  sync();
- b.setAttribute('aria-label',m.name+'님에게 SeeReal 콕 찌르기');
+ b.setAttribute('aria-label',m.name+'님에게 '+(short?'말하기':'SeeReal')+' 콕 찌르기');
+ // v146: 홈 스터디 드로어의 짧은 '콕'은 하루 1번만 (취소 없음)
+ if(short){b.onclick=ev=>{ev.stopPropagation();if(socNudged(m.id)){toast('오늘은 이미 '+m.name+'님을 콕 찔렀어 · 내일 또 찔러 줘');return}
+  setNudge(m.id,true);sync();b.classList.add('poked');setTimeout(()=>b.classList.remove('poked'),500);toast(m.name+'님 콕! 1분 말하기 하러 오라고 찔렀어')};return b}
  b.onclick=()=>{
   const v=!socNudged(m.id);setNudge(m.id,v);sync();
   toast(v?m.name+'님에게 SeeReal 콕 찌르기를 보냈어!':m.name+'님 콕 찌르기를 취소했어');
@@ -6622,8 +6714,7 @@ function openSrPlayer(id){
 let srSrc='live';
 const closeDlg=id=>{const d=document.getElementById(id);if(!d)return;if(d.close)d.close();else d.removeAttribute('open')};
 function openSrPick(){
- const sub=$('#srPickSub'); if(sub)sub.textContent='사진 한 장을 고르면 30초 말하기로 이어져. 지금 찍거나, 앨범에서 오늘 사진을 골라 봐';
- const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+  const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
 function showSrPre(){
  if(!srPhoto)return;
@@ -6648,7 +6739,7 @@ $('#srPickLive').onclick=()=>{closeDlg('srPick');$('#srFile').click()};
 $('#srPickGal').onclick=()=>{closeDlg('srPick');$('#srFileGal').click()};
 $('#srFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'live')};
 $('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'gallery')};
-document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'🎙 내 목소리로 올려 · 오늘 첫 1장이면 당근 +1':'✨ AI 음성으로 올려 (기본)')});
+document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'🎙 내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더':'✨ AI 음성으로 올려 (기본)')});
 $('#srEntry')&&($('#srEntry').onclick=()=>{go('feed');setTimeout(()=>{const el=$('#srFeed');if(el)el.scrollIntoView({behavior:smooth(),block:'start'})},140)});
 $('#srPreChange').onclick=()=>{closeDlg('srPre');openSrPick()};
 $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
@@ -6682,12 +6773,10 @@ function openSrSaved(s,before){
  n.append(fl,em,document.createTextNode(' 연속')); ch.append(n);
  if(gain>0){ const g=mk('span','gain'); g.setAttribute('aria-label','당근 '+gain+'개'); g.append(mk('span','emo','🥕'),' +'+gain); ch.append(g) }
  c.append(ch);
- const gl=(econ().parts[todayKey()]||[]).filter(x=>!(before.parts||[]).includes(x.join()));
+ const gl=newParts(before);
  if(gl.length){ const u=mk('div','gl'); gl.forEach(([l,a])=>u.append(mk('span',null,l+' 🥕 +'+a))); c.append(u) }
  const got=claimRewards(); if(got.length){ got.forEach(addNote); saveSt(); const u=mk('div','gifts'); got.forEach(g=>u.append(mk('span',null,g))); c.append(u) }
  st.ui.srPeek=false;
- if(s.srSrc==='live'){ st.social.srLive=st.social.srLive||{};
-  if(!st.social.srLive[todayKey()]){ st.social.srLive[todayKey()]=1; st.wallet.bonus.push({date:todayKey(),amount:1,reason:'SeeReal 카메라 보너스'}) } }
  saveSt();
  const sg=$('#savedGo'); sg.textContent='SeeReal 피드 보기';
  sg.onclick=()=>{ $('#saved').hidden=true; document.body.style.overflow=''; renderHome(); go('feed');
@@ -7156,7 +7245,9 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});setTimeout(()=>{if(!$('#session').hidden&&$('#session').classList.contains('recording'))$('#sNudge').hidden=false},700)}
    tick(m2==='prep'?PREP:(st.mode||60),()=>{},m2==='rec'); // v125.1: 미리보기에서도 타이머 링과 달리는 토끼가 실제로 움직이게
   },
-  restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬어가기 티켓을 '+w.used+'장 쓴 상태로 만들었어요 (테스트)')},
+  restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];if(st.restLog)Object.keys(st.restLog).forEach(d=>{if(weekKey(d)===w.week)delete st.restLog[d]});saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 잠수를 '+w.used+'번 쓴 상태로 바꿨어')},
+  chPhase(p){chPhaseForce=p||null;renderFeed();renderHomeChk();return chPhase()},
+  autoDive(){if(st.social.dive)delete st.social.dive[kOf(dnum(todayKey())-1)];autoDive();return st.social.dive},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
   trig(kind='think',hold=true){showTrig("Let's",kind==='think'?'Think!':'Start!',kind==='think'?'think':'start');if(hold){clearTimeout(trigT);const el=$('#sTrigger');el.classList.add('hold')}},
   // 테스트 하네스(tests/nocert-test.html)용: 가짜 녹음기로 finish()를 실제 흐름대로 실행하고 결과를 돌려준다
@@ -7211,7 +7302,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   setQ(q){const i=QS.findIndex(x=>x.q===q);if(i>=0){st.today={date:todayKey(),qid:i,rerolled:false,origQid:null,restored:false};saveSt();renderHome()}return i},
   async reset(){for(const x of sessions)await idb.del(x.id);sessions=[];localStorage.removeItem(LS);location.reload()}};
  const pnl=mk('div','dbg');pnl.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬어가기 0/2',()=>tgDebug.restUsed(2)],['쉬어가기 1/2',()=>tgDebug.restUsed(1)],['쉬어가기 2/2',()=>tgDebug.restUsed(0)],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['잠수 0/2',()=>tgDebug.restUsed(2)],['잠수 1/2',()=>tgDebug.restUsed(1)],['잠수 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  document.body.append(pnl);
  if(location.hash==='#poses'){ // 10레벨 × 표정 6종 한눈에 보기
@@ -7302,7 +7393,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();loaded=true;migrateCarrots();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -9226,6 +9317,76 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 .chkm .srcut{position:absolute;left:-7px;top:-5px;width:26px;height:26px;object-fit:contain;transform:rotate(-12deg);filter:drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 3px rgba(17,24,39,.28));pointer-events:none;z-index:2}
 .chkm .meta.qleft{color:#C2551A;font-weight:800}
 .srqhint{margin:6px auto 0;max-width:300px;font-size:12.5px;font-weight:700;color:#C2551A;text-align:center;line-height:1.45;word-break:keep-all}
+</style>
+<style>
+/* ===== v146: 시리얼로그 사진 시트 · 닉네임 · 잠수 · 홈 콕 · 챌린지 상태 바 ===== */
+dialog#srPick.vdlg{width:min(400px,calc(100vw - 28px));padding:0!important;overflow:hidden;border:1.5px solid #111827!important;border-radius:28px;box-shadow:0 4px 0 #111827!important;background:#FAF3E0!important;position:relative}
+#srPick .srpx{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;display:grid;place-items:center;box-shadow:0 2px 0 #111827;padding:0;cursor:pointer}
+#srPick .srpx svg{width:18px;height:18px}
+#srPick .srpx:active{transform:translateY(2px);box-shadow:0 0 0 #111827}
+#srPick .srph-hero{position:relative;background:#2453D6;color:#fff;padding:22px 20px 20px;display:grid;justify-items:start;gap:4px;border-bottom:1.5px solid #111827;overflow:hidden}
+#srPick .srph-hero::before{content:"";position:absolute;right:-40px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:#C8FF3D;opacity:.18}
+#srPick .srph-hero::after{content:"";position:absolute;right:58px;top:-26px;width:70px;height:70px;border-radius:50%;border:12px solid #FF7A2F;opacity:.25}
+#srPick .srpk-logo{position:relative;z-index:1;width:64px;height:64px;border-radius:20px;background:#FAF3E0;border:1.5px solid #111827;box-shadow:0 3px 0 #111827;display:grid;place-items:center;transform:rotate(-6deg);margin-bottom:8px}
+#srPick .srpk-logo img{width:54px;height:54px;object-fit:contain}
+#srPick .srpk-kick{position:relative;z-index:1;font-family:"Plus Jakarta Sans",Pretendard,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:#C8FF3D}
+#srPick h2{position:relative;z-index:1;margin:0;font-size:27px;font-weight:900;letter-spacing:-.04em;line-height:1.15;color:#fff}
+#srPick h2 span{font-family:"Plus Jakarta Sans",Pretendard,sans-serif;font-weight:800;font-size:.62em;letter-spacing:-.01em;color:#111827;background:#C8FF3D;border:1.5px solid #111827;border-radius:999px;padding:1px 8px;margin:0 3px;vertical-align:4px}
+#srPick .srpk-lines{list-style:none;margin:0;padding:16px 20px 4px;display:grid;gap:8px}
+#srPick .srpk-lines li{position:relative;padding-left:22px;font-size:14.5px;font-weight:700;color:#111827;line-height:1.4;word-break:keep-all}
+#srPick .srpk-lines li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:10px;border-radius:50%;background:#C8FF3D;border:1.5px solid #111827}
+#srPick .srpk-lines b{display:inline;font-weight:900;background:none;padding:0;margin:0;border:0;font-size:inherit;color:inherit}
+dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y:auto}
+#srPick .srpx:focus{outline:none}#srPick .srpx:focus-visible{box-shadow:0 0 0 3px #C8FF3D,0 2px 0 #111827}
+#srPick .srpk-lines b.cr{color:#E3601A}
+#srPick .srpk-lines small{font-size:11px;font-weight:800;color:#6A6356;background:#fff;border:1px solid #E6DCC6;border-radius:999px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+#srPick .srpk-btns{display:grid;gap:10px;padding:14px 18px 20px}
+#srPick .srpickbtn{margin:0;min-height:68px;padding:10px 14px 10px 10px;border-radius:20px;border:1.5px solid #111827;box-shadow:0 3px 0 #111827;display:flex;align-items:center;gap:12px;cursor:pointer;color:#111827;transition:transform .08s}
+#srPick .srpickbtn:active{transform:translateY(3px);box-shadow:0 0 0 #111827}
+#srPick .srpickbtn.live{background:#C8FF3D}
+#srPick .srpickbtn.gal{background:#fff}
+#srPick .srpickbtn .spi{width:46px;height:46px;flex:none;border-radius:15px;border:1.5px solid #111827;display:grid;place-items:center;background:#fff;color:#111827}
+#srPick .srpickbtn.gal .spi{background:#2453D6;color:#111827}
+#srPick .srpickbtn.gal .spi .tgi{color:#111827}
+#srPick .srpickbtn .spi .tgi{width:26px;height:26px;font-size:26px}
+#srPick .srpickbtn b{font-size:16px;font-weight:900;letter-spacing:-.03em;color:#111827}
+#srPick .srpickbtn small{font-size:12px;font-weight:700;color:#3F4656;margin-top:1px}
+#srPick .srpickbtn .spa{flex:none;width:30px;height:30px;border-radius:999px;background:#111827;color:#fff;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;padding-bottom:2px}
+#srPick .srpickbtn.gal .spa{background:#2453D6}
+/* 닉네임 칸 */
+.nickrow{flex-wrap:wrap}
+.nickrow .st{flex:1 1 150px;min-width:0}
+.nickf{display:flex;gap:6px;align-items:center;flex:1 1 170px;min-width:0;max-width:240px;margin-left:auto}
+.nickf input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;font:inherit;font-size:14.5px;font-weight:700}
+.nickf input:focus{outline:none;box-shadow:0 0 0 3px #C8FF3D}
+.nickf .minibtn{height:40px;flex:none;border-radius:999px;border:1.5px solid #111827;background:#2453D6;color:#fff;font-weight:800;box-shadow:0 2px 0 #111827;padding:0 14px}
+.nickf .minibtn:active{transform:translateY(2px);box-shadow:none}
+.storysub[hidden]{display:none!important}
+/* 홈 스터디 드로어의 짧은 콕 */
+#homeChk .chkm{grid-template-rows:84px 15px 16px 14px 28px}
+#homeChk .pkslot{display:block;height:26px}
+.pokemini{height:26px;min-width:0;padding:0 9px;border-radius:999px;border:1.5px solid #111827;background:#FF7A2F;color:#fff;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:2px;box-shadow:0 2px 0 #111827;cursor:pointer;white-space:nowrap}
+.pokemini .tgi{width:14px;height:14px;font-size:14px;color:#111827}
+.pokemini.on{background:#fff;color:#111827}
+.pokemini:active{transform:translateY(2px);box-shadow:none}
+.pokemini.poked{animation:pkpop .45s ease}
+@keyframes pkpop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-6deg)}100%{transform:scale(1)}}
+.chkm .meta.dive{color:#2453D6;font-weight:800}
+/* 피드 상태 바 */
+#vFeed .cmode .ct>b{display:flex;align-items:center;gap:7px}
+.cmode .cmlive{width:9px;height:9px;border-radius:50%;background:#C8FF3D;border:1.5px solid #111827;flex:none;animation:cmlive 1.6s ease-in-out infinite}
+.cmode.off .cmlive{background:#9BE7B3}
+@keyframes cmlive{50%{box-shadow:0 0 0 5px rgba(200,255,61,.35)}}
+#vFeed .cmode .cmsub{display:block;font-size:12.5px;font-weight:800;color:#2453D6;letter-spacing:-.01em}
+#vFeed .cmode.off .cmsub{color:#565048}
+.cmode .cmweek{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cmode .cmweek i{height:26px;border-radius:999px;border:1.5px dashed #CBD3E2;background:#F6EFDE;display:grid;place-items:center}
+.cmode .cmweek i.on{border:1.5px solid #111827;background:#C8FF3D;box-shadow:0 2px 0 #111827}
+.cmode .cmweek .tgi{width:15px;height:15px;font-size:15px}
+.chres .chresbtn.state{background:#F6EFDE!important;color:#565048!important;box-shadow:none!important;border-style:dashed!important;cursor:default;opacity:1}
+.chres .chresbtn.state.on{background:#C8FF3D!important;color:#111827!important;border-style:solid!important}
+.chres .chmatch{margin:2px 0 0;font-size:12px;font-weight:800;color:#2453D6;text-align:center;word-break:keep-all}
+@media (prefers-reduced-motion:reduce){.cmode .cmlive,.pokemini.poked{animation:none}}
 </style>
 </body>
 </html>
