@@ -434,3 +434,8 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **내 스터디 방**: 시리얼로그 그리드는 `boardMembers()` 멤버 것만 + 아래 `전체 시리얼로그 보기 ›`(`.srmore` → 전체 피드 탭). 전체 피드는 15장 모두.
 - **잠금·살짝 보기**: `seeRealLocked()` = 오늘 내 SeeReal 없음(미리보기로는 안 풀린다). `seeRealPeek()`(`st.ui.srPeek`)면 맨 위 `SR_PEEK=4`장만 사진 썸네일(문장은 `내 시리얼로그를 올리면 보여`, 눌러도 플레이어 대신 `openSrLockTip()` 안내), 나머지는 블러 + 잠금 카드. 잠금 카드 버튼 두 개(`오늘의 순간 남기기` / `살짝 미리보기`)는 `.srlockbtns` 안에서 같은 폭(최대 260px)·높이 46px로 가운데 정렬. 헤더 버튼은 잠겨 있을 때만 `살짝 보기`/`미리보기 닫기`.
 - `sw.js` `VERSION = 'tgdaily-v150'`.
+
+## v151 (2026-12-20, 은진님 "시리얼로그 블록 정렬 맞춰줘")
+
+- 홈에서 `#srEntry`(시리얼로그 카드) 바로 아래 달력 `#secCal`이 간격 없이 붙어 있던 것을 고쳤다. 원인은 예전 `#secCal{margin-top:0}`이 `.hcal{margin-top:14px}`를 이긴 것. `.sheet>` 안의 `#secDay`·`#srEntry`·`#secCal`이 어떤 순서로 와도 사이 간격은 14px(마지막 `<style>` 블록, `!important`).
+- `sw.js` `VERSION = 'tgdaily-v151'`.
