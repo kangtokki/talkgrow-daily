@@ -5671,7 +5671,7 @@ function syncSrVoice(){
 function renderSrEntry(){
  const b=$('#srEntry'); if(!b)return; const n=srCount();
  b.textContent='';
- const ic=mk('span','sre-ic'); const im=new Image(); im.src='assets/seereal-bunny.png'; im.alt=''; ic.append(im);
+ const ic=mk('span','sre-ic'); const im=new Image(); im.src='assets/rabbit/seereal.png'; im.alt=''; ic.append(im);
  const tx=mk('span','sre-tx'); tx.append(mk('b',null,'SeeReal'), mk('span','sre-sub', n>=SR_MAX?'오늘 3/3 완료 · 내일 또 만나요':'오늘의 순간 30초 · 사진으로 남겨요'));
  const cnt=mk('span','sre-cnt'+(n>=SR_MAX?' full':''), n+'/'+SR_MAX);
  b.append(ic,tx,cnt,mk('span','sre-arw','›'));
@@ -5684,7 +5684,7 @@ function renderSeeReal(){
  const box=$('#srHome'); if(!box)return; box.textContent='';
  const mine=srToday();
  const h=mk('div','srh');
- const ic=mk('span','sleo'),icim=new Image();icim.src='assets/seereal-bunny.png';icim.alt='';ic.append(icim);
+ const ic=mk('span','sleo'),icim=new Image();icim.src='assets/rabbit/seereal.png';icim.alt='';ic.append(icim);
  h.append(ic,mk('b',null,'SeeReal · 오늘의 순간 30초 영어로'));
  const cl=mk('span','srclock'); cl.id='srClock'; cl.textContent=srLeftTxt(); h.append(cl);
  box.append(h);
@@ -5979,7 +5979,7 @@ function renderSeeRealFeed(){
  const box=$('#srFeed'); if(!box)return; box.textContent='';
  const list=srTodayAll(), mine=list[0]||null, n=list.length, locked=seeRealLocked();
  const h=mk('div','srh');
- const ic2=mk('span','sleo'),icim2=new Image();icim2.src='assets/seereal-bunny.png';icim2.alt='';ic2.append(icim2);
+ const ic2=mk('span','sleo'),icim2=new Image();icim2.src='assets/rabbit/seereal.png';icim2.alt='';ic2.append(icim2);
  const ttl=mk('b',null,'SeeReal · 오늘의 순간');
  const nb=mk('span','srcount'+(n>=SR_MAX?' full':''),n+'/'+SR_MAX);
  h.append(ic2,ttl,nb);
@@ -7535,7 +7535,7 @@ body{color:var(--ink)}
 .srentry{width:100%;display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 14px 9px 9px;border-radius:20px;
  background:var(--surface);box-shadow:var(--card-sh2);text-align:left}
 .srentry .sre-ic{width:42px;height:42px;flex:none;border-radius:14px;background:linear-gradient(160deg,#FFF3D9,#FFE6C7);display:grid;place-items:center;overflow:hidden}
-.srentry .sre-ic img{width:36px;height:36px;object-fit:contain;display:block}
+.srentry .sre-ic img{width:42px;height:42px;object-fit:contain;display:block}
 .srentry .sre-tx{flex:1;min-width:0;display:grid;gap:1px}
 .srentry .sre-tx>b{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#111827}
 .srentry .sre-sub{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
