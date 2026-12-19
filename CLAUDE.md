@@ -469,3 +469,8 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 
 - 질문 카드 라벨(`.shkick`)을 `오늘의 질문`/`그날의 질문` → `Today's Question`/`That Day's Question`.
 - `sw.js` `VERSION = 'tgdaily-v155'`.
+
+## v156 (2026-12-20, 은진님 "이것도 홈 화면처럼 질문이 강조되게")
+
+- 피드 데일리 퀘스트 질문 카드(`.shban`)의 질문 `.shq2`를 홈 `.qcard .qtext`와 같은 스타일로(Plus Jakarta Sans 800, `clamp(20px,6.6vw-3.2px,25px)`, 넓은 화면 28px, 자간 -.022em·단어 간격 .14em). 라벨 `.shkick`(`Today's Question`)은 홈 카테고리 칩처럼 작은 크림 알약 대문자.
+- `sw.js` `VERSION = 'tgdaily-v156'`.
