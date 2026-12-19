@@ -361,3 +361,8 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **추천 표현 매칭**: `phrases.js`에 `PHRASE_TOPICS`(food·cook·coffee·phone·friends·weekend·trip·work·morning·weather·health·hobby·home·family·shopping·media·study)와 `PHRASE_TOPIC_RULES` 추가. `pickPhrases()`가 질문에서 첫 주제를 골라 주제 표현 4개(사용한 것 제외, 북마크 안 한 것 먼저) + 카드 1장을 반환.
 - **전 탭 UI 통일**: v140 스타일 블록에서 피드·단어장·마이·샵·완료/피드백·다이얼로그의 카드/버튼/칩/빈 상태/모달을 홈 시그니처(잉크 1.5px 테두리 + `0 3px 0 #111827`, 버터 크림, 코발트/라임/당근, `#tgi-*`, 3번 당근 `carrot-vivid.png`)로 통일. 피드 `혼자 하기` 버튼은 `.sw` 토글 스위치의 고정 48px 폭을 덮어써서 글자 잘림이 없도록 `width:auto`로 수정. 주요 이모지(🎧/✨/🎙️/📊/🥕/🔥 등)를 자체 SVG·당근 이미지로 교체.
 - `sw.js` `VERSION = 'tgdaily-v140'`. `?debug=1` QA 도우미 `tgDebug.finishQa·qaSeeReal·qaCarrot`.
+
+## v141 (2026-12-19, 은진님 "내 토끼가 전신 나와야하는데!")
+
+- **상단 스토리 링 전신 토끼 아치 프레임**: 원형 54×54 링 안에서 얼굴만 보이던 크롭(`transform:translateY(-12%) scale(1.7)`)을 없애고, 세로 살짝 긴 아치 링 **48×54**(`border-radius:24px 24px 17px 17px`, 점선 2.5px 라임 / 완료 3px 당근 오렌지, 헤더 높이 54px 그대로)로 바꿨다. `.storyav` 안(`border-radius:20px 20px 13px 13px`)에서 `.storyav .rv-fig{height:91%;bottom:2%;font-size:91cqh}`로 전신 토끼를 레벨 크기와 무관하게 꽉 채워 귀 끝부터 발·팬티/코스튬까지 아치 곡선에 잘리지 않고 다 보인다(아치 안 실루엣 100% 유지 확인). `.storyplus`는 `right:-6px;bottom:-3px;width:20px;height:20px`. `@media (min-width:720px)`는 54×60 아치(`border-radius:27px 27px 19px 19px`, `.storyav` 22px 22px 14px 14px). 코스튬·기본 팬티는 `renderStoryRing()`이 `myRabbit(...,{still:true})`로 그대로 그려 샵에서 입기/벗기 후 홈으로 오면 즉시 반영된다.
+- `sw.js` `VERSION = 'tgdaily-v141'`.
