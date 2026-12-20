@@ -696,11 +696,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
   <!-- ===== 단어장 탭 ===== -->
  <div class="view" id="vWords" hidden>
-  <div class="pagehead"><h2>단어장</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
+  <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
+  <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
+  <div class="cfstat" id="cfStat"></div>
   <div class="wtools">
-   <input type="search" id="wSearch" placeholder="표현을 검색해 보세요" aria-label="단어장 검색" autocomplete="off">
-   <select id="wSort" aria-label="정렬"><option value="new">최근 저장순</option><option value="abc">가나다</option></select>
+   <input type="search" id="wSearch" placeholder="단어·표현 찾기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
   </div>
+  <div class="cfdict" id="wDict" hidden></div>
   <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
   <button class="wrev rvlaunch" id="wReview"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg></span><span>카드 복습</span></button>
   <div class="wlist" id="wList"></div>
@@ -1220,7 +1222,7 @@ body{padding-bottom:80px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#111827;color:#fff;border-radius:18px;padding:10px 18px;font-size:14px;font-weight:700;z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.4}
 @media (max-width:719px){.toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}}
 </style>
-<nav class="tabbar" aria-label="메뉴"><a href="#home" data-go="home"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l7 6.3V20a2 2 0 0 1-2 2h-3.4v-6H9.7v6H6.3a2 2 0 0 1-2-2V9.6z"/></svg><span>홈</span></a><a href="#words" data-go="words"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/></svg><span>단어장</span><span class="dexn" hidden></span></a><a href="#feed" data-go="feed"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5.6 4.3V16H4.5A2.5 2.5 0 0 1 2 13.5v-8A2.5 2.5 0 0 1 4.5 3z"/></svg><span>피드</span></a><a href="#my" data-go="my"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.2a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6zm0 1.8c-4.3 0-7.8 2.4-7.8 5.4V21h15.6v-1.6c0-3-3.5-5.4-7.8-5.4z"/></svg><span>마이</span></a></nav>
+<nav class="tabbar" aria-label="메뉴"><a href="#home" data-go="home"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l7 6.3V20a2 2 0 0 1-2 2h-3.4v-6H9.7v6H6.3a2 2 0 0 1-2-2V9.6z"/></svg><span>홈</span></a><a href="#words" data-go="words"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/></svg><span>당근밭</span><span class="dexn" hidden></span></a><a href="#feed" data-go="feed"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5.6 4.3V16H4.5A2.5 2.5 0 0 1 2 13.5v-8A2.5 2.5 0 0 1 4.5 3z"/></svg><span>피드</span></a><a href="#my" data-go="my"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.2a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6zm0 1.8c-4.3 0-7.8 2.4-7.8 5.4V21h15.6v-1.6c0-3-3.5-5.4-7.8-5.4z"/></svg><span>마이</span></a></nav>
 
 <!-- ===== 저장 완료 (수정 요청 05 3장): 녹음 끝 → 이 화면 → 피드백 ===== -->
 <section id="saved" hidden aria-labelledby="savedT">
@@ -2823,6 +2825,7 @@ button.pressure:active{transform:translateY(1px)}
 <script src="cards.js"></script>
 <script src="coach-rules.js"></script>
 <script src="phrases.js"></script>
+<script src="dict.js"></script>
 <script src="banners.js"></script>
 <script src="social.js"></script>
 <script src="config.js"></script>
@@ -4263,7 +4266,7 @@ function pickExprOne(x){
  const id=phId(e0);
  const b=mk('button','act pick');const pickTxt=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?(TGI('check')+' 단어장에 담음'):(TGI('spark')+' + 단어장 줍기')};pickTxt();
  b.onclick=()=>{toggleWord({id,en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'});
-  pickTxt();toast(st.words[id]?'단어장에 담았어요 · '+e0.en+' ('+e0.ko+')':'단어장에서 뺐어요')};
+  pickTxt();toast(st.words[id]?'당근밭에 심었어 · '+e0.en+' ('+e0.ko+')':'당근밭에서 뺐어')};
  const sp=mk('button','act say');sp.innerHTML=TGI('mic')+' 이 표현으로 말하기';
  sp.onclick=()=>speakExpr(e0.en,e0.ko,x.mine?x.s.q:(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
  return {b,sp};
@@ -4376,7 +4379,7 @@ function exprRows(x){
  list.forEach(e=>{
   const id=phId(e),row=mk('div','fexrow'),en=mk('span','et');en.append(mk('b',null,e.en),mk('span',null,e.ko));
   const b=mk('button','add'+(st.words[id]?' on':''),st.words[id]?'✓ 담음':'+ 담기');
-  b.setAttribute('aria-label',e.en+' 단어장에 담기');b.setAttribute('aria-pressed',String(!!st.words[id]));
+  b.setAttribute('aria-label',e.en+' 당근밭에 심기');b.setAttribute('aria-pressed',String(!!st.words[id]));
   b.onclick=()=>{toggleWord({id,en:e.en,ko:e.ko,pos:e.pos||'',kind:e.kind||'',ex:e.ex||'',src:'friend'});
    const on=!!st.words[id];b.textContent=on?'✓ 담음':'+ 담기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))};
   const mic=mk('button','sayx');mic.innerHTML=TGI('mic');mic.setAttribute('aria-label',e.en+' 표현으로 바로 말해 보기');
@@ -4502,7 +4505,7 @@ function renderMember(){
   const tx=mk('div','mtx');tx.append(mk('b',null,e.q),mk('small',null,e.when+' · '+e.tag));
   if(e.ex&&e.ex.length){const ex=mk('div','mex');e.ex.forEach(x=>{
    const id=phId(x),b=mk('button',null,(st.words[id]?'✓ ':'+ ')+x.en);
-   b.setAttribute('aria-label',x.en+' 단어장에 담기');
+   b.setAttribute('aria-label',x.en+' 당근밭에 심기');
    b.onclick=()=>{toggleWord({id,en:x.en,ko:x.ko,pos:x.pos||'',kind:x.kind||'',ex:x.ex||'',src:'friend'});const on=!!st.words[id];b.textContent=(on?'✓ ':'+ ')+x.en;b.classList.toggle('on',on)};
    ex.append(b)});tx.append(ex);
    const sp=mkH('button','mspk',TGI('mic')+' 이 표현으로 말해 보기');
@@ -4554,7 +4557,7 @@ function renderMy(){
  const deco=mk('button','btn cta mydeco','내 토끼 꾸미기');deco.dataset.go='shop';pc.append(deco);
  const sm=mk('div','card mystats'),mins=Math.round(sessions.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0)/60),n=sessions.filter(x=>x.takes&&x.takes.length).length;
  sm.append(mk('h3',null,'내 기록'));const g=mk('div','stats');
- [[k.total+'일','총 연습일'],[k.best+'일','최고 연속'],[mins+'분','말한 시간'],[n+'회','말하기'],[HV_CARROT+' '+e.wallet,'보유 당근'],[Object.keys(st.words).length+'개','단어장']].forEach(([b,l])=>{const d=mk('div'),bb=mk('b');bb.innerHTML=b;d.append(bb,mk('span',null,l));g.append(d)});
+ [[k.total+'일','총 연습일'],[k.best+'일','최고 연속'],[mins+'분','말한 시간'],[n+'회','말하기'],[HV_CARROT+' '+e.wallet,'보유 당근'],[Object.keys(st.words).length+'개','당근밭']].forEach(([b,l])=>{const d=mk('div'),bb=mk('b');bb.innerHTML=b;d.append(bb,mk('span',null,l));g.append(d)});
  const lk=mk('div','mlinks'),a1=mk('button','minibtn','도장 책 ↓'),a2=mk('button','minibtn','수집 도감 ↓');a1.onclick=()=>$('#secStamp').scrollIntoView({behavior:smooth()});a2.onclick=()=>$('#secBook').scrollIntoView({behavior:smooth()});lk.append(a1,a2);
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
@@ -5438,7 +5441,7 @@ function finish(){
      const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
      cur.takes.push({blob,mime,secs,text,segments,ts:Date.now()});
      sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
-     before.card=cardsOnFinish(text);
+     before.card=cardsOnFinish(text);harvestCheck(cur,text);
      openSrSaved(cur,before);renderHome();return;
    }
    // v172: 저장·피드백 전에 받아쓰기 확인 & 수정 게이트를 먼저 연다 (Step 1)
@@ -5515,7 +5518,7 @@ function commitPending(text){
  const take={blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:p.segments,ts:Date.now()};
  s.takes.push(take);s._pending=null;
  sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
- before.card=cardsOnFinish(t);
+ before.card=cardsOnFinish(t);before.harvest=harvestCheck(s,t);
  const got=claimRewards();if(got.length)got.forEach(addNote);
  if(s.kind==='photo'&&pj&&s.photo===pj.blob){URL.revokeObjectURL(pj.url);pj=null}
  saveSt();
@@ -6276,16 +6279,21 @@ function pickPhrases(s,text){
  const cd=pref(mix(CARDS.filter(c=>c.t===(window.PHRASE_CARDS||{})[cat]).filter(c=>!cardRe(c).test(text||'')).map(cardWord)));
  return[...ph.slice(0,4),...cd.slice(0,1)]}
 function toggleWord(w,btn){
- if(st.words[w.id]){delete st.words[w.id];toast('단어장에서 뺐어요')}
- else{st.words[w.id]={en:w.en,ko:w.ko,pos:w.pos||'',kind:w.kind||'',ex:w.ex||'',src:w.src||'phrase',ts:Date.now(),seen:0,known:0};toast('단어장에 담았어요')}
+ if(st.words[w.id]){delete st.words[w.id];toast('당근밭에서 뺐어')}
+ else{st.words[w.id]={en:w.en,ko:w.ko,pos:w.pos||'',kind:w.kind||'',ex:w.ex||'',src:w.src||'phrase',ts:Date.now(),seen:0,known:0};toast('당근밭에 심었어 · 1분 말하기에서 써먹으면 자라')}
  saveSt();if(btn)btn.setAttribute('aria-pressed',String(!!st.words[w.id]))}
 const BM_SVG='<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function wordCard(w,opts={}){
- const d=mk('div','card pcard'),top=mk('div','ptop');
- if(w.pos)top.append(mk('span','pos '+(POS_CLS[w.pos]||''),w.pos));if(w.kind)top.append(mk('span','pkind',w.kind));
+ const d=mk('div','card pcard'+(opts.field?' cfcard':'')+(opts.dict?' cfdcard':'')),top=mk('div','ptop');
+ if(opts.field||opts.dict){if(opts.web&&opts.web.pos)top.append(mk('span','pkind',opts.web.pos));else if(w.kind==='영영')top.append(mk('span','pkind','영영'))}
+ else{if(w.pos)top.append(mk('span','pos '+(POS_CLS[w.pos]||''),w.pos));if(w.kind)top.append(mk('span','pkind',w.kind))}
  if(opts.bm!==false){const wm=mk('button','wspk');wm.innerHTML=TGI('mic')+' 써보기';wm.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');wm.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');top.append(wm)}
- if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 단어장에 담기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{toggleWord(w,b);opts.after&&opts.after()};top.append(b)}
- const en=mk('h4',null,w.en),ko=mk('b','pko',w.ko);d.append(top,en,ko);
+ if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 당근밭에 심기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{toggleWord(w,b);opts.after&&opts.after()};top.append(b)}
+ const en=mk('h4',null,w.en),ko=mk('b','pko',w.ko);
+ if(opts.dict||opts.field){const sp=mk('button','ib cfsay');sp.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';sp.setAttribute('aria-label',w.en+' 발음 듣기');
+  sp.onclick=()=>{if(opts.web&&opts.web.audio){try{const a=new Audio(opts.web.audio);a.play().catch(()=>sayUS(w.en,undefined,sp))}catch(e){sayUS(w.en,undefined,sp)}}else sayUS(w.en,undefined,sp)};en.append(sp)}
+ d.append(top,en);if(opts.web&&opts.web.phon)d.append(mk('span','cfphon',opts.web.phon));d.append(ko);
+ if(opts.field&&st.words[w.id])d.append(cropLine(st.words[w.id]));
  if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));d.append(ex)}
  // v81: 내 메모 (은진님 리뷰 asdfq13 요청) — 이 표현을 내 상황에 붙여 둔다
  if(opts.bm!==false){
@@ -6313,29 +6321,115 @@ function renderPhr(){
  const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},A=aiOf(tk);
  const list=A?A.phrases.map(p=>({...p,id:phId(p),src:'phrase'})):pickPhrases(ds,tk.text||'');
  const h=mk('h3','fbh');if(A)h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' '));h.append(`이 답변에 어울리는 표현 ${list.length}개`);
- box.append(h,mkH('p','small',TGI('bookmark')+'를 누르면 단어장에 담겨요. 다음 답변에서 써 보세요'));
+ box.append(h,mkH('p','small',TGI('bookmark')+'를 누르면 당근밭에 심겨요. 다음 답변에서 실제로 써 봐'));
  const g=mk('div','plist');list.forEach(w=>{const c=wordCard(w);if(w.why)c.append(mk('p','pwhy',w.why));g.append(c)});box.append(g)}
-// 단어장: 북마크 + 모은 표현 카드(자동)
+// ===== v184 당근밭: 써먹을 대사를 모으는 곳. 씨앗(주움) → 새싹(연습) → 수확(실제 1분 말하기에서 씀) =====
 let wFilter='all';
-const W_FILTERS=[['all','전체'],['unknown','모르는 단어만'],['동사','동사'],['명사','명사'],['형용사','형용사'],['숙어','숙어'],['card','표현 카드']];
+const W_FILTERS=[['all','전체'],['card','표현 카드 도감']];
 const isUnknown=w=>!(w.known>0); // 카드 복습에서 '알아요'를 한 번도 못 받은 표현 (v81)
+const CROP={seed:{l:'씨앗',d:'주웠어'},sprout:{l:'새싹',d:'연습했어'},harvest:{l:'수확',d:'실제로 써먹었어'}};
+const cropOf=w=>w.harvest?'harvest':(w.sprout||w.known>0)?'sprout':'seed';
+const SEED_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="5.2" ry="6.4" fill="#C98A4B" stroke="#141824" stroke-width="1.6"/><path d="M10 11.5c.8-1.2 2.6-1.4 3.6-.6" fill="none" stroke="#FFE3BF" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const cropIcon=k=>k==='harvest'?'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">':k==='sprout'?TGI('sprout'):SEED_SVG;
+// 표현 → 받아쓰기에서 찾는 정규식 (~, -ing, (…), sb/sth 자리는 빼고, 첫 단어는 활용형 허용, be는 am/is/are…)
+const BE_RE="(?:be|am|is|are|was|were|been|being|'m|'s|'re)";
+function phraseRe(en){
+ const toks=String(en||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/\s+/).filter(t=>t&&!/^[-~]/.test(t)&&!/^(sb|sth|someone|something|~ing|-ing|one's)$/.test(t));
+ if(!toks.length)return null;
+ const parts=toks.map((t,i)=>t==='be'?BE_RE:esc(t.replace(/[.,!?]+$/,''))+(i===0&&/^[a-z]{3,}$/.test(t)?'\\w{0,3}':''));
+ return new RegExp('(?:^|[^a-z\'])'+parts.join("[\\s,]+(?:\\w+\\s+)?")+'(?![a-z])','i')}
+// 녹음을 끝낼 때: 당근밭 표현을 실제로 썼는지 센다. 처음 수확한 표현은 🥕 +1 (하루 3개까지)
+const HARVEST_DAY_MAX=3;
+function harvestCheck(s,text){
+ const t=' '+String(text||'')+' ',today=todayKey(),got=[];if(!text)return got;
+ const tgt=s&&s.target&&String(s.target.en||'').toLowerCase();
+ let used=false,paid=(st.wallet.bonus||[]).filter(b=>b.date===today&&/^당근밭 수확/.test(b.reason||'')).length;
+ for(const id in st.words){
+  const w=st.words[id];
+  if(tgt&&tgt===String(w.en||'').toLowerCase()&&!w.sprout)w.sprout=Date.now();
+  const re=phraseRe(w.en);if(!re||!re.test(t))continue;
+  w.uses=(w.uses||0)+1;w.lastUse=today;used=true;
+  if(!w.harvest){w.harvest=Date.now();w.sprout=w.sprout||w.harvest;
+   if(paid<HARVEST_DAY_MAX){st.wallet.bonus.push({date:today,amount:1,reason:'당근밭 수확 · '+w.en});paid++;got.push({en:w.en,carrot:1})}else got.push({en:w.en,carrot:0})}
+ }
+ if(used||tgt)saveSt();
+ if(got.length)setTimeout(()=>toast('당근밭 수확! "'+got[0].en+'"'+(got.length>1?' 외 '+(got.length-1)+'개':'')+'를 실제로 써먹었어'+(got.some(g=>g.carrot)?' · 당근 +'+got.reduce((a,g)=>a+g.carrot,0):'')),900);
+ return got}
+const dayGap=ts=>ts?Math.max(0,Math.floor((dnum(todayKey())-dnum(key(new Date(ts))))) ):0;
+const mdKo=k=>{const[y,m,d]=String(k).split('-').map(Number);return m+'월 '+d+'일'};
+function cropLine(w){
+ const k=cropOf(w),el=mk('div','cfline '+k);
+ const ic=mk('span','cfic');ic.innerHTML=cropIcon(k);el.append(ic,mk('b',null,CROP[k].l));
+ if(w.uses>0)el.append(mk('span','cfuse',w.uses+'번 써먹음 · 마지막 '+mdKo(w.lastUse)));
+ else{const g=dayGap(w.ts);el.append(mk('span','cfuse'+(g>=3?' nudge':''),'아직 안 써먹었어'+(w.ts?(g>0?' · 주운 지 '+g+'일':' · 오늘 주움'):'')))}
+ return el}
+// 말하기 사전: dict.js + 추천 표현 + 표현 카드에서 찾고, 없으면 무료 영영사전
+let DICT=null;
+function dictAll(){
+ if(DICT)return DICT;const m=new Map();
+ const add=o=>{if(!o||!o.en)return;const k=o.en.toLowerCase();if(!m.has(k))m.set(k,{id:phId(o),en:o.en,ko:o.ko||'',ex:o.ex||'',pos:o.pos||'',kind:o.kind||'',src:o.src||'dict'})};
+ String(window.TG_DICT||'').split('\n').forEach(l=>{const[en,ko,ex]=l.split('|');if(en&&ko)add({en:en.trim(),ko:ko.trim(),ex:(ex||'').trim()})});
+ Object.values(window.PHRASES||{}).forEach(L=>(L||[]).forEach(p=>add({...p,src:'phrase'})));
+ Object.values(window.PHRASE_TOPICS||{}).forEach(L=>(L||[]).forEach(p=>add({...p,src:'phrase'})));
+ (window.CARDS||[]).forEach(c=>{try{const w=cardWord(c);add({...w,src:'dict'})}catch(e){}});
+ return DICT=[...m.values()]}
+function dictFind(q){
+ q=q.toLowerCase().trim();if(!q)return[];
+ const sc=w=>{const en=w.en.toLowerCase(),ko=w.ko.toLowerCase();if(en===q)return 0;if(en.startsWith(q))return 1;if(new RegExp('\\b'+esc(q)).test(en))return 2;if(ko.includes(q))return 3;if(en.includes(q)||(w.ex||'').toLowerCase().includes(q))return 4;return 9};
+ return dictAll().map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}
+const webDict={};
+async function webLookup(word){
+ if(webDict[word]!==undefined)return webDict[word];
+ try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
+  if(!r.ok){return webDict[word]=null}
+  const j=await r.json(),e=j&&j[0];if(!e)return webDict[word]=null;
+  const audio=((e.phonetics||[]).find(p=>p.audio&&/-us\./.test(p.audio))||(e.phonetics||[]).find(p=>p.audio)||{}).audio||'';
+  const m=(e.meanings||[])[0]||{},d=(m.definitions||[])[0]||{};
+  const ex=((e.meanings||[]).flatMap(x=>x.definitions||[]).find(x=>x.example)||{}).example||'';
+  return webDict[word]={en:e.word||word,phon:e.phonetic||((e.phonetics||[]).find(p=>p.text)||{}).text||'',audio:audio&&audio.startsWith('//')?'https:'+audio:audio,pos:m.partOfSpeech||'',def:d.definition||'',ex}
+ }catch(err){return webDict[word]=undefined}}
+let dictTok=0;
+function renderDict(q){
+ const box=$('#wDict');box.textContent='';box.hidden=!q;if(!q)return;
+ const hits=dictFind(q);
+ box.append(mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#141824" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#141824" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b><small>'+(hits.length?hits.length+'개 찾았어':'')+'</small>'));
+ hits.forEach(w=>box.append(wordCard(w,{dict:true,after:()=>renderWords(true)})));
+ const one=/^[a-z][a-z'-]{1,30}$/i.test(q)&&!hits.some(h=>h.en.toLowerCase()===q.toLowerCase());
+ if(!one){if(!hits.length)box.append(mk('p','cfnone','사전에 없는 표현이야. 영어 단어 하나로 다시 찾아 봐'));return}
+ const wb=mk('div','card pcard cfweb');wb.append(mk('p','cfnone','영영사전에서 "'+q+'" 찾는 중…'));box.append(wb);
+ const tok=++dictTok;
+ webLookup(q.toLowerCase()).then(r=>{
+  if(tok!==dictTok)return;wb.textContent='';
+  if(r===undefined){wb.append(mk('p','cfnone','인터넷 연결을 확인해 줘'));return}
+  if(!r){wb.append(mk('p','cfnone','"'+q+'" 단어를 찾지 못했어. 철자를 확인해 봐'));return}
+  const w={id:phId({en:r.en}),en:r.en,ko:r.def.slice(0,90),ex:r.ex,pos:'',kind:'영영',src:'web'};
+  wb.replaceWith(wordCard(w,{dict:true,web:r,after:()=>renderWords(true)}));
+ })}
 function wordsAll(){
  const m=new Map(Object.entries(st.words).map(([id,w])=>[id,{id,...w}]));
  Object.keys(st.cards.owned||{}).forEach(cid=>{const c=CARDS.find(x=>x.id===cid);if(!c)return;const w=cardWord(c);if(!m.has(w.id))m.set(w.id,{...w,ts:0,auto:true})});
  return[...m.values()]}
-function renderWords(){
- const all=wordsAll(),q=$('#wSearch').value.trim().toLowerCase(),srt=$('#wSort').value;
- const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords()};ch.append(b)});
- let L=all.filter(w=>wFilter==='all'||(wFilter==='unknown'?isUnknown(w):wFilter==='card'?w.src==='card':wFilter==='숙어'?w.kind==='숙어':w.pos===wFilter));
- if(q)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(q));
- L.sort(srt==='abc'?(a,b)=>a.ko.localeCompare(b.ko,'ko'):(a,b)=>(b.ts||0)-(a.ts||0));
- $('#wCount').textContent=`${Object.keys(st.words).length}개 저장`;
+function renderWords(keepDict){
+ const all=wordsAll(),q=$('#wSearch').value.trim(),ql=q.toLowerCase();
+ const mine=Object.values(st.words);
+ const cnt={seed:0,sprout:0,harvest:0};mine.forEach(w=>cnt[cropOf(w)]++);
+ const cs=$('#cfStat');cs.textContent='';
+ ['seed','sprout','harvest'].forEach(k=>{const b=mk('button','cfs '+k);b.type='button';b.setAttribute('aria-pressed',String(wFilter===k));
+  const ic=mk('span','cfic');ic.innerHTML=cropIcon(k);b.append(ic,mk('b',null,String(cnt[k])),mk('span',null,CROP[k].l));
+  b.onclick=()=>{wFilter=wFilter===k?'all':k;renderWords(true)};cs.append(b)});
+ const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords(true)};ch.append(b)});
+ if(!keepDict)renderDict(q);
+ let L=all.filter(w=>wFilter==='all'||(wFilter==='card'?w.src==='card':(!w.auto&&cropOf(w)===wFilter)));
+ if(ql)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(ql));
+ L.sort((a,b)=>(b.ts||0)-(a.ts||0));
+ $('#wCount').textContent=`${mine.length}개 심음`;
  const box=$('#wList');box.textContent='';
- if(!L.length)box.append(mkH('div','card empty',all.length?(wFilter==='unknown'?'모르는 단어가 없어요. 카드 복습으로 한 번 더 확인해 봐요':'찾는 표현이 없어요'):'피드백 화면의 추천 표현에서 '+TGI('bookmark')+'를 누르면 여기에 모여요'));
- L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,after:renderWords})));
- const bm=Object.keys(st.words).length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 카드 복습 · ${Math.min(5,bm)}개`:' 카드 복습 (담은 표현이 없어요)';
+ if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
+ if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
+ L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
+ const bm=mine.length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 소리 내 연습하기 · ${Math.min(5,bm)}개`:' 소리 내 연습하기 (심은 표현이 없어)';
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
-$('#wSearch').oninput=()=>renderWords();$('#wSort').onchange=()=>renderWords();
+let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
 // 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
 let rv=null;
 function openReview(){
@@ -7072,7 +7166,7 @@ function srCtl(x,opt){
  const bSpd=mk('button','spd');bSpd.type='button';bSpd.title='느리게 듣기 (0.8배속)';
  const bLoop=mk('button');bLoop.type='button';bLoop.innerHTML=IC.rep;bLoop.title='한 문장 반복';bLoop.setAttribute('aria-label','구간 반복');
  const bMode=mk('button');bMode.type='button';bMode.innerHTML=IC.head;bMode.title='원음 / 교정 음성';bMode.setAttribute('aria-label','원음과 교정 음성 전환');
- const bPick=mk('button');bPick.type='button';bPick.innerHTML=IC.plus;bPick.title='표현 줍기';bPick.setAttribute('aria-label','표현 단어장에 줍기');
+ const bPick=mk('button');bPick.type='button';bPick.innerHTML=IC.plus;bPick.title='표현 줍기';bPick.setAttribute('aria-label','표현 당근밭에 줍기');
  const bSay=mk('button');bSay.type='button';bSay.innerHTML=IC.mic;bSay.title='쉐도잉';bSay.setAttribute('aria-label','이 표현으로 쉐도잉');
  const sync=()=>{
   bSpd.textContent='0.8×';
@@ -7106,7 +7200,7 @@ function srCtl(x,opt){
  bPick.onclick=()=>{
   if(!e0){toast('이 순간에는 담을 표현이 없어');return}
   toggleWord({id:phId(e0),en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'});
-  syncPick();toast(st.words[phId(e0)]?'단어장에 담았어 · '+e0.en:'단어장에서 뺐어');
+  syncPick();toast(st.words[phId(e0)]?'당근밭에 심었어 · '+e0.en:'당근밭에서 뺐어');
  };
  bSay.onclick=()=>{const t=e0||{en:txt(),ko:''};speakExpr(t.en,t.ko||'',x.e.q,'친구 피드')};
  if(opt.photo)opt.photo.onclick=ev=>{if(ev.target.closest('button'))return;play()};
@@ -7321,7 +7415,7 @@ function srpCtl(c,big,pfill,ptime,subEl){
  bSpd.title='느리게 듣기 (0.8배속)';bSpd.setAttribute('aria-label','0.8배속 느리게 듣기');
  bLoop.setAttribute('aria-label','한 문장 반복');
  bMode.title='원음 / 교정 음성';bMode.setAttribute('aria-label','원음과 교정 음성 전환');
- bPick.setAttribute('aria-label','표현 단어장에 줍기');
+ bPick.setAttribute('aria-label','표현 당근밭에 줍기');
  bSay.setAttribute('aria-label','이 표현 따라 말하기');
  bSpd.onclick=()=>{const was=S.playing;S.rate=S.rate===1?.8:1;if(was){stop();play()}else sync();toast(S.rate===1?'보통 속도로 들어':'0.8배속 · 천천히 들어')};
  bLoop.onclick=()=>{S.loop=!S.loop;sync();toast(S.loop?'이 문장을 계속 반복해':'반복을 껐어')};
@@ -7331,7 +7425,7 @@ function srpCtl(c,big,pfill,ptime,subEl){
  bPick.onclick=()=>{
   if(!e0){toast('이 순간에는 담을 표현이 없어');return}
   toggleWord({id:phId(e0),en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'});
-  syncPick();if(srpSyncPick)srpSyncPick();toast(st.words[phId(e0)]?'단어장에 담았어 · '+e0.en:'단어장에서 뺐어');
+  syncPick();if(srpSyncPick)srpSyncPick();toast(st.words[phId(e0)]?'당근밭에 심었어 · '+e0.en:'당근밭에서 뺐어');
  };
  bSay.onclick=()=>{const t0x=e0||{en:txt(),ko:''};closeSrPlayer();speakExpr(t0x.en,t0x.ko||'',c.text||'시리얼로그',c.name+' 시리얼로그')};
  big.onclick=play;
@@ -7396,7 +7490,7 @@ function openSrPlayer(id){
    const id0=phId(e),row=mk('div','srpexrow');
    const tx=mk('span','et');tx.append(mk('b',null,e.en),mk('span',null,e.ko));
    const b=mk('button','add'+(st.words[id0]?' on':''),st.words[id0]?'✓ 담음':'+ 담기');
-   b.type='button';b.setAttribute('aria-label',e.en+' 단어장에 담기');b.setAttribute('aria-pressed',String(!!st.words[id0]));
+   b.type='button';b.setAttribute('aria-label',e.en+' 당근밭에 심기');b.setAttribute('aria-pressed',String(!!st.words[id0]));
    b.onclick=()=>{toggleWord({id:id0,en:e.en,ko:e.ko,pos:e.pos||'',kind:e.kind||'',ex:e.ex||'',src:'friend'});const on=!!st.words[id0];b.textContent=on?'✓ 담음':'+ 담기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(srpSyncPick)srpSyncPick()};
    row.append(tx,b);exrow.append(row);
   });
@@ -8193,7 +8287,7 @@ function stuWordResult(ok){
  if(!stu)return;
  const it=stu.items[stu.i];
  const w=st.words[it.id];
- if(w){w.seen=(w.seen||0)+1;if(ok){w.known=(w.known||0)+1;stu.ok++}saveSt()}
+ if(w){w.seen=(w.seen||0)+1;w.sprout=w.sprout||Date.now();if(ok){w.known=(w.known||0)+1;stu.ok++}saveSt()}
  stuNext();
 }
 function renderStudio(){
@@ -11094,6 +11188,34 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 
 /* v181 예약 마감 안내 */
 .chres .chwhen{margin:2px 0 0;font-size:11.5px;line-height:1.45;font-weight:700;color:#565048;text-align:center;word-break:keep-all}
+
+/* ===== v184 당근밭 ===== */
+#vWords .cfhero{margin:2px 2px 12px;font-size:13.5px;line-height:1.55;color:#565048;word-break:keep-all}
+#vWords .cfhero b{color:#141824;font-weight:800}
+.cfstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.cfstat .cfs{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;background:#fff;border:1.5px solid #141824;border-radius:18px;box-shadow:0 3px 0 #141824;font:inherit;color:#141824;cursor:pointer}
+.cfstat .cfs b{font-size:20px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.cfstat .cfs span:last-child{font-size:11.5px;font-weight:700;color:#565048}
+.cfstat .cfs[aria-pressed=true]{background:#D8F878}
+.cfstat .cfs:active{transform:translateY(2px);box-shadow:0 1px 0 #141824}
+.cfic{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center}
+.cfic svg,.cfic img{width:100%;height:100%;object-fit:contain}
+.cfstat .cfs.harvest .cfic img{width:26px;height:26px}
+.cfdict{margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.cfdh{display:flex;align-items:center;gap:6px;margin:2px 2px 0}
+.cfdh svg{width:18px;height:18px}.cfdh b{font-size:15px;font-weight:900}.cfdh small{margin-left:auto;font-size:12px;color:#8C8576;font-weight:700}
+.cfmh{margin:4px 2px 8px;font-size:13px;font-weight:900;color:#141824}
+.cfnone{margin:4px 2px;font-size:13px;color:#8C8576;word-break:keep-all}
+.cfcard h4,.cfdcard h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pcard h4 .cfsay{width:30px;height:30px;flex:none}
+.cfphon{display:block;margin:-2px 0 4px;font-size:12.5px;color:#8C8576}
+.cfdcard{border-style:dashed!important}
+.cfline{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1.5px dashed #E6DCC6;font-size:12.5px}
+.cfline .cfic{width:20px;height:20px}
+.cfline b{font-weight:900;font-size:12.5px}
+.cfline .cfuse{margin-left:auto;color:#565048;font-weight:700;text-align:right}
+.cfline .cfuse.nudge{color:#C2551A}
+.cfline.harvest b{color:#C2551A}.cfline.sprout b{color:#2E7D32}
 </style>
 </body>
 </html>
