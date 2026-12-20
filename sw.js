@@ -1,5 +1,5 @@
 // 앱 파일을 캐시해서 오프라인에서도 열리게 해요. 앱을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'tgdaily-v184';
+const VERSION = 'tgdaily-v185';
 // 읽어주기 MP3(assets/voice/)는 처음부터 받지 않고, 한 번 재생한 파일만 따로 캐시해요 (수정 요청 04 7.1). 파일 이름이 문장 해시라 VERSION이 바뀌어도 지우지 않아요
 const VOICE = 'tgdaily-voice';
 const FILES = ['./', './index.html', './questions.js', './items.js', './costumes.js', './cards.js', './coach-rules.js', './phrases.js', './dict.js', './banners.js', './social.js', './privacy.html', './config.js', './ai.js', './tts.js','./auth.js','./api.js','./sync.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo-wordmark.png', './logo-full.png', './assets/brand-logo.png', './assets/brand/icon-carrot-eq.png', './assets/rabbit/base.webp', './assets/rabbit/base-open.webp', './assets/rabbit/base-listen.webp', './assets/rabbit/run-sheet.webp', './assets/rabbit/seereal.png', './assets/rabbit/face/body.webp', './assets/rabbit/face/earL.webp', './assets/rabbit/face/earR.webp', './assets/rabbit/face/earUp.webp', './assets/fonts/unbounded-900.woff2', './assets/fonts/unbounded-800.woff2', './assets/calendar/carrot-vivid.png', './assets/calendar/whip-vivid.png'];// v138 (2026-12-19): 새 버전 설치가 끝나면 바로 대기열을 건너뛰어 활성화(skipWaiting), 활성화되면 열려 있던 탭도 새 워커가 제어(clients.claim) — 탭은 controllerchange에서 한 번 새로고침해요
@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
   if (/huggingface\.co$|hf\.co$/.test(u.hostname) || /\.onnx$/.test(u.pathname)) return;
   // AI 교정 서버(Supabase) 요청은 캐시하지 않는다 (수정 요청 06 3.4)
   if (/\.supabase\.(co|in)$/.test(u.hostname)) return;
+  // v185 사전 조회(위키낱말사전·영영사전)는 캐시하지 않는다
+  if (/wiktionary\.org$|dictionaryapi\.dev$/.test(u.hostname)) return;
   if (u.origin === location.origin && u.pathname.includes('/assets/voice/') && u.pathname.endsWith('.mp3')) { e.respondWith(voiceResp(e.request)); return; }
   // v138: HTML 문서는 브라우저 HTTP 캐시를 건너뛰고 항상 네트워크에서 새 버전을 받아요. 오프라인이면 캐시로 폴백
   const nav = u.origin === location.origin && (e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html'));

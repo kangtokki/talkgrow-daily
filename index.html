@@ -698,7 +698,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vWords" hidden>
   <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
   <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
-  <div class="cfstat" id="cfStat"></div>
+  <div class="cfstatw"><div class="cfstat" id="cfStat"></div><button class="cfi" id="cfInfoBtn" type="button" aria-label="씨앗·새싹·수확 뜻 보기">i</button></div>
   <div class="wtools">
    <input type="search" id="wSearch" placeholder="단어·표현 찾기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
   </div>
@@ -1501,6 +1501,15 @@ body{padding-bottom:80px}
  <img id="pvImg" alt="">
  <p id="pvCap"></p>
 </div>
+<dialog class="vdlg cfinfo" id="cfInfoDlg" aria-labelledby="cfInfoT">
+ <div class="certtop"><b id="cfInfoT">당근밭은 이렇게 자라</b><button class="minibtn" data-x="cfInfoDlg" type="button">닫기</button></div>
+ <ul class="cfsteps">
+  <li class="seed"><span class="cfic"></span><div><b>씨앗 · 주웠어</b><p>피드·피드백·사전에서 마음에 드는 표현을 줍기만 하면 씨앗이야. 아직 내 말은 아니야.</p></div></li>
+  <li class="sprout"><span class="cfic"></span><div><b>새싹 · 연습했어</b><p>소리 내 연습하기나 <b>써보기</b>로 한 번이라도 입으로 말해 보면 싹이 터.</p></div></li>
+  <li class="harvest"><span class="cfic"></span><div><b>수확 · 실제로 써먹었어</b><p>1분 말하기에서 그 표현을 진짜로 쓰면 당근으로 수확! 처음 수확하면 당근 +1 (하루 3개까지)</p></div></li>
+ </ul>
+ <p class="cfnote">연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 씨앗에서 바로 수확돼. 진짜로 말한 게 제일 중요하니까!</p>
+</dialog>
 <dialog class="vdlg certdlg" id="certDlg" aria-labelledby="certT">
  <div class="certtop"><b id="certT">수료증</b><button class="minibtn" data-x="certDlg" type="button">닫기</button></div>
  <div id="certBox"></div>
@@ -6285,7 +6294,7 @@ function toggleWord(w,btn){
 const BM_SVG='<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function wordCard(w,opts={}){
  const d=mk('div','card pcard'+(opts.field?' cfcard':'')+(opts.dict?' cfdcard':'')),top=mk('div','ptop');
- if(opts.field||opts.dict){if(opts.web&&opts.web.pos)top.append(mk('span','pkind',opts.web.pos));else if(w.kind==='영영')top.append(mk('span','pkind','영영'))}
+ if(opts.field||opts.dict){if(opts.web&&opts.web.pos)top.append(mk('span','pkind',({noun:'명사',verb:'동사',adjective:'형용사',adverb:'부사',interjection:'감탄사',preposition:'전치사'})[opts.web.pos]||opts.web.pos));else if(w.kind==='영영')top.append(mk('span','pkind','영영'))}
  else{if(w.pos)top.append(mk('span','pos '+(POS_CLS[w.pos]||''),w.pos));if(w.kind)top.append(mk('span','pkind',w.kind))}
  if(opts.bm!==false){const wm=mk('button','wspk');wm.innerHTML=TGI('mic')+' 써보기';wm.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');wm.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');top.append(wm)}
  if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 당근밭에 심기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{toggleWord(w,b);opts.after&&opts.after()};top.append(b)}
@@ -6377,7 +6386,24 @@ function dictFind(q){
  q=q.toLowerCase().trim();if(!q)return[];
  const sc=w=>{const en=w.en.toLowerCase(),ko=w.ko.toLowerCase();if(en===q)return 0;if(en.startsWith(q))return 1;if(new RegExp('\\b'+esc(q)).test(en))return 2;if(ko.includes(q))return 3;if(en.includes(q)||(w.ex||'').toLowerCase().includes(q))return 4;return 9};
  return dictAll().map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}
-const webDict={};
+const webDict={},koDict={};
+// v185 한국어 뜻: 한국어 위키낱말사전(ko.wiktionary, 무료·키 없음). 없으면 원형(-ed/-ing/-s)으로 한 번 더
+const wikiClean=t=>String(t).replace(/<ref[\s\S]*?(<\/ref>|\/>)/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'{2,3}/g,'').replace(/〔[^〕]*〕/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const lemmas=w=>{const a=[w];if(/ies$/.test(w))a.push(w.replace(/ies$/,'y'));if(/ied$/.test(w))a.push(w.replace(/ied$/,'y'));if(/ed$/.test(w)){a.push(w.slice(0,-2),w.slice(0,-1));if(/(.)\1ed$/.test(w))a.push(w.slice(0,-3))}if(/ing$/.test(w)){a.push(w.slice(0,-3),w.slice(0,-3)+'e')}if(/es$/.test(w))a.push(w.slice(0,-2));if(/s$/.test(w)&&!/ss$/.test(w))a.push(w.slice(0,-1));return[...new Set(a)].filter(x=>x.length>1)};
+async function koWiki1(w){
+ const r=await fetch('https://ko.wiktionary.org/w/api.php?action=parse&format=json&origin=*&redirects=1&prop=wikitext&page='+encodeURIComponent(w));
+ const j=await r.json();const tx=j&&j.parse&&j.parse.wikitext&&j.parse.wikitext['*'];if(!tx)return null;
+ const i=tx.search(/==\s*영어\s*==/);if(i<0)return null;
+ let sec=tx.slice(i).split('\n').slice(1);const end=sec.findIndex(l=>/^==[^=].*[^=]==\s*$/.test(l.trim()));if(end>=0)sec=sec.slice(0,end);
+ let pos='',ex='',ko=[];
+ for(const l of sec){const t=l.trim();const h=t.match(/^={3,4}\s*([^=]+?)\s*={3,4}$/);if(h){if(!pos&&/사$/.test(h[1]))pos=h[1];continue}
+  if(/^#[^:#*]/.test(t)){const c=wikiClean(t.replace(/^#\s*/,'')).replace(/^\((자동사|타동사)\)\s*/,'').replace(/[.。]$/,'');if(c&&!ko.includes(c))ko.push(c)}
+  else if(!ex&&/^#?:\*/.test(t)){const c=wikiClean(t.replace(/^#?:\*\s*/,''));if(/[A-Za-z]{3}/.test(c))ex=c}}
+ return ko.length?{ko:ko.slice(0,3),pos,ex,lemma:w}:null}
+async function koLookup(word){
+ if(koDict[word]!==undefined)return koDict[word];
+ try{for(const w of lemmas(word)){const r=await koWiki1(w);if(r)return koDict[word]=r}return koDict[word]=null}catch(e){return koDict[word]=undefined}}
+
 async function webLookup(word){
  if(webDict[word]!==undefined)return webDict[word];
  try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
@@ -6394,16 +6420,22 @@ function renderDict(q){
  const hits=dictFind(q);
  box.append(mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#141824" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#141824" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b><small>'+(hits.length?hits.length+'개 찾았어':'')+'</small>'));
  hits.forEach(w=>box.append(wordCard(w,{dict:true,after:()=>renderWords(true)})));
- const one=/^[a-z][a-z'-]{1,30}$/i.test(q)&&!hits.some(h=>h.en.toLowerCase()===q.toLowerCase());
- if(!one){if(!hits.length)box.append(mk('p','cfnone','사전에 없는 표현이야. 영어 단어 하나로 다시 찾아 봐'));return}
- const wb=mk('div','card pcard cfweb');wb.append(mk('p','cfnone','영영사전에서 "'+q+'" 찾는 중…'));box.append(wb);
+ const ql=q.toLowerCase().trim().replace(/\s+/g,' ');
+ const one=/^[a-z][a-z' -]{1,40}$/i.test(ql)&&ql.split(' ').length<=3&&!hits.some(h=>h.en.toLowerCase()===ql);
+ if(!one){if(!hits.length)box.append(mk('p','cfnone',/[가-힣]/.test(q)?'한국어로는 앱 사전에서만 찾아. 영어로 치면 큰 사전에서 더 찾아 줘':'사전에 없는 표현이야. 철자를 확인해 봐'));return}
+ const wb=mk('div','card pcard cfweb');wb.append(mk('p','cfnone','큰 사전에서 "'+q+'" 찾는 중…'));box.append(wb);
  const tok=++dictTok;
- webLookup(q.toLowerCase()).then(r=>{
+ Promise.all([koLookup(ql),ql.includes(' ')?Promise.resolve(null):webLookup(ql)]).then(([k,r])=>{
   if(tok!==dictTok)return;wb.textContent='';
-  if(r===undefined){wb.append(mk('p','cfnone','인터넷 연결을 확인해 줘'));return}
-  if(!r){wb.append(mk('p','cfnone','"'+q+'" 단어를 찾지 못했어. 철자를 확인해 봐'));return}
-  const w={id:phId({en:r.en}),en:r.en,ko:r.def.slice(0,90),ex:r.ex,pos:'',kind:'영영',src:'web'};
-  wb.replaceWith(wordCard(w,{dict:true,web:r,after:()=>renderWords(true)}));
+  if(k===undefined&&r===undefined){wb.append(mk('p','cfnone','인터넷 연결을 확인해 줘'));return}
+  if(!k&&!r){wb.append(mk('p','cfnone','"'+q+'"는 큰 사전에도 없어. 철자를 확인해 봐'));return}
+  const en=(r&&r.en)||ql,ko=k?k.ko.join(' · '):(r?r.def.slice(0,90):'');
+  const ex=(r&&r.ex)||(k&&k.ex?k.ex.replace(/\s[가-힣].*$/,''):'');
+  const w={id:phId({en}),en,ko,ex,pos:'',kind:k?'':'영영',src:'web'};
+  const card=wordCard(w,{dict:true,web:Object.assign({},r||{},{pos:(k&&k.pos)||(r&&r.pos)||''}),after:()=>renderWords(true)});
+  if(k&&r&&r.def)card.querySelector('.pko').after(mk('p','cfendef',r.def));
+  card.append(mk('p','cfsrc',(k?'한국어 위키낱말사전':'')+(k&&r?' · ':'')+(r?'Free Dictionary':'')));
+  wb.replaceWith(card);
  })}
 function wordsAll(){
  const m=new Map(Object.entries(st.words).map(([id,w])=>[id,{id,...w}]));
@@ -6429,6 +6461,7 @@ function renderWords(keepDict){
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
  const bm=mine.length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 소리 내 연습하기 · ${Math.min(5,bm)}개`:' 소리 내 연습하기 (심은 표현이 없어)';
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
+$('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
 // 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
 let rv=null;
@@ -11216,6 +11249,19 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .cfline .cfuse{margin-left:auto;color:#565048;font-weight:700;text-align:right}
 .cfline .cfuse.nudge{color:#C2551A}
 .cfline.harvest b{color:#C2551A}.cfline.sprout b{color:#2E7D32}
+
+/* v185 당근밭 i 안내 · 큰 사전 */
+.cfstatw{position:relative}
+.cfstatw .cfi{position:absolute;top:-8px;right:-6px;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid #141824;box-shadow:0 2px 0 #141824;font:900 13px/1 Georgia,serif;font-style:italic;color:#141824;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+.cfinfo .cfsteps{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.cfinfo .cfsteps li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #141824;border-radius:16px;padding:11px 12px;box-shadow:0 2px 0 #141824}
+.cfinfo .cfsteps .cfic{width:30px;height:30px;flex:none}
+.cfinfo .cfsteps b{font-size:14.5px;font-weight:900}.cfinfo .cfsteps p{margin:3px 0 0;font-size:13px;line-height:1.5;color:#565048;word-break:keep-all}
+.cfinfo .cfsteps p b{font-size:13px;color:#141824}
+.cfinfo .cfsteps li.harvest{background:#FFF1BF}
+.cfinfo .cfnote{margin:0;font-size:12.5px;line-height:1.5;color:#565048;background:#F3ECE0;border-radius:12px;padding:10px 12px;word-break:keep-all}
+.cfendef{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#8C8576}
+.cfsrc{margin:8px 0 0;font-size:10.5px;color:#A79F8E;text-align:right}
 </style>
 </body>
 </html>

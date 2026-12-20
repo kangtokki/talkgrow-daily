@@ -717,3 +717,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **써먹기 추적 `harvestCheck(s,text)`**: `commitPending()`·SeeReal 저장에서 호출. 심은 표현마다 `phraseRe(en)`(~·-ing·(…)·sb/sth 자리는 빼고, 첫 단어 활용형, be는 am/is/are…)로 받아쓰기를 찾아 `w.uses`·`w.lastUse`를 올리고, 처음이면 `w.harvest` + `st.wallet.bonus` `당근밭 수확 · <표현>` 🥕+1(하루 3개, `HARVEST_DAY_MAX`). 카드 아래 `.cfline`: `수확 · 2번 써먹음 · 마지막 12월 20일` / `아직 안 써먹었어 · 주운 지 N일`(3일 넘으면 주황 `.nudge`). 새 필드는 더하기만(`sprout`, `harvest`, `uses`, `lastUse`).
 - **말하기 사전 검색**: 검색창이 이제 사전 전체에서 찾는다(`renderDict` → `dictFind`): `dict.js` `window.TG_DICT`(회화·오픽 표현 301개, `영어|한국어|예문`) + `PHRASES`·`PHRASE_TOPICS`·`CARDS`. 영어·한국어 둘 다, 최대 6개. 사전에 없는 영어 단어 하나면 무료 영영사전 `api.dictionaryapi.dev`로 발음 기호·원어민 MP3·영어 뜻·예문(`webLookup`, 키 없음, 실패하면 안내만). 결과 카드 🔊 발음, 🔖 심기, 🎙 써보기. 내 당근밭 목록도 같은 검색어로 아래에 `내 당근밭에서`. `privacy.html`에 영영사전 전송(단어 하나만) 한 줄.
 - 연습 버튼 문구 `카드 복습` → `소리 내 연습하기 · N개`. `sw.js FILES`에 `./dict.js`, `VERSION = 'tgdaily-v184'`.
+
+## v185 (2026-12-20, 은진님 — 당근밭 i 안내 · 큰 사전 한국어 뜻)
+
+- **i 안내 `#cfInfoDlg`**: 3칸 카운터 오른쪽 위 `i` 버튼(`#cfInfoBtn`) → `당근밭은 이렇게 자라` 시트(씨앗 · 주웠어 / 새싹 · 연습했어 / 수확 · 실제로 써먹었어 + "연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 씨앗에서 바로 수확돼"). 씨앗 → 수확 바로 가는 것은 의도된 규칙(`harvestCheck`가 `sprout`도 같이 채운다).
+- **큰 사전**: 앱 사전에 없는 영어 단어·구(3단어 이하)는 `koLookup()` — 한국어 위키낱말사전 MediaWiki API(`ko.wiktionary.org/w/api.php?action=parse&prop=wikitext&origin=*`, 키 없음·CORS 됨)에서 `== 영어 ==` 절의 `#` 뜻 줄(최대 3개)·품사(`=== 명사 ===`)·예문을 뽑고(`wikiClean`), 없으면 원형(`lemmas`: -ed/-ing/-s/-ies)으로 다시. 동시에 `webLookup()`(Free Dictionary)으로 발음 기호·원어민 MP3·영어 뜻. 카드: 한국어 뜻 → 영어 뜻(`.cfendef`) → 출처(`.cfsrc`). 한국어로만 쳤는데 앱 사전에 없으면 "영어로 치면 큰 사전에서 더 찾아 줘". `sw.js`는 두 사전 요청을 캐시하지 않는다. `privacy.html` 문구 갱신.
+- `sw.js` `VERSION = 'tgdaily-v185'`.
