@@ -623,17 +623,17 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     </button>
     <button class="storyplus" id="storyPlus" type="button" aria-label="SeeReal 바로 올리기">+</button>
    </div>
-   <div class="brandtx"><b class="brandwm" id="brandName" aria-label="내 닉네임">나</b><span class="storystat" id="storyStat"><span class="ssf" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="storyStreak">0일 연속</b><span class="ssdot" aria-hidden="true">·</span><span id="storyTotal">총 0회</span></span><span class="storysub" id="storySub" hidden></span></div>
+   <div class="brandtx"><b class="brandwm" id="brandName" aria-label="내 닉네임">나</b><span class="storystat" id="storyStat"><span id="storyTotal">총 0회</span></span><span class="storysub" id="storySub" hidden></span></div>
    <div class="hdrtools">
+    <button class="tchip stk hstreak hdrstreak" id="chipStreak" type="button" title="연속 기록" aria-label="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg></span><b id="topStreak">0</b></button>
     <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt=""></span><b id="topCarrot">0</b></button>
-    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
+    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
    </div>
   </div>
   <div class="homebar">
    <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="fpillTxt">오늘 스터디 0/5</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
    <button class="wardrobe" id="wardrobeBtn" type="button" aria-label="내 토끼 옷장에서 꾸미기"><span>옷장</span><span class="war" aria-hidden="true">›</span></button>
    <span class="hspace" aria-hidden="true"></span>
-   <button class="tchip stk hstreak" id="chipStreak" hidden title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg></span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button>
    <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="내 토끼 꾸미기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
   </div>
   <div class="homechk" id="homeChk" hidden></div>
@@ -1407,8 +1407,8 @@ body{padding-bottom:80px}
   <li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>하루 5장까지</small></li>
  </ul>
  <div class="srpk-btns">
-  <button class="srpickbtn live" id="srPickLive" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-cam"/></svg></span><span class="spt"><b>지금 찍기</b><small>바로 이 순간</small></span><span class="spa" aria-hidden="true">›</span></button>
-  <button class="srpickbtn gal" id="srPickGal" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-image"/></svg></span><span class="spt"><b>앨범에서 고르기</b><small>오늘 찍어 둔 사진</small></span><span class="spa" aria-hidden="true">›</span></button>
+  <button class="srpickbtn live" id="srPickLive" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-cam"/></svg></span><span class="spt"><b>지금 찍기</b><small>바로 이 순간</small></span><span class="spa" aria-hidden="true"><svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>
+  <button class="srpickbtn gal" id="srPickGal" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-image"/></svg></span><span class="spt"><b>앨범에서 고르기</b><small>오늘 찍어 둔 사진</small></span><span class="spa" aria-hidden="true"><svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>
  </div>
 </dialog>
 <dialog class="vdlg srvdlg" id="srView" aria-labelledby="srViewT">
@@ -2980,6 +2980,8 @@ function normSt(){
  {const ids=(window.BANNERS||[]).map(b=>b.id);if(!ids.includes(st.banner.on))st.banner.on='studio'}
  st.notify=Object.assign({on:false,time:'20:30'},st.notify);
  if(!Array.isArray(st.notes))st.notes=[];
+ // v178 (#5882): 읽은 알림 id 지도 {id: ts}. 알림 점·읽음/안 읽음 표시가 새로고침 뒤에도 이어진다
+ if(!st.notifRead||typeof st.notifRead!=='object'||Array.isArray(st.notifRead))st.notifRead={};
  if(!st.words||typeof st.words!=='object')st.words={}; // 단어장 (05 5장) {id:{en,ko,pos,kind,ex,src,ts,seen,known}}
  if(!st.stamps||typeof st.stamps!=='object')st.stamps={};if(!Array.isArray(st.themes))st.themes=[];if(typeof st.coupons!=='number')st.coupons=0;
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
@@ -3652,43 +3654,58 @@ function renderProf(e,k){
  const n=sessions.filter(s=>s.takes&&s.takes.length).length;$('#pSub').textContent=`총 ${n}회`;
  $('#bellDot').hidden=!bellUnread()}
 // v176 (#5689): 알림 — 실제 앱 상태에서 만든 공부·소셜 알림 + 보상 소식(최근 30개) · Butter Cream 팝오버
-function addNote(text){st.notes.unshift({ts:Date.now(),text});st.notes=st.notes.slice(0,30)}
+function addNote(text){st.notes.unshift({ts:Date.now(),text});st.notes=st.notes.slice(0,30);if(typeof syncBellDot==='function')syncBellDot()}
 const NOTE_SKIP=/^Lv\.\d+ 해금/; // v176: 예전 레벨 해금 로그는 알림에서 뺀다
 function liveNotifs(){
- const out=[],q=questState(),me=q.me;
+ const out=[],q=questState(),me=q.me,tk=todayKey();
  // 1) 콕 찔림 — 오늘 아직 말하기 전인데 이미 인증한 멤버가 있으면 그 멤버가 콕 찌른 알림
  if(me&&!me.done&&!me.rest){
   const m8=q.all.find(x=>!x.me&&x.done&&!x.rest&&!isSleeper(x));
-  if(m8)out.push({icon:'poke',tone:'orange',t:`${m8.name}님이 나를 콕 찔렀어!`,s:'오늘 1분 말하고 오라고',hot:true});
+  if(m8)out.push({id:'poke:'+tk+':'+m8.id,icon:'poke',tone:'orange',t:`${m8.name}님이 나를 콕 찔렀어!`,s:'오늘 1분 말하고 오라고',hot:true});
  }
  // 2) 같은 질문 멤버 답변
  let ansN=0;try{ansN=sameQuestionData(currentQuestion()).list.length}catch(e){}
- if(ansN>0)out.push({icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 오늘 질문에 답변을 올렸어`,s:'표현을 담고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
+ if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 오늘 질문에 답변을 올렸어`,s:'표현을 담고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
  // 3) 오늘 스터디 현황
  if(q.total>0){
   const left=q.total-q.done.length;
-  if(q.meWin)out.push({icon:'carrot',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total} 완료! 전원 퀘스트 달성`,s:'모두 인증해서 🥕 +2 받았어'});
-  else out.push({icon:'flame',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total}${left===1?' · 한 명만 더 하면 🥕 +2!':''}`,s:left===1?'한 명만 더 인증하면 전원 퀘스트 달성!':'다 같이 인증하면 🥕 +2'});
+  if(q.meWin)out.push({id:'study:'+tk+':'+q.done.length+'/'+q.total+':win',icon:'carrot',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total} 완료! 전원 퀘스트 달성`,s:'모두 인증해서 🥕 +2 받았어'});
+  else out.push({id:'study:'+tk+':'+q.done.length+'/'+q.total+':open',icon:'flame',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total}${left===1?' · 한 명만 더 하면 🥕 +2!':''}`,s:left===1?'한 명만 더 인증하면 전원 퀘스트 달성!':'다 같이 인증하면 🥕 +2'});
  }
  // 4) 시리얼로그 24시간 내 올라온 장수
  let srN=0;try{srN=srLogAll().length}catch(e){}
- if(srN>0)out.push({icon:'cam',tone:'blue',t:`시리얼로그 24시간 내 ${srN}장 올라왔어`,s:seeRealLocked()?'내 시리얼로그를 남기면 모두의 순간이 열려':'지금 보러 가기',go:()=>{closeBellBox();openFeedTab('sr')}});
+ if(srN>0)out.push({id:'sr:'+tk+':'+srN,icon:'cam',tone:'blue',t:`시리얼로그 24시간 내 ${srN}장 올라왔어`,s:seeRealLocked()?'내 시리얼로그를 남기면 모두의 순간이 열려':'지금 보러 가기',go:()=>{closeBellBox();openFeedTab('sr')}});
  return out;
 }
 function bellNotes(){return (st.notes||[]).filter(x=>!NOTE_SKIP.test(x.text||''))}
-function bellUnread(){return bellNotes().some(x=>x.ts>(st.notesSeen||0))||(st.notifSeen!==todayKey()&&liveNotifs().length>0)}
+// v178 (#5882): 알림 읽음은 알림마다 고유 id로 기억한다 — 같은 알림은 새로고침해도 읽음 유지, 새 id가 생기면 점이 다시 켜진다
+function notifReadMap(){if(!st.notifRead||typeof st.notifRead!=='object'||Array.isArray(st.notifRead))st.notifRead={};return st.notifRead}
+function isNotifRead(id){return !!id&&!!notifReadMap()[id]}
+function allNotifs(){
+ const live=liveNotifs();
+ const notes=bellNotes().map(x0=>{const d=new Date(x0.ts);return {id:'note:'+x0.ts+':'+(x0.text||''),icon:/연속|주간/.test(x0.text)?'flame':'gift',tone:/연속/.test(x0.text)?'lime':'blue',t:x0.text,s:`${d.getMonth()+1}월 ${d.getDate()}일`,ts:x0.ts,note:true}});
+ return live.concat(notes);
+}
+function syncBellDot(){const d=$('#bellDot');if(d)d.hidden=!bellUnread()}
+function bellUnread(){return allNotifs().some(n=>n.id&&!isNotifRead(n.id))}
 function closeBellBox(){const b=$('#bellBox'),bt=$('#bell');if(b)b.hidden=true;if(bt)bt.setAttribute('aria-expanded','false')}
-function markBellRead(){st.notesSeen=Date.now();st.notifSeen=todayKey();saveSt();const d=$('#bellDot');if(d)d.hidden=true}
+function pruneNotifRead(){const r=notifReadMap(),ks=Object.keys(r);if(ks.length>200)ks.sort((a,b)=>r[a]-r[b]).slice(0,ks.length-200).forEach(k=>delete r[k])}
+function markNotifRead(id){if(!id)return;const r=notifReadMap();if(r[id])return;r[id]=Date.now();pruneNotifRead();saveSt();syncBellDot()}
+function markBellRead(ids){const r=notifReadMap(),now=Date.now();(ids&&ids.length?ids:allNotifs().map(n=>n.id)).forEach(id=>{if(id&&!r[id])r[id]=now});pruneNotifRead();saveSt();syncBellDot()}
 // 알림 한 줄 — 아이콘 원 + 본문(굵은 제목 · 작은 설명) · 누를 수 있으면 버튼
-function notifRow(n){
- const el=mk(n.go?'button':'div','nb-item'+(n.hot?' hot':''));
+// v178 (#5882): 안 읽음 = 크림 배경 + 주황 점 / 읽음 = 흰 배경. 줄을 누르면 그 알림도 읽음 처리
+function notifRow(n,unread){
+ const el=mk(n.go?'button':'div','nb-item '+(unread?'unread':'read')+(n.hot?' hot':''));
  if(n.go)el.type='button';
  const ic=mk('span','nb-ic '+(n.tone||'blue'));ic.innerHTML=n.icon==='carrot'?TGI('carrot'):TGI(n.icon||'sun');
  const tx=mk('span','nb-tx'),tt=mk('b');tt.textContent=n.t;tx.append(tt);
  if(n.s)tx.append(mk('small',null,n.s));
  el.append(ic,tx);
+ if(unread)el.append(mk('span','nb-udot'));
  if(n.go)el.append(mk('span','nb-go','›'));
- if(n.go)el.onclick=()=>n.go();
+ const markRow=()=>{if(unread){unread=false;el.classList.remove('unread');el.classList.add('read');const dt=el.querySelector('.nb-udot');if(dt)dt.remove()}markNotifRead(n.id)};
+ if(n.go)el.onclick=()=>{markRow();n.go()};
+ else el.onclick=markRow;
  return el;
 }
 function renderBell(){
@@ -3699,27 +3716,26 @@ function renderBell(){
  const readAll=mk('button','nb-read','모두 읽음');readAll.type='button';readAll.onclick=()=>{markBellRead();renderBell()};
  const x=mk('button','nb-x','✕');x.type='button';x.setAttribute('aria-label','알림 닫기');x.onclick=closeBellBox;
  acts.append(readAll,x);h.append(hl,acts);b.append(h);
- const live=liveNotifs(),notes=bellNotes(),list=mk('div','nb-list');
- live.forEach(n=>list.append(notifRow(n)));
- notes.forEach(x0=>{const d=new Date(x0.ts),nw=x0.ts>(st.notesSeen||0);
-  list.append(notifRow({icon:/연속|주간/.test(x0.text)?'flame':'gift',tone:/연속/.test(x0.text)?'lime':'blue',t:x0.text,s:`${d.getMonth()+1}월 ${d.getDate()}일`,hot:nw}))});
- if(!list.children.length){const e=mk('div','nb-empty'),ei=mk('span','nb-eic');ei.innerHTML=TGI('sprout');e.append(ei,mk('b',null,'아직 새 알림이 없어'),mk('small',null,'오늘 말하고 친구들과 인사해 보면 여기에 알림이 쌓여'));b.append(e);return}
+ const items=allNotifs(),list=mk('div','nb-list');
+ items.forEach(n=>list.append(notifRow(n,!isNotifRead(n.id))));
+ if(!items.length){const e=mk('div','nb-empty'),ei=mk('span','nb-eic');ei.innerHTML=TGI('sprout');e.append(ei,mk('b',null,'아직 새 알림이 없어'),mk('small',null,'오늘 말하고 친구들과 인사해 보면 여기에 알림이 쌓여'));b.append(e);return}
  b.append(list);
 }
-$('#bell').onclick=()=>{const b=$('#bellBox'),o=b.hidden;if(o){renderBell();b.hidden=false}else b.hidden=true;$('#bell').setAttribute('aria-expanded',String(!!o));if(o)markBellRead()};
+$('#bell').onclick=()=>{const b=$('#bellBox'),o=b.hidden;if(o){renderBell();b.hidden=false;markBellRead()}else b.hidden=true;$('#bell').setAttribute('aria-expanded',String(!!o))};
 // 헤더 칩: 연속, 보유 당근, 받을 카드 수
 function renderChips(e,k){e=e||econ();k=k||streakInfo();
- if(!fxOn){$('#topCarrot').textContent=e.wallet;$('#topStreak').textContent=k.cur+'일 연속';$('#chipFlame').className='fe emo f'+(k.cur>=100?100:k.cur>=30?30:k.cur>=7?7:k.cur>=3?3:k.cur?1:0)}
+ if(!fxOn){$('#topCarrot').textContent=e.wallet;$('#topStreak').textContent=k.cur;$('#chipFlame').className='fe emo f'+(k.cur>=100?100:k.cur>=30?30:k.cur>=7?7:k.cur>=3?3:k.cur?1:0)}
  $('#chipStreak').title=k.cur?`${k.cur}일 연속 말하는 중`:'오늘 말하면 1일 연속이 시작돼요';
+ $('#chipStreak').setAttribute('aria-label',k.cur?`연속 ${k.cur}일 · 마이 연속 기록 보기`:'연속 기록 없음');
  document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending})}
 // 당근이 늘면 "+N 🥕" 동전이 헤더 당근 칩으로 날아가고 칩이 짤랑, 연속이 늘면 불꽃이 커지며 숫자 카운트업
 let fx=null,fxOn=false;
 function playFx(f){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,cc=$('#chipCarrot'),sc=$('#chipStreak');
  const count=(el,a,b,suf)=>{if(reduce||a===b){el.textContent=b+suf;return}const t0=performance.now(),d=650;const f=n=>{const r=Math.min(1,(n-t0)/d);el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-r,3)))+suf;if(r<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
- fxOn=true;$('#topCarrot').textContent=f.w0;$('#topStreak').textContent=f.s0+'일 연속';
+ fxOn=true;$('#topCarrot').textContent=f.w0;$('#topStreak').textContent=f.s0;
  const end=()=>{fxOn=false;renderChips()};
- if(f.s1>f.s0){sc.classList.remove('grow');void sc.offsetWidth;sc.classList.add('grow');count($('#topStreak'),f.s0,f.s1,'일 연속')}
+ if(f.s1>f.s0){sc.classList.remove('grow');void sc.offsetWidth;sc.classList.add('grow');count($('#topStreak'),f.s0,f.s1,'')}
  if(f.w1>f.w0)setTimeout(()=>bunnyJump($('#heroBunny')),reduce?0:900);
  if(f.w1>f.w0&&!reduce){
   const r=cc.getBoundingClientRect(),c=mk('div','flyc');c.append(document.createTextNode('+'+(f.w1-f.w0)+' '),mkH('span','emo',TGI('carrot')));document.body.append(c);
@@ -4247,7 +4263,7 @@ function feedCard(x,noSay){
  if(m.badge){const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd)}
  if(m.streak){const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(m.streak));nm.append(fs)}
  who.append(nm,mk('small',null,koWhen(e.when)+' · '+e.tag));
- const go2=mk('button','go','›');go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
+ const go2=mk('button','go');go2.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
  h.append(av,who,go2);
  // v99: Today Topic·OPIc 카드는 사진 없이 (사진은 SeeReal 카드에만)
  card.append(h);
@@ -4269,7 +4285,8 @@ function mineCard(x,noSay){
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label','내 영어 페이지');av.onclick=()=>openMember('me');
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
  who.append(nm,mk('small',null,'방금 · 내가 피드에 공유한 말하기'));
- h.append(av,who);
+ const go3=mk('button','go');go3.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go3.setAttribute('aria-label','내 영어 페이지');go3.onclick=()=>openMember('me');
+ h.append(av,who,go3);
  card.append(h);
  // v176 (#5720): 같은 질문 멤버 답변 보기에서는 카드 안 질문 줄을 뺀다
  if(!noSay){const kick=s.kind==='photo'?'Photo Journal':modeOf(s);
@@ -4615,7 +4632,7 @@ function renderAlert(k){
 // 배너, 헤더 칩, 연속 카드의 남은 시간을 함께 바꾼다. 다음 분이 시작될 때마다 다시 부른다
 function tickLeft(k){
  clearTimeout(alertT);k=k||streakInfo();const L=leftToMidnight(),a=$('#alert'),on=!k.doneToday;
- const cl=$('#chipLeft');cl.hidden=!on||!k.cur;cl.innerHTML=TGI('hourglass')+' '+L.txt;
+ const cl=$('#chipLeft');if(cl){cl.hidden=!on||!k.cur;cl.innerHTML=TGI('hourglass')+' '+L.txt}
  const sd=$('#sdLeft');sd.hidden=!on||recSel!==todayKey();sd.innerHTML=TGI('hourglass')+`<span>${String(Math.floor(L.m/60)).padStart(2,'0')}:${String(L.m%60).padStart(2,'0')}</span>`;
  const sl=$('#streakLeft');sl.hidden=!on;sl.textContent='';if(on){const hb=mk('b');hb.innerHTML=TGI('hourglass')+' '+L.txt;sl.append(document.createTextNode('오늘 자정까지 '),hb,document.createTextNode(' 남았어'))}
  if(on){
@@ -6722,7 +6739,7 @@ function renderStoryRing(){
  av.innerHTML=myRabbit(lv,{still:true,ears:'open'});
  // v176 (#5689·#5700): Lv. 칩 대신 — 🔥 N일 연속 · 총 N회 (실제 연속·총 말하기 횟수)
  const statEl=$('#storyStat');
- if(statEl){const kk=streakInfo(),tot=sessions.filter(s=>s.takes&&s.takes.length).length;const sEl=$('#storyStreak'),tEl=$('#storyTotal');if(sEl)sEl.textContent=`${kk.cur}일 연속`;if(tEl)tEl.textContent=`총 ${tot}회`;statEl.title=`${kk.cur}일 연속 · 총 ${tot}회 말했어`}
+ if(statEl){const tot=sessions.filter(s=>s.takes&&s.takes.length).length,tEl=$('#storyTotal');if(tEl)tEl.textContent=`총 ${tot}회`;statEl.title=`총 ${tot}회 말했어`}
  btn.classList.toggle('done',done);
  const plus=$('#storyPlus');if(plus){plus.classList.toggle('on',done);plus.setAttribute('aria-label',done?'시리얼로그 한 장 더 올리기':'시리얼로그 바로 올리기')}
  if(sub){sub.textContent=done?`시리얼로그 ${n}장`:'';sub.hidden=!done;sub.classList.toggle('done',done)}
@@ -7106,14 +7123,32 @@ const srLogById=(id,includeExpired)=>srLogAll(includeExpired).find(c=>c.id===id)
 // 문장에 실제로 들어 있는 표현을 먼저 골라 하이라이트한다 (없으면 첫 표현)
 const srPickEx=(text,ex)=>{const t=(text||'').toLowerCase();return (ex||[]).find(e=>e&&e.en&&t.includes(String(e.en).toLowerCase()))||(ex||[])[0]||null};
 function srLogLine(c){const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||'');const s=hlSentence(main,srPickEx(main,c.ex));return (s.hl||main||'').trim()}
+// v178 (#5859): 카드 아래에는 잘린 문장 대신 핵심 표현만 또렷하게 — 표현이 없을 때만 단어 경계에서 안전하게 줄인 문장
+function srCleanSnippet(text,max){
+ let t=String(text||'').replace(/\s+/g,' ').trim();if(t.length<=max)return t;
+ let cut=t.lastIndexOf(' ',max);if(cut<Math.floor(max*.55))cut=max;
+ return t.slice(0,cut).replace(/[\s,;:.!?'"’”)\]]+$/,'')+'…';
+}
+function srKeyPhrase(main,ex){
+ if(!ex||!ex.en)return '';const p=String(ex.en).replace(/\s+/g,' ').trim();if(!p)return '';
+ const src=String(main||'').replace(/\s+/g,' '),at=src.toLowerCase().indexOf(p.toLowerCase());
+ if(at>=0){const okB=at===0||!/[A-Za-z0-9]/.test(src[at-1]),okA=at+p.length>=src.length||!/[A-Za-z0-9]/.test(src[at+p.length]);if(okB&&okA)return src.slice(at,at+p.length)}
+ return p;
+}
 // v176: 엄격한 블라인드 잠금 — 오늘 내 시리얼로그를 올리기 전에는 사진·문장을 가린다. 반복 문구('내 시리얼로그를 올리면 보여') 없이 사진만 블러
+// v178 (#5859): 사진 위 라임 음성 배지(▶ + 미니 웨이브 + 0:28) · 아래엔 핵심 표현 형광펜 — 누르면 바로 재생
 function srTile(c,blind){
- const read=srIsRead(c.id);
+ const read=srIsRead(c.id),dur=Math.max(0,Math.round(c.secs||30)),durTx=Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0');
  const b=mk('button','srtile '+(read?'read':'unread')+(blind?' blind':''));b.type='button';b.dataset.id=c.id;
- b.setAttribute('aria-label',`${c.name}의 시리얼로그${blind?' · 잠김':read?' · 읽음':' · 안 읽음'}`);
+ b.setAttribute('aria-label',`${c.name}의 시리얼로그${blind?' · 잠김':read?' · 읽음':' · 안 읽음'} · ${durTx} 영어 듣기`);
  const im=mk('span','srimg '+c.ar);
  const img=new Image();img.src=c.photo;img.alt=blind?'':c.name+' 시리얼로그 사진';img.loading='lazy';img.decoding='async';im.append(img);
  if(!read&&!blind){const nw=mk('span','srdot');nw.setAttribute('aria-hidden','true');im.append(nw)}
+ if(!blind){
+  const vb=mk('span','srvoicebadge');vb.setAttribute('aria-hidden','true');
+  vb.innerHTML='<svg class="srvbplay" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.6v8.8L10.4 6z"/></svg><svg class="srvbwave" viewBox="0 0 18 12" aria-hidden="true"><path d="M2 5v2M5 3.2v5.6M8 1.6v8.8M11 3.8v4.4M14 5v2"/></svg><span>'+durTx+'</span>';
+  im.append(vb);
+ }
  const who=mk('span','srwho2');
  const av=mk('span','srav',c.name.slice(0,1).toUpperCase());av.style.background=srNameColor(c.name);
  who.append(av,mk('b',null,c.name));im.append(who);
@@ -7121,11 +7156,9 @@ function srTile(c,blind){
  if(blind){b.tabIndex=-1;b.setAttribute('aria-disabled','true');b.onclick=()=>{const w=document.querySelector('#srFeed .srlockcta');if(w)w.scrollIntoView({behavior:'smooth',block:'center'})}}
  else{
   const line=mk('span','srline');
-  let tx=srLogLine(c);const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||''),ex=srPickEx(main,c.ex);let mp=markPhrase(tx,ex);
-  // 한 줄 말줄임에서도 형광펜 표현이 보이게: 표현이 뒤쪽이면 앞을 줄이고 '…'로 시작
-  if(mp&&mp.at>16){const cut=tx.lastIndexOf(' ',mp.at-13);if(cut>0){tx='…'+tx.slice(cut+1);mp=markPhrase(tx,ex)}}
-  if(mp){line.append(document.createTextNode(tx.slice(0,mp.at)),mk('mark',null,tx.slice(mp.at,mp.at+mp.len)),document.createTextNode(tx.slice(mp.at+mp.len)))}
-  else line.textContent=tx;
+  const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||''),ex=srPickEx(main,c.ex),kp=srKeyPhrase(main,ex);
+  if(kp){line.title=main;const mkp=mk('mark',null,kp);line.append(mkp)}
+  else{line.textContent=srCleanSnippet(main,34);line.title=main}
   b.append(line);
   b.onclick=()=>openSrPlayer(c.id);
  }
@@ -7205,17 +7238,36 @@ function closeSrPlayer(){
  if(dlg.open&&dlg.close)dlg.close();else dlg.removeAttribute('open');
 }
 // 플레이어 하단 5버튼: 0.8× · 반복 · 원음/교정 · + 표현 줍기 · 따라 말하기 (실제 배속·반복 재생)
-function srpCtl(c,big,pfill,ptime){
+// v178 (#5859): 타일 탭 핸들러 안에서 바로 _play() — 자동 재생 + 단어별 라이브 자막 하이라이트
+function srpCtl(c,big,pfill,ptime,subEl){
  const el=mk('div','srpctl');
  const hasFix=!!(c.fix&&c.fix!==c.text);
  const S={rate:1,loop:false,mode:hasFix?'c':'o',playing:false,tok:0};
  const txt=()=>S.mode==='c'?(c.fix||c.text||''):(c.text||'');
  const total=()=>Math.round(socSecs(txt())||c.secs||30);
  const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
- let raf=0,t0=0;
+ let raf=0,t0=0,subWords=[],activeW=-1;
  const showT=s=>{ptime.textContent=fmtT(s)+' / '+fmtT(total())};
- const tick=()=>{const d=total(),k=Math.min(1,(performance.now()-t0)/1000/d);pfill.style.width=(k*100)+'%';showT(Math.min(d,k*d));if(k<1&&S.playing)raf=requestAnimationFrame(tick)};
- const resetProg=()=>{cancelAnimationFrame(raf);pfill.style.width='0';showT(0)};
+ const clearSub=()=>{activeW=-1;subWords=[];if(subEl){subEl.classList.remove('on');subEl.textContent=''}};
+ const paintSub=idx=>{
+  if(!subEl||!subWords.length)return;
+  const n=subWords.length,win=Math.min(5,n),st=Math.max(0,Math.min(idx-Math.floor(win/2),n-win)),en=Math.min(n,st+win);
+  subEl.textContent='';
+  for(let i=st;i<en;i++)subEl.append(mk('span','srpsubw'+(i===idx?' now':''),subWords[i]));
+  subEl.classList.add('on');
+ };
+ const paintProgress=k=>{
+  const kk=Math.max(0,Math.min(1,k));
+  if(subWords.length){const wi=Math.min(subWords.length-1,Math.floor(kk*subWords.length));if(wi!==activeW||!subEl||!subEl.classList.contains('on')){activeW=wi;paintSub(wi)}}
+ };
+ const prep=()=>{const tx=txt();subWords=String(tx||'').trim().split(/\s+/).filter(Boolean);activeW=-1;if(subEl){subEl.classList.remove('on');subEl.textContent=''}};
+ const tick=()=>{
+  const d=total();let k=Math.min(1,(performance.now()-t0)/1000/d);
+  try{if(socAudio&&!socAudio.paused&&isFinite(socAudio.duration)&&socAudio.duration>0&&socAudio.currentTime>0)k=Math.min(1,socAudio.currentTime/socAudio.duration)}catch(e){}
+  pfill.style.width=(k*100)+'%';showT(Math.min(d,k*d));paintProgress(k);
+  if(k<1&&S.playing)raf=requestAnimationFrame(tick);
+ };
+ const resetProg=()=>{cancelAnimationFrame(raf);pfill.style.width='0';showT(0);clearSub()};
  const mkBtn=(cls,ic,label)=>{const b=mk('button','srpbtn '+cls);b.type='button';const i=mk('i','ic');i.innerHTML=ic;const s=mk('span',null,label);b.append(i,s);return b};
  const bSpd=mkBtn('spd','<b>0.8×</b>','느리게');
  const bLoop=mkBtn('loop',IC.rep,'반복');
@@ -7232,15 +7284,15 @@ function srpCtl(c,big,pfill,ptime){
  const stop=()=>{S.tok++;sayTok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}cancelAnimationFrame(raf);srActiveStop=null;sync()};
  const play=()=>{
   if(S.playing){stop();return}
-  srStopAll();
+  srStopAll();prep();
   const t=++S.tok;S.playing=true;t0=performance.now();sync();srActiveStop=stop;
   tick();
   const run=()=>{
    if(t!==S.tok)return;
    const done=()=>{
     if(t!==S.tok)return;
-    if(S.loop){setTimeout(()=>{if(t===S.tok){t0=performance.now();run()}},380)}
-    else{S.playing=false;srActiveStop=null;cancelAnimationFrame(raf);pfill.style.width='100%';showT(total());sync()}
+    if(S.loop){setTimeout(()=>{if(t===S.tok){t0=performance.now();prep();tick();run()}},380)}
+    else{S.playing=false;srActiveStop=null;cancelAnimationFrame(raf);pfill.style.width='100%';showT(total());paintProgress(1);sync()}
    };
    if(!srSpeak(txt(),c.g||'f',S.rate,done)){S.playing=false;srActiveStop=null;sync()}
   };
@@ -7253,7 +7305,7 @@ function srpCtl(c,big,pfill,ptime){
  bSay.setAttribute('aria-label','이 표현 따라 말하기');
  bSpd.onclick=()=>{const was=S.playing;S.rate=S.rate===1?.8:1;if(was){stop();play()}else sync();toast(S.rate===1?'보통 속도로 들어':'0.8배속 · 천천히 들어')};
  bLoop.onclick=()=>{S.loop=!S.loop;sync();toast(S.loop?'이 문장을 계속 반복해':'반복을 껐어')};
- bMode.onclick=()=>{if(!hasFix){toast('이 카드에는 교정본이 없어 · 원음만 있어');return}const was=S.playing;S.mode=S.mode==='o'?'c':'o';if(was){stop();play()}else{resetProg();sync();showT(0)}toast(S.mode==='o'?'원음으로 들어':'교정된 문장으로 들어')};
+ bMode.onclick=()=>{if(!hasFix){toast('이 카드에는 교정본이 없어 · 원음만 있어');return}const was=S.playing;S.mode=S.mode==='o'?'c':'o';if(was){stop();resetProg();play()}else{resetProg();sync();showT(0)}toast(S.mode==='o'?'원음으로 들어':'교정된 문장으로 들어')};
  const e0=(c.ex||[])[0];
  const syncPick=()=>{const on=!!(e0&&st.words[phId(e0)]);bPick.classList.toggle('on',on);bPick.setAttribute('aria-pressed',String(on));bPick.querySelector('.ic').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>':IC.plus};
  bPick.onclick=()=>{
@@ -7263,7 +7315,7 @@ function srpCtl(c,big,pfill,ptime){
  };
  bSay.onclick=()=>{const t0x=e0||{en:txt(),ko:''};closeSrPlayer();speakExpr(t0x.en,t0x.ko||'',c.text||'시리얼로그',c.name+' 시리얼로그')};
  big.onclick=play;
- el._stop=stop;
+ el._stop=stop;el._play=play;
  el.append(bSpd,bLoop,bMode,bPick,bSay);
  sync();syncPick();resetProg();srpSyncPick=syncPick;
  return el;
@@ -7303,6 +7355,8 @@ function openSrPlayer(id){
  const big=mk('button','srpbig');big.type='button';big.innerHTML=IC.play;big.setAttribute('aria-label','시리얼로그 30초 재생');hero.append(big);
  const prog=mk('div','srpprog');const pfill=mk('i');prog.append(pfill);hero.append(prog);
  const ptime=mk('span','srptime');hero.append(ptime);
+ // v178: 말하는 동안 사진 위에 지금 단어가 라임으로 빛나는 라이브 자막
+ const sub=mk('div','srpsub');sub.setAttribute('aria-hidden','true');hero.append(sub);
  box.append(hero);
  // 오늘의 한 문장 — 핵심 표현 하이라이트 + 원문 보기 토글
  const quote=mk('div','srpquote');
@@ -7330,11 +7384,13 @@ function openSrPlayer(id){
  }
  // 하단 컨트롤 5버튼
  srpSyncPick=null;
- const ctl=srpCtl(c,big,pfill,ptime);
+ const ctl=srpCtl(c,big,pfill,ptime,sub);
  box.append(ctl);
  srpStopFn=ctl._stop;
  if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
  srpCurId=c.id;
+ // v178 (#5859): 타일 탭과 같은 사용자 제스처 안에서 바로 재생 — iOS Safari에서도 두 번째 탭 없이 소리가 난다
+ if(ctl._play)ctl._play();
 }
 (function initSrPlayer(){
  const dlg=$('#srPlayer');if(!dlg)return;
@@ -7458,18 +7514,20 @@ function dayQuestion(k){
  const s0=sessions.filter(s=>s.date===k&&isDailySess(s)).sort((a,b)=>a.ts-b.ts)[0];
  return s0?{qid:s0.qid,q:s0.q,c:s0.c}:null;
 }
-function feedDays(){const t=todayKey();return [...new Set([...sessions.filter(isDailySess).map(s=>s.date).filter(d=>d<t),t])].sort()}
-const feedDayKey=()=>{const t=todayKey();return feedDay&&feedDay<t&&dayQuestion(feedDay)?feedDay:t};
+// v178 (#5893): 날짜 스테퍼는 기록 있는 날만 건너뛰지 않고 달력 하루씩 이동한다 (12/20 → 12/19 → 12/18 → 12/17)
+function shiftDayKey(k,delta){const [y,m,d]=String(k).split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+delta);return key(dt)}
+function feedDayKey(){const t=todayKey(),min=userStartDay();return feedDay&&feedDay>=min&&feedDay<=t?feedDay:t}
+function feedDayShift(dir){const k=feedDayKey(),min=userStartDay(),t=todayKey(),nk=shiftDayKey(k,dir);return nk>=min&&nk<=t?nk:null}
 function sharedFeed(){ const q=dayQuestion(feedDayKey()); if(!q)return {sq:null,list:[],mine:[],total:0}; return sameQuestionData(q) }
 function dayNav(){
- const k=feedDayKey(),t=todayKey(),days=feedDays(),i=days.indexOf(k);
+ const k=feedDayKey(),t=todayKey();
  const nav=mk('div','shday');
- const mkB=(dir,to)=>{const b=mk('button','shdayb',dir<0?'‹':'›');b.type='button';b.disabled=!to;
+ const mkB=(dir,to)=>{const b=mk('button','shdayb');b.type='button';b.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';b.disabled=!to;
   b.setAttribute('aria-label',dir<0?'이전 날 질문':'다음 날 질문');b.onclick=()=>{feedDay=to;renderFeed()};return b};
  const [y,m,d]=k.split('-').map(Number),dw=WD[new Date(y,m-1,d).getDay()];
  const lb=mk('b','shdayl');lb.append(document.createTextNode(`${m}월 ${d}일 (${dw})`));
  if(k===t)lb.append(mk('span','shdayt','오늘'));
- nav.append(mkB(-1,i>0?days[i-1]:null),lb,mkB(1,i>=0&&i<days.length-1?days[i+1]:null));
+ nav.append(mkB(-1,feedDayShift(-1)),lb,mkB(1,feedDayShift(1)));
  return nav;
 }
 function renderShqChip(){
@@ -7489,7 +7547,16 @@ function openShqSheet(){
 // v153: inline=true면 데일리 퀘스트 탭 맨 위 '오늘의 질문' 섹션(닫기·전체 보기 버튼 없음)으로 그린다
 function renderSharedList(box,inline){
  const {sq,list,mine,total}=sharedFeed();
- if(!sq){ if(!inline)box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
+ const dk0=feedDayKey(),isToday0=dk0===todayKey();
+ if(!sq){
+  if(inline&&isToday0){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
+  const eb=mk('div','card shban'+(inline?' inline':'')),etop=mk('div','shbantop');etop.append(dayNav());
+  if(!inline){const ex0=mk('button','ib','✕');ex0.setAttribute('aria-label','같은 질문 답변 닫기');ex0.onclick=()=>{feedQ=null;feedDay=null;renderFeed()};etop.append(ex0)}
+  eb.append(etop,mk('span','shkick',isToday0?"Today's Question":"That Day's Question"),mk('p','shq2 shqempty','이 날에 남긴 질문이 없어'));
+  const emiss=mk('span','shdaymiss');emiss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';eb.append(emiss);
+  const esub=mk('div','shsub');esub.append(mk('p',null,'그날의 질문 기록이 없어 · 다른 날짜를 넘겨서 확인해 봐'));eb.append(esub);
+  box.append(eb);return;
+ }
  const dk=feedDayKey(),isToday=dk===todayKey();
  const locked=isToday&&!todayDailyDone();
  const b=mk('div','card shban'+(inline?' inline':'')), top=mk('div','shbantop');
@@ -7498,6 +7565,7 @@ function renderSharedList(box,inline){
   x.onclick=()=>{ feedQ=null; feedDay=null; renderFeed() };
   top.append(x)}
  b.append(top,mk('span','shkick',isToday?"Today's Question":"That Day's Question"),mk('p','shq2',sq.q));
+ if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
  if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 담고 바로 말해 봐!`));
  else if(!locked)sub.append(mk('p',null,isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));
@@ -10929,6 +10997,71 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 .dbgw .dbgx{flex:none;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;background:#fff;color:#141824;border:0;cursor:pointer}
 /* 녹음 화면에서는 탭 바가 없어 끝내기 버튼을 가리지 않게 맨 아래 왼쪽으로 내린다 */
 body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) + 4px)}
+</style>
+<style>
+/* ==========================================================================
+   v178 (2026-12-20): 은진님 #5859 · IMG_0867 · IMG_0868 · #5871 · #5882 · #5893
+   — 원형 화살표 글리프 → 중앙 SVG / 홈 헤더 🔥 연속 알약 + 아래 총 N회
+   — 시리얼로그 음성 배지·핵심 표현 캡션·탭 즉시 자동재생+라이브 자막
+   — 알림 읽음 id영속화·안읽음/읽음 구분 / 날짜 스테퍼 하루씩 이동
+   ========================================================================== */
+
+/* ---- 1) 원형 화살표 정중앙 정렬 ---- */
+#vFeed .fcard .go{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;flex:none}
+#vFeed .fcard .go .arwsvg,.shdayb .arwsvg,.srpickbtn .spa .arwsvg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#vFeed .fcard .go .arwsvg{width:15px;height:15px;stroke-width:2.4}
+.shdayb{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.shdayb .arwsvg{width:17px;height:17px;stroke-width:2.2}
+#srPick .srpickbtn .spa{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+#srPick .srpickbtn .spa .arwsvg{width:16px;height:16px;stroke-width:2.4}
+
+/* ---- 2) 홈 코발트 헤더: 🔥 {연속} | 🥕 {당근} | 🔔 / 이름 아래 총 N회 ---- */
+.prof .hdrtools .hdrstreak{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:40px;min-height:0;padding:0 10px 0 7px;border-radius:999px;border:1.5px solid #111827;background:#fff;box-shadow:0 3px 0 #111827;color:#111827;font-size:15px;font-weight:900;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prof .hdrtools .hdrstreak .fe{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;font-size:0;filter:none!important;transform:none!important}
+.prof .hdrtools .hdrstreak .tgi{width:22px;height:22px;font-size:22px;display:block}
+.prof .hdrtools .hdrstreak b{font-size:15px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.prof .hdrtools .hdrstreak:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.prof .storystat{padding:3px 8px;font-weight:800}
+@media (max-width:379px){
+ .prof .hdrtools .hdrstreak{height:38px;padding:0 8px 0 6px;gap:2px}
+ .prof .hdrtools .hdrstreak .fe,.prof .hdrtools .hdrstreak .tgi{width:20px;height:20px;font-size:20px}
+ .prof .hdrtools .hdrstreak b{font-size:14px}
+}
+@media (max-width:344px){
+ .prof .hdrtools{gap:5px}
+ .prof .hdrtools .hdrstreak{padding:0 7px 0 5px}
+}
+
+/* ---- 3) 시리얼로그: 음성 배지 · 깨끗한 핵심 표현 캡션 ---- */
+.srtile .srvoicebadge{position:absolute;right:7px;top:7px;z-index:3;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 6px;border-radius:999px;background:#C8FF3D;color:#111827;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;font-family:var(--disp);font-size:10px;font-weight:900;letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums}
+.srtile .srvoicebadge .srvbplay{width:9px;height:9px;fill:currentColor;display:block;flex:none}
+.srtile .srvoicebadge .srvbwave{width:16px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;display:block;flex:none}
+.srtile.blind .srvoicebadge{display:none!important}
+.srtile:active .srvoicebadge{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+.srtile.unread .srvoicebadge .srvbplay{animation:srvbPulse 1.6s ease-in-out infinite}
+@keyframes srvbPulse{50%{transform:scale(.76);opacity:.65}}
+@media (prefers-reduced-motion:reduce){.srtile.unread .srvoicebadge .srvbplay{animation:none}}
+.srtile .srline{display:block;margin:8px 10px 0;color:#111827;font-size:12.5px;font-weight:800;line-height:1.35;letter-spacing:-.01em;white-space:normal;overflow:hidden;text-overflow:clip;text-shadow:none;-webkit-line-clamp:unset;word-break:keep-all;overflow-wrap:anywhere}
+.srtile .srline mark{display:inline;background:#C8FF3D;color:#111827;border-radius:5px;padding:1px 4px;font-weight:900;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* ---- 4) #srPlayer 라이브 자막 — 지금 말하는 단어가 라임으로 ---- */
+#srPlayer .srpsub{position:absolute;left:14px;right:14px;bottom:50px;z-index:4;display:none;justify-content:center;pointer-events:none}
+#srPlayer .srpsub.on{display:flex;flex-wrap:wrap;gap:3px 5px;align-items:center}
+#srPlayer .srpsubw{display:inline-block;padding:3px 7px;border-radius:9px;background:rgba(7,11,20,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:13.5px;font-weight:800;line-height:1.25;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.7);transition:background .12s,color .12s}
+#srPlayer .srpsubw.now{background:#C8FF3D;color:#111827;text-shadow:none;box-shadow:0 2px 0 #111827}
+
+/* ---- 5) 알림: 안 읽음 크림+주황 점 / 읽음 흰 배경 ---- */
+.nbell .nb-item{cursor:pointer}
+.nbell .nb-item.unread{background:#FFF8DC;box-shadow:0 2px 0 #141824}
+.nbell .nb-item.read{background:#fff;box-shadow:0 1px 0 #141824}
+.nbell .nb-item.read .nb-ic{filter:saturate(.75);opacity:.9}
+.nbell .nb-item.read .nb-tx b{font-weight:800}
+.nbell .nb-udot{flex:none;width:9px;height:9px;border-radius:50%;background:#FF6B2C;border:1.5px solid #141824;box-shadow:0 0 0 2px #FFE3D1}
+
+/* ---- 6) 날짜 스테퍼 빈 날 — 질문 없이도 날짜·화살표는 남는다 ---- */
+#vFeed .shban .shq2.shqempty{font-family:inherit;font-size:16px;font-weight:800;line-height:1.4;letter-spacing:-.02em;word-spacing:normal;color:#565048;margin:10px 0 0}
+#vFeed .shdaymiss{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:4px 10px 4px 8px;border-radius:999px;background:#F3ECE0;border:1.5px dashed #B8AD98;color:#565048;font-size:11.5px;font-weight:900;line-height:1.25;letter-spacing:-.01em}
+#vFeed .shdaymiss i{width:8px;height:8px;border-radius:50%;border:1.5px dashed #8C8576;background:transparent;flex:none}
 </style>
 </body>
 </html>
