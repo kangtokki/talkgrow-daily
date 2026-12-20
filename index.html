@@ -10722,5 +10722,17 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #session .stop{margin-bottom:auto}
 #session .sact{margin-top:14px;margin-bottom:auto;padding-top:0}
 </style>
+<style>
+/* ==========================================================================
+   v175 (2026-12-20): 녹음 화면 원형 무대 토끼 얼라인 조정 (은진님 #5677 "토끼 이미지 원 안에 나오게 좀 더 얼라인 조정 좀")
+   — base-listen 을 162px → 136px(84%) 로 줄이고 top 11px → 30px: 양 귀 끝이 라임 원 안쪽으로 14px 여유,
+     얼굴 아랫턱은 1:00 알약 뒤로 감기고 코·입은 알약 위 가운데에 또렷하게
+   — 얼굴 중심(이미지 x=220/461)을 원 중심에 맞추려 left: calc(50% - 3px)
+   — ≤360px: 122px·top 27px, ≤344px: 112px·top 25px (무대 지름 202/186px 에 비례)
+   ========================================================================== */
+#session .rstg-bun{left:calc(50% - 3px);top:30px;width:136px}
+@media (max-width:360px){#session .rstg-bun{left:calc(50% - 3px);top:27px;width:122px}}
+@media (max-width:344px){#session .rstg-bun{left:calc(50% - 3px);top:25px;width:112px}}
+</style>
 </body>
 </html>
