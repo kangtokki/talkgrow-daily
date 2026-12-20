@@ -528,3 +528,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **인원별 레이아웃 (`sqCount()` = 1~5)**: 1명은 빈 칸 대신 2열 솔로 히어로 `.sqsolo`(왼쪽 큰 실토끼·이름·`대기`, 오른쪽 `이번 주 매칭 인원이 없어 혼자 완주 모드야! 주 5일 채우면 🥕 +2` + 코발트 CTA `1분 말하고 인증 ›`), 2명은 큰 발판 2개 + 가운데 `1:1 듀오` 배지(`.sqduo`), 3명 `repeat(3,1fr)`, 4명 `repeat(4,1fr)`, 5명 `repeat(5,1fr)` 슬림 한 줄. 375px·320px에서도 가로 넘침 0·글자 잘림 0(≤380px·≤344px에서 토끼·알약 글자를 줄임).
 - **디버그 스위처**: `?debug=1`일 때만 드로어 안에 `1명~5명` 칩 바(`.sqdbg`)가 보이고 `tgDebug.setSquadSize(n)`(=`st.dbgSquad`, `boardMembers()`가 앞의 n-1명만 세움)으로 1~5인을 바로 바꿔 볼 수 있다. 평소(비디버그)에는 숨김.
 - `sw.js` `VERSION = 'tgdaily-v163'`.
+
+## v164 (2026-12-20, 은진님 — 라임 인증 통일 + 인스타형 시리얼로그 사진 버블)
+
+- **라임 = 오늘 1분 말하기 인증 하나만**: `sqCell()`의 `q-done`과 `q-srdone`은 **똑같이** 풀컬러 토끼 + 라임 발판·글로우 + 라임 알약 `인증 ✓`(`p-ok`, span). `q-todo`와 `q-sronly`는 **똑같이** 흑백 토끼 + 회색 점선 발판 + `대기`(나)/`콕 찌르기`(다른 멤버, `p-poke`). v163의 당근 오렌지 발판·오렌지 `시리얼로그 ▶` 알약(`p-sr`)은 없앴다 — "라임 포디움 오렌지 포디움 헷갈린다"는 피드백 반영.
+- **인스타 스토리/노트 사진 버블 `.sqig`**: 시리얼로그를 올린(살아 있는 SeeReal) 멤버의 `.sqavw` 안, 토끼 오른쪽 위에 실제 시리얼로그 사진 썸네일 버튼을 띄운다. `sqSrPhoto(m)` = 내 것은 `srToday().photo`의 blob URL(`photoUrl`), 멤버는 `seereal.src || 'assets/social/'+seereal.photo+'.webp'`. 사진 URL이 없으면 코발트 배경 + 카메라 아이콘(`.sqigcam`) 미리보기.
+- **사진 버블 스타일**: IG 그라디언트 링(`conic-gradient` 노랑→주황→핑크→퍼플) 2px + 흰 테두리 1.5px + 잉크 1.5px 외곽, 오른쪽 아래 ▶ 재생 배지(잉크 원 + 흰 테두리). 크기는 `calc(var(--avh) * .44)`로 1~5인·미디어쿼리(`--avh`)에 자동 스케일(375px 5인 23px, 2인 46px, 1인 56px). 위치 `top: var(--sry,-4px)`, `right: max(3px, calc(50% - var(--pw)/2 - var(--sro,6px)))`로 좁은 화면에서도 칸 밖으로 넘치지 않게 클램프. 완료 글로우도 `width:min(100%, calc(var(--pw) + 16px))`로 320px에서 넘침 없게 했다.
+- **탭 동작**: 사진 버블(`.sqig`)과 아바타(`.sqav`)는 `openMemberSeeReal(m)`(오늘 시리얼로그 있으면 → `#srPlayer`/`#srView`, 없으면 프로필), 이름(`.sqnm`)은 `openMember()`로 프로필. `인증 ✓` 알약은 상태 표시 전용(span).
+- **검증**: 로컬 390/375/344/320에서 1~5인 가로 넘침 0·글자 잘림 0·콘솔/페이지/4xx 에러 0. `sronly`에서 빈 사진 URL→카메라 미리보기, 내 SeeReal(`tgDebug.qaSeeReal()`)에서 blob 사진 버블→`#srView`, `srdone`에서 버블/아바타 탭→`#srPlayer`, 이름 탭→`#memPage` 확인.
+- `sw.js` `VERSION = 'tgdaily-v164'`.

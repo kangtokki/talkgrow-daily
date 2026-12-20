@@ -3721,15 +3721,24 @@ function grantQuest(){
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v160: 3단계 상태를 한눈에 — ①미인증(회색 점선+흑백) ②1분 인증 완료(라임 링+라임 ✓) ③시리얼로그까지 완료(당근 오렌지 링+✓+시리얼 배지)
-//  탭 구분: 아바타·시리얼 배지 = 오늘 시리얼로그가 있으면 시리얼로그 뷰어/플레이어(#srPlayer/#srView), 없으면 프로필 · 이름 = 항상 프로필(openMember)
+// v164: 색은 '오늘 1분 말하기 인증' 하나만 말한다 — 라임 발판+인증 ✓ = 인증 완료(시리얼로그 유무와 무관), 회색 점선·흑백 = 아직.
+//  시리얼로그를 올렸는지는 색이 아니라 인스타 스토리/노트처럼 토끼 위 사진 썸네일 버블(.sqig + IG 그라디언트 링 + ▶)로 말 없이 보여 준다.
+//  탭 구분: 사진 버블·아바타 = 오늘 시리얼로그가 있으면 시리얼로그 뷰어/플레이어(#srPlayer/#srView), 없으면 프로필 · 이름 = 항상 프로필(openMember)
 function chkSrDone(m){return m&&m.me?!!srToday():isSrAlive(m&&m.seereal)}
+// v164: 시리얼로그 사진 URL — 내 것은 오늘 세션(blob URL), 멤버는 예시 사진(src 또는 assets/social/<photo>.webp)
+function sqSrPhoto(m){
+ if(!m)return '';
+ if(m.me){const s=srToday();return s&&s.photo?photoUrl(s):''}
+ const s=m.seereal;if(!s)return '';
+ return s.src||(s.photo?'assets/social/'+s.photo+'.webp':'');
+}
 function openMemberSeeReal(m){
  const id=m.me?'me':m.id;
  if(chkSrDone(m)){if(!m.me&&srLogById(id))openSrPlayer(id);else openSrView(id)}
  else openMember(id);
 }
 // v163: 1~5인 반응형 스쿼드 보드 — 실제 토끼(myRabbit/base.webp + 장착 코스튬) + 발판 + 이름 + 단일 상태 알약
-//  상태: todo(흑백·점선 발판·회색 알약) / done(라임 발판·인증 ✓) / srdone(오렌지 발판·시리얼로그 ▶) / sronly(오렌지 점선 발판·시리얼로그 ▶) / rest
+//  v164 상태: todo(흑백·회색 점선 발판·대기/콕 찌르기) / done(라임 발판·인증 ✓) / srdone(done과 똑같은 라임 발판·인증 ✓ + 사진 버블) / sronly(todo와 똑같은 회색 점선·흑백 + 사진 버블) / rest
 function sqCount(q){return Math.max(1,Math.min(5,(q&&q.all&&q.all.length)||1))}
 function sqCell(m){
  const sleep=isSleeper(m), sr=chkSrDone(m);
@@ -3748,20 +3757,29 @@ function sqCell(m){
  av.onclick=()=>openMemberSeeReal(m);
  avw.append(pod,av);
  if(sleep||m.rest){const t=mk('span','sqresttag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
+ // v164: 시리얼로그 올린 사람은 인스타 스토리/노트처럼 토끼 위 사진 썸네일 버블 — IG 그라디언트 링 + ▶ 배지
+ if(srTap){
+  const b=mk('button','sqig');b.type='button';
+  b.setAttribute('aria-label',m.name+' 시리얼로그 보기 · 오늘의 순간 30초 사진');
+  b.title=m.name+' 시리얼로그 보기';
+  const inr=mk('span','sqigi'),src=sqSrPhoto(m);
+  if(src){const im=new Image();im.src=src;im.alt='';im.loading='lazy';im.decoding='async';inr.append(im)}
+  else{const fc=mk('span','sqigcam');fc.innerHTML=TGI('cam');inr.append(fc)}
+  const pl=mk('span','sqigplay');pl.setAttribute('aria-hidden','true');
+  pl.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  b.append(inr,pl);
+  b.onclick=ev=>{ev.stopPropagation();openMemberSeeReal(m)};
+  avw.append(b);
+ }
  const nm=mk('button','sqnm',m.name);nm.type='button';nm.title=m.name+(m.streak?' · 연속 '+m.streak:'')+' · 프로필 보기';nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=()=>openMember(m.me?'me':m.id);
  let pill;
- if(srTap){
-  pill=mk('button','sqpill p-sr');pill.type='button';
-  pill.setAttribute('aria-label',m.name+' 시리얼로그 보기'+(k==='sronly'?' · 1분 말하기 남음':''));
-  pill.title=k==='sronly'?m.name+' 시리얼로그 보기 · 1분 말하기 남음':m.name+' 시리얼로그 보기';
-  const tr=mk('i','sqtr','▶');tr.setAttribute('aria-hidden','true');
-  pill.append(document.createTextNode('시리얼로그 '),tr);
-  pill.onclick=ev=>{ev.stopPropagation();openMemberSeeReal(m)};
- } else if(k==='done'){
+ if(k==='done'||k==='srdone'){
+  // v164: 인증(라임)은 시리얼로그와 무관하게 똑같이 — '인증 ✓' 하나
   pill=mk('span','sqpill p-ok');pill.setAttribute('aria-label',m.name+' 1분 말하기 인증 완료');
   const ck=mk('i','sqck');ck.innerHTML=TGI('check');ck.setAttribute('aria-hidden','true');
   pill.append(document.createTextNode('인증'),ck);
- } else if(k==='todo'){
+ } else if(k==='todo'||k==='sronly'){
+  // v164: 미인증은 시리얼로그 유무와 무관하게 똑같이 — 회색 대기/콕 찌르기
   if(m.me){pill=mk('span','sqpill p-wait','대기');pill.setAttribute('aria-label',m.name+' · 아직 인증 전')}
   else{
    pill=mk('button','sqpill p-poke');pill.type='button';
@@ -9875,17 +9893,21 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .sqav .rv{position:absolute;inset:0}
 .sqav .rv-fig{height:96%!important;bottom:0!important;font-size:96cqh!important}
 .sqav:active{transform:scale(.95)}
-/* 상태 1) 미인증(todo): 흑백 토끼 + 점선 발판 + 회색 발판 */
-.sqc.q-todo .sqpod{background:#F4F0E6;border:1.6px dashed #C9C0AE;box-shadow:none}
-.sqc.q-todo .sqav>img,.sqc.q-todo .sqav .rv{filter:grayscale(1) opacity(.56)}
-/* 상태 2) 1분 인증 완료(done): 풀컬러 토끼 + 라임 발판·글로우 */
-.sqc.q-done .sqpod{background:linear-gradient(180deg,#E8FFA6,#C8FF3D 55%,#A8DE1C);box-shadow:0 2px 0 #111827}
-.sqc.q-done .sqavw::before{content:"";position:absolute;left:50%;top:6%;width:calc(var(--pw) + 16px);height:calc(var(--avh) - 8px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,61,.52),rgba(200,255,61,0));z-index:0;pointer-events:none}
-/* 상태 3) 시리얼로그까지(srdone): 풀컬러 토끼 + 당근 오렌지 발판·글로우 */
-.sqc.q-srdone .sqpod{background:linear-gradient(180deg,#FFC08E,#FF7A2F 55%,#ED5A18);box-shadow:0 2px 0 #111827}
-.sqc.q-srdone .sqavw::before{content:"";position:absolute;left:50%;top:6%;width:calc(var(--pw) + 16px);height:calc(var(--avh) - 8px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,122,47,.42),rgba(255,122,47,0));z-index:0;pointer-events:none}
-/* 시리얼로그만 올림(sronly): 아직 인증 전 — 오렌지 점선 발판 */
-.sqc.q-sronly .sqpod{background:#FFF3E8;border:1.6px dashed #FF9A5C;box-shadow:none}
+/* v164 상태 1) 미인증(todo·sronly): 흑백 토끼 + 회색 점선 발판 — 시리얼로그 유무와 무관하게 똑같음 */
+.sqc.q-todo .sqpod,.sqc.q-sronly .sqpod{background:#F4F0E6;border:1.6px dashed #C9C0AE;box-shadow:none}
+.sqc.q-todo .sqav>img,.sqc.q-todo .sqav .rv,.sqc.q-sronly .sqav>img,.sqc.q-sronly .sqav .rv{filter:grayscale(1) opacity(.56)}
+/* v164 상태 2) 1분 인증 완료(done·srdone): 풀컬러 토끼 + 라임 발판·글로우 — 라임 = 인증 하나만 뜻함 */
+.sqc.q-done .sqpod,.sqc.q-srdone .sqpod{background:linear-gradient(180deg,#E8FFA6,#C8FF3D 55%,#A8DE1C);box-shadow:0 2px 0 #111827}
+.sqc.q-done .sqavw::before,.sqc.q-srdone .sqavw::before{content:"";position:absolute;left:50%;top:6%;width:min(100%,calc(var(--pw) + 16px));height:calc(var(--avh) - 8px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,61,.52),rgba(200,255,61,0));z-index:0;pointer-events:none}
+/* v164: 시리얼로그 올린 사람 — 인스타 스토리/노트처럼 사진 썸네일 버블 + IG 그라디언트 링 + ▶ 배지 */
+.sqig{position:absolute;z-index:4;top:var(--sry,-4px);right:max(3px,calc(50% - var(--pw)/2 - var(--sro,6px)));width:calc(var(--avh) * .44);height:calc(var(--avh) * .44);padding:2px;border:1.5px solid #111827;border-radius:50%;background:conic-gradient(from 220deg at 50% 50%,#FFD600 0deg,#FF8A00 80deg,#FF3B5C 160deg,#D300C5 235deg,#7638FA 300deg,#FFD600 360deg);box-shadow:0 2px 0 #111827;box-sizing:border-box;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:0}
+.sqig:active{transform:scale(.94)}
+.sqig .sqigi{display:block;width:100%;height:100%;border-radius:50%;border:1.5px solid #fff;overflow:hidden;background:#FFE7C8;box-sizing:border-box}
+.sqig .sqigi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sqig .sqigcam{display:grid;place-items:center;width:100%;height:100%;background:#2453D6;color:#fff}
+.sqig .sqigcam .tgi{font-size:calc(var(--avh) * .17);width:1em;height:1em;color:#fff}
+.sqig .sqigplay{position:absolute;right:-3px;bottom:-3px;width:calc(var(--avh) * .2);height:calc(var(--avh) * .2);min-width:11px;min-height:11px;border-radius:50%;background:#111827;color:#fff;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 2px rgba(17,24,36,.35);pointer-events:none;box-sizing:border-box}
+.sqig .sqigplay svg{display:block;width:56%;height:56%;margin-left:8%}
 /* 쉬는 중 / 연락 두절 */
 .sqc.q-rest .sqpod{background:#E7EBF2;border-color:#B9C2D2;box-shadow:none}
 .sqc.q-rest .sqav>img,.sqc.q-rest .sqav .rv{filter:grayscale(.6) opacity(.72)}
@@ -9899,10 +9921,6 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .sqpill.p-ok{background:#C8FF3D;border-color:#111827;color:#111827;box-shadow:0 1.5px 0 #111827}
 .sqpill.p-ok .sqck{display:inline-flex;align-items:center}
 .sqpill.p-ok .sqck .tgi{font-size:calc(var(--pl) - .5px);width:1em;height:1em}
-.sqpill.p-sr{background:#FF7A2F;border-color:#111827;color:#fff;box-shadow:0 1.5px 0 #111827;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sqpill.p-sr .sqtr{font-style:normal;font-size:calc(var(--pl) - 2px);line-height:1;margin-left:1px}
-.sqpill.p-sr:active{transform:translateY(1px);box-shadow:none}
-.sqc.q-sronly .sqpill.p-sr{background:#FF8B4A;border-style:dashed;box-shadow:none}
 .sqpill.p-wait{background:#EFE9DC;color:#8C8576;border-color:#DDD4C2}
 .sqpill.p-poke{background:#FF7A2F;color:#fff;border-color:#111827;box-shadow:0 1.5px 0 #111827;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sqpill.p-poke.on{background:#F3ECE0;color:#565048;box-shadow:none;border-color:#DDD4C2}
@@ -9951,7 +9969,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
  .sqrow.n5{--avh:46px;--pw:36px;--nm:10px;--pl:7.5px;--plpad:2px;gap:2px}
  .sqsoloq{font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){.sqprog i,.sqpill.p-sr,.sqpill.p-poke,.sqav,.sqcta{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.sqprog i,.sqpill.p-poke,.sqav,.sqcta{transition:none!important}}
 </style>
 </body>
 </html>
