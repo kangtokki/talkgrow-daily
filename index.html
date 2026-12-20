@@ -2913,6 +2913,8 @@ function normSt(){
  if(!st.ui.fbUnlocked||typeof st.ui.fbUnlocked!=='object')st.ui.fbUnlocked={};
  // v140: 당근 차감·일회성 내역 기록 (적립은 sessions·bonus에서 자동 도출하고, 차감·구매는 여기에 남긴다)
  if(!Array.isArray(st.carrotLog))st.carrotLog=[];
+ // v162: 만료되어 지워진 시리얼로그가 남긴 당근 기록 {id,date,ts,carrots,label} — 당근 합계·히스토리에 영구히 남는다
+ if(!Array.isArray(st.srArchive))st.srArchive=[];
 }
 normSt();
 // v135: '오늘 스터디' 드로어는 앱을 열 때 항상 닫힌 상태로 시작한다 (예전에 열어 둔 상태가 저장돼 있으면 지운다)
@@ -2992,17 +2994,32 @@ function srLeftLabel(ts,now=Date.now()){
  const mins=Math.max(1,Math.floor(ms/60000)),h=Math.floor(mins/60),m=mins%60;
  return h>=1?h+'시간'+(m?' '+m+'분':'')+' 남음':mins+'분 남음';
 }
+// v162: 만료되어 지워진 시리얼로그가 남긴 당근을 st.srArchive에 영구 보관한다 (id 기준 중복 없음)
+function srArchiveAdd(s){
+ const ts=srStamp(s)||Date.now();
+ const date=(typeof s.date==='string'&&s.date)||key(new Date(ts));
+ const id=s.id||('sr-'+date+'-'+ts);
+ st.srArchive=st.srArchive||[];
+ if(st.srArchive.some(a=>a&&a.id===id))return false;
+ st.srArchive.push({id,date,ts,carrots:1,label:'SeeReal 30초'});
+ return true;
+}
 // 내 시리얼로그 세션: ts가 없으면 채워 넣고, 24시간이 지난 것은 저장소(sessions·IndexedDB)에서 지운다
+// v162: 지우기 전에 그 세션이 남긴 당근을 st.srArchive에 보관해 econ()·당근 히스토리에서 사라지지 않게 한다
 function pruneExpiredSr(now=Date.now()){
- let removed=0;const keep=[];
+ let removed=0,archived=false;const keep=[];
  for(const s of sessions){
   if(s&&s.kind==='seereal'&&s.takes&&s.takes.length){
    if(typeof s.ts!=='number'||!isFinite(s.ts)){const t=srStamp(s);if(t){s.ts=t;try{persist(s)}catch(e){}}}
-   if(!isSrAlive(s,now)){removed++;try{idb.del(s.id)}catch(e){};continue}
+   if(!isSrAlive(s,now)){
+    if(!s.noCert&&srArchiveAdd(s))archived=true;
+    removed++;try{idb.del(s.id)}catch(e){};continue
+   }
   }
   keep.push(s);
  }
  if(removed)sessions=keep;
+ if(archived)saveSt();
  return removed;
 }
 // v145: 오늘의 퀘스트 = 영어로 1분 이상 말하기. 질문·OPIc·앞으로 생길 리그전 등 어떤 모드든 60초 이상이면 인증, SeeReal·사진(30초)은 덤
@@ -3042,14 +3059,18 @@ const eventDays=ev=>[...doneDays()].filter(d=>d.startsWith(ev.id.slice(0,7))).le
 // - 하루 기본 1분 +1 / 2분 +2 (옛 3분 180 기록도 2개로 호환), 연속 보너스, 재도전 보너스 +1: 그날 한 번만
 // - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
 function econ(){
- const rec={},dcat={},dtg={},srN={};
+ const rec={},dcat={},dtg={},srN={},srArchN={};const liveSr=new Set();
  sessions.forEach(s=>{if(!s.takes||!s.takes.length||s.noCert)return;
   const cat=s.kind==='seereal'?'seereal':(s.target?'opic':'topic');
   (dcat[s.date]||(dcat[s.date]=[])).push(cat);if(s.target)dtg[s.date]=1;
-  if(s.kind==='seereal')srN[s.date]=(srN[s.date]||0)+1;
+  if(s.kind==='seereal'){srN[s.date]=(srN[s.date]||0)+1;liveSr.add(s.id)}
   const r=rec[s.date]||(rec[s.date]={base:1,mode:60,retry:false,q:{},photo:false,ask:false,sr:false});
   if(s.kind!=='seereal'&&s.mode){const bm=baseOfMode(s.mode);if(bm>r.base)r.base=bm;if(s.mode>r.mode)r.mode=s.mode}const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
   if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
+ // v162: 만료돼서 지워진 시리얼로그의 당근은 st.srArchive에 남아 영구히 유지된다 — 아직 남아 있는 세션과 겹치지 않게 id로 거른다
+ const archSeen=new Set();
+ (st.srArchive||[]).forEach(a=>{if(!a)return;const k=a.id||('sr-'+a.date+'-'+a.ts);if(archSeen.has(k)||liveSr.has(a.id))return;archSeen.add(k);
+  const d=a.date||(a.ts?key(new Date(a.ts)):'');if(d)srArchN[d]=(srArchN[d]||0)+(Math.max(1,Math.round(+a.carrots||1)))});
  // v98: 말하기 종류별 당근 합계 (투데이 토픽 / SeeReal / OPIc) + 연속·주간 보너스는 bonus
  const catOf=d=>{const a=dcat[d]||[];if(a.includes('opic'))return 'opic';if(a.length&&a.every(x=>x==='seereal'))return 'seereal';return 'topic'};
  // v144: QUEST_FROM 이후 데일리 질문 없이 SeeReal(·사진)만 한 날은 인증이 아니다 → rec에서 빼고 당근만 따로
@@ -3064,7 +3085,11 @@ function econ(){
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
  // v146: SR_FROM부터 SeeReal은 한 장마다 🥕+1 (하루 최대 SR_MAX장). 인증과는 상관없다
  Object.keys(srOnly).forEach(d=>{if(d>=SR_FROM&&srOnly[d].sr&&!srOnly[d].photo)return;add(d,srOnly[d].sr&&d<SR_FROM?'SeeReal 30초':'1분 답변',1,srOnly[d].sr&&d<SR_FROM?'seereal':'topic')});
- Object.keys(srN).forEach(d=>{if(d<SR_FROM)return;for(let i=0;i<Math.min(SR_MAX,srN[d]);i++)add(d,'SeeReal 30초',1,'seereal')});
+ // v162: SR_FROM 이전에 만료된 시리얼로그 — 그날 데일리 답변(rec)도 살아 있는 시리얼로그(srOnly)도 없을 때만 하루 1개를 유지 (만료 전 규칙 그대로)
+ Object.keys(srArchN).forEach(d=>{if(d<SR_FROM&&!rec[d]&&!srOnly[d])add(d,'SeeReal 30초',1,'seereal')});
+ // v162: SR_FROM 이후는 하루 SR_MAX장까지 한 장마다 +1 — 살아 있는 세션 + 만료 보관분을 합쳐 센다
+ const srAllN={...srN};Object.keys(srArchN).forEach(d=>{if(d>=SR_FROM)srAllN[d]=(srAllN[d]||0)+srArchN[d]});
+ Object.keys(srAllN).forEach(d=>{if(d<SR_FROM)return;for(let i=0;i<Math.min(SR_MAX,srAllN[d]);i++)add(d,'SeeReal 30초',1,'seereal')});
  const wk={};Object.keys(rec).forEach(d=>{const w=weekKey(d);(wk[w]||(wk[w]=[])).push(d)});
  const weeks=[],perfect=[];for(const w in wk){if(wk[w].length>=5){add(wk[w].sort()[4],'주간 미션',10,'bonus');weeks.push(w)}if(wk[w].length>=7){add(wk[w][6],'주간 개근',5,'bonus');perfect.push(w)}}
  st.wallet.bonus.forEach(b=>add(b.date,b.reason,b.amount,/SeeReal/.test(b.reason||'')?'seereal':'bonus'));
@@ -7456,7 +7481,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   async qaSeeReal(){let blob=null;try{const r=await fetch('assets/social/coffee.webp');if(r.ok)blob=await r.blob()}catch(e){}if(!blob)blob=new Blob(['x'],{type:'image/webp'});sessions=[{id:'qa-sr-1',date:todayKey(),ts:Date.now(),kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:30,takes:[{blob:null,mime:'audio/webm',secs:30,text:'Right now I can see my desk and a cup of coffee.',segments:[],ts:Date.now()}]},...sessions];renderHome();return srCount()},
   // v161 QA: 시리얼로그 24시간 유효·만료 확인용 — 몇 시간 전에 올린 내 시리얼로그를 넣거나, 멤버 시리얼로그 시각을 옮긴다
-  srState(){return {ttl:SR_TTL_MS,myCount:srCount(),todayCount:srUploadedToday(),my:srTodayAll().map(s=>({id:s.id,date:s.date,ts:s.ts,left:srLeftLabel(srStamp(s))})),logs:srLogAll().map(c=>({id:c.id,ts:c.ts,left:srLeftLabel(c.ts)})),allSessions:sessions.map(s=>({id:s.id,kind:s.kind||null,date:s.date,ts:s.ts||null}))}},
+  srState(){return {ttl:SR_TTL_MS,myCount:srCount(),todayCount:srUploadedToday(),my:srTodayAll().map(s=>({id:s.id,date:s.date,ts:s.ts,left:srLeftLabel(srStamp(s))})),logs:srLogAll().map(c=>({id:c.id,ts:c.ts,left:srLeftLabel(c.ts)})),allSessions:sessions.map(s=>({id:s.id,kind:s.kind||null,date:s.date,ts:s.ts||null})),archive:(st.srArchive||[]).slice()}},
   async addSr(hours=0,id,legacyDate){const ts=Date.now()-Math.max(0,+hours||0)*3600000;let blob=null;try{const r=await fetch('assets/social/coffee.webp');if(r.ok)blob=await r.blob()}catch(e){}if(!blob)blob=new Blob(['x'],{type:'image/webp'});
    const tk={blob:null,mime:'audio/webm',secs:30,text:'Right now I can see my desk and a cup of coffee.',segments:[]};
    const s=legacyDate?{id:id||('qa-legacy-'+Math.random().toString(36).slice(2,6)),date:legacyDate,kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[tk],words:18,noCert:false}

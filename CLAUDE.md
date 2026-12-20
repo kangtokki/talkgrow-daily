@@ -508,3 +508,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **다른 멤버 24시간 창**: `social.js`의 `SOCIAL_MEMBERS[].seereal`(Jun 2.5h·Junini 5h·Tei 8h)과 `SOCIAL_SEEREAL_LOG` 12명 모두 `hoursAgo`(0.5~15h)로 지금 기준 상대 시각을 가져 늘 24시간 안에 살아 있다. `srLogAll(includeExpired)`는 `ts`를 확정해 기본적으로 `isSrAlive`인 것만 돌려주고, `srLogById(id, true)`로 만료된 것도 찾을 수 있다. `chkSrDone(m)`·`srMemberData`·`liveLatest()`·`openSrView`·`openSrPlayer`가 만료를 거른다 → 만료된 멤버는 피드 그리드에서 빠지고, 5인 보드에서 `.srdone`(오렌지 링·시리얼 배지)이 아니라 1분 인증만 했으면 `.done`, 아니면 `.todo`로 보이며, `openSrPlayer(id)`/`openSrView(id)`를 불러도 열리지 않고 `24시간이 지나 만료된 시리얼로그야` 토스트.
 - **QA**: `tgDebug.srState()`(ttl·유효 내 것·로그·전체 세션), `tgDebug.addSr(hours,id,legacyDate)`(몇 시간 전 시리얼로그 추가 · date만 있는 예전 기록), `tgDebug.setMemberSrAge(id,hours)`, `tgDebug.setLogSrAge(id,hours)`.
 - `sw.js` `VERSION = 'tgdaily-v161'`.
+
+## v162 (2026-12-20, 은진님 — 만료된 시리얼로그 당근·히스토리 보존)
+
+- **만료 보관 `st.srArchive`**: `normSt()`가 `st.srArchive=[]` 기본값을 채운다. `srArchiveAdd(s)`는 만료 세션의 `{id, date, ts, carrots:1, label:'SeeReal 30초'}`를 `id` 기준 중복 없이 `st.srArchive`에 넣는다. `pruneExpiredSr()`가 만료된 `kind:'seereal'` 세션을 `sessions`·IndexedDB에서 지우기 전에 `!s.noCert`인 세션을 보관하고, 하나라도 보관하면 `saveSt()`로 저장한다. 사용자가 직접 지우는 `delSeereal()`은 보관하지 않는다(당근도 함께 빠짐).
+- **`econ()`에 보관분 합산**: 살아 있는 시리얼로그와 겹치지 않게 `id`로 거른(`liveSr`) 뒤 날짜별 `srArchN`에 더한다. `SR_FROM`(2026-12-20) 이후는 살아 있는 세션 수 `srN` + `srArchN`을 합쳐 `min(SR_MAX, 합)`만큼 `SeeReal 30초` +1(`seereal` 카테고리) — 만료 전과 당근 총량·`말하기 종류별 당근`·`당근 히스토리`(`SeeReal 올리기`)·누적 당근·레벨이 똑같이 유지된다. `SR_FROM` 이전 만료분은 그날 데일리 답변(`rec`)도 살아 있는 시리얼로그(`srOnly`)도 없을 때만 하루 1개를 유지(만료 전 규칙 그대로). 보관분은 `rec`·연속·인증(`doneDays`)에는 넣지 않는다.
+- **QA**: `tgDebug.srState()`에 `archive`(현재 `st.srArchive`) 추가.
+- `sw.js` `VERSION = 'tgdaily-v162'`.
