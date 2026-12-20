@@ -6375,7 +6375,7 @@ function cropLine(w){
 // 말하기 사전: dict.js + 추천 표현 + 표현 카드에서 찾고, 없으면 무료 영영사전
 let DICT=null;
 // v186 테마별 사전 묶음(dict/*.js): 검색할 때만 불러온다. 한 번 받으면 서비스 워커 캐시로 오프라인에서도 된다. 새 묶음은 이 목록 끝에 붙인다
-const DICT_PACKS=['opic','phrasal','work'];let dictMoreP=null,dictReady=false;
+const DICT_PACKS=['opic','phrasal','work','feel','idiom','flow','ask','daily'];let dictMoreP=null,dictReady=false;
 function dictLoad(){
  if(dictMoreP)return dictMoreP;
  dictMoreP=Promise.all(DICT_PACKS.map(n=>new Promise(r=>{const sc=document.createElement('script');sc.src='dict/'+n+'.js';sc.onload=sc.onerror=r;document.head.append(sc)}))).then(()=>{dictReady=true;DICT=null});
