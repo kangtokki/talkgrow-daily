@@ -557,6 +557,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .wrow .wd{display:grid;justify-items:center;font-size:11px;font-weight:800;color:var(--mute);line-height:1.2}.wrow .wd b{font-size:17px;color:var(--ink);font-weight:900}
 .wrow .wq{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrow .wt{font-size:12px;font-weight:800;color:var(--bluetx);white-space:nowrap}
 .wrow.off .wq,.wrow.off .wt{color:var(--mute);font-weight:700}.wrow.fut{opacity:.45;pointer-events:none}
+.wrow.prejoin{opacity:.5;pointer-events:none}.wrow.prejoin .wd b{color:var(--mute)}
 .wkv .wkm{margin-top:10px}
 /* 날짜 상세: 질문은 왼쪽 말풍선(토끼), 내 답변은 오른쪽 말풍선 (13.3) */
 .dayv{padding:18px}.rcal .dayv{padding:0}
@@ -2856,6 +2857,8 @@ function normSt(){
  st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],packs:[],hints:0,rerolls:0},st.shop);
  const hadRevive=('broken' in st)||('revivedMonth' in st.shop);delete st.shop.revivedMonth;delete st.broken;
  st.mode=60; // v159: 홈에서 시간 선택 없이 항상 1분으로 시작 (녹음 중 +1분 더 연장 가능)
+ // v169: 앱을 처음 시작한 날 — 이 날보다 이전 달력 날짜는 채찍(놓친 날)으로 그리지 않는다
+ if(typeof st.joinedAt!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(st.joinedAt)){st.joinedAt=todayKey();saveSt()}
  if(hadRevive)saveSt();
  st.shop.equipped=Object.assign({hat:null,glasses:null,neck:null,top:null,gloves:null,hand:null,pet:null,seat:null,bg:null,fur:'white',costume:null,outfit:null},st.shop.equipped);
  st.claimed=Object.assign({milestones:[],weeks:[],sets:[],perfectWeeks:[],dex:[],events:[]},st.claimed);
@@ -2951,6 +2954,16 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
  const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('sessions',mode);const q=fn(t.objectStore('sessions'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
  return{put:v=>run('readwrite',s=>s.put(v)),del:id=>run('readwrite',s=>s.delete(id)),all:()=>run('readonly',s=>s.getAll())}})();
 let sessions=[];
+// v169: 달력 시작일 — 가입일(st.joinedAt)과 실제 세션 중 가장 이른 날짜 중 빠른 날
+// 이 날보다 전 날짜는 '놓친 날(채찍)'이 아니라 시작 전 날로 그린다
+function userStartDay(){
+ const tk=todayKey();
+ let sd=(typeof st.joinedAt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(st.joinedAt)&&st.joinedAt<=tk)?st.joinedAt:tk;
+ for(const s of sessions){if(s&&typeof s.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&s.date<sd)sd=s.date}
+ return sd;
+}
+// 기존 사용자는 첫 기록 날짜가 가입일보다 이르면 가입일을 그 날로 맞춘다
+function syncJoinedAt(){const sd=userStartDay();if(st.joinedAt!==sd){st.joinedAt=sd;saveSt()}}
 const persist=s=>{idb.put(s).catch(()=>{})};
 
 // ================= question =================
@@ -4257,7 +4270,7 @@ function renderMember(){
  b.append(h);
  // v121.1: 이번 달 출석 자리 — 파란 잔디 대신 케이크식 '이번 주 말하기 리듬' 카드 (은진님 선택)
  const now=new Date(),mo=now.getMonth(),today=now.getDate(),tk=todayKey(),ym=tk.slice(0,7);
- const dow=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow),doneSet=doneDays();
+ const dow=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow),doneSet=doneDays(),startDay=d.me?userStartDay():null;
  const weekDone=dt=>{const kk=key(dt);if(kk>tk)return false;if(d.me)return doneSet.has(kk);return dt.getMonth()===mo?memDayLevel(d,dt.getDate(),today)===2:false};
  const monthDays=thisMonthDays(d),GOAL=15,monthPct=Math.min(100,Math.round(monthDays/GOAL*100));
  const secs=arr=>arr.reduce((a,x)=>a+(x.takes||[]).reduce((b,t)=>b+(t.secs||0),0),0);
@@ -4268,15 +4281,15 @@ function renderMember(){
  mh.append(mk('h3',null,'이번 주 말하기 리듬'),mk('small',null,(mo+1)+'월 · '+monthDays+'일 인증'));
  const wkr=mk('div','wkr'),week=mk('div','wkrweek');
  for(let i=0;i<7;i++){
-  const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),kk=key(dt),ok=weekDone(dt),isT=kk===tk,isFut=kk>tk;
-  const shield=d.me&&st.shop.shieldDays.includes(kk),miss=!ok&&!isFut&&!isT&&!shield; // v129: 지난 미인증일은 귀여운 채찍
-  const cell=mk('div','wkrd'+(ok?' done':'')+(miss?' miss':'')+(isT?' now':'')+(isFut?' fut':'')+(dt.getMonth()!==mo?' out':''));
+  const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),kk=key(dt),ok=weekDone(dt),isT=kk===tk,isFut=kk>tk,pre=d.me&&!ok&&kk<startDay;
+  const shield=d.me&&st.shop.shieldDays.includes(kk),miss=d.me&&!ok&&!isFut&&!isT&&!shield&&!pre; // v129: 지난 미인증일은 귀여운 채찍 · v169: 가입 전 날짜는 제외
+  const cell=mk('div','wkrd'+(ok?' done':'')+(miss?' miss':'')+(pre?' prejoin':'')+(isT?' now':'')+(isFut?' fut':'')+(dt.getMonth()!==mo?' out':''));
   const dn=mk('span','dn');
   if(ok){dn.innerHTML=CARROT_IMG} /* v130: 당근·채찍 위 날짜 숫자 배지 제거 */
   else if(miss){dn.innerHTML=WHIP_IMG}
   else dn.textContent=dt.getDate();
   cell.append(dn,mk('em',null,WD[dt.getDay()]));
-  cell.title=`${dt.getMonth()+1}월 ${dt.getDate()}일`+(ok?' · 인증':isFut?' · 아직':isT?' · 오늘':' · 쉼');
+  cell.title=`${dt.getMonth()+1}월 ${dt.getDate()}일`+(pre?' · 시작 전':ok?' · 인증':isFut?' · 아직':isT?' · 오늘':' · 쉼');
   week.append(cell);
  }
  const goal=mk('div','wkrgoal'),gh=mk('div','wkrgh');gh.append(mk('b',null,'이달 목표'));
@@ -4474,7 +4487,7 @@ const HV_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" al
 const WHIP_IMG='<img class="wdg" src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true" draggable="false">';
 // 홈 달력: 인증한 날은 숫자 자체를 '당근 동그라미'(주황 원 + 초록 잎)로, 오늘은 링으로 구분한다 (v118)
 function renderCal(){
- const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date();
+ const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date(),start=userStartDay();
  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),box=$('#recMonth');box.textContent='';
  const g=mk('div','mgrid');let cnt=0;
  WD.forEach((w,i)=>g.append(mk('div','w'+(i===0?' sun':i===6?' sat':''),w)));
@@ -4483,9 +4496,10 @@ function renderCal(){
   e.type='button';let lab=`${m+1}월 ${d}일`;
   if(days.has(kk)){e.classList.add('done');cnt++;lab+=' 연습함';dn.innerHTML=CARROT_IMG; /* v130: 당근·채찍 위 날짜 숫자 배지 제거 */const ph=photoOn(kk);if(ph){e.classList.add('photo');const im=new Image();im.src=photoUrl(ph);im.alt='';dn.append(im);lab+=' · 사진 일기'}}
   else if(st.shop.shieldDays.includes(kk)){e.classList.add('shield');lab+=' 방패로 연속 유지';e.insertAdjacentHTML('beforeend',SHIELD_SVG)}
-  else if(kk<tk){e.classList.add('miss');lab+=' 기록 없음';dn.textContent='';dn.innerHTML=WHIP_IMG}
+  else if(kk<tk&&kk>=start){e.classList.add('miss');lab+=' 기록 없음';dn.textContent='';dn.innerHTML=WHIP_IMG}
+  else if(kk<start){e.classList.add('prejoin');lab+=' 시작 전'} // v169: 가입 전 날짜는 채찍 없이 흐린 숫자만
   if(kk===tk){e.classList.add('now');lab+=' · 오늘'}
-  if(kk>tk){e.classList.add('fut');e.disabled=true}else{e.classList.add('pick');e.onclick=()=>pickDay(kk,true)}
+  if(kk>tk||e.classList.contains('prejoin')){e.disabled=true}else{e.classList.add('pick');e.onclick=()=>pickDay(kk,true)}
   if(kk===recSel)e.classList.add('sel');e.setAttribute('aria-label',lab);if(kk===recSel)e.setAttribute('aria-pressed','true');return e};
  for(let i=first;i>0;i--)g.append(cell(new Date(y,m,1-i),true));
  for(let d=1;d<=n;d++)g.append(cell(new Date(y,m,d),false));
@@ -4568,9 +4582,9 @@ function renderRec(){
  if(v==='day'){const el=$('#recDayIn');el.textContent='';const pv=mk('button'),nx=mk('button');pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=recSel>=tk;pv.onclick=()=>pickDay(kOf(dnum(recSel)-1));nx.onclick=()=>pickDay(kOf(dnum(recSel)+1));
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
- const isT=recSel===tk,done=doneDays().has(recSel);
+ const isT=recSel===tk,done=doneDays().has(recSel),pre=recSel<userStartDay();
  $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
- const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='쉼';stt.className='sdst'+(done?' ok':'');
+ const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='쉼';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
  syncQHead();
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
@@ -4595,18 +4609,19 @@ function homeOrder(){
  });
 }
 function renderWeekView(){
- const el=$('#recWeek'),e=econ(),tk=todayKey(),mk0=recWk||weekKey(recSel),mon=kd(mk0),[lab,range]=wkLabel(mon);el.textContent='';
+ const el=$('#recWeek'),e=econ(),tk=todayKey(),mk0=recWk||weekKey(recSel),mon=kd(mk0),[lab,range]=wkLabel(mon),start=userStartDay();el.textContent='';
  const h=mk('div','wkh'),pv=mk('button',null),nx=mk('button',null),b=mk('b',null,lab);b.append(mk('small',null,`(${range})`));
  pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
  pv.setAttribute('aria-label','지난주');nx.setAttribute('aria-label','다음 주');nx.disabled=kOf(dnum(mk0)+7)>tk;
  pv.onclick=()=>{recWk=kOf(dnum(mk0)-7);renderWeekView()};nx.onclick=()=>{recWk=kOf(dnum(mk0)+7);renderWeekView()};
  h.append(pv,b,nx);el.append(h);
- for(let i=0;i<7;i++){const k=kOf(dnum(mk0)+i),dd=kd(k),ss=sessions.filter(x=>x.date===k&&x.takes&&x.takes.length).sort((a,b)=>a.ts-b.ts);
-  const r=mk('button','wrow'+(k===recSel?' sel':'')+(ss.length?'':' off')+(k>tk?' fut':'')),wd=mk('span','wd');wd.append(WDK[dd.getDay()],mk('b',null,dd.getDate()));
+ for(let i=0;i<7;i++){const k=kOf(dnum(mk0)+i),dd=kd(k),ss=sessions.filter(x=>x.date===k&&x.takes&&x.takes.length).sort((a,b)=>a.ts-b.ts),pre=k<start;
+  const r=mk('button','wrow'+(k===recSel?' sel':'')+(ss.length?'':' off')+(k>tk?' fut':'')+(pre&&!ss.length?' prejoin':'')),wd=mk('span','wd');wd.append(WDK[dd.getDay()],mk('b',null,dd.getDate()));
   const sec=ss.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),f=ss[0];
-  const q=f?(f.kind==='photo'?'📷 '+((f.prompts||[])[0]||'Photo Journal'):f.q)+(ss.length>1?` 외 ${ss.length-1}개`:''):k>tk?'':k===tk?'아직 안 했어':st.shop.shieldDays.includes(k)?'🛡 방패로 지킨 날':'쉼';
+  const q=f?(f.kind==='photo'?'📷 '+((f.prompts||[])[0]||'Photo Journal'):f.q)+(ss.length>1?` 외 ${ss.length-1}개`:''):k>tk?'':k===tk?'아직 안 했어':pre?'시작 전':st.shop.shieldDays.includes(k)?'🛡 방패로 지킨 날':'쉼';
   r.append(wd,mk('span','wq',q),mk('span','wt',f?`${fmt(sec)} · ${lenLabel(ss.reduce((a,b)=>((b.mode||0)>(a.mode||0)?b:a),ss[0]))}`:''));
-  r.setAttribute('aria-label',`${dd.getMonth()+1}월 ${dd.getDate()}일 ${f?'연습함':'쉼'}`);r.onclick=()=>pickDay(k,true);el.append(r)}
+  r.setAttribute('aria-label',`${dd.getMonth()+1}월 ${dd.getDate()}일 ${f?'연습함':pre?'시작 전':'쉼'}`);
+  if(!(pre&&!ss.length))r.onclick=()=>pickDay(k,true);el.append(r)}
  const wm=mk('div','wkm');wkInto(wm,e,mk0,'주간 미션');el.append(wm)}
 let rAudio=null,rUrl=null,rBtn=null;
 const PLAY_I='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE_I='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -4726,8 +4741,9 @@ function dayDetail(el,k,nav,home){
  if(nav){const n=mk('span','nav'),pv=mk('button'),nx=mk('button');pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=k>=tk;pv.onclick=()=>pickDay(kOf(dnum(k)-1));nx.onclick=()=>pickDay(kOf(dnum(k)+1));n.append(pv,nx);h.append(n)}
  if(home){h.firstChild.remove();if(h.childNodes.length)el.append(h)}else el.append(h);
- if(!ss.length){const r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:k===tk?null:'sleepy',still:true});
+ if(!ss.length){const preK=k<userStartDay(),r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:(k===tk||preK)?null:'sleepy',still:true});
   if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
+  else if(preK){r.append(mk('span',null,'이날은 아직 TalkyGrow를 시작하기 전이야'))}
   else if(st.shop.shieldDays.includes(k)){const sp=mk('span');sp.innerHTML=TGI('shield');sp.append(' 이날은 쉬었지만 방패로 연속을 지켰어');r.append(sp)}
   else r.append(mk('span',null,'이날은 쉬었어'));
   el.append(r);return}
@@ -7582,7 +7598,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -8576,6 +8592,8 @@ body{color:var(--ink)}
 .mcal .md.pick:hover{background:#FBF4E4}
 .mcal .md.out{opacity:1;color:#E0D7C3}
 .mcal .md.fut{opacity:1;color:#A79E8C}
+/* v169: 가입(시작) 전 날짜 — 채찍·당근 없이 흐린 숫자만 */
+.mcal .md.prejoin{opacity:1;color:#C6BD9F;cursor:default}
 /* v131: 완료한 날: 3번(쨍한 플랫 듀오톤) 투명 PNG 당근 (assets/calendar/carrot-vivid.png) */
 .mcal .md.done{color:#111827;font-weight:800;padding:0}
 .mcal .md.done .dn{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;color:#111827;font-size:10.5px;font-weight:800;text-shadow:none;-webkit-text-stroke:0;background:none}
@@ -8613,6 +8631,9 @@ body{color:var(--ink)}
 .wkrd .dn .dnum{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#fff;border:1px solid #E7DCC4;color:#111827;font-size:9.5px;font-weight:800;display:grid;place-items:center;line-height:1;z-index:2}
 .wkrd.now:not(.done) .dn{background:none;box-shadow:inset 0 0 0 2px #2453D6;color:#2453D6;font-weight:800}
 .wkrd.now.done .dn{box-shadow:0 0 0 1.8px rgba(200,255,61,.95),0 0 10px rgba(190,245,43,.45)}
+/* v169: 가입(시작) 전 주 — 채찍 없이 흐린 숫자 */
+.wkrd.prejoin .dn{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:#CFC5B1;opacity:.8}
+.wkrd.prejoin em{opacity:.6}
 
 /* ---- 주간 랜덤 챌린지 + 다음 주 예약 ---- */
 .cmode{display:grid;gap:10px;padding:14px 16px;border-radius:22px;border:0;background:var(--surface);box-shadow:var(--card-sh2)}
