@@ -609,3 +609,25 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **앱 `tts.js`** `window.TGTTS = {ready, get(text,g) → blob URL}`: 토큰은 `TGAUTH` → `TGAI`(둘 다 없으면 꺼짐). 한 번 받은 음성은 Cache `tgdaily-voice`(키 `__tts/<g>/<sha>.mp3`, sw가 안 지움)와 메모리에 담아 다시 부르지 않는다. 실패하면 1분(오늘 상한이면 1시간) 동안 서버를 건너뛴다. `config.js ttsEnabled:false`면 끔.
 - **index.html 연결 `ttsTry(audioEl,text,g,{btn,done,rate,fallback})`**: `sayUS()` = 미리 만든 MP3 → **서버 TTS** → Kokoro(켠 사람) → 기기 목소리. `socSay()`(피드 교정 음성)·`srSpeak()`(시리얼로그, 0.8× 배속 유지)도 social MP3 → 서버 TTS → `sayTxt`/`srTTS`. 미리 만든 MP3는 무료·즉시라 그대로 먼저 쓴다. `socStop()`·시리얼로그 플레이어 `stop`이 `sayTok++`해서 늦게 도착한 서버 음성은 재생하지 않는다.
 - `privacy.html` 4-1-1 읽어주기 항목 추가. `sw.js` `VERSION = 'tgdaily-v171'`, `FILES`에 `./tts.js`.
+
+## v172 (2026-12-20, 은진님 — 녹음·받아쓰기 수정·Cake식 교정·2차 재도전 전면 개편 + 헤더 정렬 + 실기기 버그 수정)
+
+- **홈 코발트 헤더 정렬 (`#5514`)**: `#chipCarrot`과 `#bell`을 `.hdrtools`(`display:flex; align-items:center; justify-content:flex-end; gap:8px`)로 묶고 `.prof` 그리드를 `"story name tools tools" / "story bar bar wardrobe"`로 바꿨다. 당근 알약·벨·옷장 버튼의 오른쪽 끝이 같은 x(390px에서 367px)에 붙고 두 버튼의 세로 중심이 같다(≤379px에선 38px·gap 6px).
+- **녹음 화면 `+1분 더` (`#5505`)**: `extReset()`(녹음 시작마다 버튼을 `+1분 더 (🥕 +1)` 라임 스티커로 초기화) · `extendRecording()`은 이제 버튼을 숨기지 않고 비활성 `최대 2분 적용됨`으로 바꾼다(최대 2:00·당근 +2). `#session`에 `height:100dvh;max-height:100dvh;overflow-y:auto`를 줘 iPhone Safari 동적 툴바에서도 버튼이 화면 안에 들어온다. 링 아래 문구는 `1분 답변 · 당근 +1`. `tgDebug.speaking('rec')`도 `extReset()`을 부른다.
+- **받아쓰기 확인 & 수정 게이트 (`#review`, Step 1 — NEW)**: `finish()`는 이제 저장하지 않고 `cur._pending={blob,mime,secs,text,segments}`로 담아 두고 `openTranscriptReview(cur)`를 연다(SeeReal 30초는 기존 `openSrSaved` 그대로, 15단어 미만은 기존 `openNoSpeech` 그대로). 화면은 Butter Cream `#FAF5E6` · Ink `#141824` 2px 테두리 + 하드 섀도.
+  - **내 목소리 바로 듣기**: `revAudio`(blob URL) 재생/일시정지·진행 바(`#revBar`)·시간, 속도 알약 `0.75x / 1.0x / 1.25x`(`.rvspeed button[data-rr]`, `revAudio.playbackRate`).
+  - **받아쓴 내용**: `#revTx` textarea에 STT 원문을 채우고 자유롭게 수정(단어 수 `#revCount`).
+  - **3버튼**: `다시 말하기`(`#revAgain` → 이번 녹음 버리고 같은 질문으로 `startFlow(true)` 즉시 재녹음) · `그냥 올리기`(`#revPost` → 수정한 글로 `commitPending()` 저장·당근/카드/연속 보상 후 `justPost()`로 홈 복귀) · `피드백 받기`(`#revFb` → 저장 후 `openDone()` + 3초 광고 게이트 `openFbAd()` → 교정 코치 실행).
+  - `commitPending(text)`가 테이크 저장·`cardsOnFinish`·`claimRewards`·`econ()` 보상 기준(`before`)을 담당. `reviewClose()`(✕, 녹음 버리기).
+- **피드백 화면 전면 개편 (`#done`, Step 2)**: Butter Cream 바탕 + 잉크 2px 테두리·하드 오프셋 섀도 스티커 스타일(코발트 탭 알약·흰 카드·라임 강조). 제목 옆에 당근 이퀄라이저 아이콘.
+  - **`[코치]` 글자 잘림 수정 (`IMG_7880·7881`)**: `.fme`/`.fco`를 `display:flex; align-items:flex-start; gap:8px`로, `.tag`는 `position:static; flex-shrink:0`, 본문은 `.ftx`(`flex:1; min-width:0; word-break:break-word; overflow-wrap:anywhere`)로 감쌌다. `ME`·`코치`·`AI 코치` 배지가 글자를 덮지 않는다.
+  - **`음성 저장` 버튼 제거** (`#save` 삭제, 오디오는 앱에 저장됨). 옛 `#again`·`.acts` 줄도 없애고 하단 고정 `.ffoot`가 주 CTA를 맡는다.
+  - **Cake식 교정 따라 말하기 (`#fCorr.cake`)**: `renderCake(plain)`이 교정본을 문장별 `.ckrow`로 나눈다(단어 조각은 `.w[data-c]`). 각 문장에 ▶(`.ckplay`) + 🔁 단일 문장 반복 토글(`.ckloop`, `aria-pressed`) · 상단 속도 알약 `.ckspeed[data-cr=0.75|1|1.25]` · 하단 `전체 듣기`(`#corrSay` → `cakePlayAll`).
+  - **실시간 라임 하이라이트**: `cakeStep()`이 `speechSynthesis`(기기 목소리, `rate=선택 속도`)로 읽으며 `onboundary`에서 현재 단어(`.w.on`, 잉크 반전)를, 재생 중인 문장은 `.ckrow.on`으로 Electric Lime `#D8F878` 배경을 칠한다. `onstart`가 없으면(목소리 없는 기기) 예상 발화 시간(`est`)만큼 문장 단위로 라임을 유지하는 폴백. `onboundary` 미지원 기기는 문장 단위 하이라이트만. 반복 토글이 켜진 문장은 끝나면 300ms 뒤 다시 읽는다.
+  - `#corrText`는 화면에서만 `.sr`로 숨기고(기존 교정본 텍스트·단어 수 로직 그대로) `setFv('orig'/'corr')`가 `#fCorr`·`#dpanes`를 토글한다.
+  - **시도 탭·성장**: `renderTakes()`가 `1차 · 24단어` / `2차 · 30단어` 알약 + `#tGrowth`(`1차 24 → 2차 30 (+6단어)`)를 보여 준다(2차 이상일 때).
+  - **말하기 카드 로고 (`IMG_7883`)**: `makeTalkCard`의 두 마리 토끼 `logo-full.png` 자리를 당근 이퀄라이저 아이콘 `assets/brand/icon-carrot-eq.png`(brand-logo 아이콘 타일 256×256 크롭) + `TalkyGrow` 워드마크(잉크 `Talky` · 잉크 외곽선 라임 `Grow`)로 교체. `sw.js FILES`에 `./assets/brand/icon-carrot-eq.png` 추가.
+- **2차 도전 + 힌트 메모 (Step 3)**: 피드백 하단 주 CTA `방금 고친 문장으로 2차 도전하기`(`#retryBtn` → `startRetry()`; 코치 미션 버튼도 같은 흐름). `retryHints()`가 직전 교정에서 고친 핵심 표현 1~2개(`correctText().items[].coach`의 `mark` 조각 또는 AI `items[].fix`)를 뽑아 `cur.hintMemo`에 싣고, 같은 질문으로 `startFlow(true)` 재녹음을 시작한다. 녹음 화면에는 `#hintMemo`(라임 칩, 녹음기 바로 위)가 떠 있고, 2차 녹음도 같은 세션에 붙어 `1차 N단어 → 2차 M단어` 성장이 탭에 보인다.
+- **QA 도우미**: `tgDebug.revState()` · `tgDebug.cakeState()` · `tgDebug.makeCard()` · `tgDebug.qaFinals(arr)` · `tgDebug.qaStop()` 추가, `finishQa()`가 `reviewVisible·revText·revWords·revSpeed`를 돌려준다. `tests/nocert-test.html` 9/9 통과(빈·짧은 발화 경로 그대로).
+- **검증(로컬 390/375/360/344/320)**: 헤더 세로 중심 일치·오른쪽 끝 0px 오차, `+1분 더` 보임/클릭→`최대 2분 적용됨`·120초, 받아쓰기 수정→3버튼, 3초 광고 후 피드백, `.fco` 간격 8px·겹침 없음·잘림 없음, `음성 저장`·`다시 말하기` 없음, 문장 ▶/🔁/속도/라임 하이라이트, 2차 도전 힌트 2칩(`It was so much fun`, `I stayed home`)→`2차 · 30단어`·`+6단어`, 가로 넘침 0, 페이지 오류 0.
+- `sw.js` `VERSION = 'tgdaily-v172'` (v171 tts-proxy 커밋 위에 얹음).
