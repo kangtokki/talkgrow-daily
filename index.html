@@ -1390,7 +1390,7 @@ body{padding-bottom:80px}
  <label class="fld"><span>길드 이름</span><input id="gName" maxlength="20" placeholder="예: OPIc AL 도전반" autocomplete="off"></label>
  <div class="frow">
   <label class="fld"><span>목표 등급</span><select id="gGrade"></select></label>
-  <label class="fld"><span>주간 보이스룸</span><select id="gRoom"><option value="0">안 해요</option><option value="1">주 1회</option><option value="2">주 2회</option><option value="3">주 3회</option></select></label>
+  <label class="fld"><span>주간 보이스룸 · 출시 예정</span><select id="gRoom"><option value="0">안 해요</option><option value="1">주 1회</option><option value="2">주 2회</option><option value="3">주 3회</option></select></label>
  </div>
  <div class="fld gcapf"><span>정원 <b id="gCapN">6명</b></span><input type="range" id="gCap" min="2" max="20" step="1" value="6"></div>
  <div class="grules"><b>공부 방식</b>
@@ -7106,7 +7106,7 @@ const gtypeOf=id=>GUILD_TYPES.find(t=>t.id===id)||GUILD_TYPES[0];
 function guildRuleList(g){
  const r=[];
  if(g.rules.daily)r.push(['📅','매일 1분 인증','자정 전에 1분 말하면 인증']);
- if(+g.rules.room>0)r.push(['🎙️','보이스룸 주 '+g.rules.room+'회','같이 1분 쉐도잉']);
+ if(+g.rules.room>0)r.push(['🎙️','보이스룸 주 '+g.rules.room+'회','나중에 출시 예정']);
  if(g.rules.pick)r.push(['🔖','표현 줍기','하루 1개 이상 담기']);
  if(!r.length)r.push(['🌱','자유롭게','정해 둔 규칙 없이 편하게']);
  return r;
@@ -7155,7 +7155,7 @@ function guildEmpty(){
  c.append(mk('span','gk','MY GOAL GUILD'),mk('h3',null,'목표에 맞는 길드를 만들어 보세요'),
   mk('p','gemptysub','오픽 · 토익스피킹 · IELTS · 자유 회화 중 내 목표를 고르고, 등급과 정원, 공부 방식을 정하면 우리 길드만의 규칙으로 같이 준비할 수 있어요.'));
  const ul=mk('ul','gemptyList');
- [['🎯','오픽 · 토스 · IELTS · 자유 회화'],['👥','정원을 2~20명에서 직접'],['🎙️','매일 1분 인증 · 주간 보이스룸']].forEach(([e,t])=>{
+ [['🎯','오픽 · 토스 · IELTS · 자유 회화'],['👥','정원을 2~20명에서 직접'],['🎙️','매일 1분 인증 · 보이스룸(출시 예정)']].forEach(([e,t])=>{
   const li=mk('li');li.append(mk('span','emo',e),mk('span',null,t));ul.append(li)});
  const b=mk('button','btn pri block','🏆 길드 만들기');b.onclick=openGuild;
  c.append(ul,b);return c;
@@ -7202,10 +7202,9 @@ function guildMine(g,x,k){
  return wrap;
 }
 function guildVoice(){
- const v=mk('div','gvoice gvself'),vt=mk('div','gvtop'),live=mk('span','live');
- live.append(mk('i'),document.createTextNode('LIVE'));
- vt.append(live,mk('h4',null,'길드 보이스룸'));
- v.append(vt,mk('p',null,'서버(WebRTC)가 열리면 길드원끼리 바로 연결돼요. 지금은 1분 쉐도잉으로 입을 풀어 보세요'));
+ const v=mk('div','gvoice gvself'),vt=mk('div','gvtop');
+ vt.append(mk('span','gsoon','나중에 출시 예정'),mk('h4',null,'길드 보이스룸'));
+ v.append(vt,mk('p',null,'길드원끼리 실시간으로 영어 수다하는 방이야. 지금은 1분 쉐도잉으로 입을 풀어 봐'));
  const jb=mk('button','btn block','🎧 1분 쉐도잉 시작');jb.onclick=openRoom;v.append(jb);
  return v;
 }
@@ -7228,15 +7227,10 @@ function renderGuild(){
   hero.append(meta,mk('p','gdday',x?('내 목표 · '+x.type+' '+x.grade+' '+x.label):'내 시험 목표를 정하면 길드에서 D-Day를 같이 봐요'));
   box.append(hero);
   const room=G.room||{}, online=(G.players||[]).filter(p=>p.online);
-  const v=mk('div','gvoice'), vt=mk('div','gvtop'), live=mk('span','live');
-  live.append(mk('i'),document.createTextNode('LIVE'));
-  vt.append(live,mk('h4',null,room.name||'실시간 영어 수다방'));
-  v.append(vt,mk('p',null,'현재 '+(room.online||online.length)+'명 접속 중 · '+(room.topic||'오늘의 질문으로 3분 수다')));
-  const av=mk('div','gavs');
-  online.forEach(p=>av.append(mk('span',null,(p.name||'?').slice(0,1))));
-  av.append(mk('em',null,online.map(p=>p.name).join(', ')));
-  v.append(av);
-  const jb=mk('button','btn block','입장하기'); jb.onclick=openRoom; v.append(jb);
+  const v=mk('div','gvoice'), vt=mk('div','gvtop');
+  vt.append(mk('span','gsoon','나중에 출시 예정'),mk('h4',null,room.name||'실시간 영어 수다방'));
+  v.append(vt,mk('p',null,(room.topic||'오늘의 질문으로 3분 수다')+' · 길드원끼리 실시간 음성으로 만나는 방이야'));
+  const jb=mk('button','btn block','🎧 1분 쉐도잉 해 보기'); jb.onclick=openRoom; v.append(jb);
   box.append(v);
  }else box.append(mk('p','gexh','예시 · 함께 준비하는 사람들'));
  const card=mk('div','gcard'), gh=mk('div','gh');
@@ -7262,12 +7256,8 @@ const firstSentence=t=>{ const m=String(t||'').match(/[^.!?]+[.!?]/); return (m?
 function openRoom(){
  const b=$('#roomBody'); if(!b)return; b.textContent='';
  const G=window.SOCIAL_GUILD||{}, room=G.room||{}, online=(G.players||[]).filter(p=>p.online);
- const l=mk('div','roomlive'); l.append(mk('i'),document.createTextNode('지금 '+(room.online||online.length)+'명 접속 중')); b.append(l);
- const av=mk('div','gavs');
- online.forEach(p=>av.append(mk('span',null,(p.name||'?').slice(0,1))));
- av.append(mk('em',null,online.map(p=>p.name).join(', ')||'Tei, Junini, Jun'));
- b.append(av);
- b.append(mk('p','roommsg','실시간 음성 대화는 서버(WebRTC)가 열리면 이 방에서 바로 연결돼요. 지금은 1분 쉐도잉으로 입을 풀어 보세요 — 방에 들어가면 첫 1분은 이렇게 시작해요.'));
+ b.append(mk('span','gsoon','나중에 출시 예정'));
+ b.append(mk('p','roommsg','실시간 음성 대화 방은 나중에 출시 예정이야. 지금은 1분 쉐도잉으로 입을 풀어 봐.'));
  const sh=mk('div','shadow');
  sh.append(mk('p','sht2','🎧 1분 쉐도잉 · 아래 문장을 듣고 따라 말해 보세요'));
  const sf=sharedFeed(), e0=(sf.list[0]||{}).e;
@@ -9960,6 +9950,12 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
  .sqsoloq{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.sqprog i,.sqpill.p-poke,.sqav,.sqcta{transition:none!important}}
+</style>
+<style>
+/* v166: 보이스룸 "나중에 출시 예정" 알약 */
+.gsoon{display:inline-flex;align-items:center;align-self:flex-start;height:22px;padding:0 10px;border-radius:999px;background:#F3ECE0;color:#565048;border:1.5px solid #111827;font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.gvoice .gvtop{gap:8px;flex-wrap:wrap}
+#roomBody .gsoon{margin:2px 0 8px}
 </style>
 </body>
 </html>

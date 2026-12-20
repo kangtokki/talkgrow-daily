@@ -546,3 +546,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **탭 동작**: 뱃지(`.sqig`)·아바타(`.sqav`) → `openMemberSeeReal(m)`(`#srPlayer`/`#srView`), 이름(`.sqnm`) → `openMember()`.
 - **검증**: 로컬 390/375/344/320에서 1~5인 가로 넘침 0·글자 잘림 0·뱃지/▶ 칸 안 포함·콘솔/페이지/4xx 에러 0. `srdone` 뱃지 탭→`#srPlayer`, 이름 탭→`#memPage`, 아바타 탭→`#srPlayer`, `sronly`·내 SeeReal(`tgDebug.qaSeeReal()`) 뱃지 탭→`#srView` 확인.
 - `sw.js` `VERSION = 'tgdaily-v165'`.
+
+## v166 (2026-12-20, 은진님 "보이스룸 나중에 출시 예정이라고 하자")
+
+- **보이스룸 = 나중에 출시 예정**: 길드 탭의 보이스룸 카드(`guildVoice()`·예시 `실시간 영어 수다방`)에서 빨간 `LIVE` 점과 가짜 `N명 접속 중`·접속자 칩을 빼고 크림 알약 `.gsoon` `나중에 출시 예정`을 단다. 버튼은 `🎧 1분 쉐도잉 해 보기`(`openRoom`), `#roomDlg`도 같은 알약 + `실시간 음성 대화 방은 나중에 출시 예정이야. 지금은 1분 쉐도잉으로 입을 풀어 봐.`(쉐도잉 타이머는 그대로). 길드 만들기 `주간 보이스룸 · 출시 예정`, 규칙 줄 `보이스룸 주 N회 · 나중에 출시 예정`, 빈 길드 안내 `보이스룸(출시 예정)`.
+- 서버 쪽 길드(고정 방, 초대 코드)는 `supabase/migrations/20261222000000_guilds.sql`·`TGAPI.guild`에 있다(`docs/beta-server.md`). 화면은 아직 `social.js` 예시.
+- `sw.js` `VERSION = 'tgdaily-v166'`.
