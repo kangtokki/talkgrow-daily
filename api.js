@@ -11,7 +11,8 @@
   const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SIGN_TTL = 3600; // 서명 URL 1시간
-  const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth'];
+  const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
+    'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -233,9 +234,23 @@
     poke: (userId) => rpc('poke', { p_to: userId }),  // true(찔렀음) | false(오늘 이미)
   };
 
+  // ── 길드 (고정 방, 초대 코드) ──
+  const guild = {
+    mine: () => rpc('guild_mine'),                                           // [{id,name,type,grade,cap,rules,intro,code,isOwner,count}]
+    create: ({ name, type = 'OPIc', grade = null, cap = 6, rules = null, intro = null } = {}) =>
+      rpc('guild_create', { p_name: name, p_type: type, p_grade: grade, p_cap: cap, p_rules: rules, p_intro: intro }), // → {…, code}
+    join: (code) => rpc('guild_join', { p_code: code }),                     // guild_not_found | guild_full | guild_limit
+    leave: (id) => rpc('guild_leave', { p_guild: id }),                      // {left, deleted}
+    update: (id, patch) => rpc('guild_update', { p_guild: id, p_patch: patch }), // 방장만 (not_owner, cap_below_members)
+    newCode: (id) => rpc('guild_new_code', { p_guild: id }),
+    kick: (id, userId) => rpc('guild_kick', { p_guild: id, p_user: userId }),
+    remove: (id) => rpc('guild_delete', { p_guild: id }),
+    board: (id) => rpc('guild_board', { p_guild: id }),                      // {guild, day, week, members:[{userId,me,role,nickname,done,srAlive,resting,weekDone,pokedByMe}]}
+  };
+
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge,
+    profile, talks, seereal, carrots, challenge, guild,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
     _test: { reasonOf, talkRow, srRow, extOf, inject(sb) { injected = sb; } },
   };

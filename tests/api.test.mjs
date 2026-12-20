@@ -115,3 +115,13 @@ test('challenge: RPC 이름과 인자', async () => {
   assert.deepEqual(sb.log.map((c) => [c[0][1], c[0][2]]), [
     ['challenge_reserve', { p_on: true, p_mode: 'random' }], ['challenge_rest', { p_on: false }], ['poke', { p_to: 'u-3' }], ['my_carrots', {}]]);
 });
+
+test('guild: RPC 이름·인자와 이유', async () => {
+  const sb = fakeSb((calls) => (calls[0][1] === 'guild_join' ? { data: null, error: { message: 'guild_full' } } : { data: { ok: 1 }, error: null }));
+  API._test.inject(sb);
+  await API.guild.create({ name: 'AL반', cap: 5 });
+  await assert.rejects(API.guild.join('abc123'), (e) => e.reason === 'guild_full');
+  await API.guild.board('g1');
+  assert.deepEqual(sb.log.map((c) => c[0][1]), ['guild_create', 'guild_join', 'guild_board']);
+  assert.equal(sb.log[0][0][2].p_cap, 5);
+});

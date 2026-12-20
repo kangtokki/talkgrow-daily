@@ -10,6 +10,7 @@
 | `supabase/functions/cron/` | 정기 작업 Edge Function: `expire`(시리얼로그 파일 정리) · `match` · `settle` |
 | `supabase/functions/correct/` | AI 교정 (수정 요청 06, 그대로) |
 | `supabase/migrations/20261221000000_accounts_sync.sql` | 로그인 기록 이어 가기: `user_state`(앱 상태), `session_backups`(세션), Storage `backup`, 남용 상한, `beta_stats()`, 계정 삭제용 파일 목록 |
+| `supabase/migrations/20261222000000_guilds.sql` | 길드 = 고정 방: `guilds`·`guild_members`, 초대 코드, 방장 권한, 길드 보드, 길드원끼리 콕·시리얼로그 공개 |
 | `supabase/functions/account/` | 계정 삭제 Edge Function (앱스토어 규칙) |
 | `auth.js` | 로그인 `window.TGAUTH` — Apple/Google, 익명 계정에 붙여 같은 id로 이어 가기, 자체 로그인 시트 |
 | `sync.js` | 기기 ↔ 서버 기록 동기화 `window.TGSYNC` (녹음·사진 포함) |
@@ -32,6 +33,17 @@
   - 매칭: **일요일 22:00 KST** `challenge_match()` — random 예약자를 섞어 `ceil(n/5)` 그룹으로 고르게(각 2~5명). 1명뿐이거나 `solo`로 예약하면 솔로 그룹(0명 매칭). 여러 번 불러도 중복 없음.
   - 하루 정산: **매일 00:05 KST** `challenge_settle()` — 어제 인증 → `done`, 안 했으면 그 주 쉬기(`rest`+`auto`) 2번 안에서 `auto`, 다 썼으면 `fail`.
   - 쉬기 `challenge_rest` (인증한 날은 `already_done`, 3번째는 `rest_limit`), 콕 `poke` (같은 그룹·안 한 사람·하루 1번).
+
+## 길드 = 고정 방
+
+- 랜덤 챌린지는 매주 일요일 밤에 다시 섞인다. **길드는 멤버가 고정**이라 모임 멤버끼리 계속 같이 간다.
+- 방장이 만들면 6자리 초대 코드(헷갈리는 0·O·1·I 없음)가 나온다 → 카톡으로 코드를 보내고, 받은 사람이 입력하면 들어온다(대소문자·띄어쓰기 상관없음).
+- 정원 2~20명(앱 길드 만들기의 정원 슬라이더와 같음), 한 사람은 길드 3개까지. 정원이 차면 `guild_full`.
+- 방장만: 이름·유형·등급·정원·규칙·소개 수정(지금 인원보다 정원을 줄일 수는 없음), 초대 코드 새로 만들기(예전 코드는 바로 막힘), 내보내기, 길드 지우기.
+- 방장이 나가거나 계정을 지우면 가장 먼저 들어온 멤버가 방장이 된다. 마지막 사람이 나가면 길드가 지워진다.
+- 길드 보드: 멤버별 오늘 1분 인증·살아 있는 시리얼로그·쉬는 중·이번 주 인증 수·내가 콕 찔렀는지(랜덤 챌린지 보드와 같은 모양).
+- 길드원끼리는 콕 찌르기가 되고, 시리얼로그를 `group` 공개로 올리면 이번 주 챌린지 그룹 + 같은 길드원에게 보인다.
+- 길드 안 보이스룸(실시간 음성)은 아직 없다(WebRTC 서버가 필요해서 다음 단계).
 
 ## 로그인 (Apple / Google)
 
@@ -71,7 +83,7 @@
 
 ```bash
 supabase link --project-ref <ref>
-supabase db push                                   # 마이그레이션 3개
+supabase db push                                   # 마이그레이션 4개
 supabase secrets set CRON_SECRET=<긴 임의 문자열>     # 채팅·GitHub에 붙이지 않는다
 supabase functions deploy cron --no-verify-jwt
 supabase functions deploy account
@@ -116,6 +128,20 @@ TGSYNC.push() → Promise<{uploaded, deleted, sessions}>
 TGSYNC.pull() → Promise<{restored, server, local, state:'server'|'local'}>
 TGSYNC.afterLogin() → pull + push + 필요하면 새로고침 (auth.js가 부른다)
 TGSYNC.status() → {uid, lastPush, lastPull, backedUp, needPull}
+```
+
+### 길드 `TGAPI.guild`
+
+```js
+TGAPI.guild.mine() → Promise<[{id, name, type, grade, cap, rules, intro, code, isOwner, count, ownerId, createdAt}]>
+TGAPI.guild.create({name, type?, grade?, cap?, rules?, intro?}) → Promise<{…, code}>   // guild_limit
+TGAPI.guild.join(code) → Promise<{…}>                    // guild_not_found | guild_full | guild_limit
+TGAPI.guild.leave(id) → Promise<{left, deleted}>
+TGAPI.guild.update(id, {name?, type?, grade?, cap?, rules?, intro?}) → Promise<{…}>   // 방장만: not_owner | cap_below_members
+TGAPI.guild.newCode(id) → Promise<string>
+TGAPI.guild.kick(id, userId) → Promise<boolean>
+TGAPI.guild.remove(id) → Promise<true>
+TGAPI.guild.board(id) → Promise<{guild, day, week, members:[{userId, me, role, nickname, done, srAlive, resting, weekDone, pokedByMe}]}>
 ```
 
 ### 서버 기능 `window.TGAPI`

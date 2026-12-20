@@ -7,6 +7,8 @@ export type Deps = {
   listObjects(userId: string): Promise<Obj[]>;
   removeObjects(bucket: string, names: string[]): Promise<void>;
   deleteUser(userId: string): Promise<void>;
+  // 계정을 지우기 전에 할 일 (내가 방장인 길드 넘기기)
+  beforeDelete?(userId: string): Promise<void>;
 };
 const ALLOWED = ['https://kangtokki.github.io', 'http://localhost:8000', 'capacitor://localhost', 'https://localhost'];
 export function cors(origin: string | null, extra: string[] = []): Record<string, string> {
@@ -44,6 +46,7 @@ export async function handle(req: Request, deps: Deps, extra: string[] = []): Pr
       for (let i = 0; i < names.length; i += 500) { await deps.removeObjects(b, names.slice(i, i + 500)); }
       files += names.length;
     }
+    if (deps.beforeDelete) await deps.beforeDelete(userId);
     await deps.deleteUser(userId);
     return json(200, { ok: true, files });
   } catch (e) {

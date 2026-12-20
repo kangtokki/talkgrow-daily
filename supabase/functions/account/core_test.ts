@@ -9,6 +9,7 @@ function fake(over: Partial<Deps> = {}) {
       { bucket_id: 'backup', name: 'u1/s1/t0.webm' }, { bucket_id: 'backup', name: 'u1/s1/photo.webp' },
       { bucket_id: 'seereal', name: 'u1/sr.webp' }, { bucket_id: 'seereal', name: 'u2/x.webp' }],
     removeObjects: async (b, n) => { log.push(`rm ${b} ${n.join(',')}`); },
+    beforeDelete: async (u) => { log.push('handover ' + u); },
     deleteUser: async (u) => { log.push('del ' + u); },
     ...over,
   };
@@ -25,7 +26,7 @@ Deno.test('내 파일만 지우고 계정 삭제', async () => {
   const { deps, log } = fake();
   const r = await handle(req({ action: 'delete', confirm: 'DELETE' }), deps);
   assertEquals([r.status, (await r.json()).files], [200, 3]);
-  assertEquals(log, ['rm backup u1/s1/t0.webm,u1/s1/photo.webp', 'rm seereal u1/sr.webp', 'del u1']);
+  assertEquals(log, ['rm backup u1/s1/t0.webm,u1/s1/photo.webp', 'rm seereal u1/sr.webp', 'handover u1', 'del u1']);
 });
 Deno.test('파일 삭제가 실패하면 계정은 그대로 (500)', async () => {
   const { deps, log } = fake({ removeObjects: async () => { throw new Error('down'); } });
