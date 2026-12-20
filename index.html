@@ -6374,10 +6374,16 @@ function cropLine(w){
  return el}
 // 말하기 사전: dict.js + 추천 표현 + 표현 카드에서 찾고, 없으면 무료 영영사전
 let DICT=null;
+// v186 테마별 사전 묶음(dict/*.js): 검색할 때만 불러온다. 한 번 받으면 서비스 워커 캐시로 오프라인에서도 된다. 새 묶음은 이 목록 끝에 붙인다
+const DICT_PACKS=['opic','phrasal','work'];let dictMoreP=null,dictReady=false;
+function dictLoad(){
+ if(dictMoreP)return dictMoreP;
+ dictMoreP=Promise.all(DICT_PACKS.map(n=>new Promise(r=>{const sc=document.createElement('script');sc.src='dict/'+n+'.js';sc.onload=sc.onerror=r;document.head.append(sc)}))).then(()=>{dictReady=true;DICT=null});
+ return dictMoreP}
 function dictAll(){
  if(DICT)return DICT;const m=new Map();
  const add=o=>{if(!o||!o.en)return;const k=o.en.toLowerCase();if(!m.has(k))m.set(k,{id:phId(o),en:o.en,ko:o.ko||'',ex:o.ex||'',pos:o.pos||'',kind:o.kind||'',src:o.src||'dict'})};
- String(window.TG_DICT||'').split('\n').forEach(l=>{const[en,ko,ex]=l.split('|');if(en&&ko)add({en:en.trim(),ko:ko.trim(),ex:(ex||'').trim()})});
+ (String(window.TG_DICT||'')+'\n'+String(window.TG_DICT_MORE||'')).split('\n').forEach(l=>{const[en,ko,ex]=l.split('|');if(en&&ko)add({en:en.trim(),ko:ko.trim(),ex:(ex||'').trim()})});
  Object.values(window.PHRASES||{}).forEach(L=>(L||[]).forEach(p=>add({...p,src:'phrase'})));
  Object.values(window.PHRASE_TOPICS||{}).forEach(L=>(L||[]).forEach(p=>add({...p,src:'phrase'})));
  (window.CARDS||[]).forEach(c=>{try{const w=cardWord(c);add({...w,src:'dict'})}catch(e){}});
@@ -6417,6 +6423,7 @@ async function webLookup(word){
 let dictTok=0;
 function renderDict(q){
  const box=$('#wDict');box.textContent='';box.hidden=!q;if(!q)return;
+ if(!dictReady){box.append(mk('p','cfnone','사전 펼치는 중…'));dictLoad().then(()=>{if($('#wSearch').value.trim()===q)renderDict(q)});return}
  const hits=dictFind(q);
  box.append(mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#141824" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#141824" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b><small>'+(hits.length?hits.length+'개 찾았어':'')+'</small>'));
  hits.forEach(w=>box.append(wordCard(w,{dict:true,after:()=>renderWords(true)})));
@@ -6463,6 +6470,7 @@ function renderWords(keepDict){
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
 $('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
+$('#wSearch').addEventListener('focus',()=>dictLoad(),{once:true});
 // 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
 let rv=null;
 function openReview(){

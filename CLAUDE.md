@@ -723,3 +723,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **i 안내 `#cfInfoDlg`**: 3칸 카운터 오른쪽 위 `i` 버튼(`#cfInfoBtn`) → `당근밭은 이렇게 자라` 시트(씨앗 · 주웠어 / 새싹 · 연습했어 / 수확 · 실제로 써먹었어 + "연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 씨앗에서 바로 수확돼"). 씨앗 → 수확 바로 가는 것은 의도된 규칙(`harvestCheck`가 `sprout`도 같이 채운다).
 - **큰 사전**: 앱 사전에 없는 영어 단어·구(3단어 이하)는 `koLookup()` — 한국어 위키낱말사전 MediaWiki API(`ko.wiktionary.org/w/api.php?action=parse&prop=wikitext&origin=*`, 키 없음·CORS 됨)에서 `== 영어 ==` 절의 `#` 뜻 줄(최대 3개)·품사(`=== 명사 ===`)·예문을 뽑고(`wikiClean`), 없으면 원형(`lemmas`: -ed/-ing/-s/-ies)으로 다시. 동시에 `webLookup()`(Free Dictionary)으로 발음 기호·원어민 MP3·영어 뜻. 카드: 한국어 뜻 → 영어 뜻(`.cfendef`) → 출처(`.cfsrc`). 한국어로만 쳤는데 앱 사전에 없으면 "영어로 치면 큰 사전에서 더 찾아 줘". `sw.js`는 두 사전 요청을 캐시하지 않는다. `privacy.html` 문구 갱신.
 - `sw.js` `VERSION = 'tgdaily-v185'`.
+
+## v186 (2026-12-20, 은진님 — 회화 표현 대량 추가 1차)
+
+- **테마별 사전 묶음 `dict/*.js`**: `window.TG_DICT_MORE`에 `영어|한국어|예문` 줄을 덧붙인다(`#` 줄은 묶음 제목). 1차 514개: `opic.js`(오픽 주제·롤플레이·말 이어가기 269), `phrasal.js`(구동사 149), `work.js`(직장 회화 96). `dict.js` 301개·`phrases.js`와 겹치는 표현은 뺐다.
+- **필요할 때만 불러오기**: `DICT_PACKS` 목록을 `dictLoad()`가 `<script>`로 넣는다(당근밭 검색창에 처음 포커스하거나 처음 검색할 때). 불러오기 전 검색은 `사전 펼치는 중…` 후 다시 그린다. `dictAll()`은 `TG_DICT`+`TG_DICT_MORE`를 합친다. 앱 첫 화면 용량은 그대로, 서비스 워커가 캐시해서 오프라인도 된다.
+- **새 묶음 넣는 법**: `dict/<이름>.js`를 같은 모양으로 만들고 `DICT_PACKS`와 `sw.js FILES` 끝에 붙인다. 이미 있는 영어 표현(대소문자 무시)은 넣지 않는다.
+- `sw.js` `VERSION = 'tgdaily-v186'`.
