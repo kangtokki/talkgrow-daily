@@ -647,3 +647,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **검증**: 로컬 390/375/360/344/320/430 — 가로 넘침 0, `+1분 더` 괄호 없음·흰 배경·클릭 시 `2분 연장됨 | +2`·`1:00 → 2:00`, 원무대·이퀄라이저 좌우 대칭, 콘솔·페이지·HTTP 오류 0.
 
 - `sw.js` `VERSION = 'tgdaily-v173'` (서버 자동 백업 + 앱 화면 변경 함께).
+## v174 (2026-12-20, 은진님 — 녹음 화면 마이키워드·여백 밸런스 정리)
+
+- **`MY KEYWORDS` (`#kwStrip`, 녹음 화면)**: 은진님 `#5647` "마이키워드 부분 너무 넓은데". 원인은 (1) 칩이 14px / `6px 12px` 로 커 한 줄이 350px 를 꽉 채웠고 (2) `.sact{margin-top:auto}` 가 `끝내기` 를 화면 맨 아래로 밀어 키워드와 버튼 사이에 ~198px 빈 코발트 공간이 생긴 것. v174 는 키워드 줄을 **작은 유리 알약 블록** 하나로 묶는다 — `#session .kwstrip` 은 `width:fit-content;max-width:100%;margin:12px auto 0;padding:24px 12px 10px;border-radius:20px;background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.18)`(내용 폭에 맞춰 줄어듦, 4개 기준 284px), `MY KEYWORDS` 라벨은 `position:absolute;top:9px` 로 블록 위 가운데 고정(`font:800 9.5px/1 "Unbounded"`, `letter-spacing:.14em`; 라벨이 flex 흐름에 있으면 Chrome 이 max-content 를 350px 로 잡아 블록이 안 줄어드므로 절대 위치). 칩은 `font:700 12px/1.2;padding:5px 11px;gap:6px`, `rgba(255,255,255,.15)` / `1.5px rgba(255,255,255,.32)`. 발화한 키워드는 `.done` 라임(`#D8F878`) + 잉크 글자. ≤340px 에서는 좌우 padding 8px 로 4개가 한 줄 유지(276px). 생각 화면 '내 키워드' 카드(`.kwbox .kwchips .kc`)도 같은 12px / `5px 11px` 로 통일.
+- **세로 리듬 (`#session`)**: `#session .sact` 의 `margin-top:auto;padding-top:10px` 를 풀고 `margin-top:14px;margin-bottom:auto;padding-top:0`, `#session .stop{margin-bottom:auto}` 로 바꿔 남는 세로 공간을 헤더 아래와 버튼 아래에 반씩 나눈다. 이제 제목·질문·토끼 무대·MY KEYWORDS 블록·`+1분 더`·`끝내기` 가 한 덩어리로 모이고(390×844: 90px 위 / ~76px 아래 여백), 375×812·430×932·344×720·375×667 잘림 없음, 360×640 생각 화면은 v173 대비 32px 줄어 한 화면에 들어온다. `+1분 더`(44px)·`끝내기`(58px)·토끼 무대 크기는 그대로.
+- **검증**: 로컬 390/375/430/360/344/320 — 가로 넘침 0, 키워드 4개 284px 한 줄, 6개 + 2차 도전 힌트 메모 함께도 390×844 에 들어감(sact 651~788), `+1분 더` 클릭 → `2분 연장됨 +2` 중앙 정렬, 콘솔·페이지·HTTP 오류 0. 320×568 은 v173 처럼 세로가 길어 하단 일부가 잘리되 v173(619px)보다 12px 짧아짐(607px).
+- `sw.js` `VERSION = 'tgdaily-v174'`.
