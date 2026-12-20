@@ -3816,7 +3816,7 @@ function ensureMatch(){
 // 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
 function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
- if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감이야 · 밤 10시에 매칭되고, 월요일부터 다시 예약을 받아!':'월요일부터 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘');return}
+ if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감이야 · 밤 10시에 매칭되고, 월요일부터 다음 주 챌린지 예약을 받아!':'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
  const wk=nextWeekKey(),on=!(c.reserve&&c.reserve.week===wk&&c.reserve.on);
  c.reserve={week:wk,on};saveSt();
@@ -3827,7 +3827,7 @@ function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
  const rule=mk('p','chrule','월요일 시작 · 최소 주 5회 인증 · 최대 쉬기 2번 가능');
- const sub=mk('small','chsub','월요일부터 일요일 밤 8시까지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
+ const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
   b.setAttribute('aria-pressed',String(on));
@@ -3847,8 +3847,8 @@ function challengeReserveRow(){
  // v181: 마감 중에는 언제 매칭되고 언제 다시 누르면 되는지 알려 준다
  if(ph!=='open'){
   const t=ph==='closed'
-   ?(on?'오늘 밤 10시에 매칭 결과가 여기에 떠 · 월요일부터 시작':'지금은 예약 마감 · 월요일부터 예약을 받아! 일요일 밤 8시 전까지 눌러 줘')
-   :'월요일부터 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘';
+   ?(on?'오늘 밤 10시에 매칭 결과가 여기에 떠 · 월요일부터 시작':'지금은 예약 마감 · 월요일부터 다음 주 챌린지 예약을 받아! 일요일 밤 8시 전까지 눌러 줘')
+   :'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘';
   box.append(mk('p','chwhen',t));
  }
  return box;
