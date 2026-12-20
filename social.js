@@ -110,36 +110,6 @@ window.SOCIAL_MEMBERS = [
     photo: 'breakfast', clap: 11, fire: 6
    }
   ]
- },
- {
-  id: 'heewoo', name: 'Heewoo', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
-  banner: 'sydney', motto: 'One minute today, confidence tomorrow.',
-  badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
-  photos: ['night', 'street', 'rain'],
-  seereal: null, // 아직 오늘 안 올림 (잠금 화면에서 이 사람 자리가 비어 보인다)
-  entries: [
-   {
-    id: 'heewoo-1', when: '어제 22:10', tag: '이번 달 목표',
-    q: "What is one thing you want to get better at this month?",
-    text: "This month I want to get better at speaking in meetings. I freeze when someone asks a follow-up question. So I practice short answers, one sentence first, then details. It's slow, but I can feel it working.",
-    fix: "This month I want to get better at speaking in meetings. I freeze when someone asks a follow-up question. So I practice short answers: one sentence first, then details. It is slow, but I can feel it working.",
-    ex: [
-     { en: "freeze", ko: "(말이) 막히다", pos: "동사", kind: "단어" },
-     { en: "follow-up question", ko: "추가 질문", pos: "명사", kind: "구" }
-    ],
-    photo: 'night', clap: 6, fire: 3
-   },
-   {
-    id: 'heewoo-2', when: '12월 15일 22:40', tag: '퇴근길',
-    q: "What was the best part of your day?",
-    text: "The bus was almost empty, so I got a window seat. I listened to one English song and tried to sing along quietly. I didn't understand every word, but I got the feeling. That made my day.",
-    fix: "The bus was almost empty, so I got a window seat. I listened to one English song and tried to sing along quietly. I didn't understand every word, but I got the feeling. That made my day.",
-    ex: [
-     { en: "sing along", ko: "따라 부르다", pos: "동사", kind: "구" }
-    ],
-    photo: 'street', clap: 4, fire: 2
-   }
-  ]
  }
 ];
 

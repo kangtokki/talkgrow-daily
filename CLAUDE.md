@@ -16,7 +16,7 @@
 | `questions.js` | 질문 목록 `window.QUESTIONS`, 샵에서 여는 질문팩 `window.PACKS`, 힌트 키워드 `window.HINTS`, 사진 일기 도움 질문 `window.PHOTO_PROMPTS`, 시즌 이벤트 질문 `window.EVENTS`(질문팩 뒤에 붙어 번호가 안 바뀐다) |
 | `items.js` | 당근 샵 아이템 `window.ITEMS` (모자, 안경, 목도리, 장갑, 소품, 펫, 방석, 배경, 스킨)와 학습 아이템 `window.LEARN`. 몸에 입는 칸(모자·안경·목도리·장갑·소품)은 `img` 그림이 있어야 입힌다(없으면 "준비 중"). 배경은 `scene`이면 CSS 장면. 예전 SVG 옷은 `retired`로 남아 있다(id 보존) |
 | `costumes.js` | 코스튬 세트 21종 `window.COSTUMES` `{id, file, name, desc, price, limited, month, group, parts:{hat,outfit,prop}}`. 단품 id는 `<세트>:hat|outfit|prop`, 세트 가격 = 안 가진 단품 합 × 0.9 (파일 머리말 참고). `group:'sport'`는 샵에서 스포츠 묶음 |
-| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
+| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼(당근 패턴 팬티, v157), `base-open.webp` 귀 편 버전(생각 중), `base-listen.webp` 귀 쫑긋 버전(듣는 중), `face/body.webp` 타이머 얼굴 스티커 몸통(같은 당근 패턴 팬티)·`earL`/`earR`/`earUp`, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
 | `assets/voice/` | 미리 만든 읽어주기 MP3 `f/`, `m/`과 `index.json` (`tools/make-voice.mjs` ①이 만든다. 없으면 앱이 다음 방법으로 읽는다). v81부터 피드·SeeReal·주간 리포트 문장은 `social/f/`, `social/m/`, `social/index.json` (같은 도구 ②) |
 | `tools/` | 운영자용 Node 도구. `make-voice.mjs` (Kokoro로 MP3 생성). 앱에는 빌드 도구가 없고 이 폴더만 npm을 쓴다 |
 | `tests/coach-samples.txt` | 코치 "끝나지 않은 문장" 검사 샘플. `?debug=1`에서 `tgDebug.coachSamples()` |
@@ -474,3 +474,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 
 - 피드 데일리 퀘스트 질문 카드(`.shban`)의 질문 `.shq2`를 홈 `.qcard .qtext`와 같은 스타일로(Plus Jakarta Sans 800, `clamp(20px,6.6vw-3.2px,25px)`, 넓은 화면 28px, 자간 -.022em·단어 간격 .14em). 라벨 `.shkick`(`Today's Question`)은 홈 카테고리 칩처럼 작은 크림 알약 대문자.
 - `sw.js` `VERSION = 'tgdaily-v156'`.
+## v157 (2026-12-20, 은진님 — 새 당근 패턴 팬티 토끼 · 귀 3단 상태 · 4인 슬림 스터디 보드 (IMG_0841))
+
+- **기본 토끼 교체**: `attachments/2026-12-20/IMG_0826`(당근 패턴 팬티 토끼, 한쪽 접힌 귀)에서 크림 배경·그림자·워터마크를 제거한 투명 컷아웃(461×900 RGBA WebP)으로 `assets/rabbit/base.webp`를 교체했다. 실루엣은 v142 base.webp의 알파를 형상 사전으로 쓰고 경계를 이미지 그래디언트에 스냅(4x 래스터 안티에일리어스)해 만들었다.
+- **타이머 얼굴 몸통도 새 옷으로**: v143 타이머 화면의 `assets/rabbit/face/body.webp`는 이전 base를 30px 여백 + 흰 스티커 테두리/다크 외곽선으로 감싼 그림이다. 같은 스티커 외곽선·실루엣은 유지하고 몸통 안쪽만 새 base 픽셀로 바꿔 당근 패턴 팬티로 맞췄다(귀 `earL`/`earR`/`earUp`은 그대로 — 생각 중 까딱/조용하면 귀 펴짐/말하면 귀 움찔이 이 귀들로 이미 동작).
+- **귀 상태 2종 (`base-open.webp` · `base-listen.webp`)**: `IMG_0832` 3단(기본 한쪽 접힌 귀 / 귀 편 Both Ears Unfolded / 귀 쫑긋 Listening)에서 머리를 잘라 새 기본 토끼 몸에 합성(눈 위치 정렬, CUT=576 아래는 base 유지, 가로세로 461×900 동일). `rabbitView({ears})`의 `RABBIT_EARS`가 갈아 끼운다 — 생각 중(prep)=`open`, 녹음(듣는 중)=`listen`. v143부터 세션 화면은 `#tFig` 얼굴 리그를 쓰므로 기존 `#miniBunny`는 숨김 상태지만 상태에 맞춰 같이 바꿔 둔다. `sw.js` `FILES`에 두 파일 추가.
+- **기본 스터디 멤버 5명 → 4명 (IMG_0841)**: `social.js` `SOCIAL_MEMBERS`에서 Heewoo를 빼고 `normSt()` 기본 `IDS`를 `['jun','junini','tei']`로 바꿨다(저장된 follow에 heewoo가 있어도 filter로 정리). 홈 오늘 스터디 드로어·알약은 나+3명 = `4/4명 완료` 기준. 랜덤 챌린지 `2~5명 랜덤 매칭` 문구와 `SOCIAL_GUILD`(OPIc 길드)의 Heewoo 항목은 별도 데이터라 유지.
+- **인증 보드 상태 통일 (IMG_0841)**: `chkCell()` 상태를 `todo`(흑백 토끼+점선) / `done`(컬러 토끼+**라임 링 1종** + 라임 ✓) / `done srdone`(같은 라임 링 + ✓ + `assets/rabbit/seereal.png` **시리얼 미니 배지** 하나를 top-right) / `sronly`(SeeReal만 — 점선+시리얼 누끼 스티커+`말하기 남음`, v144 그대로) / `rest`(회색+달)로 정리. 기존 망고 골드·당근 오렌지 2색 구분과 당근 배지는 없앴다. (상태 클래스 이름 `sr`는 전역 스크린리더 전용 `.sr{position:absolute;width:1px;height:1px}`와 충돌하므로 `srdone`을 쓴다.)
+- **보드 세로 슬림화**: `.chkrow` 4열(매칭 인원이 다르면 `renderHomeChk`가 `gridTemplateColumns`를 인원수로 지정), `#homeChk .chkm` 행 `64px 15px 14px 13px 27px`(아바타 46×64 아치, ≤380px에선 42×56). 콕 버튼 줄은 26px 유지.
+- 주의: 이 v157은 v143~v156(타이머 화면·Today's Quest 인증·4인/시리얼로그 개편) 위에 새로 얹은 버전이다. `sw.js` `VERSION = 'tgdaily-v157'`.
