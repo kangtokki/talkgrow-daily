@@ -627,7 +627,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="hdrtools">
     <button class="tchip stk hstreak hdrstreak" id="chipStreak" type="button" title="연속 기록" aria-label="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg></span><b id="topStreak">0</b></button>
     <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt=""></span><b id="topCarrot">0</b></button>
-    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
+    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i bellic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/></svg><i class="dot" id="bellDot" hidden></i></button>
    </div>
   </div>
   <div class="homebar">
@@ -11079,6 +11079,11 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 /* v179 로그인·계정 줄 */
 .myset .srow.acctrow{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;margin:0;padding-left:0;padding-right:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .myset .srow.acctrow .st span{word-break:break-all}
+
+/* v180 알림 벨: 선명한 종 + 당근 칩과 같은 스티커 */
+.prof .brandbar .bell,.prof .bell{background:#fff;border:1.5px solid #141824;box-shadow:0 3px 0 #141824;border-radius:50%;color:#141824}
+.prof .bell .i.bellic{width:20px;height:20px;fill:none;stroke:#141824;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.prof .bell:active{transform:translateY(2px);box-shadow:0 1px 0 #141824}
 </style>
 </body>
 </html>
