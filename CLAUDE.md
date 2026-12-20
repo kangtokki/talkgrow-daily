@@ -12,7 +12,7 @@
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 앱 전체. HTML, CSS, JS가 한 파일에 있다 (빌드 없음) |
-| `social.js` | 함께 말하기 피드 예시 데이터. `window.SOCIAL_MEMBERS`(친구 4명의 연속·총 말하기·오늘 인증·음성 일기·사진 + `badge` 인증 배지, `target` 시험 목표, `seereal` 오늘의 순간 30초), `window.SOCIAL_SHARED`(같은 질문 5개 × 멤버 3명 답변, 날짜로 돌아가며 하나), `window.SOCIAL_GUILD`(오픽 길드 11명 D-Day·배지·접속, 보이스룸). 서버가 생기면 API로 바꾼다. 사진은 `assets/social/*.webp` |
+| `social.js` | 함께 말하기 피드 예시 데이터. `window.SOCIAL_MEMBERS`(친구 4명의 연속·총 말하기·오늘 인증·음성 일기·사진 + `badge` 인증 배지, `target` 시험 목표, `seereal` 오늘의 순간 30초), `window.SOCIAL_SHARED`(같은 질문 5개 × 멤버 3명 답변, 날짜로 돌아가며 하나), `window.SOCIAL_GUILDS`(길드 2종: 원서읽기 3기 · 오픽 챌린지 — 소개·규칙·정원·멤버). 서버가 생기면 API로 바꾼다. 사진은 `assets/social/*.webp` |
 | `questions.js` | 질문 목록 `window.QUESTIONS`, 샵에서 여는 질문팩 `window.PACKS`, 힌트 키워드 `window.HINTS`, 사진 일기 도움 질문 `window.PHOTO_PROMPTS`, 시즌 이벤트 질문 `window.EVENTS`(질문팩 뒤에 붙어 번호가 안 바뀐다) |
 | `items.js` | 당근 샵 아이템 `window.ITEMS` (모자, 안경, 목도리, 장갑, 소품, 펫, 방석, 배경, 스킨)와 학습 아이템 `window.LEARN`. 몸에 입는 칸(모자·안경·목도리·장갑·소품)은 `img` 그림이 있어야 입힌다(없으면 "준비 중"). 배경은 `scene`이면 CSS 장면. 예전 SVG 옷은 `retired`로 남아 있다(id 보존) |
 | `costumes.js` | 코스튬 세트 21종 `window.COSTUMES` `{id, file, name, desc, price, limited, month, group, parts:{hat,outfit,prop}}`. 단품 id는 `<세트>:hat|outfit|prop`, 세트 가격 = 안 가진 단품 합 × 0.9 (파일 머리말 참고). `group:'sport'`는 샵에서 스포츠 묶음 |
@@ -64,7 +64,7 @@ push 후 1~2분이면 GitHub Pages에 반영된다.
 - **빌드 도구를 넣지 않는다.** React, npm, 번들러 없이 순수 HTML/CSS/JS를 유지한다. 외부 라이브러리는 CDN 링크로만 쓴다. 글씨체는 Pretendard 하나뿐이다 (CDN). 큰 제목·숫자는 900, 영어 대문자 제목(`.en`)은 800 + 자간 0.02em. TalkyGrow 로고 글자는 폰트가 아니라 이미지다.
 - **배포 전에 `sw.js`의 `VERSION`을 올린다.** 예: `tgdaily-v6` → `tgdaily-v7`. 안 올리면 설치된 폰에서 예전 화면이 계속 보인다.
 - **저장 데이터 호환을 지킨다.**
-  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id), v74의 `exam`(`{type,grade,date}` 시험 목표·D-Day), `examBadge`(`{type,grade,ts,shot}` 인증 배지), `ui.srPeek`(SeeReal 미리보기 잠금 해제), v95의 `restWeeks`(`{week,used,days}` 주간 쉬어가기 티켓), `banner`(`{owned:[],on}` 배너 테마), `profile.motto`(영어 좌우명 48자), `social.challenge`(`{on}` 주간 5인 챌린지 모드), v92의 `guild`(`{name,grade,cap,rules:{daily,room,pick},intro,joined,ts}` 내가 만든 OPIc 길드, 없으면 `null`)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다. v92에서 `seerealDraft`(사진만 먼저 담아두기)는 없애고 `normSt()`가 지운다.
+  - localStorage 키는 `tgdaily-v1`이다. 질문 순서, 오늘의 질문, 답변 시간, 목소리 설정, 그리고 보상 필드 `wallet`(쓴 당근, 보너스), `shop`(보유·착용 아이템과 코스튬 단품, 방패, 방패로 지킨 날, 질문팩, 힌트·질문권), `claimed`(받은 마일스톤 — 장기 보상은 `'L7'`처럼, 주간, 세트, `perfectWeeks`, `dex`, `events`), `cards`(모은 카드, 받을 카드), 장기 보상 `titles`, `stamps`(`{'2026-12':'gold'}`), `themes`, `theme`, `coupons`, 화면 설정 `ui.calView`·`ui.folds`(홈 접는 카드)·`ui.fbView`(교정본/원본), 그리고 수정 요청 05의 `profile`(`{name}`, 20자), `notes`·`notesSeen`·`noteEvent`(알림함), `words`(단어장 `{id:{en,ko,pos,kind,ex,src,ts,seen,known}}`), `notify`(`{on,time}`), `feedWaitlist`, 수정 요청 06의 `aiConsent`(AI 교정 동의), 함께 말하기 `social`(`follow` 친구 id 배열, `nudges` 날짜별 콕 찌른 친구, `reactions` 글마다 내가 누른 👏/🔥, `shared` 피드에 공유한 세션 id), v74의 `exam`(`{type,grade,date}` 시험 목표·D-Day), `examBadge`(`{type,grade,ts,shot}` 인증 배지), `ui.srPeek`(SeeReal 미리보기 잠금 해제), v95의 `restWeeks`(`{week,used,days}` 주간 쉬어가기 티켓), `banner`(`{owned:[],on}` 배너 테마), `profile.motto`(영어 좌우명 48자), `social.challenge`(`{on}` 주간 5인 챌린지 모드), v92의 `guild`(`{name,grade,cap,rules:{daily,room,pick},intro,joined,ts}` 내가 만든 OPIc 길드, 없으면 `null`), v168의 `guilds`(`{길드id:{joined,ts}}` 참여 중인 길드 — 고정 2종)가 들어 있다. 새 필드는 `normSt()`가 기본값을 채운다. v92에서 `seerealDraft`(사진만 먼저 담아두기)는 없애고 `normSt()`가 지운다.
   - 한 번만 도는 변환: `migrate03`(SVG 옷 환불), `migrate04`(통째로 산 코스튬 → 그 세트의 단품 모두, 입던 코스튬 → 단품 모두 착용, `equipped.costume`은 비움), `st.longInit`(처음 열 때 지난 기록으로 넘은 장기 마일스톤을 한 번에 주고 "지난 기록으로 받은 보상" 카드).
   - 아이템·카드·질문팩 id와 질문 순서를 바꾸지 않는다. 새 것은 끝에 붙인다.
   - IndexedDB는 DB `tgdaily`, store `sessions`다.
@@ -564,3 +564,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **크기 변수 `--ck`**: 5인 17px·4인 19px·3인 21px·2인 24px·1인 26px (≤380px 16/18/20/22/24, ≤344px 5인 15px) — 1~5인·320~390px 모두 가로 넘침 0·잘림 0.
 - **검증**: 로컬 390/375/344/320에서 1~5인 `docW==winW`, 글자 잘림 0, 콘솔/페이지/4xx 에러 0. `q-done`/`q-srdone`은 `.sqok` 라임 ✓만(셀 텍스트에 '인증' 없음), `q-todo`/`q-sronly`는 `.sqdot`/`.sqpoke`·회색 이름·점선 발판·흑백 필터, 콕 클릭 → `찌름`(aria-pressed true), `sronly`·`srdone` 뱃지 탭 → `#srPlayer`, 내 SeeReal(`tgDebug.qaSeeReal()`) 뱃지 탭 → `#srView`, 이름 탭 → `#memPage` 확인.
 - `sw.js` `VERSION = 'tgdaily-v167'`.
+
+## v168 (2026-12-20, 은진님 — 길드 탭에 길드 2종만 · 길드 개설은 곧 오픈 예정)
+
+- **길드 탭 = 길드 2종만**: `social.js`의 `window.SOCIAL_GUILD`(OPIc AL 도전반 11명 D-Day·보이스룸 예시)를 `window.SOCIAL_GUILDS`로 바꿨다 — **원서읽기 3기**(BOOK CLUB · 3RD)와 **오픽 챌린지**(OPIC CHALLENGE) 두 개. `renderGuild()`는 `guildCard(g)` 두 장(`.g2card.book` 코발트 히어로 / `.g2card.opic` 잉크 히어로 — 아이콘 타일·킥커·이름·소개·`.g2meta` 칩·`.g2rules` 3줄·멤버 아바타 3개·`N명 참여 중 · 정원 N명`·`참여하기`)만 그리고, 그 아래 `곧 오픈 예정 | 길드 개설 기능은 곧 오픈 예정이야`(`.g2soon`) 안내와 `guildVoice()`(길드 보이스룸 · 나중에 출시 예정 · 1분 쉐도잉)를 붙인다.
+- **길드 만들기는 숨김**: 길드 탭에서 `guildEmpty()`(🏆 길드 만들기)·예시 `OPIc AL 도전반` 히어로·`길드원 D-Day` 카드를 뺐다. `#guildDlg`·`openGuild()`·`guildRuleList()` 코드는 나중에 다시 열 때를 위해 남겨 두되 화면에서는 부르지 않는다(`st.guild` 저장값도 그대로 둔다).
+- **참여하기/나가기**: `st.guilds`(`{길드id:{joined,ts}}`)에 기기에 저장. 참여하면 히어로 오른쪽 라임 `✓ 참여 중` 알약(`.g2on`), 아바타 맨 앞 오렌지 `나` 칩, `4명 참여 중`, 버튼 `나가기`(`.g2join.leave`)로 바뀐다. 토스트 `원서읽기 3기에 참여했어요` / `…에서 나왔어요 · 언제든 다시 참여할 수 있어요`.
+- **새 자체 아이콘 `#tgi-book`**: 원서읽기 책 아이콘(코발트 외곽·하늘색 페이지·오렌지 책갈피). 오픽 챌린지는 `#tgi-target`. 보이스룸 버튼 `🎧` → `TGI('headphones')`, `#roomT` 제목은 `길드 보이스룸`.
+- **피드 헤더·꼬리**: 길드 탭 `#feedHeadSub` = `같이 읽고 말하는 길드`, 길드 탭에서는 `.fend`(친구의 표현을 담고…) 안내를 숨긴다.
+- `sw.js` `VERSION = 'tgdaily-v168'`.

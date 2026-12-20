@@ -134,6 +134,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="tgi-image" viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3" fill="#E8EFFC" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.6" r="1.8" fill="#FF7A2F" stroke="currentColor" stroke-width="1.4"/><path d="m4.2 17.4 4.6-4.4 3.4 3 3-2.6 4.6 4" fill="#C8FF3D" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="tgi-leaf" viewBox="0 0 24 24"><path d="M19.5 4.5c-7.8-.4-13 3.2-13 8.4 0 1.6.6 3 1.5 4.1 1.1.9 2.5 1.5 4.1 1.5 5.2 0 8.8-5.2 8.4-13z" fill="#DFF3E4" stroke="#23874D" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 19.5c3-4.2 6.4-7 10.5-9.2" fill="none" stroke="#23874D" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="tgi-trophy" viewBox="0 0 24 24"><path d="M7 3.6h10v2.2h3.2v1.6a4.2 4.2 0 0 1-3.9 4.2A5.3 5.3 0 0 1 13 14.8v2.4h3.4v2.4H7.6v-2.4H11v-2.4a5.3 5.3 0 0 1-3.3-3.2A4.2 4.2 0 0 1 3.8 7.4V5.8H7z" fill="#C8FF3D" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 6.2H5.2v1a2.6 2.6 0 0 0 2.3 2.6M17 6.2h1.8v1a2.6 2.6 0 0 1-2.3 2.6" fill="none" stroke="#2453D6" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-book" viewBox="0 0 24 24"><path d="M12 6.4C9.9 5 7.3 4.4 4.4 5v12.7c2.9-.6 5.5 0 7.6 1.4 2.1-1.4 4.7-2 7.6-1.4V5C16.7 4.4 14.1 5 12 6.4z" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.4v12.7" fill="none" stroke="#2453D6" stroke-width="1.8" stroke-linecap="round"/><path d="M6.9 8.6c1.2 0 2.3.3 3.3.8M6.9 11.4c1.2 0 2.3.3 3.3.8M13.8 9.4c1-.5 2.1-.8 3.3-.8M13.8 12.2c1-.5 2.1-.8 3.3-.8" fill="none" stroke="#9FB6F5" stroke-width="1.5" stroke-linecap="round"/><path d="M16.6 3.4h2.8v5.2l-1.4-1.1-1.4 1.1z" fill="#FF7A2F" stroke="#2453D6" stroke-width="1.4" stroke-linejoin="round"/></symbol>
  <symbol id="tgi-dice" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.4" cy="8.4" r="1.45" fill="currentColor"/><circle cx="15.6" cy="8.4" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor"/><circle cx="8.4" cy="15.6" r="1.45" fill="currentColor"/><circle cx="15.6" cy="15.6" r="1.45" fill="currentColor"/></symbol>
  <symbol id="tgi-volume" viewBox="0 0 24 24"><path d="M4 9.4h3.2L12 5.2v13.6l-4.8-4.2H4z" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 8.5a4.9 4.9 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="#2453D6" stroke-width="1.9" stroke-linecap="round"/></symbol>
  <symbol id="tgi-headphones" viewBox="0 0 24 24"><path d="M4.4 13.8v-1.9a7.6 7.6 0 0 1 15.2 0v1.9" fill="none" stroke="#2453D6" stroke-width="1.9" stroke-linecap="round"/><rect x="3.4" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.7"/><rect x="16.1" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#2453D6" stroke-width="1.7"/></symbol>
@@ -1381,7 +1382,7 @@ body{padding-bottom:80px}
  <div id="wkBody"></div>
 </dialog>
 <dialog class="vdlg roomdlg" id="roomDlg" aria-labelledby="roomT">
- <div class="vdh"><b id="roomT">🎙️ 실시간 영어 수다방</b><button class="minibtn" data-x="roomDlg">닫기</button></div>
+ <div class="vdh"><b id="roomT">길드 보이스룸</b><button class="minibtn" data-x="roomDlg">닫기</button></div>
  <div id="roomBody"></div>
 </dialog>
 <dialog class="vdlg guilddlg" id="guildDlg" aria-labelledby="guildT">
@@ -2906,6 +2907,9 @@ function normSt(){
  g.cap=Math.min(20,Math.max(2,+g.cap||6));g.rules=Object.assign({daily:true,room:1,pick:true},g.rules||{});
   g.rules.room=Math.min(3,Math.max(0,+g.rules.room||0));g.intro=String(g.intro||'').slice(0,40);g.joined=g.joined!==false}
  else st.guild=null;
+ // v168: 참여 중인 길드 {길드id: {joined:true, ts}} — 고정 2종(원서읽기 3기 · 오픽 챌린지)만
+ if(!st.guilds||typeof st.guilds!=='object'||Array.isArray(st.guilds))st.guilds={};
+ Object.keys(st.guilds).forEach(k=>{const v=st.guilds[k];if(!v||typeof v!=='object'||!v.joined)delete st.guilds[k]});
  // v74: 시험 목표·D-Day, 성적 인증 배지, SeeReal 미리보기(잠금 해제) 토글
  st.exam=Object.assign({type:'',grade:'',date:''},st.exam);
  st.examBadge=(st.examBadge&&st.examBadge.grade)?st.examBadge:null;
@@ -3966,8 +3970,9 @@ function renderFeed(){
  if(feedMode!=='room'&&feedMode!=='all')feedMode='room';
  document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd===feedTab)));
  const sub=$('#feedHeadSub');
- if(sub)sub.textContent=feedTab==='guild'?'같이 준비하는 목표 길드':feedTab==='sr'?'진짜 일상 · 30초 영어':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';
+ if(sub)sub.textContent=feedTab==='guild'?'같이 읽고 말하는 길드':feedTab==='sr'?'진짜 일상 · 30초 영어':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';
  renderExamBits();renderChkMode();renderFeedScope();
+ const fend=$('#vFeed .fend'); if(fend)fend.hidden=feedTab==='guild';
  const srBox=$('#srFeed'),box=$('#feedList');
  if(srBox)srBox.hidden=feedTab!=='sr';
  if(box)box.hidden=feedTab==='sr';
@@ -6136,7 +6141,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&
 //  ② SeeReal 30초 타임 드롭 + 안 올리면 피드 블러 잠금 (+ 미리보기 토글)
 //  ③ 시험 D-Day(당일 축하) + 오픽 길드·보이스룸 UI + 성적 인증 배지
 //  ④ 주간 "내가 말하고 싶었던 문장들" 리포트
-//  데이터는 social.js(SOCIAL_SHARED·SOCIAL_GUILD·members.seereal·badge). 내 기록은 sessions에서 실시간.
+//  데이터는 social.js(SOCIAL_SHARED·SOCIAL_GUILDS·members.seereal·badge). 내 기록은 sessions에서 실시간.
 // ============================================================================
 const EXAM_GRADES = { 'OPIc': ['AL','IH','IM3','IM2','IM1','IL'], 'TOEIC Speaking': ['AL(200)','IH(180)','IM3(160)','IM2(150)','IM1(140)'], 'IELTS': ['8.0','7.5','7.0','6.5','6.0'] };
 const ddate = k => { const a=String(k||'').split('-').map(Number); return a[0]&&a[1]&&a[2] ? new Date(a[0],a[1]-1,a[2]) : null };
@@ -7155,112 +7160,74 @@ $('#gDel').onclick=()=>{
  if(tab==='feed'&&feedTab==='guild')renderGuild();
  toast('길드를 삭제했어요');
 };
-function guildEmpty(){
- const c=mk('div','card gempty');
- c.append(mk('span','gk','MY GOAL GUILD'),mk('h3',null,'목표에 맞는 길드를 만들어 보세요'),
-  mk('p','gemptysub','오픽 · 토익스피킹 · IELTS · 자유 회화 중 내 목표를 고르고, 등급과 정원, 공부 방식을 정하면 우리 길드만의 규칙으로 같이 준비할 수 있어요.'));
- const ul=mk('ul','gemptyList');
- [['🎯','오픽 · 토스 · IELTS · 자유 회화'],['👥','정원을 2~20명에서 직접'],['🎙️','매일 1분 인증 · 보이스룸(출시 예정)']].forEach(([e,t])=>{
-  const li=mk('li');li.append(mk('span','emo',e),mk('span',null,t));ul.append(li)});
- const b=mk('button','btn pri block','🏆 길드 만들기');b.onclick=openGuild;
- c.append(ul,b);return c;
+// v168 (2026-12-20 은진님): 길드 탭은 길드 2종(원서읽기 3기 · 오픽 챌린지)만 보여 준다.
+// 길드 개설(#guildDlg·openGuild·guildEmpty·guildMine)은 "나중에 오픈"이라 화면에서 뺐다 — 코드는 다시 열 때를 위해 남겨 둔다.
+function guildJoined(id){ return !!(st.guilds&&st.guilds[id]&&st.guilds[id].joined) }
+function toggleGuildJoin(id){
+ const g=(window.SOCIAL_GUILDS||[]).find(x=>x.id===id); if(!g)return;
+ if(!st.guilds||typeof st.guilds!=='object')st.guilds={};
+ if(guildJoined(id)){ delete st.guilds[id]; saveSt(); renderGuild(); toast(g.name+'에서 나왔어요 · 언제든 다시 참여할 수 있어요'); return }
+ st.guilds[id]={joined:true,ts:Date.now()}; saveSt(); renderGuild(); toast(g.name+'에 참여했어요');
 }
-function guildMine(g,x,k){
- const wrap=mk('div','gmine');
- const gt=gtypeOf(g.type);
- const hero=mk('div','ghero');
- hero.append(mk('span','gk','MY '+gt.en),mk('h3',null,gt.emoji+' '+g.name));
- const meta=mk('div','gmeta');
- meta.append(mk('span',null,'👥 '+(g.joined?1:0)+'/'+g.cap+'명'),mk('span',null,gt.name+' · '+g.grade),mk('span',null,'🥕 규칙 '+guildRuleList(g).length+'개'));
- hero.append(meta);
- if(g.intro)hero.append(mk('p','gintro','"'+g.intro+'"'));
- hero.append(mk('p','gdday',x?('내 시험 · '+x.type+' '+x.grade+' '+x.label):'시험 날짜를 넣으면 길드에 내 D-Day가 보여요'));
- wrap.append(hero);
- const cap=mk('div','gcap');
- const ct=mk('div','gcapt');
- ct.append(mk('b',null,(g.joined?1:0)+'/'+g.cap+'명'),mk('small',null,g.joined?('나 포함 · '+(g.cap-1)+'자리 남음'):('참여하면 1/'+g.cap+'명')));
- const bar=mk('div','gcapbar'),i=mk('i');i.style.width=Math.max(6,(g.joined?1:0)/g.cap*100)+'%';bar.append(i);
- const slots=mk('div','gslots'),show=Math.min(g.cap,8);
- for(let idx=0;idx<show;idx++){
-  const s=mk('span','gslot'+((idx===0&&g.joined)?' me':''));
-  if(idx===0&&g.joined){s.append(mk('span','gsav',(st.profile.name||'나').slice(0,1)),mk('em',null,k.cur?k.cur+'일':'나'));s.title='나 · '+(k.cur?k.cur+'일 연속':'오늘부터 시작')}
-  else{s.append(mk('b',null,'🥕'),mk('em',null,'자리'))}
-  slots.append(s);
+function guildCard(g){
+ const joined=guildJoined(g.id);
+ const card=mk('article','g2card '+(g.theme||'book'));
+ card.dataset.gid=g.id;
+ const hero=mk('div','g2hero'), top=mk('div','g2top');
+ const ico=mk('span','g2ico'); ico.innerHTML=TGI(g.icon||'trophy');
+ const ttl=mk('div','g2ttl'); ttl.append(mk('span','g2kick',g.en||'GUILD'), mk('h3',null,g.name));
+ top.append(ico,ttl);
+ if(joined){ const on=mk('span','g2on'); on.innerHTML=TGI('check')+' 참여 중'; top.append(on) }
+ hero.append(top, mk('p','g2desc',g.intro||''));
+ const meta=mk('div','g2meta'); (g.meta||[]).forEach(t=>meta.append(mk('span',null,t))); if(meta.children.length)hero.append(meta);
+ card.append(hero);
+ const body=mk('div','g2body');
+ const rules=g.rules||[];
+ if(rules.length){
+  const ul=mk('ul','g2rules');
+  rules.forEach(([ic,t,d])=>{
+   const li=mk('li','g2rule'), ri=mk('span','g2ri'); ri.innerHTML=TGI(ic);
+   const rt=mk('span','g2rt'); rt.append(mk('b',null,t),mk('small',null,d));
+   li.append(ri,rt); ul.append(li);
+  });
+  body.append(ul);
  }
- cap.append(ct,bar,slots);
- if(g.cap>show)cap.append(mk('p','gmore','+ '+(g.cap-show)+'자리 더 있어요'));
- wrap.append(cap);
- const rc=mk('div','gcard grulesc');
- const gh=mk('div','gh');gh.append(mk('b',null,'우리 길드 공부 방식'),mk('small',null,'수정에서 바꿀 수 있어요'));rc.append(gh);
- guildRuleList(g).forEach(([e,t,s])=>{
-  const r=mk('div','grule'),tx=mk('div','gtx');tx.append(mk('b',null,t),mk('small',null,s));
-  r.append(mk('span','gi',e),tx);rc.append(r)});
- const acts=mk('div','gacts');
- const jb=mk('button','btn '+(g.joined?'ghost':'pri'),g.joined?'길드 나가기':'길드 참여하기');
- jb.onclick=()=>{
-  if(st.guild.joined){st.guild.joined=false;saveSt();renderGuild();toast('길드에서 나왔어요 · 언제든 다시 참여할 수 있어요')}
-  else{st.guild.joined=true;saveSt();renderGuild();toast('🏆 '+st.guild.name+'에 다시 참여했어요')}
- };
- const eb=mk('button','btn pri','✏️ 설정 수정');eb.onclick=openGuild;
- acts.append(jb,eb);rc.append(acts);
- wrap.append(rc);
- return wrap;
+ const foot=mk('div','g2foot'), mem=mk('div','g2mem'), avs=mk('span','g2avs');
+ const mates=(g.members||[]).slice(0,3);
+ if(joined)avs.append(mk('span','g2av me','나'));
+ mates.forEach(()=>{ const a=mk('span','g2av'); a.innerHTML=avHTML(); avs.append(a) });
+ const n=mates.length+(joined?1:0);
+ const ms=mk('small'); ms.innerHTML='<b>'+n+'명</b> 참여 중 · 정원 '+(g.cap||6)+'명';
+ mem.append(avs,ms);
+ const jb=mk('button','g2join'+(joined?' leave':''));
+ jb.type='button'; jb.dataset.gid=g.id;
+ jb.setAttribute('aria-pressed',String(joined));
+ jb.setAttribute('aria-label',joined?(g.name+'에서 나가기'):(g.name+' 참여하기'));
+ jb.innerHTML=joined?'나가기':'참여하기';
+ jb.onclick=()=>toggleGuildJoin(g.id);
+ foot.append(mem,jb); body.append(foot); card.append(body);
+ return card;
 }
 function guildVoice(){
  const v=mk('div','gvoice gvself'),vt=mk('div','gvtop');
  vt.append(mk('span','gsoon','나중에 출시 예정'),mk('h4',null,'길드 보이스룸'));
  v.append(vt,mk('p',null,'길드원끼리 실시간으로 영어 수다하는 방이야. 지금은 1분 쉐도잉으로 입을 풀어 봐'));
- const jb=mk('button','btn block','🎧 1분 쉐도잉 시작');jb.onclick=openRoom;v.append(jb);
+ const jb=mk('button','btn block'); jb.innerHTML=TGI('headphones')+' 1분 쉐도잉 해 보기'; jb.onclick=openRoom; v.append(jb);
  return v;
 }
 function renderGuild(){
  const box=$('#feedList'); if(!box)return; box.textContent='';
- const g=st.guild,x=examInfo(),k=streakInfo();
- if(g){ box.append(guildMine(g,x,k)); box.append(guildVoice()) }
- else box.append(guildEmpty());
- const G=window.SOCIAL_GUILD||{players:[],room:{}};
- const players=[{id:'me',me:true,name:st.profile.name||'나',dday:x?x.left:null,badge:st.examBadge,target:x?x.type+' '+x.grade:'OPIc AL',streak:k.cur}]
-  .concat((G.players||[]).map(p=>({...p,me:false}))).sort((a,b)=>{
-   if(a.me)return -1; if(b.me)return 1;
-   const A=a.dday===null||a.dday===undefined?999:a.dday, B=b.dday===null||b.dday===undefined?999:b.dday; return A-B });
- if(!g){
-  box.append(mk('p','gexh','예시 · OPIc AL 도전반'));
-  const hero=mk('div','ghero');
-  hero.append(mk('span','gk','OPIC GUILD'),mk('h3',null,'🎯 '+(G.name||'OPIc AL 도전반')));
-  const meta=mk('div','gmeta');
-  meta.append(mk('span',null,players.length+'명 참여 중'),mk('span',null,'AL 배지 '+players.filter(p=>p.badge&&p.badge.grade==='AL').length+'명'),mk('span',null,'AL 도전 '+players.filter(p=>/AL$/.test((p.target||'')+'')).length+'명'));
-  hero.append(meta,mk('p','gdday',x?('내 목표 · '+x.type+' '+x.grade+' '+x.label):'내 시험 목표를 정하면 길드에서 D-Day를 같이 봐요'));
-  box.append(hero);
-  const room=G.room||{}, online=(G.players||[]).filter(p=>p.online);
-  const v=mk('div','gvoice'), vt=mk('div','gvtop');
-  vt.append(mk('span','gsoon','나중에 출시 예정'),mk('h4',null,room.name||'실시간 영어 수다방'));
-  v.append(vt,mk('p',null,(room.topic||'오늘의 질문으로 3분 수다')+' · 길드원끼리 실시간 음성으로 만나는 방이야'));
-  const jb=mk('button','btn block','🎧 1분 쉐도잉 해 보기'); jb.onclick=openRoom; v.append(jb);
-  box.append(v);
- }else box.append(mk('p','gexh','예시 · 함께 준비하는 사람들'));
- const card=mk('div','gcard'), gh=mk('div','gh');
- gh.append(mk('b',null,'길드원 D-Day'),mk('small',null,'가까운 순서'));
- card.append(gh);
- players.forEach(p=>{
-  const r=mk('div','grow');
-  const a=mk('span','gav'+(p.me?' me':'')); a.innerHTML=avHTML();
-  const n=mk('div','gn'), nb=mk('b'); nb.append(mk('span','nm',p.name));
-  const bd=badgeEl(p.badge,'sm'); if(bd)nb.append(bd);
-  const sub=p.me?('나 · '+p.streak+'일 연속'):(p.badge&&p.badge.grade?((p.badge.type||'')+' '+p.badge.grade+' 인증'):((p.target||'OPIc')+' 목표 · '+p.streak+'일 연속'));
-  n.append(nb,mk('small',null,sub));
-  const dd=mk('span','gdd'+(p.dday===0?' today':''),p.dday===null||p.dday===undefined?'D-Day 설정':ddLabel(p.dday));
-  if(p.me&&(p.dday===null||p.dday===undefined)){ dd.className='gdd'; dd.style.cursor='pointer'; dd.title='내 시험 날짜 넣기' }
-  r.append(a,n,dd);
-  if(p.me&&(p.dday===null||p.dday===undefined)){ r.onclick=openExam; r.style.cursor='pointer' }
-  else if(!p.me&&memberById(p.id)){ r.onclick=()=>openMember(p.id); r.style.cursor='pointer' }
-  card.append(r);
- });
- box.append(card);
+ const list=mk('div','g2list');
+ (window.SOCIAL_GUILDS||[]).forEach(g=>list.append(guildCard(g)));
+ box.append(list);
+ const soon=mk('div','g2soon');
+ soon.append(mk('span','gsoon','곧 오픈 예정'),mk('p',null,'길드 개설 기능은 곧 오픈 예정이야'));
+ box.append(soon);
+ box.append(guildVoice());
 }
 const firstSentence=t=>{ const m=String(t||'').match(/[^.!?]+[.!?]/); return (m?m[0]:String(t||'')).replace(/\s+/g,' ').trim() };
 function openRoom(){
  const b=$('#roomBody'); if(!b)return; b.textContent='';
- const G=window.SOCIAL_GUILD||{}, room=G.room||{}, online=(G.players||[]).filter(p=>p.online);
  b.append(mk('span','gsoon','나중에 출시 예정'));
  b.append(mk('p','roommsg','실시간 음성 대화 방은 나중에 출시 예정이야. 지금은 1분 쉐도잉으로 입을 풀어 봐.'));
  const sh=mk('div','shadow');
@@ -9966,6 +9933,52 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .gsoon{display:inline-flex;align-items:center;align-self:flex-start;height:22px;padding:0 10px;border-radius:999px;background:#F3ECE0;color:#565048;border:1.5px solid #111827;font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .gvoice .gvtop{gap:8px;flex-wrap:wrap}
 #roomBody .gsoon{margin:2px 0 8px}
+</style>
+<style>
+/* v168 (2026-12-20): 길드 탭 — 길드 2종(원서읽기 3기 · 오픽 챌린지) 카드 + 개설 곧 오픈 예정 */
+.g2list{display:grid;gap:14px}
+.g2card{background:#fff;border:1.5px solid #111827;border-radius:22px;box-shadow:0 3px 0 #111827;overflow:hidden}
+.g2hero{padding:15px 15px 14px;display:grid;gap:8px;color:#fff}
+.g2card.book .g2hero{background:linear-gradient(150deg,#1D47BD,#2F5EE0 58%,#4470EC)}
+.g2card.opic .g2hero{background:linear-gradient(150deg,#111827,#232B3D 60%,#2F3A55)}
+.g2top{display:flex;align-items:center;gap:11px}
+.g2ico{width:46px;height:46px;border-radius:14px;background:#C8FF3D;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;display:grid;place-items:center;color:#111827;flex:none}
+.g2ico .tgi{font-size:27px}
+.g2ttl{flex:1;min-width:0;display:grid;gap:1px}
+.g2kick{font-size:9.5px;letter-spacing:.16em;font-weight:800;color:rgba(255,255,255,.7)}
+.g2ttl h3{margin:0;font-size:20px;font-weight:900;letter-spacing:-.035em;color:#fff;line-height:1.25}
+.g2on{display:inline-flex;align-items:center;gap:3px;flex:none;height:24px;padding:0 9px;border-radius:999px;background:#C8FF3D;color:#111827;border:1.5px solid #111827;font-size:10.5px;font-weight:900}
+.g2on .tgi{font-size:12px}
+.g2desc{margin:0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9);line-height:1.5;word-break:keep-all}
+.g2meta{display:flex;flex-wrap:wrap;gap:5px}
+.g2meta span{font-size:10.5px;font-weight:800;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 9px;color:#fff;white-space:nowrap}
+.g2body{padding:12px 15px 13px;display:grid;gap:11px}
+.g2rules{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.g2rule{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #EFE6D2}
+.g2rule:first-child{border-top:0;padding-top:0}
+.g2rule:last-child{padding-bottom:0}
+.g2ri{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#FFF0CC;flex:none}
+.g2ri .tgi{font-size:17px}
+.g2rt{flex:1;min-width:0;display:grid;gap:1px}
+.g2rt b{font-size:12.5px;font-weight:800;color:#111827;line-height:1.3}
+.g2rt small{font-size:10.5px;color:#757063;font-weight:600;line-height:1.35}
+.g2foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:11px;border-top:1.5px dashed #E2D8C2}
+.g2mem{display:flex;align-items:center;gap:8px;min-width:0}
+.g2avs{display:flex;flex:none}
+.g2av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:#F6EFDE;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111827;position:relative;flex:none;margin-left:-8px}
+.g2av:first-child{margin-left:0}
+.g2av img{position:absolute;left:50%;top:50%;width:190%;height:auto;transform:translate(-50%,-52%)}
+.g2av.me{display:grid;place-items:center;background:#FF7A2F;color:#fff;font-size:11px;font-weight:900}
+.g2mem small{font-size:10.5px;font-weight:700;color:#757063;line-height:1.35;min-width:0}
+.g2mem small b{color:#111827;font-weight:900}
+.g2join{min-height:38px;padding:0 15px;border-radius:999px;font-size:12.5px;font-weight:900;border:1.5px solid #111827;background:#2453D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;box-shadow:0 2px 0 #111827;transition:transform .08s,box-shadow .08s}
+.g2join:active{transform:translateY(2px);box-shadow:0 0 0 #111827}
+.g2join.leave{background:#fff;color:#111827}
+.g2join .tgi{font-size:13px}
+.g2soon{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;border:1.5px dashed #D8CDB6;background:#FBF5E7}
+.g2soon .gsoon{margin:0}
+.g2soon p{margin:0;font-size:12px;font-weight:700;color:#757063;word-break:keep-all}
+@media (max-width:360px){.g2join{padding:0 12px}.g2mem small{font-size:10px}}
 </style>
 </body>
 </html>

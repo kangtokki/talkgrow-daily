@@ -270,26 +270,33 @@ window.SOCIAL_SHARED = [
  }
 ];
 
-// ================= 오픽 길드 · 실시간 보이스룸 (v74) =================
-// 시험 준비를 같이 하는 길드. 서버가 생기면 실제 길드원과 접속 상태로 바뀐다.
-// dday는 "오늘부터 며칠 남았는지" 예시 값이다 (날짜가 지나도 화면이 늙지 않게). 실제 값은 서버에서 받는다.
-window.SOCIAL_GUILD = {
- id: 'opic-al', name: 'OPIc AL 도전반', emoji: '🎯',
- players: [
-  { id: 'tei', name: 'Tei', dday: 0, badge: { type: 'OPIc', grade: 'AL' }, streak: 21, online: true },
-  { id: 'yujin', name: '유진', dday: 3, badge: null, target: 'OPIc AL', streak: 12, online: true },
-  { id: 'dohyun', name: '도현', dday: 6, badge: null, target: 'OPIc AL', streak: 5, online: true },
-  { id: 'junini', name: 'Junini', dday: 7, badge: { type: 'OPIc', grade: 'IH' }, target: 'OPIc AL', streak: 9 },
-  { id: 'seoyeon', name: '서연', dday: 9, badge: null, target: 'OPIc AL', streak: 17 },
-  { id: 'jun', name: 'Jun', dday: 14, badge: { type: 'OPIc', grade: 'IH' }, target: 'OPIc AL', streak: 14 },
-  { id: 'jiwoo', name: '지우', dday: 18, badge: null, target: 'OPIc IH', streak: 3 },
-  { id: 'haneul', name: '하늘', dday: 21, badge: null, target: 'OPIc AL', streak: 8 },
-  { id: 'junyoung', name: '준영', dday: 25, badge: { type: 'TOEIC Speaking', grade: 'AL(200)' }, target: 'OPIc AL', streak: 31 },
-  { id: 'heewoo', name: 'Heewoo', dday: 30, badge: null, target: 'OPIc IM3', streak: 4 },
-  { id: 'yerin', name: '예린', dday: 45, badge: null, target: 'OPIc IH', streak: 11 }
- ],
- room: { name: '실시간 영어 수다방', online: 3, topic: '오늘의 질문으로 3분 수다' }
-};
+// ================= 길드 2종 (v168, 2026-12-20 은진님) =================
+// 길드 개설 기능은 나중에 오픈. 지금은 이 두 길드만 보여 준다(고정 방 예시 데이터 — 서버 TGAPI.guild는 아직 화면에 연결 전).
+// 형식: {id, name, en(킥커), icon(자체 SVG #tgi-*), theme(hero 색), intro, meta:[문구], rules:[[아이콘,제목,설명]], cap, members:[멤버 id]}
+window.SOCIAL_GUILDS = [
+ {
+  id: 'book-club-3', name: '원서읽기 3기', en: 'BOOK CLUB · 3RD', icon: 'book', theme: 'book',
+  intro: '영어 원서를 한 챕터씩 같이 읽고, 마음에 남은 문장을 1분 영어로 말해요.',
+  meta: ['매주 1챕터', '1분 인증', '정원 12명'],
+  rules: [
+   ['book', '같이 읽기', '정한 챕터를 매주 함께 읽어요'],
+   ['mic', '1분 말하기', '읽은 문장을 소리 내어 1분 말해요'],
+   ['leaf', '표현 줍기', '마음에 남은 표현을 단어장에 담아요']
+  ],
+  cap: 12, members: ['jun', 'junini', 'tei']
+ },
+ {
+  id: 'opic-challenge', name: '오픽 챌린지', en: 'OPIC CHALLENGE', icon: 'target', theme: 'opic',
+  intro: '오픽 질문에 매일 1분씩 답하면서 시험을 같이 준비해요.',
+  meta: ['매일 1분', '오픽 질문', '정원 20명'],
+  rules: [
+   ['target', '매일 1분 인증', '오픽 질문 하나에 1분씩 답해요'],
+   ['mic', '표현 줍기', '답변에 쓴 표현을 단어장에 담아요'],
+   ['headphones', '길드 보이스룸', '나중에 출시 예정']
+  ],
+  cap: 20, members: ['yujin', 'dohyun', 'seoyeon']
+ }
+];
 
 // ================= 시리얼로그 · SeeReal Log 전체 공개 피드 (v142, 2026-12-19 은진님) =================
 // 챌린지 멤버만이 아니라 전체 사용자가 올린 시리얼로그를 핀터레스트 2열 그리드로 구경한다.
