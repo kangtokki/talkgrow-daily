@@ -1510,6 +1510,10 @@ body{padding-bottom:80px}
  </ul>
  <p class="cfnote">연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 씨앗에서 바로 수확돼. 진짜로 말한 게 제일 중요하니까!</p>
 </dialog>
+<dialog class="vdlg dpdlg" id="dayPickDlg" aria-labelledby="dayPickT">
+ <div class="certtop"><b id="dayPickT">날짜 고르기</b><button class="minibtn" data-x="dayPickDlg" type="button">닫기</button></div>
+ <div id="dayPickBox"></div>
+</dialog>
 <dialog class="vdlg certdlg" id="certDlg" aria-labelledby="certT">
  <div class="certtop"><b id="certT">수료증</b><button class="minibtn" data-x="certDlg" type="button">닫기</button></div>
  <div id="certBox"></div>
@@ -4191,25 +4195,10 @@ function renderFeed(){
  if(allView){
   const soft=mk('div','card softfeed');
   const sb=mk('b');sb.innerHTML=TGI('leaf')+' 전체 데일리 퀘스트';soft.append(sb,mkH('p',null,`부담 없이 구경만 해도 돼. 마음에 드는 표현은 담고, 응원(${TGI('clap')} ${TGI('flame')})만 눌러 줘`));
-  const fr=mk('div','filters');
-  [['new','최신순'],['pop','인기 표현순']].forEach(([k,l])=>{
-   const b=mk('button',null,l);b.type='button';b.setAttribute('aria-pressed',String(feedFilter===k));
-   b.onclick=()=>{feedFilter=k;renderFeed()};fr.append(b)});
-  soft.append(fr);
   box.append(soft)
  }
- const it=feedItems();
- // v153: 맨 위에 그날 질문 + 그 질문으로 말한 멤버 답변, 그 아래 다른 질문 기록
+ // v190: '다른 질문 기록'은 없앴다. 지난 날 답변은 질문 카드의 날짜(달력)에서 골라서 본다
  renderSharedList(box,true);
- const shd=sharedFeed(),shIds=new Set([...(shd.list||[]).map(x=>x.id),...(shd.mine||[]).map(x=>x.id)]);
- it.mine=it.mine.filter(x=>!shIds.has(x.id));it.list=it.list.filter(x=>!shIds.has(x.id));
- {
-  const th=mk('div','sechead');th.append(mk('b',null,'다른 질문 기록'),mk('small',null,'멤버들이 지난 질문으로 말한 기록'));
-  if(it.mine.length||it.list.length)box.append(th);
-  it.mine.forEach(x=>box.append(mineCard(x)));
-  if(allView&&feedFilter==='pop')it.list.sort((a,b)=>((b.e.clap||0)+(b.e.fire||0))-((a.e.clap||0)+(a.e.fire||0)));
-  it.list.forEach(x=>box.append(feedCard(x)));
- }
  if(!box.children.length)box.append(mk('p','fempty','아직 공유한 기록이 없어요. 1분 말하고 피드에 공유해 보세요'));
 }
 // v95: 긴 글 대신 사진 + 형광펜 1문장. 전체 스크립트는 접어 둔다
@@ -7680,10 +7669,34 @@ function dayNav(){
  const mkB=(dir,to)=>{const b=mk('button','shdayb');b.type='button';b.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';b.disabled=!to;
   b.setAttribute('aria-label',dir<0?'이전 날 질문':'다음 날 질문');b.onclick=()=>{feedDay=to;renderFeed()};return b};
  const [y,m,d]=k.split('-').map(Number),dw=WD[new Date(y,m-1,d).getDay()];
- const lb=mk('b','shdayl');lb.append(document.createTextNode(`${m}월 ${d}일 (${dw})`));
+ const lb=mk('button','shdayl');lb.type='button';lb.setAttribute('aria-label','달력에서 날짜 고르기');
+ lb.innerHTML='<svg class="shdaycal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+ lb.append(document.createTextNode(`${m}월 ${d}일 (${dw})`));
  if(k===t)lb.append(mk('span','shdayt','오늘'));
+ lb.onclick=()=>openDayPick(k);
  nav.append(mkB(-1,feedDayShift(-1)),lb,mkB(1,feedDayShift(1)));
  return nav;
+}
+// v190: 피드 데일리 퀘스트 날짜 달력. 시작일~오늘만 고를 수 있고, 내가 말한 날은 당근 점
+let dpMonth=null;
+function openDayPick(k){const [y,m]=k.split('-').map(Number);dpMonth=[y,m-1];renderDayPick(k);$('#dayPickDlg').showModal()}
+function renderDayPick(sel){
+ const box=$('#dayPickBox');box.textContent='';
+ const [y,mo]=dpMonth,t=todayKey(),min=userStartDay();
+ const spoke=new Set(sessions.filter(s=>s.takes&&s.takes.length&&s.kind!=='seereal'&&s.kind!=='photo').map(s=>s.date));
+ const head=mk('div','dphead');
+ const nav=(d,lab)=>{const b=mk('button','shdayb');b.type='button';b.setAttribute('aria-label',lab);
+  b.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';
+  const nm=new Date(y,mo+d,1),first=key(nm),last=key(new Date(nm.getFullYear(),nm.getMonth()+1,0));
+  b.disabled=first>t||last<min;b.onclick=()=>{dpMonth=[nm.getFullYear(),nm.getMonth()];renderDayPick(sel)};return b};
+ head.append(nav(-1,'이전 달'),mk('b',null,`${y}년 ${mo+1}월`),nav(1,'다음 달'));box.append(head);
+ const g=mk('div','dpgrid');WD.forEach(w=>g.append(mk('span','dpw',w)));
+ const off=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+ for(let i=0;i<off;i++)g.append(mk('span'));
+ for(let d=1;d<=n;d++){const kk=key(new Date(y,mo,d));
+  const b=mk('button','dpd'+(kk===sel?' sel':'')+(kk===t?' today':'')+(spoke.has(kk)?' spoke':''),String(d));b.type='button';
+  b.disabled=kk>t||kk<min;b.onclick=()=>{feedDay=kk===t?null:kk;$('#dayPickDlg').close();renderFeed();const sd=document.querySelector('#vFeed .shday');if(sd)sd.scrollIntoView({block:'start'})};g.append(b)}
+ box.append(g,mkH('p','dpnote','<i></i> 내가 말한 날'));
 }
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
@@ -11270,6 +11283,23 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .cfinfo .cfnote{margin:0;font-size:12.5px;line-height:1.5;color:#565048;background:#F3ECE0;border-radius:12px;padding:10px 12px;word-break:keep-all}
 .cfendef{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#8C8576}
 .cfsrc{margin:8px 0 0;font-size:10.5px;color:#A79F8E;text-align:right}
+
+/* v190 피드 날짜 달력 */
+.shday .shdayl{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #141824;border-radius:999px;padding:6px 12px;box-shadow:0 2px 0 #141824;font:800 14px/1 inherit;color:#141824;cursor:pointer;white-space:nowrap}
+.shdaycal{width:16px;height:16px;fill:none;stroke:#1A39B8;stroke-width:2;stroke-linecap:round;flex:none}
+.dpdlg{max-width:360px}
+.dphead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.dphead b{font:900 16px/1 inherit}
+.dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dpw{font:700 11px/1 inherit;color:#8A91A0;padding:4px 0}
+.dpd{position:relative;height:38px;border:0;border-radius:12px;background:transparent;font:700 14px/1 inherit;color:#141824;cursor:pointer}
+.dpd:disabled{color:#C9CDD6;cursor:default}
+.dpd.today{box-shadow:inset 0 0 0 1.5px #2453D6}
+.dpd.sel{background:#2453D6;color:#fff;box-shadow:none}
+.dpd.spoke::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#FF6B2C}
+.dpd.sel.spoke::after{background:#D8F878}
+.dpnote{margin:10px 0 0;font:600 12px/1 inherit;color:#6A7385;display:flex;align-items:center;gap:6px}
+.dpnote i{width:6px;height:6px;border-radius:50%;background:#FF6B2C;display:inline-block}
 </style>
 </body>
 </html>
