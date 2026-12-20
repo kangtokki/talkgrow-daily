@@ -84,12 +84,16 @@
 
 ```bash
 supabase link --project-ref <ref>
-supabase db push                                   # 마이그레이션 4개
+supabase db push                                   # 마이그레이션 5개
 supabase secrets set CRON_SECRET=<긴 임의 문자열>     # 채팅·GitHub에 붙이지 않는다
 supabase functions deploy cron --no-verify-jwt
 supabase functions deploy account
 supabase functions deploy correct
+supabase secrets set OPENAI_API_KEY=<키>            # 읽어주기용. 채팅·GitHub에 붙이지 않는다
+supabase functions deploy tts-proxy
 ```
+
+- **읽어주기 `tts-proxy`**: 영어 문장 → OpenAI `gpt-4o-mini-tts`(실패하면 `tts-1`), 목소리 여자 `nova` / 남자 `alloy`. 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
 
 - pg_cron이 켜진 프로젝트면 매칭·정산은 마이그레이션이 자동으로 예약한다(`cron.job`에 `tg-challenge-match`, `tg-challenge-settle`). 꺼져 있으면 대시보드 → Integrations → Cron에서 켜고 `db push`를 다시 하거나, 아래 `cron` 함수를 같은 시각에 부른다.
 - 시리얼로그 파일 정리: 대시보드 Cron에서 10분마다 `POST https://<ref>.supabase.co/functions/v1/cron`, 머리 `x-cron-secret: <CRON_SECRET>`, 몸 `{"task":"expire"}`.
@@ -104,7 +108,7 @@ supabase functions deploy correct
 PGHOST=... PGPORT=... PGUSER=postgres bash tests/sql/run.sh   # → ALL BETA CORE TESTS PASSED
 node --test tests/api.test.mjs tests/auth.test.mjs
 npm i --no-save fake-indexeddb && node --test tests/sync.test.mjs
-deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts
+deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts supabase/functions/tts-proxy/core_test.ts
 ```
 
 ## index.html에 붙일 인터페이스

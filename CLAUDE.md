@@ -601,3 +601,11 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - `social.js` `SOCIAL_MEMBERS`에 `cohorts` 예시 추가(jun 3개, junini 2개, tei 2개, heewoo 0개).
 - **서버 연결 문서**: `docs/user-badges.md` — `user_badges` 표(기수 `cohort`·`title`·`en`·`serial` + 시험 `exam_type`·`grade`·`evidence_path`), unique 인덱스, RLS(본인 읽기, 쓰기는 service role만), `tg_badges_of()` 공개 칸 RPC, 비공개 `badge-evidence` 버킷, 운영자 발급 SQL(수료증 일괄 insert / 시험 인증 upsert / revoked), `TGAPI.badges` 예정 모양. `docs/beta-server.md` 파일 표에도 연결.
 - `sw.js` `VERSION = 'tgdaily-v170'`.
+
+## v171 (2026-12-20, 은진님 — 서버 읽어주기 tts-proxy)
+
+- **Edge Function `supabase/functions/tts-proxy/`** (`core.ts`·`index.ts`·`core_test.ts`): POST `{text, voice:'f'|'m'}` → `audio/mpeg`. 로그인(JWT, 익명 포함) 확인 → 영어 600자 이하 검사 → 캐시 `tts-cache/<model>/<voice>/<hash2>/<sha256>.mp3`(모델·목소리·지시문·띄어쓰기 정리한 문장) → 없으면 `tts_reserve`로 글자 수를 잡고 OpenAI `/v1/audio/speech`(`TTS_MODEL` 기본 `gpt-4o-mini-tts` + 지시문, 실패하면 `TTS_FALLBACK_MODEL` 기본 `tts-1`; 429·5xx는 예비로 안 넘어가고 503) → 저장 후 돌려준다. 실패하면 `tts_refund`. 목소리 `TTS_VOICE_F` nova / `TTS_VOICE_M` alloy. 비밀값 `OPENAI_API_KEY`는 `supabase secrets`에만. 응답 머리 `x-tts-cache: hit|miss`.
+- **마이그레이션 `20261223000000_tts.sql`**: `tts_usage(user_id, day, chars, calls)`(RLS 본인 읽기), `tts_reserve(user, day, chars, user_cap, day_cap)` → `ok|limit|busy`, `tts_refund`(service role만), 비공개 버킷 `tts-cache`(정책 없음 → 함수만 읽고 씀). 캐시에서 꺼낸 것은 세지 않는다. 테스트 `tests/sql/zzz_tts_test.sql`.
+- **앱 `tts.js`** `window.TGTTS = {ready, get(text,g) → blob URL}`: 토큰은 `TGAUTH` → `TGAI`(둘 다 없으면 꺼짐). 한 번 받은 음성은 Cache `tgdaily-voice`(키 `__tts/<g>/<sha>.mp3`, sw가 안 지움)와 메모리에 담아 다시 부르지 않는다. 실패하면 1분(오늘 상한이면 1시간) 동안 서버를 건너뛴다. `config.js ttsEnabled:false`면 끔.
+- **index.html 연결 `ttsTry(audioEl,text,g,{btn,done,rate,fallback})`**: `sayUS()` = 미리 만든 MP3 → **서버 TTS** → Kokoro(켠 사람) → 기기 목소리. `socSay()`(피드 교정 음성)·`srSpeak()`(시리얼로그, 0.8× 배속 유지)도 social MP3 → 서버 TTS → `sayTxt`/`srTTS`. 미리 만든 MP3는 무료·즉시라 그대로 먼저 쓴다. `socStop()`·시리얼로그 플레이어 `stop`이 `sayTok++`해서 늦게 도착한 서버 음성은 재생하지 않는다.
+- `privacy.html` 4-1-1 읽어주기 항목 추가. `sw.js` `VERSION = 'tgdaily-v171'`, `FILES`에 `./tts.js`.

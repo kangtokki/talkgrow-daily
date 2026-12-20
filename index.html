@@ -2771,6 +2771,7 @@ button.pressure:active{transform:translateY(1px)}
 <script src="social.js"></script>
 <script src="config.js"></script>
 <script src="ai.js" defer></script>
+<script src="tts.js" defer></script>
 <script>
 {
 // ================= data =================
@@ -4185,7 +4186,7 @@ function mineCard(x,noSay){
 }
 // 2모드 음성 플레이어: 🎧 멤버 음성(내 카드는 내 녹음) / ✨ 교정 음성(기기 TTS)
 let socAudio=new Audio(),socCur=null;
-function socStop(){if(socCur){const c=socCur;socCur=null;try{c.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}try{socAudio.pause()}catch(e){}}
+function socStop(){sayTok++;if(socCur){const c=socCur;socCur=null;try{c.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}try{socAudio.pause()}catch(e){}}
 function socVoice(g){
  let list=[];try{list=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang))}catch(e){}
  if(list.length)voices=list;
@@ -4982,11 +4983,27 @@ let SVIDX={};fetch('assets/voice/social/index.json').then(r=>r.ok?r.json():{}).t
 const vaudio=new Audio();let sayTok=0;
 function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}vaudio.pause()}
 function playUrl(url,fallback){const t=sayTok;let fb=false;const f=()=>{if(t===sayTok&&!fb){fb=true;fallback()}};vaudio.onerror=f;vaudio.src=url;vaudio.play().catch(e=>{if(e.name!=='AbortError')f()})}
+// 서버 읽어주기 (tts.js → Supabase tts-proxy → OpenAI TTS). 같은 문장은 서버·기기에 캐시돼 다시 과금되지 않는다.
+// 서버가 꺼져 있거나 실패하면 fallback(기기 목소리)으로. 다른 재생을 시작하거나 멈추면 sayTok이 바뀌어 늦게 온 음성은 버린다
+const ttsOn=()=>!!(window.TGTTS&&TGTTS.ready());
+function ttsTry(el,text,g,o){
+ if(!ttsOn())return false;
+ const t=++sayTok;o.btn&&o.btn.classList.add('busy');
+ TGTTS.get(text,g).then(url=>{if(t!==sayTok)return;
+   let fb=false;const f=()=>{if(t===sayTok&&!fb){fb=true;o.fallback()}};
+   el.onended=()=>{if(t===sayTok)o.done&&o.done()};el.onerror=f;el.src=url;
+   try{el.playbackRate=o.rate||1}catch(e){}
+   el.play().catch(e=>{if(e.name!=='AbortError')f()})})
+  .catch(()=>{if(t===sayTok)o.fallback()})
+  .finally(()=>o.btn&&o.btn.classList.remove('busy'));
+ return true}
+// 읽어주기 순서: 미리 만든 MP3 → 서버 TTS(tts-proxy) → 받아 둔 Kokoro → 기기 목소리
 function sayUS(text,voice,btn){
  stopSay();
  if(!voice){const h=vhash(text),g=st.voice==='m'?'m':'f';
   if(VIDX[h]){playUrl(`assets/voice/${g}/${h}.mp3`,()=>saySys(text));return}
   if(SVIDX[h]){playUrl(`assets/voice/social/${g}/${h}.mp3`,()=>saySys(text));return}
+  if(ttsTry(vaudio,text,g,{btn,fallback:()=>st.kokoro?kokSay(text,btn):saySys(text)}))return;
   if(st.kokoro){kokSay(text,btn);return}}
  saySys(text,voice)}
 // 피드·SeeReal·주간 리포트 읽어주기: social MP3 → 기기 목소리 (v81)
@@ -5001,6 +5018,7 @@ function socSay(text,g,done){
   socAudio.src=`assets/voice/social/${g==='m'?'m':'f'}/${h}.mp3`;
   socAudio.play().catch(e=>{if(e.name!=='AbortError')fb()});
   return}
+ if(ttsTry(socAudio,text,g==='m'?'m':'f',{done,fallback:()=>sayTxt(text,g,done)}))return;
  sayTxt(text,g,done)}
 const socSecs=text=>SVIDX[vhash(text)]||0;
 // Kokoro-82M (Apache-2.0)를 브라우저에서 돌린다. 설정에서 "자연스러운 목소리 받기"를 누른 사람만 (st.kokoro). 모델은 브라우저가 캐시한다
@@ -6692,6 +6710,7 @@ function srSpeak(text,g,rate,ondone){
   socAudio.play().catch(e=>{if(e.name!=='AbortError')srTTS(text,g,rate,ondone)});
   return true;
  }
+ if(ttsTry(socAudio,text,g==='m'?'m':'f',{rate,done:ondone,fallback:()=>srTTS(text,g,rate,ondone)}))return true;
  return srTTS(text,g,rate,ondone);
 }
 function srTTS(text,g,rate,ondone){
@@ -6718,7 +6737,7 @@ function srCtl(x,opt){
   bMode.classList.toggle('on',S.mode==='c');bMode.setAttribute('aria-pressed',String(S.mode==='c'));
   if(opt.badge){opt.badge.innerHTML=S.playing?IC.pause:IC.play;opt.badge.classList.toggle('on',S.playing)}
  };
- const stop=()=>{S.tok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}sync()};
+ const stop=()=>{S.tok++;sayTok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}sync()};
  const play=()=>{
   if(S.playing){stop();srActiveStop=null;return}
   srStopAll();
@@ -6918,7 +6937,7 @@ function srpCtl(c,big,pfill,ptime){
   bMode.querySelector('span').textContent=hasFix?(S.mode==='c'?'교정본':'원음'):'원음';
   big.innerHTML=S.playing?IC.pause:IC.play;big.classList.toggle('on',S.playing);big.setAttribute('aria-label',S.playing?'일시정지':'시리얼로그 30초 재생');
  };
- const stop=()=>{S.tok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}cancelAnimationFrame(raf);srActiveStop=null;sync()};
+ const stop=()=>{S.tok++;sayTok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}cancelAnimationFrame(raf);srActiveStop=null;sync()};
  const play=()=>{
   if(S.playing){stop();return}
   srStopAll();

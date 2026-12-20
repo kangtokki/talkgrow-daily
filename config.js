@@ -5,5 +5,6 @@ window.TG_CONFIG = {
   supabaseUrl: '',        // 예: https://abcdefghijklmnop.supabase.co
   supabaseAnonKey: '',    // Supabase → Project Settings → API Keys의 anon public (또는 publishable) 키
   aiEnabled: true,
+  ttsEnabled: true,       // 서버 읽어주기(tts-proxy). false면 미리 만든 MP3·기기 목소리만 쓴다
   freePerDay: 1           // 서버 FREE_PER_DAY와 같은 값 (남은 횟수 표시용)
 };
