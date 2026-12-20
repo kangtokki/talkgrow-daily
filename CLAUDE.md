@@ -631,3 +631,7 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **QA 도우미**: `tgDebug.revState()` · `tgDebug.cakeState()` · `tgDebug.makeCard()` · `tgDebug.qaFinals(arr)` · `tgDebug.qaStop()` 추가, `finishQa()`가 `reviewVisible·revText·revWords·revSpeed`를 돌려준다. `tests/nocert-test.html` 9/9 통과(빈·짧은 발화 경로 그대로).
 - **검증(로컬 390/375/360/344/320)**: 헤더 세로 중심 일치·오른쪽 끝 0px 오차, `+1분 더` 보임/클릭→`최대 2분 적용됨`·120초, 받아쓰기 수정→3버튼, 3초 광고 후 피드백, `.fco` 간격 8px·겹침 없음·잘림 없음, `음성 저장`·`다시 말하기` 없음, 문장 ▶/🔁/속도/라임 하이라이트, 2차 도전 힌트 2칩(`It was so much fun`, `I stayed home`)→`2차 · 30단어`·`+6단어`, 가로 넘침 0, 페이지 오류 0.
 - `sw.js` `VERSION = 'tgdaily-v172'` (v171 tts-proxy 커밋 위에 얹음).
+## v173 (2026-12-20, 은진님 — 서버 자동 백업)
+
+- **`.github/workflows/backup.yml`** `server-backup`: 매주 월·목 03:07(KST, cron `7 18 * * 0,3` UTC) + 수동 실행. PostgreSQL 17 `pg_dump -Fc -n public -n auth -n storage` → `tools/backup-storage.mjs`(Storage 버킷 전부, `tts-cache` 제외, `SKIP_BUCKETS`로 더 제외) → tar → `openssl enc -aes-256-cbc -pbkdf2 -iter 200000`(`BACKUP_PASSPHRASE`) → 아티팩트 `talkgrow-backup-YYYY-MM-DD` 90일. 저장소가 공개라 백업은 저장소 파일로 두지 않고 암호화한 아티팩트만. secrets `SUPABASE_DB_URL`(Session pooler)·`SUPABASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`·`BACKUP_PASSPHRASE`, 없으면 건너뜀. 주 2회 접속이라 무료 플랜 일시 중지도 막는다. 설정·복구 `docs/backup.md`.
+- `sw.js` `VERSION = 'tgdaily-v173'`(앱 화면 변경 없음).

@@ -101,6 +101,10 @@ supabase functions deploy tts-proxy
 - `config.js`에 `serverEnabled:false`를 넣으면 `TGAPI.ready()`가, `authEnabled:false`를 넣으면 `TGAUTH.ready()`가 false(비상 스위치, 없으면 켜짐).
 - index.html 연결: `config.js` 다음에 `<script src="auth.js" defer></script><script src="sync.js" defer></script><script src="api.js" defer></script>`, 마이 → 설정에 `로그인 · 계정` 줄(`TGAUTH.openSheet()`), `sw.js` `FILES`에 세 파일.
 
+## 자동 백업
+
+월·목 새벽 3시에 GitHub Actions가 DB + Storage를 받아 암호화해 90일 보관한다(`.github/workflows/backup.yml`, `tools/backup-storage.mjs`). 설정·복구는 `docs/backup.md`.
+
 ## 테스트
 
 ```bash

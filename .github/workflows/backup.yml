@@ -1,0 +1,85 @@
+# 주간 서버 백업 (docs/backup.md)
+# 월요일·목요일 새벽 3시(한국 시간)에 Supabase DB와 Storage 파일을 받아 암호화한 뒤 GitHub Actions 아티팩트로 90일 보관한다.
+# 저장소가 공개라서 백업은 저장소 파일로 올리지 않고, 비밀번호(BACKUP_PASSPHRASE)로 잠근 파일만 아티팩트로 남긴다.
+# 일주일에 두 번 DB에 접속하므로 무료 플랜의 "1주일 활동 없음 → 일시 중지"도 막아 준다.
+name: server-backup
+
+on:
+  schedule:
+    - cron: '7 18 * * 0,3'   # UTC 일·수 18:07 = 한국 월·목 03:07
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        id: chk
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::SUPABASE_DB_URL / BACKUP_PASSPHRASE 가 아직 없어서 건너뛰어요 (docs/backup.md)"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.skip != '1'
+
+      - name: Install PostgreSQL 17 client
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Dump database (public · auth · storage)
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges \
+            -n public -n auth -n storage -f out/db.dump
+          /usr/lib/postgresql/17/bin/pg_restore --list out/db.dump | grep -c "TABLE DATA" | xargs echo "tables with data:"
+          ls -la out
+
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.skip != '1' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        with:
+          node-version: '20'
+
+      - name: Download Storage files (except tts-cache)
+        if: steps.chk.outputs.skip != '1' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        run: node tools/backup-storage.mjs out/storage
+
+      - name: Pack and encrypt
+        if: steps.chk.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          STAMP=$(TZ=Asia/Seoul date +%Y-%m-%d)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          tar -czf backup.tgz -C out .
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -in backup.tgz -out "talkgrow-backup-$STAMP.tgz.enc"
+          rm -rf out backup.tgz
+          ls -la talkgrow-backup-*.enc
+
+      - uses: actions/upload-artifact@v4
+        if: steps.chk.outputs.skip != '1'
+        with:
+          name: talkgrow-backup-${{ env.STAMP }}
+          path: talkgrow-backup-*.tgz.enc
+          retention-days: 90
+          compression-level: 0
