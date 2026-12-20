@@ -70,7 +70,7 @@
     const m = meta();
     if (m.uid !== uid) { m.uid = uid; m.sigs = {}; m.stateHash = null; }
     m.sigs = m.sigs || {};
-    const all = await idbAll();
+    const all = (await idbAll()).filter(s => s && s.kind !== 'srdraft');
     let up = 0, del = 0;
     for (const s of all) {
       if (!s || s.id == null) continue;
@@ -149,7 +149,7 @@
     const m = meta();
     if (m.uid !== uid) { m.uid = uid; m.sigs = {}; m.stateHash = null; m.lastPush = null; }
     m.sigs = m.sigs || {};
-    const local = await idbAll();
+    const local = (await idbAll()).filter(s => s && s.kind !== 'srdraft');
     const have = new Set(local.map((s) => String(s.id)));
     // 먼저 id만 받아 비교하고(가볍게), 없는 것만 메타를 받는다 — 앱을 열 때마다 돌려도 부담이 작다
     const rows = [];

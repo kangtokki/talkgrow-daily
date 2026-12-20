@@ -1383,17 +1383,27 @@ body{padding-bottom:80px}
 </dialog>
 
 <!-- ===== v74 SeeReal · 시험 D-Day · 성적 배지 · 주간 리포트 · 보이스룸 ===== -->
-<dialog class="vdlg" id="srPre" aria-labelledby="srPreT">
+<dialog class="vdlg srpredlg" id="srPre" aria-labelledby="srPreT">
  <div class="vdh"><b id="srPreT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bolt"/></svg> SeeReal · 오늘의 순간</b><button class="minibtn" data-x="srPre">닫기</button></div>
  <div class="srpre" id="srPreShow"></div>
- <p class="srq">지금 이 순간을 30초 동안 영어로 말해 봐.<br>무엇이 보이고, 무슨 생각이 드나?</p>
- <button class="flink srhear" id="srPreHear" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-volume"/></svg> 질문 듣기</button>
- <div class="srvoice" role="group" aria-label="SeeReal 목소리 방식">
-  <button type="button" data-sv="ai" aria-pressed="true"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> AI 음성</b><small>기본</small></button>
-  <button type="button" data-sv="mine" aria-pressed="false"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 내 목소리</b><small>+<img class="hvcarrot cinl" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">1</small></button>
+ <div class="srseg srhow" role="group" aria-label="올리는 방식">
+  <button type="button" data-how="talk" aria-pressed="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 말로 하기</button>
+  <button type="button" data-how="text" aria-pressed="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 글로 쓰기</button>
  </div>
- <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더</p>
- <div class="rvbtns"><button class="btn ghost" id="srPreChange">다른 사진</button><button class="btn pri" id="srBegin"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 30초 말하기 시작</button></div>
+ <p class="srq" id="srPreQ">지금 이 순간을 영어로 말해 봐.<br>무엇이 보이고, 무슨 생각이 드나?</p>
+ <button class="flink srhear" id="srPreHear" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-volume"/></svg> 질문 듣기</button>
+ <div id="srTalkBox">
+  <div class="srvoice" role="group" aria-label="SeeReal 목소리 방식">
+   <button type="button" data-sv="ai" aria-pressed="true"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> AI 음성</b><small>기본</small></button>
+   <button type="button" data-sv="mine" aria-pressed="false"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 내 목소리</b><small>+<img class="hvcarrot cinl" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">1</small></button>
+  </div>
+  <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더</p>
+ </div>
+ <div id="srTxtBox" class="srtxtbox" hidden>
+  <textarea id="srTxt" rows="3" maxlength="280" placeholder="I'm on the bus and I can see…" aria-label="영어로 쓰기"></textarea>
+  <p class="srvhint" id="srTxtHint">소리 내기 힘든 곳에서 · 영어로 5단어 이상 쓰면 AI 음성이 읽어 줘</p>
+ </div>
+ <div class="srprebtns"><button class="btn ghost" id="srPreChange" type="button">다른 사진</button><button class="btn ghost" id="srDraftSave" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bookmark"/></svg> 임시저장</button><button class="btn pri" id="srBegin" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 15초 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
  <input type="file" id="srFileGal" accept="image/*" hidden>
 </dialog>
@@ -1401,14 +1411,15 @@ body{padding-bottom:80px}
  <button class="srpx" type="button" data-x="srPick" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
  <div class="srph-hero">
   <span class="srpk-logo"><img src="assets/rabbit/seereal.png" alt="" aria-hidden="true" draggable="false"></span>
-  <span class="srpk-kick">SEE · REAL · 30 SEC</span>
+  <span class="srpk-kick">SEE · REAL · 15–30 SEC</span>
   <h2 id="srPickT">시리얼로그<span>SeeReal Log</span></h2>
  </div>
  <ul class="srpk-lines" id="srPickSub">
-  <li><b>너의 오늘</b>을 30초로 들려줘</li>
+  <li><b>너의 오늘</b>을 15초나 30초로 들려줘</li>
   <li>친구들이랑 영어로 일상을 나눠 봐</li>
   <li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>하루 5장까지</small></li>
  </ul>
+ <div class="srdrafts" id="srDrafts" hidden></div>
  <div class="srpk-btns">
   <button class="srpickbtn live" id="srPickLive" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-cam"/></svg></span><span class="spt"><b>지금 찍기</b><small>바로 이 순간</small></span><span class="spa" aria-hidden="true"><svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>
   <button class="srpickbtn gal" id="srPickGal" type="button"><span class="spi" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-image"/></svg></span><span class="spt"><b>앨범에서 고르기</b><small>오늘 찍어 둔 사진</small></span><span class="spa" aria-hidden="true"><svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>
@@ -3833,11 +3844,18 @@ function ensureMatch(){
 // 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
 function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
- if(challengeReserved()){toast('예약한 챌린지는 취소할 수 없어 · 다음 주 월요일부터 같이 해!');return}
  if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감이야 · 밤 10시에 매칭되고, 월요일부터 다음 주 챌린지 예약을 받아!':'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
  const wk=nextWeekKey();
- tgConfirm({title:'다음 주 챌린지 예약',msg:'예약하면 취소할 수 없어.\n매칭되면 다음 주 월~일은 혼자 하기로 바꿀 수 없어.\n참가할래?',ok:'예약하기'}).then(ok=>{
+ if(challengeReserved()){
+  tgConfirm({title:'예약 취소',msg:'다음 주 챌린지 예약을 취소할까?\n일요일 밤 8시 전까지는 취소할 수 있어.',ok:'예약 취소',danger:true}).then(ok=>{
+   if(!ok||chPhase()!=='open')return;
+   c.reserve={week:wk,on:false};saveSt();
+   renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
+   toast('다음 주 챌린지 예약을 취소했어 · 다음 주는 혼자 하기야');
+  });return;
+ }
+ tgConfirm({title:'다음 주 챌린지 예약',msg:'일요일 밤 8시 전까지는 취소할 수 있어.\n밤 10시에 매칭되면 다음 주 월~일은 혼자 하기로 바꿀 수 없어.\n참가할래?',ok:'예약하기'}).then(ok=>{
   if(!ok||challengeReserved())return;
   c.reserve={week:wk,on:true};saveSt();
   renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
@@ -3848,12 +3866,12 @@ function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
  const rule=mk('p','chrule','월요일 시작 · 최소 주 5회 인증 · 최대 쉬기 2번 가능');
- const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명 · 예약 후 취소 불가 · 예약 안 하면 혼자 하기');
+ const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명 · 취소는 일요일 밤 8시 전까지 · 예약 안 하면 혼자 하기');
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
   b.setAttribute('aria-pressed',String(on));
   b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 다음 주 챌린지 예약 완료':' 다음 주 챌린지 참가 예약'));
-  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 취소 불가':'다음 주 챌린지 참가 예약 · 예약 후 취소 불가');
+  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소 (일요일 밤 8시 전까지)':'다음 주 챌린지 참가 예약');
   b.onclick=toggleChallengeReserve;
  }else{
   b.classList.add('state');b.disabled=true;
@@ -5284,7 +5302,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라');return}
-   cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[],target:null};
+   cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:15,takes:[],target:null};
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'Photo Journal',q:'Photo Journal',mode:st.mode,takes:[],target:tg};
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
  const isP=cur.kind==='photo'||cur.kind==='seereal';$('#sq').hidden=isP;$('#sph').hidden=!isP;$('#sq').textContent=isP?'':cur.q;
@@ -5342,8 +5360,8 @@ function record(){
  const mb=$('#miniBunny');if(mb)mb.innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'listen'});
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live');
- $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal 30초':(lenLabel(cur)+' 답변'+(cur.mode===60?' · 당근 +1':''));
- $('#extBtn').hidden=!(cur.kind!=='seereal'&&cur.mode===60);extReset();renderHintMemo();
+ $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal '+cur.mode+'초':(lenLabel(cur)+' 답변'+(cur.mode===60?' · 당근 +1':''));
+ $('#extBtn').hidden=!((cur.kind!=='seereal'&&cur.mode===60)||(cur.kind==='seereal'&&cur.mode===15));extReset();renderHintMemo();
  $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
  chunks=[];finals=[];interim='';heardVoice=false;
  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
@@ -5434,7 +5452,8 @@ function finish(){
    // v122: 상용화 최소 발화 기준 — 받아쓰기가 없거나 15단어 미만이면 미인증(당근·연속 0)
    // v140: 모든 녹음(데일리·SeeReal 포함)에서 받아쓰기가 비었거나(words 0) 15단어 미만이면 저장·완료·칭찬으로 넘어가지 않고 다시 시도 안내
    const words=(text.match(/[A-Za-z']+/g)||[]).length;
-   cur.words=words;cur.noCert=words<15;heardVoice=false;
+   cur.minW=cur.kind==='seereal'?8:15; // v192: SeeReal(15초 시작)은 8단어
+   cur.words=words;cur.noCert=words<cur.minW;heardVoice=false;
    stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking');
    if(cur.noCert){document.body.style.overflow='';openNoSpeech(cur,words);return}
    // 받아쓰기 final 결과 단위(말이 잠깐 멈춘 곳)를 문장 경계 후보로 같이 저장한다 (수정 요청 04 5.1 a)
@@ -5445,6 +5464,7 @@ function finish(){
      cur.takes.push({blob,mime,secs,text,segments,ts:Date.now()});
      sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);
      before.card=cardsOnFinish(text);harvestCheck(cur,text);
+     if(cur.draftId){dropSrDraft(cur.draftId);srDraftId=null;delete cur.draftId;persist(cur)}
      openSrSaved(cur,before);renderHome();return;
    }
    // v172: 저장·피드백 전에 받아쓰기 확인 & 수정 게이트를 먼저 연다 (Step 1)
@@ -5463,11 +5483,21 @@ function cancel(){
 function extReset(){
  const b=$('#extBtn');if(!b)return;
  b.disabled=false;b.classList.remove('done');
+ // v192: SeeReal은 15초 시작 → +15초 더 (30초까지, 당근은 그대로)
+ b.classList.toggle('srext',!!(cur&&cur.kind==='seereal'));
+ if(cur&&cur.kind==='seereal'){b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+15초 더</span>';b.setAttribute('aria-label','15초 더 말하기, 30초까지');return}
  // v173: 괄호 없이 — 흰 스티커 알약 왼쪽에 타이머 아이콘 + "+1분 더", 오른쪽에 크림색 당근 보상 칩
  b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span>';
  b.setAttribute('aria-label','+1분 더 말하기, 당근 +1');
 }
 function extendRecording(){
+ if(cur&&cur.kind==='seereal'&&cur.mode===15&&tickExtend){
+  cur.mode=30;cur.extended=true;tickExtend(15);
+  const b=$('#extBtn');b.disabled=true;b.classList.add('done');
+  b.innerHTML='<span class="extm"><span class="extchk"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span>30초로 연장됨</span>';
+  b.setAttribute('aria-label','30초로 연장됨');$('#clockSub').textContent='SeeReal 30초 · 연장됨';
+  toast('+15초 연장! 30초까지 말해 봐');return;
+ }
  if(!cur||cur.kind==='seereal'||cur.mode!==60||!tickExtend)return;
  cur.mode=120;cur.extended=true;tickExtend(60);
  const b=$('#extBtn');b.disabled=true;b.classList.add('done');
@@ -5631,8 +5661,9 @@ function openNoSpeech(s,words){
  const bn=mk('div','bn');bn.innerHTML=myRabbit(stageOf(carrotsTotal()),{mood:'sad',still:true});
  const h2=mk('h2',null,words===0?'인식된 문장이 없어. 영어로 한 번 더 말해 볼래?':'인식된 문장이 너무 짧아. 영어로 한 번 더 말해 볼래?');
  w.append(bn,h2);
- w.append(mk('p','svsub',words===0?'영어로 말한 소리가 받아쓰기에 잡히지 않았어. 조금 더 또렷하게, 한 문장부터 다시 말해 봐.':`들린 단어가 ${words}개야. 15단어(3문장) 이상 나오면 오늘 기록으로 남길 수 있어.`));
- if(words>0){const m=mk('div','shortmeter'),tm=mk('div','tm'),fl=mk('i');fl.style.width=Math.max(3,Math.min(100,Math.round(words/15*100)))+'%';tm.append(fl);m.append(tm,mk('b',null,words+' / 15단어'));w.append(m)}
+ const mw=(s&&s.minW)||15;
+ w.append(mk('p','svsub',words===0?'영어로 말한 소리가 받아쓰기에 잡히지 않았어. 조금 더 또렷하게, 한 문장부터 다시 말해 봐.':`들린 단어가 ${words}개야. ${mw}단어 이상 나오면 기록으로 남길 수 있어.`));
+ if(words>0){const m=mk('div','shortmeter'),tm=mk('div','tm'),fl=mk('i');fl.style.width=Math.max(3,Math.min(100,Math.round(words/mw*100)))+'%';tm.append(fl);m.append(tm,mk('b',null,words+' / '+mw+'단어'));w.append(m)}
  const tip=mk('p','nospeech-tip');tip.innerHTML=TGI('mic');tip.append(' 주변을 조금 조용하게 하고, 천천히 또렷하게 말해 봐.');w.append(tip);
  c.append(w);
  const go=$('#savedGo');go.textContent='다시 말하기';go.onclick=()=>retryNoSpeech(s);
@@ -6717,7 +6748,7 @@ function fillExamSel(sel,list,val){ if(!sel)return; sel.textContent='';
 const ddate = k => { const a=String(k||'').split('-').map(Number); return a[0]&&a[1]&&a[2] ? new Date(a[0],a[1]-1,a[2]) : null };
 function ddayOf(dateStr){ const d=ddate(dateStr); if(!d)return null; const t=ddate(todayKey()); return Math.round((d-t)/864e5) }
 const ddLabel = n => n===null||n===undefined ? '' : n===0 ? 'D-DAY' : n>0 ? 'D-'+n : 'D+'+(-n);
-const lenLabel = s => s&&s.kind==='seereal' ? 'SeeReal 30초' : modeLabel(s&&s.mode);
+const lenLabel = s => s&&s.kind==='seereal' ? (s.srHow==='text'?'SeeReal 글':'SeeReal '+(s.mode||30)+'초') : modeLabel(s&&s.mode);
 function refreshAll(){ renderHome(); if(tab==='feed')renderFeed(); if(tab==='words')renderWords() }
 
 // ---------- 시험 목표 & D-Day ----------
@@ -6870,6 +6901,8 @@ $('#bAward').onclick=()=>{
 
 // ---------- SeeReal 30초 ----------
 let srPhoto=null, srTarget=null, srVoiceMode='ai';
+let srHow='talk', srDur=15, srDraftId=null, srDrafts=[]; // v192
+const SR_DRAFT_MAX=5, SR_DRAFT_DAYS=7;
 // SR_MAX는 econ보다 먼저 쓰여서 위로 옮겼다 (v146)
 // v161: 지금 유효한(24시간 안) 내 시리얼로그만 센다 · 오늘 올린 장수는 하루 SR_MAX 한도용으로 따로 센다
 const srTodayAll=()=>sessions.filter(s=>s.kind==='seereal'&&s.takes&&s.takes.length&&isSrAlive(s)).sort((a,b)=>srStamp(a)-srStamp(b));
@@ -6921,9 +6954,10 @@ function renderSrEntry(){
  // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
  // v161: 시리얼로그는 올린 뒤 24시간 동안만 유효 — 남은 시간을 한 줄로 살짝 보여 준다
  const left=soon?srLeftLabel(srStamp(soon)):'';
- const sub=n<=0?'진짜 내 일상을 보고 30초 영어로 남기는 기록 · 24시간 유효':day>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`24시간 유효 · ${left}`;
+ const sub=n<=0?'진짜 내 일상을 보고 15~30초 영어로 남기는 기록 · 24시간 유효':day>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`24시간 유효 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
+ if(srDrafts.length)tx.append(mk('span','sre-draft','임시저장 '+srDrafts.length+'장'));
  b.append(ic,tx);
  if(n>0)b.append(mk('span','sre-cnt'+(day>=SR_MAX?' full':''),'✓ 완료'));
  b.append(mk('span','sre-arw','›'));
@@ -6992,7 +7026,7 @@ function renderLiveFeed(){
 function srGo(){
  const n=srUploadedToday();
  if(n>=SR_MAX){ openFeedTab('sr'); setTimeout(()=>toast(`오늘 SeeReal ${SR_MAX}장을 다 올렸어 · 내일 또 만나!`),80); return }
- srVoiceMode='ai'; syncSrVoice();
+ srVoiceMode='ai'; srHow='talk'; srDraftId=null; const ta=$('#srTxt'); if(ta)ta.value=''; syncSrVoice();
  openSrPick();
 }
 // v127: 콕 찌르기 버튼 (미업로드 카드·뷰어 공용) — 자체 SVG 아이콘 + 당근 오렌지 스티커 버튼
@@ -7553,11 +7587,12 @@ function openSrPlayer(id){
 let srSrc='live';
 const closeDlg=id=>{const d=document.getElementById(id);if(!d)return;if(d.close)d.close();else d.removeAttribute('open')};
 function openSrPick(){
+  renderSrDrafts();
   const d=$('#srPick'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
 function showSrPre(){
  if(!srPhoto)return;
- syncSrVoice();
+ syncSrVoice(); syncSrPre();
  const show=$('#srPreShow'); show.textContent='';
  const mt=mk('div','matt'), im=new Image(); im.src=srPhoto.url; im.alt='오늘의 순간 사진'; mt.append(im);
  mt.append(mk('div','cap',new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
@@ -7583,11 +7618,86 @@ $('#srEntry')&&($('#srEntry').onclick=()=>openFeedTab('sr'));
 $('#srPreChange').onclick=()=>{closeDlg('srPre');openSrPick()};
 $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
 $('#srBegin').onclick=()=>{
+ if(srHow==='text'){srPostText();return}
+ if(srUploadedToday()>=SR_MAX){toast(`오늘 SeeReal ${SR_MAX}장을 다 올렸어 · 임시저장해 두고 내일 올려 줘`);return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
  closeDlg('srPre');
  srTarget=null; srRecord();
 };
 async function srRecord(){ pmode='q'; await startFlow(false,true,'seereal') }
+// ---- v192: 15초/30초 · 글로 쓰기 · 임시저장 ----
+const enWords=t=>(String(t||'').match(/[A-Za-z']+/g)||[]).length;
+function syncSrPre(){
+ document.querySelectorAll('.srhow button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.how===srHow)));
+ const tx=srHow==='text';
+ $('#srTalkBox').hidden=tx; $('#srTxtBox').hidden=!tx;
+ const q=$('#srPreQ'); q.textContent=''; q.append(tx?'지금 이 순간을 영어로 2~3문장 써 봐.':'지금 이 순간을 15초 동안 영어로 말해 봐.',mk('br'),'무엇이 보이고, 무슨 생각이 드나?');
+ const b=$('#srBegin'); b.innerHTML=TGI(tx?'pen':'mic'); b.append(document.createTextNode(tx?' 글로 올리기':' 15초 말하기 시작'));
+ syncSrTxt();
+}
+function syncSrTxt(){
+ const h=$('#srTxtHint'),n=enWords($('#srTxt').value); if(!h)return;
+ h.textContent=n?`영어 ${n}단어 · ${n<5?'5단어 이상 써 줘':'AI 음성이 읽어 줘'}`:'소리 내기 힘든 곳에서 · 영어로 5단어 이상 쓰면 AI 음성이 읽어 줘';
+ h.classList.toggle('ok',n>=5);
+}
+document.querySelectorAll('.srhow button').forEach(b=>b.onclick=()=>{srHow=b.dataset.how;syncSrPre();if(srHow==='text')setTimeout(()=>$('#srTxt').focus(),50)});
+$('#srTxt').addEventListener('input',syncSrTxt);
+function srPostText(){
+ if(!srPhoto){toast('사진을 먼저 골라');return}
+ if(srUploadedToday()>=SR_MAX){toast(`오늘 SeeReal ${SR_MAX}장을 다 올렸어 · 임시저장해 두고 내일 올려 줘`);return}
+ const text=$('#srTxt').value.replace(/\s+/g,' ').trim(),n=enWords(text);
+ if(n<5){toast('영어로 5단어 이상 써 줘');$('#srTxt').focus();return}
+ const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
+ const secs=Math.max(5,Math.min(30,Math.round(n/2.3))),now=Date.now();
+ const segs=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const s={mission:'',id:'s'+now,date:todayKey(),ts:now,qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'gallery',srVoice:'ai',srHow:'text',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:secs<=15?15:30,
+  takes:[{blob:null,mime:'',secs,text,segments:segs,ts:now,typed:true}],words:n,noCert:false,target:null};
+ sessions=[s,...sessions];persist(s);
+ before.card=cardsOnFinish(text);harvestCheck(s,text);
+ if(srDraftId){dropSrDraft(srDraftId);srDraftId=null}
+ $('#srTxt').value='';closeDlg('srPre');
+ openSrSaved(s,before);renderHome();
+}
+function srDraftAge(d){const k=d.date||todayKey(),t=todayKey();if(k===t)return '오늘';if(k===key(dayAgo(1)))return '어제';const[,m,dd]=k.split('-').map(Number);return `${m}월 ${dd}일`}
+function saveSrDraft(){
+ if(!srPhoto){toast('사진을 먼저 골라');return}
+ if(!srDraftId&&srDrafts.length>=SR_DRAFT_MAX){toast(`임시저장은 ${SR_DRAFT_MAX}장까지야 · 먼저 하나 올리거나 지워 줘`);return}
+ const id=srDraftId||('srd-'+Date.now()),old=srDrafts.find(x=>x.id===id);
+ const d={id,kind:'srdraft',date:old?old.date:todayKey(),ts:Date.now(),photo:srPhoto.blob,srSrc:srSrc||'gallery',mode:15,how:srHow,text:$('#srTxt').value.trim()};
+ srDrafts=[d,...srDrafts.filter(x=>x.id!==id)];
+ idb.put(d).catch(()=>toast('임시저장을 기기에 저장하지 못했어'));
+ srDraftId=null;$('#srTxt').value='';closeDlg('srPre');
+ renderSrEntry();
+ toast(`임시저장했어 · 시리얼로그 + 에서 이어서 올려 (${SR_DRAFT_DAYS}일 보관)`,3200);
+}
+function dropSrDraft(id){srDrafts=srDrafts.filter(x=>x.id!==id);idb.del(id).catch(()=>{});renderSrEntry()}
+function openSrDraft(d){
+ closeDlg('srPick');
+ if(srPhoto&&srPhoto.url)URL.revokeObjectURL(srPhoto.url);
+ srPhoto={blob:d.photo,url:URL.createObjectURL(d.photo)};srSrc=d.srSrc||'gallery';
+srHow=d.how==='text'?'text':'talk';srDraftId=d.id;srVoiceMode='ai';
+ $('#srTxt').value=d.text||'';
+ showSrPre();
+}
+function renderSrDrafts(){
+ const box=$('#srDrafts');if(!box)return;box.textContent='';
+ box.hidden=!srDrafts.length;if(!srDrafts.length)return;
+ const h=mk('p','srdh');h.innerHTML=TGI('bookmark');h.append(` 임시저장 ${srDrafts.length}`,mk('small',null,`이어서 올리기 · ${SR_DRAFT_DAYS}일 보관`));box.append(h);
+ const row=mk('div','srdrow');
+ srDrafts.slice().sort((a,b)=>b.ts-a.ts).forEach(d=>{
+  const it=mk('div','srdit'),b=mk('button','srdth');b.type='button';
+  const im=new Image();im.src=URL.createObjectURL(d.photo);im.alt='';b.append(im);
+  if(d.how==='text'&&d.text)b.append(mk('span','srdtag','글'));
+  b.append(mk('span','srdage',srDraftAge(d)));
+  b.setAttribute('aria-label',`${srDraftAge(d)} 임시저장한 사진 이어서 올리기`);
+  b.onclick=()=>openSrDraft(d);
+  const x=mk('button','srdx');x.type='button';x.setAttribute('aria-label','임시저장 지우기');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+  x.onclick=()=>tgConfirm({title:'임시저장 지우기',msg:'이 사진을 임시저장에서 지울까?',ok:'지우기',danger:true}).then(ok=>{if(ok){dropSrDraft(d.id);renderSrDrafts()}});
+  it.append(b,x);row.append(it);
+ });
+ box.append(row);
+}
+$('#srDraftSave').onclick=saveSrDraft;
 function openSrSaved(s,before){
  // v128: 내 목소리로 올린 첫 SeeReal은 당근 +1 (하루 1회 · 당근 인플레이션 방지)
  if(s.srVoice==='mine'){
@@ -8281,7 +8391,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -11310,6 +11420,40 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 #vFeed .cmode .sw.lock{background:#F6EFDE;color:#565048;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;gap:5px;font-size:12px;padding:0 12px}
 #vFeed .cmode .sw.lock svg{width:13px;height:13px}
 .solonote{margin:10px 0 4px;font-size:12.5px;line-height:1.45;color:#6E6556;font-weight:600;word-break:keep-all}
+/* v192 SeeReal 15/30초 · 글로 쓰기 · 임시저장 · 시트 잘림 */
+#srPre{max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;margin:auto}
+#srPre .vdh{position:sticky;top:-20px;z-index:3;background:#fff;padding-top:2px}
+#srPre .srpre .matt{max-width:min(190px,42vw)}
+@media (max-height:760px){#srPre .srpre .matt{max-width:150px}}
+#srPre .srq{margin:8px 0 0}
+.srseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#F3ECE0;border:1.5px solid #111827;margin:12px 0 0}
+.srseg button{border:0;border-radius:999px;min-height:36px;font-size:13.5px;font-weight:800;color:#6E6556;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.srseg button .tgi{width:15px;height:15px}
+.srseg button[aria-pressed=true]{background:#fff;color:#111827;box-shadow:inset 0 0 0 1.5px #111827,0 2px 0 #111827}
+.srdur{width:min(220px,100%);margin:10px auto 0}
+.srtxtbox{margin-top:10px}
+.srtxtbox textarea{width:100%;box-sizing:border-box;border:1.5px solid #111827;border-radius:14px;padding:11px 12px;font:600 15px/1.45 var(--font);color:#111827;background:#FFFDF7;resize:vertical;min-height:84px}
+.srtxtbox textarea:focus{outline:2px solid #2453D6;outline-offset:1px}
+.srtxtbox .srvhint{margin-top:6px}
+.srtxtbox .srvhint.ok{color:#2453D6}
+.srprebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.srprebtns #srBegin{grid-column:1/-1;min-height:52px;font-size:16px}
+.srprebtns .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.srprebtns .btn .tgi{width:16px;height:16px}
+.srdrafts{margin:0 18px 14px;padding:10px 12px;border:1.5px solid #111827;border-radius:16px;background:#fff;box-shadow:0 2px 0 #111827}
+.srdh{display:flex;align-items:center;gap:5px;margin:0 0 8px;font-size:13.5px;font-weight:800;color:#111827}
+.srdh .tgi{width:15px;height:15px}
+.srdh small{margin-left:auto;font-size:11px;font-weight:700;color:#8C8576}
+.srdrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.srdit{position:relative;flex:none}
+.srdth{position:relative;display:block;width:64px;height:80px;padding:0;border:1.5px solid #111827;border-radius:10px;overflow:hidden;background:#F3ECE0}
+.srdth img{width:100%;height:100%;object-fit:cover;display:block}
+.srdage{position:absolute;left:3px;bottom:3px;padding:1px 5px;border-radius:999px;background:rgba(17,24,39,.72);color:#fff;font-size:9.5px;font-weight:800}
+.srdtag{position:absolute;left:3px;top:3px;padding:1px 5px;border-radius:999px;background:#C8FF3D;color:#111827;font-size:9.5px;font-weight:900;border:1px solid #111827}
+.srdx{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:1.5px solid #111827;background:#fff;display:grid;place-items:center;padding:0}
+.srdx svg{width:11px;height:11px;fill:none;stroke:#111827;stroke-width:2.6;stroke-linecap:round}
+.sre-draft{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#F3ECE0;color:#565048;font-size:10.5px;font-weight:800;width:max-content}
+#session #extBtn.srext{margin-top:14px}
 </style>
 </body>
 </html>
