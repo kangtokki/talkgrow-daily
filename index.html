@@ -3816,7 +3816,7 @@ function ensureMatch(){
 // 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
 function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
- if(chPhase()!=='open'){toast('이번 주 예약은 마감됐어 · 밤 10시에 매칭돼');return}
+ if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감 시간이야 · 밤 10시에 매칭되고, 월요일 0시부터 다시 예약할 수 있어':'다음 예약은 월요일 0시에 열려 · 일요일 밤 8시 전까지 눌러 줘');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
  const wk=nextWeekKey(),on=!(c.reserve&&c.reserve.week===wk&&c.reserve.on);
  c.reserve={week:wk,on};saveSt();
@@ -3844,6 +3844,13 @@ function challengeReserveRow(){
   b.append(document.createTextNode(ph==='closed'?(on?' 예약 완료 · 밤 10시 매칭':' 이번 주 예약 마감 · 밤 10시 매칭'):' 이번 주 예약 마감 · 다음 주에 만나'));
  }
  box.append(rule,sub,b);
+ // v181: 마감 중에는 언제 매칭되고 언제 다시 누르면 되는지 알려 준다
+ if(ph!=='open'){
+  const t=ph==='closed'
+   ?(on?'오늘 밤 10시에 매칭 결과가 여기에 떠 · 월요일부터 시작':'일요일 밤 8~10시는 예약 마감 시간이야 · 다음 예약은 월요일 0시부터 일요일 밤 8시 전까지 눌러 줘')
+   :'다음 예약은 월요일 0시에 열려 · 일요일 밤 8시 전까지 눌러 줘';
+  box.append(mk('p','chwhen',t));
+ }
  return box;
 }
 function setChallenge(on){st.social.challenge=Object.assign({on:true},st.social.challenge);st.social.challenge.on=!!on;saveSt();renderFeed();renderHome();renderFriendPill();toast(on?'주간 랜덤 챌린지에 참여했어 · 참여 인원 2~5명이 랜덤으로 매칭돼':'혼자 모드로 바꿨어 · 압박 없이 내 기록만 봐')}
@@ -11084,6 +11091,9 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .prof .brandbar .bell,.prof .bell{background:#fff;border:1.5px solid #141824;box-shadow:0 3px 0 #141824;border-radius:50%;color:#141824}
 .prof .bell .i.bellic{width:20px;height:20px;fill:none;stroke:#141824;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .prof .bell:active{transform:translateY(2px);box-shadow:0 1px 0 #141824}
+
+/* v181 예약 마감 안내 */
+.chres .chwhen{margin:2px 0 0;font-size:11.5px;line-height:1.45;font-weight:700;color:#565048;text-align:center;word-break:keep-all}
 </style>
 </body>
 </html>
