@@ -1,4 +1,4 @@
-# 5인 베타 서버 (2026-12-20)
+# 베타 서버 (2026-12-20 · 10명 실사용 대비)
 
 `index.html`은 아직 건드리지 않았다. 서버(Supabase)와 클라이언트 모듈 `api.js`만 준비돼 있고, 화면 연결은 다음 단계다.
 
@@ -9,10 +9,14 @@
 | `supabase/migrations/20261220000000_beta_core.sql` | 프로필, 데일리 말하기, 시리얼로그(24시간), 당근 장부(영구), 주간 랜덤 챌린지, Storage 버킷·정책, pg_cron |
 | `supabase/functions/cron/` | 정기 작업 Edge Function: `expire`(시리얼로그 파일 정리) · `match` · `settle` |
 | `supabase/functions/correct/` | AI 교정 (수정 요청 06, 그대로) |
+| `supabase/migrations/20261221000000_accounts_sync.sql` | 로그인 기록 이어 가기: `user_state`(앱 상태), `session_backups`(세션), Storage `backup`, 남용 상한, `beta_stats()`, 계정 삭제용 파일 목록 |
+| `supabase/functions/account/` | 계정 삭제 Edge Function (앱스토어 규칙) |
+| `auth.js` | 로그인 `window.TGAUTH` — Apple/Google, 익명 계정에 붙여 같은 id로 이어 가기, 자체 로그인 시트 |
+| `sync.js` | 기기 ↔ 서버 기록 동기화 `window.TGSYNC` (녹음·사진 포함) |
 | `api.js` | 브라우저 모듈 `window.TGAPI` (index.html에는 아직 안 붙임) |
 | `ai.js` | `window.TGAI`에 `client`·`session`만 더 내보낸다 (api.js가 같은 익명 계정을 쓰도록) |
 | `tests/sql/` | `run.sh` + `shim.sql`(로컬 Supabase 흉내) + `beta_core_test.sql` (53개 확인) |
-| `tests/api.test.mjs` | api.js 단위 테스트 (`node --test`) |
+| `tests/api.test.mjs`, `tests/auth.test.mjs`, `tests/sync.test.mjs` | 모듈 테스트 (`node --test`, sync는 `npm i --no-save fake-indexeddb`) |
 
 ## 규칙 (서버가 정한다)
 
@@ -29,30 +33,90 @@
   - 하루 정산: **매일 00:05 KST** `challenge_settle()` — 어제 인증 → `done`, 안 했으면 그 주 쉬기(`rest`+`auto`) 2번 안에서 `auto`, 다 썼으면 `fail`.
   - 쉬기 `challenge_rest` (인증한 날은 `already_done`, 3번째는 `rest_limit`), 콕 `poke` (같은 그룹·안 한 사람·하루 1번).
 
+## 로그인 (Apple / Google)
+
+- 처음엔 지금처럼 익명 계정. 로그인 시트(`TGAUTH.openSheet()`)에서 Apple/Google을 누르면 **익명 계정에 그 계정을 붙인다**(`linkIdentity`) → user id가 그대로라 서버에 쌓인 것(AI 횟수·당근·챌린지)이 이어진다.
+- 그 Apple/Google이 이미 다른 기기에서 만든 계정이면 서버가 `identity_already_exists`로 돌려보내고, `auth.js`가 그 계정으로 로그인으로 바꾼다.
+- 로그인 직후 `TGSYNC.afterLogin()`: 서버 세션을 내려받아 이 기기와 **합집합**으로 합치고, 이 기기 것을 올리고, 바뀐 게 있으면 한 번 새로고침.
+- 앱 상태(지갑·샵·단어장 등 `tgdaily-v1`)는 한 덩어리라 합칠 수 없어 하나를 고른다: 이 기기에 기록이 없으면 서버 것, 다른 기기가 나중에 더 많은 기록으로 올렸으면 서버 것, 아니면 이 기기 것. 당근·연속은 세션에서 다시 계산되므로 세션이 합쳐지면 같이 맞춰진다.
+- 로그인한 뒤에는 앱을 열 때 합치고, 5분마다·화면을 떠날 때 올린다. 다른 기기가 더 많은 기록으로 올린 상태는 덮어쓰지 않는다.
+- 로그아웃: 이 기기 기록은 남는다(선택하면 지움). 계정 삭제: 서버 기록·파일·계정 모두 삭제(Edge Function `account`).
+- 리다이렉트는 PKCE(`?code=`)라서 앱의 `#home` 해시 주소와 섞이지 않는다. 돌아오면 원래 보던 화면 해시로 돌아간다.
+
+### 운영자 준비 (한 번)
+
+1. **Google**: Google Cloud Console → API 및 서비스 → OAuth 동의 화면(외부, 앱 이름 TalkyGrow) → 사용자 인증 정보 → OAuth 클라이언트 ID(웹 애플리케이션). 승인된 리디렉션 URI에 `https://<ref>.supabase.co/auth/v1/callback`. 테스트 중에는 동의 화면을 "테스트" 상태로 두고 10명의 Gmail을 테스트 사용자로 추가하면 심사 없이 된다.
+2. **Apple** (Apple Developer 계정 필요): Identifiers에서 Services ID 만들기 → Sign in with Apple 켜고 도메인 `<ref>.supabase.co`, Return URL `https://<ref>.supabase.co/auth/v1/callback` → Keys에서 Sign in with Apple 키(.p8) 만들기 → Supabase가 안내하는 대로 client secret을 만든다. **Apple client secret은 6개월마다 다시 만들어야 한다**(달력에 적어 두기).
+3. **Supabase 대시보드** → Authentication
+   - Providers: Google·Apple 켜고 위 값 넣기, **Anonymous sign-ins 켜기**
+   - URL Configuration: Site URL `https://kangtokki.github.io/talkgrow-daily/`, Redirect URLs에 같은 주소(+ `http://localhost:8000/`)
+   - **Manual linking 켜기** (익명 → Apple/Google 연결에 필요)
+4. 비밀값(.p8, Google secret)은 대시보드에만 넣는다. 채팅·GitHub에 붙이지 않는다.
+
+### 주의
+
+- 아이폰 **홈 화면에 추가한 앱**(PWA)에서 Google/Apple 로그인을 하면 Safari로 넘어갔다가 앱이 아닌 Safari 쪽에 로그인이 남는 경우가 있다. 10명 테스트 전에 운영자 폰에서 꼭 한 번 확인하고, 문제가 있으면 처음 로그인은 Safari 탭에서 하도록 안내한다(로그인 뒤 기록은 서버에 있으니 앱에서 다시 로그인하면 그대로 내려온다).
+- Capacitor 앱(ios/)은 OAuth가 앱으로 돌아오게 딥 링크 작업이 더 필요하다(앱 단계에서).
+
+## 10명 실사용 대비
+
+- **상한**: 하루 말하기 60개(`talk_limit`), 시리얼로그 하루 5장, 세션 백업 5000개(`backup_limit`), 앱 상태 1MB, 세션 메타 256KB, 파일 15MB(backup)·10MB(talk-audio·seereal), AI 교정 1인 하루 무료 1회 + 서비스 하루 상한(`DAILY_CAP`).
+- **부하 확인(로컬 Postgres 16)**: 10명이 동시에 보드·당근·시리얼로그 읽기 80% + 백업·상태 쓰기 20%를 20초 동안 → 약 1,700건/초, 평균 6ms, 실패 0. 10명 실사용은 초당 1건도 안 되는 양이라 무료 플랜 공유 CPU에서도 여유가 크다.
+- **무료 플랜 한계**: DB 500MB, 파일 1GB, **1주일 동안 활동이 없으면 일시정지**, **자동 백업 없음**. 녹음 1분이 대략 0.2~0.5MB라 10명이 하루 1~2개씩이면 한 달 100~300MB → 파일 1GB는 몇 달 안에 찬다. 실사용이 길어지거나 백업이 필요하면 Pro로 올린다.
+- **현황 보기**: SQL 편집기에서 `select beta_stats();` (사용자 수, 오늘·이번 주 말한 사람, 시리얼로그, 백업, 파일 수, 챌린지 인원).
+- **자동 정리**: 시리얼로그 파일은 `cron expire`가 지운다. 사용자가 지운 세션은 `sync.js`가 서버 백업에서도 지운다.
+
 ## 배포 (운영자)
 
 ```bash
 supabase link --project-ref <ref>
-supabase db push                                   # 두 마이그레이션
+supabase db push                                   # 마이그레이션 3개
 supabase secrets set CRON_SECRET=<긴 임의 문자열>     # 채팅·GitHub에 붙이지 않는다
 supabase functions deploy cron --no-verify-jwt
+supabase functions deploy account
+supabase functions deploy correct
 ```
 
 - pg_cron이 켜진 프로젝트면 매칭·정산은 마이그레이션이 자동으로 예약한다(`cron.job`에 `tg-challenge-match`, `tg-challenge-settle`). 꺼져 있으면 대시보드 → Integrations → Cron에서 켜고 `db push`를 다시 하거나, 아래 `cron` 함수를 같은 시각에 부른다.
 - 시리얼로그 파일 정리: 대시보드 Cron에서 10분마다 `POST https://<ref>.supabase.co/functions/v1/cron`, 머리 `x-cron-secret: <CRON_SECRET>`, 몸 `{"task":"expire"}`.
 - 서버에 받아쓰기·사진을 저장하게 되므로 **앱에서 켜기 전에 `privacy.html`을 고친다.**
-- `config.js`에 `serverEnabled:false`를 넣으면 `TGAPI.ready()`가 false(비상 스위치, 없으면 켜짐).
+- `config.js`에 `serverEnabled:false`를 넣으면 `TGAPI.ready()`가, `authEnabled:false`를 넣으면 `TGAUTH.ready()`가 false(비상 스위치, 없으면 켜짐).
+- index.html 연결: `config.js` 다음에 `<script src="auth.js" defer></script><script src="sync.js" defer></script><script src="api.js" defer></script>`, 마이 → 설정에 `로그인 · 계정` 줄(`TGAUTH.openSheet()`), `sw.js` `FILES`에 세 파일.
 
 ## 테스트
 
 ```bash
 # Postgres 16이 있으면 (로컬 Supabase 없이)
 PGHOST=... PGPORT=... PGUSER=postgres bash tests/sql/run.sh   # → ALL BETA CORE TESTS PASSED
-node --test tests/api.test.mjs
-deno test supabase/functions/cron/core_test.ts supabase/functions/correct/core_test.ts
+node --test tests/api.test.mjs tests/auth.test.mjs
+npm i --no-save fake-indexeddb && node --test tests/sync.test.mjs
+deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts
 ```
 
-## index.html에 붙일 인터페이스 (`window.TGAPI`)
+## index.html에 붙일 인터페이스
+
+### 로그인 `window.TGAUTH`
+
+```js
+TGAUTH.ready() → boolean
+TGAUTH.user() → Promise<{id, guest, provider:'apple'|'google'|null, providers, email, name} | null>
+TGAUTH.openSheet() → 로그인/내 계정 시트를 띄운다 (Apple·Google 버튼, 지금 백업, 로그아웃, 계정 삭제)
+TGAUTH.signIn('apple'|'google')        // 페이지가 넘어갔다가 돌아온다
+TGAUTH.signOut({clearLocal?})
+TGAUTH.deleteAccount({clearLocal?})
+TGAUTH.onChange((event, user) => …)    // 'LOGIN' | 'SIGNED_IN' | 'SIGNED_OUT' | 'USER_UPDATED' | 'ERROR'
+```
+
+### 동기화 `window.TGSYNC` (로그인했을 때만 동작, 실패는 조용히)
+
+```js
+TGSYNC.push() → Promise<{uploaded, deleted, sessions}>
+TGSYNC.pull() → Promise<{restored, server, local, state:'server'|'local'}>
+TGSYNC.afterLogin() → pull + push + 필요하면 새로고침 (auth.js가 부른다)
+TGSYNC.status() → {uid, lastPush, lastPull, backedUp, needPull}
+```
+
+### 서버 기능 `window.TGAPI`
 
 실패는 모두 `Error`에 `reason`: `off offline auth sr_limit closed rest_limit already_done not_in_group no_challenge failed`. 서버가 꺼져 있어도 앱은 지금처럼 기기 기록으로 돈다 — 호출은 `.catch()`로 감싼다.
 

@@ -18,7 +18,7 @@ create or replace function storage.foldername(name text) returns text[] language
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 alter table storage.objects enable row level security;
 grant usage on schema storage, public to anon, authenticated, service_role;
-grant select, insert, delete on storage.objects to authenticated;
+grant select, insert, update, delete on storage.objects to authenticated;
 create or replace function public.tg_assert(ok boolean, msg text) returns void language plpgsql as $$
 begin if ok is not true then raise exception 'ASSERT FAILED: %', msg; end if; raise notice 'ok - %', msg; end $$;
 grant execute on function public.tg_assert(boolean, text) to public;

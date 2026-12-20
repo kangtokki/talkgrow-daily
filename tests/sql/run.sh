@@ -10,4 +10,4 @@ $P -f tests/sql/shim.sql >/dev/null 2>&1
 for f in supabase/migrations/*.sql; do $P -f "$f" 2>&1 | grep -v NOTICE || true; done
 # 실제 Supabase처럼 service_role은 모든 표를 다룬다
 $P -c "grant all on all tables in schema public to service_role; grant all on all sequences in schema public to service_role" 
-PGOPTIONS= $P -f tests/sql/beta_core_test.sql 2>&1 | grep -E 'ok -|ASSERT|ERROR|PASSED' | sed 's/^psql:[^ ]* NOTICE:  //'
+for t in tests/sql/*_test.sql; do echo "== $t"; $P -f "$t" 2>&1 | grep -E 'ok -|ASSERT|ERROR|PASSED' | sed 's/^psql:[^ ]* NOTICE:  //'; done

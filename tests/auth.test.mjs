@@ -1,0 +1,78 @@
+// auth.js 테스트 (가짜 Supabase). 실행: node --test tests/auth.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const mkStore = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+globalThis.window = globalThis;
+window.TG_CONFIG = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'anon' };
+globalThis.location = { search: '', hash: '#home', origin: 'https://kangtokki.github.io', pathname: '/talkgrow-daily/', href: 'https://kangtokki.github.io/talkgrow-daily/#home' };
+globalThis.history = { replaceState: (_a, _b, url) => { history.last = url; } };
+globalThis.sessionStorage = mkStore();
+new Function(readFileSync(new URL('../auth.js', import.meta.url), 'utf8'))();
+const A = window.TGAUTH;
+
+function fakeSb(sessionUser) {
+  const log = [];
+  let sess = sessionUser ? { user: sessionUser, access_token: 't' } : null;
+  return {
+    log,
+    auth: {
+      getSession: async () => ({ data: { session: sess } }),
+      signInAnonymously: async () => { log.push('anon'); sess = { user: { id: 'anon1', is_anonymous: true, identities: [] } }; return { data: { session: sess }, error: null }; },
+      linkIdentity: async (o) => { log.push('link ' + o.provider + ' ' + o.options.redirectTo); return { data: {}, error: null }; },
+      signInWithOAuth: async (o) => { log.push('oauth ' + o.provider); return { data: {}, error: null }; },
+      signOut: async () => { log.push('out'); sess = null; return { error: null }; },
+    },
+    set(u) { sess = { user: u, access_token: 't' }; },
+  };
+}
+
+test('shape: 익명 / Google 계정', () => {
+  assert.equal(A._test.shape({ id: 'a', is_anonymous: true, identities: [] }).guest, true);
+  const u = A._test.shape({ id: 'b', email: 'e@x.com', identities: [{ provider: 'google' }], user_metadata: { full_name: 'EJ' } });
+  assert.deepEqual([u.guest, u.provider, u.name], [false, 'google', 'EJ']);
+});
+
+test('signIn: 익명이면 linkIdentity(같은 user id로 이어 가기), 세션 없으면 signInWithOAuth', async () => {
+  const sb = fakeSb({ id: 'anon1', is_anonymous: true, identities: [] });
+  A._test.inject(sb);
+  await A.signIn('apple');
+  assert.deepEqual(sb.log, ['link apple https://kangtokki.github.io/talkgrow-daily/']);
+  assert.equal(JSON.parse(sessionStorage.getItem('tgdaily-auth-intent')).from, 'link');
+  const sb2 = fakeSb(null); A._test.inject(sb2);
+  await A.signIn('google');
+  assert.deepEqual(sb2.log, ['oauth google']);
+  await assert.rejects(A.signIn('kakao'), (e) => e.reason === 'provider');
+});
+
+test('돌아왔을 때: 이미 다른 계정에 붙은 Apple/Google이면 그 계정으로 로그인으로 바꾼다', async () => {
+  const sb = fakeSb({ id: 'anon1', is_anonymous: true, identities: [] });
+  A._test.inject(sb);
+  sessionStorage.setItem('tgdaily-auth-intent', JSON.stringify({ provider: 'google', from: 'link', hash: '#feed' }));
+  location.search = '?error=server_error&error_code=identity_already_exists&error_description=Identity+is+already+linked';
+  const r = await A.handleRedirect();
+  assert.equal(r.switching, true);
+  assert.deepEqual(sb.log, ['oauth google']);
+  assert.equal(history.last, '/talkgrow-daily/#feed', '주소에서 오류·코드를 지우고 원래 화면으로');
+});
+
+test('돌아왔을 때: 성공하면 LOGIN 알림 + 동기화', async () => {
+  const sb = fakeSb({ id: 'u1', is_anonymous: false, identities: [{ provider: 'google' }] });
+  A._test.inject(sb);
+  let synced = null, ev = null;
+  window.TGSYNC = { afterLogin: async (u) => { synced = u.id; } };
+  const off = A.onChange((e) => { ev = e; });
+  location.search = '?code=abc';
+  const r = await A.handleRedirect();
+  off();
+  assert.deepEqual([r.user.id, synced, ev], ['u1', 'u1', 'LOGIN']);
+  location.search = '';
+  assert.equal(await A.handleRedirect(), null, '코드가 없으면 아무것도 안 한다');
+});
+
+test('세션이 없으면 익명으로 하나 만든다 (로그인 전에도 AI 교정 등)', async () => {
+  const sb = fakeSb(null); A._test.inject(sb);
+  const s = await A.session();
+  assert.deepEqual([s.user.id, sb.log], ['anon1', ['anon']]);
+});

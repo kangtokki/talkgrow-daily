@@ -31,6 +31,7 @@
   function client() {
     if (injected) return Promise.resolve(injected);
     if (!ready()) return Promise.reject(fail('off'));
+    if (window.TGAUTH && window.TGAUTH.ready()) return window.TGAUTH.client();
     if (window.TGAI && window.TGAI.client && window.TGAI.ready && window.TGAI.ready()) return window.TGAI.client();
     return own || (own = import(SB_URL).then((m) => m.createClient(cfg().supabaseUrl, cfg().supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai' },
@@ -38,6 +39,7 @@
   }
   async function session() {
     if (injected) { const r = await injected.auth.getSession(); return r.data.session; }
+    if (window.TGAUTH && window.TGAUTH.ready()) return window.TGAUTH.session();
     if (window.TGAI && window.TGAI.session && window.TGAI.ready && window.TGAI.ready()) return window.TGAI.session();
     return ownSess || (ownSess = (async () => {
       const sb = await client();

@@ -1,0 +1,225 @@
+// 로그인 (Apple / Google) — window.TGAUTH. 2026-12-20, 10명 실사용 베타.
+// index.html에는 아직 안 붙였다. 붙일 때: config.js 다음에 <script src="auth.js" defer></script><script src="sync.js" defer></script>
+// (ai.js·api.js보다 먼저든 나중이든 상관없다 — 둘 다 TGAUTH가 있으면 이 클라이언트를 함께 쓴다).
+//
+// 흐름
+//  - 처음엔 익명 계정(지금처럼). 로그인 버튼 → 익명 계정에 Apple/Google을 "붙인다"(linkIdentity) → 같은 user id 그대로 정식 계정.
+//  - 그 Apple/Google이 이미 다른 기기에서 만든 계정이면(identity_already_exists) 그 계정으로 로그인(signInWithOAuth)으로 바꾼다.
+//  - 로그인 직후 TGSYNC.afterLogin()이 서버 기록을 내려받아 이 기기 기록과 합치고 올린 뒤 한 번 새로고침한다.
+//  - 리다이렉트는 PKCE(?code=)라서 앱의 #home 같은 해시 주소와 섞이지 않는다.
+// 운영자 준비: Supabase 대시보드 → Authentication → Providers에서 Google·Apple 켜기, URL Configuration에
+//  https://kangtokki.github.io/talkgrow-daily/ 추가, Manual linking 켜기 (docs/beta-server.md).
+(() => {
+  const cfg = () => window.TG_CONFIG || {};
+  const ready = () => { const c = cfg(); return !!(c.supabaseUrl && c.supabaseAnonKey && c.authEnabled !== false); };
+  const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const STORAGE_KEY = DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai'; // ai.js와 같은 키 = 같은 익명 계정
+  const INTENT = 'tgdaily-auth-intent';
+  const PROVIDERS = ['google', 'apple'];
+  const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
+  const listeners = new Set();
+  const emit = (ev, u) => listeners.forEach((f) => { try { f(ev, u); } catch (e) {} });
+
+  let sbP = null, injected = null;
+  function client() {
+    if (injected) return Promise.resolve(injected);
+    if (!ready()) return Promise.reject(fail('off'));
+    return sbP || (sbP = import(SB_URL).then((m) => {
+      const sb = m.createClient(cfg().supabaseUrl, cfg().supabaseAnonKey, {
+        auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: STORAGE_KEY },
+      });
+      sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') emit(ev, shape(s && s.user)); });
+      return sb;
+    }).catch((e) => { sbP = null; throw fail('offline', { cause: e }); }));
+  }
+
+  // 세션이 없으면 익명으로 하나 만든다 (AI 교정·서버 기능은 로그인 전에도 된다)
+  let sessP = null;
+  async function session(force) {
+    if (force) sessP = null;
+    return sessP || (sessP = (async () => {
+      const sb = await client();
+      let { data } = await sb.auth.getSession();
+      if (force && data.session) { const r = await sb.auth.refreshSession(); if (r.data.session) data = r.data; }
+      if (!data.session) {
+        const r = await sb.auth.signInAnonymously();
+        if (r.error || !r.data.session) throw fail('auth', { cause: r.error });
+        data = r.data;
+      }
+      return data.session;
+    })().catch((e) => { sessP = null; throw e.reason ? e : fail('offline', { cause: e }); }));
+  }
+
+  function shape(u) {
+    if (!u) return null;
+    const ids = (u.identities || []).map((i) => i.provider).filter((p) => PROVIDERS.includes(p));
+    const md = u.user_metadata || {};
+    return {
+      id: u.id, guest: !!u.is_anonymous || !ids.length, providers: ids, provider: ids[0] || null,
+      email: u.email || md.email || null, name: md.full_name || md.name || null,
+    };
+  }
+  async function user() {
+    if (!ready()) return null;
+    try { const s = await session(); return shape(s.user); } catch (e) { return null; }
+  }
+
+  const redirectTo = () => location.origin + location.pathname; // 해시·쿼리 없이 (…/talkgrow-daily/)
+
+  // 로그인 시작. 페이지가 Apple/Google로 넘어갔다가 돌아온다
+  async function signIn(provider) {
+    if (!PROVIDERS.includes(provider)) throw fail('provider');
+    const sb = await client();
+    const { data } = await sb.auth.getSession();
+    const cur = data.session && data.session.user;
+    try { sessionStorage.setItem(INTENT, JSON.stringify({ provider, from: cur && cur.is_anonymous ? 'link' : 'signin', hash: location.hash, ts: Date.now() })); } catch (e) {}
+    const opts = { redirectTo: redirectTo(), queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined };
+    const r = cur && cur.is_anonymous
+      ? await sb.auth.linkIdentity({ provider, options: opts })
+      : await sb.auth.signInWithOAuth({ provider, options: opts });
+    if (r.error) throw fail(/manual linking/i.test(r.error.message) ? 'linking_off' : 'auth', { cause: r.error });
+    return true;
+  }
+
+  // 돌아왔을 때: 코드 교환은 supabase-js가 한다(detectSessionInUrl). 여기서는 오류 처리·주소 정리·동기화
+  async function handleRedirect() {
+    const q = new URLSearchParams(location.search);
+    const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const err = q.get('error_code') || h.get('error_code') || q.get('error') || h.get('error');
+    const had = q.has('code') || !!err;
+    if (!had) return null;
+    let intent = null;
+    try { intent = JSON.parse(sessionStorage.getItem(INTENT) || 'null'); sessionStorage.removeItem(INTENT); } catch (e) {}
+    const sb = await client();
+    await sb.auth.getSession(); // PKCE 코드 교환이 끝날 때까지
+    // 주소 정리: ?code=…&error… 를 지우고 원래 화면 해시로
+    const clean = new URL(location.href);
+    ['code', 'error', 'error_code', 'error_description', 'state'].forEach((k) => clean.searchParams.delete(k));
+    const back = intent && intent.hash && !/error|access_token/.test(intent.hash) ? intent.hash : (/error|access_token/.test(location.hash) ? '#home' : location.hash);
+    history.replaceState(null, '', clean.pathname + clean.search + back);
+    if (err) {
+      // 이 Apple/Google이 이미 다른 계정(다른 기기)에 붙어 있다 → 그 계정으로 로그인한다
+      if (/identity_already_exists|already linked/i.test(err + (q.get('error_description') || h.get('error_description') || '')) && intent && intent.from === 'link') {
+        try { sessionStorage.setItem(INTENT, JSON.stringify({ ...intent, from: 'switch' })); } catch (e) {}
+        const r = await sb.auth.signInWithOAuth({ provider: intent.provider, options: { redirectTo: redirectTo() } });
+        if (!r.error) return { switching: true };
+      }
+      emit('ERROR', { reason: err });
+      return { error: err };
+    }
+    sessP = null;
+    const u = await user();
+    if (u && !u.guest) {
+      emit('LOGIN', u);
+      if (window.TGSYNC) await window.TGSYNC.afterLogin(u).catch((e) => emit('ERROR', { reason: 'sync', cause: e }));
+    }
+    return { user: u };
+  }
+
+  // 로그아웃. 이 기기 기록은 남긴다(clearLocal이면 지우고 새로고침). 다음부터는 새 익명 계정
+  async function signOut({ clearLocal = false } = {}) {
+    const sb = await client();
+    if (window.TGSYNC) await window.TGSYNC.push().catch(() => {});
+    await sb.auth.signOut();
+    sessP = null;
+    if (window.TGSYNC) window.TGSYNC.forget();
+    if (clearLocal) await wipeLocal();
+    return true;
+  }
+  async function wipeLocal() {
+    const LS = DEBUG ? 'tgdaily-debug' : 'tgdaily-v1';
+    try { localStorage.removeItem(LS); } catch (e) {}
+    await new Promise((res) => { try { const r = indexedDB.deleteDatabase(DEBUG ? 'tgdaily-debug' : 'tgdaily'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
+    location.reload();
+  }
+
+  // 계정 삭제 (서버 기록·파일 모두). 이 기기 기록은 clearLocal이면 같이 지운다
+  async function deleteAccount({ clearLocal = false } = {}) {
+    const s = await session();
+    if (!s || s.user.is_anonymous) throw fail('guest');
+    const r = await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
+      body: JSON.stringify({ action: 'delete', confirm: 'DELETE' }),
+    }).catch(() => { throw fail('offline'); });
+    if (!r.ok) throw fail('failed', { status: r.status });
+    const sb = await client();
+    await sb.auth.signOut().catch(() => {});
+    sessP = null;
+    if (window.TGSYNC) window.TGSYNC.forget();
+    if (clearLocal) await wipeLocal();
+    return true;
+  }
+
+  // ───────── 로그인 시트 (index.html 수정 없이 띄울 수 있는 자체 UI) ─────────
+  const CSS = `
+.tga-bg{position:fixed;inset:0;z-index:9999;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;justify-content:center}
+.tga{width:min(430px,100%);background:#FAF3E0;border:1.5px solid #111827;border-bottom:0;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));font-family:"Plus Jakarta Sans",Pretendard,system-ui,sans-serif;color:#111827;box-shadow:0 -3px 0 #111827}
+.tga h3{margin:0 0 4px;font-size:21px;font-weight:900;letter-spacing:-.02em}.tga p{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:#565048;word-break:keep-all}
+.tga .tga-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;margin:0 0 10px;border-radius:999px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;border:2px solid #111827;box-shadow:0 3px 0 #111827}
+.tga .tga-b:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.tga .tga-apple{background:#000;color:#fff}.tga .tga-google{background:#fff;color:#1f1f1f}
+.tga .tga-b svg{width:20px;height:20px;flex:none}
+.tga .tga-me{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #111827;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.tga .tga-me svg{width:28px;height:28px;flex:none}.tga .tga-me b{display:block;font-size:15px}.tga .tga-me small{color:#565048}
+.tga .tga-l{display:block;width:100%;background:none;border:0;padding:10px;font-weight:600;font-size:13.5px;font-family:inherit;color:#565048;text-decoration:underline;cursor:pointer}
+.tga .tga-l.danger{color:#C2551A}.tga .tga-x{float:right;background:#fff;border:1.5px solid #111827;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.tga .tga-msg{min-height:18px;font-size:12.5px;color:#C2551A;text-align:center;margin:4px 0 0}`;
+  const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.8 2.24 1.12-.05 1.55-.73 2.9-.73 1.36 0 1.74.73 2.92.7 1.21-.02 1.98-1.09 2.71-2.17.86-1.25 1.21-2.46 1.23-2.52-.03-.01-2.36-.91-2.38-3.58zM14.14 6.03c.62-.75 1.04-1.79.92-2.83-.89.04-1.98.6-2.62 1.35-.57.66-1.08 1.72-.94 2.74 1 .08 2.01-.51 2.64-1.26z"/></svg>';
+  const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  async function openSheet() {
+    if (!document.getElementById('tga-css')) { const s = el('style'); s.id = 'tga-css'; s.textContent = CSS; document.head.append(s); }
+    document.querySelectorAll('.tga-bg').forEach((x) => x.remove());
+    const bg = el('div', 'tga-bg'), box = el('div', 'tga');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '로그인');
+    const close = () => bg.remove();
+    bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+    const x = el('button', 'tga-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.onclick = close;
+    const msg = el('p', 'tga-msg');
+    box.append(x);
+    const u = ready() ? await user() : null;
+    if (!ready()) {
+      box.append(el('h3', null, '로그인 준비 중'), el('p', null, '서버 설정이 아직 없어. 기록은 이 기기에 그대로 저장돼.'));
+    } else if (u && !u.guest) {
+      box.append(el('h3', null, '내 계정'));
+      const me = el('div', 'tga-me'); me.innerHTML = u.provider === 'apple' ? APPLE : GOOGLE;
+      const t = el('div'); t.append(el('b', null, u.name || u.email || '로그인됨'), el('small', null, (u.provider === 'apple' ? 'Apple' : 'Google') + ' 계정 · 기록이 자동으로 백업돼'));
+      me.append(t); box.append(me);
+      const sync = el('button', 'tga-b tga-google', '지금 백업하기'); sync.type = 'button';
+      sync.onclick = async () => { sync.disabled = true; msg.textContent = '백업하는 중…'; try { const r = await window.TGSYNC.push(); msg.textContent = `백업 완료 · 기록 ${r.sessions}개`; } catch (e) { msg.textContent = '백업 실패 · 잠시 뒤 다시'; } sync.disabled = false; };
+      const out = el('button', 'tga-l', '로그아웃 (이 기기 기록은 남아)'); out.type = 'button';
+      out.onclick = async () => { await signOut(); close(); location.reload(); };
+      const del = el('button', 'tga-l danger', '계정 삭제'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm('서버에 있는 내 기록·녹음·사진과 계정을 모두 지울까? 되돌릴 수 없어.')) return;
+        const wipe = confirm('이 기기에 있는 기록도 같이 지울까?\n확인 = 같이 지우기 · 취소 = 이 기기엔 남기기');
+        msg.textContent = '지우는 중…';
+        try { await deleteAccount({ clearLocal: wipe }); if (!wipe) { close(); location.reload(); } } catch (e) { msg.textContent = '삭제 실패 · 잠시 뒤 다시'; }
+      };
+      box.append(sync, msg, out, del);
+    } else {
+      box.append(el('h3', null, '로그인하고 기록 이어 가기'),
+        el('p', null, '폰을 바꿔도 연속·당근·녹음이 그대로 이어져. 지금까지 이 기기에 쌓은 기록도 같이 올라가.'));
+      const a = el('button', 'tga-b tga-apple'); a.type = 'button'; a.innerHTML = APPLE; a.append('Apple로 계속하기');
+      const g = el('button', 'tga-b tga-google'); g.type = 'button'; g.innerHTML = GOOGLE; g.append('Google로 계속하기');
+      const go = (p) => async () => { msg.textContent = ''; try { await signIn(p); } catch (e) { msg.textContent = e.reason === 'linking_off' ? '서버에서 계정 연결이 꺼져 있어 (운영자 설정)' : e.reason === 'offline' ? '인터넷 연결을 확인해 줘' : '로그인을 시작하지 못했어'; } };
+      a.onclick = go('apple'); g.onclick = go('google');
+      box.append(a, g, msg);
+    }
+    bg.append(box); document.body.append(bg);
+    (box.querySelector('.tga-b') || x).focus();
+    return close;
+  }
+
+  window.TGAUTH = {
+    ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect,
+    onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
+    _test: { shape, inject(sb) { injected = sb; sessP = null; } },
+  };
+  // 로그인에서 돌아온 경우 바로 처리
+  if (typeof location !== 'undefined' && ready() && (/[?&](code|error)=/.test(location.search) || /error_code=/.test(location.hash))) {
+    handleRedirect().catch(() => {});
+  }
+})();

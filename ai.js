@@ -13,6 +13,8 @@
   let sbP = null;
   function client() {
     if (!ready()) return Promise.reject(fail('off'));
+    // auth.js(로그인)가 있으면 그 클라이언트 하나만 쓴다 (같은 계정·토큰 갱신 충돌 방지)
+    if (window.TGAUTH && window.TGAUTH.ready()) return window.TGAUTH.client();
     return sbP || (sbP = import(SB_URL).then((m) => m.createClient(cfg().supabaseUrl, cfg().supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai' },
     })).catch((e) => { sbP = null; throw fail('offline', { cause: e }); }));
@@ -20,6 +22,7 @@
   // 익명 로그인 (2.1). 이미 있으면 그대로 쓴다
   let sessP = null;
   async function session(force) {
+    if (window.TGAUTH && window.TGAUTH.ready()) return window.TGAUTH.session(force);
     if (force) sessP = null;
     return sessP || (sessP = (async () => {
       const sb = await client();
