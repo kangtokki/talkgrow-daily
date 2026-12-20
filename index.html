@@ -584,17 +584,19 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <section class="prof" id="prof" aria-label="내 프로필">
   <div class="brandbar">
    <div class="storywrap">
-    <button class="storybtn" id="storyRing" type="button" aria-label="내 SeeReal 스토리">
+    <button class="storybtn" id="storyRing" type="button" aria-label="내 토끼 꾸미기">
      <span class="storyring"><span class="storyav" id="storyAv"></span></span>
     </button>
     <button class="storyplus" id="storyPlus" type="button" aria-label="SeeReal 바로 올리기">+</button>
    </div>
-   <div class="brandtx"><b class="brandwm" id="brandName" aria-label="내 닉네임">나</b><span class="storysub" id="storySub">시리얼로그 남기기</span></div>
-   <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button></div>
-  <div class="homebar">
-   <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="fpillTxt">오늘 스터디 0/4</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
-   <span class="hspace" aria-hidden="true"></span>
+   <div class="brandtx"><b class="brandwm" id="brandName" aria-label="내 닉네임">나</b><span class="storylv" id="storyLv">Lv.1 Rookie</span><span class="storysub" id="storySub" hidden></span></div>
    <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt=""></span><b id="topCarrot">0</b></button>
+   <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
+  </div>
+  <div class="homebar">
+   <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="fpillTxt">오늘 스터디 0/5</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
+   <button class="wardrobe" id="wardrobeBtn" type="button" aria-label="내 토끼 옷장에서 꾸미기"><span>옷장</span><span class="war" aria-hidden="true">›</span></button>
+   <span class="hspace" aria-hidden="true"></span>
    <button class="tchip stk hstreak" id="chipStreak" hidden title="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true">🔥</span><b id="topStreak">0일 연속</b><small id="chipLeft" hidden></small></button>
    <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="내 토끼 꾸미기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
   </div>
@@ -2874,13 +2876,15 @@ function normSt(){
  if(!st.stamps||typeof st.stamps!=='object')st.stamps={};if(!Array.isArray(st.themes))st.themes=[];if(typeof st.coupons!=='number')st.coupons=0;
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
  // 함께 말하기 (2026-12-17): 팔로우한 친구, 오늘 콕 찔러 둔 친구, 내가 누른 반응, 피드에 공유한 내 기록
- // v95: 멤버 닉네임이 영문으로 바뀌었다 (Jun·Junini·Tei). 예전 한국어 id는 새 id로 옮긴다
- // v157: 기본 스터디 방은 4인(나+Jun·Junini·Tei) — Heewoo는 기본 멤버에서 빠졌다 (저장된 follow에 있어도 아래 filter로 정리)
- const IDS=['jun','junini','tei'],OLD={minji:'jun',hyunwoo:'junini',sujin:'tei',taeho:'heewoo'};
+ // v95: 멤버 닉네임이 영문으로 바뀌었다 (Jun·Junini·Tei·Heewoo). 예전 한국어 id는 새 id로 옮긴다
+ // v160: 기본 스터디 방을 5인(나+Jun·Junini·Tei·Heewoo)으로 복원 (v157의 4인에서 되돌림)
+ const IDS=['jun','junini','tei','heewoo'],OLD={minji:'jun',hyunwoo:'junini',sujin:'tei',taeho:'heewoo'};
  st.social=Object.assign({follow:[...IDS],nudges:{}, reactions:{},shared:{}},st.social);
  if(!Array.isArray(st.social.follow))st.social.follow=[...IDS];
  st.social.follow=[...new Set(st.social.follow.map(x=>OLD[x]||x).filter(x=>IDS.includes(x)))];
  if(!st.social.follow.length)st.social.follow=[...IDS];
+ // v160: v157에서 4인으로 줄며 빠진 Heewoo를 한 번만 기본 친구로 되돌린다 (그 뒤에 언팔로우하면 유지)
+ if(!st.migrate160){st.migrate160=1;if(!st.social.follow.includes('heewoo'))st.social.follow.push('heewoo')}
  ['nudges','reactions','shared','quest'].forEach(k=>{if(!st.social[k]||typeof st.social[k]!=='object')st.social[k]={}});
  st.social.challenge=Object.assign({on:true},st.social.challenge);
  if(typeof st.social.challenge.on!=='boolean')st.social.challenge.on=true;
@@ -3485,6 +3489,7 @@ function playFx(f){
  else{count($('#topCarrot'),f.w0,f.w1,'');setTimeout(end,700)}
 }
 $('#chipCarrot').onclick=()=>go('shop');
+$('#wardrobeBtn')&&($('#wardrobeBtn').onclick=()=>go('shop'));
 // 토끼를 누르면 손을 흔든다 (내 토끼 카드, 샵 미리보기)
 [['.rbun','#heroBunny'],['#pBunny','#pBunny']].forEach(([w,b])=>{const el=$(w);el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','토끼에게 인사하기');
  el.onclick=()=>bunnyWave($(b));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();bunnyWave($(b))}}});
@@ -3526,7 +3531,7 @@ const socNudged=id=>!!((st.social.nudges[todayKey()]||{})[id]);
 function setNudge(id,on){const k=todayKey(),n=st.social.nudges[k]=st.social.nudges[k]||{};if(on)n[id]=1;else delete n[id];saveSt()}
 function toggleFollow(id){const a=st.social.follow,i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);saveSt()}
 const isFollowed=id=>st.social.follow.includes(id);
-// 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 3명 (기본 4인 방)
+// 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명 (기본 5인 방 — v160)
 const isResting=()=>st.restToday===todayKey();
 // v98 → v128: 주간 랜덤 챌린지 매칭 (ON, 참여 인원 2~5명 유동) / 혼자 모드 (OFF). 기본은 도전(ON)
 const challengeOn=()=>!(st.social&&st.social.challenge&&st.social.challenge.on===false);
@@ -3644,29 +3649,36 @@ function grantQuest(){
  st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
-// v157 (IMG_0841): 상태 표시를 색 구분 없이 직관적으로 통일 — 미완료=흑백 토끼+점선 테두리 / 오늘 말하기 완료=컬러 토끼+라임 테두리 1종(+라임 ✓) / 시리얼로그까지 완료=같은 라임 테두리+작은 시리얼(SeeReal) 미니 배지 1개 / SeeReal만 올림=점선+시리얼 누끼 스티커+말하기 남음 / 쉬는 중=회색+달
+// v160: 3단계 상태를 한눈에 — ①미인증(회색 점선+흑백) ②1분 인증 완료(라임 링+라임 ✓) ③시리얼로그까지 완료(당근 오렌지 링+✓+시리얼 배지)
+//  탭 구분: 아바타·시리얼 배지 = 오늘 시리얼로그가 있으면 시리얼로그 뷰어/플레이어(#srPlayer/#srView), 없으면 프로필 · 이름 = 항상 프로필(openMember)
 function chkSrDone(m){return m&&m.me?!!srToday():!!(m&&m.seereal)}
+function openMemberSeeReal(m){
+ const id=m.me?'me':m.id;
+ if(chkSrDone(m)){if(!m.me&&srLogById(id))openSrPlayer(id);else openSrView(id)}
+ else openMember(id);
+}
 function chkCell(m){
  const sleep=isSleeper(m);
  const sr=chkSrDone(m);
  const stt=(sleep||m.rest)?'rest':m.done?'done':sr?'sronly':'todo';
  const cell=mk('div','chkm '+stt+(stt==='done'&&sr?' srdone':''));
- const label=stt==='done'?(sr?m.name+' · 1분 말하기와 SeeReal 완료 · 오늘 셋로그 보기':m.name+' · 1분 말하기 완료 · SeeReal 아직'):stt==='rest'?m.name+(sleep?' · 연락 두절':' · 쉬는 중'):stt==='sronly'?m.name+' · SeeReal만 올림 · 1분 말하기 남음 · 오늘 셋로그 보기':m.name+' · 오늘 미완료 · 오늘 셋로그 보기';
+ const label=stt==='done'?(sr?m.name+' · 1분 말하기와 시리얼로그 완료 · 시리얼로그 보기':m.name+' · 1분 말하기 완료 · 시리얼로그 아직 · 프로필 보기'):stt==='rest'?m.name+(sleep?' · 연락 두절':' · 쉬는 중 · 프로필 보기'):stt==='sronly'?m.name+' · 시리얼로그만 올림 · 말하기 남음 · 시리얼로그 보기':m.name+' · 오늘 미인증 · 프로필 보기';
  const avw=mk('span','avw');
- const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.onclick=()=>openSrView(m.me?'me':m.id);
+ const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.setAttribute('title',stt==='done'&&sr?'시리얼로그 보기':stt==='sronly'?'시리얼로그 보기':'프로필 보기');av.onclick=()=>openMemberSeeReal(m);
  avw.append(av);
  if(stt==='done'){
   const b=mk('span','chk-ok');b.setAttribute('aria-hidden','true');b.innerHTML=TGI('check');avw.append(b);
-  // 시리얼로그까지 완료: 색을 또 나누지 않고 작은 시리얼 미니 배지만 top-right에 하나 추가
-  if(sr){const sb=mk('span','srmini');sb.setAttribute('aria-hidden','true');const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';sb.append(im);avw.append(sb)}
+  // 시리얼로그까지 완료 — 오렌지 링 위에 시리얼 미니 배지를 버튼으로 둔다 (누르면 바로 시리얼로그)
+  if(sr){const sb=mk('button','srmini');sb.type='button';sb.setAttribute('aria-label',m.name+' 시리얼로그 보기');sb.title=m.name+' 시리얼로그 보기';const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';sb.append(im);sb.onclick=ev=>{ev.stopPropagation();openMemberSeeReal(m)};avw.append(sb)}
  }
  if(stt==='sronly'){const t=mk('img','srcut');t.src='assets/rabbit/seereal.png';t.alt='';t.setAttribute('aria-hidden','true');t.draggable=false;avw.append(t)}
  if(sleep||m.rest){const t=mk('span','avtag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
- const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name;nm.setAttribute('aria-label',label);nm.onclick=()=>openSrView(m.me?'me':m.id);
+ const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name+(m.streak?' · 연속 '+m.streak:'')+' · 프로필 보기';nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=()=>openMember(m.me?'me':m.id);
  let meta;
  if(sleep)meta=mk('span','meta','연락 두절');
  else if(m.rest)meta=mk('span','meta dive','쉬는 중');
  else if(stt==='sronly')meta=mk('span','meta qleft','말하기 남음');
+ else if(stt==='todo')meta=mk('span','meta nodone','미인증');
  else if(m.streak){meta=mk('span','fire');meta.innerHTML=TGI('flame');meta.append(String(m.streak))}
  else meta=mk('span','meta');
  const bd=m.badge?badgeEl(m.badge,'xs'):null;
@@ -3791,7 +3803,7 @@ function renderHomeChk(){
  }
  const q=questState(),me=q.me,rest=isResting(),mine=!!(me&&me.done&&!me.rest);
  const card=mk('div','hchk schk');
- // 1) 타이틀: 오늘 스터디 인증 4/4명 완료 + 접기 (v157 4인 기본)
+ // 1) 타이틀: 오늘 스터디 인증 N/5명 완료 + 접기 (v160 5인 기본)
  const head=mk('div','sch-head'),tt=mk('div','sch-tt');
  const title=mk('b','sch-title');title.append(document.createTextNode('오늘 스터디 인증 '),mk('span','sch-cnt',q.done.length+'/'+q.total),mk('span','sch-cntx','명 완료'));
  tt.append(title);head.append(tt,x);card.append(head);
@@ -3808,10 +3820,14 @@ function renderHomeChk(){
  qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 쉬는 중':' +2'));
  qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
  quest.append(qt);card.append(quest);
- // 4) 멤버 (전신 토끼 스토리 링) — 미완료/미인증 멤버를 탭하면 SeeReal 뷰어(없으면 콕 찌르기)
+ // 4) 멤버 5명 한 줄 (나 + 4명) — 아바타/시리얼 배지는 시리얼로그(있으면) 아니면 프로필, 이름은 프로필
  const row=mk('div','chkrow');row.style.gridTemplateColumns='repeat('+Math.max(1,q.all.length)+',minmax(0,1fr))';q.all.forEach(m=>{const c=chkCell(m);
   if(!m.me&&!m.done&&!m.rest&&!isSleeper(m))c.append(pokeBtn(m,'pokemini',true));else c.append(mk('span','pkslot'));
   row.append(c)});card.append(row);
+ // 4-1) 상태 안내 — 색만 보고 헤맞지 않도록 세 상태를 한 줄로
+ const lg=mk('div','chklegend');lg.setAttribute('aria-label','스터디 인증 상태 안내');
+ [['todo','미인증'],['done','1분 인증 완료'],['srdone','시리얼로그까지']].forEach(([k,t])=>{const s=mk('span','lg '+k);s.append(mk('i'),document.createTextNode(t));lg.append(s)});
+ card.append(lg);
  // 5) 남은 시간 · 1분 말하고 인증 CTA / 상태 한 줄
  const foot=mk('div','sch-foot');
  const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
@@ -6133,16 +6149,18 @@ function syncSrVoice(){
  const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더 (하루 1번)':'AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더';
 }
 // v140: 홈 상단 내 토끼 프로필 스토리 링 — 현재 코스튬/팬티 그대로, 탭·꾹 눌러서 SeeReal
+// v160: 홈 미니미 히어로 — 링을 크게 키우고 현재 레벨 칩을 붙였다. 탭 = 옷장(꾸미기) · 꾹 누르기/+ = 시리얼로그
 function renderStoryRing(){
  const btn=$('#storyRing'),av=$('#storyAv'),sub=$('#storySub');if(!btn||!av)return;
- const n=srCount(),done=n>0;
- av.innerHTML=myRabbit(stageOf(carrotsTotal()),{still:true});
+ const n=srCount(),done=n>0,lv=stageOf(carrotsTotal()),stg=STAGES[lv]||STAGES[0];
+ av.innerHTML=myRabbit(lv,{still:true,ears:'open'});
+ const lvEl=$('#storyLv');if(lvEl){lvEl.textContent=`Lv.${lv+1} ${stg.name}`;lvEl.title=`${stg.name} · ${stg.ko}`}
  btn.classList.toggle('done',done);
  const plus=$('#storyPlus');if(plus){plus.classList.toggle('on',done);plus.setAttribute('aria-label',done?'시리얼로그 한 장 더 올리기':'시리얼로그 바로 올리기')}
- if(sub){sub.textContent=done?`오늘 시리얼로그 · ${n}장`:'';sub.hidden=!done;sub.classList.toggle('done',done)}
+ if(sub){sub.textContent=done?`시리얼로그 ${n}장`:'';sub.hidden=!done;sub.classList.toggle('done',done)}
  const nm=$('#brandName');if(nm){const myn=st.profile.name||'나';nm.textContent=myn;nm.setAttribute('aria-label','내 닉네임 '+myn)}
- btn.setAttribute('aria-label',done?`오늘 내 시리얼로그 ${n}장 보기 · 꾹 누르면 새로 올리기`:'시리얼로그 바로 남기기 · 탭하거나 꾹 눌러');
- btn.title=done?'탭: 오늘 내 시리얼로그 보기 · 꾹 누르기: 한 장 더':'탭하거나 꾹 눌러서 시리얼로그 남기기';
+ btn.setAttribute('aria-label','내 토끼 꾸미기 · 꾹 누르면 시리얼로그');
+ btn.title=`탭: 옷장에서 내 토끼 꾸미기 (Lv.${lv+1} ${stg.name}) · 꾹 누르기: 시리얼로그 ${done?'한 장 더':'남기기'}`;
 }
 (function initStoryRing(){
  const btn=$('#storyRing'),plus=$('#storyPlus');if(!btn)return;
@@ -6158,7 +6176,7 @@ function renderStoryRing(){
  btn.addEventListener('click',ev=>{
   ev.preventDefault();
   if(fired){fired=false;return}
-  if(srCount()>0)openSrView('me');else srGo();
+  go('shop');
  });
  if(plus)plus.addEventListener('click',ev=>{ev.stopPropagation();srGo()});
 })();
@@ -6297,10 +6315,13 @@ function openSrView(id){
  const data=srMemberData(id),box=$('#srViewBox'); if(!box)return; box.textContent='';
  const close=mk('button','srvx','✕');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=closeSrView;
  const top=mk('div','srvtop');
- const av=mk('span','srvav');av.innerHTML=avHTML();
+ const goProf=()=>{closeSrView();openMember(m.me?'me':m.id)};
+ // v160: 작성자 아바타·이름을 탭하면 그 사람의 프로필 페이지(openMember)
+ const av=mk('button','srvav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 프로필 보기');av.title=m.name+' 프로필 보기';av.onclick=goProf;
  const who=mk('div','srvwho');
- const nm=mk('b');nm.id='srViewT';nm.append(document.createTextNode(m.name));
+ const nm=mk('button','srvname');nm.type='button';nm.id='srViewT';nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.title=m.name+' 프로필 보기';nm.append(document.createTextNode(m.name+' '));
  if(m.badge){const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd)}
+ nm.append(mk('span','srvnamear','›'));nm.onclick=goProf;
  const fl=mk('span','srvfire');fl.innerHTML=TGI('flame');fl.append(document.createTextNode(String(data?data.streak:(m.streak||0))));
  who.append(nm,fl);
  top.append(av,who,close);
@@ -6702,7 +6723,11 @@ function openSrPlayer(id){
  const av=mk('span','srpav',c.name.slice(0,1).toUpperCase());av.style.background=srNameColor(c.name);
  const nm=mk('b');nm.id='srpT';nm.append(document.createTextNode(c.name));
  if(c.badge){const bd=badgeEl(c.badge,'sm');if(bd)nm.append(bd)}
- hwho.append(av,nm);
+ // v160: 작성자 아바타·이름을 탭하면 그 사람의 프로필 페이지(openMember)로
+ const mem=memberById(c.id);
+ if(mem){const pb=mk('button','srpprof');pb.type='button';pb.setAttribute('aria-label',c.name+' 프로필 보기');pb.title=c.name+' 프로필 보기';
+  pb.append(av,nm,mk('i','srpprofarr','›'));pb.onclick=()=>{closeSrPlayer();openMember(mem.id)};hwho.append(pb)}
+ else hwho.append(av,nm);
  if(c.streak){const fl=mk('span','srpfire');fl.innerHTML=TGI('flame');fl.append(document.createTextNode(String(c.streak)));hwho.append(fl)}
  if(c.at)hwho.append(mk('span','srpat',c.at));
  hero.append(hwho);
@@ -9573,6 +9598,115 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
  .chkm .mav{border-radius:18px 18px 11px 11px}
  .chkm .nmbtn{font-size:10.5px}
 }
+</style>
+<style>
+/* ===== v160 (2026-12-20): 홈 미니미 히어로 · 5인 스터디 보드 · 3단계 상태 ===== */
+
+/* ---- 1) 홈 헤더: 내 토끼 미니미를 크게 (딥 코발트 히어로) ---- */
+.prof{display:grid!important;grid-template-columns:76px minmax(0,1fr) auto auto;
+ grid-template-areas:"story name carrot bell" "story bar bar wardrobe";
+ column-gap:8px;row-gap:8px;align-items:center;padding:14px 12px 16px}
+.prof .brandbar,.prof .homebar{display:contents}
+.prof .storywrap{grid-area:story;width:76px;height:94px;align-self:center;justify-self:start}
+.prof .storybtn,.prof .storyring{width:76px;height:94px;border-radius:31px 31px 21px 21px}
+.prof .storyring{padding:3px;border-width:3px}
+.prof .storyav{border-radius:28px 28px 18px 18px}
+.prof .storyav .rv-fig{height:94%;bottom:1%;font-size:94cqh}
+.prof .storyplus{right:-4px;bottom:-2px;width:24px;height:24px;font-size:16px;border-width:1.8px}
+.prof .brandtx{grid-area:name;align-self:end;display:grid;justify-items:start;gap:2px;min-width:0;line-height:1.08}
+.prof .brandwm{font-size:23px;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.prof .storylv{display:inline-block;max-width:100%;font-size:10px;font-weight:900;letter-spacing:-.01em;color:#111827;background:var(--lime);border-radius:999px;padding:2px 8px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .storysub{font-size:9.5px;font-weight:800;letter-spacing:.01em;color:#FFD08A;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .brandbar .hcarrot{grid-area:carrot;align-self:center;justify-self:end;display:inline-flex;align-items:center;gap:2px;height:40px;min-height:0;padding:0 10px 0 7px;border-radius:999px;border:1.5px solid #111827;background:#fff;box-shadow:0 3px 0 #111827;color:#111827}
+.prof .brandbar .hcarrot .ce{width:24px;height:24px;display:grid;place-items:center;font-size:0;background:none;box-shadow:none;border:0}
+.prof .brandbar .hcarrot .hvcarrot{width:24px;height:24px}
+.prof .brandbar .hcarrot b{font-size:15px;font-weight:800;color:#111827;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.prof .brandbar .bell{grid-area:bell;align-self:center;margin-left:0;width:40px;height:40px;flex:none}
+.prof .homebar .fpill{grid-area:bar;min-height:48px;padding:8px 10px 8px 11px;gap:6px}
+.prof .homebar .fpill b{font-size:clamp(13.5px,3.7vw,15.5px)}
+.prof .homebar .wardrobe{grid-area:wardrobe;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:48px;min-width:62px;padding:0 12px;border-radius:999px;border:1.5px solid #111827;background:var(--lime);color:#111827;box-shadow:0 3px 0 #111827;font-size:14px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.prof .homebar .wardrobe .war{font-size:17px;font-weight:800;line-height:1;margin-top:-2px}
+.prof .homebar .wardrobe:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.prof #homeChk,.prof .datechip{grid-column:1/-1}
+.prof .homechk{margin:0!important}
+.prof .hspace,.prof .hprof{display:none!important}
+
+/* ---- 2) 5인 스터디 보드 · 3단계 상태 ---- */
+.chkrow{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px;padding-top:1px}
+#homeChk .chkm,.chk .chkm{grid-template-rows:64px 15px 14px 13px 27px;gap:1px}
+.chkm .avw{width:46px;height:64px;border-radius:23px 23px 15px 15px;padding:2px}
+.chkm .mav{border-radius:21px 21px 13px 13px}
+.chkm .nmbtn{height:15px;line-height:15px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chkm .meta,.chkm .fire{height:14px;line-height:14px;font-size:9.5px}
+.chkm .fire .tgi{font-size:11px}
+.chkm .badge,.chkm .bslot{height:13px}
+#homeChk .pkslot,#homeChk .pokemini{height:26px}
+/* 미인증 — 회색 점선 링 + 흑백 토끼 + '미인증' */
+.chkm.todo .avw{background:none;border:2px dashed #C9C0AE;padding:2px;box-shadow:none}
+.chkm.todo .mav{border-color:transparent;background:linear-gradient(180deg,#F6F7FA,#ECEEF3);filter:grayscale(1) opacity(.5)}
+.chkm .meta.nodone{color:#8C8576;font-weight:800;letter-spacing:-.01em}
+/* 1분 인증 완료 — 라임 링 + 라임 ✓ */
+.chkm.done .avw{background:linear-gradient(155deg,#E8FFA6,#C8FF3D 52%,#A8DE1C);box-shadow:0 3px 10px rgba(160,210,30,.32);animation:none}
+.chkm.done .mav{border-color:transparent;background:linear-gradient(180deg,#FFFDF2,#F6FFD9)}
+.chkm .chk-ok{right:-2px;bottom:-2px;width:18px;height:18px;font-size:10px;border-radius:50%;background:var(--lime);color:#111827;border:2px solid #fff;box-shadow:0 1px 4px rgba(120,160,20,.3);display:grid;place-items:center;pointer-events:none;z-index:2;line-height:1}
+.chkm .chk-ok .tgi{font-size:10px;display:block}
+/* 시리얼로그까지 — 당근 오렌지 링 + 오렌지 ✓ + 시리얼 미니 배지(탭하면 시리얼로그) */
+.chkm.srdone .avw{background:linear-gradient(155deg,#FFC08E,#FF7A2F 52%,#ED5A18);box-shadow:0 0 0 2px #FF7A2F,0 4px 12px rgba(237,90,24,.34);animation:none}
+.chkm.srdone .mav{border-color:transparent;background:linear-gradient(180deg,#FFF9F3,#FFE7D2)}
+.chkm.srdone .chk-ok{background:#FF7A2F;color:#111827;border:2px solid #fff;box-shadow:0 1px 4px rgba(200,80,20,.35)}
+.chkm.srdone .srmini{position:absolute;top:-5px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.8px solid #FF7A2F;box-shadow:0 2px 5px rgba(200,80,20,.3);display:grid;place-items:center;padding:0;pointer-events:auto;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+.chkm.srdone .srmini img{width:17px;height:17px;object-fit:contain;display:block;pointer-events:none}
+.chkm .srmini:active{transform:scale(.9)}
+/* SeeReal만 올림(1분 말하기 남음) — 인증 아님: 점선 + 시리얼 스티커 */
+.chkm.sronly .avw{background:none;border:2px dashed #FFB27F;padding:2px;box-shadow:none}
+.chkm.sronly .mav img{filter:grayscale(1);opacity:.6}
+/* 상태 안내 한 줄 */
+.chklegend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;margin:0;font-size:10px;font-weight:800;color:#565048;letter-spacing:-.01em;line-height:1.3}
+.chklegend .lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.chklegend .lg i{width:13px;height:13px;border-radius:50%;display:block;flex:none}
+.chklegend .lg.todo i{border:2px dashed #C9C0AE;background:#fff;box-sizing:border-box}
+.chklegend .lg.done i{background:linear-gradient(155deg,#E8FFA6,#C8FF3D 52%,#A8DE1C);box-shadow:0 0 0 1px #111827}
+.chklegend .lg.srdone i{background:linear-gradient(155deg,#FFC08E,#FF7A2F 52%,#ED5A18);box-shadow:0 0 0 1px #111827}
+@media (max-width:379px){
+ .prof{column-gap:6px}
+ .prof .homebar .fpill{padding:8px 8px;gap:4px}
+ .prof .homebar .fpill .femo{width:16px;height:16px}
+ .prof .homebar .fpill .femo .tgi{font-size:16px}
+ .prof .homebar .fpill b{font-size:13px}
+ .prof .homebar .fpill .fpnum{padding:2px 6px;font-size:13px}
+ .prof .homebar .fpill .fparw{font-size:15px}
+ .prof .homebar .fpill .fdott{width:5px;height:5px;margin-left:-1px}
+ .prof .homebar .wardrobe{min-width:56px;padding:0 10px;font-size:13.5px}
+ .prof .brandbar .bell{width:38px;height:38px}
+ .prof .brandbar .hcarrot{height:38px;padding:0 8px 0 6px}
+}
+@media (max-width:339px){
+ .prof .homebar .fpill .fdott,.prof .homebar .fpill .fparw{display:none!important}
+}
+@media (max-width:344px){
+ .chkrow{gap:3px}
+ #homeChk .chkm,.chk .chkm{grid-template-rows:56px 14px 13px 12px 25px}
+ .chkm .avw{width:40px;height:56px;border-radius:20px 20px 13px 13px}
+ .chkm .mav{border-radius:18px 18px 11px 11px}
+ .chkm .nmbtn{font-size:10px}
+ .chkm .meta,.chkm .fire{font-size:9px}
+}
+@media (max-width:330px){
+ .prof{grid-template-columns:68px minmax(0,1fr) auto auto}
+ .prof .storywrap,.prof .storybtn,.prof .storyring{width:68px;height:86px}
+ .prof .storyplus{width:22px;height:22px}
+ .prof .homebar .wardrobe{min-width:54px;padding:0 9px;font-size:13px}
+}
+
+/* ---- 3) 시리얼로그 뷰어/플레이어 작성자 탭 → 프로필 ---- */
+.srvtop .srvav{border:0;padding:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.srvtop .srvav:active{transform:scale(.94)}
+.srvwho .srvname{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:#fff;font:800 15px/1.2 Pretendard,sans-serif;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.srvwho .srvname:active{opacity:.75}
+.srvnamear{font-size:16px;font-weight:800;color:rgba(255,255,255,.55);margin-left:-1px}
+.srpwho .srpprof{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.srpwho .srpprof:active{opacity:.8}
+.srpprofarr{font-style:normal;font-size:16px;font-weight:800;color:rgba(255,255,255,.62);line-height:1}
 </style>
 </body>
 </html>
