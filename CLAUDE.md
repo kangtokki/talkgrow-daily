@@ -631,7 +631,19 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **QA 도우미**: `tgDebug.revState()` · `tgDebug.cakeState()` · `tgDebug.makeCard()` · `tgDebug.qaFinals(arr)` · `tgDebug.qaStop()` 추가, `finishQa()`가 `reviewVisible·revText·revWords·revSpeed`를 돌려준다. `tests/nocert-test.html` 9/9 통과(빈·짧은 발화 경로 그대로).
 - **검증(로컬 390/375/360/344/320)**: 헤더 세로 중심 일치·오른쪽 끝 0px 오차, `+1분 더` 보임/클릭→`최대 2분 적용됨`·120초, 받아쓰기 수정→3버튼, 3초 광고 후 피드백, `.fco` 간격 8px·겹침 없음·잘림 없음, `음성 저장`·`다시 말하기` 없음, 문장 ▶/🔁/속도/라임 하이라이트, 2차 도전 힌트 2칩(`It was so much fun`, `I stayed home`)→`2차 · 30단어`·`+6단어`, 가로 넘침 0, 페이지 오류 0.
 - `sw.js` `VERSION = 'tgdaily-v172'` (v171 tts-proxy 커밋 위에 얹음).
-## v173 (2026-12-20, 은진님 — 서버 자동 백업)
+## v173 (2026-12-20, 은진님 — 서버 자동 백업 + 녹음 화면 상용화 폴리싱: 라임 원형 무대 토끼 · 깨끗한 타이머 · 흰 스티커 +1분 더)
+
+### 서버 자동 백업
 
 - **`.github/workflows/backup.yml`** `server-backup`: 매주 월·목 03:07(KST, cron `7 18 * * 0,3` UTC) + 수동 실행. PostgreSQL 17 `pg_dump -Fc -n public -n auth -n storage` → `tools/backup-storage.mjs`(Storage 버킷 전부, `tts-cache` 제외, `SKIP_BUCKETS`로 더 제외) → tar → `openssl enc -aes-256-cbc -pbkdf2 -iter 200000`(`BACKUP_PASSPHRASE`) → 아티팩트 `talkgrow-backup-YYYY-MM-DD` 90일. 저장소가 공개라 백업은 저장소 파일로 두지 않고 암호화한 아티팩트만. secrets `SUPABASE_DB_URL`(Session pooler)·`SUPABASE_URL`·`SUPABASE_SERVICE_ROLE_KEY`·`BACKUP_PASSPHRASE`, 없으면 건너뜀. 주 2회 접속이라 무료 플랜 일시 중지도 막는다. 설정·복구 `docs/backup.md`.
-- `sw.js` `VERSION = 'tgdaily-v173'`(앱 화면 변경 없음).
+
+### 녹음 화면 상용화 폴리싱 (IMG_0848 · IMG_0849)
+
+- **녹음 화면 토끼 (`IMG_0848`)**: v143 얼굴 스티커 4겹(`face/body·earL·earR·earUp`)은 귀와 머리 사이에 찢어진 검정/흰 테두리 이음새가 보였다. 녹음 화면에서는 `face/` 그림과 `.tpr/.tin` 을 쓰지 않고(`#session .tpr,#session .tglow{display:none}`), 깨끗한 통짜 토끼 **`assets/rabbit/base-listen.webp`** 를 새 **`.rstg` Electric Lime(`#D8F878`) 원형 무대**(지름 `--rs:226px`, border `2.5px #141824`, `box-shadow:0 5px 0 #141824`, `overflow:hidden`, 위쪽 은은한 하이라이트 `::after`) 안에 넣는다. `#session .rstg-bun`(width 162px, top 11px)이 원 안에 꼭 맞게 들어가고, 생각 중엔 `rbThink`(좌우 갸웃), 녹음 중엔 `rbTalk`(`--lvl` 만큼 살짝 들썩), 3초 조용하면 `.silent` 로 멈추고 살짝 기울인다. 괄호·뱃지 없음. 양옆 라임 이퀄라이저 `.teq` 는 원 바깥을 좌우 대칭으로 감싼다(`left/right: calc(50% - var(--rs)/2 - 61px)`, 막대 7px·간격 4px, `--lvl` 높이). ≤360px `--rs:202px`, ≤344px `--rs:186px`, 높이 ≤720px 은 기존처럼 0.86배.
+- **1:00 타이머 알약 (`IMG_0848` 왼쪽 라임 조각)**: 원인은 `#tFill` 이 알약 왼쪽 둥근 모서리에 잘려 초반 몇 퍼센트에서 초록 조각으로 보이던 것. v173은 `#tFill` 을 알약 안쪽 아래 둥근 진행 막대(`left:13px; bottom:5px; height:4px; border-radius:999px; max-width:calc(100% - 26px)`, 생각 중 `#E8EFFC` · 녹음 중 `#D8F878`)로 바꾸고, `tick()` 에서 진행률 `prog > 0.025` 일 때만 `opacity:1` 로 보여 준다. 알약은 204×68(≤360px 190×64), `top: calc(8px + var(--rs) - 24px)` 로 원무대 아래에 20px 겹쳐 얹는다. 사진 모드(`.sph:not([hidden])~.tfig`)에서는 원무대·이퀄라이저를 숨기고 알약만 `top:8px`.
+- **`+1분 더` (`IMG_0849`) — 괄호 제거 · 흰 스티커 알약**: `+1분 더 ( 🥕 +1 )` 괄호와 여분 공백을 없앴다. 이제 **흰색(`#fff`) 스티커 알약**(2px `#141824` 테두리 + `0 3px 0 #141824`, min-height 44px, 좌우 padding `3px 4px 3px 15px`) 안에 왼쪽 `tgi-timer` 아이콘 + `+1분 더` 잉크 굵은 글씨, 오른쪽에 **크림색(`#FFF1BF`) 당근 보상 미니 칩**(`carrot-vivid.png` 17px + `+1`, 30px 높이, 1.5px 잉크 테두리)을 붙인다. `extReset()`·초기 HTML·`aria-label` 모두 새 마크업(`+1분 더 말하기, 당근 +1`)으로 맞췄다.
+- **탭 후 완료 상태**: `extendRecording()` 은 `cur.mode=120; cur.extended=true; tickExtend(60)`(1:00→2:00) 뒤 버튼을 `.done` 반투명 잉크 알약(`rgba(20,24,36,.34)`, 흰 테두리 없이 옅은 `rgba(255,255,255,.24)`)으로 바꾸고 **라임 `✓` 원(`.extchk`) + `2분 연장됨` + 흐린 `+2` 칩**을 보여 준다(`aria-label="2분 연장됨, 당근 +2"`). `#clockSub` 도 `2분 답변 · 연장됨`(괄호 없음). 배경·테두리·글자색 전환은 `.25s ease`.
+- **주 CTA 위계**: `끝내기`(`#session .btn.pri`) 를 화면의 유일한 Electric Lime(`#D8F878`) 알약 CTA 로 유지(2px 잉크 테두리·`0 4px 0 #141824`·58px), 녹음 화면의 라임 액센트(`.phase.live`, `.shl em`, `.teq i`, 타이머 진행 막대)도 `#D8F878` 로 통일.
+- **검증**: 로컬 390/375/360/344/320/430 — 가로 넘침 0, `+1분 더` 괄호 없음·흰 배경·클릭 시 `2분 연장됨 | +2`·`1:00 → 2:00`, 원무대·이퀄라이저 좌우 대칭, 콘솔·페이지·HTTP 오류 0.
+
+- `sw.js` `VERSION = 'tgdaily-v173'` (서버 자동 백업 + 앱 화면 변경 함께).

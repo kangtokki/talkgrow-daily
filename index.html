@@ -905,10 +905,9 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <p class="sq" id="sq"></p>
  <div class="sph" id="sph" hidden><img id="sphImg" alt=""><ul id="sphQ"></ul></div>
  <div class="tfig" id="tFig" aria-hidden="true">
-  <div class="tglow"></div>
   <div class="teq l"><i style="--k:.45"></i><i style="--k:.8"></i><i style="--k:1"></i><i style="--k:.7"></i><i style="--k:.4"></i></div>
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
-  <div class="tpr"><div class="tin"><img class="eL" src="assets/rabbit/face/earL.webp" alt=""><img class="eR" src="assets/rabbit/face/earR.webp" alt=""><img class="eU" src="assets/rabbit/face/earUp.webp" alt=""><img class="tb" src="assets/rabbit/face/body.webp" alt=""></div></div>
+  <div class="rstg"><img class="rstg-bun" src="assets/rabbit/base-listen.webp" alt="" draggable="false"></div>
   <i class="bang l">!</i><i class="bang r">!</i>
   <div class="tpill"><i id="tFill"></i><b id="tClock">0:15</b></div>
  </div>
@@ -975,7 +974,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </div>
  <div class="sact">
   <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
-  <button class="extbtn" id="extBtn" type="button" hidden aria-label="+1분 더 말하기 (당근 +1)"><span>+1분 더</span><span>(<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> +1)</span></button>
+  <button class="extbtn" id="extBtn" type="button" hidden aria-label="+1분 더 말하기, 당근 +1"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span></button>
   <button class="btn pri" id="sBtn"></button>
   <p class="shint" id="shint"></p>
   <button class="hintbtn" id="hintBtn" hidden></button>
@@ -5286,7 +5285,7 @@ function tick(sec,done,isRec,el0=0){
  const step=()=>{
   const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec),s=Math.ceil(left);
   if(s!==lastS){lastS=s;$('#clock').textContent=fmt(s);$('#tClock').textContent=fmt(s)}
-  fg.style.strokeDashoffset=CIRC*(1-prog);$('#tFill').style.width=(prog*100).toFixed(2)+'%'; // v143 이름표 타이머 // 진행률 0→100%가 위에서 시계 방향으로 차오른다
+  fg.style.strokeDashoffset=CIRC*(1-prog);const fl=$('#tFill');if(fl){fl.style.width=(prog*100).toFixed(2)+'%';fl.style.opacity=prog>0.025?'1':'0'} // v143 이름표 타이머 // v173: 아주 짧을 때 왼쪽에 끼던 라임 조각 제거 — 아래쪽 진행 막대로 바꾸고 2.5% 전엔 숨긴다
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -5377,15 +5376,17 @@ function cancel(){
 function extReset(){
  const b=$('#extBtn');if(!b)return;
  b.disabled=false;b.classList.remove('done');
- b.innerHTML='<span>+1분 더</span><span>(<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> +1)</span>';
- b.setAttribute('aria-label','+1분 더 말하기 (당근 +1)');
+ // v173: 괄호 없이 — 흰 스티커 알약 왼쪽에 타이머 아이콘 + "+1분 더", 오른쪽에 크림색 당근 보상 칩
+ b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span>';
+ b.setAttribute('aria-label','+1분 더 말하기, 당근 +1');
 }
 function extendRecording(){
  if(!cur||cur.kind==='seereal'||cur.mode!==60||!tickExtend)return;
  cur.mode=120;cur.extended=true;tickExtend(60);
- $('#extBtn').disabled=true;$('#extBtn').classList.add('done');
- $('#extBtn').textContent='최대 2분 적용됨';$('#extBtn').setAttribute('aria-label','최대 2분 적용됨');
- $('#clockSub').textContent=lenLabel(cur)+' 답변 (연장됨)';
+ const b=$('#extBtn');b.disabled=true;b.classList.add('done');
+ b.innerHTML='<span class="extm"><span class="extchk"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span>2분 연장됨</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+2</span>';
+ b.setAttribute('aria-label','2분 연장됨, 당근 +2');
+ $('#clockSub').textContent=lenLabel(cur)+' 답변 · 연장됨';
  renderHintMemo();
  toast('+1분 연장! 완주하면 당근 +2');
 }
@@ -10608,6 +10609,95 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
  .cksent{font-size:15px}
  .ffretry{font-size:15.5px}
  .rvhero h2{font-size:26px}
+}
+</style>
+<style>
+/* ==========================================================================
+   v173 (2026-12-20): 녹음 화면 상용화 폴리싱 (IMG_0848 · IMG_0849)
+   — 찢어진 스티커 테두리 얼굴 토끼 → 라임 원형 무대 위 깔끔한 base-listen
+   — 1:00 타이머 알약 왼쪽에 끼던 라임 조각 제거 (아래쪽 둥근 진행 막대)
+   — +1분 더: 괄호 제거 · 흰 스티커 알약 + 크림 보상 칩 · 탭 후엔 반투명 ✓ 2분 연장됨
+   팔레트: Cobalt #2453D6 · Ink #141824 · Electric Lime #D8F878 · Butter Cream #FAF5E6
+   ========================================================================== */
+
+/* ---- 1) 녹음 화면 토끼: 라임 원형 무대 ---- */
+#session .tglow,#session .tpr{display:none!important}
+#session .tfig{--rs:226px;width:100%;max-width:340px;height:calc(var(--rs) + 64px);margin:2px auto 0}
+#session.thinking .tfig{height:calc(var(--rs) + 64px)}
+#session .rstg{position:absolute;left:50%;top:8px;width:var(--rs);height:var(--rs);margin-left:calc(var(--rs)/-2);border-radius:50%;background:#D8F878;border:2.5px solid #141824;box-shadow:0 5px 0 #141824;overflow:hidden;z-index:1}
+#session .rstg::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(105% 78% at 50% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 56%);pointer-events:none;z-index:2}
+#session .rstg-bun{position:absolute;left:50%;top:11px;width:162px;height:auto;transform:translateX(-50%);display:block;user-select:none;-webkit-user-drag:none;transform-origin:50% 85%;z-index:1}
+#session.thinking .rstg-bun{animation:rbThink 2.8s ease-in-out infinite}
+#session.recording .rstg-bun{animation:rbTalk .42s ease-in-out infinite alternate}
+#session.silent .rstg-bun{animation:none;transform:translateX(-50%) translateY(-1px) rotate(-1.5deg)}
+@keyframes rbThink{0%,100%{transform:translateX(-50%) rotate(-1.5deg)}50%{transform:translateX(-50%) rotate(1.7deg) translateY(-2px)}}
+@keyframes rbTalk{from{transform:translateX(-50%) translateY(0) scale(1)}to{transform:translateX(-50%) translateY(calc(var(--lvl,0)*-3px)) scale(calc(1 + var(--lvl,0)*.03))}}
+#session .tfig .bang{top:-4px;font-size:30px;color:#D8F878;text-shadow:0 2px 0 #141824}
+#session .tfig .bang.l{left:calc(50% - var(--rs)/2 - 10px)}
+#session .tfig .bang.r{right:calc(50% - var(--rs)/2 - 10px)}
+
+/* ---- 2) 양옆 라임 이퀄라이저 막대 (원 바깥을 깔끔하게 감쌈) ---- */
+#session .teq{top:calc(8px + var(--rs)/2 - 45px);height:90px;gap:4px;align-items:center}
+#session .teq.l{left:calc(50% - var(--rs)/2 - 61px)}
+#session .teq.r{right:calc(50% - var(--rs)/2 - 61px)}
+#session .teq i{width:7px;border-radius:999px;background:#D8F878;height:calc(8px + var(--lvl,0)*var(--k)*86px);transition:height .09s ease-out}
+
+/* ---- 3) 1:00 타이머 알약 — 테두리 안쪽에 여유를 둔 둥근 진행 막대 ---- */
+#session .tpill{top:calc(8px + var(--rs) - 24px);width:204px;height:68px;border:3px solid #141824;border-radius:999px;background:#fff;box-shadow:0 4px 0 #141824;overflow:hidden;display:grid;place-items:center;color:#141824;z-index:3}
+#session.thinking .tpill{top:calc(8px + var(--rs) - 24px)}
+#session .tpill i{position:absolute;left:13px;right:auto;top:auto;bottom:5px;width:0;height:4px;max-width:calc(100% - 26px);border-radius:999px;border-right:0;background:#E8EFFC;opacity:0;transition:width .08s linear,opacity .25s ease,background .2s ease}
+#session.recording .tpill i{background:#D8F878}
+#session .tpill b{position:relative;font:900 44px/1 "Unbounded",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
+/* ---- 4) +1분 더: 흰 스티커 알약 + 크림 당근 보상 칩 / 탭 후 반투명 완료 상태 ---- */
+#session .extbtn{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:3px 4px 3px 15px;border-radius:999px;border:2px solid #141824;background:#fff;color:#141824;font-size:14.5px;font-weight:900;letter-spacing:-.01em;box-shadow:0 3px 0 #141824;white-space:nowrap;transition:background .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease,transform .1s ease}
+#session .extbtn .extm{display:inline-flex;align-items:center;gap:6px;line-height:1;white-space:nowrap}
+#session .extbtn .extm>.tgi{width:17px;height:17px;font-size:17px;color:#141824}
+#session .extbtn .extr{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px 0 6px;border-radius:999px;background:#FFF1BF;border:1.5px solid #141824;font-size:12.5px;font-weight:900;line-height:1;color:#141824;letter-spacing:-.01em;white-space:nowrap;transition:background .25s ease,border-color .25s ease,color .25s ease}
+#session .extbtn .extr .hvcarrot{width:17px;height:17px;vertical-align:0;display:block}
+#session .extbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #141824;background:#FAF5E6}
+#session .extbtn.done,#session .extbtn:disabled{background:rgba(20,24,36,.34);color:#fff;border:2px solid rgba(255,255,255,.24);box-shadow:none;transform:none;opacity:1;gap:8px;padding:3px 4px 3px 12px}
+#session .extbtn.done .extm>.tgi{display:none}
+#session .extbtn .extchk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#D8F878;border:1.5px solid #141824;color:#141824;flex:none}
+#session .extbtn .extchk .tgi{width:14px;height:14px;font-size:14px;color:#141824}
+#session .extbtn.done .extr{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+#session .extbtn.done .extr .hvcarrot{opacity:.85}
+
+/* ---- 5) 주 버튼 끝내기 = 단 하나의 Electric Lime CTA ---- */
+#session .btn.pri{background:#D8F878!important;color:#141824!important;border:2px solid #141824!important;border-radius:999px!important;box-shadow:0 4px 0 #141824!important;min-height:58px;font-size:17px;font-weight:900}
+#session .btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #141824!important}
+#session .phase.live{background:#D8F878!important;color:#141824!important}
+#session .shl em{color:#D8F878!important}
+
+/* 사진(SeeReal·사진 일기) 화면은 사진이 주인공: 무대 없이 이름표 타이머만 */
+#session .sph:not([hidden])~.tfig{height:90px}
+#session .sph:not([hidden])~.tfig .rstg,#session .sph:not([hidden])~.tfig .teq,#session .sph:not([hidden])~.tfig .bang{display:none!important}
+#session .sph:not([hidden])~.tfig .tpill{top:8px}
+
+/* 작은 화면 */
+@media (max-width:360px){
+ #session .tfig{--rs:202px}
+ #session .rstg-bun{width:146px;top:10px}
+ #session .teq.l{left:calc(50% - var(--rs)/2 - 54px)}
+ #session .teq.r{right:calc(50% - var(--rs)/2 - 54px)}
+ #session .teq{gap:3px}
+ #session .teq i{width:6px}
+ #session .tpill{width:190px;height:64px}
+ #session .tpill b{font-size:40px}
+ #session .extbtn{font-size:14px;padding-left:13px;gap:8px}
+}
+@media (max-width:344px){
+ #session .tfig{--rs:186px}
+ #session .rstg-bun{width:134px;top:9px}
+ #session .teq.l{left:calc(50% - var(--rs)/2 - 49px)}
+ #session .teq.r{right:calc(50% - var(--rs)/2 - 49px)}
+ #session .teq i{width:5px}
+}
+@media (max-height:720px){
+ #session .tfig{transform:scale(.86);transform-origin:50% 0;margin-bottom:-42px}
+}
+@media (prefers-reduced-motion:reduce){
+ #session .rstg-bun{animation:none!important;transition:none!important}
 }
 </style>
 </body>
