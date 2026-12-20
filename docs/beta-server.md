@@ -35,7 +35,8 @@
 
 ## 로그인 (Apple / Google)
 
-- 처음엔 지금처럼 익명 계정. 로그인 시트(`TGAUTH.openSheet()`)에서 Apple/Google을 누르면 **익명 계정에 그 계정을 붙인다**(`linkIdentity`) → user id가 그대로라 서버에 쌓인 것(AI 횟수·당근·챌린지)이 이어진다.
+- **로그인해야만 쓴다.** `auth.js`를 불러오고 `config.js`에 서버 주소가 있으면, 앱을 열 때 `TGAUTH.gate()`가 첫 화면 위에 로그인 화면(로고·토끼·`Talk More, Grow More.`·Apple/Google 버튼·개인정보 처리방침 한 줄, 닫기 없음)을 덮는다. 저장된 정식 로그인이 있으면 오프라인이어도 바로 통과. 서버 주소가 비어 있으면 게이트 없이 지금처럼 기기에서만 동작한다.
+- 이미 익명 계정(AI 교정)이 있으면 Apple/Google을 그 계정에 붙인다(`linkIdentity`) → user id가 그대로라 서버에 쌓인 것(AI 횟수·당근·챌린지)이 이어진다. 이 기기 기록은 로그인 직후 서버로 올라간다.
 - 그 Apple/Google이 이미 다른 기기에서 만든 계정이면 서버가 `identity_already_exists`로 돌려보내고, `auth.js`가 그 계정으로 로그인으로 바꾼다.
 - 로그인 직후 `TGSYNC.afterLogin()`: 서버 세션을 내려받아 이 기기와 **합집합**으로 합치고, 이 기기 것을 올리고, 바뀐 게 있으면 한 번 새로고침.
 - 앱 상태(지갑·샵·단어장 등 `tgdaily-v1`)는 한 덩어리라 합칠 수 없어 하나를 고른다: 이 기기에 기록이 없으면 서버 것, 다른 기기가 나중에 더 많은 기록으로 올렸으면 서버 것, 아니면 이 기기 것. 당근·연속은 세션에서 다시 계산되므로 세션이 합쳐지면 같이 맞춰진다.
@@ -100,7 +101,8 @@ deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_t
 ```js
 TGAUTH.ready() → boolean
 TGAUTH.user() → Promise<{id, guest, provider:'apple'|'google'|null, providers, email, name} | null>
-TGAUTH.openSheet() → 로그인/내 계정 시트를 띄운다 (Apple·Google 버튼, 지금 백업, 로그아웃, 계정 삭제)
+TGAUTH.gate() → Promise<boolean>  // 앱을 열 때 자동. 로그인 안 했으면 전체 화면 로그인을 덮는다
+TGAUTH.openSheet() → 내 계정 시트 (지금 백업, 로그아웃, 계정 삭제) — 마이 → 설정에서 연다
 TGAUTH.signIn('apple'|'google')        // 페이지가 넘어갔다가 돌아온다
 TGAUTH.signOut({clearLocal?})
 TGAUTH.deleteAccount({clearLocal?})

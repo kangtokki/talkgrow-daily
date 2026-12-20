@@ -3,7 +3,9 @@
 // (ai.js·api.js보다 먼저든 나중이든 상관없다 — 둘 다 TGAUTH가 있으면 이 클라이언트를 함께 쓴다).
 //
 // 흐름
-//  - 처음엔 익명 계정(지금처럼). 로그인 버튼 → 익명 계정에 Apple/Google을 "붙인다"(linkIdentity) → 같은 user id 그대로 정식 계정.
+//  - 로그인해야만 쓴다: 앱을 열면 gate()가 첫 화면 위에 로그인 화면을 덮는다(Apple/Google만, 닫기 없음).
+//    서버 설정이 비어 있으면 게이트 없이 지금처럼 기기에서만 동작한다.
+//  - 이미 익명 계정(AI 교정 등)이 있으면 그 계정에 Apple/Google을 "붙인다"(linkIdentity) → 같은 user id 그대로 정식 계정.
 //  - 그 Apple/Google이 이미 다른 기기에서 만든 계정이면(identity_already_exists) 그 계정으로 로그인(signInWithOAuth)으로 바꾼다.
 //  - 로그인 직후 TGSYNC.afterLogin()이 서버 기록을 내려받아 이 기기 기록과 합치고 올린 뒤 한 번 새로고침한다.
 //  - 리다이렉트는 PKCE(?code=)라서 앱의 #home 같은 해시 주소와 섞이지 않는다.
@@ -165,7 +167,19 @@
 .tga .tga-me svg{width:28px;height:28px;flex:none}.tga .tga-me b{display:block;font-size:15px}.tga .tga-me small{color:#565048}
 .tga .tga-l{display:block;width:100%;background:none;border:0;padding:10px;font-weight:600;font-size:13.5px;font-family:inherit;color:#565048;text-decoration:underline;cursor:pointer}
 .tga .tga-l.danger{color:#C2551A}.tga .tga-x{float:right;background:#fff;border:1.5px solid #111827;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
-.tga .tga-msg{min-height:18px;font-size:12.5px;color:#C2551A;text-align:center;margin:4px 0 0}`;
+.tga .tga-msg{min-height:18px;font-size:12.5px;color:#C2551A;text-align:center;margin:4px 0 0}
+.tgg{position:fixed;inset:0;z-index:10000;background:#2453D6;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-family:"Plus Jakarta Sans",Pretendard,system-ui,sans-serif;color:#fff;overflow:hidden}
+.tgg .tgg-top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 24px 0;width:100%}
+.tgg .tgg-logo{height:44px;width:auto}
+.tgg .tgg-bun{height:min(36vh,300px);width:auto;filter:drop-shadow(0 10px 18px rgba(17,24,39,.28))}
+.tgg h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em;text-align:center}.tgg h1 em{font-style:normal;color:#C8FF3D}
+.tgg,.tgg *{box-sizing:border-box}.tgg .tgg-bot{width:min(430px,100%);padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+.tgg .tga-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin:0 0 10px;border-radius:999px;font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;border:2px solid #111827;box-shadow:0 3px 0 #111827}
+.tgg .tga-b:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}.tgg .tga-b:disabled{opacity:.6}
+.tgg .tga-apple{background:#000;color:#fff}.tgg .tga-google{background:#fff;color:#1f1f1f}.tgg .tga-b svg{width:20px;height:20px;flex:none}
+.tgg .tgg-msg{min-height:18px;margin:2px 0 6px;font-size:13px;color:#C8FF3D;text-align:center}
+.tgg .tgg-fine{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.72);text-align:center;word-break:keep-all}.tgg .tgg-fine a{color:#fff}
+@media (max-height:620px){.tgg .tgg-bun{height:26vh}.tgg .tgg-top{gap:12px;padding-top:24px}}`;
   const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.8 2.24 1.12-.05 1.55-.73 2.9-.73 1.36 0 1.74.73 2.92.7 1.21-.02 1.98-1.09 2.71-2.17.86-1.25 1.21-2.46 1.23-2.52-.03-.01-2.36-.91-2.38-3.58zM14.14 6.03c.62-.75 1.04-1.79.92-2.83-.89.04-1.98.6-2.62 1.35-.57.66-1.08 1.72-.94 2.74 1 .08 2.01-.51 2.64-1.26z"/></svg>';
   const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -200,8 +214,7 @@
       };
       box.append(sync, msg, out, del);
     } else {
-      box.append(el('h3', null, '로그인하고 기록 이어 가기'),
-        el('p', null, '폰을 바꿔도 연속·당근·녹음이 그대로 이어져. 지금까지 이 기기에 쌓은 기록도 같이 올라가.'));
+      box.append(el('h3', null, '로그인'), el('p', null, '폰을 바꿔도 당근·연속 그대로'));
       const a = el('button', 'tga-b tga-apple'); a.type = 'button'; a.innerHTML = APPLE; a.append('Apple로 계속하기');
       const g = el('button', 'tga-b tga-google'); g.type = 'button'; g.innerHTML = GOOGLE; g.append('Google로 계속하기');
       const go = (p) => async () => { msg.textContent = ''; try { await signIn(p); } catch (e) { msg.textContent = e.reason === 'linking_off' ? '서버에서 계정 연결이 꺼져 있어 (운영자 설정)' : e.reason === 'offline' ? '인터넷 연결을 확인해 줘' : '로그인을 시작하지 못했어'; } };
@@ -213,13 +226,75 @@
     return close;
   }
 
+
+  // ───────── 로그인 게이트: 로그인해야만 앱을 쓴다 ─────────
+  // 서버 설정(config.js)이 비어 있으면 게이트를 띄우지 않는다(지금처럼 기기에서만 동작).
+  // 저장된 정식 계정 세션이 있으면(오프라인이어도) 바로 통과. 없으면 첫 화면 위에 로그인 화면을 덮는다(닫기 없음).
+  function storedLogin() {
+    try { const j = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); const u = j && (j.user || (j.currentSession && j.currentSession.user)); return !!(u && !u.is_anonymous); } catch (e) { return false; }
+  }
+  let gateEl = null;
+  function closeGate() { if (gateEl) { gateEl.remove(); gateEl = null; document.documentElement.style.overflow = ''; } }
+  function showGate(state) {
+    if (!document.getElementById('tga-css')) { const s = el('style'); s.id = 'tga-css'; s.textContent = CSS; document.head.append(s); }
+    if (!gateEl) {
+      gateEl = el('div', 'tgg'); gateEl.setAttribute('role', 'dialog'); gateEl.setAttribute('aria-modal', 'true'); gateEl.setAttribute('aria-label', 'TalkyGrow 로그인');
+      const top = el('div', 'tgg-top');
+      const logo = el('img', 'tgg-logo'); logo.src = 'assets/brand-logo.png'; logo.alt = 'TalkyGrow';
+      const bun = el('img', 'tgg-bun'); bun.src = 'assets/rabbit/base.webp'; bun.alt = '';
+      const h = el('h1'); h.append('Talk More, '); const em = el('em', null, 'Grow More.'); h.append(em);
+      top.append(logo, bun, h);
+      const bot = el('div', 'tgg-bot');
+      const a = el('button', 'tga-b tga-apple'); a.type = 'button'; a.innerHTML = APPLE; a.append('Apple로 시작하기');
+      const g = el('button', 'tga-b tga-google'); g.type = 'button'; g.innerHTML = GOOGLE; g.append('Google로 시작하기');
+      const msg = el('p', 'tgg-msg');
+      const fine = el('p', 'tgg-fine'); fine.append('시작하면 '); const lk = el('a', null, '개인정보 처리방침'); lk.href = 'privacy.html'; fine.append(lk, '에 동의하게 돼');
+      const go = (p) => async () => {
+        a.disabled = g.disabled = true; msg.textContent = '';
+        try { await signIn(p); } catch (e) {
+          a.disabled = g.disabled = false;
+          msg.textContent = e.reason === 'offline' ? '인터넷 연결을 확인해 줘' : e.reason === 'linking_off' ? '로그인 설정이 아직 안 됐어 (운영자 확인)' : '로그인을 시작하지 못했어. 다시 눌러 줘';
+        }
+      };
+      a.onclick = go('apple'); g.onclick = go('google');
+      bot.append(msg, a, g, fine);
+      gateEl.append(top, bot);
+      gateEl._msg = msg; gateEl._btns = [a, g];
+      (document.body || document.documentElement).append(gateEl);
+      document.documentElement.style.overflow = 'hidden';
+    }
+    if (state === 'busy') { gateEl._msg.textContent = '로그인하는 중…'; gateEl._btns.forEach((b) => (b.disabled = true)); }
+    else if (state && state.error) { gateEl._msg.textContent = state.error; gateEl._btns.forEach((b) => (b.disabled = false)); }
+    return gateEl;
+  }
+  // 앱을 열 때 한 번. 로그인 상태면 true
+  async function gate() {
+    if (!ready() || typeof document === 'undefined') return true;
+    const returning = /[?&](code|error)=/.test(location.search) || /error_code=/.test(location.hash);
+    if (!storedLogin() || returning) showGate(returning ? 'busy' : null);
+    try {
+      if (returning) {
+        const r = await handleRedirect();
+        if (r && r.switching) return false; // 다른 계정으로 다시 넘어가는 중
+        if (r && r.error) { showGate({ error: '로그인을 마치지 못했어. 다시 눌러 줘' }); return false; }
+      }
+      const u = await user();
+      if (u && !u.guest) { closeGate(); return true; }
+      showGate(null); return false;
+    } catch (e) {
+      // 오프라인 등으로 확인을 못 했을 때: 저장된 정식 로그인이 있으면 그대로 쓰게 둔다
+      if (storedLogin() && !returning) { closeGate(); return true; }
+      showGate({ error: '인터넷 연결을 확인해 줘' }); return false;
+    }
+  }
   window.TGAUTH = {
-    ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect,
+    ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect, gate,
     onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
-    _test: { shape, inject(sb) { injected = sb; sessP = null; } },
+    _test: { shape, storedLogin, inject(sb) { injected = sb; sessP = null; } },
   };
-  // 로그인에서 돌아온 경우 바로 처리
-  if (typeof location !== 'undefined' && ready() && (/[?&](code|error)=/.test(location.search) || /error_code=/.test(location.hash))) {
-    handleRedirect().catch(() => {});
+  // 앱을 열면 바로 게이트 (로그인에서 돌아온 경우도 여기서 처리). 테스트에서는 window.__tgNoGate로 끈다
+  if (typeof document !== 'undefined' && ready() && !window.__tgNoGate) {
+    const run = () => gate().catch(() => {});
+    if (document.body) run(); else document.addEventListener('DOMContentLoaded', run, { once: true });
   }
 })();

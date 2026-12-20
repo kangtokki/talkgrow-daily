@@ -76,3 +76,12 @@ test('세션이 없으면 익명으로 하나 만든다 (로그인 전에도 AI 
   const s = await A.session();
   assert.deepEqual([s.user.id, sb.log], ['anon1', ['anon']]);
 });
+
+test('게이트: 저장된 정식 로그인만 통과로 본다', () => {
+  const ls = mkStore(); globalThis.localStorage = ls;
+  assert.equal(A._test.storedLogin(), false);
+  ls.setItem('tgdaily-ai', JSON.stringify({ access_token: 't', user: { id: 'a', is_anonymous: true } }));
+  assert.equal(A._test.storedLogin(), false, '익명은 로그인 아님');
+  ls.setItem('tgdaily-ai', JSON.stringify({ access_token: 't', user: { id: 'u', is_anonymous: false } }));
+  assert.equal(A._test.storedLogin(), true);
+});
