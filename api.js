@@ -1,4 +1,4 @@
-// 5인 베타 서버 모듈 (2026-12-20). index.html은 아직 이 파일을 불러오지 않는다 — 연결할 때 ai.js 다음에 <script src="api.js">.
+// 5인 베타 서버 모듈 (2026-12-20). index.html이 v179부터 불러온다(tts.js 다음, sync.js 앞).
 // 서버: supabase/migrations/20261220000000_beta_core.sql (표·RLS·RPC) + Edge Function cron.
 // 원칙
 //  - 지금처럼 기기(localStorage·IndexedDB)가 원본이고, 서버는 같은 기록을 올려 두는 사본이다. 서버가 안 되면 앱은 그대로 돈다.

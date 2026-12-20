@@ -77,5 +77,5 @@
   function warm() { if (ready()) session().catch(() => {}); }
   // client·session은 api.js(베타 서버 모듈)가 같은 익명 계정을 함께 쓰려고 쓴다
   window.TGAI = { ready, warm, remaining, ask, day, client, session };
-  if (ready()) (window.requestIdleCallback || setTimeout)(warm, 1500);
+  if (ready()) { if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500); }
 })();

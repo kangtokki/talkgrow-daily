@@ -627,7 +627,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="hdrtools">
     <button class="tchip stk hstreak hdrstreak" id="chipStreak" type="button" title="연속 기록" aria-label="연속 기록"><span class="fe emo" id="chipFlame" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg></span><b id="topStreak">0</b></button>
     <button class="tchip coin hcarrot" id="chipCarrot" aria-label="보유 당근" title="보유 당근: 샵에서 쓰는 코인"><span class="ce" aria-hidden="true"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt=""></span><b id="topCarrot">0</b></button>
-    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
+    <button class="bell" id="bell" aria-label="알림" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i class="dot" id="bellDot" hidden></i></button>
    </div>
   </div>
   <div class="homebar">
@@ -812,7 +812,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="srow"><div class="st"><b>알림</b><span>오늘 아직 안 했으면 앱 아이콘에 배지</span></div><label class="sw"><input type="checkbox" id="nfOn" role="switch"><i aria-hidden="true"></i><span class="sr">알림 켜기</span></label></div>
    <div class="srow sub" id="nfTimeRow"><span>알림 시간</span><input type="time" id="nfTime" value="20:30" aria-label="알림 시간"></div>
    <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 드려요. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아요.</p>
-   <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내고, 녹음 파일과 기록은 서버에 저장하지 않아요</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
+   <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내요</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
+   <button class="srow acctrow" id="acctRow" type="button" hidden><div class="st"><b>로그인·계정</b><span id="acctTxt">기기를 바꿔도 기록이 이어져요</span></div><span class="chev" aria-hidden="true">›</span></button>
    <div class="srow"><div class="st"><b>데이터 백업</b><span>기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
    <a class="srow" href="privacy.html" target="_blank" rel="noopener"><div class="st"><b>개인정보 처리방침</b></div><span class="chev" aria-hidden="true">›</span></a>
    <div class="srow"><div class="st"><b>버전 정보</b></div><span class="small" id="myVer"></span></div>
@@ -2825,8 +2826,11 @@ button.pressure:active{transform:translateY(1px)}
 <script src="banners.js"></script>
 <script src="social.js"></script>
 <script src="config.js"></script>
+<script src="auth.js" defer></script>
 <script src="ai.js" defer></script>
 <script src="tts.js" defer></script>
+<script src="api.js" defer></script>
+<script src="sync.js" defer></script>
 <script>
 {
 // ================= data =================
@@ -2952,7 +2956,8 @@ const COHORT_DEMO=[
 ];
 let st={seen:[],today:null,mode:60,voice:'f'};
 try{const v=JSON.parse(localStorage.getItem(LS));if(v)st=Object.assign(st,v)}catch(e){}
-const saveSt=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+window.tgBusy=()=>{const a=document.getElementById('session'),b=document.getElementById('review');return !!((a&&!a.hidden)||(b&&!b.hidden))};
+const saveSt=()=>{if(window.__tgSyncLock)return;try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 // 새 필드는 없으면 기본값을 채운다. 기존 필드(seen, today, mode, voice)는 그대로 둔다
 const needMigrate=!st.wallet;
 function normSt(){
@@ -4546,7 +4551,7 @@ function renderMy(){
  const lk=mk('div','mlinks'),a1=mk('button','minibtn','도장 책 ↓'),a2=mk('button','minibtn','수집 도감 ↓');a1.onclick=()=>$('#secStamp').scrollIntoView({behavior:smooth()});a2.onclick=()=>$('#secBook').scrollIntoView({behavior:smooth()});lk.append(a1,a2);
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
- renderBook();renderVoice();renderAiRow();renderExamRows();
+ renderBook();renderVoice();renderAiRow();renderAcctRow();renderExamRows();
  const ni=$('#nickIn');if(ni&&document.activeElement!==ni)ni.value=st.profile.name||'';
  renderBannerSec();renderCarrotBd();
  if(!$('#myVer').textContent)fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/tgdaily-v(\d+)/);$('#myVer').textContent=m?'v'+m[1]:'-'}).catch(()=>{$('#myVer').textContent='오프라인'})}
@@ -6481,6 +6486,14 @@ async function askAIClick(){
  catch(e){const why=e&&e.reason||'ai';if(why==='limit')aiState.left=0;aiState.err=why==='limit'?'':(why==='offline'&&navigator.onLine?AI_ERR.ai:(AI_ERR[why]??AI_ERR.ai))}
  finally{aiState.busy=false;if(ds===s)renderAI()}}
 // 마이 → 설정의 AI 코치 칸 (3.3)
+function acctOk(){return !!(window.TGAUTH&&TGAUTH.ready&&TGAUTH.ready())}
+function renderAcctRow(){const r=$('#acctRow');if(!r)return;r.hidden=!acctOk();if(r.hidden)return;
+ const t=$('#acctTxt');TGAUTH.user().then(u=>{if(!u||u.guest){t.textContent='로그인하면 기기를 바꿔도 기록이 이어져요';return}
+  const who=(u.provider==='apple'?'Apple':'Google')+(u.email?' · '+u.email:'');const ss=window.TGSYNC&&TGSYNC.status();
+  let b='';if(ss&&ss.lastPush){const d=new Date(ss.lastPush);b=' · 백업 '+(key(d)===todayKey()?'오늘 ':(d.getMonth()+1)+'/'+d.getDate()+' ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+  t.textContent=who+b}).catch(()=>{})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#acctRow')&&acctOk())TGAUTH.openSheet()});
+addEventListener('load',()=>{renderAcctRow();if(acctOk()&&TGAUTH.onChange)TGAUTH.onChange(()=>renderAcctRow())});
 function renderAiRow(){const r=$('#aiRow');if(!r)return;r.hidden=!aiOk();if(r.hidden)return;
  $('#aiLeftTxt').textContent=aiState.left===null?'확인 중':aiState.left?`오늘 ${aiState.left}회 남음`:'오늘은 다 썼어요 · 내일 다시';if(aiState.leftFor!==TGAI.day()||aiState.left===null)aiLeft()}
 
@@ -11062,6 +11075,10 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 #vFeed .shban .shq2.shqempty{font-family:inherit;font-size:16px;font-weight:800;line-height:1.4;letter-spacing:-.02em;word-spacing:normal;color:#565048;margin:10px 0 0}
 #vFeed .shdaymiss{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:4px 10px 4px 8px;border-radius:999px;background:#F3ECE0;border:1.5px dashed #B8AD98;color:#565048;font-size:11.5px;font-weight:900;line-height:1.25;letter-spacing:-.01em}
 #vFeed .shdaymiss i{width:8px;height:8px;border-radius:50%;border:1.5px dashed #8C8576;background:transparent;flex:none}
+
+/* v179 로그인·계정 줄 */
+.myset .srow.acctrow{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;margin:0;padding-left:0;padding-right:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.myset .srow.acctrow .st span{word-break:break-all}
 </style>
 </body>
 </html>

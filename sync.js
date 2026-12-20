@@ -191,6 +191,7 @@
       const localRaw = ls().getItem(LS);
       const newerElsewhere = !m.lastPush || Date.parse(row.updated_at) > Date.parse(m.lastPush);
       if (!localRaw || local.length === 0 || (newerElsewhere && row.sessions >= local.length)) {
+        window.__tgSyncLock = true; // 앱이 메모리의 예전 상태로 덮어쓰지 않게 (새로고침까지)
         ls().setItem(LS, JSON.stringify(row.state));
         stateFrom = 'server';
         m.stateHash = hash(ls().getItem(LS));
@@ -211,8 +212,10 @@
     let again = false; try { again = sessionStorage.getItem(RELOAD) === '1'; } catch (e) {}
     if (changed && !again) {
       try { sessionStorage.setItem(RELOAD, '1'); } catch (e) {}
-      if (!window.__tgNoReload) location.reload();
-    } else { try { sessionStorage.removeItem(RELOAD); } catch (e) {} }
+      // 녹음·받아쓰기 확인 중이면 끝날 때까지 기다렸다가 새로고침 (말하던 것이 날아가지 않게)
+      const reload = () => { if (window.__tgNoReload) return; if (window.tgBusy && window.tgBusy()) return setTimeout(reload, 3000); location.reload(); };
+      reload();
+    } else { window.__tgSyncLock = false; try { sessionStorage.removeItem(RELOAD); } catch (e) {} }
     return { pull: p, push: q, reloaded: changed && !again };
   }
 

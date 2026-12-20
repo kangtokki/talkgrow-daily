@@ -691,3 +691,13 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **검증(로컬 Playwright 390×844 · 375·360·344·320 헤더)**: 콘솔·페이지·HTTP 오류 0, 가로 넘침 0. 홈 헤더 `#storyStat`=`총 N회`(불꽃·연속 없음), `#chipStreak` 화면 글자 숫자만, 도구 줄 순서 🔥→🥕→🔔. `.go`·`.shdayb` 중심 오차 0px. 시리얼로그 6장 배지 `0:30·0:26·0:27·0:29·0:28·0:28`와 표현 캡션 6개 모두 깨끗. 타일 실제 클릭 → 150ms 안에 `#srPlayer.open`·`.srpbig.on`·`.srpsub.on`, `speechSynthesis.speak`가 클릭 제스처 안(`gesture:true`)에서 호출, 3초 뒤 자막 현재 단어·진행 바 이동, 일시정지/재개/0.8× 동작. 알림: 처음 열기 크림 5행·점 숨김 → 다시 열기 흰 5행 → 새로고침 뒤에도 점 숨김 → 오늘 기록 지워 새 id 생기면 점 다시 표시. 날짜: 20→19→18→17(빈 날 `미완료 · 이 날은 내가 말하지 않았어`, 17일 질문) → 18→19→20 복귀. `tests/nocert-test.html` 9/9 통과.
 - 라이브 스크린샷: `downloads/talkgrow-v49-home-streak.png` · `downloads/talkgrow-v49-arrow-centered.png` · `downloads/talkgrow-v49-seereal-playable.png` · `downloads/talkgrow-v49-seereal-autoplay.png`.
 - `sw.js` `VERSION = 'tgdaily-v178'`.
+
+## v179 (2026-12-20, 은진님 — 로그인·동기화를 앱에 연결)
+
+- **스크립트 연결**: `config.js` 다음 `auth.js → ai.js → tts.js → api.js → sync.js`(모두 defer). `sw.js FILES`에 `auth.js`·`api.js`·`sync.js`. `config.js`의 `supabaseUrl`·`supabaseAnonKey`가 비어 있으면 전부 꺼져서 지금처럼 기기에서만 동작한다(게이트·계정 줄 없음).
+- **서버 값이 채워지면**: 앱을 열 때 Apple/Google 로그인 화면(`TGAUTH.gate()`, 닫기 없음). 저장된 정식 로그인이면 오프라인이어도 통과. 로그인 직후·앱을 연 4초 뒤 `TGSYNC.afterLogin()`(서버 기록 내려받아 합치기 → 올리기), 그 뒤 5분마다·화면을 떠날 때 올리기. 익명 계정은 올리지 않는다.
+- **덮어쓰기 방지**: 서버 상태를 받아 localStorage에 쓰면 `window.__tgSyncLock=true` → `saveSt()`가 새로고침 전까지 메모리의 예전 상태로 덮어쓰지 않는다. 새로고침은 녹음·받아쓰기 확인 중(`window.tgBusy()` = `#session`/`#review` 열림)이면 끝날 때까지 3초마다 기다린다.
+- **마이 → 설정 `로그인·계정` 줄** `#acctRow`(`renderAcctRow()`, 서버 켜졌을 때만): `Google · 이메일 · 백업 오늘 14:20`. 누르면 `TGAUTH.openSheet()`(지금 백업하기·로그아웃·계정 삭제). AI 코치 줄 문구는 `말한 내용(글자)만 AI 교정을 위해 보내요`로 고침(이제 기록은 백업되므로).
+- **같이 고친 것**: `ai.js` `requestIdleCallback(warm,1500)` → `{timeout}` 옵션(서버가 켜지면 페이지 오류가 났다), 홈 알림 벨 SVG arc 경로 오류.
+- **아직 안 한 것**: 피드·스터디 보드·길드는 여전히 `social.js` 예시다. 내 데일리 말하기·시리얼로그는 `daily_talks`·`seereal_logs`에 올라가지만, 화면이 서버의 다른 멤버 기록을 읽는 것은 다음 단계.
+- `sw.js` `VERSION = 'tgdaily-v179'`.

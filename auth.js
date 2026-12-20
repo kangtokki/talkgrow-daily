@@ -1,5 +1,5 @@
 // 로그인 (Apple / Google) — window.TGAUTH. 2026-12-20, 10명 실사용 베타.
-// index.html에는 아직 안 붙였다. 붙일 때: config.js 다음에 <script src="auth.js" defer></script><script src="sync.js" defer></script>
+// index.html에 붙였다(v179): config.js 다음 auth.js → ai.js → tts.js → api.js → sync.js (모두 defer).
 // (ai.js·api.js보다 먼저든 나중이든 상관없다 — 둘 다 TGAUTH가 있으면 이 클라이언트를 함께 쓴다).
 //
 // 흐름
