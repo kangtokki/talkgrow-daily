@@ -139,6 +139,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
  <symbol id="tgi-volume" viewBox="0 0 24 24"><path d="M4 9.4h3.2L12 5.2v13.6l-4.8-4.2H4z" fill="#E8EFFC" stroke="#1A39B8" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 8.5a4.9 4.9 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="#1A39B8" stroke-width="1.9" stroke-linecap="round"/></symbol>
  <symbol id="tgi-headphones" viewBox="0 0 24 24"><path d="M4.4 13.8v-1.9a7.6 7.6 0 0 1 15.2 0v1.9" fill="none" stroke="#1A39B8" stroke-width="1.9" stroke-linecap="round"/><rect x="3.4" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#1A39B8" stroke-width="1.7"/><rect x="16.1" y="12.9" width="4.5" height="6.6" rx="2.2" fill="#E8EFFC" stroke="#1A39B8" stroke-width="1.7"/></symbol>
  <symbol id="tgi-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="10.8" rx="3" fill="#E8EFFC" stroke="#1A39B8" stroke-width="1.8"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.2M8.8 21h6.4" fill="none" stroke="#1A39B8" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-micw" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="10.8" rx="3" fill="#fff" stroke="currentColor" stroke-width="1.9"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.2M8.8 21h6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+ <symbol id="tgi-penw" viewBox="0 0 24 24"><path d="m5 19 1-4.1L16.4 4.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 6 3.2 3.2M6 14.9l3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m5 19 1-4.1 3.1 3.1z" fill="#C8FF3D"/></symbol>
  <symbol id="tgi-pen" viewBox="0 0 24 24"><path d="m5 19 1-4.1L16.4 4.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18z" fill="#E8EFFC" stroke="#1A39B8" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 6 3.2 3.2M6 14.9l3.1 3.1" fill="none" stroke="#1A39B8" stroke-width="1.6" stroke-linecap="round"/><path d="m5 19 1-4.1 3.1 3.1z" fill="#FF6B2C"/></symbol>
 
  <symbol id="tgi-medal" viewBox="0 0 24 24"><path d="M7.4 2.8h3.4l1.2 5.2-3.4 2z" fill="#1A39B8" stroke="#141824" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.6 2.8h-3.4l-1.2 5.2 3.4 2z" fill="#FF6B2C" stroke="#141824" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="15" r="6.6" fill="#FFD25E" stroke="#141824" stroke-width="1.8"/><circle cx="12" cy="15" r="4.2" fill="#FFF3C8" stroke="#141824" stroke-width="1.1"/><path d="m12 11.6 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#FF6B2C" stroke="#141824" stroke-width="1" stroke-linejoin="round"/></symbol>
@@ -1252,7 +1254,7 @@ body{padding-bottom:80px}
   <div class="rvhero">
    <span class="rvkick">STEP 1 · LISTEN &amp; FIX</span>
    <h2>받아쓰기가 맞나요?</h2>
-   <p class="rvsub">내 목소리를 들으면서 틀린 단어는 고쳐 줘. 고친 문장으로 바로 피드백을 받을 수 있어</p>
+   <p class="rvsub">내 목소리를 들으면서 틀린 단어는 고쳐 줘. 영어로 못 이은 부분은 한국어로 적어도 돼</p>
   </div>
   <div class="card rvaudio">
    <span class="rvaudio-t">내 목소리 바로 듣기</span>
@@ -1269,8 +1271,9 @@ body{padding-bottom:80px}
   </div>
   <div class="card rvedit">
    <div class="rvedithead"><label for="revTx">받아쓴 내용</label><span id="revCount">0단어</span></div>
-   <textarea id="revTx" rows="5" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-   <p class="rvnote" id="revNote">고친 대로 저장되고, 피드백도 이 문장을 기준으로 나와</p>
+   <textarea id="revTx" rows="5" placeholder="받아쓰기가 안 된 부분은 고치고, 막힌 말은 한국어로 적어도 돼요&#10;예) Hi, I'm not going to the office for a week because 연차가 많이 남았어" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+   <p class="rvkoex"><span>예</span> Hi, I'm not going to the office for a week because <mark>연차가 많이 남았어</mark></p>
+   <p class="rvnote" id="revNote">고친 대로 저장되고, 피드백도 이 문장을 기준으로 나와 · 막힌 말을 한국어로 적으면 코치가 영어로 바꿔 주고 당근밭에 심을 수 있어</p>
   </div>
   <div class="rvacts">
    <button class="rvbtn again" id="revAgain" type="button">다시 말하기</button>
@@ -1319,7 +1322,7 @@ body{padding-bottom:80px}
     <div><b id="sm">0</b><span>분당 단어</span></div>
     <div><b id="sf">0</b><span>군말 um/uh</span></div>
    </div>
-   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓰기가 안 된 경우 녹음을 들으면서 직접 적어도 돼요"></textarea></div>
+   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓰기가 안 된 부분은 고치고, 막힌 말은 한국어로 적어도 돼요"></textarea></div>
    <p class="small" id="txNote"></p>
   </div>
    </div>
@@ -1403,7 +1406,7 @@ body{padding-bottom:80px}
   <textarea id="srTxt" rows="3" maxlength="280" placeholder="I'm on the bus and I can see…" aria-label="영어로 쓰기"></textarea>
   <p class="srvhint" id="srTxtHint">소리 내기 힘든 곳에서 · 영어로 5단어 이상 쓰면 AI 음성이 읽어 줘</p>
  </div>
- <div class="srprebtns"><button class="btn ghost" id="srPreChange" type="button">다른 사진</button><button class="btn ghost" id="srDraftSave" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bookmark"/></svg> 임시저장</button><button class="btn pri" id="srBegin" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 15초 말하기 시작</button></div>
+ <div class="srprebtns"><button class="btn ghost" id="srPreChange" type="button">다른 사진</button><button class="btn ghost" id="srDraftSave" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bookmark"/></svg> 임시저장</button><button class="btn pri" id="srBegin" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-micw"/></svg> 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
  <input type="file" id="srFileGal" accept="image/*" hidden>
 </dialog>
@@ -1411,11 +1414,11 @@ body{padding-bottom:80px}
  <button class="srpx" type="button" data-x="srPick" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
  <div class="srph-hero">
   <span class="srpk-logo"><img src="assets/rabbit/seereal.png" alt="" aria-hidden="true" draggable="false"></span>
-  <span class="srpk-kick">SEE · REAL · 15–30 SEC</span>
+  <span class="srpk-kick">SEE · REAL · DAILY LOG</span>
   <h2 id="srPickT">시리얼로그<span>SeeReal Log</span></h2>
  </div>
  <ul class="srpk-lines" id="srPickSub">
-  <li><b>너의 오늘</b>을 15초나 30초로 들려줘</li>
+  <li><b>너의 순간</b>을 영어로 짧게 들려줘</li>
   <li>친구들이랑 영어로 일상을 나눠 봐</li>
   <li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>하루 5장까지</small></li>
  </ul>
@@ -4864,12 +4867,13 @@ function recapPanel(s,open){
  body.style.gap='8px';
  body.append(miniPlayer(t));
  const orig=(t.text||'').trim();
- const wc=(orig.match(/[A-Za-z']+/g)||[]).length,noCert=!!s.noCert||wc<15;
+ const minW=s.kind==='seereal'?8:15,wc=(orig.match(/[A-Za-z']+/g)||[]).length,noCert=!!s.noCert||wc<minW;
  const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));body.append(o);
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
- if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,3).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
+ else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);fix=r.plain||'';items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'})}});items=items.slice(0,4)}
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
  if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'))}
  else{
@@ -4921,15 +4925,16 @@ function dayAttempts(grp){const a=[];grp.forEach(s=>(s.takes||[]).forEach((t,ti)
 function dayAttemptBody(s,t,ti,opts={}){
  const b=mk('div','recap att-body');
  b.append(miniPlayer(t));
- const orig=(t.text||'').trim(),wc=attWords(t),noCert=!!s.noCert||wc<15;
+ const orig=(t.text||'').trim(),wc=attWords(t),minW=s.kind==='seereal'?8:15,noCert=!!s.noCert||wc<minW;
  let statLine=`단어 ${wc} · ${fmt(t.secs||0)}`;
  try{if(orig&&!noCert){const r=coach(orig,t.secs||1,s.mode,s.q,(t.segments||[]));statLine=`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`}}catch(e){}
  const meta=mk('div','att-meta');if(opts.label)meta.append(mk('b',null,opts.label));meta.append(mk('span','csum',statLine));if(opts.onDelete)meta.append(attDelBtn(opts.label||'시도',opts.onDelete));b.append(meta);
  const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));b.append(o);
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
- if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,2).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,3).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
+ else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);fix=r.plain||'';items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
+ if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'})}});items=items.slice(0,4)}
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
  if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼까?'))}
  else{
@@ -4996,6 +5001,8 @@ function dayDetail(el,k,nav,home){
   const w=mk('div','hrec srgrp'),head=mk('div','srg-h');
   const hic=mk('span','srg-ic'),him=new Image();him.src='assets/rabbit/seereal.png';him.alt='';hic.append(him);
   const htx=mk('div','srg-tx');htx.append(mk('span','lb','SEEREAL · 오늘의 순간 30초'),mk('b',null,seereals.length===1?'오늘의 순간 한 장':'오늘의 순간 '+seereals.length+'장'));
+  const archived=seereals.some(s=>!isSrAlive(s));
+  if(archived)htx.querySelector('.lb').textContent='SEEREAL · 내 보관함';
   const hlsn=mk('button','act ghost2');hlsn.type='button';hlsn.setAttribute('aria-label','SeeReal 질문 듣기');
   hlsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';hlsn.onclick=()=>sayUS(SR_PROMPT,null,hlsn);
   head.append(hic,htx,hlsn);w.append(head);
@@ -5011,7 +5018,9 @@ function dayDetail(el,k,nav,home){
   const dtop=mk('div','srg-dtop');dtop.append(mk('b',null,seereals.length>1?`${sel+1}번째 사진 · 30초 녹음`:'30초 녹음'));
   dtop.append(attDelBtn('SeeReal',()=>delSeereal(cur)));
   det.append(dtop,dayAttemptBody(cur,cur.takes[0]||{},0,{}));
-  w.append(det);el.append(w);
+  w.append(det);
+  if(archived)w.append(mk('p','srg-keep','친구들 피드에서는 24시간이 지나 사라졌지만, 내 달력에는 사진과 영어 기록(받아쓰기·교정)이 그대로 남아 있어'));
+  el.append(w);
  }
  // 3) 사진 일기 (Photo Journal)
  photos.forEach(s=>{
@@ -5521,7 +5530,7 @@ function renderHintMemo(){
 const revAudio=new Audio();let revUrl=null,revRate=1,revTk=null;
 function revStop(){try{revAudio.pause()}catch(e){}setRevIcon(false)}
 function setRevIcon(p){const i=$('#revPlayIcon');if(i)i.innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';const b=$('#revPlay');if(b)b.setAttribute('aria-label',p?'일시정지':'내 목소리 재생')}
-function revCount(){const t=$('#revTx')?$('#revTx').value:'';const w=(t.match(/[A-Za-z']+/g)||[]).length;$('#revCount').textContent=w+'단어'}
+function revCount(){const t=$('#revTx')?$('#revTx').value:'';const w=(t.match(/[A-Za-z']+/g)||[]).length,ko=(t.match(/[가-힣]+/g)||[]).length;$('#revCount').textContent=w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}
 function openTranscriptReview(s){
  const p=s&&s._pending;if(!p)return;
  revStop();revTk=s;
@@ -5532,7 +5541,7 @@ function openTranscriptReview(s){
  $('#revCur').textContent='0:00';$('#revDur').textContent=fmt(p.secs||0);$('#revFill').style.width='0';
  document.querySelectorAll('.rvspeed button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rr==='1')));
  $('#revTx').value=p.text||'';revCount();
- $('#revNote').textContent=p.text?'틀린 단어가 있으면 고쳐 줘. 고친 대로 저장되고, 피드백도 이 문장을 기준으로 나와':'받아쓰기가 비었어. 내 목소리를 들으면서 영어로 적어 봐';
+ $('#revNote').textContent=p.text?'틀린 단어가 있으면 고쳐 줘 · 영어로 못 이은 말은 한국어로 적어도 돼. 코치가 자연스러운 영어로 바꿔 줘':'받아쓰기가 비었어. 내 목소리를 들으면서 영어로 적어 봐 · 막힌 말은 한국어로 적어도 돼';
  $('#review').hidden=false;$('#review').scrollTop=0;document.body.style.overflow='hidden';
 }
 revAudio.onloadedmetadata=()=>{const p=revTk&&revTk._pending;if(isFinite(revAudio.duration)&&revAudio.duration)$('#revDur').textContent=fmt(Math.round(revAudio.duration));else if(p)$('#revDur').textContent=fmt(p.secs||0)};
@@ -6120,6 +6129,618 @@ const RUDE_MAP=[
 function softRude(t){let n=0,out=t;RUDE_MAP.forEach(([re,to])=>{out=out.replace(re,m=>{n++;return(/^[A-Z]/.test(m)?cap1:same=>same)(to)})});return{out,n}}
 const KO_EN={커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
 function koToEn(t){let n=0;const out=t.replace(/[가-힣]+/g,w=>{const e=KO_EN[w];if(!e)return w;n++;return e});return{out,n}}
+// ===== v193: 한·영 혼용 받아쓰기 — 막힌 한국어를 자연스러운 영어로 바꾸고 당근밭에 심기 =====
+const KO_MIX_WHY="영어로 막혀 한국어로 적은 부분을 자연스러운 영어로 바꿨어요";
+// [막힌 한국어, 자연스러운 영어, 예문, 짧은 풀이]
+const KO_MIX_LIST=[
+["연차가 많이 남았어","I have a lot of vacation days left","I'm taking a week off because I still have a lot of vacation days left.","연차 = vacation days · 많이 남았어 = have a lot left"],
+["연차 쓸 거야","I'm going to take a day off","I'm going to take a day off next Friday.","연차를 쓰다 = take a day off"],
+["연차 냈어","I took a day off","I took a day off to visit my dentist.","take a day off = 하루 쉬다"],
+["휴가 갈 거야","I'm going on vacation","I'm going on vacation to Jeju next month.","go on vacation = 휴가 가다"],
+["휴가를 내다","take time off","I'm taking a week off in August.","take time off = 휴가를 내다"],
+["월차야","It's my monthly day off","It's my monthly day off, so I'm staying home.","monthly day off = 월차"],
+["반차 썼어","I took a half day off","I took a half day off to go to the hospital.","half day off = 반차"],
+["눈치 보여","I feel pressured","I feel pressured to work late when my boss stays.","눈치 보이다 = feel pressured"],
+["눈치 봐야 돼","I have to be careful about what others think","I have to be careful about what others think at work.","눈치 보다 = be careful about others' reactions"],
+["회사 가기 싫어","I don't want to go to work","Ugh, I don't want to go to work today.","회사 = work · 가기 싫어 = don't want to go"],
+["회사에 안 가고 싶어","I don't want to go to work","I don't want to go to work tomorrow.","안 가고 싶어 = don't want to go"],
+["일하기 싫어","I don't feel like working","I don't feel like working today.","feel like -ing = 하고 싶다"],
+["야근했어","I worked late","I worked late last night to finish the report.","work late = 야근하다"],
+["칼퇴했어","I left work right on time","I left work right on time today!","leave on time = 칼퇴하다"],
+["회식했어","I had a company dinner","We had a company dinner last night.","company dinner = 회식"],
+["회식 있어","I have a company dinner","I have a company dinner tonight, so I'll be late.","회식 = company dinner"],
+["잘 모르겠어","I'm not sure","I'm not sure about that.","I'm not sure = 잘 모르겠어"],
+["모르겠어","I don't know","I don't know what to do.","I don't know = 몰라"],
+["생각이 안 나","I can't remember","It's on the tip of my tongue, but I can't remember.","can't remember = 기억이 안 나"],
+["생각났어","I just remembered","Oh, I just remembered something!","just remembered = 방금 생각났어"],
+["깜빡했어","I forgot","Sorry, I forgot.","forgot = 깜빡했어"],
+["뭐라고 해야 할지 모르겠어","I don't know how to say it","I don't know how to say it in English.","how to say it = 뭐라고 말하는지"],
+["영어로 뭐라고 하지","How do you say this in English?","How do you say this in English?","How do you say ~ = ~를 영어로 뭐라고 해"],
+["이거 영어로 뭐라고 하지","How do you say this in English?","How do you say this in English?","How do you say ~ = ~를 영어로 뭐라고 해"],
+["영어로 뭐라고 해","How do you say this in English?","How do you say this in English?","How do you say ~ = ~를 영어로 뭐라고 해"],
+["말문이 막혔어","I was at a loss for words","I was at a loss for words when she asked me.","at a loss for words = 말문이 막히다"],
+["말이 안 나와","I can't get the words out","I'm so nervous that I can't get the words out.","can't get the words out = 말이 안 나온다"],
+["너무 피곤해","I'm so tired","I'm so tired after work today.","tired = 피곤한"],
+["피곤했어","I was tired","I was tired because I didn't sleep well.","was tired = 피곤했어"],
+["너무 배고파","I'm so hungry","I'm so hungry. Let's grab something to eat.","hungry = 배고픈"],
+["배가 불러","I'm full","I'm full. I can't eat another bite.","full = 배부른"],
+["배가 아파","My stomach hurts","My stomach hurts a little.","stomach hurts = 배가 아파"],
+["머리가 아파","I have a headache","I have a headache today.","have a headache = 머리가 아프다"],
+["몸이 안 좋아","I don't feel well","I don't feel well today, so I'm going to rest.","don't feel well = 몸이 안 좋아"],
+["감기 걸렸어","I caught a cold","I caught a cold, so I'm staying home.","caught a cold = 감기 걸렸어"],
+["약 먹었어","I took some medicine","I took some medicine after lunch.","take medicine = 약 먹다"],
+["잠이 안 와","I can't sleep","I can't sleep because I'm thinking too much.","can't sleep = 잠이 안 와"],
+["잠을 못 잤어","I didn't sleep well","I didn't sleep well last night.","didn't sleep well = 잠을 못 잤어"],
+["늦잠 잤어","I slept in","I slept in and almost missed the bus.","sleep in = 늦잠 자다"],
+["알람이 안 울렸어","My alarm didn't go off","My alarm didn't go off this morning.","alarm goes off = 알람이 울리다"],
+["지하철 놓쳤어","I missed the subway","I missed the subway and had to wait ten minutes.","miss the subway = 지하철 놓치다"],
+["버스 놓쳤어","I missed the bus","I missed the bus this morning.","miss the bus = 버스 놓치다"],
+["길이 막혀","The traffic is bad","The traffic is bad at this hour.","traffic is bad = 길이 막힌다"],
+["길을 잃었어","I got lost","I got lost on my way to the restaurant.","got lost = 길을 잃었다"],
+["회사에 늦었어","I was late for work","I was late for work because of the traffic.","late for work = 회사에 늦다"],
+["약속 있어","I have plans","I have plans this weekend.","have plans = 약속 있어"],
+["약속 취소됐어","My plans got canceled","My plans got canceled, so I'm staying home.","got canceled = 취소됐어"],
+["시간 없어","I don't have time","I don't have time to cook tonight.","don't have time = 시간 없어"],
+["바빠서 못 갔어","I couldn't go because I was busy","I couldn't go because I was busy with work.","couldn't go = 못 갔어"],
+["시간이 빨리 가","Time flies","Time flies when I'm having fun.","Time flies = 시간이 빨리 간다"],
+["시간 있어","Do you have time?","Do you have time for a quick call?","have time = 시간 있어"],
+["오늘 시간 돼","Are you free today?","Are you free today?","be free = 시간 되다"],
+["다음 주에 시간 있어","Are you free next week?","Are you free next week?","be free next week = 다음 주에 시간 돼"],
+["나중에 얘기하자","Let's talk later","Let's talk later.","talk later = 나중에 얘기하자"],
+["내일 보자","See you tomorrow","See you tomorrow!","See you tomorrow = 내일 보자"],
+["주말 잘 보냈어","Did you have a good weekend?","Did you have a good weekend?","have a good weekend = 주말 잘 보내다"],
+["주말에 뭐 했어","What did you do over the weekend?","What did you do over the weekend?","over the weekend = 주말에"],
+["깜짝 놀랐어","I was so surprised","I was so surprised to see her there.","surprised = 놀란"],
+["너무 좋았어","It was so good","It was so good to see everyone again.","so good = 너무 좋았어"],
+["재밌었어","It was fun","It was fun hanging out with you.","It was fun = 재밌었어"],
+["별로였어","It wasn't that great","Honestly, it wasn't that great.","not that great = 별로였어"],
+["그냥 그래","It's okay, I guess","It's okay, I guess.","so-so = 그냥 그래"],
+["최고였어","It was the best","It was the best trip of my life.","the best = 최고"],
+["기분이 좋아","I'm in a good mood","I'm in a good mood today.","in a good mood = 기분이 좋다"],
+["기분이 별로야","I'm not in a good mood","I'm not in a good mood today.","not in a good mood = 기분이 별로다"],
+["기분 전환했어","It was a nice change of pace","It was a nice change of pace.","change of pace = 기분 전환"],
+["스트레스 받았어","I was stressed out","I was stressed out from work all week.","stressed out = 스트레스 받은"],
+["스트레스 풀었어","I blew off some steam","I blew off some steam at the gym.","blow off steam = 스트레스 풀다"],
+["힐링했어","I recharged","I recharged at the beach.","recharge = 힐링하다"],
+["바람 쐬었어","I got some fresh air","I got some fresh air in the park.","get some fresh air = 바람 쐬다"],
+["산책했어","I went for a walk","I went for a walk after dinner.","go for a walk = 산책하다"],
+["빨래했어","I did the laundry","I did the laundry this morning.","do the laundry = 빨래하다"],
+["청소했어","I cleaned up","I cleaned up my room.","clean up = 청소하다"],
+["장 봤어","I went grocery shopping","I went grocery shopping for the week.","grocery shopping = 장 보기"],
+["쇼핑했어","I went shopping","I went shopping with my friends.","go shopping = 쇼핑하다"],
+["택배 왔어","My package arrived","My package arrived earlier than expected.","package arrived = 택배가 왔어"],
+["요리했어","I cooked","I cooked dinner at home.","cooked = 요리했어"],
+["배달 시켰어","I ordered delivery","I ordered delivery because I was too tired to cook.","order delivery = 배달 시키다"],
+["맛집 찾았어","I found a great restaurant","I found a great restaurant near my office.","great restaurant = 맛집"],
+["너무 비싸","It's too expensive","It's too expensive for a cup of coffee.","expensive = 비싼"],
+["가성비 좋아","It's good value for the money","It's good value for the money.","good value = 가성비"],
+["돈 아꼈어","I saved money","I saved money by cooking at home.","save money = 돈 아끼다"],
+["시험 망했어","I bombed the exam","I bombed the exam, but I'll try again.","bomb the exam = 시험 망치다"],
+["시험 잘 봤어","I did well on the exam","I did well on the exam!","do well on the exam = 시험 잘 보다"],
+["시험 준비 중이야","I'm studying for an exam","I'm studying for an exam these days.","study for an exam = 시험 준비"],
+["오픽 준비 중이야","I'm preparing for OPIc","I'm preparing for OPIc these days.","prepare for = 준비하다"],
+["자신감이 생겼어","I gained confidence","I gained confidence in speaking English.","gain confidence = 자신감이 생기다"],
+["실력이 늘었어","I'm getting better","I'm getting better at speaking English.","get better = 실력이 늘다"],
+["꾸준히 해야 해","I have to keep at it","I have to keep at it to get better.","keep at it = 꾸준히 하다"],
+["포기하고 싶었어","I wanted to give up","I wanted to give up, but I kept going.","give up = 포기하다"],
+["끝까지 해냈어","I made it to the end","I made it to the end of the challenge!","make it to the end = 끝까지 해내다"],
+["도전해 봤어","I gave it a try","I gave it a try and really enjoyed it.","give it a try = 도전해 보다"],
+["어쩔 수 없었어","I had no choice","I had no choice but to go.","have no choice = 어쩔 수 없다"],
+["갑자기","all of a sudden","All of a sudden, it started raining.","all of a sudden = 갑자기"],
+["우연히","by chance","I ran into her by chance.","by chance = 우연히"],
+["일부러","on purpose","I didn't do it on purpose.","on purpose = 일부러"],
+["드디어","finally","I finally finished it.","finally = 드디어"],
+["벌써","already","It's already ten o'clock.","already = 벌써"],
+["아직","still","I'm still working.","still = 아직"],
+["가끔","once in a while","I eat out once in a while.","once in a while = 가끔"],
+["자주","often","I often go to the gym.","often = 자주"],
+["별로","not really","I don't really like it.","not really = 별로"],
+["대충","roughly","I roughly know what it is.","roughly = 대충"],
+["진짜","Really?","Really? That's amazing!","Really? = 진짜?"],
+["대박","That's awesome","That's awesome!","awesome = 대박"],
+["완전 좋아","I love it","I love it!","I love it = 완전 좋아"],
+["너무 웃겨","That's so funny","That's so funny!","funny = 웃긴"],
+["너무 귀여워","It's so cute","It's so cute!","cute = 귀여운"],
+["너무 예뻐","It's so pretty","It's so pretty!","pretty = 예쁜"],
+["배고파 죽겠어","I'm starving","I'm starving. Let's eat now.","starving = 배고파 죽겠어"],
+["피곤해 죽겠어","I'm exhausted","I'm exhausted after a long day.","exhausted = 기진맥진한"],
+["좀 쉬고 싶어","I want to take a break","I want to take a break for a minute.","take a break = 쉬다"],
+["집에 가고 싶어","I want to go home","I want to go home early today.","go home = 집에 가다"],
+["밥 먹었어","Did you eat?","Did you eat yet?","Did you eat? = 밥 먹었어?"],
+["뭐 먹었어","What did you eat?","What did you eat for lunch?","What did you eat? = 뭐 먹었어?"],
+["같이 가자","Let's go together","Let's go together!","go together = 같이 가다"],
+["같이 먹자","Let's eat together","Let's eat together sometime.","eat together = 같이 먹다"],
+["나중에 보자","See you later","See you later!","See you later = 나중에 보자"],
+["조심히 가요","Take care","Take care on your way home.","Take care = 조심히 가"],
+["생일 축하해","Happy birthday","Happy birthday!","Happy birthday = 생일 축하해"],
+["새해 복 많이 받아","Happy New Year","Happy New Year!","Happy New Year = 새해 복 많이 받아"],
+["고마워","Thank you","Thank you so much.","Thank you = 고마워"],
+["미안해","I'm sorry","I'm sorry about that.","I'm sorry = 미안해"],
+["괜찮아","It's okay","It's okay, don't worry.","It's okay = 괜찮아"],
+["걱정하지 마","Don't worry","Don't worry about it.","Don't worry = 걱정하지 마"],
+["알겠어","Got it","Got it, thanks.","Got it = 알겠어"]
+];
+const koMixNorm=s=>String(s||"").replace(/[\s.,!?~…"'()\[\]·]/g,"").replace(/(요|습니다|입니다)$/,"");
+const KO_MIX_MAP=new Map(KO_MIX_LIST.map(([ko,en,ex,why])=>[koMixNorm(ko),{ko,en,ex:ex||"",why:why||""}]));
+function koMixAlts(s){
+ const base=koMixNorm(s),out=[base];
+ for(const suf of ["는데","지만","어서","아서","니까","네요","네","죠","지","고","면","다","어","아","해","야","은","는","만","도"]){
+  if(base.length>suf.length+1&&base.endsWith(suf))out.push(base.slice(0,-suf.length));
+ }
+ return [...new Set(out)];
+}
+// 낱말 → [영어, 종류(n 명사·v 동사·a 형용사·r 부사)]
+const KO_WORD_TXT=`연차|annual leave|n
+월차|a day off|n
+반차|a half day off|n
+휴가|vacation|n
+병가|sick leave|n
+회사|work|n
+학교|school|n
+집|home|n
+친구|friend|n
+가족|family|n
+부모님|my parents|n
+엄마|mom|n
+아빠|dad|n
+남자친구|boyfriend|n
+여자친구|girlfriend|n
+동생|younger sibling|n
+언니|older sister|n
+오빠|older brother|n
+누나|older sister|n
+형|older brother|n
+아이|kid|n
+아기|baby|n
+고양이|cat|n
+강아지|dog|n
+밥|a meal|n
+아침|breakfast|n
+점심|lunch|n
+저녁|dinner|n
+커피|coffee|n
+카페|a café|n
+공원|the park|n
+바다|the beach|n
+산|the mountain|n
+날씨|the weather|n
+비|the rain|n
+눈|the snow|n
+바람|the wind|n
+주말|the weekend|n
+평일|a weekday|n
+밤|night|n
+회의|a meeting|n
+업무|work|n
+프로젝트|a project|n
+상사|my boss|n
+팀장|my team leader|n
+동료|my coworker|n
+손님|a customer|n
+시험|the exam|n
+공부|studying|n
+숙제|homework|n
+노래|a song|n
+영화|a movie|n
+드라마|a TV show|n
+음악|music|n
+운동|exercise|n
+산책|a walk|n
+여행|a trip|n
+음식|food|n
+요리|cooking|n
+빨래|the laundry|n
+청소|cleaning|n
+쇼핑|shopping|n
+택배|a package|n
+지하철|the subway|n
+버스|the bus|n
+택시|a taxi|n
+운전|driving|n
+길|the road|n
+시간|time|n
+돈|money|n
+월급|my salary|n
+기분|my mood|n
+생각|thoughts|n
+마음|my heart|n
+스트레스|stress|n
+걱정|worry|n
+목표|my goal|n
+계획|my plan|n
+약속|plans|n
+선물|a gift|n
+생일|a birthday|n
+명절|a holiday|n
+파티|a party|n
+모임|a meetup|n
+사진|a photo|n
+핸드폰|my phone|n
+컴퓨터|my computer|n
+인터넷|the internet|n
+문제|a problem|n
+이유|the reason|n
+느낌|the feeling|n
+소리|the sound|n
+공기|the air|n
+물|water|n
+과일|fruit|n
+고기|meat|n
+빵|bread|n
+케이크|cake|n
+치킨|fried chicken|n
+피자|pizza|n
+라면|ramen|n
+한식|Korean food|n
+영어|English|n
+한국어|Korean|n
+이거|this|n
+저거|that|n
+그거|that|n
+매운|spicy|a
+놀았어|hung out|v
+놀다|hang out|v
+놀아|hang out|v
+가다|go|v
+가|go|v
+갔어|went|v
+왔어|came|v
+오다|come|v
+먹다|eat|v
+먹어|eat|v
+먹었어|ate|v
+마시다|drink|v
+마셔|drink|v
+마셨어|drank|v
+보다|watch|v
+봐|watch|v
+봤어|watched|v
+만나다|meet|v
+만나|meet|v
+만났어|met|v
+사다|buy|v
+사|buy|v
+샀어|bought|v
+주다|give|v
+줘|give|v
+줬어|gave|v
+받다|get|v
+받아|get|v
+받았어|got|v
+하다|do|v
+해|do|v
+했어|did|v
+만들다|make|v
+만들어|make|v
+만들었어|made|v
+일하다|work|v
+일해|work|v
+일했어|worked|v
+공부하다|study|v
+공부해|study|v
+공부했어|studied|v
+운동하다|work out|v
+운동해|work out|v
+운동했어|worked out|v
+쉬다|rest|v
+쉬어|rest|v
+쉬었어|rested|v
+자다|sleep|v
+자|sleep|v
+잤어|slept|v
+일어나다|wake up|v
+일어나|wake up|v
+일어났어|woke up|v
+걷다|walk|v
+걸어|walk|v
+걸었어|walked|v
+뛰다|run|v
+뛰어|run|v
+뛰었어|ran|v
+타다|take|v
+타|take|v
+탔어|took|v
+내리다|get off|v
+내려|get off|v
+내렸어|got off|v
+도착하다|arrive|v
+도착해|arrive|v
+도착했어|arrived|v
+출발하다|leave|v
+출발해|leave|v
+출발했어|left|v
+기다리다|wait|v
+기다려|wait|v
+기다렸어|waited|v
+찾다|look for|v
+찾아|look for|v
+찾았어|found|v
+잃어버렸어|lost|v
+입다|wear|v
+입어|wear|v
+입었어|wore|v
+씻다|wash up|v
+씻어|wash up|v
+씻었어|washed up|v
+사랑하다|love|v
+사랑해|love|v
+좋아하다|like|v
+좋아해|like|v
+싫어하다|hate|v
+싫어해|hate|v
+알다|know|v
+알아|know|v
+알았어|got it|v
+모르다|know|v
+몰라|don't know|v
+남았어|left|a
+남아|left|a
+남다|left|a
+있어|there is|v
+있다|there is|v
+있었어|there was|v
+없어|there is no|v
+없다|there is no|v
+없었어|there was no|v
+싶어|want to|v
+싶다|want to|v
+싶었어|wanted to|v
+안|not|r
+못|can't|r
+좋다|good|a
+좋아|good|a
+좋았어|good|a
+싫다|bad|a
+싫어|bad|a
+힘들다|hard|a
+힘들어|hard|a
+힘들었어|hard|a
+어렵다|difficult|a
+어려워|difficult|a
+어려웠어|difficult|a
+쉽다|easy|a
+쉬워|easy|a
+재미있다|fun|a
+재미있어|fun|a
+재밌어|fun|a
+재밌었어|fun|a
+재미있었어|fun|a
+심심하다|bored|a
+심심해|bored|a
+배고프다|hungry|a
+배고파|hungry|a
+배고팠어|hungry|a
+배부르다|full|a
+배불러|full|a
+피곤하다|tired|a
+피곤해|tired|a
+피곤했어|tired|a
+졸리다|sleepy|a
+졸려|sleepy|a
+바쁘다|busy|a
+바빠|busy|a
+바빴어|busy|a
+행복하다|happy|a
+행복해|happy|a
+기쁘다|glad|a
+기뻐|glad|a
+슬프다|sad|a
+슬퍼|sad|a
+화나다|angry|a
+화나|angry|a
+화났어|angry|a
+짜증나다|annoyed|a
+짜증나|annoyed|a
+답답하다|frustrated|a
+답답해|frustrated|a
+긴장되다|nervous|a
+긴장돼|nervous|a
+떨리다|nervous|a
+떨려|nervous|a
+설레다|excited|a
+설레|excited|a
+신나다|excited|a
+신나|excited|a
+아쉽다|bummed|a
+아쉬워|bummed|a
+서운하다|hurt|a
+서운해|hurt|a
+부럽다|jealous|a
+부러워|jealous|a
+자랑스럽다|proud|a
+자랑스러워|proud|a
+고맙다|thankful|a
+고마워|thankful|a
+미안하다|sorry|a
+미안해|sorry|a
+어색하다|awkward|a
+어색해|awkward|a
+부끄럽다|shy|a
+부끄러워|shy|a
+중요하다|important|a
+중요해|important|a
+편하다|comfortable|a
+편해|comfortable|a
+불편하다|uncomfortable|a
+불편해|uncomfortable|a
+따뜻하다|warm|a
+따뜻해|warm|a
+춥다|cold|a
+추워|cold|a
+덥다|hot|a
+더워|hot|a
+맛있다|delicious|a
+맛있어|delicious|a
+맛있었어|delicious|a
+예쁘다|pretty|a
+예뻐|pretty|a
+귀엽다|cute|a
+귀여워|cute|a
+멋있다|cool|a
+멋있어|cool|a
+비싸다|expensive|a
+비싸|expensive|a
+싸다|cheap|a
+싸|cheap|a
+늦다|late|a
+늦어|late|a
+늦었어|late|a
+빠르다|fast|a
+빨라|fast|a
+느리다|slow|a
+느려|slow|a
+가깝다|close|a
+가까워|close|a
+멀다|far|a
+멀어|far|a
+크다|big|a
+커|big|a
+작다|small|a
+작아|small|a
+많이|a lot|r
+너무|so|r
+진짜|really|r
+완전|totally|r
+조금|a little|r
+자주|often|r
+가끔|sometimes|r
+별로|not really|r
+아직|still|r
+벌써|already|r
+드디어|finally|r
+갑자기|suddenly|r
+일부러|on purpose|r
+같이|together|r
+혼자|alone|r
+매일|every day|r
+오늘|today|r
+어제|yesterday|r
+내일|tomorrow|r
+지금|right now|r
+나중에|later|r
+먼저|first|r
+다시|again|r
+계속|keep|r`;
+const KO_WORD=(()=>{const m={};String(KO_WORD_TXT).trim().split("\n").forEach(l=>{const p=l.split("|");if(p[0]&&p[1])m[p[0].trim()]=[p[1].trim(),(p[2]||"n").trim()]});return m})();
+const KO_PARTICLES=["에서는","에서도","에게는","한테는","으로는","까지는","부터는","들이랑","들과","들하고","에서","에게","한테","으로","까지","부터","처럼","보다","이랑","하고","이나","에는","에도","이라도","은","는","이","가","을","를","에","로","와","과","의","도","만","랑","야","아","께","들"];
+const koTokens=seg=>(String(seg||"").match(/[가-힣]+/g)||[]);
+function koStemKo(tok){
+ let x=koMixNorm(tok);
+ for(const p of KO_PARTICLES){if(x.length>p.length&&x.endsWith(p)){x=x.slice(0,-p.length);break}}
+ if(x.length>1&&x.endsWith("들")&&KO_WORD[x.slice(0,-1)])return x.slice(0,-1);
+ return x;
+}
+function koWord(tok){
+ if(KO_WORD[tok])return KO_WORD[tok];
+ const x=koMixNorm(tok);if(KO_WORD[x])return KO_WORD[x];
+ const st=koStemKo(tok);if(KO_WORD[st])return KO_WORD[st];
+ for(const q of [st+"다",st+"아",st+"어",st+"해",st+"요"])if(KO_WORD[q])return KO_WORD[q];
+ return null;
+}
+function koDictHint(seg){
+ const toks=koTokens(seg);if(!toks.length)return null;
+ const st=toks.map(koStemKo).filter(x=>x.length>=1);
+ let best=null;
+ try{
+  dictAll().forEach(w=>{
+   const k=String(w.ko||"");if(!k||!/[가-힣]/.test(k))return;
+   const words=k.split(/[,\/·;()~]+|\s+/).map(x=>koStemKo(x)).filter(Boolean);
+   let sc=0,hit=0;
+   st.forEach(t=>{
+    if(t.length<1)return;
+    if(words.includes(t)||words.includes(t+"다")||words.includes(t+"아")||words.includes(t+"어")){sc+=t.length*3+10;hit++}
+   });
+   if(hit>0){
+    const ew=String(w.en||"").trim().split(/\s+/).length,cover=hit/st.length;
+    if(!best||sc>best.sc||(sc===best.sc&&(cover>best.cover||(cover===best.cover&&ew<best.ew))))best={sc,cover,ew,w};
+   }
+  });
+ }catch(e){}
+ return best&&best.cover>=0.5?{en:best.w.en,ko:best.w.ko,ex:best.w.ex||""}:null;
+}
+const KO_FEEL=/tired|hungry|full|sleepy|busy|happy|glad|sad|angry|annoyed|frustrated|nervous|excited|bored|sorry|awkward|shy|hurt|jealous|proud|stressed|sick|worried|comfortable/;
+const KO_TIME={주말:"on the weekend",아침:"in the morning",점심:"at lunch",저녁:"in the evening",밤:"at night",오늘:"today",어제:"yesterday",내일:"tomorrow",매일:"every day"};
+function koCompose(seg){
+ const toks=koTokens(seg);if(!toks.length)return null;
+ const info=toks.map(t=>({t,w:koWord(t)}));
+ if(!info.some(x=>x.w))return null;
+ const en=x=>x.w[0],ty=x=>x.w[1];
+ const times=[];
+ info.forEach(x=>{
+  if(!x.w)return;
+  const st=koStemKo(x.t);
+  if(KO_TIME[st]&&(ty(x)==="n"||ty(x)==="r")&&(/에$/.test(x.t)||st==="오늘"||st==="어제"||st==="내일"||st==="매일")){times.push(KO_TIME[st]);x.time=true}
+ });
+ const use=info.filter(x=>!x.time);
+ const nouns=use.filter(x=>x.w&&ty(x)==="n"),verbs=use.filter(x=>x.w&&ty(x)==="v"),adjs=use.filter(x=>x.w&&ty(x)==="a"),advs=use.filter(x=>x.w&&ty(x)==="r");
+ const txt=seg.replace(/\s+/g,""),past=/았|었|했|였/.test(txt);
+ const noun=nouns[0]?en(nouns[0]):"",verb=verbs[0]?en(verbs[0]):"",adj=adjs[0]?en(adjs[0]):"",adv=advs.map(en).filter(x=>x!=="not really").join(" ");
+ if(/싶어|싶다|싶었/.test(txt)){
+  const neg=/(^|\s)안\s|\s못\s/.test(seg)||/안가|안먹|안마|안보|안자|안해|안만/.test(txt);
+  let v=verb||"do it",obj="";
+  if(verbs[0]){if(nouns[0]&&nouns[0].t!==verbs[0].t)obj=" "+noun}
+  else if(nouns[1]){v=noun;if(nouns[0]&&nouns[0].t!==nouns[1].t)obj=" "+en(nouns[0])}
+  else if(nouns[0])v="talk about "+noun;
+  return {en:"I "+(neg?"don't want to":"want to")+" "+v+obj+(times.length?" "+times.join(" "):""),why:"want to + 동사 = ~하고 싶다"};
+ }
+ if(/남았|남아/.test(txt)&&noun)return /많이/.test(txt)?{en:"I have a lot of "+noun+" left",why:"have a lot of + 명사 + left = ~가 많이 남았어"}:{en:"I have some "+noun+" left",why:"have + 명사 + left = ~가 남았어"};
+ if(/없어|없다|없었/.test(txt)&&noun)return {en:"I don't have "+noun,why:"don't have + 명사 = ~가 없어"};
+ if(/있어|있다|있었/.test(txt)&&noun)return {en:"I have "+noun,why:"have + 명사 = ~가 있어"};
+ if(/좋아|좋다|좋았/.test(txt)&&noun&&!KO_FEEL.test(adj))return {en:"I "+(past?"liked":"like")+" "+noun,why:"like + 명사 = ~가 좋아"};
+ if(/싫어|싫다|싫었/.test(txt)&&noun)return {en:"I "+(past?"didn't like":"don't like")+" "+noun,why:"don't like + 명사 = ~가 싫어"};
+ if(adj){
+  if(KO_FEEL.test(adj))return {en:(past?"I was ":"I'm ")+(adv?adv+" ":"")+adj+(times.length?" "+times.join(" "):""),why:"I + 형용사 = 나는 ~해"};
+  const subj=noun.replace(/^(the|a|an|my) /,"");
+  return {en:(noun?"The "+subj+" ":"It ")+(past?"was":"is")+" "+(adv?adv+" ":"")+adj+(times.length?" "+times.join(" "):""),why:"주어 + be + 형용사"};
+ }
+ if(verb){
+  const objs=[],tos=[],withs=[];
+  use.forEach(x=>{if(!x.w||ty(x)!=="n"||x===verbs[0])return;const raw=x.t;
+   if(/(랑|하고|와|과)$/.test(raw))withs.push("my "+en(x).replace(/^(my |a |an |the )/,""));
+   else if(/에$/.test(raw)&&!/에서$/.test(raw))tos.push(en(x));
+   else objs.push(en(x));
+  });
+  let s="I "+verb;if(objs.length)s+=" "+objs.join(" ");if(tos.length)s+=" to "+tos.join(" and ");if(withs.length)s+=" with "+withs.join(" and ");if(adv)s+=" "+adv;
+  if(times.length)s=times.map(t=>cap1(t)).join(", ")+", "+s;
+  return {en:s,why:"단어를 이어 문장으로 만들어 봤어요"};
+ }
+ if(noun)return {en:cap1((adv?adv+" ":"")+noun+(times.length?" "+times.join(" "):"")),why:"단어별 뜻을 이어 붙였어요"};
+ const rawEn=info.filter(x=>x.w).map(en).join(" ");
+ return rawEn?{en:cap1(rawEn),why:"단어별 뜻을 이어 붙였어요"}:null;
+}
+function koMixResolve(ko){
+ const src=String(ko||"").trim();if(!src)return null;
+ for(const a of koMixAlts(src)){const h=KO_MIX_MAP.get(a);if(h)return {ko:src,en:h.en,ex:h.ex,why:h.why||KO_MIX_WHY,src:"mix"}}
+ const w=koCompose(src);if(w)return {ko:src,en:w.en,ex:"",why:w.why,src:"word"};
+ const d=koDictHint(src);if(d)return {ko:src,en:d.en,ex:d.ex,why:"사전 뜻: "+d.ko,src:"dict"};
+ return null;
+}
+function koSegments(t){const out=[];const re=/[가-힣]+(?:[ \t]+[가-힣]+)*/g;let m;while((m=re.exec(t))){const ko=m[0].trim();if(ko)out.push({ko,i:m.index,len:m[0].length})}return out}
+function koMixApply(t){
+ const segs=koSegments(t);if(!segs.length)return {out:t,parts:[]};
+ let out="",at=0;const parts=[];
+ segs.forEach(sg=>{
+  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);
+  if(r&&r.en){
+   const atStart=!out.trim()||/[.!?]\s*$/.test(out);
+   let rep=r.en;
+   if(atStart)rep=cap1(rep);
+   else if(/^[A-Z][a-z]/.test(rep)&&!/^I\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
+   out+=rep;parts.push({...sg,...r});
+  }else out+=sg.ko;
+  at=sg.i+sg.len;
+ });
+ out+=t.slice(at);
+ return {out,parts};
+}
+function koMixParts(text){
+ const seen=new Set(),out=[];
+ koSegments(String(text||"")).forEach(sg=>{
+  const k=koMixNorm(sg.ko);if(!k||seen.has(k))return;seen.add(k);
+  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);
+ });
+ return out;
+}
 const FRAG_VERBS=new Set('am is are was were be been being have has had do does did can could will would shall should may might must go goes went gone come came get got make made take took see saw say said tell told think thought know knew want wanted need needed like liked love loved work worked study studied play played eat ate drink drank sleep slept feel felt find found give gave keep kept leave left meet met run ran walk walked talk talked speak spoke read write wrote buy bought bring brought start started stop stopped try tried use used help helped show showed hear heard sit sat stand stood pay paid wait waited live lived hate hated miss missed enjoy enjoyed cook cooked clean cleaned watch watched listen listened call called send sent open opened close closed'.split(' '));
 const FRAG_STOP=new Set('a an the my our your his her their its this that these those some any very really so too and or but i me we you it is am are was were be to of in on at for with about from as by not no yes what on earth forget stuff darn heck shoot nonsense jerk butt mess messed annoyed'.split(' '));
 const FRAG_ADJ=new Set('tired happy busy sad hungry sleepy stressed excited nervous angry bored thirsty lonely proud grateful ready late early sick worried confused relaxed'.split(' '));
@@ -6151,11 +6772,12 @@ function fragSentence(t){
  return `I'd like to talk about ${L[0]}, ${L[1]}, and ${L[2]}. Let me start with ${L[0]}.`}
 function correctText(text,segs){
  const raw=text.replace(/\s+/g,' ').trim();if(!raw)return{sents:[],items:[],plain:''};
- const rude=softRude(raw),ko=koToEn(rude.out),t=ko.out;
+ const rude=softRude(raw),km=koMixApply(rude.out),ko=koToEn(km.out),t=ko.out;
  // 전체 문장에서 먼저 다듬은 경우(비속어·한국어), 어느 문장이든 그 이유를 함께 보여 준다
  const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];
- // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다
- if(isFragmented(t)){
+ // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다 (한국어 구간이 영어 문장으로 바뀐 경우는 그대로 둔다)
+ const hasEv=x=>hasVerb(wordsOf(x))||/\b(?:i'm|it's|that's|he's|she's|we're|they're|you're|there's)\b/i.test(x);
+ if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){
   const sug=fragSentence(t),why=[];
   if(rude.n)why.push(RUDE_WHY);else if(ko.n)why.push(KO_WHY);
   why.push(FRAG_WHY);
@@ -6182,9 +6804,34 @@ function correctText(text,segs){
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
   sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
+function koSeedBtn(p,opts={}){
+ const id=phId({en:p.en});
+ const b=mk('button','kokseed');b.type='button';
+ const paint=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=(on?TGI('check'):TGI('sprout'))+'<span>'+(on?'당근밭에 심었어':'당근밭에 심기')+'</span>';b.setAttribute('aria-label',p.en+' 당근밭에 심기')};
+ paint();
+ b.onclick=()=>{toggleWord({id,en:p.en,ko:p.ko||'',pos:'',kind:'구',ex:p.ex||'',src:'komix'});paint();if(opts.after)opts.after()};
+ return b;
+}
+function koMixCard(p){
+ const d=mk('div','card fbi kok');
+ const me=mk('p','fme');me.append(mk('span','tag me','한국어'),mk('span','ftx',p.ko));
+ const co=mk('p','fco');co.append(mk('span','tag co','코치'),mk('b','ftx',p.en));
+ const why=mk('div','fwhy');why.append(mk('p',null,p.why||KO_MIX_WHY));
+ if(p.ex)why.append(mk('p','kokex','예 · '+p.ex));
+ const act=mk('div','kokact');
+ act.append(koSeedBtn(p));
+ const say=mk('button','koksay');say.type='button';say.innerHTML=TGI('volume')+' 듣기';say.setAttribute('aria-label',p.en+' 듣기');say.onclick=()=>sayUS(p.en);
+ act.append(say);
+ d.append(me,co,why,act);
+ return d;
+}
+function renderKoCards(L,parts){
+ (parts||[]).forEach(p=>{if(p&&p.en)L.append(koMixCard(p))});
+}
 function renderFix(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
  const A=aiOf(tk,text);if(A){renderFixAI(A);return}
+ const km=koMixParts(text);
  const c=correctText(text,tk.segments);box.textContent='';
  c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>box.append(y.mark?mk('span','cfix',y.t):document.createTextNode(y.t)))});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
@@ -6192,34 +6839,50 @@ function renderFix(text){
  renderCake(c.plain||'');
  const L=$('#fbList');L.textContent='';
  if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
- if(!c.items.length){
+ const total=c.items.length+km.length;
+ if(!total){
   if(ds.noCert){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
   $('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
- $('#fbH').textContent='';$('#fbH').append('주요 피드백 ',mk('b',null,c.items.length+'개'),'를 알려드릴게요!');
+ $('#fbH').textContent='';
+ if(km.length&&!c.items.length)$('#fbH').append('막힌 한국어 ',mk('b',null,km.length+'개'),'를 자연스러운 영어로 바꿨어요!');
+ else $('#fbH').append('주요 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
+ renderKoCards(L,km);
  c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','ME'));me.append(mk('span','ftx',it.me));
   co.append(mk('span','tag co','코치'));const ctx=mk('span','ftx');it.coach.forEach(y=>ctx.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));co.append(ctx);
   const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)});
- if(!c.frag){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
+ if(!c.frag&&c.items.length){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
   marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean)
    .map(a=>({a,n:a.split(/\s+/).length,at:sent.indexOf(a)})).filter(x=>x.at>=0);
   // 짧은 교정을 먼저, 같은 길이면 문장 뒤쪽을 골라 빈칸이 문장 맨 앞에 오지 않게 한다
   marks.sort((x,y)=>x.n-y.n||y.at-x.at);
   const pick=marks.length?marks[0].a:'';
   return{sent,ans:pick}});
-  const card=blankPractice(rows);if(card)L.append(card)}}
+  const card=blankPractice(rows);if(card)L.append(card)}
+ if(km.length&&km.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix($('#tx').value)});
+}
 function renderFixAI(A){
  const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
  renderCake(A.corrected||'');
+ const tk=ds.takes[ti]||{},text=$('#tx').value;
+ const aiKo=(A.items||[]).filter(it=>/[가-힣]/.test(it.me||''));
+ const rest=(A.items||[]).filter(it=>!/[가-힣]/.test(it.me||''));
+ const parts=aiKo.length?aiKo.map(it=>({ko:it.me,en:it.fix,ex:'',why:it.ko||KO_MIX_WHY,src:'ai'})):koMixParts(text);
  const L=$('#fbList');L.textContent='';
- if(!A.items.length){
+ const total=rest.length+parts.length;
+ if(!total){
   if(ds.noCert){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
   $('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
- $('#fbH').textContent='';$('#fbH').append('AI 코치 피드백 ',mk('b',null,A.items.length+'개'),'를 알려드릴게요!');
- A.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
+ $('#fbH').textContent='';
+ if(parts.length&&!rest.length)$('#fbH').append('막힌 한국어 ',mk('b',null,parts.length+'개'),'를 자연스러운 영어로 바꿨어요!');
+ else $('#fbH').append('AI 코치 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
+ renderKoCards(L,parts);
+ rest.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
   me.append(mk('span','tag me','ME'),mk('span','ftx',it.me));co.append(mk('span','tag ai','AI 코치'),mk('b','ftx',it.fix));
   const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,co,why);L.append(d)});
- const card=blankPractice(A.items.map(it=>({sent:A.corrected,ans:it.fix})));if(card)L.append(card)}
+ if(rest.length){const card=blankPractice(rest.map(it=>({sent:A.corrected,ans:it.fix})));if(card)L.append(card)}
+ if(!aiKo.length&&parts.length&&parts.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix(text)});
+}
 // 🧩 빈칸 채워 말하기 (v81 → v120): 좁은 카드 대신 풀스크린 '표현 연습 스튜디오'로 연다
 function blankPractice(rows){
  const use=[];const seen=new Set();
@@ -6626,7 +7289,7 @@ function renderAI(){
  const tk=ds&&ds.takes[ti],text=$('#tx').value;
  if(!aiOk()||!tk||(!aiOf(tk,text)&&(text.match(/[A-Za-z']+/g)||[]).length<5)){box.hidden=true;return}
  box.hidden=false;const a=aiOf(tk,text);
- if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<15)?mk('p','small','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
+ if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<(ds.kind==='seereal'?8:15))?mk('p','small','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
  box.className='card aibox';
  if(aiState.busy){const r=mk('div','aiwait');r.innerHTML=myRabbit(stageOf(econ().xp),{still:true});r.append(mkH('span',null,TGI('think')));box.append(r,mk('p','aih','AI 코치가 답변을 읽고 있어요…'),mk('p','small','최대 15초쯤 걸려요'));return}
  if(tk.ai&&!a)box.append(mk('p','small','원본을 고쳐서 AI 교정 대신 기본 코치로 보여 드려요. 이 답변은 이미 AI 교정을 받았어요.'));
@@ -6926,8 +7589,8 @@ function renderStoryRing(){
  const plus=$('#storyPlus');if(plus){plus.classList.toggle('on',done);plus.setAttribute('aria-label',done?'시리얼로그 한 장 더 올리기':'시리얼로그 바로 올리기')}
  if(sub){sub.textContent=done?`시리얼로그 ${n}장`:'';sub.hidden=!done;sub.classList.toggle('done',done)}
  const nm=$('#brandName');if(nm){const myn=st.profile.name||'나';nm.textContent=myn;nm.setAttribute('aria-label','내 닉네임 '+myn)}
- btn.setAttribute('aria-label','내 토끼 꾸미기 · 꾹 누르면 시리얼로그');
- btn.title=`탭: 옷장에서 내 토끼 꾸미기 (Lv.${lv+1} ${stg.name}) · 꾹 누르기: 시리얼로그 ${done?'한 장 더':'남기기'}`;
+ btn.setAttribute('aria-label',done?'오늘 내 시리얼로그 보기':'시리얼로그 남기기');
+ btn.title=done?'탭: 오늘 내 시리얼로그 보기 · 꾹 누르기: 한 장 더 올리기':`탭: 시리얼로그 남기기 (Lv.${lv+1} ${stg.name})`;
 }
 (function initStoryRing(){
  const btn=$('#storyRing'),plus=$('#storyPlus');if(!btn)return;
@@ -6943,9 +7606,11 @@ function renderStoryRing(){
  btn.addEventListener('click',ev=>{
   ev.preventDefault();
   if(fired){fired=false;return}
-  go('shop');
+  // v193: 홈 시리얼로그 링은 항상 시리얼로그로 — 오늘 올렸으면 내 오늘의 시리얼로그 보기(한 장 더), 아직이면 올리기 모달
+  if(srToday())openSrView('me'); else srGo();
  });
  if(plus)plus.addEventListener('click',ev=>{ev.stopPropagation();srGo()});
+ const pav=document.getElementById('pAv');if(pav){pav.tabIndex=0;pav.addEventListener('click',()=>{if(srToday())openSrView('me');else srGo()})}
 })();
 function renderSrEntry(){
  const b=$('#srEntry'); if(!b)return; const n=srCount(),day=srUploadedToday(),soon=srTodayAll()[0];
@@ -6954,7 +7619,7 @@ function renderSrEntry(){
  // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
  // v161: 시리얼로그는 올린 뒤 24시간 동안만 유효 — 남은 시간을 한 줄로 살짝 보여 준다
  const left=soon?srLeftLabel(srStamp(soon)):'';
- const sub=n<=0?'진짜 내 일상을 보고 15~30초 영어로 남기는 기록 · 24시간 유효':day>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`24시간 유효 · ${left}`;
+ const sub=n<=0?'진짜 내 일상을 보고 짧게 영어로 남기는 기록 · 친구 피드에 24시간 보여':day>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`친구 피드에 24시간 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
  if(srDrafts.length)tx.append(mk('span','sre-draft','임시저장 '+srDrafts.length+'장'));
@@ -7631,8 +8296,8 @@ function syncSrPre(){
  document.querySelectorAll('.srhow button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.how===srHow)));
  const tx=srHow==='text';
  $('#srTalkBox').hidden=tx; $('#srTxtBox').hidden=!tx;
- const q=$('#srPreQ'); q.textContent=''; q.append(tx?'지금 이 순간을 영어로 2~3문장 써 봐.':'지금 이 순간을 15초 동안 영어로 말해 봐.',mk('br'),'무엇이 보이고, 무슨 생각이 드나?');
- const b=$('#srBegin'); b.innerHTML=TGI(tx?'pen':'mic'); b.append(document.createTextNode(tx?' 글로 올리기':' 15초 말하기 시작'));
+ const q=$('#srPreQ'); q.textContent=''; q.append(tx?'지금 이 순간을 영어로 2~3문장 써 봐.':'지금 이 순간을 영어로 말해 봐.',mk('br'),'무엇이 보이고, 무슨 생각이 드나?');
+ const b=$('#srBegin'); b.innerHTML=tx?TGI('penw'):TGI('micw'); b.append(document.createTextNode(tx?' 글로 올리기':' 말하기 시작'));
  syncSrTxt();
 }
 function syncSrTxt(){
@@ -8170,7 +8835,7 @@ function renderExamRows(){
 setInterval(()=>{
  const t=srLeftTxt();
  ['#srClock','#srClockF'].forEach(sel=>{ const el=$(sel); if(el&&!el.closest('[hidden]'))el.textContent=t });
- // v161: 시리얼로그 남은 시간 표시를 갱신하고, 24시간이 지난 내 시리얼로그는 자동으로 지운다
+ // v193: 남은 시간 표시를 갱신한다. 24시간이 지난 내 시리얼로그는 지우지 않고 내 달력에 보관한다(v176) — 친구 피드에서만 빠진다
  document.querySelectorAll('[data-srleft]').forEach(el=>{const v=+el.dataset.srleft;if(v)el.textContent=srLeftLabel(v)});
  if(loaded&&pruneExpiredSr()){
   if(srpCurId&&!srLogById(srpCurId)){closeSrPlayer();toast('24시간이 지나 만료된 시리얼로그야')}
@@ -8285,6 +8950,16 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   setMemberSrAge(id,hours){const m=SOC().find(x=>x.id===id);const s=m&&m.seereal;if(!s)return null;const ts=Date.now()-Math.max(0,+hours||0)*3600000;s.ts=ts;delete s.hoursAgo;return {id,ts}},
   setLogSrAge(id,hours){const c=(window.SOCIAL_SEEREAL_LOG||[]).find(x=>x.id===id);if(!c)return null;const ts=Date.now()-Math.max(0,+hours||0)*3600000;c.ts=ts;delete c.hoursAgo;return {id,ts}},
   qaCarrot(){st.wallet.bonus.push({date:todayKey(),amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});st.wallet.bonus.push({date:todayKey(),amount:1,reason:'SeeReal 카메라 보너스'});logCarrot(-1,'질문 되돌리기');logCarrot(-24,'코스튬 구매 · 픽셀 후디');st.wallet.spent+=25;saveSt();return carrotHistory().length},
+  v193PickText(){const d=$('#srPick');return {open:d.open,kick:$('.srpk-kick').textContent,li1:d.querySelector('.srpk-lines li').textContent,hasOld:/15초나 30초|15–30 SEC/.test(d.innerText)}},
+  v193SrPre(){return (async()=>{try{const r=await fetch('assets/social/coffee.webp');const bl=await r.blob();if(srPhoto&&srPhoto.url)URL.revokeObjectURL(srPhoto.url);srPhoto={blob:bl,url:URL.createObjectURL(bl)};srSrc='gallery'}catch(e){}const pick=$('#srPick');if(pick.open)pick.close();showSrPre();await new Promise(r=>setTimeout(r,250));const d=$('#srPre'),b=$('#srBegin');const br=b.getBoundingClientRect(),cs=getComputedStyle(b),img=document.querySelector('.srvoice button[data-sv=mine] small img'),use=b.querySelector('use');return {open:d.open,q:$('#srPreQ').innerText,btn:b.innerText.trim(),btnH:+br.height.toFixed(1),btnW:+br.width.toFixed(1),btnSW:b.scrollWidth,btnCW:b.clientWidth,ws:cs.whiteSpace,fs:cs.fontSize,bg:cs.backgroundColor,color:cs.color,icon:use?use.getAttribute('href'):null,iconColor:getComputedStyle(b.querySelector('.tgi')).color,carrot:img?{w:+img.getBoundingClientRect().width.toFixed(1),h:+img.getBoundingClientRect().height.toFixed(1),nat:img.naturalWidth,src:img.getAttribute('src')}:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
+  v193Resolver(){return ['연차가 많이 남았어','회사 가기 싫어','눈치 보여','너무 배고파','오픽 준비 중이야','갑자기','주말에 친구랑 카페에 갔어','어제 친구랑 카페에 갔어','배가 아파','시간 없어','내일 보자','잘 모르겠어','밥 먹었어','집에 가고 싶어','너무 피곤해','스트레스 받았어','이거 영어로 뭐라고 하지','휴가가 많이 남았어요','답답해','친구들이랑 놀았어','영어 공부했어','돈이 많이 남았어'].map(t=>{const r=koMixResolve(t);return [t,r?r.en:null,r?r.src:null]})},
+  v193Correct(){return ["Hi, I'm not going to the office for a week because 연차가 많이 남았어",'어제 친구랑 카페에 갔어',"I'm so tired because 야근했어",'오늘 너무 피곤해','영어 공부했어'].map(t=>{const c=correctText(t,[]);return [t,c.plain,c.items.length]})},
+  v193Fb(text){const s={id:'v193-fb-1',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do this week?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:text||"Hi, I'm not going to the office for a week because 연차가 많이 남았어",segments:[],ts:Date.now()}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return s.id},
+  v193FbState(){const L=$('#fbList'),k=L.querySelector('.fbi.kok'),sd=L.querySelector('.kokseed');return {doneOpen:!$('#done').hidden,corr:$('#corrText').innerText,head:$('#fbH').innerText,cards:L.querySelectorAll('.fbi.kok').length,kok:k?k.innerText:null,kokHtml:k?k.innerHTML:null,seedText:sd?sd.innerText.trim():null,seedAria:sd?sd.getAttribute('aria-label'):null,seeded:sd?sd.getAttribute('aria-pressed'):null,komix:Object.keys(st.words).filter(x=>st.words[x].src==='komix').map(x=>st.words[x]),overflow:document.documentElement.scrollWidth-innerWidth}},
+  v193Seed(){const b=document.querySelector('.kokseed');if(!b)return null;b.click();return this.v193FbState()},
+  v193Story(){const d=document.querySelector('#storyRing');if(!d)return null;d.click();const v=document.querySelector('#srView'),p=document.querySelector('#srPick');return {srView:!!(v&&v.open),srPick:!!(p&&p.open),viewerAdd:!!(v&&v.open&&v.querySelector('.srvadd')),viewerTitle:(v&&v.querySelector('#srViewT')||{}).textContent||null}},
+  v193CloseAll(){document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});closeDone&&closeDone();return true},
+  v193Archive(){const oldTs=Date.now()-26*3600e3,dk=key(new Date(oldTs));return (async()=>{let blob=null;try{const r=await fetch('assets/social/coffee.webp');if(r.ok)blob=await r.blob()}catch(e){}if(!blob)blob=new Blob(['x'],{type:'image/webp'});const s={id:'v193-arch-1',date:dk,ts:oldTs,kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:30,srSrc:'live',srVoice:'ai',prompts:[],words:14,noCert:false,takes:[{blob:null,mime:'',secs:30,text:'Yesterday I went to a nice café with my friend because 연차가 많이 남았어',segments:[],ts:oldTs}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);await new Promise(r=>setTimeout(r,150));const fresh=pruneExpiredSr();const alive=isSrAlive(s),stillIn=sessions.some(x=>x.id===s.id),inFeed=srLogAll().some(c=>c.id===s.id),inToday=srTodayAll().some(x=>x.id===s.id);const all=await idb.all();const inIdb=all.some(x=>x.id===s.id);pickDay(dk);await new Promise(r=>setTimeout(r,500));const sd=$('#secDay'),grp=sd.querySelector('.srgrp');return {dk,fresh,alive,stillIn,inIdb,inFeed,inToday,hasGrp:!!grp,lb:grp?grp.querySelector('.srg-tx .lb').textContent:null,keep:grp?(grp.querySelector('.srg-keep')||{}).textContent||'':null,img:grp&&grp.querySelector('.srg-solo img')?{blob:/^blob:/.test(grp.querySelector('.srg-solo img').src),nat:grp.querySelector('.srg-solo img').naturalWidth}:null,body:grp?grp.querySelector('.att-body').innerText:null,fixlist:grp?(grp.querySelector('.fixlist')||{}).innerText:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
   revState(){return {rate:revAudio.playbackRate,paused:revAudio.paused,t:revAudio.currentTime,dur:isFinite(revAudio.duration)?revAudio.duration:0,mode:cur&&cur.mode,hintMemo:(cur&&cur.hintMemo)||null,pending:!!(cur&&cur._pending)}},
   cakeState(){return {rate:cakeState.rate,playing:cakeState.playing,all:cakeState.all,loop:[...cakeState.loop],rows:cakeState.rows.slice(),on:[...document.querySelectorAll('#cakeRows .ckrow.on')].map(e=>+e.dataset.i),word:(document.querySelector('#cakeRows .w.on')||{}).textContent||null}},
@@ -11454,6 +12129,28 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .srdx svg{width:11px;height:11px;fill:none;stroke:#111827;stroke-width:2.6;stroke-linecap:round}
 .sre-draft{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:999px;background:#F3ECE0;color:#565048;font-size:10.5px;font-weight:800;width:max-content}
 #session #extBtn.srext{margin-top:14px}
+/* ===== v193: 시리얼로그 문구·버튼 정리 + 한·영 혼용 피드백과 당근밭 심기 ===== */
+.srprebtns #srBegin{grid-column:1/-1;min-height:54px;padding:0 20px;font-size:16.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;gap:8px;background:#2453D6;color:#fff;border:2px solid #111827;border-radius:999px;box-shadow:0 3px 0 #111827}
+.srprebtns #srBegin .tgi{width:19px;height:19px;flex:none;color:#fff}
+.srprebtns #srBegin:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.srvoice button small .hvcarrot{display:inline-block;width:13px;height:13px;vertical-align:-2px}
+.rvkoex{display:flex;gap:6px;align-items:flex-start;margin:8px 2px 0;padding:8px 10px;border:1.5px dashed #C9BCA0;border-radius:12px;background:#FFFDF7;font-size:12px;font-weight:700;line-height:1.5;color:#5C5648;word-break:break-word}
+.rvkoex span{flex:none;font-size:10.5px;font-weight:900;color:#fff;background:#2453D6;border-radius:6px;padding:1px 6px;margin-top:1px}
+.rvkoex mark{background:#C8FF3D;color:#111827;font-weight:900;border-radius:4px;padding:0 3px}
+.srg-keep{margin:2px 2px 0;padding:8px 11px;border:1.5px dashed #111827;border-radius:12px;background:#EEFFC3;font-size:11.5px;font-weight:800;line-height:1.45;color:#111827;word-break:keep-all}
+#done .fbi.kok{border-color:#111827;background:linear-gradient(180deg,#FCFFF2,#fff)}
+#done .fbi.kok .fco{background:#EEFFC3;border-color:#111827}
+#done .fbi.kok .fco .ftx{color:#111827}
+#done .fbi.kok .fwhy .kokex{color:#3F4656}
+.kokact{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.kokseed{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border:1.5px solid #111827;border-radius:999px;background:#C8FF3D;color:#111827;font:900 13.5px var(--font);letter-spacing:-.01em;box-shadow:0 2px 0 #111827;cursor:pointer}
+.kokseed .tgi{width:16px;height:16px;flex:none}
+.kokseed:active{transform:translateY(2px);box-shadow:0 0 0 #111827}
+.kokseed.on{background:#fff;color:#3F4656}
+.koksay{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 14px;border:1.5px solid #111827;border-radius:999px;background:#fff;color:#111827;font:800 13px var(--font);cursor:pointer}
+.koksay .tgi{width:15px;height:15px}
+.koksay:active{transform:translateY(1px)}
+@media (max-width:360px){.srprebtns #srBegin{font-size:15.5px;padding:0 14px}}
 </style>
 </body>
 </html>

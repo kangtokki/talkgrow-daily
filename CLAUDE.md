@@ -770,3 +770,19 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **시트 잘림 수정**: `#srPre` `max-height:calc(100dvh - 20px)`·스크롤, 머리 sticky, 사진 폭 축소(높이 760px 이하 150px).
 - **챌린지 예약 취소**: v191의 "취소 불가"를 고쳐 **일요일 밤 8시 전(`chPhase()==='open'`)까지는 예약 완료 버튼을 다시 눌러 취소**(확인 창). 마감·매칭 뒤에는 못 바꾸고, 매칭된 주는 혼자 하기 불가 그대로.
 - `sw.js` `VERSION = 'tgdaily-v192'`.
+
+## v193 (2026-12-21, 은진님 — 시리얼로그 문구·버튼 정리 · 한영 혼용 받아쓰기 피드백과 당근밭 심기 · 24시간 뒤에도 내 시리얼로그 보관)
+
+- **첫 모달(`#srPick`) 문구**: `SEE · REAL · 15–30 SEC` → `SEE · REAL · DAILY LOG`, 첫 줄 `너의 오늘을 15초나 30초로 들려줘` → **`너의 순간을 영어로 짧게 들려줘`**. 홈 `#srEntry` 설명도 `15~30초` 대신 `짧게 영어로`·`친구 피드에 24시간 보여`로 정리.
+- **녹음 전 시트(`#srPre`)**: 질문 `지금 이 순간을 15초 동안 영어로 말해 봐.` → **`지금 이 순간을 영어로 말해 봐.`**. `#srBegin` 버튼은 **한 줄 `말하기 시작`**(흰 마이크 `#tgi-micw`, `white-space:nowrap`, 딥 코발트 `#2453D6` + 잉크 테두리·하드 섀도, 최소 54px). `내 목소리 +🥕1`은 `assets/calendar/carrot-vivid.png` 그대로(작게 13px 보정).
+- **받아쓰기 수정창(`#revTx`)**: placeholder·안내에 “막힌 말은 한국어로 적어도 돼요”, 예시 `Hi, I'm not going to the office for a week because 연차가 많이 남았어`. 단어 수 옆에 `· 한국어 N곳` 표시. `#tx` placeholder도 같은 안내.
+- **한·영 혼용 코치 (`koMixParts`·`koMixResolve`·`koMixApply`)**:
+  - 한국어 구간(`[가-힣]`)을 찾아 자연스러운 영어로 바꾼다. 1순위 `KO_MIX_LIST`(직접 고른 막힘 표현 130여 개, 예: `연차가 많이 남았어` → `I have a lot of vacation days left`), 2순위 말하기 사전(`dictAll()`의 한국어 뜻 매칭), 3순위 낱말 조합(`KO_WORD_TXT`: 명사·동사·형용사·부사 + 조사). 사전 묶음은 필요할 때 `dictLoad()`로 불러 다시 그린다. 서버 AI가 꺼져 있어도 동작한다.
+  - `correctText`는 한국어 구간을 바꾼 문장으로 교정본·따라 말하기를 만든다.
+  - **피드백 카드(`.fbi.kok`)**: `한국어` 태그로 원문을 보여 주고 `코치` 칸에 영어 표현, 풀이·예문, 한 번에 누르는 **`당근밭에 심기`(`.kokseed`, 라임 스티커, `st.words[id]`에 `src:'komix'`로 저장, 누르면 `당근밭에 심었어`)**, `듣기`(`.koksay`). 헤더는 `막힌 한국어 N개를 자연스러운 영어로 바꿨어요!`(다른 교정도 있으면 `주요 피드백 N개…`).
+  - `renderFixAI`: AI 코치 `items`의 `me`에 한글이 있으면 같은 한국어 카드로 보여 주고, 없으면 `koMixParts`로 대신 채운다. `supabase/functions/correct/prompt.ts` SYSTEM에도 한국어 구간을 `corrected`에서 영어로 바꾸고 `items`·`phrases`에 넣으라는 지시를 추가.
+  - 달력 `dayAttemptBody`·`recapPanel`에도 한·영 혼용 교정(`한국어 → 영어`)을 교정 포인트에 넣는다.
+- **SeeReal 24시간 보관 (확인·보강)**: `pruneExpiredSr`는 v176부터 내 `seereal` 세션을 지우지 않는다(지난 당근만 `srArchive`에 남아 있던 v162 이전 기록 호환). 친구 피드(`srLogAll`)·내 오늘 슬롯(`srTodayAll`)·`openSrView`는 `isSrAlive`(24시간)로 거르지만, 내 달력 날짜 상세(`dayDetail`)는 날짜의 모든 세션을 읽어 사진·받아쓰기·교정·녹음을 그대로 보여 준다. 만료된 내 시리얼로그 묶음에는 `SEEREAL · 내 보관함` 라벨과 `친구들 피드에서는 24시간이 지나 사라졌지만, 내 달력에는 사진과 영어 기록이 그대로 남아 있어` 안내(`.srg-keep`)를 붙였고, 1초 타이머 주석도 실제 동작에 맞게 정리했다.
+- **홈 시리얼로그 링 = 시리얼로그 바로가기**: `#storyRing` 탭은 이제 옷장/마이로 가지 않고 항상 시리얼로그로 연다 — 오늘 유효한(`srToday()`) 시리얼로그가 있으면 `openSrView('me')`(오늘의 시리얼로그 보기 · `+ 한 장 더 올리기`), 없으면 `srGo()`(올리기 모달 `#srPick`). 길게 누르기·`+`·`#pAv`도 같은 동작. 말풍선/aria-label도 `오늘 내 시리얼로그 보기`·`시리얼로그 남기기`로 바꿨다.
+- **시리얼로그 8단어 기준 달력에도 적용**: `recapPanel`·`dayAttemptBody`의 `noCert` 계산이 `seereal`이면 8단어(`minW`), 그 외 15단어로 v192와 맞춰졌고, 로컬 교정에서는 달력에도 교정본 전체 문장과 한·영 혼용 `한국어 → 영어` 항목을 보여 준다. 만료된 내 SeeReal은 `SEEREAL · 내 보관함`으로 표시된다.
+- `sw.js` `VERSION = 'tgdaily-v193'`.
