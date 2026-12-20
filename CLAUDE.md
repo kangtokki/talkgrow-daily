@@ -515,3 +515,16 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **`econ()`에 보관분 합산**: 살아 있는 시리얼로그와 겹치지 않게 `id`로 거른(`liveSr`) 뒤 날짜별 `srArchN`에 더한다. `SR_FROM`(2026-12-20) 이후는 살아 있는 세션 수 `srN` + `srArchN`을 합쳐 `min(SR_MAX, 합)`만큼 `SeeReal 30초` +1(`seereal` 카테고리) — 만료 전과 당근 총량·`말하기 종류별 당근`·`당근 히스토리`(`SeeReal 올리기`)·누적 당근·레벨이 똑같이 유지된다. `SR_FROM` 이전 만료분은 그날 데일리 답변(`rec`)도 살아 있는 시리얼로그(`srOnly`)도 없을 때만 하루 1개를 유지(만료 전 규칙 그대로). 보관분은 `rec`·연속·인증(`doneDays`)에는 넣지 않는다.
 - **QA**: `tgDebug.srState()`에 `archive`(현재 `st.srArchive`) 추가.
 - `sw.js` `VERSION = 'tgdaily-v162'`.
+
+## v163 (2026-12-20, 은진님 — 1~5인 반응형 스쿼드 보드 · 통합 헤더 · 단일 상태 알약 · 실제 토끼)
+
+- **통합 스쿼드 카드 `squadNodes()`**: 홈 `#homeChk` 드로어(와 `renderCheckin()`의 `#chkBoard`)가 같은 카드(`.hchk.schk.sqcard n{1..5}`)를 쓴다. 헤더 `.sqhead` 한 줄에 `🎯 전원 퀘스트`(1명이면 `🎯 혼자 완주 모드`) + `N/M 완료` 알약(`.sqcnt`) + `🥕 +2` 알약(`.sqcarrot`, 달성 시 노랑) + 접기 `✕`, 그 아래 라임 진행 막대 `.sqprog`. 예전에 따로 떠 있던 `.quest` 박스·겹친 이중 원형 배지(`.chk-ok`·`.srmini`·`.srcut`)·하단 3점 범례(`.chklegend`)·`.chkm` 칸은 홈 보드에서 완전히 뺐다.
+- **실토끼 렌더러**: 나는 `myRabbit(stageOf(carrotsTotal()),{still:true})`(장착 코스튬까지 그대로), 다른 멤버는 `avHTML()`의 `assets/rabbit/base.webp`. 새로 그린 만화 토끼는 없다.
+- **단일 상태 알약 `sqCell()`** — 상태 클래스는 전역 `.sr`/`.rest`와 부딪히지 않게 `q-todo`·`q-done`·`q-srdone`·`q-sronly`·`q-rest`, 알약은 `p-ok`·`p-sr`·`p-wait`·`p-poke`·`p-rest`로 접두어를 붙였다:
+  - 미인증(`q-todo`): 흑백 토끼 + 점선 발판. 내 칸은 회색 알약 `대기`, 다른 멤버 칸은 오렌지 `콕 찌르기` 버튼(눌리면 `찌름 ✓`, 하루 1번 토스트).
+  - 1분 인증(`q-done`): 풀컬러 토끼 + 라임 발판·글로우 + 라임 알약 `인증 ✓`.
+  - 시리얼로그까지(`q-srdone`): 풀컬러 토끼 + 당근 오렌지 발판·글로우 + 오렌지 알약 `시리얼로그 ▶` → 탭하면 `openMemberSeeReal()`(`#srPlayer`/`#srView`). 아바타(링)도 같은 동작, 이름(`.sqnm`)은 `openMember()`로 프로필.
+  - 시리얼로그만(`q-sronly`): 오렌지 점선 발판 + `시리얼로그 ▶`(aria/title에 `1분 말하기 남음`). 쉬는 중/연락 두절(`q-rest`)은 회색 발판 + 달 배지 + `쉬는 중`/`연락 두절`.
+- **인원별 레이아웃 (`sqCount()` = 1~5)**: 1명은 빈 칸 대신 2열 솔로 히어로 `.sqsolo`(왼쪽 큰 실토끼·이름·`대기`, 오른쪽 `이번 주 매칭 인원이 없어 혼자 완주 모드야! 주 5일 채우면 🥕 +2` + 코발트 CTA `1분 말하고 인증 ›`), 2명은 큰 발판 2개 + 가운데 `1:1 듀오` 배지(`.sqduo`), 3명 `repeat(3,1fr)`, 4명 `repeat(4,1fr)`, 5명 `repeat(5,1fr)` 슬림 한 줄. 375px·320px에서도 가로 넘침 0·글자 잘림 0(≤380px·≤344px에서 토끼·알약 글자를 줄임).
+- **디버그 스위처**: `?debug=1`일 때만 드로어 안에 `1명~5명` 칩 바(`.sqdbg`)가 보이고 `tgDebug.setSquadSize(n)`(=`st.dbgSquad`, `boardMembers()`가 앞의 n-1명만 세움)으로 1~5인을 바로 바꿔 볼 수 있다. 평소(비디버그)에는 숨김.
+- `sw.js` `VERSION = 'tgdaily-v163'`.

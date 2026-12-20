@@ -3699,7 +3699,10 @@ function boardMembers(){
  const k=streakInfo();
  const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday,rest:isResting()};
  const mt=challengeOn()?weekMatch():null; // v146: 이번 주 랜덤 매칭이 있으면 매칭된 멤버만
- const all=[me,...SOC().filter(m=>!mt||mt.members.includes(m.id)).map(m=>({...m,me:false}))];
+ let others=SOC().filter(m=>!mt||mt.members.includes(m.id)).map(m=>({...m,me:false}));
+ // v163: ?debug=1 스쿼드 인원 테스트 (1~5명) — tgDebug.setSquadSize(n)
+ if(DEBUG&&+st.dbgSquad>=1&&+st.dbgSquad<=5)others=others.slice(0,Math.max(0,+st.dbgSquad-1));
+ const all=[me,...others];
  // 잠수(2일 연속 무응답) 멤버는 맨 뒤로 보내고 분모에서 뺀다 (questState)
  return [...all.filter(x=>x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>!x.done&&!x.rest&&!isSleeper(x)),...all.filter(x=>x.rest&&!isSleeper(x)),...all.filter(x=>isSleeper(x))];
 }
@@ -3725,33 +3728,98 @@ function openMemberSeeReal(m){
  if(chkSrDone(m)){if(!m.me&&srLogById(id))openSrPlayer(id);else openSrView(id)}
  else openMember(id);
 }
-function chkCell(m){
- const sleep=isSleeper(m);
- const sr=chkSrDone(m);
- const stt=(sleep||m.rest)?'rest':m.done?'done':sr?'sronly':'todo';
- const cell=mk('div','chkm '+stt+(stt==='done'&&sr?' srdone':''));
- const label=stt==='done'?(sr?m.name+' · 1분 말하기와 시리얼로그 완료 · 시리얼로그 보기':m.name+' · 1분 말하기 완료 · 시리얼로그 아직 · 프로필 보기'):stt==='rest'?m.name+(sleep?' · 연락 두절':' · 쉬는 중 · 프로필 보기'):stt==='sronly'?m.name+' · 시리얼로그만 올림 · 말하기 남음 · 시리얼로그 보기':m.name+' · 오늘 미인증 · 프로필 보기';
- const avw=mk('span','avw');
- const av=mk('button','mav');av.type='button';av.innerHTML=avHTML();av.setAttribute('aria-label',label);av.setAttribute('title',stt==='done'&&sr?'시리얼로그 보기':stt==='sronly'?'시리얼로그 보기':'프로필 보기');av.onclick=()=>openMemberSeeReal(m);
- avw.append(av);
- if(stt==='done'){
-  const b=mk('span','chk-ok');b.setAttribute('aria-hidden','true');b.innerHTML=TGI('check');avw.append(b);
-  // 시리얼로그까지 완료 — 오렌지 링 위에 시리얼 미니 배지를 버튼으로 둔다 (누르면 바로 시리얼로그)
-  if(sr){const sb=mk('button','srmini');sb.type='button';sb.setAttribute('aria-label',m.name+' 시리얼로그 보기');sb.title=m.name+' 시리얼로그 보기';const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';sb.append(im);sb.onclick=ev=>{ev.stopPropagation();openMemberSeeReal(m)};avw.append(sb)}
- }
- if(stt==='sronly'){const t=mk('img','srcut');t.src='assets/rabbit/seereal.png';t.alt='';t.setAttribute('aria-hidden','true');t.draggable=false;avw.append(t)}
- if(sleep||m.rest){const t=mk('span','avtag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
- const nm=mk('button','nmbtn',m.name);nm.type='button';nm.title=m.name+(m.streak?' · 연속 '+m.streak:'')+' · 프로필 보기';nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=()=>openMember(m.me?'me':m.id);
- let meta;
- if(sleep)meta=mk('span','meta','연락 두절');
- else if(m.rest)meta=mk('span','meta dive','쉬는 중');
- else if(stt==='sronly')meta=mk('span','meta qleft','말하기 남음');
- else if(stt==='todo')meta=mk('span','meta nodone','미인증');
- else if(m.streak){meta=mk('span','fire');meta.innerHTML=TGI('flame');meta.append(String(m.streak))}
- else meta=mk('span','meta');
- const bd=m.badge?badgeEl(m.badge,'xs'):null;
- cell.append(avw,nm,meta,bd||mk('span','bslot'));
+// v163: 1~5인 반응형 스쿼드 보드 — 실제 토끼(myRabbit/base.webp + 장착 코스튬) + 발판 + 이름 + 단일 상태 알약
+//  상태: todo(흑백·점선 발판·회색 알약) / done(라임 발판·인증 ✓) / srdone(오렌지 발판·시리얼로그 ▶) / sronly(오렌지 점선 발판·시리얼로그 ▶) / rest
+function sqCount(q){return Math.max(1,Math.min(5,(q&&q.all&&q.all.length)||1))}
+function sqCell(m){
+ const sleep=isSleeper(m), sr=chkSrDone(m);
+ const k=(sleep||m.rest)?'rest':m.done?(sr?'srdone':'done'):sr?'sronly':'todo';
+ const cell=mk('div','sqc q-'+k+(m.me?' me':''));
+ cell.dataset.id=m.me?'me':m.id;
+ const avw=mk('div','sqavw');
+ const pod=mk('i','sqpod');pod.setAttribute('aria-hidden','true');
+ const av=mk('button','sqav');av.type='button';
+ // 내 토끼는 장착 코스튬까지 그대로 그리는 myRabbit, 다른 멤버는 기본 실토끼(base.webp)
+ av.innerHTML=m.me?('<span class="rvwrap">'+myRabbit(stageOf(carrotsTotal()),{still:true})+'</span>'):avHTML();
+ const stw=k==='srdone'?'1분 말하기와 시리얼로그 완료':k==='done'?'1분 말하기 완료':k==='sronly'?'시리얼로그만 올림 · 1분 말하기 남음':k==='todo'?'오늘 미인증':sleep?'연락 두절':'쉬는 중';
+ const srTap=k==='srdone'||k==='sronly';
+ av.setAttribute('aria-label',m.name+' · '+stw+' · '+(srTap?'시리얼로그 보기':'프로필 보기'));
+ av.title=srTap?'시리얼로그 보기':'프로필 보기';
+ av.onclick=()=>openMemberSeeReal(m);
+ avw.append(pod,av);
+ if(sleep||m.rest){const t=mk('span','sqresttag');t.setAttribute('aria-hidden','true');t.innerHTML=TGI('moon');avw.append(t)}
+ const nm=mk('button','sqnm',m.name);nm.type='button';nm.title=m.name+(m.streak?' · 연속 '+m.streak:'')+' · 프로필 보기';nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=()=>openMember(m.me?'me':m.id);
+ let pill;
+ if(srTap){
+  pill=mk('button','sqpill p-sr');pill.type='button';
+  pill.setAttribute('aria-label',m.name+' 시리얼로그 보기'+(k==='sronly'?' · 1분 말하기 남음':''));
+  pill.title=k==='sronly'?m.name+' 시리얼로그 보기 · 1분 말하기 남음':m.name+' 시리얼로그 보기';
+  const tr=mk('i','sqtr','▶');tr.setAttribute('aria-hidden','true');
+  pill.append(document.createTextNode('시리얼로그 '),tr);
+  pill.onclick=ev=>{ev.stopPropagation();openMemberSeeReal(m)};
+ } else if(k==='done'){
+  pill=mk('span','sqpill p-ok');pill.setAttribute('aria-label',m.name+' 1분 말하기 인증 완료');
+  const ck=mk('i','sqck');ck.innerHTML=TGI('check');ck.setAttribute('aria-hidden','true');
+  pill.append(document.createTextNode('인증'),ck);
+ } else if(k==='todo'){
+  if(m.me){pill=mk('span','sqpill p-wait','대기');pill.setAttribute('aria-label',m.name+' · 아직 인증 전')}
+  else{
+   pill=mk('button','sqpill p-poke');pill.type='button';
+   const sync=()=>{const v=!!socNudged(m.id);pill.classList.toggle('on',v);pill.setAttribute('aria-pressed',String(v));pill.textContent=v?'찌름 ✓':'콕 찌르기'};
+   sync();pill.setAttribute('aria-label',m.name+'님에게 1분 말하기 콕 찌르기');
+   pill.onclick=ev=>{ev.stopPropagation();if(socNudged(m.id)){toast('오늘은 이미 '+m.name+'님을 콕 찔렀어 · 내일 또 찔러 줘');return}
+    setNudge(m.id,true);sync();toast(m.name+'님 콕! 1분 말하기 하러 오라고 찔렀어')};
+  }
+ } else { pill=mk('span','sqpill p-rest'+(sleep?' sleep':''),sleep?'연락 두절':'쉬는 중'); }
+ cell.append(avw,nm,pill);
  return cell;
+}
+// v163: 통합 스쿼드 카드 본문 — 헤더(전원 퀘스트/혼자 완주 모드 · N/M 완료 · 🥕 +2) + 라임 진행 막대 + 인원별 레이아웃(1·2·3·4·5명)
+function squadNodes(q,closeBtn){
+ const n=sqCount(q),me=q.me,rest=isResting(),frag=[];
+ const head=mk('div','sqhead');
+ const tt=mk('div','sqttl'),ic=mk('span','sqico');ic.innerHTML=TGI('target');
+ tt.append(ic,mk('b',null,n>1?'전원 퀘스트':'혼자 완주 모드'));
+ const cnt=mk('span','sqcnt',q.done.length+'/'+q.total+' 완료');cnt.setAttribute('aria-label','오늘 '+q.total+'명 중 '+q.done.length+'명 완료');
+ const cr=mk('span','sqcarrot'+(q.win?' win':''));cr.innerHTML=HV_CARROT;cr.append(mk('b',null,'+2'));
+ cr.title='전원 퀘스트 달성 시 인증한 사람 모두 🥕 +2';cr.setAttribute('aria-label','전원 퀘스트 달성 보상 당근 +2');
+ head.append(tt,cnt,cr);if(closeBtn)head.append(closeBtn);
+ frag.push(head);
+ const bar=mk('div','sqprog');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','오늘 스쿼드 인증 진행');
+ bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(Math.max(1,q.total)));bar.setAttribute('aria-valuenow',String(q.done.length));
+ const fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
+ frag.push(bar);
+ if(n===1){
+  // 1명(매칭자 없음) — 빈 한 칸 대신 2열 솔로 히어로: 왼쪽 큰 실토끼 · 오른쪽 안내 + 코발트 CTA
+  const m=q.all[0],hero=mk('div','sqsolo'),left=mk('div','sqsolol');
+  left.append(sqCell(m));
+  const right=mk('div','sqsolor'),p=mk('p','sqsoloq');
+  p.innerHTML='이번 주 매칭 인원이 없어<br><b>혼자 완주 모드야!</b><br>주 5일 채우면 '+HV_CARROT+' +2';
+  right.append(p);
+  if(!rest&&m&&!m.done){const b=mk('button','sqcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};right.append(b)}
+  else{const s=mk('span','sqcta on');s.innerHTML=m&&m.done?TGI('check')+' 오늘 인증 완료':'🌙 오늘은 쉬는 중';right.append(s)}
+  hero.append(left,right);
+  frag.push(hero);
+ } else {
+  const row=mk('div','sqrow n'+n);
+  q.all.forEach(m=>row.append(sqCell(m)));
+  if(n===2){const d=mk('span','sqduo','1:1 듀오');d.setAttribute('aria-hidden','true');row.append(d)}
+  frag.push(row);
+  const foot=mk('div','sch-foot sqfoot');
+  const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
+  if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
+  else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'쉬는 중':'전원 인증'):rest?'쉬는 중':left?left+'명 남음':'완료'))}
+  frag.push(foot);
+ }
+ return frag;
+}
+// v163: ?debug=1 전용 1~5명 스쿼드 인원 테스트 바 (평소엔 숨김)
+function squadDebugBar(){
+ const cur=sqCount(questState()),bar=mk('div','sqdbg');bar.append(mk('b',null,'스쿼드 테스트'));
+ [1,2,3,4,5].forEach(k=>{const b=mk('button',null,k+'명');b.type='button';b.dataset.squad=String(k);
+  b.setAttribute('aria-pressed',String(cur===k));
+  b.onclick=()=>tgDebug.setSquadSize(k);bar.append(b)});
+ return bar;
 }
 // v146: 잠수 줄 (예전 쉬어가기 티켓, 피드·홈 보드 공용) — 매주 월요일 2번 충전
 function ticketEl(){
@@ -3823,26 +3891,11 @@ function renderChkMode(){
 function renderCheckin(){
  const box=$('#chkBoard');if(!box)return;box.textContent='';
  if(!challengeOn()){box.append(renderSolo());return}
- const q=questState(),rest=isResting(),me=q.me;
- const h=mk('div','chkh'),l=mk('div');l.append(mk('h3',null,'오늘 스터디 인증'));
- const cnt=mk('b','cnt',q.done.length+'/'+q.total);cnt.append(mk('small',null,'명 완료'));
- h.append(l,cnt);
- const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);
- // 전원 퀘스트 (v81, v127 미니멀: 아이콘+라벨+보상만)
- const quest=mk('div','quest'+(q.win?' win':''));
- const qt=mk('div','qtop');
- const qi=mk('span','qico');qi.innerHTML=TGI('target');
- const qbadge=mk('span','qbadge');
- qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 쉬는 중':' +2'));
- qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
- quest.append(qt);
- const row=mk('div','chkrow');q.all.forEach(m=>row.append(chkCell(m)));
- const foot=mk('div','chkfoot');
- const lf=mk('span','chkleft');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
- if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','chkhint',q.win?(me&&me.rest?'쉬는 중':'전원 인증'):rest?'쉬는 중':left?left+'명 남음':'완료'))}
- box.append(h,bar,quest,row,foot,ticketEl());
+ // v163: 인증 보드도 홈 드로어와 같은 통합 스쿼드 카드를 쓴다
+ const q=questState(),card=mk('div','hchk schk sqcard n'+sqCount(q));
+ squadNodes(q,null).forEach(el=>card.append(el));
+ card.append(ticketEl());
+ box.append(card);
  if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
 }
 // v95: 홈 상단 필을 누르면 피드로 가지 않고 그 자리에서 5명 인증 보드가 펼쳐진다 (다시 누르면 접힘)
@@ -3869,42 +3922,12 @@ function renderHomeChk(){
   card.append(challengeReserveRow());
   box.append(card);return;
  }
- const q=questState(),me=q.me,rest=isResting(),mine=!!(me&&me.done&&!me.rest);
- const card=mk('div','hchk schk');
- // 1) 타이틀: 오늘 스터디 인증 N/5명 완료 + 접기 (v160 5인 기본)
- const head=mk('div','sch-head'),tt=mk('div','sch-tt');
- const title=mk('b','sch-title');title.append(document.createTextNode('오늘 스터디 인증 '),mk('span','sch-cnt',q.done.length+'/'+q.total),mk('span','sch-cntx','명 완료'));
- tt.append(title);head.append(tt,x);card.append(head);
- // 2) 라임 진행 막대기 (v142: 피드 보드에서 홈 드로어로 옮김)
- const strow=mk('div','sch-status');
- const bar=mk('div','chkbar'),fill=mk('i');fill.style.width=Math.round(q.done.length/Math.max(1,q.total)*100)+'%';bar.append(fill);strow.append(bar);
- card.append(strow);
- // 3) 전원 퀘스트 🥕 +2 배지 (v142: 피드에서 홈으로 이동)
- const quest=mk('div','quest'+(q.win?' win':''));
- const qt=mk('div','qtop');
- const qi=mk('span','qico');qi.innerHTML=TGI('target');
- const qbadge=mk('span','qbadge');
- qbadge.innerHTML=q.meWin?TGI('spark'):q.win?TGI('moon'):HV_CARROT;
- qbadge.append(document.createTextNode(q.meWin?' 달성':q.win?' 쉬는 중':' +2'));
- qt.append(qi,mk('b',null,'전원 퀘스트'),qbadge);
- quest.append(qt);card.append(quest);
- // 4) 멤버 5명 한 줄 (나 + 4명) — 아바타/시리얼 배지는 시리얼로그(있으면) 아니면 프로필, 이름은 프로필
- const row=mk('div','chkrow');row.style.gridTemplateColumns='repeat('+Math.max(1,q.all.length)+',minmax(0,1fr))';q.all.forEach(m=>{const c=chkCell(m);
-  if(!m.me&&!m.done&&!m.rest&&!isSleeper(m))c.append(pokeBtn(m,'pokemini',true));else c.append(mk('span','pkslot'));
-  row.append(c)});card.append(row);
- // 4-1) 상태 안내 — 색만 보고 헤맞지 않도록 세 상태를 한 줄로
- const lg=mk('div','chklegend');lg.setAttribute('aria-label','스터디 인증 상태 안내');
- [['todo','미인증'],['done','1분 인증 완료'],['srdone','시리얼로그까지']].forEach(([k,t])=>{const s=mk('span','lg '+k);s.append(mk('i'),document.createTextNode(t));lg.append(s)});
- card.append(lg);
- // 5) 남은 시간 · 1분 말하고 인증 CTA / 상태 한 줄
- const foot=mk('div','sch-foot');
- const lf=mk('span','sch-left');lf.innerHTML=TGI('clock');lf.append(' '+socLeft()+' 남음');foot.append(lf);
- if(!rest&&me&&!me.done){const b=mk('button','chkcta');b.type='button';b.innerHTML=TGI('flame');b.append(document.createTextNode(' 1분 말하고 인증 ›'));b.setAttribute('aria-label','지금 1분 말하고 오늘 인증하기');b.onclick=()=>{pmode='q';startFlow(false)};foot.append(b)}
- else{const left=q.total-q.done.length;foot.append(mk('span','sch-hint',q.win?(me&&me.rest?'쉬는 중':'전원 인증'):rest?'쉬는 중':left?left+'명 남음':'완료'))}
- card.append(foot);
- // 6) 남은 잠수 · 오늘 잠수 (컴팩트 칩)
+ const q=questState(),n=sqCount(q);
+ // v163: 통합 스쿼드 카드 — 헤더(전원 퀘스트/혼자 완주 모드 · N/M 완료 · 🥕 +2) + 라임 막대 + 1~5인 반응형 보드
+ const card=mk('div','hchk schk sqcard n'+n);
+ squadNodes(q,x).forEach(el=>card.append(el));
+ if(DEBUG)card.append(squadDebugBar());
  card.append(ticketEl());
- // 7) 주간 랜덤 챌린지 — 다음 주 참가 예약 (v128)
  card.append(challengeReserveRow());
  box.append(card);
  if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
@@ -7429,6 +7452,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    tick(m2==='prep'?PREP:(st.mode||60),()=>{},m2==='rec'); // v125.1: 미리보기에서도 타이머 링과 달리는 토끼가 실제로 움직이게
   },
   restUsed(n){const w=restWeek();w.used=Math.max(0,Math.min(REST_MAX,+n||0));w.days=[];if(st.restLog)Object.keys(st.restLog).forEach(d=>{if(weekKey(d)===w.week)delete st.restLog[d]});saveSt();renderCheckin();renderHomeChk();renderFriendPill();toast('이번 주 쉬기를 '+w.used+'번 쓴 상태로 바꿨어')},
+  // v163 QA: 1~5인 스쿼드 보드 인원 바꾸기 — ?debug=1 전용 (홈 드로어 안의 1명~5명 칩도 이걸 부른다)
+  setSquadSize(n){n=Math.max(1,Math.min(5,Math.round(+n||5)));st.dbgSquad=n;saveSt();if(homeChkOpen)renderHomeChk();renderCheckin();renderFriendPill();if(tab==='feed')renderChkMode();return sqCount(questState())},
   chPhase(p){chPhaseForce=p||null;renderFeed();renderHomeChk();return chPhase()},
   autoDive(){if(st.social.dive)delete st.social.dive[kOf(dnum(todayKey())-1)];autoDive();return st.social.dive},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
@@ -9815,6 +9840,118 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .srpwho .srpprof{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .srpwho .srpprof:active{opacity:.8}
 .srpprofarr{font-style:normal;font-size:16px;font-weight:800;color:rgba(255,255,255,.62);line-height:1}
+</style>
+<style>
+/* ===== v163 (2026-12-20): 1~5인 반응형 스쿼드 보드 — 통합 헤더 · 단일 상태 알약 · 실제 토끼(myRabbit/base.webp) ===== */
+.hchk.sqcard{padding:14px 14px 15px;gap:10px}
+/* 통합 헤더: 🎯 전원 퀘스트(1명이면 혼자 완주 모드) + N/M 완료 + 🥕 +2 + 접기 */
+.sqhead{display:flex;align-items:center;gap:6px;min-width:0}
+.sqttl{display:flex;align-items:center;gap:4px;min-width:0;flex:none}
+.sqttl b{font-size:clamp(13.5px,3.9vw,16.5px);font-weight:900;letter-spacing:-.035em;color:#111827;white-space:nowrap;line-height:1.1}
+.sqico{display:inline-flex;width:20px;height:20px;flex:none}
+.sqico .tgi{font-size:20px;width:20px;height:20px;color:#2453D6}
+.sqcnt{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;border:1.5px solid #111827;background:#fff;box-shadow:0 1.5px 0 #111827;font-size:11.5px;font-weight:900;color:#111827;white-space:nowrap;letter-spacing:-.02em;line-height:1}
+.sqcarrot{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 9px 0 6px;border-radius:999px;border:1.5px solid #111827;background:#C8FF3D;box-shadow:0 1.5px 0 #111827;font-size:12px;font-weight:900;color:#111827;white-space:nowrap;line-height:1}
+.sqcarrot b{font-size:12px;font-weight:900;letter-spacing:-.01em}
+.sqcarrot .hvcarrot{width:17px;height:17px}
+.sqcarrot.win{background:#FFE27A}
+.sqcard .hchkx{width:26px;height:26px;min-width:26px;border-radius:999px;background:#F3ECE0;color:#565048;font-size:12px;font-weight:900;flex:none;display:grid;place-items:center;border:0;padding:0;cursor:pointer}
+/* 라임 진행 막대기 */
+.sqprog{height:11px;border-radius:999px;background:#F4EDDB;border:1.5px solid #111827;overflow:hidden}
+.sqprog i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#C8FF3D,#9BE01C);transition:width .25s ease}
+/* 멤버 줄 — 2·3·4·5명 각각 다른 비율 */
+.sqrow{position:relative;display:grid;align-items:start;justify-items:stretch;gap:4px;padding-top:2px;
+ --avh:56px;--podh:11px;--pw:44px;--nm:11px;--pl:8.5px;--plpad:3px}
+.sqrow.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;--avh:56px;--podh:11px;--pw:42px;--nm:11px;--pl:8.5px;--plpad:3px}
+.sqrow.n4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;--avh:68px;--podh:13px;--pw:52px;--nm:12px;--pl:9.5px;--plpad:5px}
+.sqrow.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;--avh:86px;--podh:15px;--pw:64px;--nm:13px;--pl:10.5px;--plpad:7px}
+.sqrow.n2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--avh:112px;--podh:18px;--pw:86px;--nm:14px;--pl:12px;--plpad:11px}
+.sqc{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;text-align:center}
+.sqavw{position:relative;display:grid;justify-items:center;align-items:end;width:100%;height:calc(var(--avh) + var(--podh)*.5)}
+.sqpod{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,var(--pw));height:var(--podh);border-radius:50%;border:1.6px solid #111827;background:#EDE7DA;box-shadow:0 1.5px 0 rgba(17,24,36,.15);z-index:0;box-sizing:border-box}
+.sqav{position:relative;z-index:1;display:block;width:min(100%,var(--pw));height:var(--avh);margin-bottom:calc(var(--podh)*.32);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sqav>img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.sqav .rvwrap{position:absolute;inset:0;display:block;pointer-events:none}
+.sqav .rv{position:absolute;inset:0}
+.sqav .rv-fig{height:96%!important;bottom:0!important;font-size:96cqh!important}
+.sqav:active{transform:scale(.95)}
+/* 상태 1) 미인증(todo): 흑백 토끼 + 점선 발판 + 회색 발판 */
+.sqc.q-todo .sqpod{background:#F4F0E6;border:1.6px dashed #C9C0AE;box-shadow:none}
+.sqc.q-todo .sqav>img,.sqc.q-todo .sqav .rv{filter:grayscale(1) opacity(.56)}
+/* 상태 2) 1분 인증 완료(done): 풀컬러 토끼 + 라임 발판·글로우 */
+.sqc.q-done .sqpod{background:linear-gradient(180deg,#E8FFA6,#C8FF3D 55%,#A8DE1C);box-shadow:0 2px 0 #111827}
+.sqc.q-done .sqavw::before{content:"";position:absolute;left:50%;top:6%;width:calc(var(--pw) + 16px);height:calc(var(--avh) - 8px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,61,.52),rgba(200,255,61,0));z-index:0;pointer-events:none}
+/* 상태 3) 시리얼로그까지(srdone): 풀컬러 토끼 + 당근 오렌지 발판·글로우 */
+.sqc.q-srdone .sqpod{background:linear-gradient(180deg,#FFC08E,#FF7A2F 55%,#ED5A18);box-shadow:0 2px 0 #111827}
+.sqc.q-srdone .sqavw::before{content:"";position:absolute;left:50%;top:6%;width:calc(var(--pw) + 16px);height:calc(var(--avh) - 8px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,122,47,.42),rgba(255,122,47,0));z-index:0;pointer-events:none}
+/* 시리얼로그만 올림(sronly): 아직 인증 전 — 오렌지 점선 발판 */
+.sqc.q-sronly .sqpod{background:#FFF3E8;border:1.6px dashed #FF9A5C;box-shadow:none}
+/* 쉬는 중 / 연락 두절 */
+.sqc.q-rest .sqpod{background:#E7EBF2;border-color:#B9C2D2;box-shadow:none}
+.sqc.q-rest .sqav>img,.sqc.q-rest .sqav .rv{filter:grayscale(.6) opacity(.72)}
+.sqresttag{position:absolute;top:0;right:2px;z-index:2;width:17px;height:17px;border-radius:50%;background:#fff;border:1px solid #E1E7F2;display:grid;place-items:center;box-shadow:0 1px 3px rgba(30,45,80,.14);pointer-events:none}
+.sqresttag .tgi{font-size:10px;width:10px;height:10px}
+/* 이름 */
+.sqnm{display:block;max-width:100%;padding:0;border:0;background:none;font-size:var(--nm);font-weight:800;letter-spacing:-.03em;line-height:1.25;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sqc.q-rest .sqnm{color:#7C8494}
+/* 단일 상태 알약 — 멤버당 알약 1개만 */
+.sqpill{display:inline-flex;align-items:center;justify-content:center;gap:2px;max-width:100%;min-width:0;height:calc(var(--pl) + 10px);padding:0 var(--plpad);border-radius:999px;font-size:var(--pl);font-weight:900;letter-spacing:-.04em;line-height:1;white-space:nowrap;border:1.5px solid transparent;box-sizing:border-box;font-family:inherit}
+.sqpill.p-ok{background:#C8FF3D;border-color:#111827;color:#111827;box-shadow:0 1.5px 0 #111827}
+.sqpill.p-ok .sqck{display:inline-flex;align-items:center}
+.sqpill.p-ok .sqck .tgi{font-size:calc(var(--pl) - .5px);width:1em;height:1em}
+.sqpill.p-sr{background:#FF7A2F;border-color:#111827;color:#fff;box-shadow:0 1.5px 0 #111827;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sqpill.p-sr .sqtr{font-style:normal;font-size:calc(var(--pl) - 2px);line-height:1;margin-left:1px}
+.sqpill.p-sr:active{transform:translateY(1px);box-shadow:none}
+.sqc.q-sronly .sqpill.p-sr{background:#FF8B4A;border-style:dashed;box-shadow:none}
+.sqpill.p-wait{background:#EFE9DC;color:#8C8576;border-color:#DDD4C2}
+.sqpill.p-poke{background:#FF7A2F;color:#fff;border-color:#111827;box-shadow:0 1.5px 0 #111827;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sqpill.p-poke.on{background:#F3ECE0;color:#565048;box-shadow:none;border-color:#DDD4C2}
+.sqpill.p-poke:active{transform:translateY(1px);box-shadow:none}
+.sqpill.p-rest{background:#EDF0F6;color:#5D6878;border-color:#CDD5E2}
+/* 2명(1:1 듀오) — 두 발판 사이에 콕 박히는 듀오 배지 */
+.sqduo{position:absolute;left:50%;top:calc(var(--avh) * .84);transform:translate(-50%,-50%);z-index:3;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#2453D6;color:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;font-size:11.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
+/* 1명(매칭자 없음) — 2열 솔로 히어로: 왼쪽 큰 실토끼 · 오른쪽 안내 + 코발트 CTA */
+.sqsolo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:2px 0 0}
+.sqsolol{--avh:128px;--podh:20px;--pw:102px;--nm:15px;--pl:12.5px;--plpad:12px;min-width:102px}
+.sqsolol .sqnm{font-size:15px}
+.sqsolor{display:grid;gap:10px;justify-items:start;min-width:0}
+.sqsoloq{margin:0;font-size:clamp(12.5px,3.6vw,13.5px);font-weight:800;line-height:1.5;letter-spacing:-.025em;color:#111827;word-break:keep-all}
+.sqsoloq b{font-weight:900}
+.sqsoloq .hvcarrot{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 1px}
+.sqcta{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #111827;background:#2453D6;color:#fff;box-shadow:0 3px 0 #111827;font-size:clamp(12px,3.5vw,13.5px);font-weight:900;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sqcta .tgi{font-size:15px;width:15px;height:15px;color:#fff}
+.sqcta:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+.sqcta.on{background:#C8FF3D;color:#111827;cursor:default;box-shadow:0 3px 0 #111827}
+.sqcta.on .tgi{color:#111827}
+/* 남은 시간 + CTA 줄 */
+.sqfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:#565048}
+.sqfoot .sch-left{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sqfoot .sch-left .tgi{font-size:13px}
+/* ?debug=1 전용 스쿼드 인원 테스트 바 */
+.sqdbg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#F0ECFF;border:1.5px dashed #7A5AF8}
+.sqdbg b{font-size:10.5px;font-weight:900;color:#4C33C7;letter-spacing:.02em;margin-right:1px}
+.sqdbg button{height:26px;padding:0 9px;border-radius:999px;border:1.5px solid #7A5AF8;background:#fff;color:#4C33C7;font-size:11px;font-weight:900;cursor:pointer}
+.sqdbg button[aria-pressed=true]{background:#7A5AF8;color:#fff}
+@media (max-width:380px){
+ .hchk.sqcard{padding:13px 12px 14px}
+ .sqhead{gap:4px}
+ .sqcnt{padding:0 7px;font-size:10.5px;height:22px}
+ .sqcarrot{height:24px;padding:0 7px 0 5px;font-size:11px}
+ .sqcarrot .hvcarrot{width:15px;height:15px}
+ .sqcard .hchkx{width:24px;height:24px;min-width:24px}
+ .sqrow.n5{--avh:52px;--podh:10px;--pw:40px;--nm:10.5px;--pl:8px;--plpad:2px;gap:2px}
+ .sqrow.n4{--avh:62px;--podh:12px;--pw:48px;--nm:11.5px;--pl:9px;--plpad:4px;gap:4px}
+ .sqrow.n3{--avh:80px;--podh:14px;--pw:60px;--nm:12.5px;--pl:10px;--plpad:6px}
+ .sqrow.n2{--avh:104px;--podh:17px;--pw:82px;--nm:13.5px;--pl:11.5px;--plpad:10px}
+ .sqsolo{gap:10px}
+ .sqsolol{--avh:112px;--podh:18px;--pw:92px;min-width:92px}
+ .sqcta{padding:0 12px}
+}
+@media (max-width:344px){
+ .sqrow.n5{--avh:46px;--pw:36px;--nm:10px;--pl:7.5px;--plpad:2px;gap:2px}
+ .sqsoloq{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.sqprog i,.sqpill.p-sr,.sqpill.p-poke,.sqav,.sqcta{transition:none!important}}
 </style>
 </body>
 </html>
