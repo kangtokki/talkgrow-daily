@@ -10,9 +10,9 @@ window.SOCIAL_MEMBERS = [
   banner: 'nyc', motto: 'Small steps, every single day.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 14 },
   photos: ['coffee', 'breakfast', 'street'],
-  // SeeReal (v74): 오늘의 순간 30초. 사진 한 장 + 30초 말하기 + 교정본
+  // SeeReal (v74): 오늘의 순간 30초. 사진 한 장 + 30초 말하기 + 교정본 · hoursAgo(지금 기준 몇 시간 전) · 24시간 지나면 만료(v161)
   seereal: {
-   photo: 'coffee', secs: 27, at: '07:35', cat: '작업', ar: 'p45', src: 'assets/seereal/jun-office.webp', clap: 19, fire: 11,
+   photo: 'coffee', secs: 27, at: '07:35', hoursAgo: 2.5, cat: '작업', ar: 'p45', src: 'assets/seereal/jun-office.webp', clap: 19, fire: 11,
    text: "Right now I'm on my second coffee and the office is still quiet. I'm listing three things I want to finish before lunch. The first one is a report I keep pushing back, so I'm starting there.",
    fix: "Right now I'm on my second coffee and the office is still quiet. I'm listing three things I want to finish before lunch. The first one is a report I keep putting off, so I'm starting there.",
    ex: [{ en: "put off", ko: "미루다", pos: "동사", kind: "구" }, { en: "before lunch", ko: "점심 전에", pos: "부사", kind: "구" }]
@@ -47,7 +47,7 @@ window.SOCIAL_MEMBERS = [
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 7 },
   photos: ['rain', 'street', 'night'],
   seereal: {
-   photo: 'rain', secs: 29, at: '08:10', cat: '일상', ar: 'p34', src: 'assets/seereal/junini-rainstreet.webp', clap: 23, fire: 12,
+   photo: 'rain', secs: 29, at: '08:10', hoursAgo: 5, cat: '일상', ar: 'p34', src: 'assets/seereal/junini-rainstreet.webp', clap: 23, fire: 12,
    text: "It just stopped raining, so the street is shiny and everybody is walking fast. I'm on my way to a client meeting and I'm practicing my opening line in my head. Wish me luck.",
    fix: "It just stopped raining, so the street is shiny and everybody is walking fast. I'm on my way to a client meeting, and I'm practicing my opening line in my head. Wish me luck.",
    ex: [{ en: "on my way to", ko: "~로 가는 길에", pos: "부사", kind: "구" }, { en: "opening line", ko: "첫마디", pos: "명사", kind: "구" }]
@@ -82,7 +82,7 @@ window.SOCIAL_MEMBERS = [
   badge: { type: 'OPIc', grade: 'AL' }, target: { type: 'OPIc', grade: 'AL', dday: 0 },
   photos: ['river', 'breakfast', 'coffee'],
   seereal: {
-   photo: 'river', secs: 24, at: '06:55', cat: '일상', ar: 'p34', src: 'assets/seereal/tei-riverside.webp', clap: 27, fire: 15,
+   photo: 'river', secs: 24, at: '06:55', hoursAgo: 8, cat: '일상', ar: 'p34', src: 'assets/seereal/tei-riverside.webp', clap: 27, fire: 15,
    text: "I'm at the river for a quick walk before the sun goes down. The air is cold but it smells like winter. I'm trying to leave my phone in my pocket for ten minutes.",
    fix: "I'm at the river for a quick walk before the sun goes down. The air is cold, but it smells like winter. I'm trying to leave my phone in my pocket for ten minutes.",
    ex: [{ en: "smell like", ko: "~한 냄새가 나다", pos: "동사", kind: "구" }, { en: "for ten minutes", ko: "10분 동안", pos: "부사", kind: "구" }]
@@ -294,88 +294,91 @@ window.SOCIAL_GUILD = {
 // ================= 시리얼로그 · SeeReal Log 전체 공개 피드 (v142, 2026-12-19 은진님) =================
 // 챌린지 멤버만이 아니라 전체 사용자가 올린 시리얼로그를 핀터레스트 2열 그리드로 구경한다.
 // 형식: {id, name, g:'f'|'m'(목소리), cat:'일상'|'카페'|'여행'|'작업'|'OPIc', ar:타일 비율('p45'|'p34'|'p916'|'p11'),
-//        photo:'assets/seereal/<파일>.webp', secs, at, streak, badge, text(원문), fix(교정본), ex:[{en,ko,pos,kind}], clap, fire}
+//        photo:'assets/seereal/<파일>.webp', secs, at, hoursAgo, streak, badge, text(원문), fix(교정본), ex:[{en,ko,pos,kind}], clap, fire}
+// v161 (2026-12-20): 시리얼로그는 올린 뒤 24시간 동안만 유효하다. members.seereal·SOCIAL_SEEREAL_LOG 모두
+//        hoursAgo(지금부터 몇 시간 전에 올렸는지)로 상대 시각을 적어 예시가 늘 24시간 안에 살아 있게 한다.
+//        ts(ms)나 createdAt이 있으면 그 값이 우선이고, hoursAgo가 24 이상이거나 ts가 24시간보다 오래되면 만료된다.
 window.SOCIAL_SEEREAL_LOG = [
  {
   id: 'mina', name: 'Mina', g: 'f', cat: '일상', ar: 'p45', photo: 'assets/seereal/mina-homecinema.webp',
-  secs: 28, at: '오늘 21:10', streak: 12, badge: { type: 'OPIc', grade: 'IH' }, clap: 34, fire: 21,
+  secs: 28, at: '오늘 21:10', hoursAgo: 1, streak: 12, badge: { type: 'OPIc', grade: 'IH' }, clap: 34, fire: 21,
   text: "Right now my friends and I are lying on the floor sofa under one blanket. We projected a cartoon on the wall and the whole room feels like a tiny theater. I made popcorn and someone already ate half of it. I feel warm and a little sleepy, but really happy.",
   fix: "Right now my friends and I are lying on the floor sofa under one blanket. We projected a cartoon onto the wall, and the whole room feels like a tiny theater. I made popcorn and someone already ate half of it. I feel warm and a little sleepy, but really happy.",
   ex: [{ en: 'under one blanket', ko: '담요 하나를 같이 덮고', pos: '부사', kind: '구' }, { en: 'a tiny theater', ko: '작은 극장', pos: '명사', kind: '구' }]
  },
  {
   id: 'leo', name: 'Leo', g: 'm', cat: '일상', ar: 'p916', photo: 'assets/seereal/leo-rainysubway.webp',
-  secs: 27, at: '오늘 18:40', streak: 8, badge: null, clap: 22, fire: 13,
+  secs: 27, at: '오늘 18:40', hoursAgo: 4, streak: 8, badge: null, clap: 22, fire: 13,
   text: "I'm on the subway and rain is running down the window. The car is almost empty, so I put my headphones on and watched the city lights blur. I usually hate rainy days, but today it feels calm. Maybe I'll stop somewhere warm for soup before I go home.",
   fix: "I'm on the subway and rain is running down the window. The car is almost empty, so I put my headphones on and watched the city lights blur. I usually hate rainy days, but today it feels calm. Maybe I'll stop somewhere warm for soup before going home.",
   ex: [{ en: 'blur', ko: '흐려지다', pos: '동사', kind: '단어' }, { en: 'somewhere warm', ko: '따뜻한 곳', pos: '명사', kind: '구' }]
  },
  {
   id: 'sora', name: 'Sora', g: 'f', cat: '카페', ar: 'p11', photo: 'assets/seereal/sora-cafeflatlay.webp',
-  secs: 30, at: '오늘 14:20', streak: 19, badge: { type: 'OPIc', grade: 'AL' }, clap: 41, fire: 27,
+  secs: 30, at: '오늘 14:20', hoursAgo: 7, streak: 19, badge: { type: 'OPIc', grade: 'AL' }, clap: 41, fire: 27,
   text: "This is my favorite little café table. I ordered a matcha latte and a butter croissant, and I brought my film camera and a notebook. The sun is coming through the window right on my table. I think I'll stay here until my coffee gets cold.",
   fix: "This is my favorite little café table. I ordered a matcha latte and a butter croissant, and I brought my film camera and a notebook. The sun is coming through the window right onto my table. I think I'll stay here until my coffee gets cold.",
   ex: [{ en: 'come through the window', ko: '창문으로 들어오다', pos: '동사', kind: '구' }, { en: 'film camera', ko: '필름 카메라', pos: '명사', kind: '구' }]
  },
  {
   id: 'noah', name: 'Noah', g: 'm', cat: '여행', ar: 'p34', photo: 'assets/seereal/noah-tokyostreet.webp',
-  secs: 29, at: '오늘 20:05', streak: 16, badge: null, clap: 52, fire: 33,
+  secs: 29, at: '오늘 20:05', hoursAgo: 2, streak: 16, badge: null, clap: 52, fire: 33,
   text: "I just got to Tokyo tonight and this alley looked like a movie set. The rain stopped a minute ago, so the whole street is shining with neon colors. I don't even know the name of this street, but I'm okay with getting lost. That's the best part of traveling alone.",
   fix: "I just got to Tokyo tonight, and this alley looked like a movie set. The rain stopped a minute ago, so the whole street is shining with neon colors. I don't even know the name of this street, but I'm okay with getting lost. That's the best part of traveling alone.",
   ex: [{ en: 'movie set', ko: '영화 세트장', pos: '명사', kind: '구' }, { en: 'get lost', ko: '길을 잃다', pos: '동사', kind: '구' }]
  },
  {
   id: 'yuna', name: 'Yuna', g: 'f', cat: '여행', ar: 'p45', photo: 'assets/seereal/yuna-eurostreet.webp',
-  secs: 26, at: '오늘 11:45', streak: 23, badge: { type: 'OPIc', grade: 'AL' }, clap: 47, fire: 25,
+  secs: 26, at: '오늘 11:45', hoursAgo: 10, streak: 23, badge: { type: 'OPIc', grade: 'AL' }, clap: 47, fire: 25,
   text: "Look where I am today! This is a square in Vienna and the buildings are so grand that I keep looking up. I wore my warmest coat and this blue scarf, but my ears are still freezing. I'm about to find a small bakery for lunch. Wish me luck with the menu!",
   fix: "Look where I am today! This is a square in Vienna, and the buildings are so grand that I keep looking up. I'm wearing my warmest coat and this blue scarf, but my ears are still freezing. I'm about to find a small bakery for lunch. Wish me luck with the menu!",
   ex: [{ en: 'be about to', ko: '막 ~하려 하다', pos: '동사', kind: '구' }, { en: 'grand', ko: '웅장한', pos: '형용사', kind: '단어' }]
  },
  {
   id: 'alex', name: 'Alex', g: 'm', cat: '작업', ar: 'p45', photo: 'assets/seereal/alex-workspace.webp',
-  secs: 30, at: '오늘 23:15', streak: 6, badge: null, clap: 18, fire: 9,
+  secs: 30, at: '오늘 23:15', hoursAgo: 0.5, streak: 6, badge: null, clap: 18, fire: 9,
   text: "It's almost midnight and I'm still at my desk. I turned the lamp on, put on a lo-fi playlist, and told myself I'd finish one more page. My laptop screen is the only bright thing in the room. I'll go to bed after this paragraph, I promise.",
   fix: "It's almost midnight and I'm still at my desk. I turned the lamp on, put on a lo-fi playlist, and told myself I'd finish one more page. My laptop screen is the only bright thing in the room. I'll go to bed after this paragraph, I promise.",
   ex: [{ en: 'tell myself', ko: '스스로에게 다짐하다', pos: '동사', kind: '구' }, { en: 'the only bright thing', ko: '유일하게 밝은 것', pos: '명사', kind: '구' }]
  },
  {
   id: 'hana', name: 'Hana', g: 'f', cat: '일상', ar: 'p11', photo: 'assets/seereal/hana-bunny.webp',
-  secs: 24, at: '오늘 09:30', streak: 15, badge: null, clap: 63, fire: 38,
+  secs: 24, at: '오늘 09:30', hoursAgo: 12, streak: 15, badge: null, clap: 63, fire: 38,
   text: "My rabbit Mocha got a new knitted hat this morning. I put a carrot on the blanket to take a picture, and he bit it right away. He looks like a tiny old man going to work. I couldn't stop laughing, so this is my happy moment today.",
   fix: "My rabbit Mocha got a new knitted hat this morning. I put a carrot on the blanket to take a picture, and he bit it right away. He looks like a tiny old man going to work. I couldn't stop laughing, so this is my happy moment today.",
   ex: [{ en: 'right away', ko: '바로, 곧바로', pos: '부사', kind: '구' }, { en: "couldn't stop -ing", ko: '~하지 않을 수 없었다', pos: '동사', kind: '구' }]
  },
  {
   id: 'theo', name: 'Theo', g: 'm', cat: 'OPIc', ar: 'p34', photo: 'assets/seereal/theo-opicnotes.webp',
-  secs: 30, at: '오늘 22:30', streak: 11, badge: null, clap: 28, fire: 17,
+  secs: 30, at: '오늘 22:30', hoursAgo: 1.5, streak: 11, badge: null, clap: 28, fire: 17,
   text: "My OPIc test is in ten days, so I'm studying at night again. I wrote down five expressions about my hometown and read them out loud with my headphones on. My desk is a mess, but I'm starting to remember the sentences without looking. One more page and then I'll sleep.",
   fix: "My OPIc test is in ten days, so I'm studying at night again. I wrote down five expressions about my hometown and read them out loud with my headphones on. My desk is a mess, but I'm starting to remember the sentences without looking. One more page, and then I'll sleep.",
   ex: [{ en: 'write down', ko: '적어 두다', pos: '동사', kind: '구' }, { en: 'out loud', ko: '소리 내어', pos: '부사', kind: '구' }]
  },
  {
   id: 'riko', name: 'Riko', g: 'f', cat: 'OPIc', ar: 'p45', photo: 'assets/seereal/riko-opicmic.webp',
-  secs: 29, at: '오늘 20:50', streak: 27, badge: { type: 'OPIc', grade: 'AL' }, clap: 35, fire: 29,
+  secs: 29, at: '오늘 20:50', hoursAgo: 3, streak: 27, badge: { type: 'OPIc', grade: 'AL' }, clap: 35, fire: 29,
   text: "I'm recording my answer to today's OPIc question on my microphone. My goal is to talk for three minutes without stopping. I used to freeze after ten seconds, but now I can fill the time with small details. It's a little embarrassing to hear my voice, but I'll do one more round.",
   fix: "I'm recording my answer to today's OPIc question on my microphone. My goal is to talk for three minutes without stopping. I used to freeze after ten seconds, but now I can fill the time with small details. It's a little embarrassing to hear my own voice, but I'll do one more round.",
   ex: [{ en: 'freeze', ko: '말이 막히다', pos: '동사', kind: '단어' }, { en: 'one more round', ko: '한 번 더', pos: '명사', kind: '구' }]
  },
  {
   id: 'jay', name: 'Jay', g: 'm', cat: '여행', ar: 'p45', photo: 'assets/seereal/jay-camping.webp',
-  secs: 28, at: '오늘 06:40', streak: 9, badge: null, clap: 44, fire: 26,
+  secs: 28, at: '오늘 06:40', hoursAgo: 15, streak: 9, badge: null, clap: 44, fire: 26,
   text: "I woke up before sunrise and unzipped the tent. The sea was right under the cliff and the sky was pink and orange. I boiled water for coffee while the wind pushed my chair. I didn't check my phone once this morning, and it felt amazing.",
   fix: "I woke up before sunrise and unzipped the tent. The sea was right below the cliff, and the sky was pink and orange. I boiled water for coffee while the wind pushed my chair. I didn't check my phone once this morning, and it felt amazing.",
   ex: [{ en: 'before sunrise', ko: '해 뜨기 전에', pos: '부사', kind: '구' }, { en: 'feel amazing', ko: '정말 좋게 느껴지다', pos: '동사', kind: '구' }]
  },
  {
   id: 'chloe', name: 'Chloe', g: 'f', cat: '카페', ar: 'p34', photo: 'assets/seereal/chloe-cafewindow.webp',
-  secs: 27, at: '오늘 15:10', streak: 14, badge: null, clap: 31, fire: 18,
+  secs: 27, at: '오늘 15:10', hoursAgo: 6, streak: 14, badge: null, clap: 31, fire: 18,
   text: "It started raining just as I found a seat by the window. I got a latte and a slice of cake, and I'm reading a book I should have finished weeks ago. The raindrops look like little notes on the glass. Honestly, I kind of hope the rain stays a little longer.",
   fix: "It started raining just as I found a seat by the window. I got a latte and a slice of cake, and I'm reading a book I should have finished weeks ago. The raindrops look like little notes on the glass. Honestly, I kind of hope the rain stays a little longer.",
   ex: [{ en: 'just as', ko: '마침 ~할 때', pos: '접속사', kind: '구' }, { en: 'kind of hope', ko: '살짝 바라다', pos: '동사', kind: '구' }]
  },
  {
   id: 'nari', name: 'Nari', g: 'f', cat: '카페', ar: 'p11', photo: 'assets/seereal/nari-brunch.webp',
-  secs: 25, at: '오늘 12:15', streak: 5, badge: null, clap: 26, fire: 14,
+  secs: 25, at: '오늘 12:15', hoursAgo: 9, streak: 5, badge: null, clap: 26, fire: 14,
   text: "This is my first proper brunch in weeks, so I ordered everything I wanted. Avocado toast, fresh berries, and a strawberry latte that is almost too pretty to drink. The sunlight on the marble table makes the whole meal glow. I'm going to take a slow bite before my next class.",
   fix: "This is my first proper brunch in weeks, so I ordered everything I wanted. Avocado toast, fresh berries, and a strawberry latte that is almost too pretty to drink. The sunlight on the marble table makes the whole meal glow. I'm going to take a slow bite before my next class.",
   ex: [{ en: 'too pretty to drink', ko: '마시기 아까울 만큼 예쁜', pos: '형용사', kind: '구' }, { en: 'take a bite', ko: '한 입 베어 물다', pos: '동사', kind: '구' }]

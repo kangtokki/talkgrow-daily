@@ -2963,6 +2963,48 @@ function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:
 const QUEST_FROM='2026-12-19';
 // v146: 2026-12-20부터 SeeReal은 카메라·앨범 상관없이 한 장마다 당근 +1 (하루 최대 5장). 카메라 보너스는 없앴다(예전에 받은 것은 그대로)
 const SR_FROM='2026-12-20',SR_MAX=5; // SeeReal 하루 최대 5장 · 한 장마다 🥕+1
+// v161: 시리얼로그(SeeReal Log)는 올린 뒤 24시간 동안만 유효하다 — 내 기록도, 다른 멤버 기록도
+//  · 새 기록은 ts(또는 createdAt)를 ms로 갖는다. 예시 멤버는 hoursAgo(지금 기준 상대 시각)를 쓴다.
+//  · date(YYYY-MM-DD)만 있는 예전 기록은 그날 23:59:59로 보고, ts가 없으면 그 값으로 채운다
+const SR_TTL_MS=24*60*60*1000;
+function srStamp(item){
+ if(!item)return 0;
+ const n=v=>typeof v==='number'&&isFinite(v)?v:(typeof v==='string'&&v.trim()&&!isNaN(+v)?+v:0);
+ let t=n(item.ts)||n(item.createdAt);
+ if(!t&&typeof item.hoursAgo==='number'&&isFinite(item.hoursAgo))t=Date.now()-item.hoursAgo*3600000;
+ if(!t&&item.kind==='seereal'){
+  const tk=item.takes&&item.takes[0];if(tk)t=n(tk.ts);
+  if(!t&&typeof item.id==='string'){const m=/^s(\d{12,14})/.exec(item.id);if(m)t=+m[1]}
+  if(!t&&typeof item.date==='string'){const p=item.date.split('-').map(Number);if(p.length===3&&p[0]&&p[1]&&p[2])t=Math.min(new Date(p[0],p[1]-1,p[2],23,59,59,999).getTime(),Date.now())}
+ }
+ return t||0;
+}
+function isSrAlive(item,now=Date.now()){
+ const t=srStamp(item);
+ if(!t)return false;
+ const age=now-t;
+ return age>=0&&age<SR_TTL_MS;
+}
+// 남은 시간 문구: 23시간 남음 · 3시간 20분 남음 · 42분 남음
+function srLeftLabel(ts,now=Date.now()){
+ const ms=ts+SR_TTL_MS-now;
+ if(!(ms>0))return '만료됨';
+ const mins=Math.max(1,Math.floor(ms/60000)),h=Math.floor(mins/60),m=mins%60;
+ return h>=1?h+'시간'+(m?' '+m+'분':'')+' 남음':mins+'분 남음';
+}
+// 내 시리얼로그 세션: ts가 없으면 채워 넣고, 24시간이 지난 것은 저장소(sessions·IndexedDB)에서 지운다
+function pruneExpiredSr(now=Date.now()){
+ let removed=0;const keep=[];
+ for(const s of sessions){
+  if(s&&s.kind==='seereal'&&s.takes&&s.takes.length){
+   if(typeof s.ts!=='number'||!isFinite(s.ts)){const t=srStamp(s);if(t){s.ts=t;try{persist(s)}catch(e){}}}
+   if(!isSrAlive(s,now)){removed++;try{idb.del(s.id)}catch(e){};continue}
+  }
+  keep.push(s);
+ }
+ if(removed)sessions=keep;
+ return removed;
+}
 // v145: 오늘의 퀘스트 = 영어로 1분 이상 말하기. 질문·OPIc·앞으로 생길 리그전 등 어떤 모드든 60초 이상이면 인증, SeeReal·사진(30초)은 덤
 const certSess=s=>s.takes&&s.takes.length&&!s.noCert&&(s.date<QUEST_FROM||(s.kind!=='seereal'&&s.kind!=='photo'&&(s.mode||60)>=60));
 const doneDays=()=>{const ok=new Set(sessions.filter(certSess).map(s=>s.date));return new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date).filter(d=>ok.has(d)))};
@@ -3357,6 +3399,7 @@ function renderPastGot(){const el=$('#pastGot');el.hidden=!pastGot;if(!pastGot)r
  const u=mk('ul');pastGot.forEach(g=>u.append(mk('li',null,g)));el.append(r,mk('p','small','지금까지의 연속과 기록으로 이미 넘은 보상을 한 번에 드렸어요'),u)}
 const applyTheme=()=>{const t=st.theme&&st.themes.includes(st.theme)?st.theme:'';if((document.documentElement.dataset.theme||'')!==t)document.documentElement.dataset.theme=t};
 function renderHome(){
+ pruneExpiredSr();
  ensureToday();
  const now=new Date();
  $('#todayLabel').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;{const qd=$('#qdate');if(qd)qd.textContent=$('#todayLabel').textContent}
@@ -3651,7 +3694,7 @@ function grantQuest(){
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v160: 3단계 상태를 한눈에 — ①미인증(회색 점선+흑백) ②1분 인증 완료(라임 링+라임 ✓) ③시리얼로그까지 완료(당근 오렌지 링+✓+시리얼 배지)
 //  탭 구분: 아바타·시리얼 배지 = 오늘 시리얼로그가 있으면 시리얼로그 뷰어/플레이어(#srPlayer/#srView), 없으면 프로필 · 이름 = 항상 프로필(openMember)
-function chkSrDone(m){return m&&m.me?!!srToday():!!(m&&m.seereal)}
+function chkSrDone(m){return m&&m.me?!!srToday():isSrAlive(m&&m.seereal)}
 function openMemberSeeReal(m){
  const id=m.me?'me':m.id;
  if(chkSrDone(m)){if(!m.me&&srLogById(id))openSrPlayer(id);else openSrView(id)}
@@ -6141,9 +6184,11 @@ $('#bAward').onclick=()=>{
 // ---------- SeeReal 30초 ----------
 let srPhoto=null, srTarget=null, srVoiceMode='ai';
 // SR_MAX는 econ보다 먼저 쓰여서 위로 옮겼다 (v146)
-const srTodayAll=()=>sessions.filter(s=>s.kind==='seereal'&&s.date===todayKey()&&s.takes&&s.takes.length).sort((a,b)=>a.ts-b.ts);
+// v161: 지금 유효한(24시간 안) 내 시리얼로그만 센다 · 오늘 올린 장수는 하루 SR_MAX 한도용으로 따로 센다
+const srTodayAll=()=>sessions.filter(s=>s.kind==='seereal'&&s.takes&&s.takes.length&&isSrAlive(s)).sort((a,b)=>srStamp(a)-srStamp(b));
 const srToday=()=>srTodayAll()[0]||null;
 const srCount=()=>srTodayAll().length;
+const srUploadedToday=()=>sessions.filter(s=>s.kind==='seereal'&&s.date===todayKey()&&s.takes&&s.takes.length).length;
 function syncSrVoice(){
  document.querySelectorAll('.srvoice button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sv===srVoiceMode)));
  const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더 (하루 1번)':'AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더';
@@ -6181,17 +6226,19 @@ function renderStoryRing(){
  if(plus)plus.addEventListener('click',ev=>{ev.stopPropagation();srGo()});
 })();
 function renderSrEntry(){
- const b=$('#srEntry'); if(!b)return; const n=srCount();
+ const b=$('#srEntry'); if(!b)return; const n=srCount(),day=srUploadedToday(),soon=srTodayAll()[0];
  b.textContent='';
  const ic=mk('span','sre-ic'); const im=new Image(); im.src='assets/rabbit/seereal.png'; im.alt=''; ic.append(im);
  // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
- const sub=n<=0?'진짜 내 일상을 보고 30초 영어로 남기는 기록':n>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · 내일 또 만나!`:`오늘 인증 완료 · 원하면 하루 ${SR_MAX}장까지 올릴 수 있어`;
+ // v161: 시리얼로그는 올린 뒤 24시간 동안만 유효 — 남은 시간을 한 줄로 살짝 보여 준다
+ const left=soon?srLeftLabel(srStamp(soon)):'';
+ const sub=n<=0?'진짜 내 일상을 보고 30초 영어로 남기는 기록 · 24시간 유효':day>=SR_MAX?`오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`24시간 유효 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
  b.append(ic,tx);
- if(n>0)b.append(mk('span','sre-cnt'+(n>=SR_MAX?' full':''),'✓ 완료'));
+ if(n>0)b.append(mk('span','sre-cnt'+(day>=SR_MAX?' full':''),'✓ 완료'));
  b.append(mk('span','sre-arw','›'));
- b.setAttribute('aria-label',n>0?'시리얼로그 오늘 인증 완료 · 보기':'시리얼로그 오늘의 순간 남기기');
+ b.setAttribute('aria-label',n>0?`시리얼로그 ${n}장 유효 · ${left} · 보기`:'시리얼로그 오늘의 순간 남기기');
 }
 const srLeftTxt=()=>{ const n=new Date(),e=new Date(n); e.setHours(24,0,0,0); const ms=Math.max(0,e-n);
  return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+':'+pad(Math.floor(ms%6e4/1e3)) };
@@ -6206,7 +6253,7 @@ function renderSeeReal(){
  box.append(h);
  if(mine){
   const tk=(mine.takes&&mine.takes[0])||{};
-  box.append(mk('p','srsub','오늘 올렸어 · '+(tk.secs||30)+'초 · 친구들의 SeeReal이 열렸어 🔓'));
+  box.append(mk('p','srsub','오늘 올렸어 · '+(tk.secs||30)+'초 · '+srLeftLabel(srStamp(mine))+' · 친구들의 SeeReal이 열렸어 🔓'));
   const row=mk('div','srrow'), th=mk('div','srthumb'), im=new Image();
   im.src=photoUrl(mine); im.alt='오늘의 순간'; th.append(im);
   const bd=mk('div','srbody');
@@ -6226,7 +6273,7 @@ function renderSeeReal(){
 function liveLatest(){
  const sr=[],fd=[];
  SOC().forEach(m=>{
-  if(m.seereal)sr.push({m,kind:'sr',photo:m.seereal.src||('assets/social/'+m.seereal.photo+'.webp'),secs:m.seereal.secs||30});
+  if(m.seereal&&isSrAlive(m.seereal))sr.push({m,kind:'sr',photo:m.seereal.src||('assets/social/'+m.seereal.photo+'.webp'),secs:m.seereal.secs||30});
   (m.entries||[]).forEach(e=>{if((e.when||'').indexOf('오늘')===0)fd.push({m,kind:'feed',photo:e.photo,secs:60})});
  });
  return sr[0]||fd[0]||null;
@@ -6254,7 +6301,7 @@ function renderLiveFeed(){
  box.append(card);
 }
 function srGo(){
- const n=srCount();
+ const n=srUploadedToday();
  if(n>=SR_MAX){ openFeedTab('sr'); setTimeout(()=>toast(`오늘 SeeReal ${SR_MAX}장을 다 올렸어 · 내일 또 만나!`),80); return }
  srVoiceMode='ai'; syncSrVoice();
  openSrPick();
@@ -6303,15 +6350,19 @@ function srMemberData(id){
  if(id==='me'){
   const s=srToday(); if(!s)return null;
   const t=(s.takes&&s.takes[0])||{};
-  return {id:'me',me:true,sid:s.id,name:st.profile.name||'나',streak:streakInfo().cur,photo:photoUrl(s),secs:t.secs||30,text:t.text||'',fix:(t.ai&&t.ai.corrected)||'',ex:((t.ai&&t.ai.phrases)||[]).map(p=>({en:p.en,ko:p.ko})),gender:st.voice,at:''};
+  return {id:'me',me:true,sid:s.id,name:st.profile.name||'나',streak:streakInfo().cur,photo:photoUrl(s),secs:t.secs||30,text:t.text||'',fix:(t.ai&&t.ai.corrected)||'',ex:((t.ai&&t.ai.phrases)||[]).map(p=>({en:p.en,ko:p.ko})),gender:st.voice,at:'',ts:srStamp(s)};
  }
- const m=memberById(id); if(!m||!m.seereal)return null;
+ const m=memberById(id); if(!m||!m.seereal||!isSrAlive(m.seereal))return null;
  const s=m.seereal;
- return {id:m.id,me:false,name:m.name,streak:m.streak,photo:s.src||('assets/social/'+s.photo+'.webp'),secs:s.secs||30,text:s.text||'',fix:s.fix||'',ex:s.ex||[],gender:socGender({m}),at:s.at||''};
+ return {id:m.id,me:false,name:m.name,streak:m.streak,photo:s.src||('assets/social/'+s.photo+'.webp'),secs:s.secs||30,text:s.text||'',fix:s.fix||'',ex:s.ex||[],gender:socGender({m}),at:s.at||'',ts:srStamp(s)};
 }
 function closeSrView(){const dlg=$('#srView');if(!dlg)return;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
 function openSrView(id){
  const m=id==='me'?{id:'me',me:true,name:st.profile.name||'나',streak:streakInfo().cur}:memberById(id); if(!m)return;
+ // v161: 24시간이 지난 시리얼로그는 볼 수 없다 — 만료 안내만 띄우고 열지 않는다
+ if(id==='me'){
+  if(!srToday()&&sessions.some(s=>s.kind==='seereal'&&s.takes&&s.takes.length&&!isSrAlive(s))){pruneExpiredSr();toast('24시간이 지나 만료된 시리얼로그야');return}
+ }else if(m.seereal&&!isSrAlive(m.seereal)){toast('24시간이 지나 만료된 시리얼로그야');return}
  const data=srMemberData(id),box=$('#srViewBox'); if(!box)return; box.textContent='';
  const close=mk('button','srvx','✕');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=closeSrView;
  const top=mk('div','srvtop');
@@ -6342,6 +6393,7 @@ function openSrView(id){
   const ph=mk('div','srvph');
   const im=new Image();im.src=data.photo;im.alt=m.name+' 오늘의 순간';
   const tl=mk('span','srvt',(data.secs||30)+'초');
+  const lf=mk('span','srvleft');lf.innerHTML=TGI('hourglass');const lft=mk('span',null,srLeftLabel(data.ts));lft.dataset.srleft=String(data.ts);lf.append(' ',lft);lf.title='올린 뒤 24시간 동안만 볼 수 있어';
   const ov=mk('div','srvov');
   ov.append(mk('span','srvkick','SeeReal · 오늘의 순간 30초'));
   const sent=hlSentence(data.text,(data.ex||[])[0]);
@@ -6354,7 +6406,7 @@ function openSrView(id){
    socStop();playing=true;play.classList.add('on');play.innerHTML=IC.pause;play.setAttribute('aria-label','일시정지');
    socSay(data.fix||data.text,data.gender,()=>{if(playing)stopPl()});
   };
-  ph.append(im,tl,ov,play);
+  ph.append(im,tl,lf,ov,play);
   box.append(ph);
   const body=mk('div','srvbody');
   body.append(mk('p','srvtext',data.text||'녹음만 저장했어'));
@@ -6363,7 +6415,7 @@ function openSrView(id){
   box.append(body);
   const foot=mk('div','srvfoot');
   if(m.me){
-   if(srCount()<SR_MAX){const add=mk('button','srvgo srvadd','+ 한 장 더 올리기');add.type='button';add.onclick=()=>{closeSrView();srGo()};foot.append(add)}
+   if(srUploadedToday()<SR_MAX){const add=mk('button','srvgo srvadd','+ 한 장 더 올리기');add.type='button';add.onclick=()=>{closeSrView();srGo()};foot.append(add)}
    const del=mk('button','srvgo srvdel','삭제');del.type='button';del.setAttribute('aria-label','이 SeeReal 삭제');
    del.onclick=()=>{const s=sessions.find(x=>x.id===data.sid)||srToday();if(s)delSeereal(s)};foot.append(del);
    const prof=mk('button','srvgo','마이 ›');prof.type='button';prof.onclick=()=>{closeSrView();openMember('me')};foot.append(prof);
@@ -6517,19 +6569,20 @@ const srIsRead=id=>!!(st.srRead&&st.srRead[id]);
 function srMarkRead(id){if(!id||srIsRead(id))return;st.srRead[id]=Date.now();saveSt()}
 const srNameColor=name=>{let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))%997;return SR_AVC[h%SR_AVC.length]};
 // 전체 공개 시리얼로그 카드 = 예시 글로벌 유저(SOCIAL_SEEREAL_LOG) + 챌린지 멤버(seereal)
-function srLogAll(){
+// v161: ts를 ms로 확정하고(예시 멤버는 hoursAgo → 지금 기준 상대 시각), 24시간 지난 것은 기본적으로 뺀다
+function srLogAll(includeExpired){
  const list=[];
- const push=c=>{if(!c||!c.id)return;list.push(Object.assign({g:'f',cat:'일상',ar:'p45',secs:30,at:'오늘',streak:0,badge:null,text:'',fix:'',ex:[],clap:0,fire:0},c))};
+ const push=(c,ts)=>{if(!c||!c.id)return;list.push(Object.assign({g:'f',cat:'일상',ar:'p45',secs:30,at:'오늘',streak:0,badge:null,text:'',fix:'',ex:[],clap:0,fire:0},c,{ts:ts||srStamp(c)}))};
  (window.SOCIAL_SEEREAL_LOG||[]).forEach(c=>push(c));
  SOC().forEach(m=>{const s=m.seereal;if(!s)return;
   push({id:m.id,name:m.name,g:['jun','tei'].includes(m.id)?'m':'f',cat:s.cat||'일상',ar:s.ar||'p45',
    photo:s.src||('assets/social/'+s.photo+'.webp'),secs:s.secs||30,at:s.at||'오늘',streak:m.streak||0,
-   badge:m.badge||null,text:s.text||'',fix:s.fix||'',ex:s.ex||[],clap:s.clap||0,fire:s.fire||0});
+   badge:m.badge||null,text:s.text||'',fix:s.fix||'',ex:s.ex||[],clap:s.clap||0,fire:s.fire||0},srStamp(s));
  });
  const pos=id=>{const i=SR_LOG_ORDER.indexOf(id);return i<0?99:i};
- return list.sort((a,b)=>pos(a.id)-pos(b.id));
+ return list.filter(c=>includeExpired||isSrAlive(c)).sort((a,b)=>pos(a.id)-pos(b.id));
 }
-const srLogById=id=>srLogAll().find(c=>c.id===id)||null;
+const srLogById=(id,includeExpired)=>srLogAll(includeExpired).find(c=>c.id===id)||null;
 // 문장에 실제로 들어 있는 표현을 먼저 골라 하이라이트한다 (없으면 첫 표현)
 const srPickEx=(text,ex)=>{const t=(text||'').toLowerCase();return (ex||[]).find(e=>e&&e.en&&t.includes(String(e.en).toLowerCase()))||(ex||[])[0]||null};
 function srLogLine(c){const main=(c.fix&&c.fix!==c.text)?c.fix:(c.text||'');const s=hlSentence(main,srPickEx(main,c.ex));return (s.hl||main||'').trim()}
@@ -6584,19 +6637,23 @@ function renderSeeRealFeed(){
  sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':roomView?'내 스터디 방':'전체 공개'),document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`));
  if(unread){const u=mk('span','srunread');u.append(mk('i'),document.createTextNode(`안 읽은 ${unread}개`));sub.append(u)}
  box.append(sub);
- // 4) 내 오늘의 시리얼로그 슬롯 (하루 최대 5장)
+ // 4) 내 오늘의 시리얼로그 슬롯 (하루 최대 5장 · 올린 뒤 24시간 동안만 유효)
+ const dayN=srUploadedToday();
  if(n){
   const my=mk('div','srlogmine');my.append(mk('span','srminelb','내 오늘의 시리얼로그'));
+  const soon=Math.min(...list.map(srStamp));
+  const lf=mk('span','srleft');lf.innerHTML=TGI('hourglass');const lft=mk('span',null,srLeftLabel(soon));lft.dataset.srleft=String(soon);lf.append(' ',lft);
+  lf.title='가장 먼저 올린 시리얼로그 기준 · 올린 뒤 24시간이 지나면 사라져';my.append(lf);
   const slots=mk('div','srmslots');
   list.forEach((s0,i)=>{
    const sl=mk('button','srslot on');sl.type='button';
    const im=new Image();im.src=photoUrl(s0);im.alt='';sl.append(im,mk('span','srslotn',String(i+1)));
-   sl.setAttribute('aria-label','내 시리얼로그 '+(i+1)+'장 보기');sl.onclick=()=>openSrView('me');
+   sl.setAttribute('aria-label',`내 시리얼로그 ${i+1}장 보기 · ${srLeftLabel(srStamp(s0))}`);sl.title=srLeftLabel(srStamp(s0));sl.onclick=()=>openSrView('me');
    slots.append(sl);
   });
-  if(n<SR_MAX){const add=mk('button','srslot empty');add.type='button';add.innerHTML='<span aria-hidden="true">+</span>';add.setAttribute('aria-label','시리얼로그 한 장 더 올리기');add.onclick=srGo;slots.append(add)}
+  if(dayN<SR_MAX){const add=mk('button','srslot empty');add.type='button';add.innerHTML='<span aria-hidden="true">+</span>';add.setAttribute('aria-label','시리얼로그 한 장 더 올리기');add.onclick=srGo;slots.append(add)}
   my.append(slots);box.append(my);
-  if(n<SR_MAX)box.append(mk('p','srhint',`한 장 더 올려도 돼 · 하루 ${SR_MAX}장까지`));
+  if(dayN<SR_MAX)box.append(mk('p','srhint',`한 장 더 올려도 돼 · 하루 ${SR_MAX}장까지 · 24시간 뒤 사라져`));
  }
  // 5) v150: 카테고리 칩 없이 한 줄로 쭉 — 잠금이면 블러, 살짝 보기면 맨 위 SR_PEEK장만 썸네일
  const cards=all;
@@ -6705,7 +6762,9 @@ function srpCtl(c,big,pfill,ptime){
  return el;
 }
 function openSrPlayer(id){
- const c=srLogById(id);if(!c)return;
+ const c=srLogById(id);
+ // v161: 24시간이 지난 시리얼로그면 재생하지 않고 만료 안내
+ if(!c){const raw=srLogById(id,true);if(raw&&!isSrAlive(raw))toast('24시간이 지나 만료된 시리얼로그야');return}
  const dlg=$('#srPlayer'),box=$('#srPlayerBox');if(!dlg||!box)return;
  srStopAll();srpStop();
  box.textContent='';
@@ -6714,8 +6773,10 @@ function openSrPlayer(id){
  const kick=mk('span','srpkick');
  const kic=mk('span','srplogo');const kim=new Image();kim.src='assets/rabbit/seereal.png';kim.alt='';kic.append(kim);
  kick.append(kic,mk('span',null,'시리얼로그 '),mk('em',null,'SeeReal Log'),document.createTextNode(' · '+c.cat));
+ const lf=c.ts?mk('span','srpleft'):null;
+ if(lf){lf.innerHTML=TGI('hourglass');const lft=mk('span',null,srLeftLabel(c.ts));lft.dataset.srleft=String(c.ts);lf.append(' ',lft);lf.title='올린 뒤 24시간 동안만 볼 수 있어'}
  const x=mk('button','srpx','✕');x.type='button';x.setAttribute('aria-label','플레이어 닫기');x.onclick=closeSrPlayer;
- top.append(kick,x);box.append(top);
+ top.append(kick,...(lf?[lf]:[]),x);box.append(top);
  // 사진 히어로 + 이름/연속/길이 + 큰 재생 버튼 + 진행 바
  const hero=mk('div','srphero');
  const im=new Image();im.src=c.photo;im.alt=c.name+' 시리얼로그 사진';hero.append(im);
@@ -6828,7 +6889,7 @@ function openSrSaved(s,before){
  im.src=photoUrl(s); im.alt='오늘의 순간'; matt.append(im);
  matt.append(mk('div','cap','SEEREAL · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
  mt.append(matt);
- const sc0=srCount();
+ const sc0=srUploadedToday();
  c.append(mk('h2',null,sc0>=SR_MAX?`SeeReal ${SR_MAX}장 완료!`:'SeeReal 남겼어!'),mk('p','svsub',sc0>=SR_MAX?`오늘 ${SR_MAX}장을 다 올렸어. 내일 또 새로운 순간을 남겨 · 친구들의 오늘 순간이 열렸어 🔓`:`30초가 쌓이면 말하는 근육이 돼. 원하면 하루 ${SR_MAX}장까지 올릴 수 있어 · 친구들의 오늘 순간이 열렸어 🔓`),mt);
  const tk=(s.takes&&s.takes[0])||{};
  if(tk.text)c.append(mk('p','srsavedtx',tk.text));
@@ -7298,6 +7359,12 @@ function renderExamRows(){
 setInterval(()=>{
  const t=srLeftTxt();
  ['#srClock','#srClockF'].forEach(sel=>{ const el=$(sel); if(el&&!el.closest('[hidden]'))el.textContent=t });
+ // v161: 시리얼로그 남은 시간 표시를 갱신하고, 24시간이 지난 내 시리얼로그는 자동으로 지운다
+ document.querySelectorAll('[data-srleft]').forEach(el=>{const v=+el.dataset.srleft;if(v)el.textContent=srLeftLabel(v)});
+ if(loaded&&pruneExpiredSr()){
+  if(srpCurId&&!srLogById(srpCurId)){closeSrPlayer();toast('24시간이 지나 만료된 시리얼로그야')}
+  renderHome();if(tab==='feed')renderFeed();
+ }
 },1000);
 // 대화상자 닫기 버튼 공통
 document.querySelectorAll('[data-x]').forEach(b=>{ b.onclick=()=>{ const d=document.getElementById(b.dataset.x); if(!d)return; if(d.close)d.close(); else d.removeAttribute('open') } });
@@ -7388,6 +7455,15 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    return{sessions:sessions.length,doneToday:streakInfo().doneToday,savedHidden:$('#saved').hidden,doneHidden:$('#done').hidden,h2:($('#cele h2')||{}).textContent||'',nospeech:!!$('.nospeech'),noH2:($('.nospeech h2')||{}).textContent||'',meter:($('.nospeech .shortmeter')||{}).innerText||'',go:$('#savedGo').textContent,share:$('#savedShare').textContent,adOpen:!!($('#fbAdDlg')||{}).open,locked:$('#done').classList.contains('fb-locked')};
   },
   async qaSeeReal(){let blob=null;try{const r=await fetch('assets/social/coffee.webp');if(r.ok)blob=await r.blob()}catch(e){}if(!blob)blob=new Blob(['x'],{type:'image/webp'});sessions=[{id:'qa-sr-1',date:todayKey(),ts:Date.now(),kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:30,takes:[{blob:null,mime:'audio/webm',secs:30,text:'Right now I can see my desk and a cup of coffee.',segments:[],ts:Date.now()}]},...sessions];renderHome();return srCount()},
+  // v161 QA: 시리얼로그 24시간 유효·만료 확인용 — 몇 시간 전에 올린 내 시리얼로그를 넣거나, 멤버 시리얼로그 시각을 옮긴다
+  srState(){return {ttl:SR_TTL_MS,myCount:srCount(),todayCount:srUploadedToday(),my:srTodayAll().map(s=>({id:s.id,date:s.date,ts:s.ts,left:srLeftLabel(srStamp(s))})),logs:srLogAll().map(c=>({id:c.id,ts:c.ts,left:srLeftLabel(c.ts)})),allSessions:sessions.map(s=>({id:s.id,kind:s.kind||null,date:s.date,ts:s.ts||null}))}},
+  async addSr(hours=0,id,legacyDate){const ts=Date.now()-Math.max(0,+hours||0)*3600000;let blob=null;try{const r=await fetch('assets/social/coffee.webp');if(r.ok)blob=await r.blob()}catch(e){}if(!blob)blob=new Blob(['x'],{type:'image/webp'});
+   const tk={blob:null,mime:'audio/webm',secs:30,text:'Right now I can see my desk and a cup of coffee.',segments:[]};
+   const s=legacyDate?{id:id||('qa-legacy-'+Math.random().toString(36).slice(2,6)),date:legacyDate,kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[tk],words:18,noCert:false}
+    :{id:id||('qa-age-'+hours+'-'+Math.random().toString(36).slice(2,6)),date:todayKey(),ts,kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[Object.assign(tk,{ts})],words:18,noCert:false};
+   sessions=[s,...sessions];persist(s);return s.id},
+  setMemberSrAge(id,hours){const m=SOC().find(x=>x.id===id);const s=m&&m.seereal;if(!s)return null;const ts=Date.now()-Math.max(0,+hours||0)*3600000;s.ts=ts;delete s.hoursAgo;return {id,ts}},
+  setLogSrAge(id,hours){const c=(window.SOCIAL_SEEREAL_LOG||[]).find(x=>x.id===id);if(!c)return null;const ts=Date.now()-Math.max(0,+hours||0)*3600000;c.ts=ts;delete c.hoursAgo;return {id,ts}},
   qaCarrot(){st.wallet.bonus.push({date:todayKey(),amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});st.wallet.bonus.push({date:todayKey(),amount:1,reason:'SeeReal 카메라 보너스'});logCarrot(-1,'질문 되돌리기');logCarrot(-24,'코스튬 구매 · 픽셀 후디');st.wallet.spent+=25;saveSt();return carrotHistory().length},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
   setQ(q){const i=QS.findIndex(x=>x.q===q);if(i>=0){st.today={date:todayKey(),qid:i,rerolled:false,origQid:null,restored:false};saveSt();renderHome()}return i},
@@ -7484,7 +7560,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -8305,6 +8381,13 @@ async function stuRecord(btn,wave,note){
 .srvph img{width:100%;height:100%;max-height:52vh;object-fit:cover;display:block}
 .srvph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,20,0) 34%,rgba(6,10,20,.5) 62%,rgba(6,10,20,.92) 100%);pointer-events:none}
 .srvph .srvt{position:absolute;right:11px;top:11px;z-index:2;font-size:10px;font-weight:800;color:#fff;background:rgba(12,18,32,.5);border-radius:999px;padding:3px 8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* v161: 시리얼로그 24시간 유효 · 남은 시간을 뷰어·내 슬롯·플레이어에 살짝 */
+.srvph .srvleft{position:absolute;left:11px;top:11px;z-index:2;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#fff;background:rgba(12,18,32,.5);border-radius:999px;padding:3px 8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+.srvph .srvleft .tgi{font-size:12px}
+.srlogmine .srleft{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:#8C8576;font-variant-numeric:tabular-nums}
+.srlogmine .srleft .tgi{font-size:13px}
+.srpleft{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;color:#FFD68A;background:rgba(249,180,58,.14);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.srpleft .tgi{font-size:12px}
 .srvov{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:grid;gap:6px}
 .srvov .srvkick{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.68)}
 .srvov .srvln{margin:0;font-family:var(--disp);font-size:16px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
