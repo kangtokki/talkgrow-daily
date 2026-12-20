@@ -9,6 +9,11 @@ window.SOCIAL_MEMBERS = [
   id: 'jun', name: 'Jun', level: 6, streak: 14, speaks: 186, done: true, at: '07:42',
   banner: 'nyc', motto: 'Small steps, every single day.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 14 },
+  cohorts: [
+   { id: 'book-1', title: '원서읽기 1기 수료', en: 'BOOK CLUB · 1ST', date: '2026-08-30', serial: 'TG-BC1-014' },
+   { id: 'book-2', title: '원서읽기 2기 수료', en: 'BOOK CLUB · 2ND', date: '2026-10-25', serial: 'TG-BC2-009' },
+   { id: 'opic-1', title: '오픽 챌린지 완주', en: 'OPIC CHALLENGE', date: '2026-11-29', serial: 'TG-OC1-031' }
+  ],
   photos: ['coffee', 'breakfast', 'street'],
   // SeeReal (v74): 오늘의 순간 30초. 사진 한 장 + 30초 말하기 + 교정본 · hoursAgo(지금 기준 몇 시간 전) · 24시간 지나면 만료(v161)
   seereal: {
@@ -45,6 +50,10 @@ window.SOCIAL_MEMBERS = [
   id: 'junini', name: 'Junini', level: 7, streak: 9, speaks: 240, done: true, at: '08:05',
   banner: 'london', motto: 'Say it before it is perfect.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 7 },
+  cohorts: [
+   { id: 'book-1', title: '원서읽기 1기 수료', en: 'BOOK CLUB · 1ST', date: '2026-08-30', serial: 'TG-BC1-027' },
+   { id: 'opic-1', title: '오픽 챌린지 완주', en: 'OPIC CHALLENGE', date: '2026-11-29', serial: 'TG-OC1-044' }
+  ],
   photos: ['rain', 'street', 'night'],
   seereal: {
    photo: 'rain', secs: 29, at: '08:10', hoursAgo: 5, cat: '일상', ar: 'p34', src: 'assets/seereal/junini-rainstreet.webp', clap: 23, fire: 12,
@@ -80,6 +89,10 @@ window.SOCIAL_MEMBERS = [
   id: 'tei', name: 'Tei', level: 8, streak: 21, speaks: 312, done: true, at: '06:50',
   banner: 'la', motto: 'Mistakes are my practice notes.',
   badge: { type: 'OPIc', grade: 'AL' }, target: { type: 'OPIc', grade: 'AL', dday: 0 },
+  cohorts: [
+   { id: 'book-2', title: '원서읽기 2기 수료', en: 'BOOK CLUB · 2ND', date: '2026-10-25', serial: 'TG-BC2-003' },
+   { id: 'opic-1', title: '오픽 챌린지 완주', en: 'OPIC CHALLENGE', date: '2026-11-29', serial: 'TG-OC1-008' }
+  ],
   photos: ['river', 'breakfast', 'coffee'],
   seereal: {
    photo: 'river', secs: 24, at: '06:55', hoursAgo: 8, cat: '일상', ar: 'p34', src: 'assets/seereal/tei-riverside.webp', clap: 27, fire: 15,
@@ -115,6 +128,7 @@ window.SOCIAL_MEMBERS = [
   id: 'heewoo', name: 'Heewoo', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
   banner: 'sydney', motto: 'One minute today, confidence tomorrow.',
   badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
+  cohorts: [],
   photos: ['night', 'street', 'rain'],
   seereal: null, // 아직 오늘 안 올림 (1분 말하기만 완료 — 시리얼로그 전 상태)
   entries: [

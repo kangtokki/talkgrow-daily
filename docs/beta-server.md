@@ -11,6 +11,7 @@
 | `supabase/functions/correct/` | AI 교정 (수정 요청 06, 그대로) |
 | `supabase/migrations/20261221000000_accounts_sync.sql` | 로그인 기록 이어 가기: `user_state`(앱 상태), `session_backups`(세션), Storage `backup`, 남용 상한, `beta_stats()`, 계정 삭제용 파일 목록 |
 | `supabase/migrations/20261222000000_guilds.sql` | 길드 = 고정 방: `guilds`·`guild_members`, 초대 코드, 방장 권한, 길드 보드, 길드원끼리 콕·시리얼로그 공개 |
+| `docs/user-badges.md` | v170 기수·수료 뱃지 + 시험 성적 인증 `user_badges` 표 초안, RLS, 증빙 Storage, 운영자 발급 SQL, 앱 연결(`TGAPI.badges`) 계획 |
 | `supabase/functions/account/` | 계정 삭제 Edge Function (앱스토어 규칙) |
 | `auth.js` | 로그인 `window.TGAUTH` — Apple/Google, 익명 계정에 붙여 같은 id로 이어 가기, 자체 로그인 시트 |
 | `sync.js` | 기기 ↔ 서버 기록 동기화 `window.TGSYNC` (녹음·사진 포함) |
@@ -182,3 +183,9 @@ TGAPI.correct(input) → TGAI.ask(input)                              // 그대�
 - 로그인: 지금은 익명 계정이라 폰을 바꾸면 기록을 못 옮긴다. 5인 베타 전에 이메일 매직 링크나 Apple/Google 로그인을 붙일지.
 - 같은 질문 답변·친구 페이지의 공개 범위(지금은 `shared`를 켠 말하기만, 시리얼로그는 기본 `public`).
 - 연속·방패·샵 구매를 서버 장부로 옮기는 시점(지금은 앱 계산).
+
+
+## 기수 · 수료 뱃지 `user_badges` (v170 화면 선반영)
+
+- 앱 화면에는 2026-12-20 v170에서 **기수 · 수료 뱃지**(마이 `#cohortMy`, 친구 페이지 `#memPage` `renderCohortList()`, 수료증 모달 `#certDlg`)와 **말하기 시험 4종 성적 인증**(OPIc · 토익스피킹 · IELTS · TOEFL, `#badgeDlg`)을 붙였다. 데이터는 아직 `st.cohorts`·`st.examBadge`(기기).
+- 서버 표 초안·RLS·증빙 버킷·운영자 발급 SQL·`TGAPI.badges` 예정 모양은 **`docs/user-badges.md`** 에 있다. 마이그레이션으로 넣을 때 `supabase/migrations/`에 추가하고 이 표의 파일 목록을 갱신한다.
