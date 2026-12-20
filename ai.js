@@ -59,7 +59,7 @@
       r = await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/correct', {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
-        body: JSON.stringify({ text: String(input.text || '').slice(0, 2500), question: input.question || '', category: input.category || '', mode: input.mode === 180 ? 180 : 60 }),
+        body: JSON.stringify({ text: String(input.text || '').slice(0, 2500), question: input.question || '', category: input.category || '', mode: input.mode === 180 ? 180 : input.mode >= 120 ? 120 : input.mode >= 90 ? 90 : 60 }),
       });
     } catch (e) { throw fail(e.name === 'AbortError' ? 'timeout' : 'offline'); }
     finally { clearTimeout(timer); }

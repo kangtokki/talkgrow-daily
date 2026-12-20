@@ -83,7 +83,7 @@ export async function handle(req: Request, deps: Deps, extraOrigins: string[] = 
     text,
     question: typeof body.question === 'string' ? body.question.slice(0, 300) : '',
     category: typeof body.category === 'string' ? body.category.slice(0, 40) : '',
-    mode: body.mode === 180 ? 180 : 60,
+    mode: body.mode === 180 ? 180 : body.mode >= 120 ? 120 : body.mode >= 90 ? 90 : 60,
   };
 
   // 2~3. 오늘 횟수와 서비스 하루 상한. 먼저 자리를 잡고, 실패하면 돌려준다

@@ -1,5 +1,5 @@
 // 앱 파일을 캐시해서 오프라인에서도 열리게 해요. 앱을 고치면 VERSION 숫자를 올리세요.
-const VERSION = 'tgdaily-v157';
+const VERSION = 'tgdaily-v159';
 // 읽어주기 MP3(assets/voice/)는 처음부터 받지 않고, 한 번 재생한 파일만 따로 캐시해요 (수정 요청 04 7.1). 파일 이름이 문장 해시라 VERSION이 바뀌어도 지우지 않아요
 const VOICE = 'tgdaily-voice';
 const FILES = ['./', './index.html', './questions.js', './items.js', './costumes.js', './cards.js', './coach-rules.js', './phrases.js', './banners.js', './social.js', './privacy.html', './config.js', './ai.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './logo-wordmark.png', './logo-full.png', './assets/brand-logo.png', './assets/rabbit/base.webp', './assets/rabbit/base-open.webp', './assets/rabbit/base-listen.webp', './assets/rabbit/run-sheet.webp', './assets/rabbit/seereal.png', './assets/rabbit/face/body.webp', './assets/rabbit/face/earL.webp', './assets/rabbit/face/earR.webp', './assets/rabbit/face/earUp.webp', './assets/fonts/unbounded-900.woff2', './assets/fonts/unbounded-800.woff2', './assets/calendar/carrot-vivid.png', './assets/calendar/whip-vivid.png'];

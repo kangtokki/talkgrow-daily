@@ -49,7 +49,7 @@ export const SCHEMA = {
 } as const;
 
 export function userMessage(input: { text: string; question: string; category: string; mode: number }): string {
-  const mins = input.mode >= 180 ? 3 : 1;
+  const mins = input.mode >= 180 ? 3 : input.mode >= 120 ? 2 : input.mode >= 90 ? 1.5 : 1;
   return `Question (${input.category || 'general'}, ${mins}-minute answer): ${input.question || '(none)'}
 
 <transcript>

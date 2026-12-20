@@ -483,3 +483,10 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **인증 보드 상태 통일 (IMG_0841)**: `chkCell()` 상태를 `todo`(흑백 토끼+점선) / `done`(컬러 토끼+**라임 링 1종** + 라임 ✓) / `done srdone`(같은 라임 링 + ✓ + `assets/rabbit/seereal.png` **시리얼 미니 배지** 하나를 top-right) / `sronly`(SeeReal만 — 점선+시리얼 누끼 스티커+`말하기 남음`, v144 그대로) / `rest`(회색+달)로 정리. 기존 망고 골드·당근 오렌지 2색 구분과 당근 배지는 없앴다. (상태 클래스 이름 `sr`는 전역 스크린리더 전용 `.sr{position:absolute;width:1px;height:1px}`와 충돌하므로 `srdone`을 쓴다.)
 - **보드 세로 슬림화**: `.chkrow` 4열(매칭 인원이 다르면 `renderHomeChk`가 `gridTemplateColumns`를 인원수로 지정), `#homeChk .chkm` 행 `64px 15px 14px 13px 27px`(아바타 46×64 아치, ≤380px에선 42×56). 콕 버튼 줄은 26px 유지.
 - 주의: 이 v157은 v143~v156(타이머 화면·Today's Quest 인증·4인/시리얼로그 개편) 위에 새로 얹은 버전이다. `sw.js` `VERSION = 'tgdaily-v157'`.
+
+## v158~v159 (2026-12-20, 은진님 — 3분 무료 연속 되살리기 제거 · 답변 시간 1분/2분 선택)
+
+- **무료 3분 연속 되살리기 완전 제거**: `reviveState()`·`tryRevive()`·`REVIVE_GAP`·`st.broken`·`revivedMonth`를 지우고, 홈 `#alert`의 `N일 연속이 끊겼어 / 3분으로 되살리기 / 다시 시작` 배너, 샵 연속 보호 탭의 `되살리기 챌린지` 문단, 저장 화면의 `연속 되살리기 성공` 보상 칩, `.alert.lost` CSS를 없앴다. `guardStreak()`는 이제 방패가 모자라면 끊김 기록을 남기지 않고 그대로 연속이 끊긴다. 연속 방패(`SHIELD_MAX=2`, `SHIELD_PRICE=15`)와 주간 미션 티켓 2장은 그대로다.
+- **답변 시간은 홈에서 고르지 않고 항상 1분으로 시작**: 홈 질문 카드의 `1분/2분` 선택 알약(`.seg`)을 완전히 없애고 `normSt()`가 `st.mode=60`으로 고정한다. 녹음 중(`phase==='rec'`, SeeReal 제외, `cur.mode===60`)에만 `#extBtn` **`+1분 더 (🥕 +1)`** 알약이 보이고, 누르면 `cur.mode`가 120으로 바뀌며 `tickExtend(60)`로 남은 시간·링 전체 길이를 60초 늘리고 `#clockSub`를 `2분 답변 (연장됨)`으로, 토스트 `🔥 +1분 연장! 완주하면 당근 +2`를 띄운 뒤 버튼을 숨긴다(최대 2분). `testFinish`·debug `speaking('rec')`도 `#extBtn`을 보여 준다.
+- **당근**: 1분(`mode=60`)→`base=1`, 2분(`mode=120`, 연장 포함)→`base=2`. `econ()`은 `baseOfMode`로 60→1, 90·120·180→2를 주고 `rec.mode`로 정확한 라벨(`1분/1분 30초/2분/3분 답변`)을 남긴다. `lenLabel`·`modeLabel`·`renderAlert`·`copyFb`·`coach()`·월간 요약·주간 목록·`fbGateApplies`·`modeOf` 모두 60/120 기준으로 갱신하고, IndexedDB의 옛 180·90 기록도 라벨·당근이 깨지지 않게 호환한다. `ai.js`·Supabase `correct` 함수 `mode` 전달과 `privacy.html` 문구도 1분/2분으로 맞췄다.
+- `sw.js` `VERSION = 'tgdaily-v159'`.
