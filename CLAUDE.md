@@ -537,3 +537,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **탭 동작**: 사진 버블(`.sqig`)과 아바타(`.sqav`)는 `openMemberSeeReal(m)`(오늘 시리얼로그 있으면 → `#srPlayer`/`#srView`, 없으면 프로필), 이름(`.sqnm`)은 `openMember()`로 프로필. `인증 ✓` 알약은 상태 표시 전용(span).
 - **검증**: 로컬 390/375/344/320에서 1~5인 가로 넘침 0·글자 잘림 0·콘솔/페이지/4xx 에러 0. `sronly`에서 빈 사진 URL→카메라 미리보기, 내 SeeReal(`tgDebug.qaSeeReal()`)에서 blob 사진 버블→`#srView`, `srdone`에서 버블/아바타 탭→`#srPlayer`, 이름 탭→`#memPage` 확인.
 - `sw.js` `VERSION = 'tgdaily-v164'`.
+
+## v165 (2026-12-20, 은진님 — 시리얼로그 사진 버블 대신 시리얼로그 아이콘 뱃지)
+
+- **시리얼로그 아이콘 뱃지 `.sqig`**: v164의 인스타형 사진 썸네일 버블·IG 그라디언트 링(`conic-gradient`)을 없앴다. 시리얼로그를 올린(살아 있는 SeeReal) 멤버의 `.sqavw` 안, 토끼 오른쪽 위에 **시리얼로그 아이콘**(`assets/rabbit/seereal.png` — `#srEntry`·SeeReal 카드에 쓰는 시리얼 박스+그릇 아이콘)을 흰 스티커 뱃지로 띄운다. v164에서만 쓰이던 사진 URL 헬퍼 `sqSrPhoto()`와 카메라 미리보기(`.sqigcam`)는 삭제.
+- **뱃지 스타일**: 흰 배경(`#fff`), 잉크 테두리 1.5px `#141824`, `border-radius:30%`, 하드 오프셋 그림자 `2px 2px 0 #141824`, 안쪽 `.sqigi`에 아이콘 `object-fit:contain`, 오른쪽 아래 ▶ 재생 배지(`.sqigplay` 잉크 원 + 흰 테두리 1.5px). 크기 `calc(var(--avh) * .48)`로 1~5인·미디어쿼리(`--avh`)에 자동 스케일(390px 5인 27px·2인 54px·1인 61px, 375px 5인 25px). 위치 `top: var(--sry,-5px)`, `right: max(3px, calc(50% - var(--pw)/2 - var(--sro,6px)))` 클램프 그대로.
+- **라임 포디움 통일 유지**: v164 그대로 `q-done`·`q-srdone`은 같은 라임 발판·글로우·`인증 ✓`, `q-todo`·`q-sronly`는 같은 흑백·회색 점선 발판·`대기`/`콕 찌르기`. 시리얼로그 유무는 뱃지가 말한다.
+- **탭 동작**: 뱃지(`.sqig`)·아바타(`.sqav`) → `openMemberSeeReal(m)`(`#srPlayer`/`#srView`), 이름(`.sqnm`) → `openMember()`.
+- **검증**: 로컬 390/375/344/320에서 1~5인 가로 넘침 0·글자 잘림 0·뱃지/▶ 칸 안 포함·콘솔/페이지/4xx 에러 0. `srdone` 뱃지 탭→`#srPlayer`, 이름 탭→`#memPage`, 아바타 탭→`#srPlayer`, `sronly`·내 SeeReal(`tgDebug.qaSeeReal()`) 뱃지 탭→`#srView` 확인.
+- `sw.js` `VERSION = 'tgdaily-v165'`.
