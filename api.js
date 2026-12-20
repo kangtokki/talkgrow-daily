@@ -1,0 +1,240 @@
+// 5인 베타 서버 모듈 (2026-12-20). index.html은 아직 이 파일을 불러오지 않는다 — 연결할 때 ai.js 다음에 <script src="api.js">.
+// 서버: supabase/migrations/20261220000000_beta_core.sql (표·RLS·RPC) + Edge Function cron.
+// 원칙
+//  - 지금처럼 기기(localStorage·IndexedDB)가 원본이고, 서버는 같은 기록을 올려 두는 사본이다. 서버가 안 되면 앱은 그대로 돈다.
+//  - 실패는 모두 Error에 {reason}을 붙여 던진다: off offline auth sr_limit closed rest_limit already_done not_in_group no_challenge failed
+//  - 익명 계정은 ai.js와 같은 것을 쓴다(같은 storageKey). 날짜·당근·24시간 만료는 서버가 정한다.
+//  - 받아쓰기 글자를 서버에 올리기 전에 privacy.html을 고친다(CLAUDE.md).
+(() => {
+  const cfg = () => window.TG_CONFIG || {};
+  const ready = () => { const c = cfg(); return !!(c.supabaseUrl && c.supabaseAnonKey && c.serverEnabled !== false); };
+  const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const SIGN_TTL = 3600; // 서명 URL 1시간
+  const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth'];
+  const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
+  // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
+  const reasonOf = (err) => {
+    if (!err) return 'failed';
+    if (err.reason) return err.reason;
+    const m = String(err.message || err);
+    const hit = KNOWN.find((k) => m === k || m.startsWith(k + ' ') || m.includes('"' + k + '"'));
+    if (hit) return hit;
+    if (/fetch|network|Failed to fetch/i.test(m)) return 'offline';
+    if (err.status === 401 || err.code === 'PGRST301') return 'auth';
+    return 'failed';
+  };
+  const must = ({ data, error }) => { if (error) throw fail(reasonOf(error), { cause: error }); return data; };
+
+  // ── 클라이언트·세션: ai.js가 켜져 있으면 그것을, 아니면 같은 설정으로 직접 ──
+  let own = null, ownSess = null, injected = null;
+  function client() {
+    if (injected) return Promise.resolve(injected);
+    if (!ready()) return Promise.reject(fail('off'));
+    if (window.TGAI && window.TGAI.client && window.TGAI.ready && window.TGAI.ready()) return window.TGAI.client();
+    return own || (own = import(SB_URL).then((m) => m.createClient(cfg().supabaseUrl, cfg().supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai' },
+    })).catch((e) => { own = null; throw fail('offline', { cause: e }); }));
+  }
+  async function session() {
+    if (injected) { const r = await injected.auth.getSession(); return r.data.session; }
+    if (window.TGAI && window.TGAI.session && window.TGAI.ready && window.TGAI.ready()) return window.TGAI.session();
+    return ownSess || (ownSess = (async () => {
+      const sb = await client();
+      let { data } = await sb.auth.getSession();
+      if (!data.session) {
+        const r = await sb.auth.signInAnonymously();
+        if (r.error || !r.data.session) throw fail('auth', { cause: r.error });
+        data = r.data;
+      }
+      return data.session;
+    })().catch((e) => { ownSess = null; throw e.reason ? e : fail('offline', { cause: e }); }));
+  }
+  async function ctx() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw fail('offline');
+    const s = await session();
+    if (!s || !s.user) throw fail('auth');
+    return { sb: await client(), uid: s.user.id };
+  }
+  const rpc = async (name, args) => { const { sb } = await ctx(); return must(await sb.rpc(name, args || {})); };
+
+  // ── 앱 세션 → 서버 행 (index.html의 세션 형식 그대로 받는다) ──
+  const extOf = (mime, fb) => (/webm/.test(mime) ? 'webm' : /mp4|m4a|aac/.test(mime) ? 'm4a' : /mpeg|mp3/.test(mime) ? 'mp3' : /ogg/.test(mime) ? 'ogg'
+    : /webp/.test(mime) ? 'webp' : /jpe?g/.test(mime) ? 'jpg' : /png/.test(mime) ? 'png' : fb);
+  const wordsOf = (t) => ((t || '').match(/[A-Za-z']+/g) || []).length;
+  const modeOf = (m) => (m >= 180 ? 180 : m >= 120 ? 120 : m >= 90 ? 90 : 60);
+  const lastTake = (s) => (s.takes && s.takes.length ? s.takes[s.takes.length - 1] : {});
+  function talkRow(s, uid, take) {
+    const t = take || lastTake(s);
+    return {
+      user_id: uid, client_id: String(s.id), qid: Number.isInteger(s.qid) ? s.qid : null,
+      question: s.q ? String(s.q).slice(0, 300) : null, category: s.c ? String(s.c).slice(0, 40) : null,
+      mode: modeOf(s.mode || 60), secs: Math.max(0, Math.min(400, Math.round((t.secs || 0) * 10) / 10)),
+      words: Math.min(2000, s.words != null ? s.words : wordsOf(t.text)),
+      transcript: t.text ? String(t.text).slice(0, 6000) : null,
+      corrected: t.ai && t.ai.text === t.text ? { corrected: t.ai.corrected, items: t.ai.items, phrases: t.ai.phrases, praise: t.ai.praise } : null,
+    };
+  }
+  function srRow(s, uid, opts) {
+    const t = lastTake(s);
+    return {
+      user_id: uid, client_id: String(s.id),
+      transcript: t.text ? String(t.text).slice(0, 2000) : null,
+      corrected: t.ai && t.ai.corrected ? String(t.ai.corrected).slice(0, 2000) : null,
+      phrases: t.ai && t.ai.phrases ? t.ai.phrases : null,
+      words: Math.min(600, s.words != null ? s.words : wordsOf(t.text)),
+      voice: s.srVoice === 'mine' ? 'mine' : 'ai', src: s.srSrc === 'live' ? 'live' : 'gallery',
+      category: s.srCat ? String(s.srCat).slice(0, 20) : null,
+      visibility: ['public', 'group', 'private'].includes(opts && opts.visibility) ? opts.visibility : 'public',
+    };
+  }
+  async function upload(sb, bucket, path, blob) {
+    must(await sb.storage.from(bucket).upload(path, blob, { upsert: true, contentType: blob.type || undefined }));
+    return path;
+  }
+  async function signed(sb, bucket, paths) {
+    const list = [...new Set(paths.filter(Boolean))];
+    if (!list.length) return {};
+    const data = must(await sb.storage.from(bucket).createSignedUrls(list, SIGN_TTL));
+    const out = {};
+    (data || []).forEach((x) => { if (x && x.path && x.signedUrl) out[x.path] = x.signedUrl; });
+    return out;
+  }
+  async function nicknames(sb, ids) {
+    const list = [...new Set(ids)];
+    if (!list.length) return {};
+    const rows = must(await sb.from('profiles').select('user_id,nickname').in('user_id', list));
+    const m = {}; (rows || []).forEach((r) => { m[r.user_id] = r.nickname; }); return m;
+  }
+
+  // ── 프로필 ──
+  const profile = {
+    async get() { const { sb, uid } = await ctx(); const r = must(await sb.from('profiles').select('nickname,motto').eq('user_id', uid).limit(1)); return r && r[0] || null; },
+    async save({ nickname, motto } = {}) {
+      const { sb, uid } = await ctx();
+      const row = { user_id: uid, updated_at: new Date().toISOString() };
+      if (nickname != null) row.nickname = String(nickname).trim().slice(0, 20) || '나';
+      if (motto != null) row.motto = String(motto).slice(0, 48) || null;
+      must(await sb.from('profiles').upsert(row, { onConflict: 'user_id' }));
+      return true;
+    },
+  };
+
+  // ── 데일리 1분 말하기 ──
+  const talks = {
+    // 저장 직후(openSaved 뒤) 부른다. 같은 세션을 다시 올려도 한 행. {id, certified, day}
+    async save(s, { share = false, uploadAudio = true, take } = {}) {
+      if (!s || s.kind === 'seereal' || s.kind === 'photo') throw fail('failed', { detail: 'not a daily talk' });
+      const { sb, uid } = await ctx();
+      const t = take || lastTake(s), row = talkRow(s, uid, t);
+      row.shared = !!share;
+      if (uploadAudio && t.blob) row.audio_path = await upload(sb, 'talk-audio', `${uid}/${s.id}.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob);
+      const r = must(await sb.from('daily_talks').upsert(row, { onConflict: 'user_id,client_id' }).select('id,certified,day').single());
+      return { id: r.id, certified: r.certified, day: r.day };
+    },
+    async share(clientId, on = true) { const { sb, uid } = await ctx(); must(await sb.from('daily_talks').update({ shared: !!on }).eq('user_id', uid).eq('client_id', String(clientId))); return true; },
+    async remove(clientId) {
+      const { sb, uid } = await ctx();
+      const r = must(await sb.from('daily_talks').delete().eq('user_id', uid).eq('client_id', String(clientId)).select('audio_path'));
+      const paths = (r || []).map((x) => x.audio_path).filter(Boolean);
+      if (paths.length) await sb.storage.from('talk-audio').remove(paths);
+      return true;
+    },
+    // 같은 질문 멤버 답변 (shared=true만). [{userId, nickname, transcript, corrected, day, audioUrl, mine}]
+    async sameQuestion(qid, { limit = 20 } = {}) {
+      const { sb, uid } = await ctx();
+      const rows = must(await sb.from('daily_talks').select('user_id,day,transcript,corrected,audio_path,created_at')
+        .eq('qid', qid).eq('shared', true).order('created_at', { ascending: false }).limit(limit)) || [];
+      const [names, urls] = await Promise.all([nicknames(sb, rows.map((x) => x.user_id)), signed(sb, 'talk-audio', rows.map((x) => x.audio_path))]);
+      return rows.map((x) => ({ userId: x.user_id, nickname: names[x.user_id] || '멤버', transcript: x.transcript, corrected: x.corrected,
+        day: x.day, audioUrl: urls[x.audio_path] || null, mine: x.user_id === uid }));
+    },
+  };
+
+  // ── 시리얼로그 (24시간) ──
+  const shapeSr = (x, names, urls, uid) => ({
+    id: x.id, clientId: x.client_id, userId: x.user_id, nickname: names[x.user_id] || '멤버', mine: x.user_id === uid,
+    photoUrl: urls[x.photo_path] || null, audioUrl: urls[x.audio_path] || null,
+    transcript: x.transcript, corrected: x.corrected, phrases: x.phrases, voice: x.voice, category: x.category,
+    createdAt: Date.parse(x.created_at), expiresAt: Date.parse(x.expires_at), expired: !!x.purged_at || Date.parse(x.expires_at) <= Date.now(),
+  });
+  const SR_COLS = 'id,client_id,user_id,photo_path,audio_path,transcript,corrected,phrases,voice,category,created_at,expires_at,purged_at';
+  const seereal = {
+    // openSrSaved 뒤에 부른다. 하루 5장이 넘으면 reason 'sr_limit'. {id, expiresAt}
+    async save(s, opts = {}) {
+      if (!s || s.kind !== 'seereal') throw fail('failed', { detail: 'not a seereal session' });
+      const { sb, uid } = await ctx();
+      const had = must(await sb.from('seereal_logs').select('id,expires_at').eq('user_id', uid).eq('client_id', String(s.id)).limit(1));
+      if (had && had[0]) return { id: had[0].id, expiresAt: Date.parse(had[0].expires_at), existed: true };
+      const row = srRow(s, uid, opts), t = lastTake(s);
+      if (s.photo) row.photo_path = await upload(sb, 'seereal', `${uid}/${s.id}.${extOf(s.photo.type || '', 'webp')}`, s.photo);
+      if (row.voice === 'mine' && t.blob) row.audio_path = await upload(sb, 'seereal', `${uid}/${s.id}-voice.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob);
+      try {
+        const r = must(await sb.from('seereal_logs').insert(row).select('id,expires_at').single());
+        return { id: r.id, expiresAt: Date.parse(r.expires_at), existed: false };
+      } catch (e) {
+        // 한도 초과면 방금 올린 파일을 치운다
+        const p = [row.photo_path, row.audio_path].filter(Boolean);
+        if (p.length) await sb.storage.from('seereal').remove(p).catch(() => {});
+        throw e;
+      }
+    },
+    // 24시간 안의 시리얼로그. scope 'all'(전체 공개) | 'group'(이번 주 내 챌린지 그룹)
+    async feed({ scope = 'all', limit = 40 } = {}) {
+      const { sb, uid } = await ctx();
+      let q = sb.from('seereal_logs').select(SR_COLS).is('purged_at', null).gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false }).limit(Math.min(100, limit));
+      if (scope === 'group') {
+        const b = await challenge.board();
+        q = q.in('user_id', (b.members || []).map((m) => m.userId));
+      }
+      const rows = must(await q) || [];
+      const [names, urls] = await Promise.all([nicknames(sb, rows.map((x) => x.user_id)),
+        signed(sb, 'seereal', rows.flatMap((x) => [x.photo_path, x.audio_path]))]);
+      return rows.map((x) => shapeSr(x, names, urls, uid));
+    },
+    // 내 시리얼로그. includeExpired면 만료돼 정리된 기록(사진 없음)까지 — 히스토리·당근 확인용
+    async mine({ includeExpired = false, limit = 60 } = {}) {
+      const { sb, uid } = await ctx();
+      let q = sb.from('seereal_logs').select(SR_COLS).eq('user_id', uid).order('created_at', { ascending: false }).limit(limit);
+      if (!includeExpired) q = q.is('purged_at', null).gt('expires_at', new Date().toISOString());
+      const rows = must(await q) || [];
+      const urls = await signed(sb, 'seereal', rows.flatMap((x) => [x.photo_path, x.audio_path]));
+      return rows.map((x) => shapeSr(x, { [uid]: '나' }, urls, uid));
+    },
+    // 직접 지우기(앱의 delSeereal과 같음): 그 장의 당근도 빠진다
+    async remove(clientId) {
+      const { sb, uid } = await ctx();
+      const r = must(await sb.from('seereal_logs').delete().eq('user_id', uid).eq('client_id', String(clientId)).select('photo_path,audio_path'));
+      const p = (r || []).flatMap((x) => [x.photo_path, x.audio_path]).filter(Boolean);
+      if (p.length) await sb.storage.from('seereal').remove(p);
+      return true;
+    },
+  };
+
+  // ── 당근 (서버 장부, 영구) ──
+  const carrots = {
+    balance: () => rpc('my_carrots'), // {total, spent, balance, byKind:{daily,seereal,bonus,…}}
+    async history({ limit = 100 } = {}) {
+      const { sb, uid } = await ctx();
+      return must(await sb.from('carrot_ledger').select('day,kind,amount,label,created_at').eq('user_id', uid)
+        .order('created_at', { ascending: false }).limit(limit)) || [];
+    },
+  };
+
+  // ── 주간 랜덤 챌린지 ──
+  const challenge = {
+    status: () => rpc('challenge_status'),            // {phase:'open'|'closed'|'matched', nextWeek, deadline, matchAt, reserved, nextGroup, currentGroup}
+    reserve: (on = true, mode = 'random') => rpc('challenge_reserve', { p_on: !!on, p_mode: mode }), // 마감 뒤 reason 'closed'
+    board: () => rpc('challenge_board'),              // {week, day, mode:'random'|'solo'|'none', restUsed, restMax, members:[…]}
+    rest: (on = true) => rpc('challenge_rest', { p_on: !!on }), // {resting, used, max}
+    poke: (userId) => rpc('poke', { p_to: userId }),  // true(찔렀음) | false(오늘 이미)
+  };
+
+  window.TGAPI = {
+    ready, session: () => session().then((s) => ({ userId: s.user.id })),
+    profile, talks, seereal, carrots, challenge,
+    correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
+    _test: { reasonOf, talkRow, srRow, extOf, inject(sb) { injected = sb; } },
+  };
+})();

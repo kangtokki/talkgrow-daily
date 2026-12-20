@@ -72,6 +72,7 @@
   }
   // 앱을 열면 조용히 익명 계정을 만들어 둔다 (처음 누를 때 기다리지 않게)
   function warm() { if (ready()) session().catch(() => {}); }
-  window.TGAI = { ready, warm, remaining, ask, day };
+  // client·session은 api.js(베타 서버 모듈)가 같은 익명 계정을 함께 쓰려고 쓴다
+  window.TGAI = { ready, warm, remaining, ask, day, client, session };
   if (ready()) (window.requestIdleCallback || setTimeout)(warm, 1500);
 })();
