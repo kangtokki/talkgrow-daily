@@ -3811,7 +3811,8 @@ const isFollowed=id=>st.social.follow.includes(id);
 // 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명 (기본 5인 방 — v160)
 const isResting=()=>st.restToday===todayKey();
 // v98 → v128: 주간 랜덤 챌린지 매칭 (ON, 참여 인원 2~5명 유동) / 혼자 모드 (OFF). 기본은 도전(ON)
-const challengeOn=()=>!(st.social&&st.social.challenge&&st.social.challenge.on===false);
+// v191: 이번 주 매칭이 있어야 챌린지 모드. 예약 안 하면 자동으로 혼자 하기, 매칭 중에는 혼자 하기로 못 바꾼다(다음 주부터)
+const challengeOn=()=>!!weekMatch();
 // v128: 주간 랜덤 챌린지 (참여 인원 2~5명 유동) + 다음 주 참가 사전 예약
 const nextWeekKey=()=>weekKey(kOf(dnum(todayKey())+7));
 const challengeReserved=()=>{const c=(st.social&&st.social.challenge)||{};return !!(c.reserve&&c.reserve.week===nextWeekKey()&&c.reserve.on)};
@@ -3832,23 +3833,27 @@ function ensureMatch(){
 // 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
 function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
+ if(challengeReserved()){toast('예약한 챌린지는 취소할 수 없어 · 다음 주 월요일부터 같이 해!');return}
  if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감이야 · 밤 10시에 매칭되고, 월요일부터 다음 주 챌린지 예약을 받아!':'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
- const wk=nextWeekKey(),on=!(c.reserve&&c.reserve.week===wk&&c.reserve.on);
- c.reserve={week:wk,on};saveSt();
- renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
- toast(on?'다음 주 챌린지 예약 완료! 일요일 밤 10시에 랜덤 매칭돼':'다음 주 챌린지 예약을 취소했어');
+ const wk=nextWeekKey();
+ tgConfirm({title:'다음 주 챌린지 예약',msg:'예약하면 취소할 수 없어.\n매칭되면 다음 주 월~일은 혼자 하기로 바꿀 수 없어.\n참가할래?',ok:'예약하기'}).then(ok=>{
+  if(!ok||challengeReserved())return;
+  c.reserve={week:wk,on:true};saveSt();
+  renderFeed();if(homeChkOpen)renderHomeChk();renderFriendPill();
+  toast('다음 주 챌린지 예약 완료! 일요일 밤 10시에 랜덤 매칭돼');
+ });
 }
 function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
  const rule=mk('p','chrule','월요일 시작 · 최소 주 5회 인증 · 최대 쉬기 2번 가능');
- const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명');
+ const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명 · 예약 후 취소 불가 · 예약 안 하면 혼자 하기');
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
   b.setAttribute('aria-pressed',String(on));
   b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 다음 주 챌린지 예약 완료':' 다음 주 챌린지 참가 예약'));
-  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소':'다음 주 챌린지 참가 예약');
+  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 취소 불가':'다음 주 챌린지 참가 예약 · 예약 후 취소 불가');
   b.onclick=toggleChallengeReserve;
  }else{
   b.classList.add('state');b.disabled=true;
@@ -3869,7 +3874,6 @@ function challengeReserveRow(){
  }
  return box;
 }
-function setChallenge(on){st.social.challenge=Object.assign({on:true},st.social.challenge);st.social.challenge.on=!!on;saveSt();renderFeed();renderHome();renderFriendPill();toast(on?'주간 랜덤 챌린지에 참여했어 · 참여 인원 2~5명이 랜덤으로 매칭돼':'혼자 모드로 바꿨어 · 압박 없이 내 기록만 봐')}
 const idleOf=m=>+((m&&m.idle)||0);
 const isSleeper=m=>idleOf(m)>=2;
 // v95: 😴 쉬어가기 주간 티켓 — 월~일 기준 2장. 다 쓰면 그날은 인증해야 한다 (광고·Plus 충전은 다음 단계)
@@ -4083,7 +4087,7 @@ function renderSolo(){
  const fl=mk('span','solofl');fl.innerHTML=TGI('flame');fl.append(String(k.cur));
  row.append(fl,mk('b',null,k.doneToday?'오늘 인증 완료':'오늘 아직'));
  card.append(row);
- const b=mk('button','btn pri');b.innerHTML=TGI('flag');b.append(' 주간 랜덤 챌린지 참여하기');b.onclick=()=>setChallenge(true);card.append(b);
+ card.append(mk('p','solonote','이번 주는 혼자 하기야 · 다음 주 챌린지를 예약하면 월요일부터 같이 해'));
  card.append(ticketEl());
  card.append(challengeReserveRow());
  return card;
@@ -4106,10 +4110,11 @@ function renderChkMode(){
  if(on){const n=q.all.filter(x=>!isSleeper(x)).length;
   ct.append(mk('small','cmsub',`${n}명 · 이번 주 ${wd}/5 · 쉬기 ${t.left}/${t.max}`))}
  else ct.append(mk('small','cmsub',`압박 없이 내 기록만 · 이번 주 ${wd}일 말했어`));
- const sw=mk('button','sw'+(on?'':' join'),on?'혼자 하기':'참여하기');sw.type='button';
- sw.setAttribute('aria-pressed',String(on));
- sw.onclick=()=>setChallenge(!on);
- head.append(ic,ct,sw);card.append(head);
+ head.append(ic,ct);
+ if(on){const sw=mk('button','sw lock');sw.type='button';sw.innerHTML=TGI('lock');sw.append(' 이번 주 고정');
+  sw.setAttribute('aria-label','이번 주 챌린지 진행 중 · 혼자 하기는 다음 주부터');
+  sw.onclick=()=>toast('챌린지 중에는 혼자 하기로 못 바꿔 · 다음 주 예약을 안 하면 자동으로 혼자 하기야');head.append(sw)}
+ card.append(head);
  if(on){const dots=mk('div','cmweek');dots.setAttribute('aria-label',`이번 주 인증 ${wd}/5`);
   for(let i=0;i<5;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');else d.textContent=String(i+1);dots.append(d)}
   const wl=mk('p','cmweekl');wl.append(mk('b',null,'이번 주 인증'),mk('span',null,`${wd}/5 · 5칸 채우면 성공`));
@@ -4147,7 +4152,7 @@ function renderHomeChk(){
   const note=mk('p','sch-note');note.innerHTML=(k.doneToday?TGI('check'):TGI('clock'));note.append(k.doneToday?' 오늘 인증 완료':' 오늘 아직');
   const fl=mk('span','schfire');fl.innerHTML=TGI('flame');fl.append(String(k.cur));note.append(' ',fl);
   card.append(note);
-  const b=mk('button','btn pri');b.innerHTML=TGI('flag');b.append(' 주간 랜덤 챌린지 참여하기');b.onclick=()=>{setChallenge(true);renderHomeChk()};card.append(b);
+  card.append(mk('p','solonote','이번 주는 혼자 하기야 · 다음 주 챌린지를 예약하면 월요일부터 같이 해'));
   card.append(ticketEl());
   card.append(challengeReserveRow());
   box.append(card);return;
@@ -8104,6 +8109,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   // v163 QA: 1~5인 스쿼드 보드 인원 바꾸기 — ?debug=1 전용 (홈 드로어 안의 1명~5명 칩도 이걸 부른다)
   setSquadSize(n){n=Math.max(1,Math.min(5,Math.round(+n||5)));st.dbgSquad=n;saveSt();if(homeChkOpen)renderHomeChk();renderCheckin();renderFriendPill();if(tab==='feed')renderChkMode();return sqCount(questState())},
   chPhase(p){chPhaseForce=p||null;renderFeed();renderHomeChk();return chPhase()},
+  weekMatch(on=true){const c=st.social.challenge=Object.assign({},st.social.challenge);c.match=on?{week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()}:null;saveSt();renderFeed();renderHome();renderHomeChk();renderFriendPill();return !!weekMatch()},
   autoDive(){if(st.social.dive)delete st.social.dive[kOf(dnum(todayKey())-1)];autoDive();return st.social.dive},
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
   trig(kind='think',hold=true){showTrig("Let's",kind==='think'?'Think!':'Start!',kind==='think'?'think':'start');if(hold){clearTimeout(trigT);const el=$('#sTrigger');el.classList.add('hold')}},
@@ -8181,7 +8187,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
  const pnl=mk('div','dbg');pnl.hidden=true;
  const dh=mk('div','dbgh');dh.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
  const dcl=mk('button','dbgx','접기 ✕');dcl.type='button';dcl.setAttribute('aria-label','테스트 패널 접기');dh.append(dcl);pnl.append(dh);
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['이번 주 챌린지 중',()=>tgDebug.weekMatch(true)],['이번 주 혼자',()=>tgDebug.weekMatch(false)],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  const openDbg=()=>{pnl.hidden=false;pill.hidden=true;pill.setAttribute('aria-expanded','true')};
  const closeDbg=()=>{pnl.hidden=true;pill.hidden=false;pill.setAttribute('aria-expanded','false')};
@@ -8275,7 +8281,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{sessions=all||[];if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -11300,6 +11306,10 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .dpd.sel.spoke::after{background:#D8F878}
 .dpnote{margin:10px 0 0;font:600 12px/1 inherit;color:#6A7385;display:flex;align-items:center;gap:6px}
 .dpnote i{width:6px;height:6px;border-radius:50%;background:#FF6B2C;display:inline-block}
+/* v191 챌린지 고정 · 혼자 하기 안내 */
+#vFeed .cmode .sw.lock{background:#F6EFDE;color:#565048;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;gap:5px;font-size:12px;padding:0 12px}
+#vFeed .cmode .sw.lock svg{width:13px;height:13px}
+.solonote{margin:10px 0 4px;font-size:12.5px;line-height:1.45;color:#6E6556;font-weight:600;word-break:keep-all}
 </style>
 </body>
 </html>
