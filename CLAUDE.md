@@ -786,3 +786,14 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **홈 시리얼로그 링 = 시리얼로그 바로가기**: `#storyRing` 탭은 이제 옷장/마이로 가지 않고 항상 시리얼로그로 연다 — 오늘 유효한(`srToday()`) 시리얼로그가 있으면 `openSrView('me')`(오늘의 시리얼로그 보기 · `+ 한 장 더 올리기`), 없으면 `srGo()`(올리기 모달 `#srPick`). 길게 누르기·`+`·`#pAv`도 같은 동작. 말풍선/aria-label도 `오늘 내 시리얼로그 보기`·`시리얼로그 남기기`로 바꿨다.
 - **시리얼로그 8단어 기준 달력에도 적용**: `recapPanel`·`dayAttemptBody`의 `noCert` 계산이 `seereal`이면 8단어(`minW`), 그 외 15단어로 v192와 맞춰졌고, 로컬 교정에서는 달력에도 교정본 전체 문장과 한·영 혼용 `한국어 → 영어` 항목을 보여 준다. 만료된 내 SeeReal은 `SEEREAL · 내 보관함`으로 표시된다.
 - `sw.js` `VERSION = 'tgdaily-v193'`.
+
+## v194 (2026-12-21, 은진님 — 시리얼로그 예시 사진 교체(라면) · 달력 날짜 상세 `미인증` 표기)
+
+- **달력 날짜 상세 배지 `#sdState`**: 지난 날(시작일 이후)에 1분 데일리 말하기를 하지 않았고 방패로 지키지도 않았으면 `쉼` 대신 **`미인증`**으로 표시한다(`renderRec`). 시리얼로그만 올린 날도 날짜를 열면 `미인증`으로 바로 읽힌다(완료·미완료·시작 전·방패는 그대로).
+- **?debug=1 예시 '내 시리얼로그' 사진 교체**: 은진님이 보낸 라면 사진(`attachments/2026-12-21/IMG_0923…jpg`, 콕콕콕 스파게티 + 로제 불닭볶음면)을 720px webp로 줄여 **`assets/seereal/me-ramen.webp`**(720×841, 83KB)로 넣었다. `?debug=1` 데모 훅(`qaSeeReal`·`addSr`·`v193SrPre`·`v193Archive`)이 쓰던 카페 라떼 `assets/social/coffee.webp`를 이 사진으로 바꾸고, 15초 영어 스크립트도 은진님 메시지(`#6240`)대로 바꿨다 — `DBG_SR_IMG`·`DBG_SR`·`dbgSrTake`·`dbgSrBlob`.
+  - 내가 말한 문장: `I'm going to eat these at a convenience store. This two ramen mix is really good, so next time I totally recommend other people mix them and eat.`
+  - AI 코치 교정: `I'm about to eat these at a convenience store! This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.`
+  - 핵심 표현: `combo`(조합) · `totally recommend`(강추하다). 교정 포인트 3개(`be about to` · `combo` · `I totally recommend you try`), 길이 `mode:15`·`secs:15`.
+  - `v193Archive` 반환값에 `badge`(`#sdState`) 추가.
+- **검증(로컬 Playwright 390×844, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 가로 넘침 0. `v193Archive` → 12월 20일 상세 배지 `미인증`, `me-ramen.webp`(naturalWidth 720) 표시, 본문에 위 교정문·표현 3개 표시. `v193SrPre` → 시트 사진 720×841. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` 9/9. 라이브: `https://kangtokki.github.io/talkgrow-daily/?debug=1` 390×844 스모크 콘솔·페이지·HTTP 오류 0·넘침 0, 라이브 `sw.js` `tgdaily-v194`, 스크린샷 `downloads/talkgrow-v51-ramen-seereal.png`.
+- `sw.js` `VERSION = 'tgdaily-v194'`.
