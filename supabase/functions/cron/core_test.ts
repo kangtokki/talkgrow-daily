@@ -34,7 +34,7 @@ Deno.test('expire: 파일을 지운 뒤 행을 표시, 여러 번 나눠서', as
 });
 
 Deno.test('expire: 파일 삭제가 실패하면 표시하지 않는다 (다음에 다시)', async () => {
-  const { deps, log } = fake(R(2), { removeFiles: async () => { throw new Error('storage down'); } });
+  const { deps, log } = fake(R(2), { purge: true, removeFiles: async () => { throw new Error('storage down'); } });
   const res = await handle(req({ task: 'expire' }), deps);
   assertEquals(res.status, 500);
   assertEquals(log.some((x) => x.startsWith('mark')), false);
@@ -46,4 +46,12 @@ Deno.test('match · settle은 RPC로', async () => {
   assertEquals((await handle(req({ task: 'settle' }), deps)).status, 200);
   assertEquals((await handle(req({ task: 'nope' }), deps)).status, 400);
   assertEquals(log, ['challenge_match {"p_week":"2026-12-21"}', 'challenge_settle {}']);
+});
+
+Deno.test('expire: 기본(SR_PURGE 없음)은 아무것도 지우지 않는다 — 내 히스토리 보관', async () => {
+  const { deps, log } = fake(R(3));
+  const res = await handle(req({ task: 'expire' }), deps);
+  assertEquals(res.status, 200);
+  assertEquals((await res.json()).kept, true);
+  assertEquals(log, []);
 });

@@ -3118,6 +3118,8 @@ function srLeftLabel(ts,now=Date.now()){
  const mins=Math.max(1,Math.floor(ms/60000)),h=Math.floor(mins/60),m=mins%60;
  return h>=1?h+'시간'+(m?' '+m+'분':'')+' 남음':mins+'분 남음';
 }
+// v176: 녹음은 말소리용 음질(32kbps, 1분 약 0.24MB)로 저장한다. 받아쓰기는 녹음 파일과 따로 돌아서 영향이 없다
+const REC_BPS=32000;
 // v162: 만료되어 지워진 시리얼로그가 남긴 당근을 st.srArchive에 영구 보관한다 (id 기준 중복 없음)
 function srArchiveAdd(s){
  const ts=srStamp(s)||Date.now();
@@ -3130,21 +3132,17 @@ function srArchiveAdd(s){
 }
 // 내 시리얼로그 세션: ts가 없으면 채워 넣고, 24시간이 지난 것은 저장소(sessions·IndexedDB)에서 지운다
 // v162: 지우기 전에 그 세션이 남긴 당근을 st.srArchive에 보관해 econ()·당근 히스토리에서 사라지지 않게 한다
+// v176: 24시간이 지나도 내 시리얼로그는 지우지 않는다 — 친구 피드·스터디 보드에서는 사라지고(isSrAlive), 내 달력·날짜 기록에는 그대로 남는다.
+// 돌려주는 값은 '이번에 새로 만료된 개수'(화면을 한 번 다시 그리기 위한 것). 예전(v161~v175)에 지워진 것의 당근은 st.srArchive에 남아 있다
+const srExpiredSeen=new Set();
 function pruneExpiredSr(now=Date.now()){
- let removed=0,archived=false;const keep=[];
+ let fresh=0;
  for(const s of sessions){
-  if(s&&s.kind==='seereal'&&s.takes&&s.takes.length){
-   if(typeof s.ts!=='number'||!isFinite(s.ts)){const t=srStamp(s);if(t){s.ts=t;try{persist(s)}catch(e){}}}
-   if(!isSrAlive(s,now)){
-    if(!s.noCert&&srArchiveAdd(s))archived=true;
-    removed++;try{idb.del(s.id)}catch(e){};continue
-   }
-  }
-  keep.push(s);
+  if(!(s&&s.kind==='seereal'&&s.takes&&s.takes.length))continue;
+  if(typeof s.ts!=='number'||!isFinite(s.ts)){const t=srStamp(s);if(t){s.ts=t;try{persist(s)}catch(e){}}}
+  if(!isSrAlive(s,now)&&!srExpiredSeen.has(s.id)){srExpiredSeen.add(s.id);fresh++}
  }
- if(removed)sessions=keep;
- if(archived)saveSt();
- return removed;
+ return fresh;
 }
 // v145: 오늘의 퀘스트 = 영어로 1분 이상 말하기. 질문·OPIc·앞으로 생길 리그전 등 어떤 모드든 60초 이상이면 인증, SeeReal·사진(30초)은 덤
 const certSess=s=>s.takes&&s.takes.length&&!s.noCert&&(s.date<QUEST_FROM||(s.kind!=='seereal'&&s.kind!=='photo'&&(s.mode||60)>=60));
@@ -5314,7 +5312,7 @@ function record(){
  $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
  chunks=[];finals=[];interim='';heardVoice=false;
  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
- try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){rec=new MediaRecorder(stream)}
+ try{rec=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:REC_BPS}))}catch(e){try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e2){rec=new MediaRecorder(stream)}}
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.start(1000);startSR();startMeter();
  tick(cur.mode,finish,true);
@@ -5739,8 +5737,11 @@ $('#retryBtn').onclick=startRetry;
 const cakeState={token:0,rate:1,playing:-1,all:false,loop:new Set(),rows:[]};
 function cakeSents(plain){const t=String(plain||'').replace(/\s+/g,' ').trim();return t?(t.match(/[^.!?]+[.!?]+["')\] ]*|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean):[]}
 function cakeClear(){document.querySelectorAll('#cakeRows .ckrow.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('#cakeRows .w.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('#cakeRows .ckplay.on').forEach(e=>e.classList.remove('on'))}
-function cakeStop(){cakeState.token++;cakeState.playing=-1;try{speechSynthesis.cancel()}catch(e){}cakeClear()}
-function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w')];ws.forEach(x=>x.classList.remove('on'));const w=ws.find(x=>ci>=+x.dataset.c&&ci<+x.dataset.c+x.textContent.length);if(w)w.classList.add('on')}
+// v176: 광고를 보고 연 피드백(st.ui.fbUnlocked)의 교정본은 서버 자연 음성(tts-proxy, Google WaveNet)으로 읽는다. 실패·한도·꺼짐이면 기기 목소리
+const cakeAudio=new Audio();cakeAudio.preload='auto';
+function cakeServerOk(){return !!(ttsOn()&&ds&&st.ui&&st.ui.fbUnlocked&&st.ui.fbUnlocked[ds.id])}
+function cakeStop(){cakeState.token++;cakeState.playing=-1;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}cakeClear()}
+function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w')];ws.forEach(x=>x.classList.remove('on'));let w=null;for(const x of ws){if(+x.dataset.c<=ci)w=x;else break}if(w)w.classList.add('on')}
 function renderCake(plain){
  cakeStop();const box=$('#cakeRows');if(!box)return;box.textContent='';
  const sents=cakeSents(plain);cakeState.rows=sents;
@@ -5760,7 +5761,7 @@ function renderCake(plain){
 function cakeRow(i){return document.querySelector(`#cakeRows .ckrow[data-i="${i}"]`)}
 function cakePlay(i,all){
  if(!cakeRow(i))return;
- try{speechSynthesis.cancel()}catch(e){}
+ try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}
  const tok=++cakeState.token;cakeState.all=!!all;cakeState.playing=i;
  cakeStep(i,all,tok);
 }
@@ -5777,6 +5778,7 @@ function cakeStep(k,all,tok){
   if(all&&k+1<rows.length){setTimeout(()=>{if(tok===cakeState.token)cakeStep(k+1,all,tok)},180);return}
   cakeState.playing=-1;cakeClear();
  };
+ const sys=()=>{
  try{
   if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){
    const r=voiceFor(st.voice);const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(r.v)u.voice=r.v;u.rate=cakeState.rate;u.pitch=r.pitch||1;
@@ -5792,11 +5794,25 @@ function cakeStep(k,all,tok){
  }catch(e){}
  // 문장 단위 폴백: 예상 발화 시간만큼 문장을 라임으로 비춘다 (onstart가 오면 위 safety 타이머로 교체됨)
  timer=setTimeout(finish,queued?est:0);
+ };
+ if(cakeServerOk()){
+  TGTTS.get(text,st.voice==='m'?'m':'f').then(url=>{
+   if(tok!==cakeState.token||done)return;
+   const a=cakeAudio;
+   a.onended=()=>{if(tok===cakeState.token)finish()};
+   a.onerror=()=>{if(tok===cakeState.token&&!done)sys()};
+   a.ontimeupdate=()=>{if(tok===cakeState.token&&a.duration)cakeWord(el,Math.floor(text.length*a.currentTime/a.duration))};
+   a.src=url;try{a.playbackRate=cakeState.rate}catch(e){}
+   a.play().then(()=>{safety=setTimeout(finish,Math.max(est*2+4000,8000))}).catch(e=>{if(e.name!=='AbortError'&&tok===cakeState.token&&!done)sys()});
+  }).catch(()=>{if(tok===cakeState.token&&!done)sys()});
+  return;
+ }
+ sys();
 }
 document.querySelectorAll('.ckspeed button').forEach(b=>b.onclick=()=>{
  cakeState.rate=+b.dataset.cr||1;
  document.querySelectorAll('.ckspeed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- if(cakeState.playing>=0){const i=cakeState.playing,all=cakeState.all;try{speechSynthesis.cancel()}catch(e){}const tok=++cakeState.token;cakeState.all=all;cakeStep(i,all,tok)}
+ if(cakeState.playing>=0){const i=cakeState.playing,all=cakeState.all;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}const tok=++cakeState.token;cakeState.all=all;cakeStep(i,all,tok)}
 });
 function cakePlayAll(){if(cakeState.playing>=0&&cakeState.all){cakeStop();return}if(cakeState.rows.length)cakePlay(0,true)}
 
@@ -6866,10 +6882,8 @@ function srMemberData(id){
 function closeSrView(){const dlg=$('#srView');if(!dlg)return;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
 function openSrView(id){
  const m=id==='me'?{id:'me',me:true,name:st.profile.name||'나',streak:streakInfo().cur}:memberById(id); if(!m)return;
- // v161: 24시간이 지난 시리얼로그는 볼 수 없다 — 만료 안내만 띄우고 열지 않는다
- if(id==='me'){
-  if(!srToday()&&sessions.some(s=>s.kind==='seereal'&&s.takes&&s.takes.length&&!isSrAlive(s))){pruneExpiredSr();toast('24시간이 지나 만료된 시리얼로그야');return}
- }else if(m.seereal&&!isSrAlive(m.seereal)){toast('24시간이 지나 만료된 시리얼로그야');return}
+ // v161: 24시간이 지난 친구 시리얼로그는 볼 수 없다. 내 지난 시리얼로그는 달력 날짜 기록에서 본다(v176)
+ if(id!=='me'&&m.seereal&&!isSrAlive(m.seereal)){toast('24시간이 지나 만료된 시리얼로그야');return}
  const data=srMemberData(id),box=$('#srViewBox'); if(!box)return; box.textContent='';
  const close=mk('button','srvx','✕');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=closeSrView;
  const top=mk('div','srvtop');
@@ -8195,7 +8209,7 @@ async function stuRecord(btn,wave,note){
  try{
   const s=await navigator.mediaDevices.getUserMedia({audio:true});
   stuRec.stream=s;stuRec.chunks=[];
-  const mr=new MediaRecorder(s);stuRec.mr=mr;
+  let mr;try{mr=new MediaRecorder(s,{audioBitsPerSecond:REC_BPS})}catch(e){mr=new MediaRecorder(s)}stuRec.mr=mr;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)stuRec.chunks.push(e.data)};
   mr.onstop=()=>{
    if(stuRec.timer){clearInterval(stuRec.timer);stuRec.timer=null}

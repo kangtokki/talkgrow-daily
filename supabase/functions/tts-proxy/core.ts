@@ -8,8 +8,8 @@ export type Deps = {
   getUserId(token: string): Promise<string | null>;
   cacheGet(path: string): Promise<Uint8Array | null>;
   cachePut(path: string, mp3: Uint8Array): Promise<void>;
-  // 새로 만들 때만 글자 수를 잡는다. 'ok' | 'limit'(이 사람 오늘 다 씀) | 'busy'(서비스 하루 상한)
-  reserve(userId: string, day: string, chars: number): Promise<'ok' | 'limit' | 'busy'>;
+  // 새로 만들 때만 글자 수를 잡는다. 'ok' | 'limit'(이 사람 오늘 다 씀) | 'busy'(서비스 하루 상한) | 'month'(서비스 이번 달 무료 한도)
+  reserve(userId: string, day: string, chars: number): Promise<'ok' | 'limit' | 'busy' | 'month'>;
   refund(userId: string, day: string, chars: number): Promise<void>;
   // mp3 바이트. 바쁘면 Busy, 그 밖의 실패는 Error를 던진다
   synth(text: string, v: Voice): Promise<Uint8Array>;
@@ -67,6 +67,7 @@ export async function handle(req: Request, deps: Deps, extraOrigins: string[] = 
   const day = seoulDay(deps.now ? deps.now() : new Date());
   const r = await deps.reserve(userId, day, text.length).catch(() => 'busy' as const);
   if (r === 'limit') return json(429, { reason: 'limit' });
+  if (r === 'month') return json(429, { reason: 'month' });
   if (r !== 'ok') return json(503, { reason: 'busy' });
   let busy = false;
   for (let i = 0; i < list.length; i++) {

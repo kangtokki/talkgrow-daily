@@ -73,7 +73,7 @@
       catch (e) {
         // 잠깐 쉬었다가 다시 시도: 오늘 상한이면 1시간, 서버 바쁨·오류는 1분. 그동안은 바로 기기 목소리로
         const r = e.reason || 'tts';
-        if (r === 'limit') { downUntil = Date.now() + 3600e3; downWhy = r; }
+        if (r === 'limit' || r === 'month') { downUntil = Date.now() + (r === 'month' ? 6 : 1) * 3600e3; downWhy = r; }
         else if (r !== 'bad_input' && r !== 'too_long') { downUntil = Date.now() + 60e3; downWhy = r; }
         throw e;
       }

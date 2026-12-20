@@ -87,3 +87,14 @@ Deno.test('캐시 이름은 모델·목소리·문장마다 다르고 띄어쓰�
   assertEquals(p.startsWith('gpt-4o-mini-tts/nova/'), true);
   assertEquals(p === (await cachePath('Hi you', { ...v, voice: 'alloy' })), false);
 });
+
+Deno.test('이번 달 서비스 무료 한도가 차면 429 month, 캐시는 계속', async () => {
+  let month = false;
+  const f = fake({ reserve: async () => (month ? 'month' : 'ok') });
+  assertEquals((await handle(req({ text: 'Cached one.' }), f.deps)).status, 200);
+  month = true;
+  const r = await handle(req({ text: 'New one.' }), f.deps);
+  assertEquals(r.status, 429);
+  assertEquals((await r.json()).reason, 'month');
+  assertEquals((await handle(req({ text: 'Cached one.' }), f.deps)).headers.get('x-tts-cache'), 'hit');
+});

@@ -89,17 +89,22 @@ supabase secrets set CRON_SECRET=<긴 임의 문자열>     # 채팅·GitHub에 
 supabase functions deploy cron --no-verify-jwt
 supabase functions deploy account
 supabase functions deploy correct
-supabase secrets set OPENAI_API_KEY=<키>            # 읽어주기용. 채팅·GitHub에 붙이지 않는다
+supabase secrets set GOOGLE_TTS_KEY=<키>            # 읽어주기용(Google Cloud, Text-to-Speech API만 허용한 키). 채팅·GitHub에 붙이지 않는다
 supabase functions deploy tts-proxy
 ```
 
-- **읽어주기 `tts-proxy`**: 영어 문장 → OpenAI `gpt-4o-mini-tts`(실패하면 `tts-1`), 목소리 여자 `nova` / 남자 `alloy`. 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
+- **읽어주기 `tts-proxy`** (v176): 기본은 Google Cloud Text-to-Speech WaveNet(무료 월 400만 자), 목소리 여자 `en-US-Wavenet-F` / 남자 `en-US-Wavenet-D`. 서비스 전체 이번 달 새 글자가 `TTS_MONTH_CHARS`(기본 380만)를 넘으면 429 `month` → 앱은 그달 기기 목소리. OpenAI로 바꾸려면 `TTS_PROVIDER=openai` + `OPENAI_API_KEY`. Google 키 만들기: Google Cloud 콘솔 → 새 프로젝트 → Text-to-Speech API 사용 → 결제 계정 연결(무료 한도 안이면 0원) → 사용자 인증 정보 → API 키 → 'API 제한'에서 Cloud Text-to-Speech API만 선택.
+- **이전 설명(OpenAI)**: 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
 
 - pg_cron이 켜진 프로젝트면 매칭·정산은 마이그레이션이 자동으로 예약한다(`cron.job`에 `tg-challenge-match`, `tg-challenge-settle`). 꺼져 있으면 대시보드 → Integrations → Cron에서 켜고 `db push`를 다시 하거나, 아래 `cron` 함수를 같은 시각에 부른다.
 - 시리얼로그 파일 정리: 대시보드 Cron에서 10분마다 `POST https://<ref>.supabase.co/functions/v1/cron`, 머리 `x-cron-secret: <CRON_SECRET>`, 몸 `{"task":"expire"}`.
 - 서버에 받아쓰기·사진을 저장하게 되므로 **앱에서 켜기 전에 `privacy.html`을 고친다.**
 - `config.js`에 `serverEnabled:false`를 넣으면 `TGAPI.ready()`가, `authEnabled:false`를 넣으면 `TGAUTH.ready()`가 false(비상 스위치, 없으면 켜짐).
 - index.html 연결: `config.js` 다음에 `<script src="auth.js" defer></script><script src="sync.js" defer></script><script src="api.js" defer></script>`, 마이 → 설정에 `로그인 · 계정` 줄(`TGAUTH.openSheet()`), `sw.js` `FILES`에 세 파일.
+
+## 시리얼로그 보관 (v176)
+
+24시간이 지나면 다른 사람에게는 안 보이지만(RLS `tg_sr_visible`) 사진·녹음은 지우지 않는다 — 내 기록(달력)에서 계속 본다. `cron` 함수의 `expire`는 기본으로 아무것도 지우지 않고, 비밀값 `SR_PURGE=1`일 때만 예전처럼 파일을 지운다.
 
 ## 자동 백업
 

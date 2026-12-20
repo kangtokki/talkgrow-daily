@@ -8,6 +8,7 @@ const must = <T>(r: { data: T; error: unknown }) => { if (r.error) throw r.error
 
 const deps: Deps = {
   secret: env('CRON_SECRET'),
+  purge: env('SR_PURGE') === '1',
   expiredBatch: async (limit) => must(await admin.rpc('seereal_expired_batch', { p_limit: limit })) as any,
   removeFiles: async (paths) => { must(await admin.storage.from('seereal').remove(paths)); },
   markPurged: async (ids) => Number(must(await admin.rpc('seereal_mark_purged', { p_ids: ids }))),

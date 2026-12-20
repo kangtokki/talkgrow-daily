@@ -20,3 +20,15 @@ do $$ begin
   assert (select public from storage.buckets where id = 'tts-cache') = false, 'private bucket';
   raise notice 'ok - tts grants';
 end $$;
+-- v176 이번 달 상한
+do $$
+declare u1 uuid := '00000000-0000-0000-0000-0000000000a1'; u2 uuid := '00000000-0000-0000-0000-0000000000a2';
+begin
+  delete from tts_usage;
+  assert tts_reserve(u1, '2027-01-03', 100, 1000, 1000, 250) = 'ok', 'm1';
+  assert tts_reserve(u2, '2027-01-20', 100, 1000, 1000, 250) = 'ok', 'm2 same month other day';
+  assert tts_reserve(u2, '2027-01-21', 100, 1000, 1000, 250) = 'month', 'month cap';
+  assert tts_reserve(u2, '2027-02-01', 100, 1000, 1000, 250) = 'ok', 'next month resets';
+  assert not has_function_privilege('authenticated', 'public.tts_reserve(uuid,date,int,int,int,int)', 'execute'), 'revoked6';
+  raise notice 'ok - tts month cap';
+end $$;
