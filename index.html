@@ -914,7 +914,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun" src="assets/rabbit/base-listen.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="tpill"><i id="tFill"></i><b id="tClock">0:15</b></div>
+  <div class="tpill" id="tPill"><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b><span class="tbar" aria-hidden="true"><i id="tFill"></i></span></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
   <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
@@ -5403,13 +5403,24 @@ function trackBun(p,instant){
 function stopTick(){if(tmr){cancelAnimationFrame(tmr);clearInterval(tmr);tmr=null}tickExtend=null}
 let tickExtend=null;
 function tick(sec,done,isRec,el0=0){
- stopTick();t0=performance.now()-el0*1000;dur=sec;let buzz=false,lastS=-1;
+ stopTick();t0=performance.now()-el0*1000;dur=sec;let buzz=false,lastShown='',lastCap='',lastState='';
  tickExtend=add=>{sec+=add;dur=sec};
  trackBun(0,true);
+ const see=!!(cur&&cur.kind==='seereal'); // v197: SeeReal(15초)은 카운트다운 그대로
+ const GOAL=60; // v197 (#6417): 데일리 말하기 최소 목표 1:00
+ const pill=$('#tPill'),cap=$('#tCap'),fl=$('#tFill');
  const step=()=>{
-  const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec),s=Math.ceil(left);
-  if(s!==lastS){lastS=s;$('#clock').textContent=fmt(s);$('#tClock').textContent=fmt(s)}
-  fg.style.strokeDashoffset=CIRC*(1-prog);const fl=$('#tFill');if(fl){fl.style.width=(prog*100).toFixed(2)+'%';fl.style.opacity=prog>0.025?'1':'0'} // v143 이름표 타이머 // v173: 아주 짧을 때 왼쪽에 끼던 라임 조각 제거 — 아래쪽 진행 막대로 바꾸고 2.5% 전엔 숨긴다
+  const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec);
+  // v197 (#6417): 생각=0:10→0:00 줄어드는 10초 리밋 / 말하기=0:00부터 1:00 목표까지 차오르는 경과 시간(1:00 넘으면 달성+)
+  const up=!!isRec&&!see,achieved=up&&el>=GOAL,urgent=!isRec&&left<=3;
+  const shown=up?fmt(Math.floor(el)):fmt(Math.ceil(left));
+  if(shown!==lastShown){lastShown=shown;$('#clock').textContent=shown;$('#tClock').textContent=shown}
+  fg.style.strokeDashoffset=CIRC*(1-prog);
+  if(fl){const pct=see?prog:(up?Math.min(1,el/GOAL):Math.max(0,left/sec));fl.style.width=(pct*100).toFixed(2)+'%';fl.style.opacity=(see&&prog<=0.025)?'0':'1'}
+  const st=achieved?'done':urgent?'urgent':isRec?'rec':'prep';
+  if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('urgent',urgent)}}
+  const c=!isRec?'생각 시간 · 10초 제한':see?('SeeReal '+(cur.mode||15)+'초'):achieved?'1분 달성! 계속 말해도 좋아':'말하기 · 목표 1:00';
+  if(c!==lastCap){lastCap=c;if(cap)cap.textContent=c}
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
@@ -9346,6 +9357,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v196State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),rows:rows.map(r=>{const k=r.querySelector('.ckko'),cs=k?getComputedStyle(k):null;return {txt:r.querySelector('.cksent').innerText,ko:k?k.innerText:null,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText),koStyle:k?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color,mark:!!k.closest('mark.dhl'),pill:getComputedStyle(k).borderRadius}:null}}),head:$('#fbH').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
   v196Tr(list){return (list||[]).map(s=>[s,koSentenceTr(s)])},
   v196Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const pk=g.querySelector('p.corrko'),cs=pk?getComputedStyle(pk):null;return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,corrKo:pk?pk.innerText:null,corrKoStyle:cs?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color}:null,overflow:document.documentElement.scrollWidth-innerWidth}},
+  // v197 QA: 질문 강조(아이브로우·질문 폰트)와 타이머 알약 상태(캡션·숫자·막대·달성/임박)
+  v197State(){const t=$('#tPill'),cap=$('#tCap'),ck=$('#tClock'),fl=$('#tFill'),bar=t?t.querySelector('.tbar'):null,sh=$('#sHead'),sq=$('#sq'),rs=e=>e?getComputedStyle(e):null,tcs=rs(t),ccs=rs(cap),bcs=rs(ck),scs=rs(sh),qcs=rs(sq),fcs=rs(fl),w=e=>e?Math.round(e.getBoundingClientRect().width):0;return {open:!$('#session').hidden,phase:phase,cls:$('#session').className,pillCls:t?t.className:null,cap:cap?cap.textContent:null,clock:ck?ck.textContent:null,fillPct:fl?+parseFloat(fl.style.width||'0').toFixed(1):null,fillPx:w(fl),barPx:w(bar),fillBg:fcs?fcs.backgroundColor:null,pillBg:tcs?tcs.backgroundColor:null,pillShadow:tcs?tcs.boxShadow:null,capColor:ccs?ccs.color:null,clockColor:bcs?bcs.color:null,head:sh?sh.textContent:null,headStyle:scs?{fs:scs.fontSize,fw:scs.fontWeight,ls:scs.letterSpacing,color:scs.color}:null,q:sq?sq.textContent:null,qStyle:qcs?{fs:qcs.fontSize,fw:qcs.fontWeight,lh:qcs.lineHeight,color:qcs.color,opacity:qcs.opacity}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:document.querySelector('#session').scrollHeight-document.querySelector('#session').clientHeight}},
   v195Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const d=g.querySelector('details.origdet');return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,mks:[...g.querySelectorAll('p.corrhl mark.dhl')].map(m=>m.innerText),bfx:[...g.querySelectorAll('.bfx')].map(x=>x.innerText),detOpen:d?d.open:null,detTxt:d?d.innerText.slice(0,200):null,pr:g.querySelector('.pr')?g.querySelector('.pr').innerText:null,fixlist:(g.querySelector('.fixlist')||{}).innerText||null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v193Archive(){const oldTs=Date.now()-26*3600e3,dk=key(new Date(oldTs));return (async()=>{const blob=await dbgSrBlob();const tk=dbgSrTake(oldTs);const s={id:'v193-arch-1',date:dk,ts:oldTs,kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:15,srSrc:'live',srVoice:'ai',prompts:[],words:attWords(tk),noCert:false,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);await new Promise(r=>setTimeout(r,150));const fresh=pruneExpiredSr();const alive=isSrAlive(s),stillIn=sessions.some(x=>x.id===s.id),inFeed=srLogAll().some(c=>c.id===s.id),inToday=srTodayAll().some(x=>x.id===s.id);const all=await idb.all();const inIdb=all.some(x=>x.id===s.id);pickDay(dk);await new Promise(r=>setTimeout(r,500));const sd=$('#secDay'),grp=sd.querySelector('.srgrp');return {dk,fresh,alive,stillIn,inIdb,inFeed,inToday,hasGrp:!!grp,badge:sd?$('#sdState').innerText.trim():null,lb:grp?grp.querySelector('.srg-tx .lb').textContent:null,keep:grp?(grp.querySelector('.srg-keep')||{}).textContent||'':null,img:grp&&grp.querySelector('.srg-solo img')?{blob:/^blob:/.test(grp.querySelector('.srg-solo img').src),nat:grp.querySelector('.srg-solo img').naturalWidth}:null,body:grp?grp.querySelector('.att-body').innerText:null,fixlist:grp?(grp.querySelector('.fixlist')||{}).innerText:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
@@ -12580,6 +12593,72 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 .recap .fix p.corrko{margin:6px 0 0;font-size:12.5px;line-height:1.55;font-weight:400;color:#6B7280;word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:360px){#cakeRows .ckko{font-size:12px}}
 .recap .blk p.pr{margin-top:4px}
+</style>
+<style>
+/* ==========================================================================
+   v197 (2026-12-21, 은진님 #6417) — 녹음 화면 질문 강조 + 생각(10초 리밋)/말하기(1:00 목표) 타이머 시각 구분
+   — "Talk it out." 은 작은 아이브로우 태그라인으로 내리고, 영어 질문(#sq)을 23~25px·800 으로 키운다
+   — 생각 시간: 흰 알약에서 잉크색 막대가 100%→0% 로 줄어드는 10초 리밋, 캡션 "생각 시간 · 10초 제한",
+     마지막 3초는 토마토색으로 급해진다
+   — 말하기: 0:00부터 1:00 목표까지 경과 시간이 차오르고 라임 막대가 왼쪽부터 채워진다 (캡션 "말하기 · 목표 1:00")
+   — 1:00 달성+ (보너스 연장 구간): 알약 전체가 Electric Lime #D7F75B 로 빛나고 "1분 달성! 계속 말해도 좋아"
+   팔레트: Cobalt #2453D6 · Ink #141824 · Electric Lime #D7F75B · Tomato #E2462B
+   ========================================================================== */
+
+/* ---- 1) 질문이 주인공: 작은 아이브로우 + 크고 굵은 영어 질문 ---- */
+#session .tfig{--rw:184px;--rh:359px;height:calc(var(--rh) + 48px)}
+#session.thinking .tfig{height:calc(var(--rh) + 48px)}
+#session .shl{margin:10px 0 0;text-align:center;font:700 13px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.74);opacity:1}
+#session .shl em{color:#D8F878}
+#session .sq{margin:8px 2px 0;font:800 clamp(22px,5.6vw,24px)/1.32 Pretendard,sans-serif;letter-spacing:-.02em;color:#fff!important;opacity:1!important;text-wrap:balance;word-break:keep-all;text-align:center;text-shadow:0 1px 0 rgba(8,22,68,.14)}
+
+/* ---- 2) 타이머 알약: 위 작은 캡션 + 큰 숫자 + 아래 진행 막대 ---- */
+#session .tpill{top:calc(var(--rh) - 18px);width:216px;height:68px;padding:4px 0 0;border:3px solid #141824;border-radius:999px;background:#fff;box-shadow:0 4px 0 #141824;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#141824;z-index:3;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
+#session.thinking .tpill{top:calc(var(--rh) - 18px)}
+#session .tpill .tcap{position:relative;z-index:1;font:800 10px/1 Pretendard,sans-serif;letter-spacing:.01em;color:#5A6478;white-space:nowrap;transition:color .2s ease}
+#session .tpill b{position:relative;z-index:1;font:900 34px/1 "Unbounded",sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;transition:color .2s ease}
+#session .tpill .tbar{position:absolute;left:14px;right:14px;bottom:4px;height:5px;border-radius:999px;background:#E4EAF8;overflow:hidden;z-index:1}
+#session .tpill #tFill{position:relative;display:block;left:auto;right:auto;top:auto;bottom:auto;width:0;height:100%;max-width:none;border-radius:999px;background:#141824;opacity:1;transition:background .25s ease}
+
+/* 2a) 생각 시간: 줄어드는 10초 리밋(잉크 막대), 마지막 3초는 토마토색으로 급해짐 */
+#session .tpill.urgent .tcap{color:#E2462B}
+#session .tpill.urgent b{color:#E2462B}
+#session .tpill.urgent #tFill{background:#E2462B}
+#session .tpill.urgent{animation:tgUrg .5s ease-in-out infinite alternate}
+@keyframes tgUrg{from{box-shadow:0 4px 0 #141824}to{box-shadow:0 4px 0 #141824,0 0 0 4px rgba(226,70,43,.28)}}
+
+/* 2b) 말하기: 1:00 목표까지 라임 막대가 왼쪽부터 차오름 */
+#session.recording .tpill .tcap{color:#2453D6}
+#session.recording .tpill #tFill{background:#D8F878}
+#session.recording .tpill:not(.done) #tFill{box-shadow:inset 0 0 0 1px rgba(20,24,36,.28)}
+
+/* 2c) 1:00 달성+ (보너스 연장 구간): 알약 전체가 Electric Lime 으로 빛남 */
+#session .tpill.done{background:#D7F75B;border-color:#141824;box-shadow:0 0 0 4px rgba(215,247,91,.42),0 0 22px 4px rgba(215,247,91,.5),0 4px 0 #141824;animation:tgDone 1.15s ease-in-out infinite alternate}
+#session .tpill.done .tcap{color:#141824}
+#session .tpill.done b{color:#141824}
+#session .tpill.done .tbar{background:rgba(20,24,36,.16)}
+#session .tpill.done #tFill{background:#141824;box-shadow:none}
+@keyframes tgDone{from{box-shadow:0 0 0 3px rgba(215,247,91,.32),0 0 16px 2px rgba(215,247,91,.35),0 4px 0 #141824}to{box-shadow:0 0 0 6px rgba(215,247,91,.5),0 0 28px 7px rgba(215,247,91,.6),0 4px 0 #141824}}
+
+/* 사진(SeeReal·사진 일기) 화면의 이름표 타이머는 작은 알약 그대로 */
+#session .sact{margin-top:10px}
+#session .kwbox{margin-top:10px}
+#session .sph:not([hidden])~.tfig .tpill{width:196px;height:60px;padding-top:3px}
+#session .sph:not([hidden])~.tfig .tpill b{font-size:28px}
+#session .sph:not([hidden])~.tfig .tpill .tbar{bottom:4px;height:4px}
+
+@media (max-width:360px){
+ #session .tfig{--rw:166px;--rh:324px}
+ #session .shl{font-size:12px}
+ #session .sq{font-size:21px}
+ #session .tpill{width:204px;height:66px}
+ #session .tpill b{font-size:32px}
+ #session .tpill .tcap{font-size:9.5px}
+}
+@media (max-width:344px){
+ #session .tfig{--rw:148px;--rh:289px}
+}
+@media (prefers-reduced-motion:reduce){#session .tpill.urgent,#session .tpill.done{animation:none!important}}
 </style>
 </body>
 </html>

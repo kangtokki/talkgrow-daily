@@ -824,3 +824,20 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **검증(로컬 Playwright 390×844, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 홈·피드백·달력·탭 4개(`words`·`feed`·`my`·`home`) 넘침 0. `v195FbAi` 두 행에 `편의점에서 이것들을 먹으려고 해!`·`이 두 라면 조합이 진짜 최고야—다음에 꼭 섞어서 먹어보길 강추해.`(12.5px·400·rgb(107,114,128)·`mark` 아님·알약 아님), 재생 중 `.w.on`과 `.ckko` 공존. 규칙 교정 `v195FbRule` → `어제 회사에 갔고 정말 지루해.` · `친구랑 그것에 대해 이야기해.`, koMix `v193Fb` → `안녕, 일주일 동안 회사에 안 갈 거야, 왜냐하면 연차가 많이 남았어.`, 달력 `v193Archive` → `p.corrko` 두 문장. `v196Tr` 30문장 표본에서 흔한 말틀은 자연스럽게 번역하고 모르는 문장은 빈 값. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` 9/9.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844, 앱 커밋 `74fe432`): GitHub Pages build `built`, 라이브 `sw.js` `tgdaily-v196`, 콘솔·페이지·HTTP 오류 0, 홈·피드백·달력·탭 4개 넘침 0. AI 피드백 화면·규칙 교정·koMix·달력 상세 번역 줄 확인. 스크린샷 `downloads/talkgrow-v53-cake-ko-trans.png`.
 - `sw.js` `VERSION = 'tgdaily-v196'`.
+
+---
+
+## v197 (2026-12-21, 은진님 #6395·#6417 — 토끼 누끼 외곽 정리 · 녹음 화면 질문 강조 · 생각/말하기 타이머 구분)
+
+- **토끼 이미지 외곽 누끼 정리 (`assets/rabbit/`)**: `base.webp`·`base-open.webp`·`base-listen.webp`·`cos-*.webp` 24종·`run-sheet.webp`에서 하얀/밝은 매트 잔여물(외곽 1~2px 반투명 헤일로 + alpha 1~8 먼지, 몸통보다 밝은 테두리)을 제거했다. 처리 스크립트는 `/workspace/scratch/bunny/defringe.py`(저장소에는 넣지 않음). 방법: alpha≥0.5 실루엣의 유클리드 거리장(SDF)을 가우시안(σ=0.85px)으로 살짝 매끈하게 → 0.6px 안쪽으로 침식하고 1.05px 폭으로 안티에일리어싱 재구성(낮은 alpha 먼지 자동 제거, 톱니 완화) → 안쪽 2px(RGB 코어)에서 바깥으로 색을 전파해 반투명 테두리 RGB를 몸통 색으로 바꿈(color decontamination). 코어(내부) 픽셀은 원본과 동일, 크기·비율 그대로(24~52KB로 원본보다 작아짐). `face/*.webp`(지금 화면에서 안 씀)·`seereal.png`는 그대로.
+- **녹음 화면 질문 강조 (#6417)**: `#session .shl`("Talk it out." / "Plan your talk.")을 30px → 13px·700·letter-spacing .02em·불투명도 .74 아이브로우 태그라인으로 내리고, `#session .sq`(영어 질문)를 19px·800 → `clamp(22px,5.6vw,24px)`·800·line-height 1.32·opacity 1·`text-wrap:balance` 로 키웠다.
+- **타이머 알약 (`#tPill`)**: `#tCap`(작은 캡션) + `#tClock` + `.tbar > #tFill` 진행 막대 구조. `tick()`이 단계별로 갱신:
+  - **생각(10초)**: `tick(PREP, record)` → 캡션 `생각 시간 · 10초 제한`, 0:10→0:00 카운트다운, 잉크 막대가 100%→0% 로 줄어듦(왼쪽 기준), 마지막 3초(`.tpill.urgent`)는 캡션·숫자·막대가 Tomato `#E2462B` + 은은한 펄스.
+  - **말하기(1:00 목표)**: `tick(cur.mode, finish, true)` → 0:00부터 경과 시간이 차오르고(`Math.floor(el)`), 캡션 `말하기 · 목표 1:00`(코발트), 라임 `#D8F878` 막대가 1:00 까지 왼쪽부터 채워짐(`el/60`).
+  - **1:00 달성+ (보너스 연장 구간, +1분 더로 2:00)**: `.tpill.done` — 알약 전체가 Electric Lime `#D7F75B`, 라임 글로우(box-shadow 펄스), 캡션 `1분 달성! 계속 말해도 좋아`, 막대는 가득 찬 잉크색.
+  - SeeReal(15/30초)은 기존처럼 남은 시간 카운트다운·라임 막대(캡션 `SeeReal 15초`), 사진(SeeReal·사진 일기) 레이아웃은 작은 알약(196×60).
+- **녹음 화면 세로 맞춤**: 질문이 커진 만큼 히어로 토끼를 190px→184px(`--rw:184px;--rh:359px`, `.tfig` 높이 `--rh + 48px`), 알약 `top: calc(var(--rh) - 18px)`·216×68, `.sact` margin-top 10px, `.kwbox` margin-top 10px, `≤360px` `--rw:166px/--rh:324px`·`≤344px` `--rw:148px/--rh:289px`. 390×844에서 세로 넘침 0(이전 24px 넘침), 360×740 넘침 78→62px.
+- **?debug=1 QA 훅**: `v197State()`(캡션·시계·막대 %·달성/긴급 클래스·pill 색·질문/아이브로우 폰트·세로 넘침).
+- **검증(로컬 Playwright 390×844·360×740·344×720, ?debug=1)**: 콘솔·페이지·HTTP 오류 0. 생각 10초: 캡션 `생각 시간 · 10초 제한`·0:07·막대 69.8%(잉크 `rgb(20,24,36)`), 마지막 3초 urgent(토마토 `rgb(226,70,43)`·펄스 링). 말하기: 0:17·29.3%·라임 막대(`rgb(216,248,120)`)·`말하기 · 목표 1:00`, 0:30 50.8%. 연장 후 1:07: `.tpill.done`·배경 `rgb(215,247,91)`·캡션 `1분 달성! 계속 말해도 좋아`·막대 100%. 실제 흐름(가짜 마이크로 시작→바로 말하기→+1분 더)에서도 같은 전환, 취소 정상. 질문 22px·800·lh 29.04px, 아이브로우 13px·700. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` PASS 9/9.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844, 앱 커밋 `COMMIT_HASH`): GitHub Pages build `built`, 라이브 `sw.js` `tgdaily-v197`, 콘솔·페이지·HTTP 오류 0, 홈·#session·탭 넘침 0. 생각/말하기(<1:00)/달성(≥1:00) 상태와 토끼 외곽 확인. 스크린샷 `downloads/talkgrow-v54-bunny-clean-edge.png` · `downloads/talkgrow-v54-rec-question-timer.png`.
+- `sw.js` `VERSION = 'tgdaily-v197'`.
