@@ -1310,7 +1310,7 @@ body{padding-bottom:80px}
      </div>
     </div>
     <div class="ckrows" id="cakeRows"></div>
-    <div class="cbar"><button class="ckall" id="corrSay" type="button" aria-label="교정본 전체 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="corrSayT">전체 듣기</span></button><span class="small" id="corrLen"></span></div>
+    <div class="cbar"><button class="ckall" id="corrSay" type="button" aria-label="교정본 전체 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="corrSayT">전체 듣기</span></button><span class="ckshad" id="corrShad" hidden></span><span class="small" id="corrLen"></span></div>
     <p class="ctext sr" id="corrText"></p>
    </div>
    <div class="ftones" id="toneRow" role="group" aria-label="피드백 다시 받기">
@@ -6240,7 +6240,7 @@ const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
 function setFv(v){st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';if(v==='orig')requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
 $('#corrSay').onclick=cakePlayAll;
-function closeDone(){pausePlayer(audio);cakeStop();$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 // v172: Step 4 — 방금 고친 문장으로 2차 도전 (직전 피드백의 핵심 수정 표현 1~2개를 힌트 메모로 붙인다)
 function retryHints(){
@@ -6276,7 +6276,7 @@ function cakeServerOk(){return !!(ttsOn()&&ds&&st.ui&&st.ui.fbUnlocked&&st.ui.fb
 function cakeStop(){cakeState.token++;cakeState.playing=-1;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}cakeClear()}
 function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w')];ws.forEach(x=>x.classList.remove('on'));let w=null;for(const x of ws){if(+x.dataset.c<=ci)w=x;else break}if(w)w.classList.add('on')}
 function renderCake(plain,phrases,kos){
- cakeStop();const box=$('#cakeRows');if(!box)return;box.textContent='';
+ cakeStop();shadowReset();const box=$('#cakeRows');if(!box)return;box.textContent='';
  const sents=cakeSents(plain);cakeState.rows=sents;
  if(!sents.length){box.append(mk('p','small ckempty','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));return}
  // v196: 문장별 잔잔한 한국어 번역 (있을 때만 조용히 한 줄) — AI 번역이 없으면 기기 번역으로
@@ -6307,14 +6307,19 @@ function renderCake(plain,phrases,kos){
   const lb=mk('button','ckloop');lb.type='button';lb.setAttribute('aria-pressed',String(cakeState.loop.has(i)));lb.setAttribute('aria-label',`${i+1}번 문장 반복 재생`);lb.title='이 문장만 반복';
   lb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/></svg>';
   lb.onclick=()=>{if(cakeState.loop.has(i)){cakeState.loop.delete(i);lb.setAttribute('aria-pressed','false')}else{cakeState.loop.add(i);lb.setAttribute('aria-pressed','true')}};
+  // v202: 1초 쉐도잉 마이크 — 탭하면 이 문장만 기기 안 음성 인식으로 따라 말하기
+  const mb=mk('button','ckmic');mb.type='button';mb.dataset.i=i;mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`);mb.setAttribute('aria-pressed','false');mb.title='1초 따라 말하기';
+  mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
+  mb.onclick=()=>shadowTap(i);
   r.append(pb,tx);
   if(klines[i]){const kk=mk('span','ckko',klines[i]);kk.lang='ko';r.append(kk)}
-  r.append(lb);box.append(r);
+  r.append(mb,lb);box.append(r);
  });
 }
 function cakeRow(i){return document.querySelector(`#cakeRows .ckrow[data-i="${i}"]`)}
 function cakePlay(i,all){
  if(!cakeRow(i))return;
+ shadowStop(false);
  try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}
  const tok=++cakeState.token;cakeState.all=!!all;cakeState.playing=i;
  cakeStep(i,all,tok);
@@ -6368,6 +6373,108 @@ cakeSpeedCtl=initSpeedStepper($('#cakeSpeed'),rate=>{
  if(cakeState.playing>=0){const i=cakeState.playing,all=cakeState.all;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}const tok=++cakeState.token;cakeState.all=all;cakeStep(i,all,tok)}
 });
 function cakePlayAll(){if(cakeState.playing>=0&&cakeState.all){cakeStop();return}if(cakeState.rows.length)cakePlay(0,true)}
+
+// ================= v202: 1초 문장 쉐도잉 마이크 (기기 안 단어 매칭만 · 서버 저장 0) =================
+// 영문 기능어를 뺀 내용어 중 65% 이상을 말하면 통과. 음성은 어디에도 업로드·저장하지 않는다.
+const SHADOW_STOP=new Set(['a','an','the','i','im','you','youre','he','she','it','its','we','were','they','me','him','her','us','them','my','your','his','our','their','this','that','these','those','is','am','are','was','be','been','being','do','does','did','have','has','had','will','would','can','could','should','shall','may','might','must','to','of','in','on','at','for','with','from','by','as','and','or','but','so','if','than','then','there','heres','what','when','where','who','whom','which','how','why','not','no','yes','just','very','too','also','about','up','out','off','over','into','again','some','any','all','more','most','one','let','lets','dont','cant','wont','isnt','arent','wasnt','didnt','doesnt','havent','hasnt','thats','theres']);
+const SHADOW_PASS=0.65;
+const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),passed:new Set(),timer:null};
+function shadowNorm(w){return String(w||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[^a-z']/g,'').replace(/'/g,'')}
+function shadowStem(w){w=shadowNorm(w);if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';if(w.length>4&&/(es|ed)$/.test(w))return w.replace(/(es|ed)$/,'');if(w.length>3&&/s$/.test(w))return w.slice(0,-1);if(w.length>4&&/ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/d$/.test(w))return w.slice(0,-1);if(w.length>4&&/e$/.test(w))return w.slice(0,-1);return w}
+function shadowEq(a,b){const x=shadowNorm(a),y=shadowNorm(b);if(!x||!y)return false;if(x===y)return true;const sx=shadowStem(x),sy=shadowStem(y);return sx===sy&&sx.length>=3}
+function shadowTokens(text){const out=[],re=/[A-Za-z0-9']+/g;let m;while((m=re.exec(text))){const w=m[0],n=shadowNorm(w);if(n)out.push({w,a:m.index,b:m.index+w.length,n})}return out}
+function shadowRow(i){return document.querySelector(`#cakeRows .ckrow[data-i="${i}"]`)}
+function shadowChip(){
+ const chip=$('#corrShad'),n=cakeState.rows.length,p=shadowState.passed.size;
+ if(!chip)return;
+ if(p<1||!n){chip.hidden=true;chip.textContent='';return}
+ chip.hidden=false;chip.innerHTML=`따라 말하기 <b>${p}</b>/${n}`;
+}
+function shadowPaint(i){
+ const r=shadowRow(i);if(!r)return;
+ r.querySelectorAll('.cksent .w').forEach(w=>{
+  const at=+w.dataset.c,len=w.textContent.length;
+  const hit=shadowState.tok.some((t,k)=>shadowState.matched.has(k)&&t.a<at+len&&t.b>at);
+  w.classList.toggle('sm',hit);
+ });
+}
+function shadowRatio(){return shadowState.content.length?shadowState.content.filter(k=>shadowState.matched.has(k)).length/shadowState.content.length:0}
+function shadowPass(i){
+ i=+i;const r=shadowRow(i);if(!r)return false;
+ if(shadowState.i===i)shadowStop(false);
+ shadowState.passed.add(i);
+ r.classList.remove('listening');r.classList.add('passed');
+ const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.classList.add('passed');mb.setAttribute('aria-pressed','true');mb.setAttribute('aria-label',`${i+1}번 문장 따라 말하기 완료`)}
+ r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
+ shadowChip();return true;
+}
+function shadowArmSilence(i){
+ clearTimeout(shadowState.timer);
+ shadowState.timer=setTimeout(()=>{if(shadowState.i===i)shadowStop(true)},7000);
+}
+function shadowHeard(i,heard){
+ if(shadowState.i!==i)return;
+ const sp=String(heard||'').split(/[^A-Za-z0-9']+/).filter(Boolean);if(!sp.length)return;
+ shadowArmSilence(i);let added=false;
+ shadowState.tok.forEach((t,k)=>{if(shadowState.matched.has(k))return;if(sp.some(w=>shadowEq(w,t.w))){shadowState.matched.add(k);added=true}});
+ if(added)shadowPaint(i);
+ if(shadowRatio()>=SHADOW_PASS)shadowPass(i);
+}
+function shadowStart(i,sim){
+ const r=shadowRow(i);if(!r)return;
+ shadowStop(false);cakeStop();
+ // 이미 통과한 문장을 다시 누르면 새로 따라 말한다
+ shadowState.passed.delete(i);shadowChip();
+ r.classList.remove('passed');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('passed');mb.setAttribute('aria-pressed','false');mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`)}
+ const text=cakeState.rows[i]||'';shadowState.tok=shadowTokens(text);
+ let content=shadowState.tok.map((t,k)=>k).filter(k=>!SHADOW_STOP.has(shadowState.tok[k].n)&&shadowState.tok[k].n.length>1);
+ if(!content.length)content=shadowState.tok.map((t,k)=>k);
+ shadowState.content=content;shadowState.matched=new Set();shadowState.i=i;
+ shadowPaint(i);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ // 헤드리스(테스트)에서는 브라우저가 SR을 갖고 있어도 동작하지 않으므로 디버그에선 탭으로 완료하는 시뮬레이션
+ let useSim=!!sim;
+ if(!SR){if(DEBUG)useSim=true;else{toast('이 브라우저에선 음성 인식이 지원되지 않아');shadowState.i=null;return}}
+ else if(DEBUG&&/HeadlessChrome/.test(navigator.userAgent||''))useSim=true;
+ if(useSim){
+  shadowState.sim=true;r.classList.add('listening');if(mb){mb.classList.add('listening');mb.setAttribute('aria-pressed','true')}
+  shadowArmSilence(i);return;
+ }
+ try{
+  const rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=3;
+  rec.onresult=e=>{if(shadowState.i!==i)return;let heard='';for(let k=0;k<e.results.length;k++){const res=e.results[k];for(let a=0;a<res.length;a++)heard+=' '+(res[a]&&res[a].transcript||'')}shadowHeard(i,heard)};
+  rec.onerror=e=>{if(shadowState.i!==i)return;const code=e&&e.error;if(code==='not-allowed'||code==='service-not-allowed')toast('마이크 권한을 허용해 줘');shadowStop(false)};
+  rec.onend=()=>{if(shadowState.i===i&&!shadowState.sim)shadowStop(true)};
+  shadowState.rec=rec;shadowState.sim=false;
+  r.classList.add('listening');if(mb){mb.classList.add('listening');mb.setAttribute('aria-pressed','true')}
+  shadowArmSilence(i);
+  rec.start();
+ }catch(e){
+  // 시작 실패: 디버그면 탭으로 완료하는 시뮬레이션, 실사용이면 조용히 안내
+  if(DEBUG){shadowState.sim=true;r.classList.add('listening');if(mb)mb.classList.add('listening');shadowArmSilence(i)}
+  else{shadowState.i=null;toast('이 브라우저에선 음성 인식이 지원되지 않아')}
+ }
+}
+function shadowStop(finalize){
+ const i=shadowState.i;if(i==null)return;
+ clearTimeout(shadowState.timer);shadowState.timer=null;
+ if(shadowState.rec){const rec=shadowState.rec;shadowState.rec=null;try{rec.onend=null;rec.abort()}catch(e){}try{rec.onresult=null;rec.onerror=null}catch(e){}}
+ const sim=shadowState.sim;shadowState.sim=false;shadowState.i=null;
+ const r=shadowRow(i);if(!r)return;
+ r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed','false')}
+ if(finalize&&(sim||shadowRatio()>=SHADOW_PASS)){shadowPass(i);return}
+ r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
+}
+function shadowTap(i){
+ i=+i;if(!shadowRow(i))return;
+ if(shadowState.i===i){shadowStop(true);return}
+ shadowStart(i,false);
+}
+function shadowReset(){
+ shadowState.passed.clear();
+ try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;clearTimeout(shadowState.timer);
+ const chip=$('#corrShad');if(chip){chip.hidden=true;chip.textContent=''}
+}
 
 // ================= coach =================
 // 받아쓰기 글자만 보고 기기 안에서 바로 만드는 규칙 기반 피드백 (서버, API 키 없음)
@@ -10371,6 +10478,43 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const rvPlay=[...document.querySelectorAll('#review .rvacts button')].map(b=>({id:b.id,t:b.innerText.trim(),w:Math.round(b.getBoundingClientRect().width),h:Math.round(b.getBoundingClientRect().height),bg:getComputedStyle(b).backgroundColor,fs:getComputedStyle(b).fontSize}));
    return {reviewOpen:rv?!rv.hidden:false,hasTitle:!!(rv&&rv.querySelector('.dtitle')),headerText:rv&&rv.querySelector('.dtop')?rv.querySelector('.dtop').innerText.trim():null,heroTitle:rv&&(rv.querySelector('.rvhero h2')||rv.querySelector('.rvtitle'))?(rv.querySelector('.rvhero h2')||rv.querySelector('.rvtitle')).textContent:null,hasKick:!!(rv&&rv.querySelector('.rvkick')),hasSub:!!(rv&&rv.querySelector('.rvsub')),hasHint:!!(rv&&rv.querySelector('.wvhint')),hasNote:!!(rv&&rv.querySelector('.rvnote')),exampleBox:!!(rv&&rv.querySelector('.rvkoex')),hasExampleText:!!(rv&&(rv.innerText.includes('연차가 많이 남았어')||(tx&&(tx.placeholder||'').includes('연차가 많이 남았어')))),revNote:$('#revNote')?$('#revNote').textContent:null,placeholder:tx?tx.getAttribute('placeholder'):null,tx:tx?{valueLen:tx.value.length,words:(tx.value.match(/[A-Za-z']+/g)||[]).length,scrollHeight:tx.scrollHeight,clientHeight:tx.clientHeight,height:tx.style.height,overflowY:getComputedStyle(tx).overflowY,minHeight:getComputedStyle(tx).minHeight}:null,revSpeed:spd('#revSpeed'),cakeSpeed:spd('#cakeSpeed'),revBtns:rvPlay,doneHints:{wvhint:!!document.querySelector('#done .wvhint'),txNote:!!$('#txNote'),fnote:!!document.querySelector('#done .fnote'),ckkick:!!document.querySelector('#done .ckkick'),ftonesK:!!document.querySelector('#done .ftones-k'),scriptSub:!!document.querySelector('#script .ch .small')},revAudio:{t:+playerTime(revAudio).toFixed(3),dur:+playerDur(revAudio).toFixed(3),readyState:revAudio.readyState,error:revAudio.error?revAudio.error.code:0,paused:playerPaused(revAudio),rate:revAudio.playbackRate,wa:!!(revAudio._wa&&revAudio._wa.active),pending:revAudio._pendingRatio==null?null:+revAudio._pendingRatio.toFixed(4),src:(revAudio.src||'').slice(0,5)},audio:{t:+playerTime(audio).toFixed(3),dur:+playerDur(audio).toFixed(3),readyState:audio.readyState,error:audio.error?audio.error.code:0,paused:playerPaused(audio),rate:audio.playbackRate,wa:!!(audio._wa&&audio._wa.active),pending:audio._pendingRatio==null?null:+audio._pendingRatio.toFixed(4),src:(audio.src||'').slice(0,5)},revBar:rs(rb),bar:rs(bar),toast:$('#toast')?$('#toast').textContent:null,overflow:document.documentElement.scrollWidth-innerWidth};
   },
+  // v202 QA: 1초 쉐도잉 마이크 (문장별 🎤 · 단어 점등 · ✓ 통과 · 따라 말하기 N/3 카운터)
+  async v202Done(secs=30){
+   await this.v201Done(secs);
+   return this.v202ShadowState();
+  },
+  v202ShadowTap(i=0){shadowTap(i);return this.v202ShadowState()},
+  v202ShadowWord(i,text){if(shadowState.i!==i)shadowStart(i,true);shadowHeard(i,text||'');return this.v202ShadowState()},
+  v202ShadowSay(text){if(shadowState.rec&&shadowState.rec.onresult)shadowState.rec.onresult({results:[[{transcript:String(text||'')}]]});return this.v202ShadowState()},
+  v202ShadowPass(i=0){shadowPass(i);return this.v202ShadowState()},
+  v202ShadowStop(i){if(i==null)i=shadowState.i;if(i!=null&&shadowState.i===i)shadowStop(true);return this.v202ShadowState()},
+  v202ShadowReset(){shadowReset();document.querySelectorAll('#cakeRows .ckrow.passed').forEach(r=>{r.classList.remove('passed','listening');const m=r.querySelector('.ckmic');if(m){m.classList.remove('passed','listening');m.setAttribute('aria-pressed','false')}});return this.v202ShadowState()},
+  v202ShadowState(){
+   const rows=[...document.querySelectorAll('#cakeRows .ckrow')],chip=$('#corrShad');
+   const rr=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}};
+   const sr=window.SpeechRecognition||window.webkitSpeechRecognition;
+   return {
+    shSupported:!!sr,debug:!!DEBUG,doneOpen:!$('#done').hidden,
+    count:rows.length,passed:shadowState.passed.size,listening:shadowState.i,sim:shadowState.sim,hasRec:!!shadowState.rec,
+    ratio:shadowState.i!=null?Math.round(shadowRatio()*100)/100:null,
+    contentTotal:shadowState.content.length,
+    chip:{hidden:chip?chip.hidden:null,text:chip?chip.textContent:null,rect:rr(chip)},
+    cbar:rr(document.querySelector('#done .cake .cbar')),
+    rows:rows.map((r,i)=>{
+     const mic=r.querySelector('.ckmic'),sent=r.querySelector('.cksent'),ko=r.querySelector('.ckko'),cs=mic?getComputedStyle(mic):null;
+     return {i,txt:sent.innerText,order:[...r.children].map(c=>c.className.split(' ')[0]),
+      cols:getComputedStyle(r).gridTemplateColumns,mic:!!mic,micCls:mic?mic.className:null,
+      micBg:cs?cs.backgroundColor:null,micColor:cs?cs.color:null,micAnim:cs?cs.animationName:null,
+      micCheck:!!(mic&&getComputedStyle(mic.querySelector('.ic-chk')).display!=='none'),
+      micAria:mic?mic.getAttribute('aria-label'):null,micPressed:mic?mic.getAttribute('aria-pressed'):null,
+      listening:r.classList.contains('listening'),passed:r.classList.contains('passed'),
+      matched:[...r.querySelectorAll('.w.sm')].map(w=>w.textContent),
+      micRect:rr(mic),sentRect:rr(sent),koRect:rr(ko),rowRect:rr(r),rowOverflow:Math.round(r.scrollWidth-r.clientWidth)};
+    }),
+    overflow:document.documentElement.scrollWidth-innerWidth,
+    toasts:window.__toasts||null
+   };
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -13770,11 +13914,12 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 .recap .bfxwhy{margin:4px 0 0;font-size:11px;line-height:1.45;font-weight:600;color:#6B6456;word-break:keep-all}
 /* ===== v196: 교정본 문장별 잔잔한 한국어 번역 ===== */
 /* #cakeRows 문장 행을 그리드로 바꾸고, 영어 문장 아래 같은 칸에 작고 수수한 한국어 한 줄을 둔다 (강조·알약·굵게 없음) */
-#cakeRows .ckrow{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;column-gap:8px;row-gap:2px;align-items:start}
+#cakeRows .ckrow{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 34px;column-gap:6px;row-gap:2px;align-items:start}
 #cakeRows .ckplay{grid-column:1;grid-row:1}
 #cakeRows .cksent{grid-column:2;grid-row:1}
-#cakeRows .ckloop{grid-column:3;grid-row:1}
-#cakeRows .ckko{grid-column:2;grid-row:2;padding:0 4px 1px;font-size:12.5px;line-height:1.5;font-weight:400;color:#6B7280;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
+#cakeRows .ckmic{grid-column:3;grid-row:1}
+#cakeRows .ckloop{grid-column:4;grid-row:1}
+#cakeRows .ckko{grid-column:2 / -1;grid-row:2;padding:0 4px 1px;font-size:12.5px;line-height:1.5;font-weight:400;color:#6B7280;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
 .recap .fix p.corrko{margin:6px 0 0;font-size:12.5px;line-height:1.55;font-weight:400;color:#6B7280;word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:360px){#cakeRows .ckko{font-size:12px}}
 .recap .blk p.pr{margin-top:4px}
@@ -14040,6 +14185,36 @@ body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(
 #saved.seereal-done .srdone-h .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";font-size:.9em;line-height:1;vertical-align:-2px}
 #saved.seereal-done .srdone-kick{letter-spacing:.15em}
 #saved.seereal-done .srdone-badge .hvcarrot{width:19px;height:19px}
+</style>
+<style>
+/* ===== v202: 1초 쉐도잉 마이크 (문장별 🎤 · 말한 단어 라임 점등 · 통과 ✓ · 따라 말하기 N/3) =====
+   서버 저장 0 — 브라우저 SpeechRecognition 단어 매칭만 기기 안에서 한다. UI는 문장 행과 작은 카운터 하나뿐. */
+#cakeRows .ckrow{grid-template-columns:34px minmax(0,1fr) 34px 34px;column-gap:6px}
+.ckmic{grid-column:3;grid-row:1;flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #111827;background:#fff;color:#111827;box-shadow:0 2px 0 #111827;display:grid;place-items:center;padding:0;position:relative;-webkit-tap-highlight-color:transparent}
+.ckmic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ckmic .ic-chk{display:none;width:18px;height:18px;stroke-width:3}
+.ckmic:active{transform:translateY(1px)}
+.ckmic.listening{background:#EF4444;color:#fff;animation:ckmicPulse 1.05s ease-in-out infinite}
+@keyframes ckmicPulse{0%,100%{box-shadow:0 2px 0 #111827,0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 2px 0 #111827,0 0 0 7px rgba(239,68,68,0)}}
+.ckmic.passed{background:#D7F75B;color:#111827}
+.ckmic.passed .ic-mic{display:none}
+.ckmic.passed .ic-chk{display:block}
+#cakeRows .ckrow.listening{border-color:#111827;background:#FFF4F2}
+#cakeRows .cksent .w.sm{background:#D7F75B;color:#111827;font-weight:900;border-radius:5px;box-shadow:inset 0 0 0 1.5px #111827;padding:0 2px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ckrow.on .cksent .w.sm{background:#fff;box-shadow:inset 0 0 0 1.5px #111827}
+/* 하단 카운터 칩 — 1문장 이상 통과했을 때만 조용히 등장 */
+.ckshad{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;font-size:11.5px;font-weight:900;letter-spacing:-.01em;box-shadow:0 2px 0 #111827;white-space:nowrap;line-height:1}
+.ckshad b{color:#1E4EE8;font-weight:900}
+.ckshad[hidden]{display:none!important}
+#done .cake .cbar{justify-content:flex-start;flex-wrap:wrap}
+#done .cake .cbar #corrLen{margin-left:auto}
+@media (max-width:360px){
+ #cakeRows .ckrow{grid-template-columns:32px minmax(0,1fr) 32px 32px;column-gap:5px}
+ #cakeRows .ckplay,#cakeRows .ckmic,#cakeRows .ckloop{width:32px;height:32px}
+ #cakeRows .ckloop svg{width:16px;height:16px}
+ #cakeRows .ckmic svg{width:16px;height:16px}
+ .ckshad{font-size:11px;padding:0 8px;height:27px}
+}
 </style>
 </body>
 </html>
