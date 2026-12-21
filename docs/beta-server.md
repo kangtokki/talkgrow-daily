@@ -12,6 +12,7 @@
 | `supabase/migrations/20261226100000_moderation.sql` | 신고 `reports`·`report()`(3명이면 자동 숨김), 차단 `blocks`·`block_user()`·`my_blocks()`(서로 안 보임·콕 금지), 숨김 `hidden_at`, 이용 정지 `user_bans`, 운영자 `mod_queue`·`mod_action`·`mod_ban` |
 | `supabase/migrations/20261226200000_social_reads.sql` | 반응 `reactions`·`react()`·`reaction_counts()`, 친구 영어 페이지 `member_summary()` |
 | `supabase/migrations/20261226400000_cert25.sql` | 인증 기준을 앱(v199)과 같게: 1분 이상 + 25단어. 한글 어절은 한 단어로 센다 |
+| `supabase/migrations/20261226500000_match_blocks.sql` | 주간 랜덤 매칭에서 서로 차단한 사람을 다른 그룹으로 |
 | `supabase/migrations/20261226300000_ops.sql` | 운영 `ops_usage()`·`ops_alert_once()`, 수료 뱃지 표 `user_badges`·`ops_issue_cohort()` |
 | `supabase/functions/stt/` | 서버 받아쓰기 Edge Function (OpenAI `gpt-4o-mini-transcribe`, 예비 `whisper-1`). 녹음은 저장 안 함 |
 | `docs/ops.md` | 운영자 SQL 모음: 신고 처리, 정지, 사용량, 수료 뱃지 발급 |
@@ -106,7 +107,7 @@ supabase secrets set ALERT_WEBHOOK_URL=<Slack·Discord 웹후크 주소>   # 선
 ```
 
 - **서버 받아쓰기 `stt`** (2026-12-21): 아이폰은 브라우저 받아쓰기가 자주 비어서, 녹음이 끝난 뒤 녹음 파일로 받아쓴다. 기본 `gpt-4o-mini-transcribe`(1분 약 $0.003), 실패하면 `whisper-1`. 한 사람 하루 20분(`STT_USER_SECS`=1200), 서비스 하루 25시간(`STT_DAY_SECS`=90000), 이번 달 1만 분(`STT_MONTH_SECS`=600000 ≈ $30). 길이는 앱이 보낸 초와 파일 크기(128kbps 기준) 중 큰 값으로 센다. 조용한 녹음에서 모델이 지어내는 "Thank you for watching" 같은 말은 버린다. 질문과 "한국어 단어는 한글로" 안내를 힌트로 보낸다. 앱 끄기: `config.js` `sttEnabled:false`.
-- **신고·차단** (앱스토어 UGC 필수): 신고는 하루 20건, 같은 글은 한 건. 서로 다른 3명이 신고하면 운영자 확인 전까지 자동 숨김. 운영자는 24시간 안에 `docs/ops.md`대로 처리한다(`usage` 경고가 12시간 넘은 신고를 알려 준다). 차단은 양쪽 모두 글·시리얼로그·프로필·반응·뱃지가 안 보이고 콕도 막힌다. 남은 것: 차단한 사람끼리 주간 랜덤 매칭에서 빼기(지금은 같은 그룹이 될 수 있다).
+- **신고·차단** (앱스토어 UGC 필수): 신고는 하루 20건, 같은 글은 한 건. 서로 다른 3명이 신고하면 운영자 확인 전까지 자동 숨김. 운영자는 24시간 안에 `docs/ops.md`대로 처리한다(`usage` 경고가 12시간 넘은 신고를 알려 준다). 차단은 양쪽 모두 글·시리얼로그·프로필·반응·뱃지가 안 보이고 콕도 막힌다. 주간 랜덤 매칭도 차단한 사람끼리는 같은 그룹에 넣지 않는다(`20261226500000_match_blocks.sql`: 무작위로 다시 섞거나 그룹을 하나 늘려 2명 이상 유지, 정말 안 되면 남는 사람만 혼자 그룹).
 
 - **읽어주기 `tts-proxy`** (v176): 기본은 Google Cloud Text-to-Speech WaveNet(무료 월 400만 자), 목소리 여자 `en-US-Wavenet-F` / 남자 `en-US-Wavenet-D`. 서비스 전체 이번 달 새 글자가 `TTS_MONTH_CHARS`(기본 380만)를 넘으면 429 `month` → 앱은 그달 기기 목소리. OpenAI로 바꾸려면 `TTS_PROVIDER=openai` + `OPENAI_API_KEY`. Google 키 만들기: Google Cloud 콘솔 → 새 프로젝트 → Text-to-Speech API 사용 → 결제 계정 연결(무료 한도 안이면 0원) → 사용자 인증 정보 → API 키 → 'API 제한'에서 Cloud Text-to-Speech API만 선택.
 - **이전 설명(OpenAI)**: 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
