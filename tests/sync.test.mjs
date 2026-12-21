@@ -88,6 +88,7 @@ test('push: 세션·파일·상태를 올리고, 바뀐 것만 다시 올린다'
 });
 
 test('push: 이 기기에서 지운 세션은 서버에서도 지운다', async () => {
+  await S.pull(); // 한 번은 서버와 합친 뒤라야 지운다 (안전장치)
   await put(A, [{ id: 's2', __del: true }]);
   const r = await S.push();
   assert.equal(r.deleted, 1);
@@ -133,5 +134,42 @@ test('push: 다른 기기가 더 많은 기록으로 나중에 올린 상태는 
 test('익명(로그인 전)이면 아무것도 안 올린다', async () => {
   user = { id: 'G', is_anonymous: true };
   await assert.rejects(S.push(), (e) => e.reason === 'guest');
+  user = { id: 'U1', is_anonymous: false };
+});
+
+test('push: 기기 저장소가 비워진 것처럼 많이 사라지면 서버 백업을 지우지 않는다', async () => {
+  const C = device(); C.use();
+  user = { id: 'U9', is_anonymous: false };
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: 'm' + i, date: '2026-12-20', takes: [{ text: 'x' + i }] }));
+  await put(C, many);
+  await S.pull();
+  assert.equal((await S.push()).uploaded, 12);
+  await put(C, many.slice(0, 11).map((x) => ({ id: x.id, __del: true }))); // 12개 중 11개가 한꺼번에 사라짐
+  const r = await S.push();
+  assert.equal(r.deleted, 0);
+  assert.equal(r.deleteHold, 11);
+  assert.equal(server.tables.session_backups.filter((x) => x.user_id === 'U9').length, 12, '서버 백업은 그대로');
+  assert.equal(S.status().needPull, true);
+  await S.pull();
+  assert.equal((await all(C)).length, 12, '다음 pull이 되살린다');
+  user = { id: 'U1', is_anonymous: false };
+});
+
+test('push: 한 세션이 실패해도 나머지는 올리고, 실패한 것은 나중에 다시', async () => {
+  const D = device(); D.use();
+  user = { id: 'U7', is_anonymous: false };
+  await put(D, [{ id: 'ok1', date: '2026-12-20', takes: [{ text: 'a' }] }, { id: 'bad', date: '2026-12-20', takes: [{ text: 'b', blob: audio('zz') }] },
+    { id: 'ok2', date: '2026-12-20', takes: [{ text: 'c' }] }]);
+  const realFrom = sb.storage.from;
+  sb.storage.from = (b) => ({ ...realFrom(b), upload: async (p, blob) => (p.includes('/bad/') ? { data: null, error: { message: 'Payload too large' }, status: 413 } : realFrom(b).upload(p, blob)) });
+  const r1 = await S.push();
+  assert.deepEqual([r1.uploaded, r1.failed], [2, 1]);
+  assert.equal(S.status().pending, 1);
+  const r2 = await S.push();
+  assert.deepEqual([r2.uploaded, r2.failed, r2.waiting], [0, 0, 1], '실패한 것은 기다렸다가 (매번 막지 않음)');
+  sb.storage.from = realFrom;
+  const r3 = await S.retryNow();
+  assert.deepEqual([r3.uploaded, r3.failed], [1, 0], '지금 다시 하면 올라간다');
+  assert.equal(S.status().pending, 0);
   user = { id: 'U1', is_anonymous: false };
 });

@@ -202,7 +202,7 @@
       const t = el('div'); t.append(el('b', null, u.name || u.email || '로그인됨'), el('small', null, (u.provider === 'apple' ? 'Apple' : 'Google') + ' 계정 · 기록이 자동으로 백업돼'));
       me.append(t); box.append(me);
       const sync = el('button', 'tga-b tga-google', '지금 백업하기'); sync.type = 'button';
-      sync.onclick = async () => { sync.disabled = true; msg.textContent = '백업하는 중…'; try { const r = await window.TGSYNC.push(); msg.textContent = `백업 완료 · 기록 ${r.sessions}개`; } catch (e) { msg.textContent = '백업 실패 · 잠시 뒤 다시'; } sync.disabled = false; };
+      sync.onclick = async () => { sync.disabled = true; msg.textContent = '백업하는 중…'; try { const S = window.TGSYNC; const r = await (S.retryNow ? S.retryNow() : S.push()); msg.textContent = r.failed ? `기록 ${r.sessions}개 중 ${r.failed}개는 아직 못 올렸어 · 자동으로 다시 할게` : r.deleteHold ? `백업 완료 · 기록 ${r.sessions}개 (기기 기록이 많이 비어 서버 기록은 그대로 뒀어)` : `백업 완료 · 기록 ${r.sessions}개`; } catch (e) { msg.textContent = e && e.reason === 'offline' ? '인터넷이 연결되면 자동으로 백업할게' : '백업 실패 · 잠시 뒤 자동으로 다시 할게'; } sync.disabled = false; };
       const out = el('button', 'tga-l', '로그아웃 (이 기기 기록은 남아)'); out.type = 'button';
       out.onclick = async () => { await signOut(); close(); location.reload(); };
       const del = el('button', 'tga-l danger', '계정 삭제'); del.type = 'button';

@@ -10,10 +10,14 @@ create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- 실제 Supabase의 auth.jwt(): 익명 계정이면 is_anonymous = true (테스트는 request.jwt.claim.is_anonymous로 흉내)
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select jsonb_build_object('sub', nullif(current_setting('request.jwt.claim.sub', true), ''),
+    'is_anonymous', coalesce(nullif(current_setting('request.jwt.claim.is_anonymous', true), '')::boolean, false)) $$;
 grant usage on schema auth to anon, authenticated, service_role;
 create schema if not exists storage;
 create table if not exists storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, owner uuid default auth.uid());
+create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, owner uuid default auth.uid(), created_at timestamptz not null default now());
 create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 alter table storage.objects enable row level security;

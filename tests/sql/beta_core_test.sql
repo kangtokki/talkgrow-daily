@@ -9,12 +9,13 @@ insert into auth.users (id) values (:'u1'), (:'u2'), (:'u3');
 -- ───── 데일리 1분 말하기 · 당근 ─────
 set role authenticated; set request.jwt.claim.sub = :'u1';
 insert into profiles (user_id, nickname) values (:'u1', 'EJ');
-insert into daily_talks (client_id, mode, secs, words, day) values ('s1', 60, 60, 20, '2020-01-01');
+insert into daily_talks (client_id, mode, secs, words, transcript, day) values ('s1', 60, 60, 99, repeat('word ', 20), '2020-01-01');
+select tg_assert((select words from daily_talks where client_id = 's1') = 20, '단어 수는 서버가 받아쓰기에서 센다 (보낸 99 무시)');
 select tg_assert((select day from daily_talks where client_id = 's1') = tg_today(), '날짜는 서버가 정한다 (지난 날짜로 못 넣음)');
 select tg_assert((my_carrots()->>'balance')::int = 1, '1분 인증 → 당근 1');
-insert into daily_talks (client_id, mode, secs, words) values ('s2', 120, 118, 40);
+insert into daily_talks (client_id, mode, secs, words, transcript) values ('s2', 120, 118, 40, repeat('word ', 40));
 select tg_assert((my_carrots()->>'balance')::int = 2, '같은 날 2분 → 그날 당근 2 (하루 한 줄)');
-insert into daily_talks (client_id, mode, secs, words) values ('s3', 60, 60, 5);
+insert into daily_talks (client_id, mode, secs, words, transcript) values ('s3', 60, 60, 50, repeat('word ', 5));
 select tg_assert((select certified from daily_talks where client_id = 's3') = false, '15단어 미만은 인증 아님');
 reset role; select tg_assert(tg_done(:'u1', tg_today()), 'tg_done = 오늘 인증'); set role authenticated;
 do $$ begin
@@ -30,7 +31,8 @@ select tg_assert((select count(*) from daily_talks) = 1, 'shared=true면 보인�
 
 -- ───── 시리얼로그 · 하루 5장 · 장마다 당근 ─────
 set request.jwt.claim.sub = :'u1';
-insert into seereal_logs (client_id, voice, src, photo_path) values ('sr1', 'mine', 'live', :'u1' || '/sr1.webp');
+insert into storage.objects (bucket_id, name) values ('seereal', :'u1' || '/sr1-voice.webm');
+insert into seereal_logs (client_id, voice, src, photo_path, audio_path) values ('sr1', 'mine', 'live', :'u1' || '/sr1.webp', :'u1' || '/sr1-voice.webm');
 insert into seereal_logs (client_id) select 'sr' || g from generate_series(2, 5) g;
 select tg_assert((my_carrots()->>'balance')::int = 2 + 5 + 1, '시리얼로그 5장 +5, 내 목소리 보너스 +1');
 do $$ begin
@@ -45,7 +47,7 @@ select tg_assert((select count(*) from seereal_logs) = 5, '공개 시리얼로�
 
 -- 2장을 25시간 전으로 돌린다 (테스트용으로 트리거를 끈다)
 reset role; set session_replication_role = replica;
-update seereal_logs set created_at = now() - interval '25 hours', expires_at = now() - interval '1 hour' where client_id in ('sr1', 'sr2');
+update seereal_logs set created_at = now() - interval '9 days', expires_at = now() - interval '8 days' where client_id in ('sr1', 'sr2'); -- 백업이 없으면 7일 지난 것만 정리
 set session_replication_role = origin;
 insert into storage.objects (bucket_id, name, owner) values ('seereal', :'u1' || '/sr1.webp', :'u1'), ('seereal', :'u1' || '/sr3.webp', :'u1');
 update seereal_logs set photo_path = :'u1' || '/sr3.webp' where client_id = 'sr3';
@@ -142,7 +144,7 @@ select tg_assert((select count(*) from nudges) = 1, 'u2는 받은 콕을 본다'
 
 reset role; set role service_role;
 -- 오늘 정산: u1 done, u2 rest(이미 있음), u3 → auto
-select tg_assert(challenge_settle(tg_today()) = jsonb_build_object('day', tg_today(), 'done', 1, 'auto', 1, 'fail', 0), '정산: done 1 · auto 1');
+select tg_assert(challenge_settle(tg_today()) = jsonb_build_object('day', tg_today(), 'done', 1, 'auto', 1, 'fail', 0, 'quest', 0), '정산: done 1 · auto 1 · u3가 놓쳐서 전원 퀘스트 없음');
 select tg_assert((challenge_settle(tg_today())->>'auto')::int = 0, '정산 두 번 해도 그대로');
 reset role;
 -- u3가 이번 주 쉬기 2번을 다 쓴 상태에서 다른 날 놓치면 fail

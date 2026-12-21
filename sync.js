@@ -16,7 +16,13 @@
   const DB = DEBUG ? 'tgdaily-debug' : 'tgdaily';
   const META = DEBUG ? 'tgdaily-sync-debug' : 'tgdaily-sync';
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
-  const must = ({ data, error }) => { if (error) throw fail(String(error.message || 'failed'), { cause: error }); return data; };
+  const must = ({ data, error, status }) => { if (error) throw fail(String(error.message || 'failed'), { cause: error, status }); return data; };
+  // 실패 분류: 잠깐 끊긴 것은 곧 다시, 서버가 거절한 것(한도·경로·너무 큼)은 하루 뒤에 다시 (매번 막히지 않게)
+  const HARD = /backup_limit|bad_path|check constraint|violates|payload too large|too large|mime|invalid|413|415/i;
+  const isHard = (e) => !!e && (HARD.test(String(e.message || '')) || [400, 403, 413, 415, 422].includes(Number(e.status)));
+  const MIN = 60 * 1000, DAY = 24 * 60 * MIN;
+  // 한 번에 지우는 세션이 이보다 많으면 지우지 않고 멈춘다 (기기 저장소가 비워진 것일 수 있다)
+  const DELETE_MAX = 5, DELETE_RATIO = 0.2;
   const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   // ── 저장소 (앱과 같은 DB·키) ──
@@ -68,39 +74,59 @@
   async function doPush() {
     const { sb, uid } = await ctx();
     const m = meta();
-    if (m.uid !== uid) { m.uid = uid; m.sigs = {}; m.stateHash = null; }
+    if (m.uid !== uid) { m.uid = uid; m.sigs = {}; m.stateHash = null; m.fail = {}; }
     m.sigs = m.sigs || {};
+    m.fail = m.fail || {};
     const all = (await idbAll()).filter(s => s && s.kind !== 'srdraft');
-    let up = 0, del = 0;
+    let up = 0, del = 0, failed = 0, waiting = 0, lastErr = null;
+    const now = Date.now();
     for (const s of all) {
       if (!s || s.id == null) continue;
       const sig = sigOf(s);
-      if (m.sigs[s.id] === sig) continue;
-      const files = [];
-      const base = `${uid}/${safeId(s.id)}`;
-      for (let i = 0; i < (s.takes || []).length; i++) {
-        const t = s.takes[i];
-        if (!t || !t.blob) continue;
-        const mime = t.mime || t.blob.type || 'audio/webm', path = `${base}/t${i}.${extOf(mime, 'webm')}`;
-        must(await sb.storage.from('backup').upload(path, t.blob, { upsert: true, contentType: mime }));
-        files.push({ take: i, path, mime });
+      if (m.sigs[s.id] === sig) { delete m.fail[s.id]; continue; }
+      const f0 = m.fail[s.id];
+      if (f0 && f0.sig === sig && f0.next > now) { waiting++; continue; } // 실패한 것은 기다렸다가 다시
+      try {
+        const files = [];
+        const base = `${uid}/${safeId(s.id)}`;
+        for (let i = 0; i < (s.takes || []).length; i++) {
+          const t = s.takes[i];
+          if (!t || !t.blob) continue;
+          const mime = t.mime || t.blob.type || 'audio/webm', path = `${base}/t${i}.${extOf(mime, 'webm')}`;
+          must(await sb.storage.from('backup').upload(path, t.blob, { upsert: true, contentType: mime }));
+          files.push({ take: i, path, mime });
+        }
+        if (s.photo) {
+          const mime = s.photo.type || 'image/webp', path = `${base}/photo.${extOf(mime, 'webp')}`;
+          must(await sb.storage.from('backup').upload(path, s.photo, { upsert: true, contentType: mime }));
+          files.push({ take: 'photo', path, mime });
+        }
+        must(await sb.from('session_backups').upsert({
+          user_id: uid, client_id: String(s.id), kind: kindOf(s), date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : todayKey(),
+          meta: strip(s), files, sig, updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id,client_id' }));
+        m.sigs[s.id] = sig; up++; delete m.fail[s.id];
+        saveMeta(m); // 중간에 끊겨도 올린 만큼은 기억
+      } catch (e) {
+        // 연결이 끊긴 것이면 나머지도 안 될 테니 여기서 멈추고 통째로 다시 (자동 재시도가 이어 간다)
+        if (e && e.reason === 'offline') throw e;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) throw fail('offline', { cause: e });
+        const n = ((f0 && f0.sig === sig && f0.n) || 0) + 1;
+        const wait = isHard(e) && n >= 3 ? DAY : Math.min(6 * 60 * MIN, MIN * 2 ** Math.min(n, 8));
+        m.fail[s.id] = { sig, n, next: Date.now() + wait, reason: String((e && e.message) || e).slice(0, 120) };
+        failed++; lastErr = e; saveMeta(m);
       }
-      if (s.photo) {
-        const mime = s.photo.type || 'image/webp', path = `${base}/photo.${extOf(mime, 'webp')}`;
-        must(await sb.storage.from('backup').upload(path, s.photo, { upsert: true, contentType: mime }));
-        files.push({ take: 'photo', path, mime });
-      }
-      must(await sb.from('session_backups').upsert({
-        user_id: uid, client_id: String(s.id), kind: kindOf(s), date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : todayKey(),
-        meta: strip(s), files, sig, updated_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,client_id' }));
-      m.sigs[s.id] = sig; up++;
-      saveMeta(m); // 중간에 끊겨도 올린 만큼은 기억
     }
     // 이 기기에서 지운 세션(시리얼로그 24시간 만료 포함)은 서버에서도 지운다
     const here = new Set(all.map((s) => String(s.id)));
     const gone = Object.keys(m.sigs).filter((id) => !here.has(String(id)));
-    if (gone.length) {
+    const known = Object.keys(m.sigs).length;
+    // 안전장치: 이 계정으로 한 번도 내려받지 않았거나, 기기에 기록이 하나도 없거나, 한꺼번에 많이 사라졌으면
+    // (브라우저가 저장소를 비운 경우) 서버 백업을 지우지 않는다. 다음 pull이 되살린다.
+    const holdDelete = gone.length && (!m.lastPull || all.length === 0 || (gone.length > DELETE_MAX && gone.length > known * DELETE_RATIO));
+    m.deleteHold = holdDelete ? gone.length : 0;
+    if (holdDelete) m.needPull = true;
+    if (gone.length && !holdDelete) {
       for (let i = 0; i < gone.length; i += 100) {
         const part = gone.slice(i, i + 100);
         const rows = must(await sb.from('session_backups').delete().eq('user_id', uid).in('client_id', part).select('files')) || [];
@@ -134,13 +160,14 @@
         try {
           if (kindOf(s) === 'talk' && s.date === today) { await window.TGAPI.talks.save(s, { uploadAudio: false }); m.social[s.id] = today; }
           else if (kindOf(s) === 'seereal' && s.date === today) { await window.TGAPI.seereal.save(s); m.social[s.id] = today; }
-        } catch (e) { if (e && e.reason === 'sr_limit') m.social[s.id] = today; }
+        } catch (e) { if (e && ['sr_limit', 'talk_limit', 'bad_path'].includes(e.reason)) m.social[s.id] = today; }
       }
       for (const id in m.social) if (m.social[id] !== today) delete m.social[id];
     }
     m.lastPush = new Date().toISOString();
+    m.lastError = lastErr ? String(lastErr.message || lastErr).slice(0, 120) : null;
     saveMeta(m);
-    return { uploaded: up, deleted: del, sessions: all.length };
+    return { uploaded: up, deleted: del, sessions: all.length, failed, waiting, deleteHold: m.deleteHold || 0 };
   }
 
   // ── 내려받기 ──
@@ -220,19 +247,42 @@
   }
 
   function forget() { try { ls().removeItem(META); } catch (e) {} }
-  const status = () => { const m = meta(); return { uid: m.uid || null, lastPush: m.lastPush || null, lastPull: m.lastPull || null, backedUp: Object.keys(m.sigs || {}).length, needPull: !!m.needPull }; };
+  const status = () => {
+    const m = meta(), f = m.fail || {};
+    return { uid: m.uid || null, lastPush: m.lastPush || null, lastPull: m.lastPull || null, backedUp: Object.keys(m.sigs || {}).length,
+      needPull: !!m.needPull, pending: Object.keys(f).length, nextRetry: Object.values(f).reduce((a, x) => Math.min(a, x.next || Infinity), Infinity),
+      deleteHold: m.deleteHold || 0, lastError: m.lastError || null, retryIn: retryAt ? Math.max(0, retryAt - Date.now()) : 0 };
+  };
+  // 실패한 세션을 지금 바로 다시 (설정의 "지금 백업하기"가 부른다)
+  function retryNow() { const m = meta(); if (m.fail) { for (const id in m.fail) m.fail[id].next = 0; saveMeta(m); } return push(); }
 
   // 자동 올리기 (로그인 상태일 때만, 실패는 조용히)
-  let timer = null;
+  let timer = null, retryT = null, retryAt = 0, backoff = 0;
+  // 실패하면 30초 → 1분 → 2분 … 최대 15분 뒤 다시. 성공하면 처음으로. 인터넷이 돌아오면 바로.
+  function schedule(err) {
+    if (err && ['off', 'guest'].includes(err.reason)) return;
+    backoff = Math.min(15 * MIN, backoff ? backoff * 2 : 30 * 1000);
+    clearTimeout(retryT); retryAt = Date.now() + backoff;
+    retryT = setTimeout(() => { retryAt = 0; quietPush(); }, backoff);
+  }
+  function quietPush() {
+    return push().then((r) => {
+      if (r && r.failed) schedule(null); else { backoff = 0; clearTimeout(retryT); retryAt = 0; }
+      return r;
+    }).catch((e) => { schedule(e); });
+  }
   function auto() {
     if (timer || typeof document === 'undefined') return;
-    const quiet = () => push().catch(() => {});
+    const quiet = () => quietPush();
     // 앱을 열면 먼저 다른 기기 기록을 합친다(새 것이 없으면 가볍게 끝남, 있으면 한 번 새로고침)
     setTimeout(() => afterLogin().catch(() => {}), 4000);
     timer = setInterval(quiet, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('online', () => { backoff = 0; setTimeout(() => (meta().needPull ? afterLogin() : push()).catch((e) => schedule(e)), 1500); });
+    }
   }
 
-  window.TGSYNC = { push, pull, afterLogin, forget, status, auto, _test: { strip, sigOf, hash, useIndexedDB(f) { idbOverride = f; } } };
+  window.TGSYNC = { push, pull, afterLogin, forget, status, auto, retryNow, _test: { strip, sigOf, hash, isHard, useIndexedDB(f) { idbOverride = f; } } };
   if (typeof window !== 'undefined' && window.TGAUTH && window.TGAUTH.ready() && !window.__tgNoAuto) auto();
 })();

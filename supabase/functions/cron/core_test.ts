@@ -1,6 +1,6 @@
 // 실행: deno test supabase/functions/cron/core_test.ts
 import { assertEquals } from 'jsr:@std/assert@1';
-import { expireAll, handle, type Deps, type Expired } from './core.ts';
+import { expireAll, handle, orphansAll, type Deps, type Expired } from './core.ts';
 
 function fake(rows: Expired[], over: Partial<Deps> = {}) {
   const log: string[] = [];
@@ -48,10 +48,33 @@ Deno.test('match · settle은 RPC로', async () => {
   assertEquals(log, ['challenge_match {"p_week":"2026-12-21"}', 'challenge_settle {}']);
 });
 
-Deno.test('expire: 기본(SR_PURGE 없음)은 아무것도 지우지 않는다 — 내 히스토리 보관', async () => {
-  const { deps, log } = fake(R(3));
-  const res = await handle(req({ task: 'expire' }), deps);
-  assertEquals(res.status, 200);
-  assertEquals((await res.json()).kept, true);
-  assertEquals(log, []);
+Deno.test('expire: 기본은 공개 사본을 지운다, SR_PURGE=0이면 그대로 둔다', async () => {
+  const a = fake(R(3));
+  const r1 = await (await handle(req({ task: 'expire' }), a.deps)).json();
+  assertEquals(r1.purged, 3);
+  const b = fake(R(3), { purge: false });
+  const r2 = await (await handle(req({ task: 'expire' }), b.deps)).json();
+  assertEquals([r2.kept, b.log], [true, []]);
+});
+
+Deno.test('orphans: 우리 버킷의 <uuid>/… 파일만 버킷별로 지운다', async () => {
+  const removed: string[] = [];
+  let left = [
+    { bucket_id: 'talk-audio', name: '11111111-1111-1111-1111-111111111111/a.webm' },
+    { bucket_id: 'backup', name: '11111111-1111-1111-1111-111111111111/s/t0.webm' },
+    { bucket_id: 'tts-cache', name: 'google/f/aa/x.mp3' },
+    { bucket_id: 'seereal', name: '../etc' },
+  ];
+  const { deps } = fake([], {
+    orphans: async () => { const x = left; left = []; return x; },
+    removeObjects: async (b, n) => { removed.push(b + ':' + n.join(',')); },
+  });
+  assertEquals(await orphansAll(deps), { removed: 2 });
+  assertEquals(removed, ['talk-audio:11111111-1111-1111-1111-111111111111/a.webm', 'backup:11111111-1111-1111-1111-111111111111/s/t0.webm']);
+});
+
+Deno.test('cleanup = expire + orphans', async () => {
+  const { deps } = fake(R(2), { orphans: async () => [], removeObjects: async () => {} });
+  const r = await (await handle(req({ task: 'cleanup' }), deps)).json();
+  assertEquals([r.ok, r.expire.purged, r.orphans.removed], [true, 2, 0]);
 });

@@ -12,7 +12,8 @@
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SIGN_TTL = 3600; // 서명 URL 1시간
   const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
-    'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit'];
+    'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
+    'backup_limit', 'bad_path'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -21,11 +22,24 @@
     const m = String(err.message || err);
     const hit = KNOWN.find((k) => m === k || m.startsWith(k + ' ') || m.includes('"' + k + '"'));
     if (hit) return hit;
-    if (/fetch|network|Failed to fetch/i.test(m)) return 'offline';
+    if (/fetch|network|Load failed|NetworkError|ECONNRESET|socket hang up/i.test(m)) return 'offline';
     if (err.status === 401 || err.code === 'PGRST301') return 'auth';
     return 'failed';
   };
-  const must = ({ data, error }) => { if (error) throw fail(reasonOf(error), { cause: error }); return data; };
+  const must = ({ data, error, status }) => { if (error) throw fail(reasonOf(error), { cause: error, status }); return data; };
+  // 잠깐 끊긴 것(오프라인·시간 초과·서버 5xx·429)만 다시 시도한다. 한도·권한·마감 같은 이유는 바로 던진다.
+  // 다시 해도 안전한 일(같은 행 upsert, 같은 경로 업로드, 읽기)에만 쓴다 — 서버가 client_id로 중복을 막는다.
+  const transient = (e) => !!e && (e.reason === 'offline' || [408, 425, 429, 500, 502, 503, 504].includes(Number(e.status || (e.cause && e.cause.status)))
+    || /timeout|timed out|temporar|upstream|503|502|504/i.test(String((e.cause && e.cause.message) || e.message || '')));
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+  async function retry(fn, tries = 3) {
+    for (let i = 0; ; i++) {
+      try { return await fn(); } catch (e) {
+        if (i >= tries - 1 || !transient(e) || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw e;
+        await sleep(400 * 3 ** i + Math.random() * 250);
+      }
+    }
+  }
 
   // ── 클라이언트·세션: ai.js가 켜져 있으면 그것을, 아니면 같은 설정으로 직접 ──
   let own = null, ownSess = null, injected = null;
@@ -60,6 +74,7 @@
     return { sb: await client(), uid: s.user.id };
   }
   const rpc = async (name, args) => { const { sb } = await ctx(); return must(await sb.rpc(name, args || {})); };
+  const rpcSafe = (name, args) => retry(() => rpc(name, args)); // 읽기·같은 값으로 다시 해도 되는 RPC
 
   // ── 앱 세션 → 서버 행 (index.html의 세션 형식 그대로 받는다) ──
   const extOf = (mime, fb) => (/webm/.test(mime) ? 'webm' : /mp4|m4a|aac/.test(mime) ? 'm4a' : /mpeg|mp3/.test(mime) ? 'mp3' : /ogg/.test(mime) ? 'ogg'
@@ -118,7 +133,7 @@
       const row = { user_id: uid, updated_at: new Date().toISOString() };
       if (nickname != null) row.nickname = String(nickname).trim().slice(0, 20) || '나';
       if (motto != null) row.motto = String(motto).slice(0, 48) || null;
-      must(await sb.from('profiles').upsert(row, { onConflict: 'user_id' }));
+      await retry(async () => must(await sb.from('profiles').upsert(row, { onConflict: 'user_id' })));
       return true;
     },
   };
@@ -131,8 +146,9 @@
       const { sb, uid } = await ctx();
       const t = take || lastTake(s), row = talkRow(s, uid, t);
       row.shared = !!share;
-      if (uploadAudio && t.blob) row.audio_path = await upload(sb, 'talk-audio', `${uid}/${s.id}.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob);
-      const r = must(await sb.from('daily_talks').upsert(row, { onConflict: 'user_id,client_id' }).select('id,certified,day').single());
+      // 단어 수·날짜·당근은 서버가 받아쓰기와 시각으로 정한다. 같은 세션은 몇 번 올려도 한 행(user_id, client_id)
+      if (uploadAudio && t.blob) row.audio_path = await retry(() => upload(sb, 'talk-audio', `${uid}/${s.id}.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob));
+      const r = await retry(async () => must(await sb.from('daily_talks').upsert(row, { onConflict: 'user_id,client_id' }).select('id,certified,day').single()));
       return { id: r.id, certified: r.certified, day: r.day };
     },
     async share(clientId, on = true) { const { sb, uid } = await ctx(); must(await sb.from('daily_talks').update({ shared: !!on }).eq('user_id', uid).eq('client_id', String(clientId))); return true; },
@@ -167,18 +183,27 @@
     async save(s, opts = {}) {
       if (!s || s.kind !== 'seereal') throw fail('failed', { detail: 'not a seereal session' });
       const { sb, uid } = await ctx();
-      const had = must(await sb.from('seereal_logs').select('id,expires_at').eq('user_id', uid).eq('client_id', String(s.id)).limit(1));
-      if (had && had[0]) return { id: had[0].id, expiresAt: Date.parse(had[0].expires_at), existed: true };
+      const find = async () => {
+        const had = must(await sb.from('seereal_logs').select('id,expires_at').eq('user_id', uid).eq('client_id', String(s.id)).limit(1));
+        return had && had[0] ? { id: had[0].id, expiresAt: Date.parse(had[0].expires_at), existed: true } : null;
+      };
+      const was = await retry(find);
+      if (was) return was;
       const row = srRow(s, uid, opts), t = lastTake(s);
-      if (s.photo) row.photo_path = await upload(sb, 'seereal', `${uid}/${s.id}.${extOf(s.photo.type || '', 'webp')}`, s.photo);
-      if (row.voice === 'mine' && t.blob) row.audio_path = await upload(sb, 'seereal', `${uid}/${s.id}-voice.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob);
+      if (s.photo) row.photo_path = await retry(() => upload(sb, 'seereal', `${uid}/${s.id}.${extOf(s.photo.type || '', 'webp')}`, s.photo));
+      if (row.voice === 'mine' && t.blob) row.audio_path = await retry(() => upload(sb, 'seereal', `${uid}/${s.id}-voice.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob));
       try {
-        const r = must(await sb.from('seereal_logs').insert(row).select('id,expires_at').single());
-        return { id: r.id, expiresAt: Date.parse(r.expires_at), existed: false };
+        // 응답이 끊겨 다시 보내도 한 행: 이미 있으면 아무것도 안 하고(ON CONFLICT DO NOTHING) 있던 행을 돌려준다.
+        // 서버 트리거는 같은 client_id 재시도를 하루 5장 한도에 세지 않는다.
+        await retry(async () => must(await sb.from('seereal_logs').upsert(row, { onConflict: 'user_id,client_id', ignoreDuplicates: true })));
+        const got = await retry(find);
+        if (!got) throw fail('failed', { detail: 'seereal row missing after insert' });
+        return { ...got, existed: false };
       } catch (e) {
-        // 한도 초과면 방금 올린 파일을 치운다
+        // 서버가 확실히 거절했을 때(한도·경로)만 방금 올린 파일을 치운다. 네트워크 오류면 행이 이미 생겼을 수 있어 두고,
+        // 다음 시도가 같은 client_id로 이어 간다 (주인 없는 파일은 서버 정리가 하루 뒤 지운다)
         const p = [row.photo_path, row.audio_path].filter(Boolean);
-        if (p.length) await sb.storage.from('seereal').remove(p).catch(() => {});
+        if (p.length && (e.reason === 'sr_limit' || e.reason === 'bad_path')) await sb.storage.from('seereal').remove(p).catch(() => {});
         throw e;
       }
     },
@@ -217,7 +242,8 @@
 
   // ── 당근 (서버 장부, 영구) ──
   const carrots = {
-    balance: () => rpc('my_carrots'), // {total, spent, balance, byKind:{daily,seereal,bonus,…}}
+    balance: () => rpcSafe('my_carrots'), // {total, spent, balance, byKind:{daily,seereal,bonus,quest,…}}
+    stats: () => rpcSafe('my_stats'),     // 서버가 센 {current, best, total, today, carrots} — 앱 계산과 비교용
     async history({ limit = 100 } = {}) {
       const { sb, uid } = await ctx();
       return must(await sb.from('carrot_ledger').select('day,kind,amount,label,created_at').eq('user_id', uid)
@@ -227,9 +253,9 @@
 
   // ── 주간 랜덤 챌린지 ──
   const challenge = {
-    status: () => rpc('challenge_status'),            // {phase:'open'|'closed'|'matched', nextWeek, deadline, matchAt, reserved, nextGroup, currentGroup}
+    status: () => rpcSafe('challenge_status'),            // {phase:'open'|'closed'|'matched', nextWeek, deadline, matchAt, reserved, nextGroup, currentGroup}
     reserve: (on = true, mode = 'random') => rpc('challenge_reserve', { p_on: !!on, p_mode: mode }), // 마감 뒤 reason 'closed'
-    board: () => rpc('challenge_board'),              // {week, day, mode:'random'|'solo'|'none', restUsed, restMax, members:[…]}
+    board: () => rpcSafe('challenge_board'),              // {week, day, mode:'random'|'solo'|'none', restUsed, restMax, members:[…]}
     rest: (on = true) => rpc('challenge_rest', { p_on: !!on }), // {resting, used, max}
     poke: (userId) => rpc('poke', { p_to: userId }),  // true(찔렀음) | false(오늘 이미)
   };
@@ -252,6 +278,6 @@
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
     profile, talks, seereal, carrots, challenge, guild,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
-    _test: { reasonOf, talkRow, srRow, extOf, inject(sb) { injected = sb; } },
+    _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; } },
   };
 })();

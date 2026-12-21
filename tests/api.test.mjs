@@ -74,7 +74,7 @@ test('talks.save: 녹음 올리고 upsert', async () => {
 test('seereal.save: 이미 있으면 다시 안 올리고, 한도 초과면 파일 치우고 sr_limit', async () => {
   let existing = true;
   const sb = fakeSb((calls) => {
-    if (has(calls, 'insert')) return { data: null, error: { message: 'sr_limit' } };
+    if (has(calls, 'upsert')) return { data: null, error: { message: 'sr_limit' } };
     if (has(calls, 'limit')) return { data: existing ? [{ id: 'old', expires_at: '2026-12-21T00:00:00Z' }] : [], error: null };
     return { data: null, error: null };
   });
@@ -88,6 +88,29 @@ test('seereal.save: 이미 있으면 다시 안 올리고, 한도 초과면 파�
   assert.deepEqual(sb.files, [['up', 'seereal', 'u-1/sr7.webp'], ['up', 'seereal', 'u-1/sr7-voice.m4a'], ['rm', 'seereal', 'u-1/sr7.webp', 'u-1/sr7-voice.m4a']]);
   const row = API._test.srRow(s, UID, { visibility: 'nope' });
   assert.deepEqual([row.voice, row.src, row.visibility], ['mine', 'live', 'public']);
+});
+
+test('재시도: 잠깐 끊긴 것만 다시, 한도는 바로 · 네트워크 오류면 올린 파일을 지우지 않는다', async () => {
+  const { transient, retry } = API._test;
+  assert.equal(transient({ reason: 'offline' }), true);
+  assert.equal(transient({ reason: 'failed', status: 503 }), true);
+  assert.equal(transient({ reason: 'sr_limit', status: 400 }), false);
+  let n = 0;
+  assert.equal(await retry(async () => { if (++n < 3) throw Object.assign(new Error('x'), { reason: 'offline' }); return 'ok'; }), 'ok');
+  assert.equal(n, 3);
+  n = 0;
+  await assert.rejects(retry(async () => { n++; throw Object.assign(new Error('sr_limit'), { reason: 'sr_limit' }); }), (e) => e.reason === 'sr_limit');
+  assert.equal(n, 1);
+  // upsert 응답이 계속 끊기면: 파일은 그대로 두고(행이 생겼을 수 있다) offline으로 던진다
+  const sb = fakeSb((calls) => {
+    if (has(calls, 'upsert')) return { data: null, error: { message: 'Failed to fetch' } };
+    if (has(calls, 'limit')) return { data: [], error: null };
+    return { data: null, error: null };
+  });
+  API._test.inject(sb);
+  const s = { id: 'sr9', kind: 'seereal', photo: { type: 'image/webp' }, takes: [{ text: 'hi' }] };
+  await assert.rejects(API.seereal.save(s), (e) => e.reason === 'offline');
+  assert.equal(sb.files.some((f) => f[0] === 'rm'), false);
 });
 
 test('seereal.feed: 24시간 안만 · 서명 URL · 닉네임', async () => {

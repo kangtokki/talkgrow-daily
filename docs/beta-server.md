@@ -7,7 +7,8 @@
 | 파일 | 내용 |
 | --- | --- |
 | `supabase/migrations/20261220000000_beta_core.sql` | 프로필, 데일리 말하기, 시리얼로그(24시간), 당근 장부(영구), 주간 랜덤 챌린지, Storage 버킷·정책, pg_cron |
-| `supabase/functions/cron/` | 정기 작업 Edge Function: `expire`(시리얼로그 파일 정리) · `match` · `settle` |
+| `supabase/migrations/20261225000000_hardening.sql` | 출시 전 보강: 익명 계정 읽기 차단, 파일 경로 자기 폴더만, 서버 단어 수·지난 날 고정, 당근 중복 방어, 전원 퀘스트, `my_stats()`, 정리 함수, 정리 크론 |
+| `supabase/functions/cron/` | 정기 작업 Edge Function: `cleanup`(= `expire` + `orphans`) · `expire`(만료 시리얼로그 공개 사본 정리) · `orphans`(주인 없는 파일) · `match` · `settle` |
 | `supabase/functions/correct/` | AI 교정 (수정 요청 06, 그대로) |
 | `supabase/migrations/20261221000000_accounts_sync.sql` | 로그인 기록 이어 가기: `user_state`(앱 상태), `session_backups`(세션), Storage `backup`, 남용 상한, `beta_stats()`, 계정 삭제용 파일 목록 |
 | `supabase/migrations/20261222000000_guilds.sql` | 길드 = 고정 방: `guilds`·`guild_members`, 초대 코드, 방장 권한, 길드 보드, 길드원끼리 콕·시리얼로그 공개 |
@@ -97,14 +98,36 @@ supabase functions deploy tts-proxy
 - **이전 설명(OpenAI)**: 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
 
 - pg_cron이 켜진 프로젝트면 매칭·정산은 마이그레이션이 자동으로 예약한다(`cron.job`에 `tg-challenge-match`, `tg-challenge-settle`). 꺼져 있으면 대시보드 → Integrations → Cron에서 켜고 `db push`를 다시 하거나, 아래 `cron` 함수를 같은 시각에 부른다.
-- 시리얼로그 파일 정리: 대시보드 Cron에서 10분마다 `POST https://<ref>.supabase.co/functions/v1/cron`, 머리 `x-cron-secret: <CRON_SECRET>`, 몸 `{"task":"expire"}`.
+- 파일 정리(`cleanup`): 대시보드 → Integrations에서 **pg_cron·pg_net**을 켜고, Project Settings → Vault에 비밀값 두 개를 넣은 뒤 `supabase db push`를 다시 하면 마이그레이션이 30분마다(`tg-cleanup`) 알아서 부른다.
+  - `tg_functions_url` = `https://<ref>.supabase.co/functions/v1`
+  - `tg_cron_secret` = `CRON_SECRET`과 같은 값
+  - 비밀값은 Vault에만 둔다. 저장소에는 없다. 손으로 부르려면 `POST …/functions/v1/cron`, 머리 `x-cron-secret`, 몸 `{"task":"cleanup"}`.
 - 서버에 받아쓰기·사진을 저장하게 되므로 **앱에서 켜기 전에 `privacy.html`을 고친다.**
 - `config.js`에 `serverEnabled:false`를 넣으면 `TGAPI.ready()`가, `authEnabled:false`를 넣으면 `TGAUTH.ready()`가 false(비상 스위치, 없으면 켜짐).
 - index.html 연결: `config.js` 다음에 `<script src="auth.js" defer></script><script src="sync.js" defer></script><script src="api.js" defer></script>`, 마이 → 설정에 `로그인 · 계정` 줄(`TGAUTH.openSheet()`), `sw.js` `FILES`에 세 파일.
 
 ## 시리얼로그 보관 (v176)
 
-24시간이 지나면 다른 사람에게는 안 보이지만(RLS `tg_sr_visible`) 사진·녹음은 지우지 않는다 — 내 기록(달력)에서 계속 본다. `cron` 함수의 `expire`는 기본으로 아무것도 지우지 않고, 비밀값 `SR_PURGE=1`일 때만 예전처럼 파일을 지운다.
+24시간이 지나면 다른 사람에게는 안 보인다(RLS `tg_sr_visible`, Storage 공개 읽기도 같은 함수). 내 기록(달력)은 기기 IndexedDB와 백업(`backup` 버킷 · `session_backups`)에 그대로 남는다.
+
+2026-12-21부터 `cron expire`가 **공개 사본**(`seereal` 버킷 파일·행의 글)을 지운다. 단 `seereal_expired_batch`가 "내 백업이 이미 있거나 만료 7일이 지난 것"만 넘기므로 백업이 늦은 사용자의 히스토리도 잃지 않는다. 지우기 싫으면 비밀값 `SR_PURGE=0`. 행과 당근 장부는 남는다.
+
+## 보안·중복 방어 (20261225000000_hardening.sql)
+
+- **익명 계정**(AI 교정용)은 다른 사람의 프로필·공유 말하기·시리얼로그·파일을 못 본다(`tg_is_member()` = 로그인했고 `is_anonymous`가 아님).
+- **파일 경로**: `daily_talks.audio_path`, `seereal_logs.photo_path/audio_path`, `session_backups.files[].path`는 `<내 user_id>/…`만 받는다(`bad_path`). 남의 비공개 파일을 내 시리얼로그 사진으로 걸어 공개 읽기로 빼 가는 길을 막는다.
+- **말하기**: 단어 수는 서버가 받아쓰기에서 센다(보낸 `words`는 무시). 지난 날 기록은 공유·AI 교정만 바뀐다. +2는 2분 모드이면서 실제 60초 넘게 말했을 때만.
+- **시리얼로그**: 같은 `client_id` 재전송은 한도에 안 세고 한 행(`upsert … ignoreDuplicates`). 동시에 올려도 하루 5장(advisory lock). 내 목소리 보너스는 녹음 파일이 실제로 있을 때만, 지우면 빠진다. 올린 뒤 `voice`·`purged_at`는 못 바꾼다.
+- **전원 퀘스트 🥕+2**: `challenge_settle`이 그룹(솔로 제외)에서 쉬기 누른 사람을 빼고 2명 이상 모두 인증했으면 인증한 사람마다 `quest:<날짜>`로 한 번 준다.
+- **`my_stats()`** → `{current, best, total, today, carrots}`: 서버가 센 연속·인증일·당근. `TGAPI.carrots.stats()`.
+- 사용자가 직접 부르던 `tg_done`·`tg_rest_used`·`tg_guild_json`은 거뒀다(남의 인증 여부 조회 차단). 장부·챌린지·길드 표는 RPC·트리거만 쓴다.
+
+## 동기화 실패 복구 (sync.js)
+
+- 세션마다 따로 올린다. 하나가 실패해도 나머지는 올라가고, 실패한 것은 1분 → 2분 → … 최대 6시간 뒤 다시(서버가 거절한 것은 3번째부터 하루 뒤). `TGSYNC.status().pending`, `TGSYNC.retryNow()`.
+- 전체가 실패하면 30초 → 1분 → … 최대 15분 간격으로 다시, 인터넷이 돌아오면(`online`) 바로.
+- **서버 백업 지우기 안전장치**: 이 계정으로 한 번도 내려받지 않았거나, 기기에 기록이 0개이거나, 한 번에 5개 넘게·20% 넘게 사라졌으면 서버 백업을 지우지 않고 `needPull`만 켠다(브라우저가 저장소를 비운 경우 다음 pull이 되살린다).
+- `TGAPI`의 업로드·upsert·읽기는 잠깐 끊긴 오류(오프라인·429·5xx·시간 초과)만 3번까지 다시 한다. 한도·권한 오류는 바로 돌려준다.
 
 ## 자동 백업
 

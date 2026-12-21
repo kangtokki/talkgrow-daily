@@ -32,7 +32,7 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok - 남의 백업 폴더에는 못 올린다'; end $$;
 
 -- 하루 말하기 60개 상한
-insert into daily_talks (client_id, mode, secs, words) select 'k' || g, 60, 60, 20 from generate_series(1, 60) g;
+insert into daily_talks (client_id, mode, secs, words, transcript) select 'k' || g, 60, 60, 20, repeat('word ', 20) from generate_series(1, 60) g;
 do $$ begin
   insert into daily_talks (client_id, mode, secs, words) values ('k61', 60, 60, 20);
   raise exception 'ASSERT FAILED: 61번째 말하기';
