@@ -786,3 +786,21 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844, 2026-12-21, 앱 커밋 `3e6a791`; GitHub Pages build `built`(816e23b), 라이브 `sw.js` `tgdaily-v203`·v203 훅 확인): 콘솔·페이지·HTTP 오류 0, 390/360/344 가로 넘침 0. 온보딩: `TALK MORE, GROW MORE.`·`오늘 1분 말하고, 당근 하나 챙겨`·`MY Story`·`바로 1분 말하기`·`이미 계정이 있어`, eva-4 로드 195×321, CTA 346×62, overflowY 0. 홈: `storyStatVis/catVis/stateVis/startNoteVis:false`, `멤버 답변 3개 보기`, `오늘의 순간을 영어로 남겨`, 🔥0·🥕2·벨·SeeReal 링·`오늘 스터디 4/5 ›`·옷장·탭바, `#start` 328×60. 마이크 모달: 제목·단계·`[닫기]` `[다시 시도]`·overflow 0. 재소환: `어제 막힌 표현: 연차가 많이 남았어` → 탭 후 `✓ 담았어`·kw에 추가. 원본 해석: 3행 회색 번역·`rgb(107,114,128)`·13px·500. 스토리: 1080×1920·dataURL `data:image/png;base64,` 356,998자·267,730바이트·미리보기 natural 1080×1920, raw PNG `downloads/talkygrow-story-2026-12-21.png` 생성. 360·344에서도 홈·온보딩·원본·스토리 넘침 0·오류 0. 스크린샷 `downloads/talkgrow-v60-onboarding.png` · `downloads/talkgrow-v60-home-clean.png` · `downloads/talkgrow-v60-story-card.png`(`downloads/talkgrow-v59-shadowing-mic.png` 유지).
 - `sw.js` `VERSION = 'tgdaily-v203'`.
 
+## v204 (2026-12-22, 은진님 요청 — 🐰 고해상도 순백 토끼 4종 칼누끼 교체 · #6975·#6986 홈 문구·라벨 복원)
+
+- **에바 4단계 토끼 고해상도 컷아웃 (`assets/rabbit/eva-1..4.webp`, 480×789 → 900×1479)**: 은진님이 순백 배경으로 새로 올려 준 4장(`eva-1` BF8ABBA1 · `eva-2` 3E254BC2 · `eva-3` CEDFCCC1 · `eva-4` 6CDA6503; 1024×1024 3장 + 512×512 1장)을 @3x·4x 레티나용 초고해상도 투명 WebP(q92, method 6, `exact=True`)로 다시 떴다. `eva-2`만 Lanczos 2배 업스케일 후 처리.
+  - **배경 제거(헤일로 0)**: `d = 255 − min(R,G,B)`(흰 거리)로 경계 안내 플러드 — 흰 배경(d≤4)에서 시작해, 곱게 번지는 흰 글로우 띠는 경사(<8/px)가 약하면 통과하고 진짜 색 경계(경사≥8/px)에서 멈춘다(최대 침투 22px, 밝은 볼·귀 안쪽 면으로 넘쳐 들어가지 않게). opening r=3 + 최대 연결 성분으로 남은 경계 능선까지 정리.
+  - **서브픽셀 SDF 알파**: 실루엣의 부호 있는 거리장(σ1.2)을 출력 해상도로 워프한 뒤 출력 픽셀에서 1.15px 램프로 알파 생성 → 계단 없이 매끈하고 각진 귀 대각선이 날카롭다.
+  - **RGB 디컨태미네이션**: 불투명 코어(3px 안쪽)의 색을 림 밴드와 외곽 전체로 전파해 채웠다 — 흰 매트가 섞인 가장자리 픽셀이 하나도 남지 않는다(합성 시 흰 프린지 0).
+  - **4장 정렬**: 토끼 바운딩박스 높이를 1388px로 균일 스케일(bbox 비율대로 폭만 809~861px), 바닥선 y=1429 · 가로 중심 x=449 · 캔버스 900×1479(기존 480:789 비율 유지 — 온보딩 히어로 195×321·세션 --rw 226/--rh 371 레이아웃 그대로). `eva-1 → eva-2 → eva-3 → eva-4` 표정이 바뀌어도 위치가 튀지 않는다.
+  - 처리 스크립트는 `/workspace/scratch/eva_v204/make_eva_hd.py`(저장소에 넣지 않음).
+- **홈 문구·라벨 복원 (#6975·#6986)**: v203 '홈 다이어트'에서 숨기거나 줄였던 `#home` 문구를 v202(`7b19095`) 그대로 되돌리고, 넓은 여백 CSS는 유지했다.
+  - `.prof .storystat` **`총 N회`** 복원(v203 `.prof .storystat{display:none!important}` 삭제, `.prof .brandtx{align-self:center}` 오버라이드 삭제).
+  - `#cat` **`DAILY LIFE`** 복원(v203 `#secDay #cat{display:none!important}` 삭제).
+  - 오늘 `#sdState` **`미완료`** 복원(`renderRec`의 `stt.hidden=!!(isT&&!done)` 삭제).
+  - `#startNote` **`10초 생각한 뒤 자동으로 녹음돼`** 복원(HTML `hidden` 삭제, `renderPMode`는 v202처럼 사진 모드가 아니면 이 문구를 표시 — 사진 모드 문구 `사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해`는 그대로).
+  - `#shqChip` **`같은 질문 멤버 답변 N개 보기`** 복원(aria-label도 같은 문구).
+  - 시리얼로그 부제 복원: `진짜 내 일상을 영어로 짧게 남기는 기록 · 15초부터 30초까지` / `오늘 5스푼 완식 · 오늘 5장 모두 올렸어 · ${left}` / `오늘 ${day}스푼 부었어 · 친구 피드에 24시간 · ${left}`.
+  - 유지: `#secDay{padding:22px 20px 18px}`·`.sdh` 10px·`.qtext` 여백·`.qside` 14px·`#start` 60px/17px·`.shq` 46px·`.srentry` 패딩·`.sre-sub` 11px 등 v203 여백·간격. 신규 기능(온보딩·iOS 마이크 모달·어제 막힌 표현 재소환·원본 전체 한국어 해석·인스타 스토리 카드·1초 쉐도잉 마이크)은 그대로.
+- **검증(로컬 Playwright 390×844 DSF3, ?debug=1)**: 콘솔·페이지·HTTP 오류 0. eva 4장 모두 900×1479 로드, 캔버스 합성에서 외곽 반투명 픽셀 6508/6529/6442/6779개 중 흰 헤일로(RGB≥250) 0개. 온보딩 eva-4 195×321 로드, `#session` `v199Eva(50,60)` → eva-4 `100%`·`.full` true·bunBox 228×375·overflow 0·overflowY 0. 홈: `storyStatVis/catVis/stateVis/startNoteVis` 모두 true, `DAILY LIFE`·`미완료`·`10초 생각한 뒤 자동으로 녹음돼`·`같은 질문 멤버 답변 3개 보기`·`진짜 내 일상을 영어로 짧게 남기는 기록 · 15초부터 30초까지`·`총 10회`, hero 370×344·`#start` 328×60·`#secDay` 패딩 `22px 20px 18px`·가로 넘침 0. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` PASS 11/11.
+- `sw.js` `VERSION = 'tgdaily-v204'`.

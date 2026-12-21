@@ -667,7 +667,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </section>
   <div class="qside">
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
-   <p class="note" id="startNote" hidden>10초 생각한 뒤 자동으로 녹음돼</p>
+   <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼</p>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -4904,7 +4904,7 @@ function renderRec(){
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
  const isT=recSel===tk,done=doneDays().has(recSel),pre=recSel<userStartDay();
  $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
- const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');stt.hidden=!!(isT&&!done); // v203: 오늘 미완료는 질문 카드와 CTA만으로 충분
+ const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
  syncQHead();
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
@@ -5461,7 +5461,7 @@ function renderPMode(){
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
- {const sn=$('#startNote');if(sn){const show=p&&!pj;sn.hidden=!show;sn.textContent=show?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':''}}
+ $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작';syncQHead()}
 if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
@@ -8931,7 +8931,7 @@ function renderSrEntry(){
  // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
  // v161: 시리얼로그는 올린 뒤 24시간 동안만 유효 — 남은 시간을 한 줄로 살짝 보여 준다
  const left=soon?srLeftLabel(srStamp(soon)):'';
- const sub=n<=0?'오늘의 순간을 영어로 남겨':day>=SR_MAX?`오늘 5스푼 완식 · ${left}`:`오늘 ${day}스푼 부었어 · ${left}`;
+ const sub=n<=0?'진짜 내 일상을 영어로 짧게 남기는 기록 · 15초부터 30초까지':day>=SR_MAX?`오늘 5스푼 완식 · 오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`오늘 ${day}스푼 부었어 · 친구 피드에 24시간 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
  if(srDrafts.length)tx.append(mk('span','sre-draft','임시저장 '+srDrafts.length+'장'));
@@ -9946,8 +9946,8 @@ function renderDayPick(sel){
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
- const txt=`멤버 답변 ${n}개 보기`;
- b.textContent=txt; chip.setAttribute('aria-label',`같은 질문 멤버 답변 ${n}개 보기`);
+ const txt=`같은 질문 멤버 답변 ${n}개 보기`;
+ b.textContent=txt; chip.setAttribute('aria-label',txt);
 }
 // v139: 오늘 데일리 말하기(질문 답변)를 인증 완료했는지 — 멤버 답변은 오늘 내가 먼저 말해야 열린다
 const todayDailyDone=()=>sessions.some(s=>s.date===todayKey()&&s.takes&&s.takes.length&&!s.noCert&&s.kind!=='seereal'&&s.kind!=='photo');
@@ -14548,10 +14548,7 @@ body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(
 .onb-secondary{justify-self:center;min-height:38px;padding:4px 12px;background:none;border:0;font-size:13.5px;font-weight:700;color:#757063;text-decoration:underline;text-underline-offset:3px}
 @media (max-height:700px){.onb-head{margin-top:14px;font-size:40px}.onb-bun img{height:min(33vh,250px)}.onb-sheet{padding-top:20px}}
 
-/* ---- 2) 홈 다이어트: 히어로(오늘의 질문 + 말하기 시작)에 숨 쉴 공간 ---- */
-.prof .storystat{display:none!important}
-.prof .brandtx{align-self:center}
-#secDay #cat{display:none!important}
+/* ---- 2) 홈 여백: 히어로(오늘의 질문 + 말하기 시작)에 숨 쉴 공간 (v204: 문구·라벨은 전부 복원) ---- */
 #secDay{padding:22px 20px 18px}
 #secDay .sdh{margin-bottom:10px}
 .qcard .qtext{margin:10px 0 4px}
