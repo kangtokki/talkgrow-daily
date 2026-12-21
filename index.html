@@ -918,7 +918,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="hmet" id="happyMeter" aria-label="토끼 행복지수"><span class="hm-k">토끼 행복지수</span><span class="hm-v"><span class="hm-h" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.4-7-10a4 4 0 0 1 7-2.4 4 4 0 0 1 7 2.4c0 5.6-7 10-7 10z" fill="#FFC83D" stroke="#111827" stroke-width="1.9" stroke-linejoin="round"/></svg></span><b id="happyPct">20%</b></span><span class="hm-bar" aria-hidden="true"><i id="happyFill"></i></span></div>
   <div class="tpill" id="tPill"><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b><span class="tbar" aria-hidden="true"><i id="tFill"></i></span></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
@@ -11115,7 +11114,6 @@ async function stuRecord(btn,wave,note){
 }
 // ================= v199: 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷 =================
 const EVA_SRC=['assets/rabbit/eva-1.webp','assets/rabbit/eva-2.webp','assets/rabbit/eva-3.webp','assets/rabbit/eva-4.webp'];
-const EVA_PCT=[20,55,85,100];
 EVA_SRC.forEach(s=>{const im=new Image();im.src=s;try{if(im.decode)im.decode().catch(()=>{})}catch(e){}}); // 미리 받아 둬서 표정 교체가 끊기지 않게
 let evaStage=0,silPause=false,silPausedEl=0,silTotalSec=60,silLastWordT=0,silWordN=0,silHintOn=false,silHintT=null;
 
@@ -11132,11 +11130,8 @@ function certWordCount(text){
 function evaWords(){return certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim())}
 function evaStageFor(w,el){if(w>=46||el>=60)return 3;if(w>=26)return 2;if(w>=11)return 1;return 0}
 function evaPaint(st,bump){
+ // v205: 행복지수 미터(#happyMeter) 제거 — 표정(eva-1..4)만 단어 수에 따라 바뀐다
  const im=$('#evaBun');if(im){const src=EVA_SRC[st];if(im.getAttribute('src')!==src)im.setAttribute('src',src)}
- const p=$('#happyPct');if(p)p.textContent=EVA_PCT[st]+'%';
- const f=$('#happyFill');if(f)f.style.width=EVA_PCT[st]+'%';
- const h=$('#happyMeter');if(h)h.classList.toggle('full',st===3);
- if(bump){const v=document.querySelector('#happyMeter .hm-v');try{if(v&&v.animate)v.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.3,1.6,.5,1)'})}catch(e){}}
 }
 function evaReset(){evaStage=0;evaPaint(0,false)}
 function evaSync(el){
@@ -14361,25 +14356,8 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 /* ---- 1) 말하기 화면: 에바처럼 얼굴 중심 4단계 행복 토끼 (eva-1..4) ---- */
 #session .tfig{--rw:226px;--rh:371px}
 #session .rstg-bun.eva-bun{top:0;width:var(--rw);height:auto;filter:drop-shadow(0 10px 16px rgba(8,22,68,.30))}
-#session .sph:not([hidden])~.tfig .hmet{display:none!important}
 @media (max-width:360px){#session .tfig{--rw:197px;--rh:324px}}
 @media (max-width:344px){#session .tfig{--rw:176px;--rh:289px}}
-
-/* 토끼 행복지수 미터 — 타이머 알약 위 작은 크림 스티커 */
-#session .hmet{position:absolute;left:50%;top:calc(var(--rh) - 62px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;height:40px;padding:0 7px 5px 12px;border-radius:999px;background:#FAF5E8;border:2px solid #111827;box-shadow:0 3px 0 #111827;color:#111827;white-space:nowrap;transition:background .3s ease,box-shadow .3s ease}
-#session .hmet .hm-k{font:900 11px/1 Pretendard,sans-serif;letter-spacing:-.02em;color:#1A39B8}
-#session .hmet .hm-v{display:inline-flex;align-items:center;gap:2px;height:25px;padding:0 8px 0 6px;border-radius:999px;background:#FFF1BF;border:1.5px solid #111827;font:900 12.5px/1 "Unbounded",Pretendard,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#111827;transition:background .3s ease}
-#session .hmet .hm-h{font-size:12px;line-height:1;font-family:Pretendard,sans-serif}
-#session .hmet .hm-bar{position:absolute;left:14px;right:14px;bottom:5px;height:4px;border-radius:999px;background:#E9DDC2;overflow:hidden}
-#session .hmet .hm-bar i{display:block;height:100%;width:20%;border-radius:999px;background:linear-gradient(90deg,#FFC83D,#FF9E1B);transition:width .35s cubic-bezier(.3,1.3,.5,1)}
-#session .hmet.full{background:#D7F75B;box-shadow:0 3px 0 #111827,0 0 0 3px rgba(215,247,91,.28)}
-#session .hmet.full .hm-v{background:#fff}
-#session .hmet.full .hm-bar i{background:#111827}
-@media (max-width:360px){
- #session .hmet{height:37px;padding:0 6px 5px 10px;gap:5px;top:calc(var(--rh) - 58px)}
- #session .hmet .hm-k{font-size:10px}
- #session .hmet .hm-v{height:23px;font-size:11.5px;padding:0 7px 0 5px}
-}
 
 /* ---- 2) 화면 중앙 스티커 토스트 팝업 ---- */
 .ctoast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:26;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;width:max-content;max-width:min(312px,calc(100vw - 40px));padding:12px 18px;border-radius:20px;background:#FAF5E8;border:2.5px solid #111827;box-shadow:0 5px 0 #111827;color:#111827;font:900 14.5px/1.42 Pretendard,sans-serif;letter-spacing:-.02em;word-break:keep-all}

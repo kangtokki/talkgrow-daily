@@ -17,7 +17,7 @@
 | `questions.js` | 질문 목록 `window.QUESTIONS`, 샵에서 여는 질문팩 `window.PACKS`, 힌트 키워드 `window.HINTS`, 사진 일기 도움 질문 `window.PHOTO_PROMPTS`, 시즌 이벤트 질문 `window.EVENTS`(질문팩 뒤에 붙어 번호가 안 바뀐다) |
 | `items.js` | 당근 샵 아이템 `window.ITEMS` (모자, 안경, 목도리, 장갑, 소품, 펫, 방석, 배경, 스킨)와 학습 아이템 `window.LEARN`. 몸에 입는 칸(모자·안경·목도리·장갑·소품)은 `img` 그림이 있어야 입힌다(없으면 "준비 중"). 배경은 `scene`이면 CSS 장면. 예전 SVG 옷은 `retired`로 남아 있다(id 보존) |
 | `costumes.js` | 코스튬 세트 21종 `window.COSTUMES` `{id, file, name, desc, price, limited, month, group, parts:{hat,outfit,prop}}`. 단품 id는 `<세트>:hat|outfit|prop`, 세트 가격 = 안 가진 단품 합 × 0.9 (파일 머리말 참고). `group:'sport'`는 샵에서 스포츠 묶음 |
-| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼(당근 패턴 팬티, v157), `base-open.webp` 귀 편 버전(생각 중), `base-listen.webp` 귀 쫑긋 버전(듣는 중), `face/body.webp` 타이머 얼굴 스티커 몸통(같은 당근 패턴 팬티)·`earL`/`earR`/`earUp`, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). `eva-1..4.webp` v199 에바식 4단계 행복 토끼(얼굴 중심 상반신, 말하기 화면 히어로) — v204에서 흰배경 원본 4장을 900×1479(@3x·4x) 초고해상도 컷아웃으로 교체(투명 WebP q92, 가장자리 SDF 안티앨리어싱·흰 헤일로 0, 4장 모두 같은 박스·바닥선·중심 정렬). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
+| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼(당근 패턴 팬티, v157), `base-open.webp` 귀 편 버전(생각 중), `base-listen.webp` 귀 쫑긋 버전(듣는 중), `face/body.webp` 타이머 얼굴 스티커 몸통(같은 당근 패턴 팬티)·`earL`/`earR`/`earUp`, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). `eva-1..4.webp` v199 에바식 4단계 행복 토끼(얼굴 중심 상반신, 말하기 화면 히어로) — v204에서 흰배경 원본 4장을 900×1479(@3x·4x) 초고해상도 컷아웃으로 교체, v205에서 바깥 순백(d≤4)만 지우는 strict 플러드로 다시 떠 목·귀 밑 크림을 100% 보존(투명 WebP q92, 경계 커버리지 매팅 알파·림 디컨태미네이션·흰 헤일로 0, 4장 모두 같은 박스·바닥선·중심 정렬). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
 | `assets/voice/` | 미리 만든 읽어주기 MP3 `f/`, `m/`과 `index.json` (`tools/make-voice.mjs` ①이 만든다. 없으면 앱이 다음 방법으로 읽는다). v81부터 피드·SeeReal·주간 리포트 문장은 `social/f/`, `social/m/`, `social/index.json` (같은 도구 ②) |
 | `tools/` | 운영자용 Node 도구. `make-voice.mjs` (Kokoro로 MP3 생성). 앱에는 빌드 도구가 없고 이 폴더만 npm을 쓴다 |
 | `tests/coach-samples.txt` | 코치 "끝나지 않은 문장" 검사 샘플. `?debug=1`에서 `tgDebug.coachSamples()` |
@@ -180,7 +180,7 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
   - 클라우드 백업
   - 실제 결제는 2단계 서버가 생긴 뒤에 붙인다. 그 전에는 결제가 되는 것처럼 보이는 UI를 만들지 않는다.
 
-## 현재 상태 요약 (v204 기준)
+## 현재 상태 요약 (v205 기준)
 
 버전별 자세한 기록은 `docs/changelog.md`에 있다. 새 버전을 배포하면 **CLAUDE.md에는 길게 쓰지 말고** `docs/changelog.md` 끝에 기록을 붙이고, 아래 요약 중 바뀐 줄만 고친다.
 
@@ -189,6 +189,7 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
 - **글꼴**: 영문·숫자 Plus Jakarta Sans, 한글 Pretendard, 녹음 화면 라벨 Unbounded(`assets/fonts/`)
 - **v203 상용화 패키지**: 시그니처 온보딩(`#onboarding`·`st.onboardingSeen`·`?onboarding=1`·마이 `온보딩 다시 보기`) · 홈 여백(넓은 패딩; 문구·라벨은 v204에서 v202 그대로 복원) · iOS 마이크 권한 한 컷 모달(`#micDeniedDlg`) · 어제 막힌 표현 재소환 칩(`#kwRecall`) · `#done` 원본 `전체 한국어 해석`(`#origKo`) · 인스타 스토리 카드 1080×1920(`drawTalkCard`, `#storyDlg`, `talkygrow-story-YYYY-MM-DD.png`)
 - **v204**: `assets/rabbit/eva-1..4.webp` 900×1479 초고해상도 컷아웃(흰 배경·헤일로 제거, SDF 서브픽셀 알파·림 RGB 디컨태미네이션) · 홈 문구·라벨 복원(`총 N회`·`DAILY LIFE`·`미완료`·`10초 생각한 뒤 자동으로 녹음돼`·`같은 질문 멤버 답변 N개 보기`·시리얼로그 부제)
+- **v205**: `assets/rabbit/eva-1..4.webp` 재컷아웃(바깥 순백 strict 플러드 — v204의 22px 침투로 파먹힌 목·크림 칼라와 왼쪽 귀 밑 탭 제거, 목·귀 밑 100% 보존) · `#session` **`#happyMeter`(토끼 행복지수 알약) 완전 제거** — eva-1→2→3→4 표정 전환만 유지
 - **인증(연속·총 연습일)**: 그날 `mode>=60`인 데일리 말하기(1분 이상) 1회 + 받아쓰기 25단어 이상(koMix 한국어 구간의 영어 환산 포함, v199; 25단어 미만이면 화면 중앙 `조금만 더! 최소 25단어 이상 말해야 오늘 인증이 돼` + `[다시 말하기]`). SeeReal·사진은 인증이 아니다(당근만, SeeReal 8·사진 15단어 컷). 시작일(`userStartDay()`) 이전은 `시작 전`, 이후 놓친 날은 채찍
 - **데일리 말하기**: 생각 10초 → 1분(녹음 중 `+1분 더`로 최대 2분). v200: `1:00` 도달 시 자동 종료 대신 녹음을 잠깐 멈추고 중앙 선택 모달 `#min1Dlg` — `1분 채웠어! 계속 말할래?` + `[+1분 더 말하기 🥕1]`(2:00까지 재개, 당근 2) / `[오늘은 여기까지]`(25단어 컷 그대로 확인). 당근 1분 +1, 2분 +2. 녹음 화면은 **에바식 4단계 행복 토끼**(`assets/rabbit/eva-1..4.webp`, 얼굴 중심 상반신) + `토끼 행복지수 N%` 미터(0~10 20% → 11~25 55% → 26~45 85% → 46+ 또는 ≥1:00 100%). 8.5초 무음이면 중앙 노란 힌트, 15초 무음이면 자동 일시정지 중앙 모달(`[다시 시작하기]`/`[이어 말하기]`, 글쓰기 대체 없음; 아이콘은 eva 이미지). 녹음 중 음량 샘플 → 음파 막대(`waveBuckets`·`waveFor`·`wavePaint`·`waveSeek`; 없으면 오디오 디코딩, 디버그는 고정 모양)로 리뷰·피드백·달력 플레이어를 드래그 탐색. 녹음 뒤 받아쓰기 확인·수정(`#review`) → `피드백 받기`(광고 3초) → Cake식 교정·문장별 한국어 번역·2차 도전. v201: `#review`는 `[X] 내 말 확인` 한 줄 헤더(제목 바·부제·예시 박스 없음), 큰 자동 확장 `#revTx`(min-height 220px, 200단어까지 내부 스크롤 없음), 음파 + `◀ 1.0x ▶`, 큰 `피드백 받기` 하나 + `다시 말하기 · 그냥 올리기` 텍스트 링크
 - **시리얼로그(SeeReal)**: 15초 시작, `+15초 더`로 30초. 글로 쓰기 가능(5단어+, 일기용 보조). 최소 8단어. 하루 5장, 장마다 당근 1. 친구 피드에는 24시간만, 내 달력에는 계속 보관. 오늘 내 것을 올려야 남의 것이 보인다(미리보기 없음). 임시저장 `kind:'srdraft'`(5장, 7일). v200 완료 화면 카피: 1~4장 `오늘의 시리얼 N스푼 부었어! 🥣`, 5장 `우유까지 싹 비웠어! 🥛 오늘 5스푼 완식`. 보상 배지·칩은 `🥕 N`(플러스 없이)
