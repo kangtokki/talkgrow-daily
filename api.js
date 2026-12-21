@@ -75,7 +75,7 @@
       mode: modeOf(s.mode || 60), secs: Math.max(0, Math.min(400, Math.round((t.secs || 0) * 10) / 10)),
       words: Math.min(2000, s.words != null ? s.words : wordsOf(t.text)),
       transcript: t.text ? String(t.text).slice(0, 6000) : null,
-      corrected: t.ai && t.ai.text === t.text ? { corrected: t.ai.corrected, items: t.ai.items, phrases: t.ai.phrases, praise: t.ai.praise } : null,
+      corrected: t.ai && t.ai.text === t.text ? { corrected: t.ai.corrected, translations: t.ai.translations || [], items: t.ai.items, phrases: t.ai.phrases, praise: t.ai.praise } : null,
     };
   }
   function srRow(s, uid, opts) {

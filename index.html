@@ -4876,7 +4876,10 @@ function attCorrBlock(s,t,opts){
  out.push(od);
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
  if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 '+(opts.ask||'볼래?')));out.push(f);return out}
- if(fix){const p=mk('p','corrhl');hlPaint(p,fix,hl);f.append(p)}
+ if(fix){const p=mk('p','corrhl');hlPaint(p,fix,hl);f.append(p);
+  const kls=koTranslations(fix,ai).filter(Boolean);
+  if(kls.length){const pk=mk('p','corrko',kls.join(' '));pk.lang='ko';f.append(pk)}
+ }
  if(items.length)f.append(bfxList(items));
  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
  if(praise)f.append(mk('p','pr','“'+praise+'”'));
@@ -5824,10 +5827,12 @@ const cakeAudio=new Audio();cakeAudio.preload='auto';
 function cakeServerOk(){return !!(ttsOn()&&ds&&st.ui&&st.ui.fbUnlocked&&st.ui.fbUnlocked[ds.id])}
 function cakeStop(){cakeState.token++;cakeState.playing=-1;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}cakeClear()}
 function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w')];ws.forEach(x=>x.classList.remove('on'));let w=null;for(const x of ws){if(+x.dataset.c<=ci)w=x;else break}if(w)w.classList.add('on')}
-function renderCake(plain,phrases){
+function renderCake(plain,phrases,kos){
  cakeStop();const box=$('#cakeRows');if(!box)return;box.textContent='';
  const sents=cakeSents(plain);cakeState.rows=sents;
  if(!sents.length){box.append(mk('p','small ckempty','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));return}
+ // v196: 문장별 잔잔한 한국어 번역 (있을 때만 조용히 한 줄) — AI 번역이 없으면 기기 번역으로
+ const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslations(plain,null);
  sents.forEach((s,i)=>{
   const r=mk('div','ckrow');r.dataset.i=i;
   const pb=mk('button','ckplay');pb.type='button';pb.setAttribute('aria-label',`${i+1}번 문장 듣기`);pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
@@ -5854,7 +5859,9 @@ function renderCake(plain,phrases){
   const lb=mk('button','ckloop');lb.type='button';lb.setAttribute('aria-pressed',String(cakeState.loop.has(i)));lb.setAttribute('aria-label',`${i+1}번 문장 반복 재생`);lb.title='이 문장만 반복';
   lb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/></svg>';
   lb.onclick=()=>{if(cakeState.loop.has(i)){cakeState.loop.delete(i);lb.setAttribute('aria-pressed','false')}else{cakeState.loop.add(i);lb.setAttribute('aria-pressed','true')}};
-  r.append(pb,tx,lb);box.append(r);
+  r.append(pb,tx);
+  if(klines[i]){const kk=mk('span','ckko',klines[i]);kk.lang='ko';r.append(kk)}
+  r.append(lb);box.append(r);
  });
 }
 function cakeRow(i){return document.querySelector(`#cakeRows .ckrow[data-i="${i}"]`)}
@@ -6862,6 +6869,300 @@ function hlPaint(el,text,phrases){
  if(at<s.length)el.append(document.createTextNode(s.slice(at)));
  return rs.length;
 }
+// ================= v196: 교정본 문장별 잔잔한 한국어 번역 =================
+// AI 문장별 번역(A.translations)을 먼저 쓰고, 없으면 기기 안 작은 번역기(자주 쓰는 문장·말틀·koMix)로
+// 확신이 있을 때만 조용히 보여 준다. 확신이 없으면 아무것도 그리지 않는다(어색한 자리표시 금지).
+const koTrFlat=s=>String(s||'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const koTrKey=s=>koTrFlat(s).toLowerCase().replace(/[.!?…]+$/,'').trim();
+const koTrHasBat=w=>{const c=String(w||'').trim().slice(-1);if(!c)return false;const n=c.charCodeAt(0);return n>=0xAC00&&n<=0xD7A3&&((n-0xAC00)%28)!==0};
+const koTrJ=(w,a,b)=>String(w||'')+(koTrHasBat(w)?a:b);
+const koTrNoP=s=>String(s||'').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
+// 1) 손으로 다듬은 문장 (정확히 같은 문장만) — 라면(me-ramen) 데모는 은진님이 정한 번역 그대로
+const KO_TR_BANK={
+ "i'm about to eat these at a convenience store":"편의점에서 이것들을 먹으려고 해!",
+ "this two-ramen combo is seriously so good—i totally recommend you try mixing them next time":"이 두 라면 조합이 진짜 최고야—다음에 꼭 섞어서 먹어보길 강추해."
+};
+// 2) koMix: 막힌 한국어를 영어로 바꾼 표현(KO_MIX_LIST)의 영어 → 한국어
+let koTrMixCache=null;
+function koTrMixMap(){
+ if(!koTrMixCache){koTrMixCache=new Map();KO_MIX_LIST.forEach(([ko,en])=>{const k=koTrKey(en);if(k&&!koTrMixCache.has(k))koTrMixCache.set(k,String(ko).replace(/[.!?]+$/,''))})}
+ return koTrMixCache;
+}
+// 3) 낱말·장소·사람
+const KO_TR_NOUN={
+ office:'회사',work:'회사',home:'집',school:'학교',gym:'헬스장',park:'공원',cafe:'카페','café':'카페','convenience store':'편의점',store:'가게',mall:'쇼핑몰',restaurant:'식당',hospital:'병원',airport:'공항',beach:'바다',sea:'바다',mountain:'산',library:'도서관',station:'역','subway station':'지하철역','bus stop':'버스 정류장','movie theater':'영화관',cinema:'영화관',supermarket:'마트',bank:'은행','post office':'우체국',bookstore:'서점',jeju:'제주도',busan:'부산',seoul:'서울',river:'강',bathroom:'화장실',kitchen:'주방','living room':'거실','my room':'내 방',
+ 'my friend':'친구','my friends':'친구들',friend:'친구',friends:'친구들','my mom':'엄마',mom:'엄마',mother:'엄마','my mother':'엄마','my dad':'아빠',dad:'아빠',father:'아빠','my father':'아빠','my parents':'부모님',parents:'부모님',family:'가족','my family':'가족',boss:'상사','my boss':'상사',coworker:'동료',coworkers:'동료들','my coworker':'동료','my coworkers':'동료들',team:'팀','my team':'팀',dog:'강아지','my dog':'강아지',cat:'고양이','my cat':'고양이',roommate:'룸메이트','my roommate':'룸메이트',classmates:'반 친구들','my classmates':'반 친구들',teacher:'선생님','my teacher':'선생님',
+ these:'이것들',this:'이것',those:'저것들',that:'저것',it:'그것',them:'그것들',me:'나',him:'그',her:'그녀',us:'우리',
+ breakfast:'아침',lunch:'점심',dinner:'저녁',meal:'식사',snack:'간식',ramen:'라면',coffee:'커피',tea:'차',water:'물',milk:'우유',juice:'주스',beer:'맥주',wine:'와인',food:'음식',chicken:'치킨',pizza:'피자',cake:'케이크',fruit:'과일',meat:'고기',bread:'빵','ice cream':'아이스크림',
+ movie:'영화',movies:'영화',show:'프로그램',tv:'TV',netflix:'넷플릭스',youtube:'유튜브',music:'음악',song:'노래',songs:'노래',book:'책',books:'책',news:'뉴스',podcast:'팟캐스트',
+ english:'영어',math:'수학',history:'역사',science:'과학',piano:'피아노',guitar:'기타',soccer:'축구',basketball:'농구',baseball:'야구',tennis:'테니스',badminton:'배드민턴',game:'게임',games:'게임',swimming:'수영',running:'달리기',hiking:'등산',reading:'독서',cooking:'요리',drawing:'그림',fishing:'낚시',baking:'베이킹',dancing:'춤',
+ homework:'숙제',laundry:'빨래',dishes:'설거지',shopping:'쇼핑',walk:'산책',housework:'집안일',shower:'샤워',nap:'낮잠',break:'휴식',bath:'목욕',photos:'사진',pictures:'사진',picture:'사진',
+ taxi:'택시',bus:'버스',subway:'지하철',car:'차',bike:'자전거',project:'프로젝트',report:'보고서',plan:'계획',meeting:'회의',party:'파티',exam:'시험',test:'시험',question:'질문',answer:'답',mistake:'실수',problem:'문제',issue:'문제'
+};
+function koTrNoun(x){
+ const raw=koTrFlat(x).toLowerCase().replace(/[.!?]+$/,'').trim();
+ if(!raw)return '';
+ if(KO_TR_NOUN[raw])return KO_TR_NOUN[raw];
+ const k=raw.replace(/^(?:a|an|the)\s+/,'').replace(/^some\s+/,'');
+ if(KO_TR_NOUN[k])return KO_TR_NOUN[k];
+ if(/s$/.test(k)&&KO_TR_NOUN[k.slice(0,-1)])return KO_TR_NOUN[k.slice(0,-1)];
+ return '';
+}
+const KO_TR_ADJ={
+ tired:['피곤해','피곤했어'],hungry:['배고파','배고팠어'],full:['배불러','배불렀어'],busy:['바빠','바빴어'],bored:['지루해','지루했어'],boring:['지루해','지루했어'],happy:['행복해','행복했어'],glad:['기뻐','기뻤어'],sad:['슬퍼','슬펐어'],excited:['신나','신났어'],stressed:['스트레스 받아','스트레스 받았어'],'stressed out':['스트레스 받아','스트레스 받았어'],sick:['아파','아팠어'],sleepy:['졸려','졸렸어'],nervous:['긴장돼','긴장됐어'],angry:['화가 나','화가 났어'],surprised:['놀랐어','놀랐어'],worried:['걱정돼','걱정됐어'],late:['늦었어','늦었어'],sorry:['미안해','미안했어'],ready:['준비됐어','준비됐어'],good:['좋아','좋았어'],great:['좋아','좋았어'],fine:['괜찮아','괜찮았어'],okay:['괜찮아','괜찮았어'],ok:['괜찮아','괜찮았어'],free:['시간 돼','시간 됐어'],sure:['확실해','확실했어'],scared:['무서워','무서웠어'],lonely:['외로워','외로웠어'],thirsty:['목말라','목말랐어'],proud:['자랑스러워','자랑스러웠어'],grateful:['고마워','고마웠어'],thankful:['고마워','고마웠어'],disappointed:['실망했어','실망했어'],confused:['혼란스러워','혼란스러웠어'],embarrassed:['창피해','창피했어'],comfortable:['편해','편했어'],hot:['더워','더웠어'],cold:['추워','추웠어'],warm:['따뜻해','따뜻했어'],nice:['좋아','좋았어'],fun:['재밌어','재밌었어'],interesting:['흥미로워','흥미로웠어'],delicious:['맛있어','맛있었어'],pretty:['예뻐','예뻤어'],cute:['귀여워','귀여웠어'],expensive:['비싸','비쌌어'],cheap:['싸','쌌어'],difficult:['어려워','어려웠어'],hard:['힘들어','힘들었어'],easy:['쉬워','쉬웠어'],important:['중요해','중요했어'],far:['멀어','멀었어'],close:['가까워','가까웠어']
+};
+const koTrDeg=d=>({so:'너무 ',very:'정말 ',really:'정말 ',pretty:'꽤 ',too:'너무 ','a little':'조금 ','kind of':'좀 ','a bit':'조금 '}[String(d||'').toLowerCase()]||'');
+// 4) 동사 사전 (한국어 기본형) + 활용
+const KO_TR_V={
+ eat:{d:'먹다',obj:1},drink:{d:'마시다',obj:1},have:{d:'먹다',obj:1},
+ watch:{d:'보다',obj:1},see:{d:'보다',obj:1},meet:{d:'만나다',obj:1},visit:{d:'방문하다',obj:1},
+ study:{d:'공부하다',obj:1},read:{d:'읽다',obj:1},write:{d:'쓰다',obj:1},buy:{d:'사다',obj:1},cook:{d:'요리하다',obj:1},make:{d:'만들다',obj:1},
+ clean:{d:'청소하다',obj:1},'clean up':{d:'치우다',obj:1},wash:{d:'씻다',obj:1},'wash up':{d:'씻다'},
+ play:{d:'하다',obj:1},listen:{d:'듣다',obj:1,toObj:1},talk:{d:'이야기하다',about:1},chat:{d:'이야기하다'},discuss:{d:'이야기하다',about:1},
+ work:{d:'일하다'},'work out':{d:'운동하다'},exercise:{d:'운동하다'},walk:{d:'걷다'},run:{d:'뛰다'},swim:{d:'수영하다'},
+ go:{d:'가다',to:1},come:{d:'오다',to:1},arrive:{d:'도착하다'},leave:{d:'떠나다'},return:{d:'돌아가다'},
+ sleep:{d:'자다'},rest:{d:'쉬다'},relax:{d:'쉬다'},hang:{d:'놀다'},'hang out':{d:'놀다'},stay:{d:'있다'},sit:{d:'앉다'},stand:{d:'서다'},'get up':{d:'일어나다'},'wake up':{d:'일어나다'},'sleep in':{d:'늦잠 자다'},
+ finish:{d:'끝내다',obj:1},start:{d:'시작하다',obj:1},help:{d:'돕다',obj:1},learn:{d:'배우다',obj:1},teach:{d:'가르치다',obj:1},tell:{d:'말하다'},say:{d:'말하다'},call:{d:'전화하다',toWho:1},send:{d:'보내다',obj:1},drive:{d:'운전하다'},ride:{d:'타다',obj:1},wear:{d:'입다',obj:1},try:{d:'해 보다'},enjoy:{d:'즐기다',obj:1},spend:{d:'보내다',obj:1},open:{d:'열다',obj:1},close:{d:'닫다',obj:1},put:{d:'놓다',obj:1},find:{d:'찾다',obj:1},lose:{d:'잃다',obj:1},pay:{d:'내다'},order:{d:'주문하다',obj:1},like:{d:'좋아하다',obj:1},love:{d:'좋아하다',obj:1},hate:{d:'싫어하다',obj:1},know:{d:'알다'},think:{d:'생각하다'},remember:{d:'기억하다'},forget:{d:'잊다'},get:{d:'받다',obj:1},give:{d:'주다',obj:1},take:{d:'타다',obj:1},do:{d:'하다',obj:1}
+};
+// 통짜 표현 (영어 → 한국어 기본형 또는 활용형 객체)
+const KO_TR_VP={
+ 'have breakfast':'아침을 먹다','have lunch':'점심을 먹다','have dinner':'저녁을 먹다','have a meal':'식사를 하다','eat breakfast':'아침을 먹다','eat lunch':'점심을 먹다','eat dinner':'저녁을 먹다',
+ 'have a lot of vacation days left':{p:'연차가 많이 남았어',past:'연차가 많이 남았어',will:'연차가 많이 남을 거야',about:'연차가 많이 남으려고 해',want:'연차가 많이 남고 싶어',notwant:'연차가 많이 남기 싫어',conn:'연차가 많이 남았고',ing:'연차가 많이 남아 있어',let:'연차가 많이 남자'},
+ 'go home':'집에 가다','come home':'집에 오다','get home':'집에 도착하다','stay home':'집에 있다','stay at home':'집에 있다',
+ 'go shopping':'쇼핑하다','went shopping':'쇼핑하다','go for a walk':'산책하다','take a walk':'산책하다','take a shower':'샤워하다','take a nap':'낮잠 자다','take a break':'쉬다','get some fresh air':'바람을 쐬다',
+ 'do the laundry':'빨래하다','do the dishes':'설거지하다','do homework':'숙제하다','do my homework':'숙제하다','clean my room':'내 방을 청소하다',
+ 'watch tv':'TV를 보다','watch netflix':'넷플릭스를 보다','listen to music':'음악을 듣다','work late':'야근하다','work overtime':'야근하다',
+ 'play soccer':'축구를 하다','play basketball':'농구를 하다','play the piano':'피아노를 치다','play the guitar':'기타를 치다','play games':'게임을 하다','play a game':'게임을 하다',
+ 'get up early':'일찍 일어나다','wake up early':'일찍 일어나다','go to bed':'자러 가다','hang out with my friends':'친구들이랑 놀다','hang out with my friend':'친구랑 놀다',
+ 'go on vacation':'휴가 가다','take a day off':'하루 쉬다','have a good time':'즐거운 시간을 보내다','have fun':'재밌게 놀다'
+};
+const KO_TR_IRR={
+ '마시다':{p:'마셔',past:'마셨어',will:'마실 거야',about:'마시려고 해',want:'마시고 싶어',notwant:'마시기 싫어',conn:'마시고',ing:'마시고 있어',let:'마시자'},
+ '기다리다':{p:'기다려',past:'기다렸어',will:'기다릴 거야',about:'기다리려고 해',want:'기다리고 싶어',notwant:'기다리기 싫어',conn:'기다리고',ing:'기다리고 있어',let:'기다리자'},
+ '다니다':{p:'다녀',past:'다녔어',will:'다닐 거야',about:'다니려고 해',want:'다니고 싶어',notwant:'다니기 싫어',conn:'다니고',ing:'다니고 있어',let:'다니자'},
+ '주다':{p:'줘',past:'줬어',will:'줄 거야',about:'주려고 해',want:'주고 싶어',notwant:'주기 싫어',conn:'주고',ing:'주고 있어',let:'주자'},
+ '쓰다':{p:'써',past:'썼어',will:'쓸 거야',about:'쓰려고 해',want:'쓰고 싶어',notwant:'쓰기 싫어',conn:'쓰고',ing:'쓰고 있어',let:'쓰자'},
+ '배우다':{p:'배워',past:'배웠어',will:'배울 거야',about:'배우려고 해',want:'배우고 싶어',notwant:'배우기 싫어',conn:'배우고',ing:'배우고 있어',let:'배우자'},
+ '보내다':{p:'보내',past:'보냈어',will:'보낼 거야',about:'보내려고 해',want:'보내고 싶어',notwant:'보내기 싫어',conn:'보내고',ing:'보내고 있어',let:'보내자'},
+ '치다':{p:'쳐',past:'쳤어',will:'칠 거야',about:'치려고 해',want:'치고 싶어',notwant:'치기 싫어',conn:'치고',ing:'치고 있어',let:'치자'},
+ '되다':{p:'돼',past:'됐어',will:'될 거야',about:'되려고 해',want:'되고 싶어',notwant:'되기 싫어',conn:'되고',ing:'되고 있어',let:'되자'},
+ '듣다':{p:'들어',past:'들었어',will:'들을 거야',about:'들으려고 해',want:'듣고 싶어',notwant:'듣기 싫어',conn:'듣고',ing:'듣고 있어',let:'듣자'},
+ '걷다':{p:'걸어',past:'걸었어',will:'걸을 거야',about:'걸으려고 해',want:'걷고 싶어',notwant:'걷기 싫어',conn:'걷고',ing:'걷고 있어',let:'걷자'},
+ '돕다':{p:'도와',past:'도왔어',will:'도울 거야',about:'도우려고 해',want:'돕고 싶어',notwant:'돕기 싫어',conn:'돕고',ing:'돕고 있어',let:'돕자'},
+ '모르다':{p:'몰라',past:'몰랐어',will:'모를 거야',about:'모르려고 해',want:'모르고 싶어',notwant:'모르기 싫어',conn:'모르고',ing:'모르고 있어',let:'모르자'},
+ '묻다':{p:'물어',past:'물었어',will:'물을 거야',about:'물으려고 해',want:'묻고 싶어',notwant:'묻기 싫어',conn:'묻고',ing:'묻고 있어',let:'묻자'},
+ '줍다':{p:'주워',past:'주웠어',will:'주울 거야',about:'주우려고 해',want:'줍고 싶어',notwant:'줍기 싫어',conn:'줍고',ing:'줍고 있어',let:'줍자'}
+};
+function koTrConj(d,form){
+ const sp=d.lastIndexOf(' ');
+ if(sp>0)return d.slice(0,sp+1)+koTrConj(d.slice(sp+1),form);
+ const irr=KO_TR_IRR[d];if(irr&&irr[form])return irr[form];
+ if(!/다$/.test(d))return '';
+ const stem=d.slice(0,-1),last=stem.slice(-1),code=last.charCodeAt(0);
+ if(!(code>=0xAC00&&code<=0xD7A3))return '';
+ if(last==='하'){const b=stem.slice(0,-1);return b+({p:'해',past:'했어',will:'할 거야',about:'하려고 해',want:'하고 싶어',notwant:'하기 싫어',conn:'하고',ing:'하고 있어',let:'하자'}[form]||'')}
+ const bat=(code-0xAC00)%28,vow=Math.floor(((code-0xAC00)%588)/28);
+ const isAO=vow===0||vow===8,tail={about:'려고 해',want:'고 싶어',notwant:'기 싫어',conn:'고',ing:'고 있어',let:'자'}[form]||'',cut=stem.slice(0,-1);
+ if(bat===0){
+  if(vow===8){
+   const v=code+28;
+   if(form==='p')return cut+String.fromCharCode(v);
+   if(form==='past')return cut+String.fromCharCode(v+20)+'어';
+   if(form==='will')return cut+String.fromCharCode(code+8)+' 거야';
+   return stem+tail;
+  }
+  if(isAO){
+   if(form==='p')return stem;
+   if(form==='past')return cut+String.fromCharCode(code+20)+'어';
+   if(form==='will')return cut+String.fromCharCode(code+8)+' 거야';
+   return stem+tail;
+  }
+  if(form==='p')return stem+'어';
+  if(form==='past')return stem+'었어';
+  if(form==='will')return cut+String.fromCharCode(code+8)+' 거야';
+  return stem+tail;
+ }
+ const a=isAO?'아':'어';
+ if(form==='p')return stem+a;
+ if(form==='past')return stem+(isAO?'았어':'었어');
+ if(form==='will')return bat===8?stem+' 거야':stem+'을 거야';
+ if(form==='about')return stem+(bat===8?'려고 해':'으려고 해');
+ return stem+tail;
+}
+const KO_TR_IRR_V={went:'go',ate:'eat',saw:'see',met:'meet',came:'come',got:'get',made:'make',took:'take',had:'have',bought:'buy',wrote:'write',drank:'drink',slept:'sleep',ran:'run',swam:'swim',sat:'sit',stood:'stand',taught:'teach',told:'tell',said:'say',sent:'send',drove:'drive',rode:'ride',wore:'wear',spent:'spend',found:'find',lost:'lose',paid:'pay',knew:'know',thought:'think',forgot:'forget',woke:'wake',did:'do',has:'have',does:'do',left:'leave',felt:'feel',kept:'keep',heard:'hear',held:'hold',built:'build',caught:'catch',chose:'choose',fell:'fall',flew:'fly',gave:'give',grew:'grow',hid:'hide',hung:'hang',lent:'lend',meant:'mean',rang:'ring',rose:'rise',sold:'sell',shook:'shake',sang:'sing',spoke:'speak',stole:'steal',stuck:'stick','got up':'get up','woke up':'wake up','worked out':'work out','hung out':'hang out','slept in':'sleep in'};
+const KO_TR_PASTW=new Set(['went','ate','saw','met','came','got','made','took','had','bought','wrote','drank','slept','ran','swam','sat','stood','taught','told','said','sent','drove','rode','wore','spent','found','lost','paid','knew','thought','forgot','woke','did','left','felt','kept','heard','held','built','caught','chose','fell','flew','gave','grew','hung','lent','meant','rang','rose','sold','spoke','stole','stuck','got up','woke up','worked out','hung out','slept in','went shopping']);
+const koTrIsPast=w=>{const x=String(w||'').toLowerCase();if(KO_TR_PASTW.has(x))return true;if(/ied$/.test(x))return true;if(/ed$/.test(x)&&!/^(need|feed|seed|weed|speed|bleed|shed|wed)$/.test(x))return true;return false};
+function koTrVerbCand(cand){
+ if(KO_TR_V[cand])return cand;
+ if(KO_TR_IRR_V[cand]){const b=KO_TR_IRR_V[cand];return KO_TR_V[b]?b:''}
+ const ws=cand.split(' ');
+ for(let i=0;i<ws.length;i++){
+  const last=ws[i];const tries=[last,last.replace(/ies$/,'y'),last.replace(/ied$/,'y'),last.replace(/es$/,''),last.replace(/ed$/,''),last.replace(/d$/,''),last.replace(/s$/,''),last.replace(/ing$/,''),last.replace(/ing$/,'e')];
+  for(const w of tries){const arr=ws.slice();arr[i]=w;const full=arr.join(' ');if(KO_TR_V[full])return full;if(KO_TR_IRR_V[full]&&KO_TR_V[KO_TR_IRR_V[full]])return KO_TR_IRR_V[full]}
+ }
+ return '';
+}
+function koTrDur(x){
+ const m=String(x||'').trim().match(/^(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(day|days|week|weeks|month|months|year|years|hour|hours|minute|minutes)$/i);
+ if(!m)return '';
+ const w=m[1].toLowerCase(),n={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10}[w]||+w;
+ const u={day:'일',week:'주',month:'달',year:'년',hour:'시간',minute:'분'}[m[2].toLowerCase().replace(/s$/,'')];
+ if(!u)return '';
+ if(w==='a'||w==='an')return {day:'하루',week:'일주일',month:'한 달',year:'일 년',hour:'한 시간',minute:'1분'}[m[2].toLowerCase().replace(/s$/,'')]+' 동안';
+ return n+u+' 동안';
+}
+// 고정 표현 찾기: 그대로, 또는 첫 동사를 기본형으로 되돌려서 (worked late → work late)
+function koTrFixed(s){
+ if(KO_TR_VP[s])return KO_TR_VP[s];
+ const m=s.match(/^(\S+)(.*)$/);if(!m)return null;
+ const b=koTrVerbCand(m[1]);if(b&&b!==m[1]&&KO_TR_VP[b+m[2]])return KO_TR_VP[b+m[2]];
+ return null;
+}
+const koTrFixedOut=(fx,form,neg)=>fx?(neg?'안 ':'')+(typeof fx==='string'?koTrConj(fx,form):(fx[form]||fx.p||'')):'';
+function koTrVP(vp,form,neg){
+ let s=koTrFlat(vp).toLowerCase().replace(/[.!?]+$/,'').replace(/^to\s+/,'').trim();
+ if(!s)return '';
+ const f0=koTrFixed(s);if(f0){const v=koTrFixedOut(f0,form,neg);if(v)return v}
+ let who='',placeRaw='',prep='',dur='',toRaw='',aboutRaw='',adv='',m;
+ if((m=s.match(/^(.*?)\s+for\s+((?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:day|days|week|weeks|month|months|year|years|hour|hours|minute|minutes))$/i))){dur=koTrDur(m[2]);s=m[1].trim()}
+ if((m=s.match(/^(.*?)\s+(early|well|hard|fast|together|alone|a lot|so much)$/i))){adv={early:'일찍 ',well:'잘 ',hard:'열심히 ',fast:'빨리 ',together:'같이 ',alone:'혼자 ','a lot':'많이 ','so much':'너무 '}[m[2].toLowerCase()]||'';s=m[1].trim()}
+ if((m=s.match(/^(.*?)\s+with\s+(.+)$/))){who=koTrNoun(m[2]);if(!who)return '';s=m[1].trim()}
+ const f1=koTrFixed(s);if(f1){const v=koTrFixedOut(f1,form,neg);if(!v)return '';return [dur,who?koTrJ(who,'이랑','랑'):'',adv+v].filter(Boolean).join(' ')}
+ if((m=s.match(/^(.*?)\s+(?:at|in)\s+([a-zà-ÿ][a-zà-ÿ '’-]*)$/))){placeRaw=m[2];prep='에서';s=m[1].trim()}
+ if((m=s.match(/^(.*?)\s+to\s+(.+)$/))){toRaw=m[2];s=m[1].trim()}
+ if((m=s.match(/^(.*?)\s+about\s+(.+)$/))){aboutRaw=m[2];s=m[1].trim()}
+ const ws=s.split(' ');let vKey='',rest='';
+ for(let n=Math.min(3,ws.length);n>=1;n--){const cand=ws.slice(0,n).join(' ');const b=koTrVerbCand(cand);if(b){vKey=b;rest=ws.slice(n).join(' ');break}}
+ if(!vKey||!KO_TR_V[vKey])return '';
+ const V=KO_TR_V[vKey];let place='',obj='',about='';
+ if(toRaw){
+  if(V.to){place=koTrNoun(toRaw);if(!place)return '';prep='에'}
+  else if(V.toObj){obj=koTrNoun(toRaw);if(!obj)return ''}
+  else if(V.toWho){who=who||koTrNoun(toRaw);if(!who)return ''}
+  else return '';
+ }
+ if(placeRaw){place=koTrNoun(placeRaw);if(!place)return ''}
+ if(!place&&V.to&&rest){const pl=koTrNoun(rest);if(pl){place=pl;prep='에';rest=''}}
+ if(place&&prep==='에서'&&(V.d==='있다'||V.d==='도착하다'))prep='에';
+ if(aboutRaw){about=koTrNoun(aboutRaw);if(!about)return '';if(V.about&&rest){const o=koTrNoun(rest);if(o)obj=o}}
+ else if(rest){
+  if(V.about){about=koTrNoun(rest);if(!about)return ''}
+  else if(V.toWho){who=koTrNoun(rest);if(!who)return ''}
+  else{obj=koTrNoun(rest);if(!obj)return ''}
+ }
+ const v=(neg?'안 ':'')+koTrConj(V.d,form);
+ if(!v)return '';
+ const parts=[];if(dur)parts.push(dur);if(who)parts.push(koTrJ(who,'이랑','랑'));if(place)parts.push(place+prep);if(obj)parts.push(koTrJ(obj,'을','를'));if(about)parts.push(about+'에 대해');parts.push(adv+v);
+ return parts.join(' ');
+}
+const KO_TR_TIME=[
+ [/\b(?:on the weekend|on weekends)\b/i,'주말에'],[/\b(?:every weekend)\b/i,'주말마다'],[/\b(?:last weekend)\b/i,'지난 주말에'],[/\b(?:this morning)\b/i,'오늘 아침에'],[/\b(?:this afternoon)\b/i,'오늘 오후에'],[/\b(?:this evening)\b/i,'오늘 저녁에'],[/\b(?:every morning)\b/i,'매일 아침에'],[/\b(?:every night)\b/i,'매일 밤에'],[/\b(?:every day)\b/i,'매일'],[/\b(?:last night)\b/i,'어젯밤에'],[/\b(?:last week)\b/i,'지난주에'],[/\b(?:last month)\b/i,'지난달에'],[/\b(?:last year)\b/i,'작년에'],[/\b(?:after work)\b/i,'퇴근 후에'],[/\b(?:after dinner)\b/i,'저녁 먹고'],[/\b(?:before bed)\b/i,'자기 전에'],[/\b(?:in the morning)\b/i,'아침에'],[/\b(?:at night)\b/i,'밤에'],[/\b(?:right now)\b/i,'지금'],[/\b(?:these days)\b/i,'요즘'],[/\b(?:yesterday)\b/i,'어제'],[/\b(?:today)\b/i,'오늘'],[/\b(?:tomorrow)\b/i,'내일']
+];
+const koTrClauseOut=(time,rest)=>[time,rest].filter(Boolean).join(' ');
+function koClause(c){
+ let s=koTrFlat(c).replace(/^[,]+|[,]+$/g,'').replace(/[.!?]+$/,'').trim();
+ if(!s)return '';
+ let time='';
+ for(const [re,ko] of KO_TR_TIME){const m=s.match(re);if(m){time=ko;s=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim().replace(/^[,;]+|[,;]+$/g,'').replace(/^(?:and|but|so|then)\s+/i,'').trim();break}}
+ if(!time){
+  const md=s.match(/\b(next|this)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|month|year)\b/i);
+  if(md){
+   const k=md[1].toLowerCase(),w=md[2].toLowerCase(),WD={monday:'월요일',tuesday:'화요일',wednesday:'수요일',thursday:'목요일',friday:'금요일',saturday:'토요일',sunday:'일요일'};
+   time=WD[w]?(k==='next'?'다음 주 ':'이번 주 ')+WD[w]+'에':({week:k==='next'?'다음 주에':'이번 주에',weekend:k==='next'?'다음 주말에':'이번 주말에',month:k==='next'?'다음 달에':'이번 달에',year:k==='next'?'내년에':'올해'}[w]||'');
+   if(time)s=(s.slice(0,md.index)+' '+s.slice(md.index+md[0].length)).replace(/\s+/g,' ').trim().replace(/^[,;]+|[,;]+$/g,'').replace(/^(?:and|but|so|then)\s+/i,'').trim();
+  }
+ }
+ if(!s)return '';
+ let m;
+ const placeWord=r=>/^(?:the|a|an|my|this|that|there|home|work|school|bed|here)\b/i.test(r)||!!koTrNoun((r.match(/^(?:to\s+)?([a-zà-ÿ]+(?:\s+[a-zà-ÿ]+)?)/i)||['',''])[1]);
+ if((m=s.match(/^let's\s+(.+)$/i))){const vp=koTrVP(m[1],'let');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i(?:'m| am) not\s+(?:going to|gonna)\s+(.+)$/i))){const vp=placeWord(m[1])?koTrVP('go to '+m[1].replace(/^to\s+/i,''),'will',true):koTrVP(m[1],'will',true);if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i(?:'m| am)\s+about to\s+(.+)$/i))){const vp=koTrVP(m[1],'about');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i(?:'m| am)\s+(?:going to|gonna)\s+(.+)$/i))){const vp=placeWord(m[1])?koTrVP('go to '+m[1].replace(/^to\s+/i,''),'will'):koTrVP(m[1],'will');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^(?:i will|i'll)\s+(.+)$/i))){const vp=koTrVP(m[1],'will');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i (?:don't|do not) want to\s+(.+)$/i))){const vp=koTrVP(m[1],'notwant');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i (?:want to|would like to|'d like to)\s+(.+)$/i))){const vp=koTrVP(m[1],'want');if(vp)return koTrClauseOut(time,vp);return ''}
+ if((m=s.match(/^i(?:'m| am)\s+([a-z]+ing\b.*)$/i))){const vp=koTrVP(m[1],'ing');if(vp)return koTrClauseOut(time,vp)}
+ if((m=s.match(/^(?:i'm|i am|i was)\s+(?:(so|very|really|pretty|too|a little|kind of|a bit)\s+)?([a-z][a-z ]*)$/i))){
+  const rest=m[2].toLowerCase().trim(),ad=KO_TR_ADJ[rest];
+  if(ad){const past=/^i was\b/i.test(s);const out=koTrDeg(m[1])+ad[past?1:0];if(out)return koTrClauseOut(time,out)}
+  return '';
+ }
+ if((m=s.match(/^(?:the weather|it)\s+(?:is|was|'s)\s+(?:(so|very|really|pretty|too|a little|kind of|a bit)\s+)?([a-z][a-z ]*)$/i))){
+  const rest=m[2].toLowerCase().trim(),ad=KO_TR_ADJ[rest];
+  if(ad){const past=/^the weather was\b|^it was\b/i.test(s);const subj=/^the weather/i.test(s)?'날씨가 ':'';const out=subj+koTrDeg(m[1])+ad[past?1:0];if(out)return koTrClauseOut(time,out)}
+  return '';
+ }
+ if((m=s.match(/^(i|we|they|he|she|you)\s+(.+)$/i))){
+  const subj=m[1].toLowerCase();let rest=m[2].trim(),adv='',neg=false,form='p';
+  const am=rest.match(/^(usually|often|sometimes|always|never)\s+(.+)$/i);
+  if(am){const w=am[1].toLowerCase();adv={usually:'보통 ',often:'자주 ',sometimes:'가끔 ',always:'항상 '}[w]||'';rest=am[2];if(w==='never')neg=true}
+  if((m=rest.match(/^(don't|do not|doesn't|does not|didn't|did not)\s+(.+)$/i))){neg=true;if(/^did/i.test(m[1]))form='past';rest=m[2]}
+  if(!neg&&form==='p'){const fw=(rest.match(/^\S+/)||[''])[0].toLowerCase();if(koTrIsPast(fw))form='past'}
+  const vp=koTrVP(rest,form,neg);
+  if(!vp)return '';
+  const who={we:'우리는',they:'그들은',he:'그는',she:'그녀는',you:'너는'}[subj]||'';
+  return koTrClauseOut(time,adv+(who?who+' ':'')+vp);
+ }
+ return '';
+}
+function koTrAndForm(t){
+ const s=String(t||'').trim();
+ if(/(?:했어|했지)$/.test(s))return s.replace(/(?:했어|했지)$/,'했고');
+ if(/(?:았어|었어|였어)$/.test(s))return s.replace(/(?:았어|었어|였어)$/,m=>m.slice(0,-1)+'고');
+ if(/해$/.test(s))return s.slice(0,-1)+'하고';
+ const sp=[['봐','보'],['와','오'],['줘','주'],['마셔','마시'],['기다려','기다리'],['다녀','다니'],['배워','배우'],['보내','보내'],['쳐','치'],['돼','되']];
+ for(const [a,b] of sp){if(s.endsWith(a))return s.slice(0,-a.length)+b+'고'}
+ if(/[아어]$/.test(s))return s.slice(0,-1)+'고';
+ return s+'고';
+}
+const KO_TR_SUBJ=/^(?:i|i'm|i've|i'll|i'd|we|we're|they|they're|he|he's|she|she's|you|you're|it|it's|my|the|a|an|this|that|there|let's)\b/i;
+function koBare(raw){
+ const raw0=koTrFlat(raw).replace(/^[,]+|[,]+$/g,'').trim();if(!raw0)return '';
+ const k=koTrKey(raw0);
+ if(KO_TR_BANK[k])return koTrNoP(KO_TR_BANK[k]);
+ const mm=koTrMixMap();if(mm.has(k))return koTrNoP(mm.get(k));
+ const im=raw0.match(/^(hi|hello|hey|oh|well|okay|ok|yeah|yes|no|sorry|thanks|thank you|by the way|actually|honestly|luckily|finally|suddenly),?\s+(.+)$/i);
+ if(im){const ko={hi:'안녕',hello:'안녕',hey:'안녕',oh:'아',well:'음',okay:'좋아',ok:'좋아',yeah:'응',yes:'응',no:'아니',sorry:'미안',thanks:'고마워','thank you':'고마워','by the way':'그런데',actually:'사실은',honestly:'솔직히',luckily:'다행히',finally:'드디어',suddenly:'갑자기'}[im[1].toLowerCase()];const r=koBare(im[2]);if(r)return ko+', '+r;return ''}
+ const cre=/[,\s]+(and|but|because|so|then)\s+/gi;let cm=null,cc;
+ while((cc=cre.exec(raw0))){
+  const con=cc[1].toLowerCase(),A=raw0.slice(0,cc.index),B=raw0.slice(cc.index+cc[0].length);
+  if(/^(and|but|because)$/.test(con)||KO_TR_SUBJ.test(B)){
+   const a=koBare(A),b=koBare(B);
+   if(a&&b){
+    if(con==='and'){cm=koTrAndForm(a)+' '+b;break}
+    if(con==='but'){cm=a+', 하지만 '+b;break}
+    if(con==='because'){cm=a+', 왜냐하면 '+b;break}
+    if(con==='so'){cm=a+', 그래서 '+b;break}
+    if(con==='then'){cm=a+', 그리고 '+b;break}
+   }
+  }
+ }
+ if(cm!==null)return cm;
+ const c=koClause(raw0);return c||'';
+}
+function koSentenceTr(en){
+ const raw=koTrFlat(en);if(!raw)return '';
+ const k=koTrKey(raw);
+ if(KO_TR_BANK[k])return KO_TR_BANK[k];
+ const b=koBare(raw);if(!b)return '';
+ const end=/[!?]$/.test(raw)?raw.slice(-1):'.';
+ return b+end;
+}
+// 교정문의 문장별 한국어 번역 배열 (문장 수와 같은 길이). AI 번역을 먼저 쓰고 빈 곳만 기기 번역으로 채운다
+function koTranslations(plain,ai){
+ const sents=cakeSents(plain||'');
+ if(!sents.length)return [];
+ const out=sents.map(()=> '');
+ const tr=ai&&Array.isArray(ai.translations)?ai.translations:[];
+ if(tr.length){
+  const m=new Map();
+  tr.forEach(t=>{if(t&&t.ko){const k=koTrKey(t.en||'');if(k&&!m.has(k))m.set(k,String(t.ko).trim())}});
+  sents.forEach((s,i)=>{let ko=m.get(koTrKey(s))||'';if(!ko&&tr.length===sents.length&&tr[i]&&tr[i].ko)ko=String(tr[i].ko).trim();out[i]=ko});
+ }
+ sents.forEach((s,i)=>{if(!out[i])out[i]=koSentenceTr(s)});
+ return out;
+}
 // 원문(취소선) → 교정(하이라이트) 카드 목록
 function bfxList(items){
  const l=mk('div','fixlist bfxlist');
@@ -6904,7 +7205,7 @@ function renderFix(text){
  km.forEach(p=>{if(p.en)hl.push(p.en)});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
- renderCake(c.plain||'',hl);
+ renderCake(c.plain||'',hl,koTranslations(c.plain||'',null));
  const L=$('#fbList');L.textContent='';
  if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
  const total=c.items.length+km.length;
@@ -6939,7 +7240,7 @@ function renderFixAI(A){
  const hl=[...parts.map(p=>p.en),...rest.map(it=>it.fix)].filter(Boolean);
  hlPaint(box,A.corrected||'',hl);
  $('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
- renderCake(A.corrected||'',hl);
+ renderCake(A.corrected||'',hl,koTranslations(A.corrected||'',A));
  const L=$('#fbList');L.textContent='';
  const total=rest.length+parts.length;
  if(!total){
@@ -7348,7 +7649,7 @@ $('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.con
 
 
 // ================= 서버 AI 교정 (수정 요청 06 3장) =================
-// 결과는 테이크에 tk.ai={text, corrected, items:[{me,fix,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}로 저장한다.
+// 결과는 테이크에 tk.ai={text, corrected, items:[{me,fix,ko}], translations:[{en,ko}], phrases:[{en,ko,pos,kind,ex,why}], praise, ts}로 저장한다.
 // 다시 열면 서버를 부르지 않는다. 테이크마다 한 번(다시 말하기 하면 새 테이크로 다시 가능). 원본을 고치면 그 테이크는 기본 코치로 돌아간다.
 const aiOk=()=>!!(window.TGAI&&TGAI.ready());
 const aiNorm=t=>(t||'').replace(/\s+/g,' ').trim();
@@ -7384,7 +7685,7 @@ async function askAIClick(){
  const s=ds,i=ti,tk=s.takes[i],text=$('#tx').value.trim();if(!text)return;
  aiState.busy=true;aiState.err='';renderAI();
  try{const r=await TGAI.ask({text,question:s.kind==='photo'?'Photo journal: '+(s.prompts||[]).join(' / '):s.q,category:s.kind==='photo'?'사진 일기':s.c,mode:s.mode});
-  tk.text=text;tk.ai={text,corrected:r.corrected,items:r.items,phrases:r.phrases,praise:r.praise,ts:Date.now()};persist(s);aiState.left=Math.max(0,(aiState.left||1)-1);
+  tk.text=text;tk.ai={text,corrected:r.corrected,items:r.items,phrases:r.phrases,praise:r.praise,translations:Array.isArray(r.translations)?r.translations:[],ts:Date.now()};persist(s);aiState.left=Math.max(0,(aiState.left||1)-1);
   if(ds===s&&ti===i){aiState.busy=false;stats();if(!$('#fPhr').hidden)renderPhr();toast('AI 코치 교정을 받았어요')}}
  catch(e){const why=e&&e.reason||'ai';if(why==='limit')aiState.left=0;aiState.err=why==='limit'?'':(why==='offline'&&navigator.onLine?AI_ERR.ai:(AI_ERR[why]??AI_ERR.ai))}
  finally{aiState.busy=false;if(ds===s)renderAI()}}
@@ -8925,8 +9226,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
  const fake=(n,mode=60)=>{const d=dayAgo(n);const x={id:'dbg'+key(d)+'-'+Math.random().toString(36).slice(2,6),date:key(d),ts:d.getTime(),qid:n%QS.length,c:QS[n%QS.length].c,q:QS[n%QS.length].q,mode,takes:[{blob:null,mime:'audio/webm',secs:mode,text:T,ts:d.getTime()}]};persist(x);return x};
  // v194: ?debug=1 예시 '내 시리얼로그' — 은진님이 보낸 라면 사진(IMG_0923) + 15초 영어 스크립트
  const DBG_SR_IMG='assets/seereal/me-ramen.webp';
- const DBG_SR={secs:15,mode:15,text:"I'm going to eat these at a convenience store. This two ramen mix is really good, so next time I totally recommend other people mix them and eat.",corrected:"I'm about to eat these at a convenience store! This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.",items:[{me:"I'm going to eat these",fix:"I'm about to eat these",ko:"바로 먹으려는 순간은 be about to로 말해"},{me:"this two ramen mix",fix:"this two-ramen combo",ko:"두 개를 섞은 조합은 combo"},{me:"I totally recommend other people mix them and eat",fix:"I totally recommend you try mixing them next time",ko:"강추는 I totally recommend you try로 말해"}],phrases:[{en:"combo",ko:"조합",pos:"명사",kind:"단어"},{en:"totally recommend",ko:"강추하다",pos:"동사",kind:"구"}],praise:"라면 두 개를 섞어 먹는 취향을 살려서 아주 자연스럽게 말했어!"};
- const dbgSrTake=ts=>({blob:null,mime:'audio/webm',secs:DBG_SR.secs,text:DBG_SR.text,segments:[],ts:ts||Date.now(),ai:{text:DBG_SR.text,corrected:DBG_SR.corrected,items:DBG_SR.items,phrases:DBG_SR.phrases,praise:DBG_SR.praise,ts:ts||Date.now()}});
+ const DBG_SR={secs:15,mode:15,text:"I'm going to eat these at a convenience store. This two ramen mix is really good, so next time I totally recommend other people mix them and eat.",corrected:"I'm about to eat these at a convenience store! This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.",translations:[{en:"I'm about to eat these at a convenience store!",ko:"편의점에서 이것들을 먹으려고 해!"},{en:"This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.",ko:"이 두 라면 조합이 진짜 최고야—다음에 꼭 섞어서 먹어보길 강추해."}],items:[{me:"I'm going to eat these",fix:"I'm about to eat these",ko:"바로 먹으려는 순간은 be about to로 말해"},{me:"this two ramen mix",fix:"this two-ramen combo",ko:"두 개를 섞은 조합은 combo"},{me:"I totally recommend other people mix them and eat",fix:"I totally recommend you try mixing them next time",ko:"강추는 I totally recommend you try로 말해"}],phrases:[{en:"combo",ko:"조합",pos:"명사",kind:"단어"},{en:"totally recommend",ko:"강추하다",pos:"동사",kind:"구"}],praise:"라면 두 개를 섞어 먹는 취향을 살려서 아주 자연스럽게 말했어!"};
+ const dbgSrTake=ts=>({blob:null,mime:'audio/webm',secs:DBG_SR.secs,text:DBG_SR.text,segments:[],ts:ts||Date.now(),ai:{text:DBG_SR.text,corrected:DBG_SR.corrected,translations:DBG_SR.translations,items:DBG_SR.items,phrases:DBG_SR.phrases,praise:DBG_SR.praise,ts:ts||Date.now()}});
  const dbgSrBlob=async()=>{try{const r=await fetch(DBG_SR_IMG);if(r.ok)return await r.blob()}catch(e){}return new Blob(['x'],{type:'image/webp'})};
  window.tgDebug={
   streak(n,today=false){const add=[];for(let i=n-(today?1:0);i>=(today?0:1);i--)if(!doneDays().has(key(dayAgo(i))))add.push(fake(i));sessions=[...add,...sessions];renderHome()},
@@ -9041,6 +9342,10 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v195FbAi(){const tk=dbgSrTake(Date.now());const s={id:'v195-fb-ai',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you eat today?',mode:15,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);openDone(s,false);return s.id},
   v195FbRule(text){const s={id:'v195-fb-rule',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do this week?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:text||"Yesterday I go to the office and I'm very boring. I discuss about it with my friend.",segments:[],ts:Date.now()}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return s.id},
   v195State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>({txt:r.querySelector('.cksent').innerText,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText)})),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText),cardMarks:[...document.querySelectorAll('#fbList mark.dhl')].map(m=>m.innerText),farrows:document.querySelectorAll('#fbList .farrow').length,head:$('#fbH').innerText,len:$('#corrLen').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
+  // v196 QA: 문장별 한국어 번역 (케이크 행·달력 상세)과 기기 번역기 확인
+  v196State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),rows:rows.map(r=>{const k=r.querySelector('.ckko'),cs=k?getComputedStyle(k):null;return {txt:r.querySelector('.cksent').innerText,ko:k?k.innerText:null,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText),koStyle:k?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color,mark:!!k.closest('mark.dhl'),pill:getComputedStyle(k).borderRadius}:null}}),head:$('#fbH').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v196Tr(list){return (list||[]).map(s=>[s,koSentenceTr(s)])},
+  v196Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const pk=g.querySelector('p.corrko'),cs=pk?getComputedStyle(pk):null;return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,corrKo:pk?pk.innerText:null,corrKoStyle:cs?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color}:null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v195Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const d=g.querySelector('details.origdet');return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,mks:[...g.querySelectorAll('p.corrhl mark.dhl')].map(m=>m.innerText),bfx:[...g.querySelectorAll('.bfx')].map(x=>x.innerText),detOpen:d?d.open:null,detTxt:d?d.innerText.slice(0,200):null,pr:g.querySelector('.pr')?g.querySelector('.pr').innerText:null,fixlist:(g.querySelector('.fixlist')||{}).innerText||null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v193Archive(){const oldTs=Date.now()-26*3600e3,dk=key(new Date(oldTs));return (async()=>{const blob=await dbgSrBlob();const tk=dbgSrTake(oldTs);const s={id:'v193-arch-1',date:dk,ts:oldTs,kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:15,srSrc:'live',srVoice:'ai',prompts:[],words:attWords(tk),noCert:false,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);await new Promise(r=>setTimeout(r,150));const fresh=pruneExpiredSr();const alive=isSrAlive(s),stillIn=sessions.some(x=>x.id===s.id),inFeed=srLogAll().some(c=>c.id===s.id),inToday=srTodayAll().some(x=>x.id===s.id);const all=await idb.all();const inIdb=all.some(x=>x.id===s.id);pickDay(dk);await new Promise(r=>setTimeout(r,500));const sd=$('#secDay'),grp=sd.querySelector('.srgrp');return {dk,fresh,alive,stillIn,inIdb,inFeed,inToday,hasGrp:!!grp,badge:sd?$('#sdState').innerText.trim():null,lb:grp?grp.querySelector('.srg-tx .lb').textContent:null,keep:grp?(grp.querySelector('.srg-keep')||{}).textContent||'':null,img:grp&&grp.querySelector('.srg-solo img')?{blob:/^blob:/.test(grp.querySelector('.srg-solo img').src),nat:grp.querySelector('.srg-solo img').naturalWidth}:null,body:grp?grp.querySelector('.att-body').innerText:null,fixlist:grp?(grp.querySelector('.fixlist')||{}).innerText:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
@@ -12265,6 +12570,15 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 .recap .bfxrow .bfar{flex:none;color:#2453D6;font-weight:900}
 .recap .bfxrow .bff{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere}
 .recap .bfxwhy{margin:4px 0 0;font-size:11px;line-height:1.45;font-weight:600;color:#6B6456;word-break:keep-all}
+/* ===== v196: 교정본 문장별 잔잔한 한국어 번역 ===== */
+/* #cakeRows 문장 행을 그리드로 바꾸고, 영어 문장 아래 같은 칸에 작고 수수한 한국어 한 줄을 둔다 (강조·알약·굵게 없음) */
+#cakeRows .ckrow{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;column-gap:8px;row-gap:2px;align-items:start}
+#cakeRows .ckplay{grid-column:1;grid-row:1}
+#cakeRows .cksent{grid-column:2;grid-row:1}
+#cakeRows .ckloop{grid-column:3;grid-row:1}
+#cakeRows .ckko{grid-column:2;grid-row:2;padding:0 4px 1px;font-size:12.5px;line-height:1.5;font-weight:400;color:#6B7280;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
+.recap .fix p.corrko{margin:6px 0 0;font-size:12.5px;line-height:1.55;font-weight:400;color:#6B7280;word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:360px){#cakeRows .ckko{font-size:12px}}
 .recap .blk p.pr{margin-top:4px}
 </style>
 </body>

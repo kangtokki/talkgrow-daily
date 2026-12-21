@@ -4,6 +4,7 @@ import { Busy, handle, seoulDay, validate, type Deps } from './core.ts';
 
 const GOOD = JSON.stringify({
   corrected: 'I think my hobby is reading books.',
+  translations: [{ en: 'I think my hobby is reading books.', ko: '내 생각에는 내 취미가 독서야.' }],
   items: [{ me: 'he don\'t like coffee', fix: 'He doesn\'t like coffee.', ko: '3인칭 단수는 doesn\'t를 써요.' }],
   phrases: [
     { en: 'be into', ko: '~에 빠지다', pos: '동사', kind: '구', ex: 'I\'m really into hiking.', why: '취미를 말할 때' },
@@ -92,4 +93,8 @@ Deno.test('validate: 필드 검사와 잘라내기', () => {
   assertEquals(validate(JSON.stringify({ ...j, phrases: [{ ...j.phrases[0], pos: '감탄사' }, ...j.phrases] })), null);
   assertEquals(validate(JSON.stringify({ ...j, praise: '' })), null);
   assertEquals(validate(null), null);
+  // v196: 문장별 번역 — 모양이 맞는 것만 담고, 없어도 교정은 살린다
+  assertEquals(validate(GOOD)!.translations, [{ en: 'I think my hobby is reading books.', ko: '내 생각에는 내 취미가 독서야.' }]);
+  assertEquals(validate(JSON.stringify({ ...j, translations: [{ en: 'a', ko: '' }, { en: 'b', ko: '나' }, null] }))!.translations, [{ en: 'b', ko: '나' }]);
+  assertEquals(validate(JSON.stringify({ ...j, translations: undefined }))!.translations, []);
 });

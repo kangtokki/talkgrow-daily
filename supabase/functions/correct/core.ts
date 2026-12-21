@@ -10,8 +10,9 @@ export type Deps = {
 };
 export type Input = { text: string; question: string; category: string; mode: number };
 export type Item = { me: string; fix: string; ko: string };
+export type Translation = { en: string; ko: string };
 export type Phrase = { en: string; ko: string; pos: string; kind: string; ex: string; why: string };
-export type Result = { corrected: string; items: Item[]; phrases: Phrase[]; praise: string };
+export type Result = { corrected: string; items: Item[]; phrases: Phrase[]; praise: string; translations: Translation[] };
 
 export const MAX_TEXT = 2500;
 export class Busy extends Error {}
@@ -57,7 +58,15 @@ export function validate(raw: string | null): Result | null {
     phrases.push({ en, ko, pos: p.pos, kind: p.kind, ex, why });
   }
   if (phrases.length < 3) return null;
-  return { corrected, items, phrases, praise };
+  // v196: 문장별 한국어 번역. 없거나 일부 망가졌어도 교정 자체는 살리고, 쓸 수 있는 항목만 담는다
+  const translations: Translation[] = [];
+  if (Array.isArray(j.translations)) {
+    for (const t of j.translations.slice(0, 12)) {
+      const en = s(t?.en, 6000), ko = s(t?.ko, 1200);
+      if (en && ko) translations.push({ en, ko });
+    }
+  }
+  return { corrected, items, phrases, praise, translations };
 }
 
 export async function handle(req: Request, deps: Deps, extraOrigins: string[] = []): Promise<Response> {

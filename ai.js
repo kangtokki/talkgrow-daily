@@ -50,7 +50,7 @@
       return { free: f, bonus: row.bonus, left: f + row.bonus };
     } catch (e) { return null; }
   }
-  // AI 교정 한 번. 성공하면 {corrected, items, phrases, praise}, 실패하면 {reason}을 던진다
+  // AI 교정 한 번. 성공하면 {corrected, translations, items, phrases, praise}, 실패하면 {reason}을 던진다
   // reason: limit(오늘 다 씀) busy(서버 바쁨) ai(결과가 깨짐) offline timeout auth too_long off
   async function ask(input, retried) {
     if (!ready()) throw fail('off');
