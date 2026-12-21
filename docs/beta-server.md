@@ -8,7 +8,15 @@
 | --- | --- |
 | `supabase/migrations/20261220000000_beta_core.sql` | 프로필, 데일리 말하기, 시리얼로그(24시간), 당근 장부(영구), 주간 랜덤 챌린지, Storage 버킷·정책, pg_cron |
 | `supabase/migrations/20261225000000_hardening.sql` | 출시 전 보강: 익명 계정 읽기 차단, 파일 경로 자기 폴더만, 서버 단어 수·지난 날 고정, 당근 중복 방어, 전원 퀘스트, `my_stats()`, 정리 함수, 정리 크론 |
-| `supabase/functions/cron/` | 정기 작업 Edge Function: `cleanup`(= `expire` + `orphans`) · `expire`(만료 시리얼로그 공개 사본 정리) · `orphans`(주인 없는 파일) · `match` · `settle` |
+| `supabase/migrations/20261226000000_stt.sql` | 서버 받아쓰기 사용량 `stt_usage`(초), `stt_reserve`/`stt_refund`(service role만), `my_stt_today()` |
+| `supabase/migrations/20261226100000_moderation.sql` | 신고 `reports`·`report()`(3명이면 자동 숨김), 차단 `blocks`·`block_user()`·`my_blocks()`(서로 안 보임·콕 금지), 숨김 `hidden_at`, 이용 정지 `user_bans`, 운영자 `mod_queue`·`mod_action`·`mod_ban` |
+| `supabase/migrations/20261226200000_social_reads.sql` | 반응 `reactions`·`react()`·`reaction_counts()`, 친구 영어 페이지 `member_summary()` |
+| `supabase/migrations/20261226400000_cert25.sql` | 인증 기준을 앱(v199)과 같게: 1분 이상 + 25단어. 한글 어절은 한 단어로 센다 |
+| `supabase/migrations/20261226300000_ops.sql` | 운영 `ops_usage()`·`ops_alert_once()`, 수료 뱃지 표 `user_badges`·`ops_issue_cohort()` |
+| `supabase/functions/stt/` | 서버 받아쓰기 Edge Function (OpenAI `gpt-4o-mini-transcribe`, 예비 `whisper-1`). 녹음은 저장 안 함 |
+| `docs/ops.md` | 운영자 SQL 모음: 신고 처리, 정지, 사용량, 수료 뱃지 발급 |
+| `docs/ui-handoff-server.md` | UI 에이전트용 연결 메모: 아이폰 서버 받아쓰기, 신고·차단 메뉴, 반응·친구 페이지를 화면에 붙이는 법 |
+| `supabase/functions/cron/` | 정기 작업 Edge Function: `cleanup`(= `expire` + `orphans` + `usage`) · `expire`(만료 시리얼로그 공개 사본 정리) · `orphans`(주인 없는 파일) · `usage`(사용량·신고 경고 웹후크) · `match` · `settle` |
 | `supabase/functions/correct/` | AI 교정 (수정 요청 06, 그대로) |
 | `supabase/migrations/20261221000000_accounts_sync.sql` | 로그인 기록 이어 가기: `user_state`(앱 상태), `session_backups`(세션), Storage `backup`, 남용 상한, `beta_stats()`, 계정 삭제용 파일 목록 |
 | `supabase/migrations/20261222000000_guilds.sql` | 길드 = 고정 방: `guilds`·`guild_members`, 초대 코드, 방장 권한, 길드 보드, 길드원끼리 콕·시리얼로그 공개 |
@@ -92,7 +100,13 @@ supabase functions deploy account
 supabase functions deploy correct
 supabase secrets set GOOGLE_TTS_KEY=<키>            # 읽어주기용(Google Cloud, Text-to-Speech API만 허용한 키). 채팅·GitHub에 붙이지 않는다
 supabase functions deploy tts-proxy
+supabase secrets set OPENAI_API_KEY=<키>            # 서버 받아쓰기용(OpenAI). 채팅·GitHub에 붙이지 않는다
+supabase functions deploy stt
+supabase secrets set ALERT_WEBHOOK_URL=<Slack·Discord 웹후크 주소>   # 선택: 사용량·신고 경고
 ```
+
+- **서버 받아쓰기 `stt`** (2026-12-21): 아이폰은 브라우저 받아쓰기가 자주 비어서, 녹음이 끝난 뒤 녹음 파일로 받아쓴다. 기본 `gpt-4o-mini-transcribe`(1분 약 $0.003), 실패하면 `whisper-1`. 한 사람 하루 20분(`STT_USER_SECS`=1200), 서비스 하루 25시간(`STT_DAY_SECS`=90000), 이번 달 1만 분(`STT_MONTH_SECS`=600000 ≈ $30). 길이는 앱이 보낸 초와 파일 크기(128kbps 기준) 중 큰 값으로 센다. 조용한 녹음에서 모델이 지어내는 "Thank you for watching" 같은 말은 버린다. 질문과 "한국어 단어는 한글로" 안내를 힌트로 보낸다. 앱 끄기: `config.js` `sttEnabled:false`.
+- **신고·차단** (앱스토어 UGC 필수): 신고는 하루 20건, 같은 글은 한 건. 서로 다른 3명이 신고하면 운영자 확인 전까지 자동 숨김. 운영자는 24시간 안에 `docs/ops.md`대로 처리한다(`usage` 경고가 12시간 넘은 신고를 알려 준다). 차단은 양쪽 모두 글·시리얼로그·프로필·반응·뱃지가 안 보이고 콕도 막힌다. 남은 것: 차단한 사람끼리 주간 랜덤 매칭에서 빼기(지금은 같은 그룹이 될 수 있다).
 
 - **읽어주기 `tts-proxy`** (v176): 기본은 Google Cloud Text-to-Speech WaveNet(무료 월 400만 자), 목소리 여자 `en-US-Wavenet-F` / 남자 `en-US-Wavenet-D`. 서비스 전체 이번 달 새 글자가 `TTS_MONTH_CHARS`(기본 380만)를 넘으면 429 `month` → 앱은 그달 기기 목소리. OpenAI로 바꾸려면 `TTS_PROVIDER=openai` + `OPENAI_API_KEY`. Google 키 만들기: Google Cloud 콘솔 → 새 프로젝트 → Text-to-Speech API 사용 → 결제 계정 연결(무료 한도 안이면 0원) → 사용자 인증 정보 → API 키 → 'API 제한'에서 Cloud Text-to-Speech API만 선택.
 - **이전 설명(OpenAI)**: 같은 문장(모델·목소리·문장 SHA-256)은 비공개 버킷 `tts-cache`에서 꺼내 과금 없음. 새로 만든 글자만 `tts_usage`에 세고 한 사람 하루 2만 자(`TTS_USER_CHARS`), 서비스 하루 30만 자(`TTS_DAY_CHARS`)가 넘으면 앱은 기기 목소리로 읽는다. 바꾸려면 `supabase secrets set TTS_MODEL=tts-1 TTS_VOICE_M=onyx` 처럼. 앱은 `config.js` `ttsEnabled:false`로 끈다.
@@ -140,7 +154,7 @@ supabase functions deploy tts-proxy
 PGHOST=... PGPORT=... PGUSER=postgres bash tests/sql/run.sh   # → ALL BETA CORE TESTS PASSED
 node --test tests/api.test.mjs tests/auth.test.mjs
 npm i --no-save fake-indexeddb && node --test tests/sync.test.mjs
-deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts supabase/functions/tts-proxy/core_test.ts
+deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts supabase/functions/tts-proxy/core_test.ts supabase/functions/stt/core_test.ts
 ```
 
 ## index.html에 붙일 인터페이스

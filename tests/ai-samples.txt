@@ -1,4 +1,4 @@
-# AI 교정 확인용 답변 5개 (수정 요청 06 5장). coach-samples.txt의 문장들로 만든 받아쓰기 모양(문장부호 없음)
+# AI 교정 확인용 답변 11개 (수정 요청 06 5장 + 2026-12-21 출시 준비: 한국어 섞임·단어만·비속어·오픽 긴 답·서버 받아쓰기 문장부호·말 더듬기)
 # 형식: 첫 줄 "Q: 질문", 다음 줄부터 받아쓰기. 답변 사이는 --- 한 줄
 # 실행: supabase/functions/correct/try_samples.ts 머리말 참고
 ---
@@ -16,3 +16,21 @@ went to work early because i was tired I discuss about the project with my team 
 ---
 Q: What's a skill you want to learn this year?
 i want to learn swimming because when i was a kid i i never learned it so i am live near the river and i think it is good for my health
+---
+Q: What did you do last weekend?
+last weekend i was so tired so i just 집에서 쉬었어 and um I watch 넷플릭스 all day and 배달 음식 시켜 먹었어 it was 꿀맛
+---
+Q: Tell me about your favorite food.
+coffee subway tired
+---
+Q: How was your day at work?
+honestly today was shit my boss is so damn annoying he always change the deadline and I'm fucking tired
+---
+Q: Describe a typical day at your company. (OPIc)
+Okay, so, um, my company is a semiconductor company in Incheon. I usually arrive at the office at 8 o'clock. First I check my emails and then, uh, I have a meeting with my team. We discuss about the test results and the problems of the products. In the afternoon I go to the lab and I test the products with the equipment. Sometimes the equipment is broken, so I have to call the engineer. It's very stressful but I learn many things. After work I usually go to the gym or meet my friends. I think my job is hard but it's worth it, you know?
+---
+Q: What's your favorite season and why?
+I like fall. Because. The weather is cool and. Um. The leaves is very beautiful. And I can go hiking. With my friends.
+---
+Q: Talk about a time you got lost.
+uh uh I I I was in in Tokyo and and I don't know the the way so I ask to a person and he he help me um it was it was very kind

@@ -11,7 +11,7 @@ insert into auth.users (id) values (:'h1'), (:'h2'), (:'h3'), (:'an');
 set role authenticated; set request.jwt.claim.is_anonymous = 'false';
 set request.jwt.claim.sub = :'h1';
 insert into profiles (user_id, nickname) values (:'h1', 'H1');
-insert into daily_talks (client_id, mode, secs, transcript, shared) values ('t1', 60, 60, repeat('hello ', 20), true);
+insert into daily_talks (client_id, mode, secs, transcript, shared) values ('t1', 60, 60, repeat('hello ', 30), true);
 insert into seereal_logs (client_id, photo_path) values ('r1', :'h1' || '/r1.webp');
 reset role; insert into storage.objects (bucket_id, name) values ('seereal', :'h1' || '/r1.webp'); set role authenticated;
 set request.jwt.claim.sub = :'h2';
@@ -24,7 +24,7 @@ select tg_assert((select count(*) from profiles) = 0, '익명 계정은 남의 �
 select tg_assert((select count(*) from daily_talks) = 0, '익명 계정은 공유한 말하기도 못 본다');
 select tg_assert((select count(*) from seereal_logs) = 0, '익명 계정은 시리얼로그를 못 본다');
 select tg_assert((select count(*) from storage.objects) = 0, '익명 계정은 남의 파일을 못 본다');
-insert into daily_talks (client_id, mode, secs, transcript) values ('anon1', 60, 60, repeat('hi ', 20));
+insert into daily_talks (client_id, mode, secs, transcript) values ('anon1', 60, 60, repeat('hi ', 30));
 select tg_assert((select count(*) from daily_talks) = 1, '익명 계정도 자기 것은 본다');
 set request.jwt.claim.is_anonymous = 'false';
 
@@ -80,7 +80,7 @@ select tg_assert((select words from daily_talks where client_id = 'c1') = 30, '�
 select tg_assert((select amount from carrot_ledger where ref_key = 'daily:' || tg_today()) = 1, '2분 모드라도 60초 안 넘게 말하면 +1');
 update daily_talks set secs = 75 where client_id = 'c1';
 select tg_assert((select amount from carrot_ledger where ref_key = 'daily:' || tg_today()) = 2, '오늘 기록을 고쳐 75초면 +2');
-insert into daily_talks (client_id, mode, secs, transcript) values ('c1', 60, 60, repeat('word ', 20))
+insert into daily_talks (client_id, mode, secs, transcript) values ('c1', 60, 60, repeat('word ', 30))
   on conflict (user_id, client_id) do update set secs = excluded.secs;
 select tg_assert((select count(*) from daily_talks where client_id = 'c1') = 1 and (select count(*) from carrot_ledger where kind = 'daily') = 1, '같은 기록 다시 올려도 한 행 · 당근 한 줄');
 insert into daily_talks (client_id, mode, secs, transcript) values ('c-short', 60, 60, 'only a few words here');
@@ -115,12 +115,12 @@ select tg_assert(not exists (select 1 from carrot_ledger where kind = 'bonus'), 
 -- ───── 연속일 서버 계산 ─────
 reset role; set session_replication_role = replica;
 insert into daily_talks (user_id, client_id, day, mode, secs, words, transcript) values
-  (:'h3', 'p1', tg_today() - 1, 60, 60, 20, repeat('w ', 20)),
-  (:'h3', 'p2', tg_today() - 2, 60, 60, 20, repeat('w ', 20)),
-  (:'h3', 'p5', tg_today() - 6, 60, 60, 20, repeat('w ', 20)),
-  (:'h3', 'p6', tg_today() - 7, 60, 60, 20, repeat('w ', 20)),
-  (:'h3', 'p7', tg_today() - 8, 60, 60, 20, repeat('w ', 20)),
-  (:'h3', 'p8', tg_today() - 9, 60, 60, 20, repeat('w ', 20));
+  (:'h3', 'p1', tg_today() - 1, 60, 60, 30, repeat('w ', 30)),
+  (:'h3', 'p2', tg_today() - 2, 60, 60, 30, repeat('w ', 30)),
+  (:'h3', 'p5', tg_today() - 6, 60, 60, 30, repeat('w ', 30)),
+  (:'h3', 'p6', tg_today() - 7, 60, 60, 30, repeat('w ', 30)),
+  (:'h3', 'p7', tg_today() - 8, 60, 60, 30, repeat('w ', 30)),
+  (:'h3', 'p8', tg_today() - 9, 60, 60, 30, repeat('w ', 30));
 set session_replication_role = origin; set role authenticated; set request.jwt.claim.sub = :'h3';
 select tg_assert((my_stats()->>'current')::int = 3 and (my_stats()->>'best')::int = 4 and (my_stats()->>'total')::int = 7
   and (my_stats()->>'today')::boolean, '서버 연속: 오늘 포함 3일 · 최고 4일 · 총 7일');
@@ -130,7 +130,7 @@ reset role;
 insert into challenge_groups (week, size, solo) values (tg_week_of(tg_today()), 2, false);
 insert into challenge_members (week, user_id, group_id) select tg_week_of(tg_today()), x, (select max(id) from challenge_groups) from unnest(array[:'h1', :'h2']::uuid[]) x;
 set role authenticated; set request.jwt.claim.sub = :'h2';
-insert into daily_talks (client_id, mode, secs, transcript) values ('qq', 60, 60, repeat('word ', 20));
+insert into daily_talks (client_id, mode, secs, transcript) values ('qq', 60, 60, repeat('word ', 30));
 reset role; set role service_role;
 select tg_assert((challenge_settle(tg_today())->>'quest')::int = 2, '둘 다 인증 → 두 명에게 전원 퀘스트 +2');
 select tg_assert((challenge_settle(tg_today())->>'quest')::int = 0, '정산을 다시 해도 퀘스트는 한 번');

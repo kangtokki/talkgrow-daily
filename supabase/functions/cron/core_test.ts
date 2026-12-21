@@ -78,3 +78,15 @@ Deno.test('cleanup = expire + orphans', async () => {
   const r = await (await handle(req({ task: 'cleanup' }), deps)).json();
   assertEquals([r.ok, r.expire.purged, r.orphans.removed], [true, 2, 0]);
 });
+
+Deno.test('usage: 80%·95%·오래된 신고를 하루 한 번만 알린다', async () => {
+  const { usageTask, usageAlerts } = await import('./core.ts');
+  const caps = { aiDay: 100, ttsMonth: 1000, sttMonth: 1000, sttDay: 100 };
+  const u = { day: '2026-12-21', ai: { today: 50 }, tts: { todayChars: 0, monthChars: 960 }, stt: { todaySecs: 85, monthSecs: 100 }, reportsOpen: 2, reportsOldestHours: 13 };
+  assertEquals(usageAlerts(u, caps).map((a) => a.key), ['tts95', 'sttday80', 'reports12']);
+  const seen = new Set<string>(), sent: string[] = [];
+  const deps: any = { secret: 's', caps, usage: async () => u, alertOnce: async (d: string, k: string) => !seen.has(d + k) && !!seen.add(d + k), notify: async (t: string) => { sent.push(t); } };
+  assertEquals((await usageTask(deps)).sent, 3);
+  assertEquals((await usageTask(deps)).sent, 0);
+  assertEquals(sent[0], '[TalkyGrow] 읽어주기 이번 달 96% (960/1,000자)');
+});

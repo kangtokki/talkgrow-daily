@@ -11,9 +11,10 @@
   const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SIGN_TTL = 3600; // 서명 URL 1시간
+  const MAX_AUDIO = 6 * 1024 * 1024; // 녹음 파일 상한 (버킷 제한과 같게)
   const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
-    'backup_limit', 'bad_path'];
+    'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -141,13 +142,21 @@
   // ── 데일리 1분 말하기 ──
   const talks = {
     // 저장 직후(openSaved 뒤) 부른다. 같은 세션을 다시 올려도 한 행. {id, certified, day}
-    async save(s, { share = false, uploadAudio = true, take } = {}) {
+    async save(s, { share = false, uploadAudio = true, take, force = false } = {}) {
       if (!s || s.kind === 'seereal' || s.kind === 'photo') throw fail('failed', { detail: 'not a daily talk' });
       const { sb, uid } = await ctx();
       const t = take || lastTake(s), row = talkRow(s, uid, t);
       row.shared = !!share;
       // 단어 수·날짜·당근은 서버가 받아쓰기와 시각으로 정한다. 같은 세션은 몇 번 올려도 한 행(user_id, client_id)
-      if (uploadAudio && t.blob) row.audio_path = await retry(() => upload(sb, 'talk-audio', `${uid}/${s.id}.${extOf(t.mime || t.blob.type || '', 'webm')}`, t.blob));
+      if (uploadAudio && t.blob) {
+        if (t.blob.size > MAX_AUDIO) throw fail('too_big');
+        const path = `${uid}/${s.id}.${extOf(t.mime || t.blob.type || '', 'webm')}`;
+        // 이미 같은 경로가 걸린 행이 있으면(지난번 업로드는 됐는데 응답이 끊긴 경우) 파일을 다시 올리지 않는다.
+        // 2차 도전처럼 테이크가 바뀌면 force로 다시 올린다
+        const had = force ? null : must(await retry(async () => sb.from('daily_talks').select('audio_path,secs').eq('user_id', uid).eq('client_id', String(s.id)).limit(1)));
+        const same = had && had[0] && had[0].audio_path === path && Number(had[0].secs) === row.secs;
+        row.audio_path = same ? path : await retry(() => upload(sb, 'talk-audio', path, t.blob));
+      }
       const r = await retry(async () => must(await sb.from('daily_talks').upsert(row, { onConflict: 'user_id,client_id' }).select('id,certified,day').single()));
       return { id: r.id, certified: r.certified, day: r.day };
     },
@@ -158,6 +167,18 @@
       const paths = (r || []).map((x) => x.audio_path).filter(Boolean);
       if (paths.length) await sb.storage.from('talk-audio').remove(paths);
       return true;
+    },
+    // 공유된 말하기 피드 (날짜 하나 또는 최근). 숨김·차단은 서버가 뺀다. [{id, userId, nickname, question, qid, transcript, corrected, day, audioUrl, mine}]
+    async feed({ day = null, qid = null, question = null, limit = 30 } = {}) {
+      const { sb, uid } = await ctx();
+      let q = sb.from('daily_talks').select('id,user_id,day,qid,question,transcript,corrected,audio_path,created_at')
+        .eq('shared', true).order('created_at', { ascending: false }).limit(Math.min(100, limit));
+      if (day) q = q.eq('day', day);
+      if (Number.isInteger(qid)) q = q.eq('qid', qid); else if (question) q = q.eq('question', String(question).slice(0, 300));
+      const rows = must(await retry(async () => q)) || [];
+      const [names, urls] = await Promise.all([nicknames(sb, rows.map((x) => x.user_id)), signed(sb, 'talk-audio', rows.map((x) => x.audio_path))]);
+      return rows.map((x) => ({ id: x.id, userId: x.user_id, nickname: names[x.user_id] || '멤버', question: x.question, qid: x.qid,
+        transcript: x.transcript, corrected: x.corrected, day: x.day, audioUrl: urls[x.audio_path] || null, mine: x.user_id === uid }));
     },
     // 같은 질문 멤버 답변 (shared=true만). [{userId, nickname, transcript, corrected, day, audioUrl, mine}]
     async sameQuestion(qid, { limit = 20 } = {}) {
@@ -274,10 +295,79 @@
     board: (id) => rpc('guild_board', { p_guild: id }),                      // {guild, day, week, members:[{userId,me,role,nickname,done,srAlive,resting,weekDone,pokedByMe}]}
   };
 
+  // ── 서버 받아쓰기 (Edge Function stt) ──
+  // 아이폰 Safari처럼 브라우저 받아쓰기가 비거나 짧게 끊기는 기기에서, 녹음이 끝난 뒤 녹음 파일로 받아쓴다.
+  // stt.transcribe(blob, {secs, question}) → {text, segments, words, secs, model}. 실패하면 {reason}:
+  //   off offline auth limit(오늘 20분 다 씀) month busy stt too_big bad_type timeout
+  // 녹음은 서버에 저장되지 않는다. 오늘 한도나 서버 오류 뒤에는 잠깐 서버를 건너뛰고(바로 reason을 던진다) 앱은 직접 입력으로 넘어간다.
+  let sttDownUntil = 0, sttDownWhy = '';
+  const stt = {
+    ready: () => ready() && cfg().sttEnabled !== false,
+    async transcribe(blob, { secs = 0, question = '' } = {}) {
+      if (!stt.ready()) throw fail('off');
+      if (!blob || !blob.size) throw fail('bad_input');
+      if (blob.size > MAX_AUDIO) throw fail('too_big');
+      if (Date.now() < sttDownUntil) throw fail(sttDownWhy);
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw fail('offline');
+      const call = async (fresh) => {
+        const s = fresh && window.TGAUTH && window.TGAUTH.ready() ? await window.TGAUTH.session(true) : await session();
+        if (!s || !s.access_token) throw fail('auth');
+        const f = new FormData();
+        const type = (blob.type || 'audio/webm').split(';')[0];
+        f.append('audio', blob.type ? blob : new Blob([blob], { type }), 'talk.' + extOf(type, 'webm'));
+        f.append('secs', String(Math.round(Number(secs) || 0)));
+        if (question) f.append('question', String(question).slice(0, 300));
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000);
+        try {
+          return await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/stt', {
+            method: 'POST', body: f, signal: ctl.signal,
+            headers: { Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
+          });
+        } catch (e) { throw fail(e && e.name === 'AbortError' ? 'timeout' : 'offline'); }
+        finally { clearTimeout(timer); }
+      };
+      let r = await call(false);
+      if (r.status === 401) r = await call(true);
+      let j = {};
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok) {
+        const why = j.reason || (r.status === 401 ? 'auth' : 'stt');
+        if (why === 'limit' || why === 'month') { sttDownUntil = Date.now() + 3600e3; sttDownWhy = why; }
+        else if (why === 'busy' || why === 'stt') { sttDownUntil = Date.now() + 60e3; sttDownWhy = why; }
+        throw fail(why, { status: r.status });
+      }
+      return { text: String(j.text || ''), segments: Array.isArray(j.segments) ? j.segments : [], words: j.words || 0, secs: j.secs || 0, model: j.model || '' };
+    },
+    today: () => rpcSafe('my_stt_today'), // {used, cap} (초)
+  };
+
+  // ── 신고 · 차단 (앱스토어 필수) ──
+  // kind: 'seereal' | 'talk' | 'profile' | 'guild', id: 서버 행 id (프로필은 user id). reason: spam abuse sexual hate privacy self_harm other
+  const REASONS = ['spam', 'abuse', 'sexual', 'hate', 'privacy', 'self_harm', 'other'];
+  const safety = {
+    REASONS,
+    report: (kind, id, reason = 'other', note = '') =>
+      rpc('report', { p_kind: kind, p_target: String(id), p_reason: REASONS.includes(reason) ? reason : 'other', p_note: note ? String(note).slice(0, 300) : null }), // {reported, hidden}
+    block: (userId, on = true) => rpc('block_user', { p_user: userId, p_on: !!on }),
+    blocks: () => rpcSafe('my_blocks'), // [{userId, nickname, at}]
+  };
+
+  // ── 반응 · 친구 페이지 · 뱃지 ──
+  const social = {
+    react: (kind, id, emoji = 'clap', on = true) => rpc('react', { p_kind: kind, p_target: id, p_emoji: emoji, p_on: !!on }), // {clap, fire, mine}
+    reactions: (kind, ids) => (ids && ids.length ? rpcSafe('reaction_counts', { p_kind: kind, p_targets: ids.slice(0, 100) }) : Promise.resolve({})),
+    member: (userId) => rpcSafe('member_summary', { p_user: userId }), // {nickname, motto, current, best, total, today, monthDays, srAlive, shared}
+    async badges(userId) {
+      const { sb, uid } = await ctx();
+      return must(await retry(async () => sb.from('user_badges').select('id,kind,cohort,title,en,serial,exam_type,grade,issued_on')
+        .eq('user_id', userId || uid).order('issued_on', { ascending: false }))) || [];
+    },
+  };
+
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge, guild,
+    profile, talks, seereal, carrots, challenge, guild, stt, safety, social,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
-    _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; } },
+    _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; }, sttReset() { sttDownUntil = 0; } },
   };
 })();

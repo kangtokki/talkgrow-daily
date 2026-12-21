@@ -64,7 +64,7 @@ test('talks.save: 녹음 올리고 upsert', async () => {
   const r = await API.talks.save({ id: 's9', mode: 60, words: 20, takes: [{ text: 'hello', secs: 60, blob, mime: 'audio/webm' }] }, { share: true });
   assert.deepEqual(r, { id: 'row1', certified: true, day: '2026-12-20' });
   assert.deepEqual(sb.files, [['up', 'talk-audio', 'u-1/s9.webm']]);
-  const up = sb.log[0].find((c) => c[0] === 'upsert');
+  const up = sb.log.map((l) => l.find((c) => c[0] === 'upsert')).find(Boolean);
   assert.equal(up[1].shared, true);
   assert.equal(up[1].audio_path, 'u-1/s9.webm');
   assert.deepEqual(up[2], { onConflict: 'user_id,client_id' });
@@ -147,4 +147,55 @@ test('guild: RPC 이름·인자와 이유', async () => {
   await API.guild.board('g1');
   assert.deepEqual(sb.log.map((c) => c[0][1]), ['guild_create', 'guild_join', 'guild_board']);
   assert.equal(sb.log[0][0][2].p_cap, 5);
+});
+
+test('talks.save: 같은 녹음이 이미 올라가 있으면 다시 안 올린다 · 너무 크면 too_big', async () => {
+  const sb = fakeSb((calls) => {
+    if (has(calls, 'single')) return { data: { id: 'row1', certified: true, day: '2026-12-21' }, error: null };
+    if (has(calls, 'limit')) return { data: [{ audio_path: 'u-1/s9.webm', secs: 60 }], error: null };
+    return { data: null, error: null };
+  });
+  API._test.inject(sb);
+  const s = { id: 's9', mode: 60, takes: [{ text: 'hello', secs: 60, blob: { type: 'audio/webm', size: 1000 }, mime: 'audio/webm' }] };
+  await API.talks.save(s);
+  assert.deepEqual(sb.files, [], '응답만 끊겼던 재시도는 파일을 다시 안 올린다');
+  await API.talks.save(s, { force: true });
+  assert.deepEqual(sb.files, [['up', 'talk-audio', 'u-1/s9.webm']], '2차 도전처럼 바뀌면 force로 다시');
+  await assert.rejects(API.talks.save({ id: 'b', mode: 60, takes: [{ text: 'x', blob: { size: 7e6, type: 'audio/webm' } }] }), (e) => e.reason === 'too_big');
+});
+
+test('stt.transcribe: 녹음 파일을 보내고 글자·구간을 받는다 · 한도면 잠깐 쉰다', async () => {
+  API._test.inject(fakeSb(() => ({ data: null, error: null })));
+  API._test.sttReset();
+  const sent = [];
+  let status = 200;
+  globalThis.fetch = async (url, init) => {
+    sent.push({ url, auth: init.headers.Authorization, secs: init.body.get('secs'), q: init.body.get('question'), type: init.body.get('audio').type });
+    return { ok: status === 200, status, json: async () => (status === 200 ? { text: 'I went home.', segments: ['I went home.'], words: 3, secs: 62, model: 'mini' } : { reason: 'limit' }) };
+  };
+  const blob = new Blob([new Uint8Array(1000)], { type: 'audio/mp4' });
+  const r = await API.stt.transcribe(blob, { secs: 61.6, question: 'What did you do?' });
+  assert.deepEqual([r.text, r.segments, r.words], ['I went home.', ['I went home.'], 3]);
+  assert.deepEqual(sent[0], { url: 'https://x.supabase.co/functions/v1/stt', auth: 'Bearer t', secs: '62', q: 'What did you do?', type: 'audio/mp4' });
+  status = 429;
+  await assert.rejects(API.stt.transcribe(blob, { secs: 10 }), (e) => e.reason === 'limit');
+  await assert.rejects(API.stt.transcribe(blob, { secs: 10 }), (e) => e.reason === 'limit');
+  assert.equal(sent.length, 2, '한도 뒤에는 한 시간 동안 서버를 부르지 않는다');
+  await assert.rejects(API.stt.transcribe(new Blob([]), {}), (e) => e.reason === 'bad_input');
+  API._test.sttReset();
+});
+
+test('신고·차단·반응·친구 페이지: RPC 이름과 인자', async () => {
+  const sb = fakeSb((calls) => (calls[0][1] === 'report' ? { data: null, error: { message: 'report_limit' } } : { data: { ok: 1 }, error: null }));
+  API._test.inject(sb);
+  await assert.rejects(API.safety.report('seereal', 'id1', 'weird', 'x'), (e) => e.reason === 'report_limit');
+  await API.safety.block('u-9');
+  await API.social.react('talk', 't1', 'fire', false);
+  await API.social.member('u-9');
+  assert.deepEqual(await API.social.reactions('talk', []), {});
+  assert.deepEqual(sb.log.map((c) => [c[0][1], c[0][2]]), [
+    ['report', { p_kind: 'seereal', p_target: 'id1', p_reason: 'other', p_note: 'x' }],
+    ['block_user', { p_user: 'u-9', p_on: true }],
+    ['react', { p_kind: 'talk', p_target: 't1', p_emoji: 'fire', p_on: false }],
+    ['member_summary', { p_user: 'u-9' }]]);
 });

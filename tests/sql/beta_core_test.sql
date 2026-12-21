@@ -9,8 +9,8 @@ insert into auth.users (id) values (:'u1'), (:'u2'), (:'u3');
 -- ───── 데일리 1분 말하기 · 당근 ─────
 set role authenticated; set request.jwt.claim.sub = :'u1';
 insert into profiles (user_id, nickname) values (:'u1', 'EJ');
-insert into daily_talks (client_id, mode, secs, words, transcript, day) values ('s1', 60, 60, 99, repeat('word ', 20), '2020-01-01');
-select tg_assert((select words from daily_talks where client_id = 's1') = 20, '단어 수는 서버가 받아쓰기에서 센다 (보낸 99 무시)');
+insert into daily_talks (client_id, mode, secs, words, transcript, day) values ('s1', 60, 60, 99, repeat('word ', 30), '2020-01-01');
+select tg_assert((select words from daily_talks where client_id = 's1') = 30, '단어 수는 서버가 받아쓰기에서 센다 (보낸 99 무시)');
 select tg_assert((select day from daily_talks where client_id = 's1') = tg_today(), '날짜는 서버가 정한다 (지난 날짜로 못 넣음)');
 select tg_assert((my_carrots()->>'balance')::int = 1, '1분 인증 → 당근 1');
 insert into daily_talks (client_id, mode, secs, words, transcript) values ('s2', 120, 118, 40, repeat('word ', 40));
