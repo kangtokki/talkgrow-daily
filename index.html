@@ -919,6 +919,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
   <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b></div>
+  <div class="wchip" id="wChip" aria-label="지금 0단어 · 목표 25단어"><b id="wCur">0</b><span id="wTot"> / 25 단어</span></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
   <button type="button" class="kwrecall" id="kwRecall" hidden></button>
@@ -5702,8 +5703,8 @@ function finish(){
    const words=(text.match(/[A-Za-z']+/g)||[]).length;
    const daily=!(cur.kind==='seereal'||cur.kind==='photo');
    const certW=daily?certWordCount(text):words;
-   cur.minW=cur.kind==='seereal'?8:daily?25:15; // v192: SeeReal(15초 시작)은 8단어
-   cur.words=words;cur.certWords=certW;cur.noCert=daily?certW<25:words<cur.minW;heardVoice=false;
+   cur.minW=cur.kind==='seereal'?8:daily?WORD_TARGET:15; // v192: SeeReal(15초 시작)은 8단어 · v207: 데일리 인증 컷은 WORD_TARGET
+   cur.words=words;cur.certWords=certW;cur.noCert=daily?certW<WORD_TARGET:words<cur.minW;heardVoice=false;
    hideSilHint();
    stopAll();phase='idle';$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');
    if(cur.noCert){
@@ -9948,17 +9949,18 @@ function renderDayPick(sel){
  for(let i=0;i<off;i++)g.append(mk('span'));
  for(let d=1;d<=n;d++){const kk=key(new Date(y,mo,d));
   const isFut=kk>t,pre=kk<min,isT=kk===t,isDone=done.has(kk),isSh=!isDone&&shields.includes(kk),isMiss=!isDone&&!isSh&&!isFut&&!isT&&!pre;
-  const b=mk('button','dpd'+(isDone?' done':isMiss?' miss':isSh?' shield':pre?' prejoin':isFut?' fut':'')+(isT?' today':'')+(kk===sel?' sel':'')),dn=mk('span','dn');b.type='button';
+  // v207: 세로 2단 셀 — 윗줄 날짜 숫자(.dpn)·아랫줄 아이콘(.dpi). 겹치던 흰 숫자 배지(.dnum) 제거
+  const b=mk('button','dpd'+(isDone?' done':isMiss?' miss':isSh?' shield':pre?' prejoin':isFut?' fut':'')+(isT?' today':'')+(kk===sel?' sel':'')),num=mk('span','dpn',String(d)),ico=mk('span','dpi');b.type='button';
   let lab=`${mo+1}월 ${d}일`;
-  if(isDone){dn.innerHTML=CARROT_IMG;dn.append(mk('span','dnum',String(d)));lab+=' · 내가 말한 날'}
-  else if(isMiss){dn.innerHTML=WHIP_IMG;dn.append(mk('span','dnum',String(d)));lab+=' · 미인증'}
-  else if(isSh){dn.innerHTML=SHIELD_SVG;dn.append(mk('span','dnum',String(d)));lab+=' · 방패로 연속 유지'}
-  else if(pre){dn.textContent=d;lab+=' · 시작 전'}
-  else if(isFut){dn.textContent=d;lab+=' · 아직 안 온 날'}
-  else{dn.textContent=d;lab+=' · 오늘·미인증'}
+  if(isDone){ico.innerHTML=CARROT_IMG;lab+=' · 내가 말한 날'}
+  else if(isMiss){ico.innerHTML=WHIP_IMG;lab+=' · 미인증'}
+  else if(isSh){ico.innerHTML=SHIELD_SVG;lab+=' · 방패로 연속 유지'}
+  else if(pre)lab+=' · 시작 전';
+  else if(isFut)lab+=' · 아직 안 온 날';
+  else lab+=' · 오늘·미인증';
   if(isT)lab+=' · 오늘';
   if(kk===sel)lab+=' · 선택됨';
-  b.append(dn);b.disabled=isFut||pre;b.setAttribute('aria-label',lab);if(kk===sel)b.setAttribute('aria-pressed','true');
+  b.append(num,ico);b.disabled=isFut||pre;b.setAttribute('aria-label',lab);if(kk===sel)b.setAttribute('aria-pressed','true');
   if(!b.disabled)b.onclick=()=>{feedDay=kk===t?null:kk;$('#dayPickDlg').close();renderFeed();const sd=document.querySelector('#vFeed .shday');if(sd)sd.scrollIntoView({block:'start'})};g.append(b)}
  box.append(g);
  const note=mk('div','dpnote');
@@ -10850,14 +10852,29 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v206FeedPrev(){const nk=feedDayShift(-1);if(!nk)return {moved:false,label:this.v206Feed().label};feedDay=nk;renderFeed();return Object.assign({moved:true,target:nk},this.v206Feed())},
   v206FeedNext(){const nk=feedDayShift(1);if(!nk)return {moved:false,label:this.v206Feed().label};feedDay=nk;renderFeed();return Object.assign({moved:true,target:nk},this.v206Feed())},
-  v206Pick(open=true){if(open){openDayPick(feedDayKey());const d=$('#dayPickDlg');const cells=[...d.querySelectorAll('.dpd')].map(b=>{const n=b.querySelector('.dnum')||b.querySelector('.dn');return {d:n.textContent,cls:b.className,dis:b.disabled,aria:b.getAttribute('aria-label'),img:b.querySelector('.dn img')?b.querySelector('.dn img').getAttribute('src').split('/').pop():null}});return {open:d.open,title:d.querySelector('.dphead b').textContent,cells,note:d.querySelector('.dpnote').innerText.replace(/\s+/g,' ').trim(),overflow:d.scrollWidth-d.clientWidth}}const d=$('#dayPickDlg');if(d.open)d.close();return {open:d.open}},
-  v206PickDay(day){const b=[...$('#dayPickBox').querySelectorAll('.dpd')].find(x=>(x.querySelector('.dnum')||x.querySelector('.dn')).textContent===String(day));if(!b||b.disabled)return {moved:false};b.click();return Object.assign({moved:true},this.v206Feed())},
+  v206Pick(open=true){if(open){openDayPick(feedDayKey());const d=$('#dayPickDlg');const cells=[...d.querySelectorAll('.dpd')].map(b=>{const n=b.querySelector('.dpn')||b.querySelector('.dnum')||b.querySelector('.dn');return {d:n.textContent,cls:b.className,dis:b.disabled,aria:b.getAttribute('aria-label'),img:b.querySelector('.dpi img')?b.querySelector('.dpi img').getAttribute('src').split('/').pop():(b.querySelector('.dn img')?b.querySelector('.dn img').getAttribute('src').split('/').pop():null)}});return {open:d.open,title:d.querySelector('.dphead b').textContent,cells,note:d.querySelector('.dpnote').innerText.replace(/\s+/g,' ').trim(),overflow:d.scrollWidth-d.clientWidth,height:{client:d.clientHeight,scroll:d.scrollHeight}}}const d=$('#dayPickDlg');if(d.open)d.close();return {open:d.open}},
+  v206PickDay(day){const b=[...$('#dayPickBox').querySelectorAll('.dpd')].find(x=>(x.querySelector('.dpn')||x.querySelector('.dnum')||x.querySelector('.dn')).textContent===String(day));if(!b||b.disabled)return {moved:false};b.click();return Object.assign({moved:true},this.v206Feed())},
   v206Reward(secs=60){
    const s={id:'v206-rw-'+secs+'-'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'Daily Life',q:'What is your favorite hobby?',mode:secs>=120?120:60,takes:[{blob:null,mime:'audio/webm',secs,text:Array.from({length:30},(_,i)=>'word'+i).join(' '),segments:[],ts:Date.now()}],noCert:false};
    const e0=econ();sessions=[s,...sessions];const e1=econ();sessions=sessions.filter(x=>x.id!==s.id);
    const p1=e1.parts[todayKey()]||[],p0=e0.parts[todayKey()]||[];
    return {secs,base:baseOfSess(s),xpDelta:e1.xp-e0.xp,todayParts:p1.map(x=>x.join(':'))};
   },
+  // v207 QA: 목선 가림 레이아웃 · 실시간 단어 수 칩(미달/달성/초과) · WORD_TARGET
+  v207Words(words=0,secs=30,ext=false){
+   this.speaking('rec');phase='rec';cur.mode=ext?120:60;cur.extended=!!ext;
+   finals=Array.from({length:Math.max(0,+words||0)},(_,i)=>'word');interim='';
+   closeSilModals();evaReset();silResetClock();
+   tick(ext?120:60,()=>{},true,secs);evaSync(secs);
+   return this.v207State();
+  },
+  v207State(){
+   const chip=$('#wChip'),pill=$('#tPill'),im=$('#evaBun'),S=$('#session');
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
+   const cs=chip?getComputedStyle(chip):null;
+   return {target:WORD_TARGET,words:evaWords(),text:chip?chip.textContent:null,cls:chip?chip.className:null,done:!!(chip&&chip.classList.contains('done')),chipBox:B(chip),pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,color:cs.color,border:cs.borderTopColor,font:cs.fontSize}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
+  },
+  v207Target(){return WORD_TARGET},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -11154,6 +11171,7 @@ async function stuRecord(btn,wave,note){
  }
 }
 // ================= v199: 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷 =================
+const WORD_TARGET=25; // v207: 데일리 1분 말하기 최소 인증 단어 수 — 이 값 하나만 바꾸면 실시간 단어 칩·인증 컷·안내 문구가 함께 바뀐다
 const EVA_SRC=['assets/rabbit/eva-1.webp','assets/rabbit/eva-2.webp','assets/rabbit/eva-3.webp','assets/rabbit/eva-4.webp'];
 EVA_SRC.forEach(s=>{const im=new Image();im.src=s;try{if(im.decode)im.decode().catch(()=>{})}catch(e){}}); // 미리 받아 둬서 표정 교체가 끊기지 않게
 let evaStage=0,silPause=false,silPausedEl=0,silTotalSec=60,silLastWordT=0,silWordN=0,silHintOn=false,silHintT=null;
@@ -11174,13 +11192,26 @@ function evaPaint(st,bump){
  // v205: 행복지수 미터(#happyMeter) 제거 — 표정(eva-1..4)만 단어 수에 따라 바뀐다
  const im=$('#evaBun');if(im){const src=EVA_SRC[st];if(im.getAttribute('src')!==src)im.setAttribute('src',src)}
 }
-function evaReset(){evaStage=0;evaPaint(0,false)}
+// v207: 토끼 오른쪽 옆 실시간 단어 수 칩 — 목표 전 "12 / 25 단어"(반투명 유리) → 달성 시 "✓ 25+"(네온 라임 + 팝)
+let wChipN=-1,wChipHit=false;
+function wordChipSync(w){
+ const chip=$('#wChip');if(!chip)return;
+ w=Math.max(0,Math.round(+w||0));
+ const hit=w>=WORD_TARGET;
+ if(hit!==wChipHit){wChipHit=hit;chip.classList.toggle('done',hit);if(hit){chip.classList.remove('pop');void chip.offsetWidth;chip.classList.add('pop')}else chip.classList.remove('pop')}
+ if(hit){if(wChipN!=='hit'){wChipN='hit';chip.textContent='✓ '+WORD_TARGET+'+';chip.setAttribute('aria-label','목표 달성 · '+WORD_TARGET+'단어 이상 말했어')}}
+ else if(w!==wChipN){wChipN=w;chip.innerHTML='<b>'+w+'</b><span> / '+WORD_TARGET+' 단어</span>';chip.setAttribute('aria-label','지금 '+w+'단어 · 목표 '+WORD_TARGET+'단어')}
+}
+function evaReset(){evaStage=0;evaPaint(0,false);wChipHit=null;wChipN=-1;wordChipSync(0)}
 function evaSync(el){
  const w=evaWords();
+ wordChipSync(w);
  const st=evaStageFor(w,el||0);
  if(st!==evaStage){evaStage=st;evaPaint(st,true)}
  return st;
 }
+// v207: 안내 문구도 WORD_TARGET 하나만 바꾸면 따라오게 — 25단어 인증 컷 문구 초기화
+{const wt=$('#wordCutT'),ws=$('#wordCutSub');if(wt)wt.innerHTML='조금만 더!<br>최소 '+WORD_TARGET+'단어 이상 말해야 오늘 인증이 돼';if(ws)ws.textContent='지금 0단어 · '+WORD_TARGET+'단어부터 인증';wordChipSync(0)}
 function hideSilHint(){const e=$('#silHint');if(e)e.hidden=true;silHintOn=false;if(silHintT){clearTimeout(silHintT);silHintT=null}}
 function showSilHint(){
  if(silHintOn||silPause||phase!=='rec')return;
@@ -11240,7 +11271,7 @@ function min1Reached(){
  const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
  const ck=$('#tClock'),cl=$('#clock');if(ck)ck.textContent='1:00';if(cl)cl.textContent='1:00';
  const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
- const sub=$('#min1Sub');if(sub)sub.textContent=w>=25?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2:00 완주하면 🥕2`:`지금 ${w}단어 · 25단어부터 오늘 인증`;
+ const sub=$('#min1Sub');if(sub)sub.textContent=w>=WORD_TARGET?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2:00 완주하면 🥕2`:`지금 ${w}단어 · ${WORD_TARGET}단어부터 오늘 인증`;
  const d=$('#min1Dlg');if(d)d.hidden=false;
  const b=$('#min1More');if(b&&b.blur)b.blur();
 }
@@ -11301,7 +11332,7 @@ function silRestart(){
  }
 }
 function showWordCut(s,certW){
- const mw=(s&&s.minW)||25;
+ const mw=(s&&s.minW)||WORD_TARGET;
  const w=Math.max(0,Math.min(mw,Math.round(+certW||0)));
  const sub=$('#wordCutSub');if(sub)sub.textContent=(w>0?('지금 '+w+'단어'):'아직 0단어')+' · '+mw+'단어부터 오늘 인증';
  const fill=$('#wordCutFill');if(fill)fill.style.width=Math.max(4,Math.round(w/mw*100))+'%';
@@ -14628,6 +14659,67 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 .storyinfo{margin:0 0 10px;text-align:center;font-size:11.5px;font-weight:700;color:#757063;word-break:keep-all}
 .storydlg .rvbtns{margin-top:0}
 .storydlg #storyShare[hidden]{display:none!important}
+</style>
+<style>
+/* ==========================================================================
+   v207 (2026-12-22, 은진님 IMG_0962) — ① 타이머 알약을 토끼 턱 아래로 끌어올려 목·칼라 끝선을 뒤에 숨김
+   ② 토끼 오른쪽 옆 실시간 단어 수 칩 (목표 25 — JS WORD_TARGET 하나로 관리)
+   팔레트: Cobalt #1E4EE8 · Electric Lime #C8FF00 · Ink #111827
+   ========================================================================== */
+/* 1) 목선 가림: 알약 위쪽을 이미지 y=1300/1479(턱 바로 아래)에 맞춘다 — 첫 번째 알약 꼭대기(y≈1294)보다 위로 올라가면 턱·볼터치를 가리므로 금지 */
+#session .tfig{height:calc(var(--rh) + 22px)}
+#session.thinking .tfig{height:calc(var(--rh) + 22px)}
+#session .tpill{top:calc(var(--rh) * .879)}
+#session.thinking .tpill{top:calc(var(--rh) * .879)}
+/* 2) 실시간 단어 수 칩: 오른쪽 음파 아래·오른쪽 목 옆 여백에 떠 있는 반투명 유리 알약 */
+#session .wchip{position:absolute;right:-14px;top:calc(var(--rh) * .879 - 40px);z-index:4;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.44);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:800 10.5px/1 Pretendard,sans-serif;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(8,22,68,.35);box-shadow:0 2px 8px rgba(8,22,68,.20);pointer-events:none;box-sizing:border-box;transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,text-shadow .22s ease}
+#session .wchip b{font:900 13px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:-.03em;margin-right:3px}
+#session .wchip span{opacity:.95}
+#session .wchip.done{background:#C8FF00;border-color:#111827;color:#111827;text-shadow:none;box-shadow:0 2px 0 #111827,0 0 16px rgba(200,255,0,.5);font:900 12px/1 Pretendard,sans-serif;letter-spacing:-.01em}
+#session .wchip.done.pop{animation:wChipPop .36s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes wChipPop{0%{transform:scale(.76)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media (max-width:360px){
+ #session .wchip{height:24px;padding:0 8px;font-size:10px;right:-14px}
+ #session .wchip b{font-size:12px;margin-right:2px}
+ #session .wchip.done{font-size:11px}
+}
+/* 짧은 화면(360×740 등)에서 생각 화면의 키워드 상자·긴 질문도 넘치지 않게 여백을 조금 줄인다 */
+@media (max-height:760px){
+ #session{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
+ #session .shl{margin-top:2px}
+ #session .sq{margin-top:2px}
+ #session .tfig{margin-top:0}
+ #session .kwbox{margin-top:6px}
+ #session .sact{margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){#session .wchip.done.pop{animation:none!important}}
+/* 사진 시리얼로그 화면(#sph)에서는 토끼·칩을 숨긴다 */
+#session .sph:not([hidden])~.tfig .wchip{display:none!important}
+/* 3) 피드 날짜 고르기 캘린더 #dayPickDlg (IMG_0964): 세로 2단 셀 — 윗줄 날짜 숫자 · 아랫줄 당근/채찍/방패 아이콘(겹치던 흰 숫자 배지 제거) */
+.dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 2px;text-align:center;justify-items:center;align-items:stretch}
+.dpw{font:700 11px/1 inherit;color:#8A91A0;padding:2px 0 5px}
+.dpd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;max-width:46px;min-height:56px;height:56px;padding:3px 1px 4px;border:1.5px solid transparent;border-radius:16px;background:transparent;font:inherit;color:#111827;cursor:pointer;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.dpd .dpn{display:grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:999px;font:800 14px/1 inherit;letter-spacing:-.02em;color:inherit;box-sizing:border-box}
+.dpd .dpi{display:grid;place-items:center;width:28px;height:24px;flex:none;pointer-events:none}
+.dpd .dpi img{display:block;width:23px;height:23px;max-width:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1.5px 1.5px rgba(17,24,39,.15))}
+.dpd .dpi img.wdg{width:21px;height:21px;opacity:.9}
+.dpd .dpi svg{display:block;width:20px;height:20px;fill:#1E4EE8}
+.dpd.sel{background:#FFFDF6;box-shadow:0 0 0 2.5px #1E4EE8}
+.dpd.done{background:#F1FFCC;border-color:#D5EF82}
+.dpd.miss{background:#FFFDF8;border-color:#EEE6D6}
+.dpd.shield{background:#EEF4FF;border-color:#C9DBFF}
+.dpd.today{box-shadow:0 0 0 2px #C8FF00,0 0 10px rgba(176,232,20,.45)}
+.dpd.today.sel{box-shadow:0 0 0 2.5px #1E4EE8,0 0 0 5px rgba(200,255,0,.6)}
+.dpd.today .dpn{background:#C8FF00;color:#111827;font-weight:900;box-shadow:inset 0 0 0 1.5px #111827}
+.dpd.done .dpn{color:#111827;font-weight:900}
+.dpd.miss .dpn{color:#7B7466;font-weight:700}
+.dpd.shield .dpn{color:#111827;font-weight:800}
+.dpd.prejoin{background:transparent;border-color:transparent;cursor:default}
+.dpd.fut{background:transparent;border-color:transparent;cursor:default}
+.dpd.prejoin .dpn,.dpd.fut .dpn{font-weight:700}
+.dpd.prejoin .dpn{color:#CFC6B0}
+.dpd.fut .dpn{color:#C9CDD6}
+.dpd:not(:disabled):active{transform:translateY(1px)}
 </style>
 </body>
 </html>
