@@ -13,11 +13,11 @@
 | --- | --- |
 | `index.html` | 앱 전체. HTML, CSS, JS가 한 파일에 있다 (빌드 없음) |
 | `social.js` | 함께 말하기 피드 예시 데이터. `window.SOCIAL_MEMBERS`(친구 4명의 연속·총 말하기·오늘 인증·음성 일기·사진 + `badge` 인증 배지, `cohorts` 기수·수료 뱃지(v170), `target` 시험 목표, `seereal` 오늘의 순간 30초), `window.SOCIAL_SHARED`(같은 질문 5개 × 멤버 3명 답변, 날짜로 돌아가며 하나), `window.SOCIAL_GUILDS`(길드 2종: 원서읽기 3기 · 오픽 챌린지 — 소개·규칙·정원·멤버). 서버가 생기면 API로 바꾼다. 사진은 `assets/social/*.webp`
-| `docs/user-badges.md` | v170 `user_badges` 표 초안(기수·수료 뱃지 + 시험 성적 인증), RLS, 증빙 Storage, 운영자 발급 SQL, `TGAPI.badges` 예정 모양 |
+| `docs/user-badges.md` | v170 `user_badges` 표 초안(기수·수료 뱃지 + 시험 성적 인증), RLS, 증빙 Storage, 운영자 발급 SQL, `TGAPI.badges` 예정 모양. v199에서 🏅 뱃지(습관·시험)·🏆 트로피(기수·원팀·히든)·📜 공식 수료증 3단 카탈로그 추가 |
 | `questions.js` | 질문 목록 `window.QUESTIONS`, 샵에서 여는 질문팩 `window.PACKS`, 힌트 키워드 `window.HINTS`, 사진 일기 도움 질문 `window.PHOTO_PROMPTS`, 시즌 이벤트 질문 `window.EVENTS`(질문팩 뒤에 붙어 번호가 안 바뀐다) |
 | `items.js` | 당근 샵 아이템 `window.ITEMS` (모자, 안경, 목도리, 장갑, 소품, 펫, 방석, 배경, 스킨)와 학습 아이템 `window.LEARN`. 몸에 입는 칸(모자·안경·목도리·장갑·소품)은 `img` 그림이 있어야 입힌다(없으면 "준비 중"). 배경은 `scene`이면 CSS 장면. 예전 SVG 옷은 `retired`로 남아 있다(id 보존) |
 | `costumes.js` | 코스튬 세트 21종 `window.COSTUMES` `{id, file, name, desc, price, limited, month, group, parts:{hat,outfit,prop}}`. 단품 id는 `<세트>:hat|outfit|prop`, 세트 가격 = 안 가진 단품 합 × 0.9 (파일 머리말 참고). `group:'sport'`는 샵에서 스포츠 묶음 |
-| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼(당근 패턴 팬티, v157), `base-open.webp` 귀 편 버전(생각 중), `base-listen.webp` 귀 쫑긋 버전(듣는 중), `face/body.webp` 타이머 얼굴 스티커 몸통(같은 당근 패턴 팬티)·`earL`/`earR`/`earUp`, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
+| `assets/rabbit/` | 토끼 이미지. `base.webp` 기본 토끼(당근 패턴 팬티, v157), `base-open.webp` 귀 편 버전(생각 중), `base-listen.webp` 귀 쫑긋 버전(듣는 중), `face/body.webp` 타이머 얼굴 스티커 몸통(같은 당근 패턴 팬티)·`earL`/`earR`/`earUp`, `cos-*.webp` 코스튬 세트 (높이 900px, 배경 투명). `eva-1..4.webp` v199 에바식 4단계 행복 토끼(얼굴 중심 상반신 480×789, 말하기 화면 히어로). 단품 그림은 `parts/<세트>-<hat|outfit|prop>.webp` (생기면 costumes.js `ready:true`). `raw/`는 원본이라 커밋하지 않는다 |
 | `assets/voice/` | 미리 만든 읽어주기 MP3 `f/`, `m/`과 `index.json` (`tools/make-voice.mjs` ①이 만든다. 없으면 앱이 다음 방법으로 읽는다). v81부터 피드·SeeReal·주간 리포트 문장은 `social/f/`, `social/m/`, `social/index.json` (같은 도구 ②) |
 | `tools/` | 운영자용 Node 도구. `make-voice.mjs` (Kokoro로 MP3 생성). 앱에는 빌드 도구가 없고 이 폴더만 npm을 쓴다 |
 | `tests/coach-samples.txt` | 코치 "끝나지 않은 문장" 검사 샘플. `?debug=1`에서 `tgDebug.coachSamples()` |
@@ -179,15 +179,15 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
   - 클라우드 백업
   - 실제 결제는 2단계 서버가 생긴 뒤에 붙인다. 그 전에는 결제가 되는 것처럼 보이는 UI를 만들지 않는다.
 
-## 현재 상태 요약 (v198 기준)
+## 현재 상태 요약 (v199 기준)
 
 버전별 자세한 기록은 `docs/changelog.md`에 있다. 새 버전을 배포하면 **CLAUDE.md에는 길게 쓰지 말고** `docs/changelog.md` 끝에 기록을 붙이고, 아래 요약 중 바뀐 줄만 고친다.
 
 - **탭 4개**: 홈 · 당근밭(`#words`, 예전 단어장) · 피드 · 마이. 샵은 `#my/shop`
 - **색**: 딥 코발트 `#2453D6` 메인 · 버터 크림 바탕 `#FAF3E0` · 일렉트릭 라임 `#C8FF3D`/`#D8F878`(인증·주 CTA 강조) · 당근 오렌지 `#FF7A2F`. 라벤더 없음(v132). 카드·버튼은 1.5~2px 잉크 `#111827` 테두리 + `0 3px 0` 하드 섀도 스티커 질감. 아이콘은 시스템 이모지 대신 자체 `#tgi-*` SVG(`TGI(name)`)
 - **글꼴**: 영문·숫자 Plus Jakarta Sans, 한글 Pretendard, 녹음 화면 라벨 Unbounded(`assets/fonts/`)
-- **인증(연속·총 연습일)**: 그날 `mode>=60`인 데일리 말하기(1분 이상) 1회 + 받아쓰기 15단어 이상. SeeReal·사진은 인증이 아니다(당근만). 시작일(`userStartDay()`) 이전은 `시작 전`, 이후 놓친 날은 채찍
-- **데일리 말하기**: 생각 10초 → 1분(녹음 중 `+1분 더`로 최대 2분). 당근 1분 +1, 2분 +2. 녹음 뒤 받아쓰기 확인·수정(`#review`) → 그냥 올리기 / 피드백 받기(광고 3초) → Cake식 교정·문장별 한국어 번역·2차 도전
+- **인증(연속·총 연습일)**: 그날 `mode>=60`인 데일리 말하기(1분 이상) 1회 + 받아쓰기 25단어 이상(koMix 한국어 구간의 영어 환산 포함, v199; 25단어 미만이면 화면 중앙 `조금만 더! 최소 25단어 이상 말해야 오늘 인증이 돼` + `[다시 말하기]`). SeeReal·사진은 인증이 아니다(당근만, SeeReal 8·사진 15단어 컷). 시작일(`userStartDay()`) 이전은 `시작 전`, 이후 놓친 날은 채찍
+- **데일리 말하기**: 생각 10초 → 1분(녹음 중 `+1분 더`로 최대 2분). 당근 1분 +1, 2분 +2. 녹음 화면은 **에바식 4단계 행복 토끼**(`assets/rabbit/eva-1..4.webp`, 얼굴 중심 상반신) + `토끼 행복지수 💛 N%` 미터(0~10 20% → 11~25 55% → 26~45 85% → 46+ 또는 ≥1:00 100%). 8.5초 무음이면 중앙 노란 힌트, 15초 무음이면 자동 일시정지 중앙 모달(`[다시 시작하기]`/`[이어 말하기]`, 글쓰기 대체 없음). 녹음 뒤 받아쓰기 확인·수정(`#review`) → 그냥 올리기 / 피드백 받기(광고 3초) → Cake식 교정·문장별 한국어 번역·2차 도전
 - **시리얼로그(SeeReal)**: 15초 시작, `+15초 더`로 30초. 글로 쓰기 가능(5단어+). 최소 8단어. 하루 5장, 장마다 당근 +1. 친구 피드에는 24시간만, 내 달력에는 계속 보관. 오늘 내 것을 올려야 남의 것이 보인다(미리보기 없음). 임시저장 `kind:'srdraft'`(5장, 7일)
 - **스터디·챌린지**: 1~5인 스쿼드 보드(라임 = 1분 인증, 시리얼로그 아이콘 뱃지, 미인증은 회색·콕). 다음 주 챌린지 예약은 월요일 0시~일요일 밤 8시, 그 전까지 취소 가능, 밤 10시 랜덤 매칭(2~5명). 예약 안 하면 그 주는 자동 혼자 하기, 매칭된 주는 혼자 하기 불가. 주 5회 인증, 쉬기 2번
 - **길드**: 원서읽기 3기 · 오픽 챌린지 2종만(`SOCIAL_GUILDS`), 길드 개설·보이스룸은 출시 예정
