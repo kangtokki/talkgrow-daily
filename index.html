@@ -12,6 +12,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/rabbit/eva-1.webp">
+<link rel="preload" as="image" href="assets/rabbit/eva-2.webp">
+<link rel="preload" as="image" href="assets/rabbit/eva-3.webp">
+<link rel="preload" as="image" href="assets/rabbit/eva-4.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
@@ -912,8 +916,9 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="tfig" id="tFig" aria-hidden="true">
   <div class="teq l"><i style="--k:.45"></i><i style="--k:.8"></i><i style="--k:1"></i><i style="--k:.7"></i><i style="--k:.4"></i></div>
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
-  <img class="rstg-bun" src="assets/rabbit/base-listen.webp" alt="" draggable="false">
+  <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
+  <div class="hmet" id="happyMeter" aria-label="토끼 행복지수"><span class="hm-k">토끼 행복지수</span><span class="hm-v"><span class="hm-h" aria-hidden="true">💛</span><b id="happyPct">20%</b></span><span class="hm-bar" aria-hidden="true"><i id="happyFill"></i></span></div>
   <div class="tpill" id="tPill"><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b><span class="tbar" aria-hidden="true"><i id="tFill"></i></span></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
@@ -1541,6 +1546,33 @@ body{padding-bottom:80px}
  <div id="certBox"></div>
 </dialog>
 <div class="toast" id="toast" hidden></div>
+
+<!-- v199: 화면 중앙 스티커 토스트 · 15초 무음 일시정지 모달 · 25단어 인증 안내 -->
+<div class="ctoast silhint" id="silHint" role="status" aria-live="polite" hidden></div>
+<div class="cmod" id="silPauseDlg" hidden role="dialog" aria-modal="true" aria-labelledby="silPauseT">
+ <div class="cmod-bk"></div>
+ <div class="cmod-card">
+  <div class="cmod-ico" aria-hidden="true">🐰💤</div>
+  <p class="cmod-t" id="silPauseT">15초 동안 말이 멈췄어!<br>숨 고르고 다시 시작할까?</p>
+  <div class="cmod-acts">
+   <button type="button" class="cmbtn" id="silAgain">다시 시작하기</button>
+   <button type="button" class="cmbtn pri" id="silResumeBtn">이어 말하기</button>
+  </div>
+ </div>
+</div>
+<div class="cmod" id="wordCutDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wordCutT">
+ <div class="cmod-bk"></div>
+ <div class="cmod-card">
+  <div class="cmod-ico" aria-hidden="true">🐰🥕</div>
+  <p class="cmod-t" id="wordCutT">조금만 더!<br>최소 25단어 이상 말해야 오늘 인증이 돼</p>
+  <p class="cmod-s" id="wordCutSub">지금 0단어 · 25단어부터 인증</p>
+  <div class="cmod-meter" aria-hidden="true"><i id="wordCutFill"></i></div>
+  <div class="cmod-acts">
+   <button type="button" class="cmbtn pri" id="wordCutRetry">다시 말하기</button>
+   <button type="button" class="cmbtn ghost" id="wordCutQuit">그만두기</button>
+  </div>
+ </div>
+</div>
 
 <style>
 /* ==========================================================================
@@ -5320,6 +5352,7 @@ $('#pjPick').onclick=$('#pjChange').onclick=()=>$('#pjFile').click();
 $('#pjFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pickPrompt()};renderPMode()}catch(err){toast('이 사진은 열 수 없어. 다른 사진을 골라 봐')}};
 async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기) · kind:'seereal'이면 30초 SeeReal
+ closeSilModals();
  const tg0=srTarget; srTarget=null; // 목표 표현은 한 번만 쓰고 바로 비운다 (마이크 실패 때 다음 녹음으로 새지 않게)
  if(!same&&!kind&&pmode==='p'&&!pj){$('#pjFile').click();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
@@ -5369,6 +5402,7 @@ function showTrig(w1,w2,kind){
  trigT=setTimeout(()=>{el.classList.remove('on');el.textContent='';el.removeAttribute('aria-label')},950);
 }
 function prep(){
+ closeSilModals();evaReset();
  phase='prep';$('#extBtn').hidden=true;extReset();$('#phase').textContent='생각하는 중';$('#clockSub').textContent='말할 내용을 떠올려요';
  $('#sBtn').textContent='준비 끝, 바로 말하기';$('#shint').textContent='';
  showTrig("Let's",'Think!','think');kwOpen(true);
@@ -5381,16 +5415,16 @@ function prep(){
  tick(PREP,record);renderHintMemo();
 }
 function record(){
- stopTick();phase='rec';$('#hintBtn').hidden=true;
+ stopTick();closeSilModals();evaReset();phase='rec';$('#hintBtn').hidden=true;
  showTrig("Let's",'Start!','start');kwOpen(false);
- const S=$('#session');S.classList.remove('thinking','silent','talking');S.classList.add('recording');
+ const S=$('#session');S.classList.remove('thinking','silent','talking','silpause');S.classList.add('recording');
  const mb=$('#miniBunny');if(mb)mb.innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'listen'});
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live');
  $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal '+cur.mode+'초':(lenLabel(cur)+' 답변'+(cur.mode===60?' · 당근 +1':''));
  $('#extBtn').hidden=!((cur.kind!=='seereal'&&cur.mode===60)||(cur.kind==='seereal'&&cur.mode===15));extReset();renderHintMemo();
  $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
- chunks=[];finals=[];interim='';heardVoice=false;
+ chunks=[];finals=[];interim='';heardVoice=false;silResetClock();
  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
  try{rec=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:REC_BPS}))}catch(e){try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e2){rec=new MediaRecorder(stream)}}
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -5423,6 +5457,8 @@ function tick(sec,done,isRec,el0=0){
   const up=!!isRec&&!see,achieved=up&&el>=GOAL,urgent=!isRec&&left<=3;
   const shown=up?fmt(Math.floor(el)):fmt(Math.ceil(left));
   if(shown!==lastShown){lastShown=shown;$('#clock').textContent=shown;$('#tClock').textContent=shown}
+  // v199: 에바식 행복 토끼(인식 단어 수·1분 달성) + 8.5초/15초 무음 감지
+  if(!see){if(isRec&&!silPause){evaSync(el);silCheck(performance.now());if(silPause)return} else if(!isRec){evaSync(0)}}
   fg.style.strokeDashoffset=CIRC*(1-prog);
   if(fl){const pct=see?prog:(up?Math.min(1,el/GOAL):Math.max(0,left/sec));fl.style.width=(pct*100).toFixed(2)+'%';fl.style.opacity=(see&&prog<=0.025)?'0':'1'}
   const st=achieved?'done':urgent?'urgent':isRec?'rec':'prep';
@@ -5461,15 +5497,14 @@ function startSR(){
 }
 function startMeter(){
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();msrc=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=256;msrc.connect(an);meter.hidden=false;
-  const data=new Uint8Array(an.frequencyBinCount),bars=[...meter.children],S=$('#session'),nd=$('#sNudge');
-  let quietAt=0,nudged=false,shownAt=0,lvlSm=0,kwChk=0;
+  const data=new Uint8Array(an.frequencyBinCount),bars=[...meter.children],S=$('#session');
+  let quietAt=0,lvlSm=0,kwChk=0;
   const loop=()=>{an.getByteTimeDomainData(data);let sum=0;for(const v of data)sum+=(v-128)**2;const lvl=Math.min(1,Math.sqrt(sum/data.length)/40);
    lvlSm+=(lvl-lvlSm)*.16; // v121: 목소리 크기를 완만하게 이어 토끼·링 모션이 뚝뚝 끊기지 않게
    S.style.setProperty('--lvl',lvlSm.toFixed(2));
-   if(lvl>0.1){heardVoice=true;quietAt=0;if(!nd.hidden&&performance.now()-shownAt>7000)nd.hidden=true}
+   if(lvl>0.1){heardVoice=true;quietAt=0}
    else if(!quietAt)quietAt=performance.now();
-   // v96: 5초 동안 아무 소리도 없으면 부드럽게 한 번 넛지
-   if(phase==='rec'&&!nudged&&quietAt&&performance.now()-quietAt>5000){nudged=true;nd.hidden=false;shownAt=performance.now()}
+   // v199: 예전 5초 하단 넛지는 화면 중앙 팝업(8.5초·15초 무음 감지)으로 대체
    // v143: 3초 넘게 조용하면 접힌 귀가 펴지며 쫑긋(.silent), 말소리가 들리면 귀가 움찔(.talking, --lvl)
    const nowT=performance.now();S.classList.toggle('silent',phase==='rec'&&!!quietAt&&nowT-quietAt>3000);S.classList.toggle('talking',phase==='rec'&&lvlSm>.08);
    if(nowT-kwChk>500){kwChk=nowT;kwMark()}
@@ -5487,14 +5522,21 @@ function finish(){
  rec.onstop=()=>{setTimeout(()=>{
    const blob=new Blob(chunks,{type:mime});
    const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
-   // v122: 상용화 최소 발화 기준 — 받아쓰기가 없거나 15단어 미만이면 미인증(당근·연속 0)
-   // v140: 모든 녹음(데일리·SeeReal 포함)에서 받아쓰기가 비었거나(words 0) 15단어 미만이면 저장·완료·칭찬으로 넘어가지 않고 다시 시도 안내
+   // v122: 상용화 최소 발화 기준 — 받아쓰기가 없거나 단어 미만이면 미인증(당근·연속 0)
+   // v140: 모든 녹음(데일리·SeeReal 포함)에서 받아쓰기가 비었거나(words 0) 단어 미만이면 저장·완료·칭찬으로 넘어가지 않고 다시 시도 안내
+   // v199: 데일리 1분 말하기는 koMix 포함 최소 25단어부터 인증 — 부족하면 화면 중앙 안내 + [다시 말하기]
    const words=(text.match(/[A-Za-z']+/g)||[]).length;
-   cur.minW=cur.kind==='seereal'?8:15; // v192: SeeReal(15초 시작)은 8단어
-   cur.words=words;cur.noCert=words<cur.minW;heardVoice=false;
-   stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking');
-   if(cur.noCert){document.body.style.overflow='';openNoSpeech(cur,words);return}
-   // 받아쓰기 final 결과 단위(말이 잠깐 멈춘 곳)를 문장 경계 후보로 같이 저장한다 (수정 요청 04 5.1 a)
+   const daily=!(cur.kind==='seereal'||cur.kind==='photo');
+   const certW=daily?certWordCount(text):words;
+   cur.minW=cur.kind==='seereal'?8:daily?25:15; // v192: SeeReal(15초 시작)은 8단어
+   cur.words=words;cur.certWords=certW;cur.noCert=daily?certW<25:words<cur.minW;heardVoice=false;
+   hideSilHint();
+   stopAll();phase='idle';$('#session').classList.remove('thinking','recording','silent','talking','silpause');
+   if(cur.noCert){
+     if(daily){showWordCut(cur,certW);return}
+     $('#session').hidden=true;document.body.style.overflow='';openNoSpeech(cur,words);return
+   }
+   $('#session').hidden=true;
    const segments=[...finals,interim].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
    if(cur.kw&&cur.kw.length)cur.kw=cur.kw.slice(0,6); // v143 생각 15초에 적은 키워드 (없으면 필드 없음)
    if(cur.kind==='seereal'){
@@ -5520,8 +5562,9 @@ function finish(){
  rec.stop();if(sr){try{sr.stop()}catch(e){}}if(nsr){const P=nsr;nsr=null;P.stop().catch(()=>{})}
 }
 function cancel(){
- if(phase==='rec'&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
- phase='idle';$('#extBtn').hidden=true;stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording','silent','talking');
+ if((phase==='rec'||phase==='pause')&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
+ phase='idle';$('#extBtn').hidden=true;stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording','silent','talking','silpause');
+ closeSilModals();
 }
 // v159: 녹음 중 1분을 다 채우기 전에 +1분 더 — 2분(120초)으로 연장하고 완주하면 당근 +2
 function extReset(){
@@ -9432,7 +9475,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    $('#shint').textContent=m2==='prep'?'키워드 2~3개만 떠올려도 충분해~':'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
    $('#hintBtn').hidden=true;$('#meter').hidden=m2!=='rec';$('#sNudge').hidden=true;
    S.style.setProperty('--lvl',m2==='rec'?'0.45':'0');
-   if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'});setTimeout(()=>{if(!$('#session').hidden&&$('#session').classList.contains('recording'))$('#sNudge').hidden=false},700)}
+   if(m2==='rec'){[...$('#meter').children].forEach((b,i)=>{b.style.height=(8+Math.abs(6-i)/6*26+Math.random()*6)+'px'})}
+   closeSilModals();evaReset();
    tick(m2==='prep'?PREP:(st.mode||60),()=>{},m2==='rec'); // v125.1: 미리보기에서도 타이머 링과 달리는 토끼가 실제로 움직이게
    renderHintMemo();
   },
@@ -9453,9 +9497,10 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    rec={mimeType:'audio/webm',onstop:null,requestData(){},stop(){setTimeout(()=>this.onstop&&this.onstop(),0)}};
    finish();await sleep(1300);
    const e=econ(),s=cur,sv=$('#saved');
-   const res={base:b,noCert:s.noCert,words:s.words,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
+   const res={base:b,noCert:s.noCert,words:s.words,certWords:s.certWords,minW:s.minW,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
     savedVisible:!sv.hidden,h2:(sv.querySelector('h2')||{}).textContent||'',sub:(sv.querySelector('.svsub')||{}).textContent||'',go:$('#savedGo').textContent,savedPraise:sv.innerText.includes('오늘은 크게 고칠 거 없었어'),
-    noSpeech:!!sv.querySelector('.nospeech'),noSpeechText:(sv.querySelector('.nospeech h2')||{}).textContent||'',meter:(sv.querySelector('.shortmeter')||{}).innerText||''};
+    noSpeech:!!sv.querySelector('.nospeech'),noSpeechText:(sv.querySelector('.nospeech h2')||{}).textContent||'',meter:(sv.querySelector('.shortmeter')||{}).innerText||'',
+    wordCut:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutOpen:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutText:$('#wordCutT')?$('#wordCutT').innerText.replace(/\n+/g,' '):'',wordCutSub:($('#wordCutSub')||{}).textContent||'',fillPct:$('#wordCutFill')?+parseFloat($('#wordCutFill').style.width||'0').toFixed(0):null,wordCutBtn:[...document.querySelectorAll('#wordCutDlg button')].map(b=>b.textContent.trim()),review:!$('#review').hidden,sessionHidden:$('#session').hidden};
    // v140: 받아쓰기 없음·짧음은 저장하지 않고 재시도 안내만 띄운다 (피드백·리캡 없음)
    if(s.noCert){res.share=$('#savedShare').textContent;res.donePraise=false;res.recapPraise=false;res.recapGuide=false;res.recapRetry=false;res.doneGuide=false;res.doneAgainBtn=false;res.savedPraise=false;return res}
    if(!$('#review').hidden){$('#review').hidden=true;document.body.style.overflow='';commitPending($('#revTx').value)}
@@ -9475,7 +9520,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   async testRetry(){
    const real=startFlow;let n=0;startFlow=function(){n++};
-   $('#savedGo').click();await new Promise(r=>setTimeout(r,260));
+   const wc=$('#wordCutDlg')&&!$('#wordCutDlg').hidden;
+   (wc?$('#wordCutRetry'):$('#savedGo')).click();await new Promise(r=>setTimeout(r,300));
    startFlow=real;$('#saved').hidden=true;document.body.style.overflow='';renderHome();
    return n;
   },
@@ -9588,6 +9634,82 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);before.card=cardsOnFinish(tx);harvestCheck(s,tx);
    openSrFb({mode:'talk',fb:srFbCalc(tx),s,take:s.takes[0],before,onPost:(t2)=>{const tk=s.takes[0];if(t2&&t2!==tk.text){tk.text=t2;s.words=enWords(t2);persist(s)}openSrSaved(s,before);renderHome()}});
    return {open:!!$('#srFb').open,acts:[...$('#srFbBox').querySelectorAll('.srfb-acts button')].map(x=>x.innerText.trim()),marks:[...$('#srFbBox').querySelectorAll('mark')].map(x=>x.innerText)};
+  },  // v199 QA: 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷
+  v199Rec(secs=0){
+   this.speaking('rec');
+   phase='rec';finals=[];interim='';
+   const ex=$('#extBtn');if(ex)ex.hidden=false;
+   closeSilModals();evaReset();silResetClock();
+   if(secs>0)t0=performance.now()-secs*1000;
+   const total=secs>=60?120:60;
+   tick(total,()=>{},true,secs);evaSync(secs);
+   return this.v199EvaState();
+  },
+  v199Eva(words=0,elapsed=0){
+   this.speaking('rec');
+   phase='rec';finals=Array.from({length:Math.max(0,+words||0)},(_,i)=>'word');interim='';
+   const ex=$('#extBtn');if(ex)ex.hidden=false;
+   closeSilModals();evaReset();silResetClock();
+   if(elapsed>0)t0=performance.now()-elapsed*1000;
+   const total=elapsed>=60?120:60;
+   tick(total,()=>{},true,elapsed);evaSync(elapsed);
+   return this.v199EvaState();
+  },
+  v199EvaState(){
+   const im=$('#evaBun'),hm=$('#happyMeter'),p=$('#happyPct'),fl=$('#happyFill'),S=$('#session');
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
+   return {phase,stage:evaStage+1,words:evaWords(),src:im?im.getAttribute('src'):null,loaded:!!(im&&im.complete&&im.naturalWidth>0),nat:im?im.naturalWidth+'x'+im.naturalHeight:null,pct:p?p.textContent:null,fillPct:fl?+parseFloat(fl.style.width||'0').toFixed(0):null,full:hm?hm.classList.contains('full'):false,meterText:hm?hm.innerText.replace(/\s+/g,' ').trim():null,meterBox:B(hm),bunBox:B(im),pillBox:B($('#tPill')),btnBox:B($('#sBtn')),overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
+  },
+  v199State(){return {phase,silPause,silWordN,recState:rec?rec.state:null,finals:finals.length,interim:interim?interim.length:0,cur:cur?{kind:cur.kind||null,mode:cur.mode,words:cur.words,certWords:cur.certWords,noCert:cur.noCert}:null,sessionHidden:$('#session').hidden,reviewOpen:!$('#review').hidden,pauseOpen:!$('#silPauseDlg').hidden,wordCutOpen:!$('#wordCutDlg').hidden,hintHidden:$('#silHint').hidden,clock:$('#tClock')?$('#tClock').textContent:null,cls:$('#session').className,stream:!!stream,mic:micLive(),eva:this.v199EvaState()}},
+  async v199EvaAll(){
+   const out=[];
+   for(const [w,e] of [[0,0],[10,5],[11,10],[25,25],[26,30],[45,45],[46,50],[0,60],[100,60]]){
+    out.push({w,e,...this.v199Eva(w,e)});
+    await new Promise(r=>setTimeout(r,90));
+   }
+   return out;
+  },
+  v199SetSil(secs=0){silLastWordT=performance.now()-Math.max(0,+secs||0)*1000;return Math.round(performance.now()-silLastWordT)},
+  async v199Silence(secs=9){
+   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+   this.v199Rec(0);
+   silLastWordT=performance.now()-Math.max(0,secs)*1000;
+   await sleep(340);
+   return this.v199SilState();
+  },
+  v199SilState(){
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
+   const h=$('#silHint'),d=$('#silPauseDlg');
+   return {phase,silPause,hintHidden:h?h.hidden:true,hintText:h?h.textContent:null,hintBox:(h&&!h.hidden)?B(h):null,pauseOpen:!!(d&&!d.hidden),pauseText:d?d.querySelector('.cmod-t').innerText.replace(/\n+/g,' '):null,pauseBtns:d?[...d.querySelectorAll('button')].map(b=>b.textContent.trim()):[],cardBox:(d&&!d.hidden)?B(d.querySelector('.cmod-card')):null,bunBox:B($('#evaBun')),btnBox:B($('#sBtn')),clock:$('#tClock')?$('#tClock').textContent:null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v199SilWord(){
+   // 단어가 새로 들리면 8.5초 힌트·15초 일시정지를 리셋하는지 확인용
+   finals=['hello','there','my','friend'];silCheck(performance.now());
+   return {hintHidden:$('#silHint').hidden,silWordN,quiet:Math.round((performance.now()-silLastWordT))};
+  },
+  v199SilTap(which='resume'){
+   const b=which==='again'?$('#silAgain'):$('#silResumeBtn');
+   if(b)b.click();
+   return {phase,silPause,pauseOpen:!$('#silPauseDlg').hidden,hintHidden:$('#silHint').hidden,clock:$('#tClock')?$('#tClock').textContent:null,cls:$('#session').className};
+  },
+  v199WordCutState(){
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
+   const d=$('#wordCutDlg');
+   return {wordCutOpen:!!(d&&!d.hidden),wordCutText:d?d.querySelector('.cmod-t').innerText.replace(/\n+/g,' '):null,wordCutSub:$('#wordCutSub')?$('#wordCutSub').textContent:null,wordCutBtns:d?[...d.querySelectorAll('button')].map(b=>b.textContent.trim()):[],wordCutCard:(d&&!d.hidden)?B(d.querySelector('.cmod-card')):null,fillPct:$('#wordCutFill')?+parseFloat($('#wordCutFill').style.width||'0').toFixed(0):null,sessionHidden:$('#session').hidden};
+  },
+  async v199WordCut(words=8){
+   const fin=words>0?[Array.from({length:+words},()=> 'test').join(' ')]:[];
+   const r=await this.testFinish(fin,true,'v199-wc-'+words);
+   return Object.assign({},r,this.v199WordCutState());
+  },
+  async v199WordCutMix(koCount=4){
+   const fin=[Array.from({length:+koCount||1},()=> '연차가 많이 남았어').join(' ')];
+   const r=await this.testFinish(fin,true,'v199-wcmix');
+   return Object.assign({},r,this.v199WordCutState());
+  },
+  v199WordCutTap(which='quit'){
+   const b=which==='retry'?$('#wordCutRetry'):$('#wordCutQuit');if(b)b.click();
+   return {wordCutOpen:!$('#wordCutDlg').hidden,sessionHidden:$('#session').hidden,phase};
   },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
@@ -9884,6 +10006,127 @@ async function stuRecord(btn,wave,note){
   if(note){note.className='st-note no';note.textContent='마이크를 쓸 수 없어요 · 브라우저 설정에서 마이크를 허용해 주세요'}
  }
 }
+// ================= v199: 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷 =================
+const EVA_SRC=['assets/rabbit/eva-1.webp','assets/rabbit/eva-2.webp','assets/rabbit/eva-3.webp','assets/rabbit/eva-4.webp'];
+const EVA_PCT=[20,55,85,100];
+EVA_SRC.forEach(s=>{const im=new Image();im.src=s;try{if(im.decode)im.decode().catch(()=>{})}catch(e){}}); // 미리 받아 둬서 표정 교체가 끊기지 않게
+let evaStage=0,silPause=false,silPausedEl=0,silTotalSec=60,silLastWordT=0,silWordN=0,silHintOn=false,silHintT=null;
+
+// koMix로 막힌 한국어를 말한 것도 '단어'로 쳐요 (예: "연차가 많이 남았어" = I have a lot of vacation days left)
+function koMixCertWords(text){
+ let n=0;
+ try{koSegments(String(text||'')).forEach(sg=>{const r=koMixResolve(sg.ko);if(r&&r.en)n+=((r.en.match(/[A-Za-z']+/g)||[]).length)})}catch(e){}
+ return n;
+}
+function certWordCount(text){
+ const s=String(text||'');
+ return (s.match(/[A-Za-z']+/g)||[]).length+koMixCertWords(s);
+}
+function evaWords(){return certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim())}
+function evaStageFor(w,el){if(w>=46||el>=60)return 3;if(w>=26)return 2;if(w>=11)return 1;return 0}
+function evaPaint(st,bump){
+ const im=$('#evaBun');if(im){const src=EVA_SRC[st];if(im.getAttribute('src')!==src)im.setAttribute('src',src)}
+ const p=$('#happyPct');if(p)p.textContent=EVA_PCT[st]+'%';
+ const f=$('#happyFill');if(f)f.style.width=EVA_PCT[st]+'%';
+ const h=$('#happyMeter');if(h)h.classList.toggle('full',st===3);
+ if(bump){const v=document.querySelector('#happyMeter .hm-v');try{if(v&&v.animate)v.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.3,1.6,.5,1)'})}catch(e){}}
+}
+function evaReset(){evaStage=0;evaPaint(0,false)}
+function evaSync(el){
+ const w=evaWords();
+ const st=evaStageFor(w,el||0);
+ if(st!==evaStage){evaStage=st;evaPaint(st,true)}
+ return st;
+}
+function hideSilHint(){const e=$('#silHint');if(e)e.hidden=true;silHintOn=false;if(silHintT){clearTimeout(silHintT);silHintT=null}}
+function showSilHint(){
+ if(silHintOn||silPause||phase!=='rec')return;
+ const e=$('#silHint');if(!e)return;
+ silHintOn=true;e.textContent='어? 영어가 안 들려! 한 단어부터 편하게 이어가 볼래?';e.hidden=false;
+ e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');
+ if(silHintT)clearTimeout(silHintT);
+ silHintT=setTimeout(()=>{e.hidden=true;silHintOn=false;silHintT=null},6500);
+}
+function silCheck(now){
+ if(phase!=='rec'||silPause||!cur||cur.kind==='seereal'||cur.kind==='photo')return;
+ const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
+ if(w>silWordN){silWordN=w;silLastWordT=now;if(silHintOn)hideSilHint()}
+ const quiet=(now-silLastWordT)/1000;
+ if(quiet>=15){silPauseRecording();return}
+ if(quiet>=8.5&&!silHintOn)showSilHint();
+}
+function silResetClock(){silPause=false;silPausedEl=0;silLastWordT=performance.now();silWordN=evaWords();hideSilHint()}
+function silCloseAudio(){
+ const p=sr;sr=null;if(p){try{p.stop()}catch(e){}}
+ try{if(nsr)stopNativeSR()}catch(e){}
+ cancelAnimationFrame(raf);if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}
+}
+function silPauseRecording(){
+ if(phase!=='rec'||silPause)return;
+ silPause=true;
+ silTotalSec=dur||cur.mode||60;
+ silPausedEl=Math.min(silTotalSec,Math.max(0,(performance.now()-t0)/1000));
+ hideSilHint();stopTick();
+ phase='pause';
+ try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}
+ silCloseAudio();
+ const S=$('#session');if(S){S.classList.add('silpause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
+ const d=$('#silPauseDlg');if(d)d.hidden=false;
+}
+function closeSilModals(){
+ const a=$('#silPauseDlg');if(a)a.hidden=true;
+ const b=$('#wordCutDlg');if(b)b.hidden=true;
+ hideSilHint();silPause=false;
+ const S=$('#session');if(S)S.classList.remove('silpause');
+}
+function silResume(){
+ if(phase!=='pause')return;
+ const d=$('#silPauseDlg');if(d)d.hidden=true;
+ const S=$('#session');if(S)S.classList.remove('silpause');
+ silPause=false;phase='rec';
+ try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}
+ try{startSR()}catch(e){}
+ try{if(micLive())stream=mic;startMeter()}catch(e){}
+ silLastWordT=performance.now();silWordN=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());hideSilHint();
+ tick(silTotalSec||cur.mode||60,finish,true,silPausedEl);
+}
+function silRestart(){
+ if(phase!=='pause'&&phase!=='rec'&&phase!=='idle')return;
+ closeSilModals();
+ try{if(rec){rec.onstop=null;if(rec.state!=='inactive')rec.stop()}}catch(e){}
+ stopTick();silCloseAudio();
+ if(micLive())stream=mic;
+ if(stream&&window.MediaRecorder){
+   phase='idle';record();
+ }else{ // ?debug=1 데모(가짜 녹음기 없음)에서도 다시 시작하기가 동작하게
+   chunks=[];finals=[];interim='';phase='rec';evaReset();silResetClock();
+   const S=$('#session');if(S){S.classList.add('recording');S.classList.remove('thinking','silent','talking')}
+   const b=$('#sBtn');if(b)b.textContent='끝내기';
+   const ph=$('#phase');if(ph){ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live')}
+   const ex=$('#extBtn');if(ex&&cur&&cur.kind!=='seereal'){ex.hidden=false;extReset()}
+   tick((cur&&cur.mode)||60,()=>{},true);
+ }
+}
+function showWordCut(s,certW){
+ const mw=(s&&s.minW)||25;
+ const w=Math.max(0,Math.min(mw,Math.round(+certW||0)));
+ const sub=$('#wordCutSub');if(sub)sub.textContent=(w>0?('지금 '+w+'단어'):'아직 0단어')+' · '+mw+'단어부터 오늘 인증';
+ const fill=$('#wordCutFill');if(fill)fill.style.width=Math.max(4,Math.round(w/mw*100))+'%';
+ const d=$('#wordCutDlg');if(d)d.hidden=false;
+ const b=$('#wordCutRetry');if(b)b.blur&&b.blur();
+}
+function closeWordCut(){const d=$('#wordCutDlg');if(d)d.hidden=true}
+function wordCutRetry(){
+ const s=cur;closeWordCut();
+ const S=$('#session');if(S){S.hidden=true;S.classList.remove('thinking','recording','silent','talking','silpause')}
+ document.body.style.overflow='';
+ retryNoSpeech(s);
+}
+function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
+{const a=$('#silAgain');if(a)a.onclick=()=>silRestart();
+ const b=$('#silResumeBtn');if(b)b.onclick=()=>silResume();
+ const c=$('#wordCutRetry');if(c)c.onclick=()=>wordCutRetry();
+ const d=$('#wordCutQuit');if(d)d.onclick=()=>wordCutQuit();}
 }
 </script>
 <style>
@@ -12947,6 +13190,68 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 #saved.seereal-done #savedGo:active{transform:translateY(2px);box-shadow:0 2px 0 #111827}
 #saved.seereal-done #savedShare{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:999px;border:2px solid #111827;background:#fff;color:#111827;font-size:13.5px;font-weight:900;box-shadow:0 2px 0 #111827}
 #saved.seereal-done #savedShare:active{transform:translateY(2px);box-shadow:none}
+</style>
+<style>
+/* ==========================================================================
+   v199 (2026-12-21, 은진님 #6441·#6448 · IMG_0940) — 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷
+   팔레트: Cobalt #1E4EE8 · Warm Cream #FAF5E6 · Electric Lime #D7F75B · Ink #141824
+   ========================================================================== */
+
+/* ---- 1) 말하기 화면: 에바처럼 얼굴 중심 4단계 행복 토끼 (eva-1..4) ---- */
+#session .tfig{--rw:226px;--rh:371px}
+#session .rstg-bun.eva-bun{top:0;width:var(--rw);height:auto;filter:drop-shadow(0 10px 16px rgba(8,22,68,.30))}
+#session .sph:not([hidden])~.tfig .hmet{display:none!important}
+@media (max-width:360px){#session .tfig{--rw:197px;--rh:324px}}
+@media (max-width:344px){#session .tfig{--rw:176px;--rh:289px}}
+
+/* 토끼 행복지수 미터 — 타이머 알약 위 작은 크림 스티커 */
+#session .hmet{position:absolute;left:50%;top:calc(var(--rh) - 62px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;height:40px;padding:0 7px 5px 12px;border-radius:999px;background:#FAF5E6;border:2px solid #141824;box-shadow:0 3px 0 #141824;color:#141824;white-space:nowrap;transition:background .3s ease,box-shadow .3s ease}
+#session .hmet .hm-k{font:900 11px/1 Pretendard,sans-serif;letter-spacing:-.02em;color:#1A39B8}
+#session .hmet .hm-v{display:inline-flex;align-items:center;gap:2px;height:25px;padding:0 8px 0 6px;border-radius:999px;background:#FFF1BF;border:1.5px solid #141824;font:900 12.5px/1 "Unbounded",Pretendard,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#141824;transition:background .3s ease}
+#session .hmet .hm-h{font-size:12px;line-height:1;font-family:Pretendard,sans-serif}
+#session .hmet .hm-bar{position:absolute;left:14px;right:14px;bottom:5px;height:4px;border-radius:999px;background:#E9DDC2;overflow:hidden}
+#session .hmet .hm-bar i{display:block;height:100%;width:20%;border-radius:999px;background:linear-gradient(90deg,#FFC83D,#FF9E1B);transition:width .35s cubic-bezier(.3,1.3,.5,1)}
+#session .hmet.full{background:#D7F75B;box-shadow:0 3px 0 #141824,0 0 0 3px rgba(215,247,91,.28)}
+#session .hmet.full .hm-v{background:#fff}
+#session .hmet.full .hm-bar i{background:#141824}
+@media (max-width:360px){
+ #session .hmet{height:37px;padding:0 6px 5px 10px;gap:5px;top:calc(var(--rh) - 58px)}
+ #session .hmet .hm-k{font-size:10px}
+ #session .hmet .hm-v{height:23px;font-size:11.5px;padding:0 7px 0 5px}
+}
+
+/* ---- 2) 화면 중앙 스티커 토스트 팝업 ---- */
+.ctoast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:26;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;width:max-content;max-width:min(312px,calc(100vw - 40px));padding:12px 18px;border-radius:20px;background:#FAF5E6;border:2.5px solid #141824;box-shadow:0 5px 0 #141824;color:#141824;font:900 14.5px/1.42 Pretendard,sans-serif;letter-spacing:-.02em;word-break:keep-all}
+.ctoast[hidden]{display:none!important}
+.ctoast.pop{animation:ctoastIn .32s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ctoastIn{from{opacity:0;transform:translate(-50%,-42%) scale(.86)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.silhint{background:#FFF1BF;pointer-events:none}
+/* 녹음 화면이 열려 있을 때 일반 토스트도 아래 구석이 아닌 화면 가운데 스티커로 */
+body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(-50%,-50%);z-index:26;background:#FAF5E6;color:#141824;border:2.5px solid #141824;box-shadow:0 5px 0 #141824;border-radius:20px;font-size:14px;font-weight:900;line-height:1.4;padding:11px 16px;max-width:min(312px,calc(100vw - 40px));text-align:center;word-break:keep-all}
+
+/* ---- 3) 화면 중앙 모달 (15초 무음 일시정지 · 25단어 인증 안내) ---- */
+.cmod{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);z-index:27;display:grid;place-items:center;padding:22px}
+.cmod[hidden]{display:none!important}
+.cmod-bk{position:absolute;inset:0;background:rgba(11,15,28,.58);backdrop-filter:blur(2px)}
+.cmod-card{position:relative;width:100%;max-width:318px;padding:22px 18px 18px;border-radius:26px;background:#FAF5E6;border:2.5px solid #141824;box-shadow:0 7px 0 #141824;text-align:center;color:#141824;animation:cmodIn .34s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cmodIn{from{opacity:0;transform:scale(.88) translateY(10px)}to{opacity:1;transform:none}}
+.cmod-ico{font-size:34px;line-height:1;margin-bottom:6px}
+.cmod-t{margin:0;font:900 18.5px/1.42 Pretendard,sans-serif;letter-spacing:-.03em;color:#141824;word-break:keep-all}
+.cmod-s{margin:9px 0 0;font:800 12.5px/1.4 Pretendard,sans-serif;color:#6B6456}
+.cmod-meter{height:13px;margin:12px 4px 0;border-radius:999px;background:#EFE4C9;border:1.5px solid #141824;overflow:hidden}
+.cmod-meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFC83D,#FF9E1B);transition:width .35s ease}
+.cmod-acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}
+#silPauseDlg .cmod-acts{grid-template-columns:1fr 1fr}
+.cmbtn{min-height:52px;border-radius:999px;border:2px solid #141824;background:#fff;color:#141824;font:900 15.5px/1.2 Pretendard,sans-serif;letter-spacing:-.02em;box-shadow:0 3px 0 #141824;padding:0 10px;white-space:nowrap}
+.cmbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #141824}
+.cmbtn.pri{background:#1E4EE8;color:#fff}
+.cmbtn.ghost{background:transparent;border-color:transparent;box-shadow:none;min-height:40px;font-size:12.5px;color:#6B6456;text-decoration:underline}
+#session.silpause .teq{opacity:.18}
+#session.silpause .rstg-bun{animation:none!important;opacity:.72}
+@media (max-width:360px){
+ .cmbtn{font-size:14px;min-height:48px}
+ .cmod-t{font-size:17px}
+}
 </style>
 </body>
 </html>

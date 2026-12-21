@@ -2,6 +2,53 @@
 
 v170 (2026-12-20)에서 화면에 먼저 붙인 **기수 · 수료 뱃지**(기수·챌린지 완주 디지털 수료증)와 **말하기 시험 4종 성적 인증**(OPIc · 토익스피킹 · IELTS · TOEFL)을 서버에 연결할 때 쓰는 표와 운영 절차다. 앱은 아직 기기에 저장한다(`st.cohorts`, `st.examBadge`). `api.js`·`index.html` 연결은 다음 단계다.
 
+## v199 뱃지 · 트로피 · 공식 수료증 3단 카탈로그 (2026-12-21, 은진님 #6533·#6538·#6541)
+
+앱 전체 보상은 **🏅 뱃지(개인 습관·시험) / 🏆 트로피(기수·원팀·히든) / 📜 공식 수료증(기수·30일)** 3단으로 나눈다. 아래 id·조건을 서버 `user_badges`(및 이후 확장)와 운영자 발급 도구가 그대로 따른다. 앱에는 아직 뱃지 수여 UI가 없고, 습관 조건은 지금 `index.html`의 기기 기록(`sessions`, `st` — `streakInfo()` 연속일, 1분 인증 세션 수, `st.words` 당근밭 표현, 시리얼로그 `kind:'seereal'`, `st.cohorts`, `st.examBadge`)로 계산할 수 있다.
+
+### 🏅 뱃지 — 습관 & 시험 (프로필·피드에 다는 개인 훈장)
+
+| id | 뱃지 | 이모지 | 조건 (기기 기록 기준) | 단계 |
+|---|---|---|---|---|
+| `streak-3` | 불씨 | 🔥 | 연속 3일 인증 | 1단계 |
+| `streak-7` | 루틴러 | 🔥 | 연속 7일 인증 | 2단계 |
+| `streak-14` | 습관장인 | 🔥 | 연속 14일 인증 | 3단계 |
+| `streak-30` | 한달완주 | 🔥 | 연속 30일 인증 | 4단계 |
+| `streak-100` | 레전드 | 🔥 | 연속 100일 인증 | 5단계 |
+| `talk-1` | 첫 마디 | 🗣️ | 누적 유효 말하기 1회 | 1단계 |
+| `talk-10` | 수다 토끼 | 🗣️ | 누적 유효 말하기 10회 | 2단계 |
+| `talk-50` | 입터짐 | 🗣️ | 누적 유효 말하기 50회 | 3단계 |
+| `talk-100` | 100회 마스터 | 🗣️ | 누적 유효 말하기 100회 | 4단계 |
+| `seereal-1` | 첫 순간 기록 | 📸 | 시리얼로그(글·말) 첫 업로드 | 1단계 |
+| `seereal-7` | 일주일 순간러 | 📸 | 시리얼로그 7회 업로드 | 2단계 |
+| `word-1` | 첫 표현 심기 | 🌱 | 당근밭에 표현 1개 심기 | 1단계 |
+| `word-30` | 내 단어 30개 수확 | 🌱 | 당근밭에 심은 내 표현 30개 | 2단계 |
+| `exam-OPIc` · `exam-TOEIC Speaking` · `exam-IELTS` · `exam-TOEFL` | 공식 스펙 | 🎤 | 시험 성적 인증 (`kind:'exam'` — OPIc · 토스 · IELTS · TOEFL, `grade`와 `evidence_path` 심사) | 시험별 1개 |
+
+- 말하기 1회 = `!s.noCert && s.takes.length`인 세션 1개(데일리 인증 + SeeReal 포함, v199부터 데일리 1분은 koMix 포함 25단어 이상).
+- 뱃지는 단계가 오르면 아래 단계를 유지한 채 새 단계를 추가한다(수집형). 프로필·피드의 이름 옆에 대표 뱃지 1~3개를 보여 주고, 마이 → 뱃지함에서 전체를 본다.
+
+### 🏆 트로피 — 기수 · 원팀 · 히든 (기간·함께 달성하는 희귀 보상)
+
+| id | 트로피 | 이모지 | 조건 | 발급 |
+|---|---|---|---|---|
+| `cohort-book-club-1` · `-2` · `-3` | 원서읽기 1·2·3기 완주 | 📚 | 해당 기수(길드) 완주 | 운영자가 직접 수여 (`st.cohorts` / `kind:'cohort'`) |
+| `cohort-opic-challenge` | 오픽 챌린지 완주 | 📚 | 오픽 챌린지 기수 완주 | 운영자가 직접 수여 |
+| `squad-oneteam` | 원팀 트로피 | 🎯 | 스쿼드 전원이 같은 날 100% 인증(전원 퀘스트) | 자동 (그날 1회, `questState().meWin && grantQuest()` 시점) |
+| `hidden-miracle-morning` | 미라클 모닝 | ☀️ | 오전 8시 전 인증 5회 | 자동 (히든 — 달성 전에는 잠금 표시) |
+| `hidden-night-talker` | 심야 토커 | 🌙 | 밤 11시 후 인증 5회 | 자동 (히든) |
+
+### 📜 공식 수료증 — 기수 & 30일 (이미지 저장·인스타 공유)
+
+| id | 수료증 | 조건 | 비고 |
+|---|---|---|---|
+| `cert-book-club-1` · `-2` · `-3` | 원서읽기 1·2·3기 수료증 | 기수 완주 | 지금 `st.cohorts` + `#certDlg` 수료증(`serial: TG-BC2-038` 형식) |
+| `cert-opic-challenge` | 오픽 챌린지 완주 수료증 | 챌린지 완주 | `serial: TG-OC1-…` |
+| `cert-30day` | 30일 완주 수료증 | 연속(또는 누적) 30일 인증 | `streak-30` 뱃지와 같은 순간 발급, 이미지 저장·공유는 수료증 화면(`#certDlg`)에서 |
+
+- 수료증은 `user_badges`의 `kind='certificate'`(기존 `kind='cohort'` 행을 수료증으로 본다)로 두고 `title`·`en`·`serial`·`awarded_at`을 그대로 쓴다. 이미지 저장/공유는 앱의 수료증 화면에서 처리한다.
+- 뱃지/트로피/수료증을 같은 표에 넣게 되면 `kind` check를 `('badge','trophy','certificate','cohort','exam')`으로 넓히고, 아래 `user_badges` SQL 초안의 `kind in ('cohort','exam')`을 마이그레이션 때 이 값들로 바꾼다. `serial`은 수료증에만, `exam_type`·`grade`·`evidence_path`는 `kind='exam'`에만 쓴다. 뱃지/트로피는 `cohort` 칸에 id를 넣지 말고 별도 `badge_id text` 칸(예: `'streak-7'`, `'squad-oneteam'`)을 두거나 `note`에 남긴다 — `user_id + badge_id` unique(active)로 한 사람당 한 번만.
+
 ## 앱이 쓰는 모양 (이미 구현됨)
 
 - `st.cohorts`: `[{ id, kind:'cohort', cohort:'book-club-1', title:'원서읽기 1기 수료', en:'BOOK CLUB · 1ST', date:'2026-08-30', serial:'TG-BC1-042', note? }]`
