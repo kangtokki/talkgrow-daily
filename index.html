@@ -918,7 +918,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="tpill" id="tPill"><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b><span class="tbar" aria-hidden="true"><i id="tFill"></i></span></div>
+  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
   <button type="button" class="kwrecall" id="kwRecall" hidden></button>
@@ -984,7 +984,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </div>
  <div class="sact">
   <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
-  <button class="extbtn" id="extBtn" type="button" hidden aria-label="+1분 더 말하기, 당근 1개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">1</span></button>
+  <button class="extbtn" id="extBtn" type="button" hidden aria-label="+1분 더 말하기, 2분 완주 시 당근 2개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span></button>
   <button class="btn pri" id="sBtn"></button>
   <p class="shint" id="shint"></p>
   <button class="hintbtn" id="hintBtn" hidden></button>
@@ -1617,7 +1617,7 @@ body{padding-bottom:80px}
   <p class="cmod-t" id="min1T">1분 채웠어!<br>계속 말할래?</p>
   <p class="cmod-s" id="min1Sub">지금 0단어 · 여기서 마쳐도 오늘 인증 돼</p>
   <div class="cmod-acts min1-acts">
-   <button type="button" class="cmbtn pri min1-more" id="min1More"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더 말하기<span class="min1-cr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">1</span></button>
+   <button type="button" class="cmbtn pri min1-more" id="min1More"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더 말하기<span class="min1-cr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span></button>
    <button type="button" class="cmbtn" id="min1Done">오늘은 여기까지</button>
   </div>
  </div>
@@ -2989,6 +2989,10 @@ const PREP=10;
 // IndexedDB에 남은 옛 3분(180)·1분 30초(90) 기록도 라벨·당근 계산에서 끊기지 않게 읽어 준다
 const modeLabel=m=>m===180?'3분':m===120?'2분':m===90?'1분 30초':'1분';
 const baseOfMode=m=>(m===120||m===180||m===90)?2:1;
+// v206: 데일리 말하기 당근은 실제 말한 초 기준 — 60~119초 🥕1, 120초 이상(2:00 완주) 🥕2
+const REWARD_2MIN=120;
+const sessSecs=s=>{let m=0;for(const t of (s&&s.takes)||[]){const x=+t.secs||0;if(x>m)m=x}return m};
+const baseOfSess=s=>{const x=sessSecs(s);return x>0?(x>=REWARD_2MIN?2:1):baseOfMode((s&&s.mode)||60)};
 const modeAnsLabel=m=>modeLabel(m)+' 답변';
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mkH=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -3330,7 +3334,7 @@ function econ(){
   (dcat[s.date]||(dcat[s.date]=[])).push(cat);if(s.target)dtg[s.date]=1;
   if(s.kind==='seereal'){srN[s.date]=(srN[s.date]||0)+1;liveSr.add(s.id)}
   const r=rec[s.date]||(rec[s.date]={base:1,mode:60,retry:false,q:{},photo:false,ask:false,sr:false});
-  if(s.kind!=='seereal'&&s.mode){const bm=baseOfMode(s.mode);if(bm>r.base)r.base=bm;if(s.mode>r.mode)r.mode=s.mode}const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
+  if(s.kind!=='seereal'&&s.mode){const bm=baseOfSess(s);if(bm>r.base)r.base=bm;if(s.mode>r.mode)r.mode=s.mode}const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
   if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
  // v162: 만료돼서 지워진 시리얼로그의 당근은 st.srArchive에 남아 영구히 유지된다 — 아직 남아 있는 세션과 겹치지 않게 id로 거른다
  const archSeen=new Set();
@@ -3345,7 +3349,7 @@ function econ(){
  const parts={},mile={},runAt={},bd={topic:0,seereal:0,opic:0,bonus:0};let xp=0,run=0,prev=null,best=0;
  const add=(d,l,a,cat='bonus')=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a;bd[cat]=(bd[cat]||0)+a};
  days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
-  if(rec[d]){const c=catOf(d);add(d,(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':modeAnsLabel(rec[d].mode),rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
+  if(rec[d]){const c=catOf(d);const rl=rec[d].base>=2?modeAnsLabel(rec[d].mode>=180?180:120):'1분 답변';add(d,(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':rl,rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
   if(dtg[d])add(d,'OPIc 표현 미션',1,'opic');
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
  // v146: SR_FROM부터 SeeReal은 한 장마다 🥕+1 (하루 최대 SR_MAX장). 인증과는 상관없다
@@ -5582,7 +5586,7 @@ function record(){
  const mb=$('#miniBunny');if(mb)mb.innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'listen'});
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live');
- $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal '+cur.mode+'초':(lenLabel(cur)+' 답변'+(cur.mode===60?' · 당근 +1':''));
+ $('#clockSub').textContent=cur.kind==='seereal'?'SeeReal '+cur.mode+'초':(cur.mode===120?'2분 완주 🥕2 · 연장됨':'1분 완주 🥕1 · 2분 완주 🥕2');
  $('#extBtn').hidden=!((cur.kind!=='seereal'&&cur.mode===60)||(cur.kind==='seereal'&&cur.mode===15));extReset();renderHintMemo();
  $('#sBtn').textContent='끝내기';$('#shint').textContent=cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):cur.mission?'미션: '+cur.mission:'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~';
  chunks=[];finals=[];interim='';heardVoice=false;silResetClock();
@@ -5611,7 +5615,7 @@ function tick(sec,done,isRec,el0=0){
  trackBun(0,true);
  const see=!!(cur&&cur.kind==='seereal'); // v197: SeeReal(15초)은 카운트다운 그대로
  const GOAL=60; // v197 (#6417): 데일리 말하기 최소 목표 1:00
- const pill=$('#tPill'),cap=$('#tCap'),fl=$('#tFill');
+ const pill=$('#tPill'),cap=$('#tCap'),fl=$('#tFill'),fl2=$('#tFill2');
  const step=()=>{
   const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec);
   // v197 (#6417): 생각=0:10→0:00 줄어드는 10초 리밋 / 말하기=0:00부터 1:00 목표까지 차오르는 경과 시간(1:00 넘으면 달성+)
@@ -5621,10 +5625,13 @@ function tick(sec,done,isRec,el0=0){
   // v199: 에바식 행복 토끼(인식 단어 수·1분 달성) + 8.5초/15초 무음 감지
   if(!see){if(isRec&&!silPause){evaSync(el);silCheck(performance.now());if(silPause)return} else if(!isRec){evaSync(0)}}
   fg.style.strokeDashoffset=CIRC*(1-prog);
+  // v206: 검은 막대 대신 알약 배경 자체가 차오른다 — 1단계 네온 라임(0→1:00), 2단계 당근 오렌지(1:00→2:00)
+  const bonus=!!(up&&achieved&&cur&&cur.extended&&!see&&el>GOAL+0.4);
   if(fl){const pct=see?prog:(up?Math.min(1,el/GOAL):Math.max(0,left/sec));fl.style.width=(pct*100).toFixed(2)+'%';fl.style.opacity=(see&&prog<=0.025)?'0':'1'}
-  const st=achieved?'done':urgent?'urgent':isRec?'rec':'prep';
-  if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('urgent',urgent)}}
-  const c=!isRec?'생각 시간 · 10초 제한':see?('SeeReal '+(cur.mode||15)+'초'):achieved?'1분 달성! 계속 말해도 좋아':'말하기 · 목표 1:00';
+  if(fl2){const pct2=bonus?Math.max(0,Math.min(1,(el-GOAL)/GOAL)):0;fl2.style.width=(pct2*100).toFixed(2)+'%'}
+  const st=(achieved?(bonus?'done bonus':'done'):urgent?'urgent':isRec?'rec':'prep');
+  if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('bonus',bonus);pill.classList.toggle('urgent',urgent)}}
+  const c=!isRec?'생각 시간 · 10초 제한':see?('SeeReal '+(cur.mode||15)+'초'):achieved?'1분 달성! 최대 2분까지 가능':'최소 1분 · 최대 2분';
   if(c!==lastCap){lastCap=c;if(cap)cap.textContent=c}
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
@@ -5741,8 +5748,8 @@ function extReset(){
  b.classList.toggle('srext',!!(cur&&cur.kind==='seereal'));
  if(cur&&cur.kind==='seereal'){b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+15초 더</span>';b.setAttribute('aria-label','15초 더 말하기, 30초까지');return}
  // v173: 괄호 없이 — 흰 스티커 알약 왼쪽에 타이머 아이콘 + "+1분 더", 오른쪽에 크림색 당근 보상 칩
- b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">1</span>';
- b.setAttribute('aria-label','+1분 더 말하기, 당근 1개');
+ b.innerHTML='<span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span>';
+ b.setAttribute('aria-label','+1분 더 말하기, 2분 완주 시 당근 2개');
 }
 function extendRecording(){
  if(cur&&cur.kind==='seereal'&&cur.mode===15&&tickExtend){
@@ -5757,9 +5764,9 @@ function extendRecording(){
  const b=$('#extBtn');b.disabled=true;b.classList.add('done');
  b.innerHTML='<span class="extm"><span class="extchk"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span>2분 연장됨</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span>';
  b.setAttribute('aria-label','2분 연장됨, 당근 2개');
- $('#clockSub').textContent=lenLabel(cur)+' 답변 · 연장됨';
+ $('#clockSub').textContent='2분 완주 🥕2 · 연장됨';
  renderHintMemo();
- toast('+1분 연장! 완주하면 당근 2개');
+ toast('2분 완주하면 당근 2개!');
 }
 $('#extBtn').onclick=extendRecording;
 // v172: 2차 도전 힌트 메모 — 직전 피드백에서 고친 핵심 표현 1~2개를 녹음기 위에 붙여 둔다
@@ -9911,7 +9918,9 @@ function dayNav(){
  const k=feedDayKey(),t=todayKey();
  const nav=mk('div','shday');
  const mkB=(dir,to)=>{const b=mk('button','shdayb');b.type='button';b.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(dir<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';b.disabled=!to;
-  b.setAttribute('aria-label',dir<0?'이전 날 질문':'다음 날 질문');b.onclick=()=>{feedDay=to;renderFeed()};return b};
+  b.setAttribute('aria-label',dir<0?'이전 날 질문':'다음 날 질문');
+  // v206: 클릭할 때 현재 날짜에서 한 칸씩 계산 — 기록 없는 날도 22→21→20→19→18→17 하루씩 이동
+  b.onclick=()=>{const nk=feedDayShift(dir);if(!nk)return;feedDay=nk;renderFeed()};return b};
  const [y,m,d]=k.split('-').map(Number),dw=WD[new Date(y,m-1,d).getDay()];
  const lb=mk('button','shdayl');lb.type='button';lb.setAttribute('aria-label','달력에서 날짜 고르기');
  lb.innerHTML='<svg class="shdaycal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
@@ -9921,26 +9930,40 @@ function dayNav(){
  nav.append(mkB(-1,feedDayShift(-1)),lb,mkB(1,feedDayShift(1)));
  return nav;
 }
-// v190: 피드 데일리 퀘스트 날짜 달력. 시작일~오늘만 고를 수 있고, 내가 말한 날은 당근 점
+// v190: 피드 데일리 퀘스트 날짜 달력. v206: 홈 달력과 같은 당근·채찍 캘린더 (말한 날=당근 · 시작일 이후 미인증 지난 날=채찍 · 시작 전/미래=흐린 숫자)
 let dpMonth=null;
 function openDayPick(k){const [y,m]=k.split('-').map(Number);dpMonth=[y,m-1];renderDayPick(k);$('#dayPickDlg').showModal()}
 function renderDayPick(sel){
  const box=$('#dayPickBox');box.textContent='';
  const [y,mo]=dpMonth,t=todayKey(),min=userStartDay();
- const spoke=new Set(sessions.filter(s=>s.takes&&s.takes.length&&s.kind!=='seereal'&&s.kind!=='photo').map(s=>s.date));
+ const done=doneDays(),shields=st.shop.shieldDays||[];
  const head=mk('div','dphead');
  const nav=(d,lab)=>{const b=mk('button','shdayb');b.type='button';b.setAttribute('aria-label',lab);
   b.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'m15 6-6 6 6 6':'m9 6 6 6-6 6')+'"/></svg>';
   const nm=new Date(y,mo+d,1),first=key(nm),last=key(new Date(nm.getFullYear(),nm.getMonth()+1,0));
   b.disabled=first>t||last<min;b.onclick=()=>{dpMonth=[nm.getFullYear(),nm.getMonth()];renderDayPick(sel)};return b};
  head.append(nav(-1,'이전 달'),mk('b',null,`${y}년 ${mo+1}월`),nav(1,'다음 달'));box.append(head);
- const g=mk('div','dpgrid');WD.forEach(w=>g.append(mk('span','dpw',w)));
+ const g=mk('div','dpgrid');WD.forEach((w,i)=>g.append(mk('span','dpw'+(i===0?' sun':i===6?' sat':''),w)));
  const off=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
  for(let i=0;i<off;i++)g.append(mk('span'));
  for(let d=1;d<=n;d++){const kk=key(new Date(y,mo,d));
-  const b=mk('button','dpd'+(kk===sel?' sel':'')+(kk===t?' today':'')+(spoke.has(kk)?' spoke':''),String(d));b.type='button';
-  b.disabled=kk>t||kk<min;b.onclick=()=>{feedDay=kk===t?null:kk;$('#dayPickDlg').close();renderFeed();const sd=document.querySelector('#vFeed .shday');if(sd)sd.scrollIntoView({block:'start'})};g.append(b)}
- box.append(g,mkH('p','dpnote','<i></i> 내가 말한 날'));
+  const isFut=kk>t,pre=kk<min,isT=kk===t,isDone=done.has(kk),isSh=!isDone&&shields.includes(kk),isMiss=!isDone&&!isSh&&!isFut&&!isT&&!pre;
+  const b=mk('button','dpd'+(isDone?' done':isMiss?' miss':isSh?' shield':pre?' prejoin':isFut?' fut':'')+(isT?' today':'')+(kk===sel?' sel':'')),dn=mk('span','dn');b.type='button';
+  let lab=`${mo+1}월 ${d}일`;
+  if(isDone){dn.innerHTML=CARROT_IMG;dn.append(mk('span','dnum',String(d)));lab+=' · 내가 말한 날'}
+  else if(isMiss){dn.innerHTML=WHIP_IMG;dn.append(mk('span','dnum',String(d)));lab+=' · 미인증'}
+  else if(isSh){dn.innerHTML=SHIELD_SVG;dn.append(mk('span','dnum',String(d)));lab+=' · 방패로 연속 유지'}
+  else if(pre){dn.textContent=d;lab+=' · 시작 전'}
+  else if(isFut){dn.textContent=d;lab+=' · 아직 안 온 날'}
+  else{dn.textContent=d;lab+=' · 오늘·미인증'}
+  if(isT)lab+=' · 오늘';
+  if(kk===sel)lab+=' · 선택됨';
+  b.append(dn);b.disabled=isFut||pre;b.setAttribute('aria-label',lab);if(kk===sel)b.setAttribute('aria-pressed','true');
+  if(!b.disabled)b.onclick=()=>{feedDay=kk===t?null:kk;$('#dayPickDlg').close();renderFeed();const sd=document.querySelector('#vFeed .shday');if(sd)sd.scrollIntoView({block:'start'})};g.append(b)}
+ box.append(g);
+ const note=mk('div','dpnote');
+ note.append(mkH('span',null,'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">내가 말한 날'),mkH('span',null,'<img src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true">미인증'));
+ box.append(note);
 }
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
@@ -9964,7 +9987,9 @@ function renderSharedList(box,inline){
   if(inline&&isToday0){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
   const eb=mk('div','card shban'+(inline?' inline':'')),etop=mk('div','shbantop');etop.append(dayNav());
   if(!inline){const ex0=mk('button','ib','✕');ex0.setAttribute('aria-label','같은 질문 답변 닫기');ex0.onclick=()=>{feedQ=null;feedDay=null;renderFeed()};etop.append(ex0)}
-  eb.append(etop,mk('span','shkick',isToday0?"Today's Question":"That Day's Question"),mk('p','shq2 shqempty','이 날에 남긴 질문이 없어'));
+  // v206: 기록 없는 날도 날짜가 한눈에 바뀌게 — 제목에 그 날짜를 그대로 쓴다 (22→21→20→19…)
+  const [dy,dm,dd]=dk0.split('-').map(Number),dwd=WD[new Date(dy,dm-1,dd).getDay()];
+  eb.append(etop,mk('span','shkick',isToday0?"Today's Question":"That Day's Question"),mk('p','shq2 shqempty',`${dm}월 ${dd}일 (${dwd}) · 남긴 질문이 없어`));
   const emiss=mk('span','shdaymiss');emiss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';eb.append(emiss);
   const esub=mk('div','shsub');esub.append(mk('p',null,'그날의 질문 기록이 없어 · 다른 날짜를 넘겨서 확인해 봐'));eb.append(esub);
   box.append(eb);return;
@@ -10368,9 +10393,9 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    S.classList.toggle('thinking',m2==='prep');S.classList.toggle('recording',m2==='rec');
    const mb=$('#miniBunny');if(m2==='prep'&&mb&&!mb.querySelector('.bunq'))mb.append(mk('span','bunq','?'));
    $('#phase').textContent=m2==='prep'?'WARM UP':'ON AIR';
-   $('#clock').textContent=m2==='prep'?'0:10':'1:00';$('#tClock').textContent=m2==='prep'?'0:10':'0:55';$('#tFill').style.width=m2==='prep'?'35%':'8%';
+   $('#clock').textContent=m2==='prep'?'0:10':'1:00';$('#tClock').textContent=m2==='prep'?'0:10':'0:55';$('#tFill').style.width=m2==='prep'?'35%':'8%';$('#tFill2').style.width='0%';
    phase=m2==='prep'?'prep':'idle';cur.kw=['brunch','늦잠','Netflix','한강 산책'];kwOpen(m2==='prep');if(m2!=='prep'){const p0=phase;phase='rec';kwRender();phase=p0;$('#kwStrip').hidden=false;$('#kwStrip').style.display=''}
-   $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':(lenLabel(cur)+' 답변 · 당근 +1');
+   $('#clockSub').textContent=m2==='prep'?'말할 내용을 떠올려요':(lenLabel(cur)+' 답변 · 2분 완주 시 🥕2');
    $('#extBtn').hidden=m2!=='rec';extReset();
    showTrig("Let's",m2==='prep'?'Think!':'Start!',m2==='prep'?'think':'start');clearTimeout(trigT);$('#sTrigger').classList.add('hold');
    $('#sBtn').textContent=m2==='prep'?'바로 녹음 시작':'끝내기';
@@ -10472,7 +10497,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v196Tr(list){return (list||[]).map(s=>[s,koSentenceTr(s)])},
   v196Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const pk=g.querySelector('p.corrko'),cs=pk?getComputedStyle(pk):null;return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,corrKo:pk?pk.innerText:null,corrKoStyle:cs?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color}:null,overflow:document.documentElement.scrollWidth-innerWidth}},
   // v197 QA: 질문 강조(아이브로우·질문 폰트)와 타이머 알약 상태(캡션·숫자·막대·달성/임박)
-  v197State(){const t=$('#tPill'),cap=$('#tCap'),ck=$('#tClock'),fl=$('#tFill'),bar=t?t.querySelector('.tbar'):null,sh=$('#sHead'),sq=$('#sq'),rs=e=>e?getComputedStyle(e):null,tcs=rs(t),ccs=rs(cap),bcs=rs(ck),scs=rs(sh),qcs=rs(sq),fcs=rs(fl),w=e=>e?Math.round(e.getBoundingClientRect().width):0;return {open:!$('#session').hidden,phase:phase,cls:$('#session').className,pillCls:t?t.className:null,cap:cap?cap.textContent:null,clock:ck?ck.textContent:null,fillPct:fl?+parseFloat(fl.style.width||'0').toFixed(1):null,fillPx:w(fl),barPx:w(bar),fillBg:fcs?fcs.backgroundColor:null,pillBg:tcs?tcs.backgroundColor:null,pillShadow:tcs?tcs.boxShadow:null,capColor:ccs?ccs.color:null,clockColor:bcs?bcs.color:null,head:sh?sh.textContent:null,headStyle:scs?{fs:scs.fontSize,fw:scs.fontWeight,ls:scs.letterSpacing,color:scs.color}:null,q:sq?sq.textContent:null,qStyle:qcs?{fs:qcs.fontSize,fw:qcs.fontWeight,lh:qcs.lineHeight,color:qcs.color,opacity:qcs.opacity}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:document.querySelector('#session').scrollHeight-document.querySelector('#session').clientHeight}},
+  v197State(){const t=$('#tPill'),cap=$('#tCap'),ck=$('#tClock'),fl=$('#tFill'),fl2=$('#tFill2'),sh=$('#sHead'),sq=$('#sq'),rs=e=>e?getComputedStyle(e):null,tcs=rs(t),ccs=rs(cap),bcs=rs(ck),scs=rs(sh),qcs=rs(sq),fcs=rs(fl),f2cs=rs(fl2),w=e=>e?Math.round(e.getBoundingClientRect().width):0;return {open:!$('#session').hidden,phase:phase,cls:$('#session').className,pillCls:t?t.className:null,cap:cap?cap.textContent:null,clock:ck?ck.textContent:null,fillPct:fl?+parseFloat(fl.style.width||'0').toFixed(1):null,fill2Pct:fl2?+parseFloat(fl2.style.width||'0').toFixed(1):null,fillPx:w(fl),fill2Px:w(fl2),tbar:!!document.querySelector('#tPill .tbar'),fillBg:fcs?fcs.backgroundColor:null,fillImg:fcs?fcs.backgroundImage:null,fill2Img:f2cs?f2cs.backgroundImage:null,pillShadow:tcs?tcs.boxShadow:null,capColor:ccs?ccs.color:null,clockColor:bcs?bcs.color:null,head:sh?sh.textContent:null,headStyle:scs?{fs:scs.fontSize,fw:scs.fontWeight,ls:scs.letterSpacing,color:scs.color}:null,q:sq?sq.textContent:null,qStyle:qcs?{fs:qcs.fontSize,fw:qcs.fontWeight,lh:qcs.lineHeight,color:qcs.color,opacity:qcs.opacity}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:document.querySelector('#session').scrollHeight-document.querySelector('#session').clientHeight}},
   v195Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const d=g.querySelector('details.origdet');return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,mks:[...g.querySelectorAll('p.corrhl mark.dhl')].map(m=>m.innerText),bfx:[...g.querySelectorAll('.bfx')].map(x=>x.innerText),detOpen:d?d.open:null,detTxt:d?d.innerText.slice(0,200):null,pr:g.querySelector('.pr')?g.querySelector('.pr').innerText:null,fixlist:(g.querySelector('.fixlist')||{}).innerText||null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v193Archive(){const oldTs=Date.now()-26*3600e3,dk=key(new Date(oldTs));return (async()=>{const blob=await dbgSrBlob();const tk=dbgSrTake(oldTs);const s={id:'v193-arch-1',date:dk,ts:oldTs,kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:15,srSrc:'live',srVoice:'ai',prompts:[],words:attWords(tk),noCert:false,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);await new Promise(r=>setTimeout(r,150));const fresh=pruneExpiredSr();const alive=isSrAlive(s),stillIn=sessions.some(x=>x.id===s.id),inFeed=srLogAll().some(c=>c.id===s.id),inToday=srTodayAll().some(x=>x.id===s.id);const all=await idb.all();const inIdb=all.some(x=>x.id===s.id);pickDay(dk);await new Promise(r=>setTimeout(r,500));const sd=$('#secDay'),grp=sd.querySelector('.srgrp');return {dk,fresh,alive,stillIn,inIdb,inFeed,inToday,hasGrp:!!grp,badge:sd?$('#sdState').innerText.trim():null,lb:grp?grp.querySelector('.srg-tx .lb').textContent:null,keep:grp?(grp.querySelector('.srg-keep')||{}).textContent||'':null,img:grp&&grp.querySelector('.srg-solo img')?{blob:/^blob:/.test(grp.querySelector('.srg-solo img').src),nat:grp.querySelector('.srg-solo img').naturalWidth}:null,body:grp?grp.querySelector('.att-body').innerText:null,fixlist:grp?(grp.querySelector('.fixlist')||{}).innerText:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
@@ -10817,6 +10842,22 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    return {w:c.width,h:c.height,dataUrlLen:dataUrl.length,dataUrlOk:dataUrl.startsWith('data:image/png;base64,')&&dataUrl.length>1000,bytes:blob?blob.size:0,name,previewOpen:!!(dlg&&(dlg.open||!dlg.hidden)),imgLoaded:!!(img&&img.complete&&img.naturalWidth>0),imgNatural:img?[img.naturalWidth,img.naturalHeight]:null,overflow:document.documentElement.scrollWidth-innerWidth};
   },
   v203CloseStory(){try{$('#storyDlg').close()}catch(e){}return true},
+  // v206 QA: 피드 날짜 하루씩 이동 · 날짜 고르기 당근·채찍 캘린더 · 말하기 보상(60~119초 🥕1 / 120초+ 🥕2)
+  v206Pill(secs=30,ext=false){this.speaking('rec');phase='rec';cur.mode=ext?120:60;cur.extended=!!ext;finals=Array.from({length:30},(_,i)=>'word'+i);interim='';$('#clockSub').textContent=ext?'2분 완주 🥕2 · 연장됨':'1분 완주 🥕1 · 2분 완주 🥕2';tick(ext?120:60,()=>{},true,secs);evaSync(secs);return this.v197State()},
+  v206Feed(){
+   const l=document.querySelector('#vFeed .shdayl'),bs=[...document.querySelectorAll('#vFeed .shday .shdayb')],ban=document.querySelector('#vFeed .shban');
+   return {day:feedDay,label:l?l.innerText.replace(/\s+/g,' ').trim():null,prev:bs[0]?!bs[0].disabled:null,next:bs[1]?!bs[1].disabled:null,ban:ban?ban.innerText.replace(/\s+/g,' ').trim():null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v206FeedPrev(){const nk=feedDayShift(-1);if(!nk)return {moved:false,label:this.v206Feed().label};feedDay=nk;renderFeed();return Object.assign({moved:true,target:nk},this.v206Feed())},
+  v206FeedNext(){const nk=feedDayShift(1);if(!nk)return {moved:false,label:this.v206Feed().label};feedDay=nk;renderFeed();return Object.assign({moved:true,target:nk},this.v206Feed())},
+  v206Pick(open=true){if(open){openDayPick(feedDayKey());const d=$('#dayPickDlg');const cells=[...d.querySelectorAll('.dpd')].map(b=>{const n=b.querySelector('.dnum')||b.querySelector('.dn');return {d:n.textContent,cls:b.className,dis:b.disabled,aria:b.getAttribute('aria-label'),img:b.querySelector('.dn img')?b.querySelector('.dn img').getAttribute('src').split('/').pop():null}});return {open:d.open,title:d.querySelector('.dphead b').textContent,cells,note:d.querySelector('.dpnote').innerText.replace(/\s+/g,' ').trim(),overflow:d.scrollWidth-d.clientWidth}}const d=$('#dayPickDlg');if(d.open)d.close();return {open:d.open}},
+  v206PickDay(day){const b=[...$('#dayPickBox').querySelectorAll('.dpd')].find(x=>(x.querySelector('.dnum')||x.querySelector('.dn')).textContent===String(day));if(!b||b.disabled)return {moved:false};b.click();return Object.assign({moved:true},this.v206Feed())},
+  v206Reward(secs=60){
+   const s={id:'v206-rw-'+secs+'-'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'Daily Life',q:'What is your favorite hobby?',mode:secs>=120?120:60,takes:[{blob:null,mime:'audio/webm',secs,text:Array.from({length:30},(_,i)=>'word'+i).join(' '),segments:[],ts:Date.now()}],noCert:false};
+   const e0=econ();sessions=[s,...sessions];const e1=econ();sessions=sessions.filter(x=>x.id!==s.id);
+   const p1=e1.parts[todayKey()]||[],p0=e0.parts[todayKey()]||[];
+   return {secs,base:baseOfSess(s),xpDelta:e1.xp-e0.xp,todayParts:p1.map(x=>x.join(':'))};
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -11199,7 +11240,7 @@ function min1Reached(){
  const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
  const ck=$('#tClock'),cl=$('#clock');if(ck)ck.textContent='1:00';if(cl)cl.textContent='1:00';
  const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
- const sub=$('#min1Sub');if(sub)sub.textContent=w>=25?`지금 ${w}단어 · 여기서 마쳐도 오늘 인증 돼`:`지금 ${w}단어 · 25단어부터 오늘 인증`;
+ const sub=$('#min1Sub');if(sub)sub.textContent=w>=25?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2:00 완주하면 🥕2`:`지금 ${w}단어 · 25단어부터 오늘 인증`;
  const d=$('#min1Dlg');if(d)d.hidden=false;
  const b=$('#min1More');if(b&&b.blur)b.blur();
 }
@@ -11213,14 +11254,14 @@ function min1ResumeMore(){
  if(b){b.hidden=false;b.disabled=true;b.classList.add('done');
   b.innerHTML='<span class="extm"><span class="extchk"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span>2분 연장됨</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span>';
   b.setAttribute('aria-label','2분 연장됨, 당근 2개')}
- const cs=$('#clockSub');if(cs)cs.textContent=lenLabel(cur)+' 답변 · 연장됨';
+ const cs=$('#clockSub');if(cs)cs.textContent='2분 완주 🥕2 · 연장됨';
  try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}
  try{startSR()}catch(e){}
  try{if(micLive())stream=mic;startMeter()}catch(e){}
  silLastWordT=performance.now();silWordN=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());hideSilHint();
  renderHintMemo();
  tick(120,finish,true,min1El);
- toast('+1분 연장! 완주하면 당근 2개',2400);
+ toast('2분 완주하면 당근 2개!',2400);
 }
 function min1Finish(){
  if(!min1Open)return;
@@ -14106,22 +14147,35 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .cfendef{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#8C8576}
 .cfsrc{margin:8px 0 0;font-size:10.5px;color:#A79F8E;text-align:right}
 
-/* v190 피드 날짜 달력 */
-.shday .shdayl{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #111827;border-radius:999px;padding:6px 12px;box-shadow:0 2px 0 #111827;font:800 14px/1 inherit;color:#111827;cursor:pointer;white-space:nowrap}
+/* v190 피드 날짜 달력 · v206 (2026-12-22, IMG_0960) 홈 달력과 같은 당근·채찍 캘린더로 통일 */
+.shday .shdayl{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #111827;border-radius:999px;padding:6px 12px;box-shadow:0 2px 0 #111827;font:800 14px/1 inherit;color:#111827;cursor:pointer;white-space:nowrap;animation:shdayPop .16s ease-out}
+@keyframes shdayPop{from{transform:scale(.94);opacity:.65}to{transform:scale(1);opacity:1}}
 .shdaycal{width:16px;height:16px;fill:none;stroke:#1A39B8;stroke-width:2;stroke-linecap:round;flex:none}
 .dpdlg{max-width:360px}
 .dphead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
 .dphead b{font:900 16px/1 inherit}
-.dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.dpw{font:700 11px/1 inherit;color:#8A91A0;padding:4px 0}
-.dpd{position:relative;height:38px;border:0;border-radius:12px;background:transparent;font:700 14px/1 inherit;color:#111827;cursor:pointer}
-.dpd:disabled{color:#C9CDD6;cursor:default}
-.dpd.today{box-shadow:inset 0 0 0 1.5px #1E4EE8}
-.dpd.sel{background:#1E4EE8;color:#fff;box-shadow:none}
-.dpd.spoke::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#FF6B2C}
-.dpd.sel.spoke::after{background:#D7F75B}
-.dpnote{margin:10px 0 0;font:600 12px/1 inherit;color:#6A7385;display:flex;align-items:center;gap:6px}
-.dpnote i{width:6px;height:6px;border-radius:50%;background:#FF6B2C;display:inline-block}
+.dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 2px;text-align:center;justify-items:center}
+.dpw{font:700 11px/1 inherit;color:#8A91A0;padding:4px 0 8px}
+.dpw.sun{color:#D2684C}.dpw.sat{color:#3F70D8}
+/* v206: 날짜 고르기 셀 — 말한 날 = 당근(아래 숫자 배지), 시작일 이후 미인증 지난 날 = 채찍, 시작 전·미래 = 흐린 숫자 */
+.dpd{position:relative;width:100%;max-width:46px;height:46px;padding:0;border:0;border-radius:16px;background:transparent;font:700 14px/1 inherit;color:#111827;cursor:pointer;display:grid;place-items:center}
+.dpd .dn{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;font:700 15px/1 inherit;color:inherit}
+.dpd .dn img{width:36px;height:36px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1.5px 1.5px rgba(17,24,39,.16))}
+.dpd .dn svg{width:30px;height:30px;fill:#1E4EE8}
+.dpd .dnum{position:absolute;right:-3px;bottom:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#fff;color:#111827;font:800 10px/1 inherit;display:grid;place-items:center;border:1px solid #E7DCC4;box-shadow:0 1px 2px rgba(60,40,10,.14);font-variant-numeric:tabular-nums;z-index:2}
+.dpd.miss .dn{color:#6E6556}
+.dpd.miss .dnum{color:#6E6556;background:#FFFCF4}
+.dpd.prejoin{color:#CFC6B0;cursor:default}
+.dpd.fut{color:#C9CDD6;cursor:default}
+.dpd.today:not(.done) .dn{width:38px;height:38px;border-radius:50%;background:#C8FF00;color:#111827;font-weight:900;box-shadow:0 4px 10px rgba(154,204,20,.35),inset 0 0 0 1.5px #B5E92A}
+.dpd.today.done .dn{box-shadow:0 0 0 1.8px rgba(200,255,61,.95),0 0 12px rgba(190,245,43,.5)}
+.dpd.sel{background:#FFF7E6;box-shadow:inset 0 0 0 2px #1E4EE8}
+.dpd.sel.today:not(.done) .dn{box-shadow:none}
+.dpd:not(:disabled):active{transform:translateY(1px)}
+.dpnote{margin:12px 0 0;padding-top:10px;border-top:1px solid #EEF0F5;font:700 12px/1.2 inherit;color:#5A6478;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.dpnote span{display:inline-flex;align-items:center;gap:5px}
+.dpnote img{width:20px;height:20px;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.shday .shdayl{animation:none!important}}
 /* v191 챌린지 고정 · 혼자 하기 안내 */
 #vFeed .cmode .sw.lock{background:#F6EFDE;color:#565048;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;gap:5px;font-size:12px;padding:0 12px}
 #vFeed .cmode .sw.lock svg{width:13px;height:13px}
@@ -14231,6 +14285,9 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
    — 말하기: 0:00부터 1:00 목표까지 경과 시간이 차오르고 라임 막대가 왼쪽부터 채워진다 (캡션 "말하기 · 목표 1:00")
    — 1:00 달성+ (보너스 연장 구간): 알약 전체가 Electric Lime #D7F75B 로 빛나고 "1분 달성! 계속 말해도 좋아"
    팔레트: Cobalt #1E4EE8 · Ink #111827 · Electric Lime #D7F75B · Tomato #E2462B
+   v206 (2026-12-22, IMG_0958): 아래 검은 진행 막대(.tbar)를 없애고 알약 배경 자체가 네온으로 차오른다 —
+     0:00→1:00 네온 라임 #C8FF00, 1:00→2:00 두 번째 네온 당근 오렌지 #FF8A1F(#tFill2)가 라임 위로 겹쳐 차오름.
+     캡션: 1분 전 "최소 1분 · 최대 2분" / 1분 달성~2분 "1분 달성! 최대 2분까지 가능" / 생각 시간은 기존 그대로.
    ========================================================================== */
 
 /* ---- 1) 질문이 주인공: 작은 아이브로우 + 크고 굵은 영어 질문 ---- */
@@ -14240,40 +14297,40 @@ mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padd
 #session .shl em{color:#D7F75B}
 #session .sq{margin:8px 2px 0;font:800 clamp(22px,5.6vw,24px)/1.32 Pretendard,sans-serif;letter-spacing:-.02em;color:#fff!important;opacity:1!important;text-wrap:balance;word-break:keep-all;text-align:center;text-shadow:0 1px 0 rgba(8,22,68,.14)}
 
-/* ---- 2) 타이머 알약: 위 작은 캡션 + 큰 숫자 + 아래 진행 막대 ---- */
-#session .tpill{top:calc(var(--rh) - 18px);width:216px;height:68px;padding:4px 0 0;border:3px solid #111827;border-radius:999px;background:#fff;box-shadow:0 4px 0 #111827;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#111827;z-index:3;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
+/* ---- 2) 타이머 알약 (v206): 검은 진행 막대 없이 알약 배경 자체가 왼쪽→오른쪽으로 네온 컬러로 차오른다 ----
+   0:00→1:00 네온 라임 #C8FF00 · 1:00→2:00 두 번째 네온 당근 오렌지 #FF8A1F 가 라임 위로 겹쳐 차오름 */
+#session .tpill{top:calc(var(--rh) - 18px);width:216px;height:68px;padding:4px 0 0;border:3px solid #111827;border-radius:999px;background:linear-gradient(180deg,#FFFFFF 0%,#EEF2FB 100%);box-shadow:0 4px 0 #111827;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#111827;z-index:3;transition:border-color .25s ease,box-shadow .25s ease}
 #session.thinking .tpill{top:calc(var(--rh) - 18px)}
-#session .tpill .tcap{position:relative;z-index:1;font:800 10px/1 Pretendard,sans-serif;letter-spacing:.01em;color:#5A6478;white-space:nowrap;transition:color .2s ease}
+#session .tpill .tfill{position:absolute;left:0;top:0;bottom:0;width:0;z-index:0;pointer-events:none;border-radius:0;opacity:1}
+#session .tpill #tFill{background:linear-gradient(90deg,#BDF500 0%,#C8FF00 55%,#D6FF4A 100%)}
+#session .tpill #tFill2{background:linear-gradient(90deg,#FF7A1F 0%,#FF8A1F 55%,#FFA33D 100%)}
+#session .tpill.bonus #tFill2{box-shadow:inset 2px 0 0 rgba(17,24,39,.22)}
+#session .tpill .tcap{position:relative;z-index:1;font:800 10px/1 Pretendard,sans-serif;letter-spacing:.01em;color:#3B4A66;white-space:nowrap;transition:color .2s ease}
 #session .tpill b{position:relative;z-index:1;font:900 34px/1 "Unbounded",sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;transition:color .2s ease}
-#session .tpill .tbar{position:absolute;left:14px;right:14px;bottom:4px;height:5px;border-radius:999px;background:#E4EAF8;overflow:hidden;z-index:1}
-#session .tpill #tFill{position:relative;display:block;left:auto;right:auto;top:auto;bottom:auto;width:0;height:100%;max-width:none;border-radius:999px;background:#111827;opacity:1;transition:background .25s ease}
 
-/* 2a) 생각 시간: 줄어드는 10초 리밋(잉크 막대), 마지막 3초는 토마토색으로 급해짐 */
-#session .tpill.urgent .tcap{color:#E2462B}
-#session .tpill.urgent b{color:#E2462B}
-#session .tpill.urgent #tFill{background:#E2462B}
+/* 2a) 생각 시간: 줄어드는 10초 리밋 — 연코발트 틴트가 왼쪽부터 빠진다, 마지막 3초는 토마토 틴트로 급해짐 */
+#session.thinking .tpill #tFill{background:linear-gradient(90deg,#E3EBFF 0%,#D6E2FF 100%)}
+#session .tpill.urgent .tcap{color:#B02610}
+#session .tpill.urgent b{color:#B02610}
+#session .tpill.urgent #tFill{background:linear-gradient(90deg,#FFD9CE 0%,#FFC9BC 100%)}
 #session .tpill.urgent{animation:tgUrg .5s ease-in-out infinite alternate}
 @keyframes tgUrg{from{box-shadow:0 4px 0 #111827}to{box-shadow:0 4px 0 #111827,0 0 0 4px rgba(226,70,43,.28)}}
 
-/* 2b) 말하기: 1:00 목표까지 라임 막대가 왼쪽부터 차오름 */
-#session.recording .tpill .tcap{color:#1E4EE8}
-#session.recording .tpill #tFill{background:#D7F75B}
-#session.recording .tpill:not(.done) #tFill{box-shadow:inset 0 0 0 1px rgba(20,24,36,.28)}
+/* 2b) 말하기: 0:00→1:00 네온 라임이 알약을 왼쪽부터 채운다 (흰 바탕·라임 위 모두 잉크 글씨) */
+#session.recording .tpill .tcap{color:#111827}
+#session.recording .tpill b{color:#111827}
 
-/* 2c) 1:00 달성+ (보너스 연장 구간): 알약 전체가 Electric Lime 으로 빛남 */
-#session .tpill.done{background:#D7F75B;border-color:#111827;box-shadow:0 0 0 4px rgba(215,247,91,.42),0 0 22px 4px rgba(215,247,91,.5),0 4px 0 #111827;animation:tgDone 1.15s ease-in-out infinite alternate}
-#session .tpill.done .tcap{color:#111827}
-#session .tpill.done b{color:#111827}
-#session .tpill.done .tbar{background:rgba(20,24,36,.16)}
-#session .tpill.done #tFill{background:#111827;box-shadow:none}
-@keyframes tgDone{from{box-shadow:0 0 0 3px rgba(215,247,91,.32),0 0 16px 2px rgba(215,247,91,.35),0 4px 0 #111827}to{box-shadow:0 0 0 6px rgba(215,247,91,.5),0 0 28px 7px rgba(215,247,91,.6),0 4px 0 #111827}}
+/* 2c) 1:00 달성: 라임 꽉 참 + 라임 네온 글로우 (계속 말하거나 +1분 더 → 2:00 구간) */
+#session .tpill.done{box-shadow:0 0 0 4px rgba(200,255,0,.32),0 0 22px 4px rgba(200,255,0,.45),0 4px 0 #111827;animation:tgDone 1.15s ease-in-out infinite alternate}
+@keyframes tgDone{from{box-shadow:0 0 0 3px rgba(200,255,0,.26),0 0 16px 2px rgba(200,255,0,.32),0 4px 0 #111827}to{box-shadow:0 0 0 6px rgba(200,255,0,.42),0 0 28px 7px rgba(200,255,0,.52),0 4px 0 #111827}}
+/* 2d) 1:00→2:00 추가 구간: 두 번째 네온(당근 오렌지 #FF8A1F)이 라임 위로 왼쪽부터 겹쳐 차오른다 */
+#session .tpill.bonus{animation:none;box-shadow:0 0 0 4px rgba(255,138,31,.30),0 0 22px 4px rgba(255,138,31,.42),0 4px 0 #111827}
 
 /* 사진(SeeReal·사진 일기) 화면의 이름표 타이머는 작은 알약 그대로 */
 #session .sact{margin-top:10px}
 #session .kwbox{margin-top:10px}
 #session .sph:not([hidden])~.tfig .tpill{width:196px;height:60px;padding-top:3px}
 #session .sph:not([hidden])~.tfig .tpill b{font-size:28px}
-#session .sph:not([hidden])~.tfig .tpill .tbar{bottom:4px;height:4px}
 
 @media (max-width:360px){
  #session .tfig{--rw:166px;--rh:324px}
