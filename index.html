@@ -1249,42 +1249,35 @@ body{padding-bottom:80px}
 </section>
 
 <!-- ===== v172: 받아쓰기 확인 & 수정 (Step 1 · 녹음 직후 게이트) ===== -->
-<section id="review" hidden aria-labelledby="revT">
+<section id="review" hidden aria-label="받아쓰기 확인 &amp; 수정">
  <div class="app">
-  <div class="dtop">
+  <div class="dtop rvtop">
    <button class="close" id="revX" aria-label="녹음 버리기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-   <b class="dtitle" id="revT">받아쓰기 확인 &amp; 수정</b>
-   <span style="width:42px"></span>
-  </div>
-  <div class="rvhero">
-   <span class="rvkick">STEP 1 · LISTEN &amp; FIX</span>
-   <h2>받아쓰기가 맞나요?</h2>
-   <p class="rvsub">내 목소리를 들으면서 틀린 단어는 고쳐 줘. 영어로 못 이은 부분은 한국어로 적어도 돼</p>
+   <h2 class="rvtitle">내 말 확인</h2>
   </div>
   <div class="card rvaudio">
-   <span class="rvaudio-t">내 목소리 바로 듣기</span>
    <button class="rvplay" id="revPlay" type="button" aria-label="내 목소리 재생"><svg viewBox="0 0 24 24" id="revPlayIcon"><path d="M8 5v14l11-7z"/></svg></button>
    <div class="rvtrack">
     <div class="rvbar wv" id="revBar" role="slider" tabindex="0" aria-label="녹음 위치 이동" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
     <div class="rvtimes"><span id="revCur">0:00</span><span id="revDur">0:00</span></div>
-    <p class="wvhint">음파 막대를 좌우로 쓸어 넘기면 그 초로 바로 이동해</p>
    </div>
-   <div class="rvspeed" role="group" aria-label="재생 속도">
-    <button type="button" data-rr="0.75" aria-pressed="false">0.75x</button>
-    <button type="button" data-rr="1" aria-pressed="true">1.0x</button>
-    <button type="button" data-rr="1.25" aria-pressed="false">1.25x</button>
+   <div class="rvspeed spdstep" id="revSpeed" role="group" aria-label="재생 속도">
+    <button type="button" class="spdprev" id="revSpdDown" aria-label="속도 느리게">◀</button>
+    <output class="spdval" id="revSpdVal" aria-live="polite">1.0x</output>
+    <button type="button" class="spdnext" id="revSpdUp" aria-label="속도 빠르게">▶</button>
    </div>
   </div>
   <div class="card rvedit">
    <div class="rvedithead"><label for="revTx">받아쓴 내용</label><span id="revCount">0단어</span></div>
-   <textarea id="revTx" rows="5" placeholder="받아쓰기가 안 된 부분은 고치고, 막힌 말은 한국어로 적어도 돼요&#10;예) Hi, I'm not going to the office for a week because 연차가 많이 남았어" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-   <p class="rvkoex"><span>예</span> Hi, I'm not going to the office for a week because <mark>연차가 많이 남았어</mark></p>
-   <p class="rvnote" id="revNote">고친 대로 저장되고, 피드백도 이 문장을 기준으로 나와 · 막힌 말을 한국어로 적으면 코치가 영어로 바꿔 주고 당근밭에 심을 수 있어</p>
+   <textarea id="revTx" rows="5" placeholder="받아쓴 내용을 고쳐 줘" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </div>
   <div class="rvacts">
-   <button class="rvbtn again" id="revAgain" type="button">다시 말하기</button>
-   <button class="rvbtn post" id="revPost" type="button">그냥 올리기</button>
    <button class="rvbtn fb" id="revFb" type="button">피드백 받기</button>
+   <div class="rvsubacts">
+    <button class="rvlink again" id="revAgain" type="button">다시 말하기</button>
+    <span class="rvdot" aria-hidden="true">·</span>
+    <button class="rvlink post" id="revPost" type="button">그냥 올리기</button>
+   </div>
   </div>
  </div>
 </section>
@@ -1302,18 +1295,18 @@ body{padding-bottom:80px}
    <details class="fq"><summary>이날의 질문 보기</summary><img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden><p class="dq" id="dq"></p></details>
    <div class="card player" id="myPlayer">
    <button class="play" id="play" aria-label="재생"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
-   <div class="track"><div class="bar wv" id="bar" role="slider" tabindex="0" aria-label="녹음 위치 이동" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div><p class="wvhint">말이 많은 곳·쉰 곳이 음파 높이로 보여 · 막대를 끌어서 그 초로 이동</p></div>
+   <div class="track"><div class="bar wv" id="bar" role="slider" tabindex="0" aria-label="녹음 위치 이동" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div></div>
   </div>
   <div class="takesrow"><div class="takes" id="takes"></div><span class="tgrowth" id="tGrowth" hidden></span></div>
    <div class="card aibox" id="aiBox" hidden aria-live="polite"></div>
    <div class="card fbg" id="fbGate" hidden></div>
    <div class="card cake" id="fCorr">
     <div class="ckhead">
-     <div class="ckttl"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true"><div><span class="ckkick">SHADOWING</span><b>교정본 따라 말하기</b></div></div>
-     <div class="ckspeed" role="group" aria-label="재생 속도">
-      <button type="button" data-cr="0.75" aria-pressed="false">0.75x</button>
-      <button type="button" data-cr="1" aria-pressed="true">1.0x</button>
-      <button type="button" data-cr="1.25" aria-pressed="false">1.25x</button>
+     <div class="ckttl"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true"><div><b>교정본 따라 말하기</b></div></div>
+     <div class="ckspeed spdstep" id="cakeSpeed" role="group" aria-label="재생 속도">
+      <button type="button" class="spdprev" id="cakeSpdDown" aria-label="속도 느리게">◀</button>
+      <output class="spdval" id="cakeSpdVal" aria-live="polite">1.0x</output>
+      <button type="button" class="spdnext" id="cakeSpdUp" aria-label="속도 빠르게">▶</button>
      </div>
     </div>
     <div class="ckrows" id="cakeRows"></div>
@@ -1321,32 +1314,29 @@ body{padding-bottom:80px}
     <p class="ctext sr" id="corrText"></p>
    </div>
    <div class="ftones" id="toneRow" role="group" aria-label="피드백 다시 받기">
-    <span class="ftones-k">마음에 안 들면</span>
     <button type="button" class="tonebtn" id="toneEasy" data-tone="easy" aria-pressed="false">더 쉽게</button>
     <button type="button" class="tonebtn" id="toneNative" data-tone="native" aria-pressed="false">더 원어민스럽게</button>
     <button type="button" class="tonebtn edit" id="toneEdit"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg>직접 수정 후 다시 피드백</button>
    </div>
    <div id="dpanes">
   <div class="card script" id="script">
-   <div class="ch"><h3 class="ctitle">내가 말한 스크립트</h3><span class="small">고쳐 쓰면 바로 다시 분석해요</span></div>
+   <div class="ch"><h3 class="ctitle">내가 말한 스크립트</h3></div>
    <div class="stats">
     <div><b id="sw">0</b><span>단어</span></div>
     <div><b id="sm">0</b><span>분당 단어</span></div>
     <div><b id="sf">0</b><span>군말 um/uh</span></div>
    </div>
-   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓰기가 안 된 부분은 고치고, 막힌 말은 한국어로 적어도 돼요"></textarea></div>
-   <p class="small" id="txNote"></p>
+   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
   </div>
    </div>
    <h3 class="fbh" id="fbH"></h3>
    <div class="fbl" id="fbList"></div>
    <details class="card coach" id="coach"><summary>코치 자세히 보기 <small>말한 양 · 군말 · 구성 · 재도전 미션</small></summary><div id="cBody"></div></details>
    <button class="flink aicopy" id="copyFb"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>AI 코치에게 더 자세히 받기 (복사)</button>
-   <p class="small fnote">교정은 받아쓰기 글자만 보고 기기 안에서 규칙으로 만들어요. 복사한 요청을 AI 채팅에 붙여 넣으면 더 자세히 받을 수 있어요.</p>
   </div>
   <div class="fpane" id="fPhr" role="tabpanel" aria-labelledby="ftP" hidden><div id="phrList"></div></div>
   <div class="ffoot" id="doneFoot">
-   <button class="btn ffretry" id="retryBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg>방금 고친 문장으로 2차 도전하기</button>
+   <button class="btn ffretry" id="retryBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg>2차 도전하기</button>
    <button class="btn ffcard" id="cardSave" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-3M8 8h4"/></svg>말하기 카드로 저장</button>
   </div>
  </div>
@@ -4907,7 +4897,7 @@ function renderWeekView(){
  const wm=mk('div','wkm');wkInto(wm,e,mk0,'주간 미션');el.append(wm)}
 let rAudio=new Audio(),rUrl=null,rBtn=null;
 const PLAY_I='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE_I='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-rAudio.preload='metadata';
+rAudio.preload='auto';try{rAudio.setAttribute('playsinline','');rAudio.playsInline=true}catch(e){}
 function miniPlayTime(m,a){
  if(!m)return;const d=isFinite(a.duration)&&a.duration?a.duration:(+m.dataset.s||1);
  wavePaint(m.querySelector('.wv'),d?Math.min(1,a.currentTime/d):0);
@@ -4922,7 +4912,7 @@ rAudio.onpause=rAudio.onended=()=>{if(rBtn){rBtn.innerHTML=PLAY_I}if(rAudio.ende
 rAudio.onplay=()=>{if(rBtn)rBtn.innerHTML=PAUSE_I};
 rAudio.ontimeupdate=()=>{if(rBtn)miniPlayTime(rBtn.parentNode,rAudio)};
 rAudio.onloadedmetadata=()=>{
- if(rAudio._pendingRatio!=null&&rBtn){const d=isFinite(rAudio.duration)&&rAudio.duration?rAudio.duration:(+rBtn.parentNode.dataset.s||1);try{rAudio.currentTime=Math.max(0,Math.min(d-0.02,rAudio._pendingRatio*d))}catch(e){}rAudio._pendingRatio=null}
+ if(rAudio._pendingRatio!=null&&rBtn){const d=isFinite(rAudio.duration)&&rAudio.duration?rAudio.duration:(+rBtn.parentNode.dataset.s||1);try{rAudio.currentTime=clampSeekTime(d,rAudio._pendingRatio)}catch(e){}rAudio._pendingRatio=null}
 };
 function miniPlayer(tk){
  const w=mk('div','mini'),b=mk('button'),wv=mk('div','wv miniwv'),t=mk('span',null,fmt(tk.secs||0));
@@ -4939,7 +4929,7 @@ function miniPlayer(tk){
  b.onclick=()=>{
   if(rBtn===b&&!rAudio.paused){rAudio.pause();return}
   if(!tk.blob){toast('녹음 파일이 없어');return}
-  loadClip();rAudio.play().catch(()=>toast('재생하지 못했어'));
+  loadClip();rAudio.play().catch(e=>{if(e.name!=='AbortError')toast('재생하지 못했어')});
  };
  wv.addEventListener('pointerdown',()=>{if(tk.blob&&rBtn!==b)loadClip()});
  waveSeek(wv,rAudio,()=>{const ready=rBtn===b&&isFinite(rAudio.duration)&&rAudio.duration;return ready?rAudio.duration:(+w.dataset.s||0)},(r,d)=>{t.textContent=fmt(r*d);if(rAudio.readyState<1)rAudio._pendingRatio=r});
@@ -5754,46 +5744,253 @@ function waveMount(el,tk,n){
  wavePaint(el,0);
  waveFor(tk).then(arr=>{if(arr&&el._tk===tk&&el.isConnected!==false){el._wave=arr;wavePaint(el,el._ratio||0)}});
 }
+// ===== v201: iOS Safari 안전 탐색(끝 클램프 · 대기 탐색) + Web Audio 폴백 =====
+let playAC=null;
+function getPlayAC(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!playAC||playAC.state==='closed')playAC=new AC();return playAC}catch(e){return null}
+}
+function warmPlayAC(){const ctx=getPlayAC();if(ctx&&ctx.state==='suspended'){try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+function clampSeekTime(d,ratio){
+ const dd=+d||0;if(!(dd>0)||!isFinite(dd))return 0;
+ const lim=Math.max(0,dd-0.08);
+ return Math.max(0,Math.min(lim,Math.max(0,+ratio||0)*dd));
+}
+function waEnsure(a){if(!a._wa)a._wa={buffer:null,blob:null,node:null,ctx:null,offset:0,startAt:0,rate:1,playing:false,raf:0,token:0,active:false};return a._wa}
+function waReset(a){
+ const w=a._wa;if(!w)return;
+ w.token++;try{cancelAnimationFrame(w.raf)}catch(e){}
+ if(w.node){try{w.node.onended=null;w.node.stop()}catch(e){}w.node=null}
+ w.buffer=null;w.blob=null;w.offset=0;w.playing=false;w.active=false;w.raf=0;
+}
+function playerDur(a){
+ const w=a._wa;
+ if(w&&w.active&&w.buffer)return w.buffer.duration;
+ if(isFinite(a.duration)&&a.duration>0)return a.duration;
+ return +a._fallbackDur||0;
+}
+function playerTime(a){
+ const w=a._wa;
+ if(w&&w.active){
+  if(w.playing&&w.ctx&&w.buffer){const t=w.offset+(w.ctx.currentTime-w.startAt)*w.rate;return Math.max(0,Math.min(w.buffer.duration,t))}
+  return w.offset||0;
+ }
+ return +(a.currentTime||0);
+}
+function playerPaused(a){const w=a._wa;if(w&&w.active)return !w.playing;return !!a.paused}
+async function waLoad(a){
+ const w=waEnsure(a);
+ if(w.buffer&&w.blob===a._blob)return w.buffer;
+ if(!a._blob||!a._blob.size)throw new Error('no blob');
+ const ctx=getPlayAC();if(!ctx)throw new Error('no audio context');
+ if(ctx.state==='suspended'){try{await ctx.resume()}catch(e){}}
+ const ab=await a._blob.arrayBuffer();
+ const buf=await new Promise((res,rej)=>{let pr;try{pr=ctx.decodeAudioData(ab,res,rej)}catch(e){rej(e)}if(pr&&pr.then)pr.then(res,rej)});
+ if(!buf||!buf.duration)throw new Error('decode failed');
+ w.ctx=ctx;w.buffer=buf;w.blob=a._blob;w.rate=+a.playbackRate||1;return buf;
+}
+function waNotifyTime(a,t,d){const c=a._cbs;if(c&&c.onTime)c.onTime(t,d)}
+function waNotifyState(a,p){const c=a._cbs;if(c&&c.onState)c.onState(p)}
+function waNotifyEnd(a){const c=a._cbs;if(c&&c.onEnd)c.onEnd()}
+function waStartNode(a,from){
+ const w=waEnsure(a),ctx=w.ctx,buf=w.buffer;if(!ctx||!buf)return;
+ if(w.node){try{w.node.onended=null;w.node.stop()}catch(e){}w.node=null}
+ const dur=buf.duration;
+ const off=Math.max(0,Math.min(Math.max(0,dur-0.08),+from||0));
+ const rate=+a.playbackRate||w.rate||1;w.rate=rate;
+ const src=ctx.createBufferSource();src.buffer=buf;try{src.playbackRate.value=rate}catch(e){}
+ src.connect(ctx.destination);
+ w.node=src;w.offset=off;w.startAt=ctx.currentTime;w.playing=true;w.active=true;
+ const tok=++w.token;
+ src.onended=()=>{if(tok!==w.token)return;w.playing=false;w.node=null;w.offset=dur;waNotifyState(a,false);waNotifyEnd(a)};
+ try{src.start(0,off)}catch(e){try{src.start()}catch(er){}}
+ try{cancelAnimationFrame(w.raf)}catch(e){}
+ const tick=()=>{
+  if(tok!==w.token||!w.playing)return;
+  const t=Math.max(0,Math.min(dur,w.offset+(ctx.currentTime-w.startAt)*w.rate));
+  waNotifyTime(a,t,dur);
+  if(t<dur-0.01)w.raf=requestAnimationFrame(tick);
+ };
+ w.raf=requestAnimationFrame(tick);
+}
+async function waPlay(a){
+ const buf=await waLoad(a);const w=waEnsure(a);
+ const ctx=w.ctx||getPlayAC();if(!ctx)throw new Error('no audio context');w.ctx=ctx;
+ if(ctx.state==='suspended'){try{await ctx.resume()}catch(e){}}
+ const dur=buf.duration;let start=w.offset||0;if(start>=dur-0.05)start=0;
+ waStartNode(a,start);waNotifyState(a,true);
+}
+function waPause(a){
+ const w=a._wa;if(!w||!w.active)return;
+ const t=playerTime(a);w.offset=t;w.playing=false;w.token++;
+ try{cancelAnimationFrame(w.raf)}catch(e){}
+ if(w.node){try{w.node.onended=null;w.node.stop()}catch(e){}w.node=null}
+ waNotifyState(a,false);
+}
+function waSeekTime(a,t){
+ const w=waEnsure(a);const dur=w.buffer?w.buffer.duration:playerDur(a);
+ if(!(dur>0))return;
+ const t2=Math.max(0,Math.min(Math.max(0,dur-0.08),+t||0));
+ if(w.buffer&&w.playing){waStartNode(a,t2)}
+ else{w.offset=t2;if(w.buffer)waNotifyTime(a,t2,dur)}
+}
+function waSetRate(a,rate){
+ const w=a._wa;if(!w||!w.active||!w.buffer)return;
+ const cur=playerTime(a);w.rate=+rate||1;
+ if(w.playing)waStartNode(a,cur);
+}
+function pausePlayer(a){
+ const w=a._wa;if(w&&w.active&&w.playing)waPause(a);
+ try{a.pause()}catch(e){}
+}
+function setPlayerRate(a,rate){
+ rate=+rate||1;
+ try{a.defaultPlaybackRate=rate;a.playbackRate=rate}catch(e){}
+ waSetRate(a,rate);
+}
+function flushPendingSeek(a){
+ if(a._pendingRatio==null)return;
+ const w=a._wa;
+ if(w&&w.active&&w.buffer){const d=w.buffer.duration;const t=clampSeekTime(d,a._pendingRatio);if(w.playing)waStartNode(a,t);else{w.offset=t;waNotifyTime(a,t,d)}a._pendingRatio=null;return}
+ if(a.readyState<1)return;
+ const d=playerDur(a);if(!(d>0))return;
+ const t=clampSeekTime(d,a._pendingRatio);
+ try{a.currentTime=t;a._pendingRatio=null}catch(e){}
+}
+function commitSeek(a,ratio,dur){
+ if(!a)return;
+ const w=a._wa;
+ if(w&&w.active&&w.buffer){const d=w.buffer.duration;const t=clampSeekTime(d,ratio);if(w.playing)waStartNode(a,t);else{w.offset=t;waNotifyTime(a,t,d)}a._pendingRatio=null;return}
+ const d=playerDur(a)||+dur||0;
+ if(!(d>0)){a._pendingRatio=ratio;return}
+ if(a.readyState<1){a._pendingRatio=ratio;a._pendingDur=d;return}
+ const t=clampSeekTime(d,ratio);
+ try{a.currentTime=t;a._pendingRatio=null}catch(e){a._pendingRatio=ratio;a._pendingDur=d}
+}
+function initSeekAudio(a,cbs){
+ a._cbs=cbs||{};
+ try{a.preload='auto';a.setAttribute('playsinline','');a.playsInline=true}catch(e){}
+ a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)&&a.duration>0)a._fallbackDur=a.duration;flushPendingSeek(a)});
+ a.addEventListener('canplay',()=>flushPendingSeek(a));
+ a.addEventListener('durationchange',()=>{if(isFinite(a.duration)&&a.duration>0){a._fallbackDur=a.duration;flushPendingSeek(a)}});
+ a.addEventListener('timeupdate',()=>{if(a._wa&&a._wa.active)return;const d=playerDur(a);if(a._cbs&&a._cbs.onTime)a._cbs.onTime(a.currentTime,d)});
+ a.addEventListener('ended',()=>{if(a._cbs&&a._cbs.onState)a._cbs.onState(false);if(a._cbs&&a._cbs.onEnd)a._cbs.onEnd()});
+ a.addEventListener('play',()=>{if(a._wa&&a._wa.active)return;if(a._cbs&&a._cbs.onState)a._cbs.onState(true)});
+ a.addEventListener('pause',()=>{if(a._wa&&a._wa.active)return;if(a._cbs&&a._cbs.onState)a._cbs.onState(false)});
+ a.addEventListener('error',()=>{const er=a.error;if(er&&er.code===1)return;a._nativeBroken=true});
+}
+async function startPlayer(a){
+ if(!a._hasSource)return 'failed';
+ const w=a._wa;
+ if(w&&w.active){try{await waPlay(a);return 'playing'}catch(e){return 'failed'}}
+ if(a._nativeBroken){try{await waPlay(a);return 'playing'}catch(e){return 'failed'}}
+ try{
+  const d=playerDur(a),t=playerTime(a);
+  if(d>0&&t>=d-0.05&&a.readyState>=1){try{a.currentTime=0}catch(e){}}
+ }catch(e){}
+ try{
+  await a.play();
+  if(a._cbs&&a._cbs.onState)a._cbs.onState(true);
+  return 'playing';
+ }catch(err){
+  if(err&&err.name==='AbortError')return 'aborted';
+  try{await waPlay(a);return 'playing'}catch(e2){return 'failed'}
+ }
+}
 function waveSeek(el,audio,getDur,onSeek){
  if(!el||el._seekWired)return;el._seekWired=true;
  const ratioAt=e=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))};
- const apply=r=>{const d=+(getDur()||0);if(d>0&&isFinite(d)){try{audio.currentTime=Math.max(0,Math.min(d-0.02,r*d))}catch(er){}}wavePaint(el,r);if(onSeek)onSeek(r,d)};
- let drag=false;
- el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(er){}apply(ratioAt(e));e.preventDefault()});
- el.addEventListener('pointermove',e=>{if(drag)apply(ratioAt(e))});
- const end=e=>{if(!drag)return;drag=false;try{el.releasePointerCapture(e.pointerId)}catch(er){}};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
- el.addEventListener('keydown',e=>{const d=+(getDur()||0);if(!d)return;let r=el._ratio!=null?el._ratio:((audio.currentTime||0)/d);
+ const getD=()=>{const gd=+(getDur()||0);const pd=playerDur(audio);return gd>0&&isFinite(gd)?gd:(pd>0?pd:0)};
+ let drag=false,raf=0,queued=null;
+ const commit=r=>{
+  const w=audio._wa;
+  if(w&&w.active&&w.buffer){commitSeek(audio,r,playerDur(audio));return}
+  const d=playerDur(audio)||getD();
+  if(!(d>0)||audio.readyState<1){audio._pendingRatio=r;if(d>0)audio._pendingDur=d;return}
+  commitSeek(audio,r,d);
+ };
+ const apply=(r,nowCommit)=>{
+  r=Math.max(0,Math.min(1,+r||0));
+  const d=getD();
+  wavePaint(el,r);if(onSeek)onSeek(r,d);
+  queued=r;
+  if(nowCommit){if(raf){cancelAnimationFrame(raf);raf=0}const q=queued;queued=null;commit(q);return}
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(queued!=null){const q=queued;queued=null;commit(q)}});
+ };
+ const endDrag=e=>{
+  if(!drag)return;drag=false;el.classList.remove('dragging');el._dragging=false;
+  if(e&&e.pointerId!=null){try{el.releasePointerCapture(e.pointerId)}catch(er){}}
+  if(queued!=null){if(raf){cancelAnimationFrame(raf);raf=0}const q=queued;queued=null;commit(q)}
+ };
+ el.addEventListener('pointerdown',e=>{drag=true;el._dragging=true;el.classList.add('dragging');try{el.setPointerCapture(e.pointerId)}catch(er){}apply(ratioAt(e),true);e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(drag)apply(ratioAt(e),false)});
+ el.addEventListener('pointerup',endDrag);el.addEventListener('pointercancel',endDrag);el.addEventListener('lostpointercapture',endDrag);
+ el.addEventListener('keydown',e=>{const d=getD();if(!d)return;let r=el._ratio!=null?el._ratio:(playerTime(audio)/d);
   if(e.key==='ArrowLeft'||e.key==='ArrowDown')r=Math.max(0,r-0.05);else if(e.key==='ArrowRight'||e.key==='ArrowUp')r=Math.min(1,r+0.05);else if(e.key==='Home')r=0;else if(e.key==='End')r=1;else return;
-  e.preventDefault();apply(r)});
+  e.preventDefault();apply(r,true)});
+}
+// v201: `◀ 1.0x ▶` 속도 스테퍼 (0.5x ~ 2.0x · 기본 1.0x)
+const SPEED_STEPS=[0.5,0.75,1,1.25,1.5,1.75,2];
+const SPEED_DEFAULT=2;
+function fmtSpeed(v){const n=+v||1;return (Math.abs(n*10-Math.round(n*10))<1e-6?n.toFixed(1):n.toFixed(2))+'x'}
+function initSpeedStepper(root,onChange){
+ if(!root)return null;
+ const prev=root.querySelector('.spdprev'),next=root.querySelector('.spdnext'),val=root.querySelector('.spdval');
+ let idx=SPEED_DEFAULT;
+ const paint=()=>{const v=SPEED_STEPS[idx];if(val)val.textContent=fmtSpeed(v);if(prev)prev.disabled=idx<=0;if(next)next.disabled=idx>=SPEED_STEPS.length-1;root.dataset.idx=String(idx);root.dataset.rate=String(v)};
+ const set=i=>{idx=Math.max(0,Math.min(SPEED_STEPS.length-1,+i||0));paint();if(onChange)onChange(SPEED_STEPS[idx])};
+ if(prev)prev.onclick=()=>{if(idx>0)set(idx-1)};
+ if(next)next.onclick=()=>{if(idx<SPEED_STEPS.length-1)set(idx+1)};
+ paint();
+ return {get value(){return SPEED_STEPS[idx]},get index(){return idx},set,reset(){set(SPEED_DEFAULT)}};
 }
 
 // ================= v172: 받아쓰기 확인 & 수정 게이트 (Step 1) =================
-const revAudio=new Audio();let revUrl=null,revRate=1,revTk=null;
-function revStop(){try{revAudio.pause()}catch(e){}setRevIcon(false)}
+const revAudio=new Audio();let revUrl=null,revRate=1,revTk=null,revSpeedCtl=null;
+function revStop(){pausePlayer(revAudio);setRevIcon(false)}
 function setRevIcon(p){const i=$('#revPlayIcon');if(i)i.innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';const b=$('#revPlay');if(b)b.setAttribute('aria-label',p?'일시정지':'내 목소리 재생')}
 function revCount(){const t=$('#revTx')?$('#revTx').value:'';const w=(t.match(/[A-Za-z']+/g)||[]).length,ko=(t.match(/[가-힣]+/g)||[]).length;$('#revCount').textContent=w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}
+function fitRevTx(){
+ const t=$('#revTx');if(!t||$('#review').hidden)return;
+ const MAX=2000;
+ t.style.height='auto';
+ const h=Math.max(220,t.scrollHeight+4);
+ if(h>MAX){t.style.height=MAX+'px';t.style.overflowY='auto'}
+ else{t.style.height=h+'px';t.style.overflowY='hidden'}
+}
 function openTranscriptReview(s){
  const p=s&&s._pending;if(!p)return;
  revStop();revTk=s;
  if(revUrl){URL.revokeObjectURL(revUrl);revUrl=null}
- revUrl=p.blob?URL.createObjectURL(p.blob):null;
- revAudio.src=revUrl||'';revRate=1;revAudio.defaultPlaybackRate=1;revAudio.playbackRate=1;
+ const hasBlob=!!(p.blob&&p.blob.size>0);
+ revUrl=hasBlob?URL.createObjectURL(p.blob):null;
+ waReset(revAudio);revAudio._nativeBroken=false;revAudio._hasSource=!!revUrl;revAudio._blob=hasBlob?p.blob:null;revAudio._fallbackDur=p.secs||0;revAudio._pendingRatio=null;
+ if(revUrl){revAudio.src=revUrl;try{revAudio.load&&revAudio.load()}catch(e){}}else{try{revAudio.removeAttribute('src');revAudio.load&&revAudio.load()}catch(e){}}
+ revRate=1;setPlayerRate(revAudio,1);
+ if(revSpeedCtl)revSpeedCtl.reset();
  try{revAudio.currentTime=0}catch(e){}
  $('#revCur').textContent='0:00';$('#revDur').textContent=fmt(p.secs||0);
  waveMount($('#revBar'),p,WAVE_N); // v200: 실제 음량 음파 막대 (드래그 탐색)
- document.querySelectorAll('.rvspeed button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rr==='1')));
  $('#revTx').value=p.text||'';revCount();
- $('#revNote').textContent=p.text?'틀린 단어가 있으면 고쳐 줘 · 영어로 못 이은 말은 한국어로 적어도 돼. 코치가 자연스러운 영어로 바꿔 줘':'받아쓰기가 비었어. 내 목소리를 들으면서 영어로 적어 봐 · 막힌 말은 한국어로 적어도 돼';
  $('#review').hidden=false;$('#review').scrollTop=0;document.body.style.overflow='hidden';
+ fitRevTx();requestAnimationFrame(fitRevTx);
 }
-revAudio.onloadedmetadata=()=>{const p=revTk&&revTk._pending;if(isFinite(revAudio.duration)&&revAudio.duration)$('#revDur').textContent=fmt(Math.round(revAudio.duration));else if(p)$('#revDur').textContent=fmt(p.secs||0)};
-revAudio.ontimeupdate=()=>{const p=revTk&&revTk._pending;const d=isFinite(revAudio.duration)&&revAudio.duration?revAudio.duration:(p?p.secs:0);$('#revCur').textContent=fmt(revAudio.currentTime);wavePaint($('#revBar'),d?Math.min(1,revAudio.currentTime/d):0)};
-revAudio.onended=()=>setRevIcon(false);
-$('#revPlay').onclick=()=>{if(!revAudio.src)return;if(revAudio.paused)revAudio.play().then(()=>setRevIcon(true)).catch(()=>toast('재생할 수 없어요'));else{revAudio.pause();setRevIcon(false)}};
-waveSeek($('#revBar'),revAudio,()=>{const p=revTk&&revTk._pending;return isFinite(revAudio.duration)&&revAudio.duration?revAudio.duration:(p?p.secs:0)},(r,d)=>{$('#revCur').textContent=fmt(r*d)});
-document.querySelectorAll('.rvspeed button').forEach(b=>b.onclick=()=>{revRate=+b.dataset.rr||1;revAudio.defaultPlaybackRate=revRate;revAudio.playbackRate=revRate;document.querySelectorAll('.rvspeed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-$('#revTx').oninput=revCount;
+initSeekAudio(revAudio,{
+ onState:p=>setRevIcon(p),
+ onTime:(t,d)=>{const p=revTk&&revTk._pending;const dd=d||(p?p.secs:0);$('#revCur').textContent=fmt(t);if(!$('#revBar')._dragging)wavePaint($('#revBar'),dd?Math.min(1,t/dd):0)},
+ onEnd:()=>setRevIcon(false)
+});
+revAudio.addEventListener('loadedmetadata',()=>{const p=revTk&&revTk._pending;if(isFinite(revAudio.duration)&&revAudio.duration)$('#revDur').textContent=fmt(Math.round(revAudio.duration));else if(p)$('#revDur').textContent=fmt(p.secs||0)});
+$('#revPlay').onclick=async()=>{
+ if(!revAudio._hasSource)return;
+ warmPlayAC();
+ if(!playerPaused(revAudio)){pausePlayer(revAudio);setRevIcon(false);return}
+ const st=await startPlayer(revAudio);
+ if(st==='failed')toast('재생할 수 없어요');
+};
+waveSeek($('#revBar'),revAudio,()=>{const p=revTk&&revTk._pending;const d=playerDur(revAudio);return d>0?d:(p?p.secs:0)},(r,d)=>{$('#revCur').textContent=fmt(r*d)});
+revSpeedCtl=initSpeedStepper($('#revSpeed'),rate=>{revRate=rate;setPlayerRate(revAudio,rate)});
+$('#revTx').oninput=()=>{revCount();fitRevTx()};
+addEventListener('resize',()=>{if(!$('#review').hidden)fitRevTx()});
 // 저장 전 확정: 고친 받아쓰기 + 녹음 + 당근/카드/연속 보상
 function commitPending(text){
  const s=cur,p=s&&s._pending;if(!p)return null;
@@ -5839,13 +6036,19 @@ function reviewFeedback(){
 $('#revX').onclick=reviewClose;$('#revAgain').onclick=reviewAgain;$('#revPost').onclick=reviewPost;$('#revFb').onclick=reviewFeedback;
 
 // ================= done =================
-const audio=new Audio();let curUrl=null,ds=null,ti=0;
+const audio=new Audio();let curUrl=null,ds=null,ti=0,cakeSpeedCtl=null;
+initSeekAudio(audio,{
+ onState:p=>setIcon(p),
+ onTime:(t,d)=>{const tk=ds&&ds.takes[ti];const dd=d||(tk?tk.secs:0);$('#tCur').textContent=fmt(t);if(!$('#bar')._dragging)wavePaint($('#bar'),dd?Math.min(1,t/dd):0)},
+ onEnd:()=>setIcon(false)
+});
 function openDone(s,fresh,before,takeIdx){
  ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}`;$('.fq').open=false;
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
  {$('#dq').textContent='';if(isP){$('#dq').innerHTML=TGI('cam')+' ';$('#dq').append((s.prompts||[]).join('  ·  '))}else $('#dq').textContent=s.q}
+ if(cakeSpeedCtl)cakeSpeedCtl.reset();
  renderTakes();loadTake();
  fTab('gram');setFv(fbView());fbUpdateGate();$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
 }
@@ -5986,8 +6189,12 @@ function renderTakes(){
 }
 function takeWords(tk){return ((tk&&tk.text)||'').match(/[A-Za-z']+/g)?.length||0}
 function loadTake(){
- const tk=ds.takes[ti];audio.pause();if(curUrl)URL.revokeObjectURL(curUrl);
- curUrl=tk.blob?URL.createObjectURL(tk.blob):null;audio.src=curUrl||'';
+ const tk=ds.takes[ti];pausePlayer(audio);waReset(audio);audio._nativeBroken=false;
+ if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
+ const hasBlob=!!(tk.blob&&tk.blob.size>0);
+ curUrl=hasBlob?URL.createObjectURL(tk.blob):null;
+ audio._hasSource=!!curUrl;audio._blob=hasBlob?tk.blob:null;audio._fallbackDur=tk.secs||0;audio._pendingRatio=null;
+ if(curUrl){audio.src=curUrl;try{audio.load&&audio.load()}catch(e){}}else{try{audio.removeAttribute('src');audio.load&&audio.load()}catch(e){}}
  $('#tDur').textContent=fmt(tk.secs||0);$('#tCur').textContent='0:00';setIcon(false);
  waveMount($('#bar'),tk,WAVE_N); // v200: 내 녹음 음파 막대
  $('#tx').value=tk.text||'';stats();
@@ -5995,13 +6202,16 @@ function loadTake(){
 function fitTx(){const t=$('#tx');if($('#done').hidden)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
 function stats(){fitTx();const tk=ds.takes[ti];const t=$('#tx').value;const w=(t.match(/[A-Za-z']+/g)||[]).length;
  $('#sw').textContent=w;$('#sm').textContent=tk.secs?Math.round(w/(tk.secs/60)):0;$('#sf').textContent=(t.match(/\b(um+|uh+|uhm|er+|hmm+|ah+)\b/gi)||[]).length;
- renderCoach(t,tk.secs||0);renderFix(t);
- $('#txNote').textContent=t?'자동 받아쓰기라 틀린 단어가 있을 수 있어요. 직접 고치면 저장돼요.':'이 기기에서는 받아쓰기가 되지 않았어요. 녹음을 들으며 직접 적어도 돼요.'}
+ renderCoach(t,tk.secs||0);renderFix(t)}
 const setIcon=p=>{$('#playIcon').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('#play').setAttribute('aria-label',p?'일시정지':'재생')};
-$('#play').onclick=()=>{if(!audio.src)return;if(audio.paused)audio.play().then(()=>setIcon(true)).catch(()=>toast('재생할 수 없어요'));else{audio.pause();setIcon(false)}};
-audio.ontimeupdate=()=>{const tk=ds&&ds.takes[ti];const d=isFinite(audio.duration)&&audio.duration?audio.duration:(tk?tk.secs:0);$('#tCur').textContent=fmt(audio.currentTime);wavePaint($('#bar'),d?Math.min(1,audio.currentTime/d):0)};
-audio.onended=()=>setIcon(false);
-waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];return isFinite(audio.duration)&&audio.duration?audio.duration:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
+$('#play').onclick=async()=>{
+ if(!audio._hasSource)return;
+ warmPlayAC();
+ if(!playerPaused(audio)){pausePlayer(audio);setIcon(false);return}
+ const st=await startPlayer(audio);
+ if(st==='failed')toast('재생할 수 없어요');
+};
+waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];const d=playerDur(audio);return d>0?d:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
 let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=$('#tx').value;persist(ds)},600)};
 $('#copyFb').onclick=()=>{
  const text=$('#tx').value.trim();
@@ -6030,7 +6240,7 @@ const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
 function setFv(v){st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';if(v==='orig')requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
 $('#corrSay').onclick=cakePlayAll;
-function closeDone(){audio.pause();cakeStop();$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){pausePlayer(audio);cakeStop();$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 // v172: Step 4 — 방금 고친 문장으로 2차 도전 (직전 피드백의 핵심 수정 표현 1~2개를 힌트 메모로 붙인다)
 function retryHints(){
@@ -6153,9 +6363,8 @@ function cakeStep(k,all,tok){
  }
  sys();
 }
-document.querySelectorAll('.ckspeed button').forEach(b=>b.onclick=()=>{
- cakeState.rate=+b.dataset.cr||1;
- document.querySelectorAll('.ckspeed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+cakeSpeedCtl=initSpeedStepper($('#cakeSpeed'),rate=>{
+ cakeState.rate=rate;
  if(cakeState.playing>=0){const i=cakeState.playing,all=cakeState.all;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}const tok=++cakeState.token;cakeState.all=all;cakeStep(i,all,tok)}
 });
 function cakePlayAll(){if(cakeState.playing>=0&&cakeState.all){cakeStop();return}if(cakeState.rows.length)cakePlay(0,true)}
@@ -10127,6 +10336,41 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const sv=$('#saved'),c=$('#cele'),he=c.querySelector('.srdone-h'),cs=he?getComputedStyle(he):null;
    return {open:!sv.hidden,srClass:sv.classList.contains('seereal-done'),h2:he?he.innerText:null,kick:(c.querySelector('.srdone-kick')||{}).textContent||null,badge:(c.querySelector('.srdone-badge')||{}).innerText||null,tx:(c.querySelector('.srdone-tx')||{}).textContent||null,cap:(c.querySelector('.matt .cap')||{}).textContent||null,go:$('#savedGo').textContent,share:$('#savedShare').textContent,h2Style:cs?{fs:cs.fontSize,wb:cs.wordBreak,tw:cs.textWrap}:null,overflow:document.documentElement.scrollWidth-innerWidth};
   },
+  // v201 QA: 받아쓰기 클린 레이아웃(제목 제거·예시 박스 제거·자동 확장) · ◀ 1.0x ▶ 스테퍼 · 안전한 음파 탐색
+  v201Wav(secs=60){
+   const sr=8000,n=Math.max(1,Math.round(sr*(+secs||60))),buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+   const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+   ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
+   for(let i=0;i<n;i++){const t=i/sr,amp=0.35+0.25*Math.sin(2*Math.PI*0.35*t);dv.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*220*t)*amp*32767),true)}
+   return new Blob([buf],{type:'audio/wav'});
+  },
+  async v201Review(text,secs=60){
+   const words=Array.isArray(text)?text.join(' '):(typeof text==='string'?text:"Today I went to the park with my friend and we walked around because the weather was really nice. We talked about our weekend plans and what we ate yesterday. After the walk, we stopped by a small cafe near the river and had some coffee and cake. It was a little cold outside, but the sky was clear and we stayed longer than usual. I really enjoyed the time with my friend and I want to go back there next weekend.");
+   const blob=this.v201Wav(secs||60);
+   const s={id:'v201-rev-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do today?',mode:60,_pending:{blob,mime:'audio/wav',secs:secs||60,text:words,segments:[],ts:Date.now()}};
+   cur=s;openTranscriptReview(s);await new Promise(r=>setTimeout(r,650));return this.v201State();
+  },
+  async v201Done(secs=30){
+   const s={id:'v201-done-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do today?',mode:60,takes:[{blob:this.v201Wav(secs||30),mime:'audio/wav',secs:secs||30,text:'Today I went to the park and I met my friend. We walked and talked for a long time. It was really fun.',segments:[],ts:Date.now()}],target:null};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
+   st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();
+   openDone(s,false);await new Promise(r=>setTimeout(r,650));return this.v201State();
+  },
+  v201Speed(which='rev',dir='next',n=1){
+   const root=$(which==='cake'?'#cakeSpeed':'#revSpeed');if(!root)return null;
+   const btn=root.querySelector(dir==='prev'?'.spdprev':'.spdnext');
+   for(let i=0;i<Math.abs(+n||1);i++){if(btn&&!btn.disabled)btn.click()}
+   return this.v201State();
+  },
+  v201BreakNative(which='rev',on=true){const a=which==='done'?audio:revAudio;a._nativeBroken=!!on;return true},
+  v201PrepFallback(which='rev'){const a=which==='done'?audio:revAudio;pausePlayer(a);try{a.currentTime=0}catch(e){}a._nativeBroken=true;return true},
+  v201State(){
+   const rv=$('#review'),tx=$('#revTx'),rb=$('#revBar'),bar=$('#bar');
+   const spd=sel=>{const r=$(sel);if(!r)return null;const p=r.querySelector('.spdprev'),n=r.querySelector('.spdnext'),v=r.querySelector('.spdval');return {val:v?v.textContent:null,prevDisabled:!!(p&&p.disabled),nextDisabled:!!(n&&n.disabled),rate:r.dataset.rate?+r.dataset.rate:null}};
+   const rs=el=>{if(!el)return null;const c=getComputedStyle(el),b=el.getBoundingClientRect();return {h:Math.round(b.height),touchAction:c.touchAction,dragging:el.classList.contains('dragging')}};
+   const rvPlay=[...document.querySelectorAll('#review .rvacts button')].map(b=>({id:b.id,t:b.innerText.trim(),w:Math.round(b.getBoundingClientRect().width),h:Math.round(b.getBoundingClientRect().height),bg:getComputedStyle(b).backgroundColor,fs:getComputedStyle(b).fontSize}));
+   return {reviewOpen:rv?!rv.hidden:false,hasTitle:!!(rv&&rv.querySelector('.dtitle')),headerText:rv&&rv.querySelector('.dtop')?rv.querySelector('.dtop').innerText.trim():null,heroTitle:rv&&(rv.querySelector('.rvhero h2')||rv.querySelector('.rvtitle'))?(rv.querySelector('.rvhero h2')||rv.querySelector('.rvtitle')).textContent:null,hasKick:!!(rv&&rv.querySelector('.rvkick')),hasSub:!!(rv&&rv.querySelector('.rvsub')),hasHint:!!(rv&&rv.querySelector('.wvhint')),hasNote:!!(rv&&rv.querySelector('.rvnote')),exampleBox:!!(rv&&rv.querySelector('.rvkoex')),hasExampleText:!!(rv&&(rv.innerText.includes('연차가 많이 남았어')||(tx&&(tx.placeholder||'').includes('연차가 많이 남았어')))),revNote:$('#revNote')?$('#revNote').textContent:null,placeholder:tx?tx.getAttribute('placeholder'):null,tx:tx?{valueLen:tx.value.length,words:(tx.value.match(/[A-Za-z']+/g)||[]).length,scrollHeight:tx.scrollHeight,clientHeight:tx.clientHeight,height:tx.style.height,overflowY:getComputedStyle(tx).overflowY,minHeight:getComputedStyle(tx).minHeight}:null,revSpeed:spd('#revSpeed'),cakeSpeed:spd('#cakeSpeed'),revBtns:rvPlay,doneHints:{wvhint:!!document.querySelector('#done .wvhint'),txNote:!!$('#txNote'),fnote:!!document.querySelector('#done .fnote'),ckkick:!!document.querySelector('#done .ckkick'),ftonesK:!!document.querySelector('#done .ftones-k'),scriptSub:!!document.querySelector('#script .ch .small')},revAudio:{t:+playerTime(revAudio).toFixed(3),dur:+playerDur(revAudio).toFixed(3),readyState:revAudio.readyState,error:revAudio.error?revAudio.error.code:0,paused:playerPaused(revAudio),rate:revAudio.playbackRate,wa:!!(revAudio._wa&&revAudio._wa.active),pending:revAudio._pendingRatio==null?null:+revAudio._pendingRatio.toFixed(4),src:(revAudio.src||'').slice(0,5)},audio:{t:+playerTime(audio).toFixed(3),dur:+playerDur(audio).toFixed(3),readyState:audio.readyState,error:audio.error?audio.error.code:0,paused:playerPaused(audio),rate:audio.playbackRate,wa:!!(audio._wa&&audio._wa.active),pending:audio._pendingRatio==null?null:+audio._pendingRatio.toFixed(4),src:(audio.src||'').slice(0,5)},revBar:rs(rb),bar:rs(bar),toast:$('#toast')?$('#toast').textContent:null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -12895,13 +13139,12 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 #review{position:fixed;inset:0;left:50%;right:auto;width:min(100%,430px);transform:translateX(-50%);background:#FAF5E8;color:#111827;z-index:12;overflow-y:auto;box-shadow:0 0 0 1px rgba(17,17,20,.05),0 24px 80px rgba(17,17,20,.1)}
 #review[hidden]{display:none}
 #review .app{width:100%;max-width:100%;min-height:100%;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 20px)}
-#review .dtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 8px}
+#review .dtop{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0}
+#review .rvtop{padding:0;margin:0 0 10px}
+#review .rvtop .close{width:38px;height:38px}
 #review .close{width:42px;height:42px;flex:none;border-radius:50%;background:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;color:#111827}
 #review .dtitle{font-size:15px;font-weight:900;letter-spacing:-.03em;color:#111827}
-.rvhero{margin:6px 2px 12px}
-.rvkick{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#1E4EE8}
-.rvhero h2{margin:4px 0 6px;font-size:29px;font-weight:900;letter-spacing:-.04em;line-height:1.15;color:#111827;word-break:keep-all}
-.rvsub{margin:0;font-size:13.5px;font-weight:700;line-height:1.5;color:#5C5648;word-break:keep-all}
+.rvtitle{margin:0;font-size:25px;font-weight:900;letter-spacing:-.04em;line-height:1.15;color:#111827;word-break:keep-all}
 #review .card{border:2px solid #111827;border-radius:20px;box-shadow:0 3px 0 #111827;background:#fff;padding:13px 13px}
 .rvaudio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-bottom:10px}
 .rvaudio-t{grid-column:1/-1;font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#1E4EE8;margin:-2px 0 -4px}
@@ -12911,22 +13154,26 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .rvbar{height:9px;border-radius:999px;background:#F1E9D7;border:1.5px solid #111827;overflow:hidden;cursor:pointer}
 .rvbar i{display:block;height:100%;width:0;border-radius:999px;background:#1E4EE8}
 .rvtimes{display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;font-weight:800;color:#6B6456;font-variant-numeric:tabular-nums}
-.rvspeed{grid-column:1/-1;display:flex;gap:6px}
-.rvspeed button{flex:1;height:38px;border-radius:999px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font-size:13px;font-weight:900;box-shadow:0 2px 0 #111827;font-variant-numeric:tabular-nums}
-.rvspeed button[aria-pressed=true]{background:#D7F75B;box-shadow:0 2px 0 #111827}
-.rvspeed button:active{transform:translateY(1px)}
+.rvspeed{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}
+.rvspeed .spdprev,.rvspeed .spdnext{width:46px;height:40px;padding:0;border-radius:999px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font-size:13px;font-weight:900;line-height:1;box-shadow:0 2px 0 #111827;display:inline-grid;place-items:center}
+.rvspeed .spdprev:active:not(:disabled),.rvspeed .spdnext:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #111827}
+.rvspeed .spdval{min-width:84px;height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #111827;background:#D7F75B;color:#111827;font-size:15px;font-weight:900;line-height:1;box-shadow:0 2px 0 #111827;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.spdstep .spdprev:disabled,.spdstep .spdnext:disabled{opacity:.35;background:#F4EEDD;color:#8B8371;box-shadow:none;cursor:not-allowed}
 .rvedit{margin-bottom:12px}
 .rvedithead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
 .rvedithead label{font-size:12.5px;font-weight:900;letter-spacing:.02em;color:#1A39B8}
 .rvedithead span{font-size:12px;font-weight:900;color:#6B6456;background:#F4EEDD;border:1.5px solid #111827;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
-#revTx{display:block;width:100%;min-height:132px;padding:12px 13px;border-radius:14px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font:700 17px/1.6 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:vertical}
+#revTx{display:block;width:100%;min-height:220px;height:auto;padding:12px 13px;border-radius:14px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font:700 17px/1.6 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow-y:hidden}
 #revTx:focus{outline:none;border-color:#1E4EE8;box-shadow:0 0 0 3px rgba(36,83,214,.18)}
 .rvnote{margin:8px 2px 0;font-size:11.5px;font-weight:700;color:#6B6456;line-height:1.45}
-.rvacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rvacts{display:flex;flex-direction:column;gap:9px;margin-top:2px}
 .rvbtn{min-height:52px;border-radius:999px;border:2px solid #111827;font-size:15px;font-weight:900;letter-spacing:-.02em;box-shadow:0 3px 0 #111827;background:#fff;color:#111827}
 .rvbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
-.rvbtn.fb{grid-column:1/-1;min-height:58px;font-size:17px;background:#1E4EE8;color:#fff;box-shadow:0 4px 0 #111827}
-.rvbtn.post{background:#FAF5E8}
+.rvbtn.fb{width:100%;min-height:58px;font-size:17px;background:#1E4EE8;color:#fff;box-shadow:0 4px 0 #111827}
+.rvsubacts{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px}
+.rvlink{background:none;border:0;padding:8px 6px;min-height:38px;color:#6B6456;font-size:13px;font-weight:800;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+.rvlink:active{color:#111827}
+.rvdot{color:#B8AE99;font-weight:900;line-height:1}
 
 /* ---- 4) 피드백 화면 전면 개편 (Step 2) ---- */
 #done{background:#FAF5E8;color:#111827}
@@ -12967,9 +13214,10 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .ckttl img{width:28px;height:28px;border-radius:8px;border:1.5px solid #111827;box-shadow:0 1.5px 0 #111827;flex:none}
 .ckkick{display:block;font-size:9px;font-weight:900;letter-spacing:.16em;color:#1E4EE8;line-height:1.2}
 .ckttl b{display:block;font-size:15px;font-weight:900;letter-spacing:-.03em;color:#111827;line-height:1.25}
-.ckspeed{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#F4EEDD;border:1.5px solid #111827}
-.ckspeed button{border:0;background:none;border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:900;color:#6B6456;font-variant-numeric:tabular-nums}
-.ckspeed button[aria-pressed=true]{background:#1E4EE8;color:#fff;box-shadow:0 1.5px 0 #111827}
+.ckspeed{display:inline-flex;align-items:center;gap:5px}
+.ckspeed .spdprev,.ckspeed .spdnext{width:32px;height:32px;padding:0;border-radius:999px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font-size:10.5px;font-weight:900;line-height:1;box-shadow:0 2px 0 #111827;display:inline-grid;place-items:center}
+.ckspeed .spdprev:active:not(:disabled),.ckspeed .spdnext:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #111827}
+.ckspeed .spdval{min-width:52px;height:32px;padding:0 8px;border-radius:999px;border:1.5px solid #111827;background:#D7F75B;color:#111827;font-size:12.5px;font-weight:900;line-height:1;box-shadow:0 2px 0 #111827;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .ckrows{display:grid;gap:8px}
 .ckrow{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:14px;background:#FAF5E8;border:1.5px solid #111827;transition:background .15s}
 .ckrow.on{background:#F1FFD0;box-shadow:0 2px 0 #111827}
@@ -13475,9 +13723,6 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .srprebtns #srBegin .tgi{width:19px;height:19px;flex:none;color:#fff}
 .srprebtns #srBegin:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
 .srvoice button small .hvcarrot{display:inline-block;width:13px;height:13px;vertical-align:-2px}
-.rvkoex{display:flex;gap:6px;align-items:flex-start;margin:8px 2px 0;padding:8px 10px;border:1.5px dashed #C9BCA0;border-radius:12px;background:#FFFDF7;font-size:12px;font-weight:700;line-height:1.5;color:#5C5648;word-break:break-word}
-.rvkoex span{flex:none;font-size:10.5px;font-weight:900;color:#fff;background:#1E4EE8;border-radius:6px;padding:1px 6px;margin-top:1px}
-.rvkoex mark{background:#D7F75B;color:#111827;font-weight:900;border-radius:4px;padding:0 3px}
 .srg-keep{margin:2px 2px 0;padding:8px 11px;border:1.5px dashed #111827;border-radius:12px;background:#EEFFC3;font-size:11.5px;font-weight:800;line-height:1.45;color:#111827;word-break:keep-all}
 #done .fbi.kok{border-color:#111827;background:linear-gradient(180deg,#FCFFF2,#fff)}
 #done .fbi.kok .fco{background:#EEFFC3;border-color:#111827}
@@ -13747,7 +13992,10 @@ body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(
 .wv:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(30,78,232,.35)}
 .wv.miniwv{flex:1 1 auto;min-width:0;height:30px;padding:3px 4px;gap:1.5px;border-radius:9px}
 .wv.miniwv>i{min-width:1.5px}
-#revBar.wv,#bar.wv{height:44px;border-radius:12px}
+#revBar.wv,#bar.wv{height:52px;min-height:52px;border-radius:14px;padding:6px 7px}
+#revBar.wv.dragging,#bar.wv.dragging{background:#E7DFC9;box-shadow:0 0 0 3px rgba(30,78,232,.22)}
+.wv.dragging{cursor:grabbing}
+.wv.dragging>i{transition:background .05s linear}
 .rvbar i,.bar i{display:block;border-radius:999px;background:inherit}
 .wvhint{margin:5px 0 0;font-size:10.5px;font-weight:700;color:#6B6456;line-height:1.35}
 .mini{min-width:0}
