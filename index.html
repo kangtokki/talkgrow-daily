@@ -8775,8 +8775,8 @@ function srFbCalc(text){
  const items=[];
  (c.items||[]).forEach(it=>{
   const full=(it.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
-  const mkp=(it.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-  items.push({me:it.me,fix:mkp||full,ko:(it.why||[]).join(' · ')});
+  const hp=(it.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean);
+  items.push({me:it.me,fix:full||hp.join(' '),hp,ko:(it.why||[]).join(' · ')});
  });
  km.forEach(p=>{if(p.en&&!items.some(x=>x.fix===p.en))items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 자연스러운 영어로 바꿨어요',mix:true})});
  const translations=koTranslations(plain,null);
@@ -8803,7 +8803,7 @@ function renderSrFb(c){
    const cd=mk('div','srfb-card'),r=mk('p','srfb-diff');
    if(it.me){const sm=mk('s',null,it.me);r.append(sm)}
    const ar=mk('span','srfb-ar','→');ar.setAttribute('aria-hidden','true');
-   const fx=mk('span','srfb-fix');fx.append(hlMark(it.fix||''));r.append(ar,fx);
+   const fx=mk('span','srfb-fix');if(it.hp&&it.hp.length)hlPaint(fx,it.fix||'',it.hp);else fx.append(hlMark(it.fix||''));r.append(ar,fx);
    cd.append(r);if(it.ko)cd.append(mk('p','srfb-why',it.ko));
    list.append(cd);
   });
