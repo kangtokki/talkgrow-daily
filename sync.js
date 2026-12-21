@@ -155,14 +155,17 @@
     if (window.TGAPI) {
       m.social = m.social || {};
       const today = todayKey();
+      // 표시는 '날짜|변경표시'. 같은 날 2차 도전·받아쓰기 수정으로 세션이 바뀌면 오늘 말하기 행을 다시 올린다(서버가 같은 행을 고친다)
       for (const s of all) {
-        if (m.social[s.id] || s.noCert) continue;
+        if (s.noCert) continue;
+        const mark = today + '|' + sigOf(s);
+        if (m.social[s.id] === mark || (kindOf(s) === 'seereal' && m.social[s.id])) continue; // 시리얼로그는 한 번 올리면 끝
         try {
-          if (kindOf(s) === 'talk' && s.date === today) { await window.TGAPI.talks.save(s, { uploadAudio: false }); m.social[s.id] = today; }
-          else if (kindOf(s) === 'seereal' && s.date === today) { await window.TGAPI.seereal.save(s); m.social[s.id] = today; }
-        } catch (e) { if (e && ['sr_limit', 'talk_limit', 'bad_path'].includes(e.reason)) m.social[s.id] = today; }
+          if (kindOf(s) === 'talk' && s.date === today) { await window.TGAPI.talks.save(s, { uploadAudio: false }); m.social[s.id] = mark; }
+          else if (kindOf(s) === 'seereal' && s.date === today) { await window.TGAPI.seereal.save(s); m.social[s.id] = mark; }
+        } catch (e) { if (e && ['sr_limit', 'talk_limit', 'bad_path', 'banned'].includes(e.reason)) m.social[s.id] = mark; }
       }
-      for (const id in m.social) if (m.social[id] !== today) delete m.social[id];
+      for (const id in m.social) if (String(m.social[id]).split('|')[0] !== today) delete m.social[id];
     }
     m.lastPush = new Date().toISOString();
     m.lastError = lastErr ? String(lastErr.message || lastErr).slice(0, 120) : null;

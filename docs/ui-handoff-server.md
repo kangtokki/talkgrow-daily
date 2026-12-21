@@ -67,6 +67,12 @@ TGAPI.safety.blocks()                        // [{userId, nickname, at}] → 마
 
 - `TGAPI.talks.save(s)`는 응답만 끊겼던 재시도에서 같은 녹음을 다시 올리지 않는다. 2차 도전처럼 테이크가 바뀌면 `TGAPI.talks.save(s, {force:true})`.
 
-## 5. sw.js
+## 5. 약관 · 내 데이터 (auth.js에 이미 들어 있음)
+
+- 로그인 화면에 `만 14세 이상이고 이용약관과 개인정보 처리방침에 동의해요` 체크가 있다. 체크해야 Apple/Google 버튼이 눌린다. 이미 로그인한 사람은 다음에 앱을 열 때 동의 화면이 한 번 뜬다(`TGAUTH.terms`).
+- 계정 시트(`TGAUTH.openSheet()`)에 `내 데이터 내려받기`(`TGAUTH.exportData()`)와 이용약관·개인정보 처리방침 링크가 있다.
+- 화면에 붙일 것: 마이 → 설정에 `이용약관` 줄(`terms.html`, 개인정보 처리방침 줄 옆). `sw.js` `FILES`에 `./terms.html`.
+
+## 6. sw.js
 
 api.js가 바뀌었으니 다음 배포 때 `sw.js` `VERSION`을 올린다(그래야 설치된 폰에 반영된다).

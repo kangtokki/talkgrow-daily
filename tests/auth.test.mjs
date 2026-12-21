@@ -85,3 +85,25 @@ test('게이트: 저장된 정식 로그인만 통과로 본다', () => {
   ls.setItem('tgdaily-ai', JSON.stringify({ access_token: 't', user: { id: 'u', is_anonymous: false } }));
   assert.equal(A._test.storedLogin(), true);
 });
+
+test('약관 동의: 기기에 남기고, 정식 계정이면 서버(accept_terms)에 한 번 기록한다', async () => {
+  globalThis.localStorage = mkStore();
+  assert.equal(A.terms.accepted(), false);
+  const sb = fakeSb({ id: 'u9', is_anonymous: false, identities: [{ provider: 'google' }] });
+  const calls = [];
+  sb.rpc = async (n, a) => { calls.push([n, a]); return { data: { ver: a.p_ver }, error: null }; };
+  A._test.inject(sb);
+  assert.equal(await A.terms.accept(), true);
+  assert.equal(A.terms.accepted(), true);
+  assert.deepEqual(calls, [['accept_terms', { p_ver: A.terms.version }]]);
+  assert.equal(await A._test.syncConsent(), false, '이미 서버에 기록했으면 다시 안 부른다');
+  assert.equal(calls.length, 1);
+  // 익명 계정이면 서버에 안 올리고 기기에만 (나중에 로그인하면 올린다)
+  localStorage.removeItem('tgdaily-terms');
+  const sb2 = fakeSb({ id: 'anon2', is_anonymous: true, identities: [] }); sb2.rpc = async () => { throw new Error('no'); };
+  A._test.inject(sb2);
+  assert.equal(await A.terms.accept(), false);
+  assert.equal(A.terms.accepted(), true);
+  assert.equal(A._test.consent().synced, false);
+  delete globalThis.localStorage;
+});

@@ -19,6 +19,9 @@
   const STORAGE_KEY = DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai'; // ai.js와 같은 키 = 같은 익명 계정
   const INTENT = 'tgdaily-auth-intent';
   const PROVIDERS = ['google', 'apple'];
+  // 이용약관 버전 (terms.html의 '버전'과 같게). 약관을 바꾸면 이 값을 올린다 → 로그인한 사람에게 다시 동의를 받는다
+  const TERMS_VER = '2026-12-21';
+  const CONSENT_KEY = DEBUG ? 'tgdaily-terms-debug' : 'tgdaily-terms';
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   const listeners = new Set();
   const emit = (ev, u) => listeners.forEach((f) => { try { f(ev, u); } catch (e) {} });
@@ -179,6 +182,10 @@
 .tgg .tga-apple{background:#000;color:#fff}.tgg .tga-google{background:#fff;color:#1f1f1f}.tgg .tga-b svg{width:20px;height:20px;flex:none}
 .tgg .tgg-msg{min-height:18px;margin:2px 0 6px;font-size:13px;color:#C8FF3D;text-align:center}
 .tgg .tgg-fine{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.72);text-align:center;word-break:keep-all}.tgg .tgg-fine a{color:#fff}
+.tgg .tgg-agree{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:12px 14px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:16px;font-size:13px;line-height:1.45;color:#fff;cursor:pointer;word-break:keep-all;text-align:left}
+.tgg .tgg-agree input{flex:none;width:20px;height:20px;margin:0;accent-color:#C8FF3D;cursor:pointer}.tgg .tgg-agree a{color:#C8FF3D;font-weight:700}
+.tgg .tgg-sub{margin:0;max-width:330px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.85);text-align:center;word-break:keep-all}
+.tga .tga-docs{margin:6px 0 0;text-align:center;font-size:12px;color:#565048}.tga .tga-docs a{color:#565048}
 @media (max-height:620px){.tgg .tgg-bun{height:26vh}.tgg .tgg-top{gap:12px;padding-top:24px}}`;
   const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.8 2.24 1.12-.05 1.55-.73 2.9-.73 1.36 0 1.74.73 2.92.7 1.21-.02 1.98-1.09 2.71-2.17.86-1.25 1.21-2.46 1.23-2.52-.03-.01-2.36-.91-2.38-3.58zM14.14 6.03c.62-.75 1.04-1.79.92-2.83-.89.04-1.98.6-2.62 1.35-.57.66-1.08 1.72-.94 2.74 1 .08 2.01-.51 2.64-1.26z"/></svg>';
   const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -212,7 +219,10 @@
         msg.textContent = '지우는 중…';
         try { await deleteAccount({ clearLocal: wipe }); if (!wipe) { close(); location.reload(); } } catch (e) { msg.textContent = '삭제 실패 · 잠시 뒤 다시'; }
       };
-      box.append(sync, msg, out, del);
+      const exp = el('button', 'tga-l', '내 데이터 내려받기 (서버에 있는 기록·녹음·사진 목록)'); exp.type = 'button';
+      exp.onclick = async () => { exp.disabled = true; msg.textContent = '모으는 중…'; try { const r = await exportData(); msg.textContent = r.cancelled ? '' : `내려받기 준비 완료 · 파일 링크 ${r.files}개 (7일 동안 열림)`; } catch (e) { msg.textContent = e && e.reason === 'offline' ? '인터넷 연결을 확인해 줘' : '내려받기 실패 · 잠시 뒤 다시'; } exp.disabled = false; };
+      const docs = el('p', 'tga-docs'); const t1 = el('a', null, '이용약관'); t1.href = 'terms.html'; const t2 = el('a', null, '개인정보 처리방침'); t2.href = 'privacy.html'; docs.append(t1, ' · ', t2);
+      box.append(sync, msg, exp, out, del, docs);
     } else {
       box.append(el('h3', null, '로그인'), el('p', null, '폰을 바꿔도 당근·연속 그대로'));
       const a = el('button', 'tga-b tga-apple'); a.type = 'button'; a.innerHTML = APPLE; a.append('Apple로 계속하기');
@@ -230,6 +240,69 @@
   // ───────── 로그인 게이트: 로그인해야만 앱을 쓴다 ─────────
   // 서버 설정(config.js)이 비어 있으면 게이트를 띄우지 않는다(지금처럼 기기에서만 동작).
   // 저장된 정식 계정 세션이 있으면(오프라인이어도) 바로 통과. 없으면 첫 화면 위에 로그인 화면을 덮는다(닫기 없음).
+  // ───────── 약관·만 14세 동의 ─────────
+  // 기기에 {ver, at, synced}를 남기고, 로그인한 뒤 서버(profiles)에도 기록한다(accept_terms). 서버 기록이 실패하면 다음에 다시
+  const consent = () => { try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch (e) { return null; } };
+  const hasConsent = () => { const c = consent(); return !!(c && c.ver === TERMS_VER); };
+  function setConsent(synced) {
+    const c = consent();
+    const v = { ver: TERMS_VER, at: (c && c.ver === TERMS_VER && c.at) || new Date().toISOString(), synced: !!synced };
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify(v)); } catch (e) {}
+    return v;
+  }
+  async function syncConsent() {
+    const c = consent();
+    if (!c || c.ver !== TERMS_VER || c.synced || !ready()) return false;
+    try {
+      const u = await user(); if (!u || u.guest) return false;
+      const sb = await client(); const r = await sb.rpc('accept_terms', { p_ver: TERMS_VER });
+      if (r.error) return false;
+      setConsent(true); return true;
+    } catch (e) { return false; }
+  }
+  function consentRow(onChange) {
+    const lab = el('label', 'tgg-agree');
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = hasConsent();
+    const tx = el('span'); tx.append('만 14세 이상이고 ');
+    const a1 = el('a', null, '이용약관'); a1.href = 'terms.html'; a1.target = '_blank'; a1.rel = 'noopener';
+    const a2 = el('a', null, '개인정보 처리방침'); a2.href = 'privacy.html'; a2.target = '_blank'; a2.rel = 'noopener';
+    tx.append(a1, '과 ', a2, '에 동의해요');
+    cb.onchange = () => onChange(cb.checked);
+    lab.append(cb, tx); lab._cb = cb;
+    return lab;
+  }
+
+  // ───────── 내 데이터 내려받기 ─────────
+  // 서버에 있는 내 기록(my_export)과 녹음·사진 내려받기 링크(7일)를 JSON 파일 하나로 저장한다
+  async function exportData() {
+    const u = await user(); if (!u || u.guest) throw fail('guest');
+    const sb = await client();
+    const r = await sb.rpc('my_export'); if (r.error) throw fail('failed', { cause: r.error });
+    const data = r.data || {};
+    const files = Array.isArray(data.files) ? data.files : [];
+    const byBucket = {};
+    files.forEach((f) => { if (f && f.bucket && f.path) (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f.path); });
+    const links = [];
+    for (const b of Object.keys(byBucket)) {
+      for (let i = 0; i < byBucket[b].length; i += 100) {
+        const s = await sb.storage.from(b).createSignedUrls(byBucket[b].slice(i, i + 100), 7 * 24 * 3600);
+        (s.data || []).forEach((x) => { if (x && x.signedUrl) links.push({ bucket: b, path: x.path, url: x.signedUrl }); });
+      }
+    }
+    data.files = links;
+    data.note = '녹음·사진 링크(url)는 7일 동안 열려요. 다시 받으려면 앱에서 내 데이터 내려받기를 한 번 더 눌러 주세요.';
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const name = `talkygrow-my-data-${day}.json`;
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'TalkyGrow 내 데이터' }); return { files: links.length, shared: true }; }
+    } catch (e) { if (e && e.name === 'AbortError') return { files: links.length, cancelled: true }; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    return { files: links.length };
+  }
+
   function storedLogin() {
     try { const j = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); const u = j && (j.user || (j.currentSession && j.currentSession.user)); return !!(u && !u.is_anonymous); } catch (e) { return false; }
   }
@@ -248,8 +321,10 @@
       const a = el('button', 'tga-b tga-apple'); a.type = 'button'; a.innerHTML = APPLE; a.append('Apple로 시작하기');
       const g = el('button', 'tga-b tga-google'); g.type = 'button'; g.innerHTML = GOOGLE; g.append('Google로 시작하기');
       const msg = el('p', 'tgg-msg');
-      const fine = el('p', 'tgg-fine'); fine.append('시작하면 '); const lk = el('a', null, '개인정보 처리방침'); lk.href = 'privacy.html'; fine.append(lk, '에 동의하게 돼');
+      const agree = consentRow((on) => { a.disabled = g.disabled = !on; if (on) setConsent(false); else try { localStorage.removeItem(CONSENT_KEY); } catch (e) {} });
+      a.disabled = g.disabled = !agree._cb.checked;
       const go = (p) => async () => {
+        if (!agree._cb.checked) { msg.textContent = '먼저 동의에 체크해 줘'; return; }
         a.disabled = g.disabled = true; msg.textContent = '';
         try { await signIn(p); } catch (e) {
           a.disabled = g.disabled = false;
@@ -257,15 +332,38 @@
         }
       };
       a.onclick = go('apple'); g.onclick = go('google');
-      bot.append(msg, a, g, fine);
+      bot.append(agree, msg, a, g);
       gateEl.append(top, bot);
-      gateEl._msg = msg; gateEl._btns = [a, g];
+      gateEl._msg = msg; gateEl._btns = [a, g]; gateEl._agree = agree;
       (document.body || document.documentElement).append(gateEl);
       document.documentElement.style.overflow = 'hidden';
     }
+    const on = () => !gateEl._agree || gateEl._agree._cb.checked;
     if (state === 'busy') { gateEl._msg.textContent = '로그인하는 중…'; gateEl._btns.forEach((b) => (b.disabled = true)); }
-    else if (state && state.error) { gateEl._msg.textContent = state.error; gateEl._btns.forEach((b) => (b.disabled = false)); }
+    else if (state && state.error) { gateEl._msg.textContent = state.error; gateEl._btns.forEach((b) => (b.disabled = !on())); }
     return gateEl;
+  }
+  // 이미 로그인했는데 이번 버전 약관에 동의하지 않은 사람(예전 사용자·약관 변경): 동의 화면만 띄운다
+  function showConsentGate() {
+    return new Promise((resolve) => {
+      if (!document.getElementById('tga-css')) { const s = el('style'); s.id = 'tga-css'; s.textContent = CSS; document.head.append(s); }
+      closeGate();
+      gateEl = el('div', 'tgg'); gateEl.setAttribute('role', 'dialog'); gateEl.setAttribute('aria-modal', 'true'); gateEl.setAttribute('aria-label', '약관 동의');
+      const top = el('div', 'tgg-top');
+      const bun = el('img', 'tgg-bun'); bun.src = 'assets/rabbit/base.webp'; bun.alt = '';
+      const h = el('h1', null, '약관이 새로 생겼어');
+      const p = el('p', 'tgg-sub', '서로 존중하는 공간을 위해 욕설·괴롭힘·부적절한 글은 올릴 수 없어. 불쾌한 글은 신고·차단할 수 있어.');
+      top.append(bun, h, p);
+      const bot = el('div', 'tgg-bot'); const msg = el('p', 'tgg-msg');
+      const ok = el('button', 'tga-b tga-google', '동의하고 계속하기'); ok.type = 'button';
+      const agree = consentRow((on) => { ok.disabled = !on; });
+      ok.disabled = !agree._cb.checked;
+      ok.onclick = async () => { setConsent(false); ok.disabled = true; await syncConsent(); closeGate(); resolve(true); };
+      bot.append(agree, msg, ok);
+      gateEl.append(top, bot);
+      (document.body || document.documentElement).append(gateEl);
+      document.documentElement.style.overflow = 'hidden';
+    });
   }
   // 앱을 열 때 한 번. 로그인 상태면 true
   async function gate() {
@@ -279,18 +377,23 @@
         if (r && r.error) { showGate({ error: '로그인을 마치지 못했어. 다시 눌러 줘' }); return false; }
       }
       const u = await user();
-      if (u && !u.guest) { closeGate(); return true; }
+      if (u && !u.guest) {
+        closeGate();
+        if (!hasConsent()) await showConsentGate(); else syncConsent();
+        return true;
+      }
       showGate(null); return false;
     } catch (e) {
       // 오프라인 등으로 확인을 못 했을 때: 저장된 정식 로그인이 있으면 그대로 쓰게 둔다
-      if (storedLogin() && !returning) { closeGate(); return true; }
+      if (storedLogin() && !returning) { closeGate(); if (!hasConsent()) await showConsentGate(); return true; }
       showGate({ error: '인터넷 연결을 확인해 줘' }); return false;
     }
   }
   window.TGAUTH = {
-    ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect, gate,
+    ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect, gate, exportData,
+    terms: { version: TERMS_VER, accepted: hasConsent, accept: () => { setConsent(false); return syncConsent(); } },
     onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
-    _test: { shape, storedLogin, inject(sb) { injected = sb; sessP = null; } },
+    _test: { shape, storedLogin, consent, hasConsent, syncConsent, inject(sb) { injected = sb; sessP = null; } },
   };
   // 앱을 열면 바로 게이트 (로그인에서 돌아온 경우도 여기서 처리). 테스트에서는 window.__tgNoGate로 끈다
   if (typeof document !== 'undefined' && ready() && !window.__tgNoGate) {

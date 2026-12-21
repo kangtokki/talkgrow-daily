@@ -13,6 +13,8 @@
 | `supabase/migrations/20261226200000_social_reads.sql` | 반응 `reactions`·`react()`·`reaction_counts()`, 친구 영어 페이지 `member_summary()` |
 | `supabase/migrations/20261226400000_cert25.sql` | 인증 기준을 앱(v199)과 같게: 1분 이상 + 25단어. 한글 어절은 한 단어로 센다 |
 | `supabase/migrations/20261226500000_match_blocks.sql` | 주간 랜덤 매칭에서 서로 차단한 사람을 다른 그룹으로 |
+| `supabase/migrations/20261226600000_consent_export.sql` | 약관·만 14세 동의 기록(`profiles.terms_ver`·`terms_at`·`age14`, `accept_terms()`, 사용자가 직접 못 바꿈), 내 데이터 내려받기 `my_export()` |
+| `terms.html` | 이용약관 초안 (무관용 UGC 조항, 만 14세, 신고·차단 24시간, 계정 삭제·내 데이터). 바꾸면 `auth.js` `TERMS_VER`도 올린다 → 로그인한 사람에게 다시 동의 화면 |
 | `supabase/migrations/20261226300000_ops.sql` | 운영 `ops_usage()`·`ops_alert_once()`, 수료 뱃지 표 `user_badges`·`ops_issue_cohort()` |
 | `supabase/functions/stt/` | 서버 받아쓰기 Edge Function (OpenAI `gpt-4o-mini-transcribe`, 예비 `whisper-1`). 녹음은 저장 안 함 |
 | `docs/ops.md` | 운영자 SQL 모음: 신고 처리, 정지, 사용량, 수료 뱃지 발급 |

@@ -173,3 +173,18 @@ test('push: 한 세션이 실패해도 나머지는 올리고, 실패한 것은 
   assert.equal(S.status().pending, 0);
   user = { id: 'U1', is_anonymous: false };
 });
+
+test('소셜 표: 오늘 말하기를 2차 도전으로 바꾸면 다시 올리고, 안 바뀌면 안 올린다', async () => {
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const saved = [];
+  window.TGAPI = { talks: { save: async (s) => { saved.push(s.takes.length); return {}; } }, seereal: { save: async () => ({}) } };
+  const C = device();
+  await put(C, [{ id: 'today1', date: today, q: 'Q', mode: 60, takes: [{ text: 'one two three', secs: 60, blob: audio('a1'), mime: 'audio/webm' }] }]);
+  await S.push();
+  await S.push();
+  assert.deepEqual(saved, [1], '같은 기록은 한 번만');
+  await put(C, [{ id: 'today1', date: today, q: 'Q', mode: 60, takes: [{ text: 'one two three', secs: 60, blob: audio('a1') }, { text: 'better answer now', secs: 62, blob: audio('a22') }] }]);
+  await S.push();
+  assert.deepEqual(saved, [1, 2], '2차 도전 뒤 다시 올림');
+  delete window.TGAPI;
+});

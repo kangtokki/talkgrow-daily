@@ -48,3 +48,23 @@ insert into challenge_entries (week, user_id) select tg_week_of(tg_today()) + 42
 set role service_role; select challenge_match(tg_week_of(tg_today()) + 420, 0.5); reset role;
 select tg_assert((select array_agg(size order by size) from challenge_groups where week = tg_week_of(tg_today()) + 420) = array[3, 4], '차단이 없으면 예전처럼 4+3');
 select 'ALL MATCH BLOCK TESTS PASSED';
+
+-- ───── 약관 동의 · 내 데이터 내려받기 (20261226600000_consent_export.sql) ─────
+reset role; insert into auth.users (id) values ('dddd0001-0000-0000-0000-000000000000'), ('dddd0002-0000-0000-0000-000000000000');
+set role authenticated; set request.jwt.claim.is_anonymous = 'false'; set request.jwt.claim.sub = 'dddd0001-0000-0000-0000-000000000000';
+insert into profiles (user_id, nickname, age14, terms_ver) values ('dddd0001-0000-0000-0000-000000000000', 'E', true, 'x');
+select tg_assert((select not age14 and terms_ver is null from profiles where user_id = 'dddd0001-0000-0000-0000-000000000000'), '동의 칸은 직접 못 채운다');
+select tg_assert((accept_terms('2026-12-21')->>'ver') = '2026-12-21', '약관 동의');
+update profiles set age14 = false, terms_ver = null where user_id = 'dddd0001-0000-0000-0000-000000000000';
+select tg_assert((select age14 and terms_ver = '2026-12-21' from profiles where user_id = 'dddd0001-0000-0000-0000-000000000000'), '동의 기록은 사용자가 못 지운다');
+insert into daily_talks (client_id, mode, secs, transcript, audio_path) values ('ex1', 60, 60, repeat('word ', 30), 'dddd0001-0000-0000-0000-000000000000/ex1.webm');
+set request.jwt.claim.sub = 'dddd0002-0000-0000-0000-000000000000';
+insert into daily_talks (client_id, mode, secs, transcript, shared) values ('other', 60, 60, repeat('word ', 30), true);
+set request.jwt.claim.sub = 'dddd0001-0000-0000-0000-000000000000';
+select tg_assert(jsonb_array_length(my_export()->'dailyTalks') = 1, '내보내기에는 내 말하기만');
+select tg_assert(my_export()->'files' @> '[{"bucket":"talk-audio","path":"dddd0001-0000-0000-0000-000000000000/ex1.webm"}]', '내 녹음 파일 경로가 들어 있다');
+select tg_assert(my_export()->'profile'->>'terms_ver' = '2026-12-21' and not (my_export()->'dailyTalks'->0 ? 'user_id'), '프로필·동의 포함, user_id 반복 없음');
+set request.jwt.claim.is_anonymous = 'true';
+do $$ begin perform accept_terms('2026-12-21'); raise exception 'ASSERT FAILED'; exception when others then if sqlerrm <> 'auth' then raise; end if; raise notice 'ok - 익명 계정은 약관 동의 기록을 못 남긴다'; end $$;
+reset role;
+select 'ALL CONSENT EXPORT TESTS PASSED';
