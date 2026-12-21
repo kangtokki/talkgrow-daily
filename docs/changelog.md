@@ -704,3 +704,33 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **검증(로컬 Playwright 390×844·360×740·344×720, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 390×844 `overflowY 0`(360×740 19px, 344×720 0). `v199EvaAll`: 0·10→eva-1 20% / 11·25→eva-2 55% / 26·45→eva-3 85% / 46·≥1:00→eva-4 100%(full). `v199Silence(9)` → 중앙 힌트, `v199Silence(15)` → 중앙 모달+일시정지, 이어 말하기·다시 시작하기 동작. `v199WordCut(8/24)` → 모달(지금 8/24단어, 32%/96%), 25 → 모달 없이 `#review`. 가짜 마이크 실제 녹음 흐름(생각→녹음→12단어→9초 힌트→새 단어로 힌트 숨김→16초 일시정지(rec paused)→이어 말하기(recording)→다시 일시정지→다시 시작하기(0:00·finals 0)→26단어→끝내기→#review→4단어→끝내기→25단어 모달→다시 말하기→새 생각 화면) 확인. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` PASS 11/11.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844, 2026-12-21, 앱 커밋 `ca8a111`): GitHub Pages build `built`, 라이브 `sw.js` `tgdaily-v199`, index에 eva preload·`#happyMeter`·v199 훅. eva 4장 모두 라이브 로드 480×789, 코발트(#1E4EE8) 캔버스 합성에서 외곽 반투명 픽셀 3121/3134/3057/3069개 중 흰 헤일로 0개. 행복지수 9행 전부 규칙대로(0·10 20% eva-1 → 11·25 55% eva-2 → 26·45 85% eva-3 → 46·≥1:00 100% eva-4, `.full` true, `overflowY 0`). 중앙 힌트 box y489~558(얼굴 턱 466 아래·끝내기 718 위) `clearsFace true`·`clearsBtn true`, 15초 모달 카드 318×205 중앙·버튼 `다시 시작하기`/`이어 말하기`, 이어 말하기·다시 시작하기 동작. 25단어 컷: 8단어 모달(지금 8단어), koMix 8단어 인정, 24단어 96% 막힘, 25단어 통과(`#review` 열림). 실기기 흐름(가짜 마이크): 생각 eva-1 20% → 12단어 eva-2 55% → 9초 힌트 → 16초 일시정지(rec paused) → 이어 말하기(recording·0:02) → 다시 시작하기(0:00·finals 0) → 26단어 eva-3 85% → 끝내기 → `#review` → 4단어 끝내기 → 25단어 모달 → 그만두기. 페이지·콘솔·HTTP 오류 0, 홈·세션 가로 넘침 0. (QA 전용 `testFinish()`로 25단어 통과를 돌릴 때만 가짜 빈 녹음 blob의 `<audio>`에서 range 경고 2개가 뜨는데 실제 녹음 흐름에는 없다.) 스크린샷 `downloads/talkgrow-v56-eva-bunny-happy.png` · `downloads/talkgrow-v56-center-pause.png`.
 - `sw.js` `VERSION = 'tgdaily-v199'`(`FILES`에 eva-1..4 추가).
+
+---
+
+## v200 (2026-12-21, 은진님 #6619·#6648·#6696·#6513 — 1분 선택 팝업 · 음파 드래그 탐색 · 피드백 톤/직접 수정 재피드백 · '시리얼 부었어!' 카피 · 전 탭 UI 통일)
+
+- **1:00 도달 선택 모달 (`#min1Dlg`)**: 데일리 1분 말하기가 `1:00`이 되면 바로 끊지 않고 녹음을 잠깐 멈춘 뒤 중앙 모달을 띄운다(에바 100% 토끼 `eva-4.webp`, `1:00 달성!` 킥). 제목 `1분 채웠어! 계속 말할래?`, 지금 단어 수 안내(25단어 이상 `지금 N단어 · 여기서 마쳐도 오늘 인증 돼` / 미만 `지금 N단어 · 25단어부터 오늘 인증`).
+  - **`[+1분 더 말하기 🥕1]`**: 녹음을 이어서 최대 `2:00`까지 재개(`cur.mode=120`, `extended`). `#extBtn`은 `2분 연장됨 🥕2`로 바뀌고 타이머는 1:00부터 이어진다.
+  - **`[오늘은 여기까지]`**: 녹음을 끝내고 기존 흐름(`finish()` → 받아쓰기 확인 `#review`, 25단어 미만이면 중앙 25단어 컷 모달)으로 넘어간다. 녹음 중 `+1분 더`를 먼저 누른 경우엔 기존처럼 2:00에 자동 종료.
+  - 중앙 모달(`#silPauseDlg`·`#wordCutDlg`)의 OS 이모지 `🐰💤`/`🐰🥕`를 각각 `eva-1.webp`/`eva-2.webp`로, 행복지수 `💛`를 자체 SVG 하트로 바꿨다.
+- **실제 음량 음파(Waveform) 막대 + 드래그 탐색**: 녹음 중 `startMeter()`가 80ms마다 모은 RMS 음량(`recAmp`)을 `waveBuckets()`로 56칸으로 줄여 테이크에 `wave`로 저장한다. 테이크에 `wave`가 없으면 `waveFor()`가 blob을 `decodeAudioData()`해 구간별 RMS로 다시 뽑고, 디버그·무음처럼 읽을 수 없으면 같은 테이크면 늘 같은 말소리 모양으로 대체한다.
+  - `#review`(받아쓰기 확인 `#revBar`)·`#done` 피드백 플레이어(`#bar`)·달력/리캡 `miniPlayer`(30칸) 모두 음파 막대로 교체. 말한 곳은 높고 쉰 곳은 낮게 보인다.
+  - 마우스·터치 포인터로 누르거나 좌우로 끌면 그 비율의 초로 바로 이동(`waveSeek` → `audio.currentTime = ratio × duration`). 이미 들은 막대는 Cobalt `#1E4EE8`, 지금 위치 막대는 Electric Lime `#D7F75B` + 잉크 테두리. 키보드 ←/→(5%)·Home/End도 된다.
+- **피드백 톤 다시 고르기 + 직접 수정 후 다시 피드백 (`#toneRow`)**: 피드백 화면 교정본(`#fCorr`) 아래에 작은 필 3개.
+  - **`[더 쉽게]`**: 어려운 단어를 쉬운 말로(`sufficient→enough`, `discuss it→talk about it`, `approximately→about` 등) 바꾸고 17단어 넘는 긴 문장은 `, and/but/so/because/then`에서 두 문장으로 끊는다.
+  - **`[더 원어민스럽게]`**: `very→so`, `I discuss it→talked about it`, `were about ~ together→spent about ~ together`, `with my friend→with a friend`, `went to the office→went to work` + 기존 `CASUAL`·`CONTR`·`FIXES` 규칙까지 적용.
+  - 다시 누르면 기본 교정본으로 돌아오고, **`[직접 수정 후 다시 피드백]`**은 교정본이 미리 채워진 `#fixEditDlg` 편집창을 연다. 고친 문장으로 `#corrText`·따라 말하기 `#cakeRows`·한국어 번역·`#fbList`(문장별 `교정본 → 내 수정`)와 하이라이트를 다시 그린다. 원본 `#tx`는 건드리지 않고, 원본을 고치면 톤 상태가 풀린다. 지금은 기기 안 규칙 코치라 무제한 무료(서버 AI를 켜면 1차+수정 1회 무료 후 광고 예정, #6648).
+- **시리얼로그 '시리얼 부었어!' 카피 + `🥕 N` 표기 + `keep-all` 줄바꿈**:
+  - SeeReal 완료(`#saved.seereal-done`) 제목: 오늘 1~4장 `오늘의 시리얼 N스푼 부었어! 🥣`, 5장(하루 최대) `우유까지 싹 비웠어! 🥛 오늘 5스푼 완식`. 킥은 `SEEREAL LOG · CEREAL`.
+  - 보상 배지·칩·버튼의 `🥕 +N`을 **`🥕 N`**으로 통일(`#saved` 연속·보상 칩, SeeReal 완료 배지, `#srPre` 내 목소리 `🥕1`, `#extBtn` `🥕1`/`🥕2`, 1분 모달 `🥕1`).
+  - 홈 시리얼로그 진입 카드·피드 시리얼로그 헤더·안내문·마이의 말하기 종류별 당근 설명에서 오래된 `30초` 문구를 `15초부터 30초까지`/`15~30초 영어`/`한 장 1 · 하루 5장`으로 정리.
+  - 한국어 문구 블록에 `word-break: keep-all; text-wrap: balance` 적용(5장까지·버튼·모달·카드 설명 등에서 단어가 중간에서 끊기지 않게).
+- **전 탭 UI 통일**: 전 화면 하드코딩 색을 v198/v199 스티커 토큰으로 통일 — `#2453D6→#1E4EE8`(Cobalt), `#FAF3E0`/`#FAF5E6→#FAF5E8`(Warm Cream), `#C8FF3D`/`#D8F878→#D7F75B`(Electric Lime), `#141824→#111827`(Ink). `#review`·`#done`·`#saved.seereal-done`·`.cmod-card`의 카드 테두리를 `2.5px solid #111827`로 맞추고, 전 화면(홈·당근밭·피드·마이·샵·#review·#done·#saved·#srPre·#srFb·#srView 등)을 390×844에서 모두 확인.
+- **`?debug=1` QA 훅**: `v200Min1(words,withRec)` · `v200Min1State()` · `v200Min1Tap('more'|'done')` · `v200WaveWav()` · `v200WaveDemo()` · `v200ReviewDemo()` · `v200Wave(sel)` · `v200Tone('easy'|'native'|'none',text)` · `v200CustomFix(text)` · `v200ToneState()` · `v200Cereal(n)` · `v200CerealState()`.
+- **검증(로컬 Playwright 390×844, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 홈·당근밭·피드·마이·샵·모달 가로 넘침 0.
+  - 1:00 모달: 30단어 → `지금 30단어 · 여기서 마쳐도 오늘 인증 돼`, 8단어 → `지금 8단어 · 25단어부터 오늘 인증`; `[+1분 더 말하기]` → `mode 120`·`extended`·`2분 연장됨 2`, `[오늘은 여기까지]`(8단어) → 25단어 컷 모달, (30단어) → `#review`.
+  - 실제 MediaRecorder(가짜 마이크) 흐름: `1:00`에 `rec.state=paused` + 모달(eva-4 480px) → `[+1분 더 말하기]` → `recording`·`2분 답변 · 연장됨`·시계 1:00→1:02 → 끝내기 → `#review`(1:03, 26단어, 음파 56칸) / `[오늘은 여기까지]` → 일시정지 녹음기 정상 종료(`inactive`) → 25단어 컷.
+  - 음파: 2초 WAV(앞 0.6초·뒤 0.8초 큰 소리, 중간 0.6초 무음) 디코딩 → 막대 높이 99~100 / 6~12 / 99~100, 25% 드래그 → `currentTime 0.5s`·`on` 14칸·lime 현재 막대 1칸, 50% → 28칸.
+  - 톤: 오류 문장으로 `[더 쉽게]` → `sufficient→enough`·`discuss it→talk about it`·`we were about ~ together→we spent ~`·긴 문장 끊기(4곳), `[더 원어민스럽게]` → `very bored→so bored`·`I discuss it→I talked about it`·`spoke about`·`a friend`·`work`(5곳), 다시 누르면 기본(3곳), 직접 수정 → `#fixEditDlg` 미리 채워짐·`교정본→내 수정` 3장·하이라이트 3곳, `#tx` 원본 유지. 톤 필 3개가 390px 한 줄(x 18~329).
+  - 시리얼: 1·4스푼 `오늘의 시리얼 N스푼 부었어! 🥣`, 5스푼 `우유까지 싹 비웠어! 🥛 오늘 5스푼 완식`·CTA `홈으로`, 배지 `1`(플러스 없음), `keep-all`·`balance` 적용. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` PASS 11/11.
+- `sw.js` `VERSION = 'tgdaily-v200'`.
