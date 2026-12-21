@@ -667,7 +667,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </section>
   <div class="qside">
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
-   <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼</p>
+   <p class="note" id="startNote" hidden>10초 생각한 뒤 자동으로 녹음돼</p>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -858,7 +858,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </section>
 
   <footer class="foot">
-   <div class="row"><button class="flink" id="micHelp"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 마이크 허용 방법</button></div>
+   <div class="row"><button class="flink" id="micHelp"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 마이크 허용 방법</button><span class="footdot" aria-hidden="true">·</span><button class="flink" id="onbReplay" type="button">온보딩 다시 보기</button></div>
    <div class="row"><span class="en">Hosted by TalkyGrow</span></div>
   </footer>
  </div>
@@ -922,6 +922,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="tpill" id="tPill"><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b><span class="tbar" aria-hidden="true"><i id="tFill"></i></span></div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
+  <button type="button" class="kwrecall" id="kwRecall" hidden></button>
   <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
   <div class="kwchips" id="kwChips"></div>
   <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="submit" aria-label="키워드 추가">+</button></form>
@@ -1328,6 +1329,10 @@ body{padding-bottom:80px}
    </div>
    <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
   </div>
+   <div class="card origko" id="origKo" hidden aria-label="내 말 전체 해석">
+    <div class="okh"><b>전체 한국어 해석</b><small>내 말 전체 해석</small></div>
+    <div class="okrows" id="origKoRows"></div>
+   </div>
    </div>
    <h3 class="fbh" id="fbH"></h3>
    <div class="fbl" id="fbList"></div>
@@ -1544,6 +1549,40 @@ body{padding-bottom:80px}
 </dialog>
 <div class="toast" id="toast" hidden></div>
 
+<!-- v203: 시그니처 온보딩 첫 화면 (코발트 × 웜 크림) -->
+<section id="onboarding" hidden aria-labelledby="onbHead">
+ <div class="onb-wrap">
+  <div class="onb-cobalt">
+   <div class="onb-top">
+    <span class="onb-brand"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true">TalkyGrow Daily</span>
+    <span class="onb-date" id="onbDate"></span>
+   </div>
+   <h1 class="onb-head" id="onbHead">TALK MORE,<br><span class="onb-lime">GROW MORE.</span></h1>
+   <div class="onb-bun"><img src="assets/rabbit/eva-4.webp" alt="" aria-hidden="true" draggable="false"></div>
+  </div>
+  <div class="onb-sheet">
+   <div class="onb-meta"><span class="onb-pill">MY Story</span><p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p></div>
+   <button class="onb-cta" id="onbStart" type="button">바로 1분 말하기</button>
+   <button class="onb-secondary" id="onbLogin" type="button">이미 계정이 있어</button>
+  </div>
+ </div>
+</section>
+
+<!-- v203: iOS Safari 마이크 권한 꺼짐 안내 -->
+<div class="cmod" id="micDeniedDlg" hidden role="dialog" aria-modal="true" aria-labelledby="micDeniedT">
+ <div class="cmod-bk"></div>
+ <div class="cmod-card micdeny-card">
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <p class="cmod-t" id="micDeniedT">마이크 권한이 꺼져 있어</p>
+  <p class="cmod-s micdeny-steps" id="micDeniedSteps">iPhone 설정 › Safari › 마이크 › 허용</p>
+  <p class="cmod-s micdeny-sub" id="micDeniedSub">설정을 바꾼 뒤 다시 시도해 줘</p>
+  <div class="cmod-acts micdeny-acts">
+   <button type="button" class="cmbtn" id="micDenyClose">닫기</button>
+   <button type="button" class="cmbtn pri" id="micDenyRetry">다시 시도</button>
+  </div>
+ </div>
+</div>
+
 <!-- v199: 화면 중앙 스티커 토스트 · 15초 무음 일시정지 모달 · 25단어 인증 안내 -->
 <div class="ctoast silhint" id="silHint" role="status" aria-live="polite" hidden></div>
 <div class="cmod" id="silPauseDlg" hidden role="dialog" aria-modal="true" aria-labelledby="silPauseT">
@@ -1591,6 +1630,13 @@ body{padding-bottom:80px}
  <textarea id="fixEditTx" rows="5" placeholder="I'm not going to the office for a week because I have a lot of vacation days left." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
  <p class="fixedit-note" id="fixEditNote">지금은 기기 안 코치가 무료로 다시 봐 줘</p>
  <div class="rvbtns"><button class="btn ghost" id="fixEditCancel" type="button">취소</button><button class="btn pri" id="fixEditGo" type="button">다시 피드백</button></div>
+</dialog>
+<!-- v203: 인스타 스토리 카드(1080×1920) 미리보기 -->
+<dialog class="vdlg storydlg" id="storyDlg" aria-labelledby="storyDlgT">
+ <div class="vdh"><b id="storyDlgT">인스타 스토리 카드</b><button class="minibtn" type="button" data-x="storyDlg">닫기</button></div>
+ <div class="storyprev"><img id="storyImg" alt="TalkyGrow 인스타 스토리 카드 미리보기"></div>
+ <p class="storyinfo" id="storyInfo">1080×1920 · 인스타 스토리(9:16)에 바로 올려</p>
+ <div class="rvbtns storybtns"><button class="btn ghost" id="storySave" type="button">PNG 저장</button><button class="btn pri" id="storyShare" type="button">공유하기</button></div>
 </dialog>
 
 <style>
@@ -3125,6 +3171,8 @@ function normSt(){
  if(!Array.isArray(st.carrotLog))st.carrotLog=[];
  // v162: 만료되어 지워진 시리얼로그가 남긴 당근 기록 {id,date,ts,carrots,label} — 당근 합계·히스토리에 영구히 남는다
  if(!Array.isArray(st.srArchive))st.srArchive=[];
+ // v203: 첫 방문 시그니처 온보딩을 봤는지 — 기존 사용자(지갑 기록이 있는)는 이미 본 것으로 친다
+ if(typeof st.onboardingSeen!=='boolean')st.onboardingSeen=!needMigrate;
 }
 normSt();
 // v135: '오늘 스터디' 드로어는 앱을 열 때 항상 닫힌 상태로 시작한다 (예전에 열어 둔 상태가 저장돼 있으면 지운다)
@@ -4856,7 +4904,7 @@ function renderRec(){
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
  const isT=recSel===tk,done=doneDays().has(recSel),pre=recSel<userStartDay();
  $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
- const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');
+ const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');stt.hidden=!!(isT&&!done); // v203: 오늘 미완료는 질문 카드와 CTA만으로 충분
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
  syncQHead();
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
@@ -5374,6 +5422,27 @@ async function micGuideFirst(){
  try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});if(r.state==='granted'){st.micGuideSeen=true;saveSt();return true}}}catch(e){}
  st.micGuideSeen=true;saveSt();return openMicGuide(true)}
 $('#micHelp').onclick=()=>openMicGuide(false);
+// v203: iOS Safari 마이크 권한이 꺼져 있을 때 — 한 컷 안내 모달 (NotAllowedError/PermissionDeniedError/NotFoundError)
+let micDenyRetry=null;
+function showMicDenied(kind,retry){
+ const d=$('#micDeniedDlg');if(!d)return;
+ micDenyRetry=typeof retry==='function'?retry:null;
+ const t=$('#micDeniedT'),stp=$('#micDeniedSteps'),sub=$('#micDeniedSub');
+ if(t)t.textContent='마이크 권한이 꺼져 있어';
+ if(stp)stp.textContent='iPhone 설정 › Safari › 마이크 › 허용';
+ if(sub)sub.textContent=kind==='notfound'?'마이크가 연결되어 있는지 확인한 뒤 다시 시도해 줘':'설정을 바꾼 뒤 다시 시도해 줘';
+ d.hidden=false;
+}
+function closeMicDenied(){const d=$('#micDeniedDlg');if(d)d.hidden=true;micDenyRetry=null}
+function handleMicError(e,retry){
+ const n=String((e&&e.name)||''),m=String((e&&e.message)||'');
+ const kind=(n==='NotFoundError'||n==='DevicesNotFoundError'||/not.?found|no.*device/i.test(m))?'notfound':((n==='NotAllowedError'||n==='PermissionDeniedError'||/denied|not.?allowed|permission/i.test(m))?'denied':'');
+ if(!kind){toast('마이크를 허용해야 녹음할 수 있어 · 아래 \'마이크 허용 방법\'을 참고해',4000);return}
+ showMicDenied(kind,retry);
+}
+$('#micDenyClose').onclick=closeMicDenied;
+$('#micDenyRetry').onclick=()=>{const fn=micDenyRetry;closeMicDenied();setTimeout(()=>{if(fn)fn();else startFlow(false)},60)};
+{const bk=$('#micDeniedDlg')&&$('#micDeniedDlg').querySelector('.cmod-bk');if(bk)bk.addEventListener('click',closeMicDenied)}
 // ================= 사진 저널 (수정 요청 04 4장) =================
 // 오늘의 질문 대신 사진 한 장을 골라 영어로 말한다. 사진은 긴 변 1080px webp(안 되면 jpeg)로 줄여 세션과 함께 IndexedDB에 저장
 // 세션에 kind:'photo', photo(Blob), prompts(도움 질문 1개)를 더한다. mode는 답변 시간(60|120, 옛 기록은 180·90도 읽음)이다
@@ -5392,7 +5461,7 @@ function renderPMode(){
  $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
- $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
+ {const sn=$('#startNote');if(sn){const show=p&&!pj;sn.hidden=!show;sn.textContent=show?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':''}}
  $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작';syncQHead()}
 if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
@@ -5407,7 +5476,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
- catch(e){toast('마이크를 허용해야 녹음할 수 있어 · 아래 \'마이크 허용 방법\'을 참고해',4000);return}
+ catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라');return}
@@ -5425,12 +5494,55 @@ let trigT=null;
 // v143: 생각 15초에 키워드를 적고(영어·한국어), 녹음 중에는 위에 띄워 두고 말한 영어 키워드는 지운다
 let kwPause=null;
 function kwRender(){const L=(cur&&cur.kw)||[],c=$('#kwChips'),sp=$('#kwStrip');c.textContent='';sp.textContent='';
- L.forEach((w,i)=>{const ko=/[\uac00-\ud7a3]/.test(w),b=mk('button','kc'+(ko?' ko':''),w);b.type='button';b.title='누르면 빼요';b.onclick=()=>{cur.kw.splice(i,1);kwRender()};c.append(b);
+ L.forEach((w,i)=>{const ko=/[\uac00-\ud7a3]/.test(w),b=mk('button','kc'+(ko?' ko':''),w);b.type='button';b.title='누르면 빼요';b.onclick=()=>{cur.kw.splice(i,1);kwRender();renderRecallChip()};c.append(b);
   const t=mk('span','k'+(ko?' ko':''),w);t.dataset.w=w.toLowerCase();sp.append(t)});
  if(L.length)sp.prepend(mk('span','lb','MY KEYWORDS'));
  // v176 (#5773): 녹음 중이 아니거나 키워드가 0개면 MY KEYWORDS 박스 자체를 숨긴다
  const showStrip=phase==='rec'&&L.length>0;sp.hidden=!showStrip;sp.style.display=showStrip?'':'none'}
-function kwOpen(on){const P=cur&&(cur.kind==='seereal');$('#kwBox').hidden=!on||P;if(cur&&!cur.kw)cur.kw=[];kwRender();if(!on){$('#kwIn').blur()}}
+// v203: 어제(최근) 막힌 한국어 표현 한 개를 재소환 — 탭하면 오늘 키워드에 담긴다
+let recallCur=null;
+function blockedRecall(){
+ const today=todayKey();const lim=(()=>{const d=new Date();d.setDate(d.getDate()-14);return key(d)})();
+ const seen=new Set();
+ const prev=sessions.filter(s=>s&&s.date&&s.date<today&&s.date>=lim&&s.takes&&s.takes.length).sort((a,b)=>(b.ts||0)-(a.ts||0));
+ for(const s of prev){
+  for(const tk of [...(s.takes||[])].reverse()){
+   const txt=String((tk&&tk.text)||'').trim();if(!txt||!/[가-힣]/.test(txt))continue;
+   let parts=[];try{parts=koMixParts(txt)}catch(e){}
+   for(const p of parts){
+    if(!p||!p.ko||!p.en)continue;const k=koMixNorm(p.ko);if(!k||seen.has(k))continue;seen.add(k);
+    return {ko:p.ko,en:p.en,why:p.why||'',ex:p.ex||'',date:s.date,ts:s.ts||tk.ts||0,src:'session'};
+   }
+  }
+ }
+ const wl=Object.values(st.words||{}).filter(w=>w&&w.ko&&w.en&&/[가-힣]/.test(w.ko)&&w.src==='komix').sort((a,b)=>(b.ts||0)-(a.ts||0));
+ for(const w of wl){
+  const k=koMixNorm(w.ko);if(!k||seen.has(k))continue;const dk=w.ts?key(new Date(w.ts)):'';if(!dk||dk>=today||dk<lim)continue;
+  return {ko:w.ko,en:w.en,why:'',ex:w.ex||'',date:dk,ts:w.ts||0,src:'word'};
+ }
+ return null;
+}
+function renderRecallChip(){
+ const chip=$('#kwRecall');if(!chip)return;
+ recallCur=cur?blockedRecall():null;
+ if(!recallCur){chip.hidden=true;chip.textContent='';chip.classList.remove('added');chip.setAttribute('aria-pressed','false');return}
+ const added=(cur.kw||[]).some(w=>koMixNorm(w)===koMixNorm(recallCur.ko));
+ chip.hidden=false;chip.classList.toggle('added',added);chip.setAttribute('aria-pressed',String(added));chip.textContent='';
+ chip.append(mk('span','kr-k','어제 막힌 표현: '),mk('b','kr-v',recallCur.ko),mk('span','kr-go',added?'✓ 담았어':'+ 키워드 담기'));
+ chip.setAttribute('aria-label',`어제 막힌 표현 ${recallCur.ko}${added?' · 키워드에 담음':' · 키워드에 담기'}`);
+ chip.title=recallCur.en?`${recallCur.ko} → ${recallCur.en}`:'';
+}
+function addRecallKeyword(){
+ if(!recallCur||!cur)return false;
+ cur.kw=cur.kw||[];const k=koMixNorm(recallCur.ko),w=String(recallCur.ko).slice(0,20);
+ if(cur.kw.some(x=>koMixNorm(x)===k)){toast('이미 키워드에 담았어');renderRecallChip();return true}
+ if(cur.kw.length>=6){toast('키워드는 6개까지');return false}
+ cur.kw.push(w);kwRender();renderRecallChip();
+ toast(recallCur.en?`키워드에 담았어 · ${recallCur.en}`:'어제 막힌 표현을 키워드에 담았어',2600);
+ return true;
+}
+$('#kwRecall').onclick=()=>addRecallKeyword();
+function kwOpen(on){const P=cur&&(cur.kind==='seereal');$('#kwBox').hidden=!on||P;if(cur&&!cur.kw)cur.kw=[];kwRender();renderRecallChip();if(!on){$('#kwIn').blur()}}
 function kwMark(){const sp=$('#kwStrip');if(sp.hidden)return;const t=' '+(finals.join(' ')+' '+interim).toLowerCase().replace(/[^a-z' ]/g,' ')+' ';
  sp.querySelectorAll('.k[data-w]').forEach(e=>{const w=e.dataset.w;if(/[a-z]/.test(w)&&t.includes(' '+w.replace(/[^a-z' ]/g,' ').trim()+' '))e.classList.add('done')})}
 $('#kwForm').onsubmit=ev=>{ev.preventDefault();const v=$('#kwIn').value.replace(/\s+/g,' ').trim().slice(0,20);if(!v||!cur)return;cur.kw=cur.kw||[];if(cur.kw.length>=6){toast('키워드는 6개까지');return}if(!cur.kw.some(x=>x.toLowerCase()===v.toLowerCase()))cur.kw.push(v);$('#kwIn').value='';kwRender()};
@@ -6202,7 +6314,7 @@ function loadTake(){
 function fitTx(){const t=$('#tx');if($('#done').hidden)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
 function stats(){fitTx();const tk=ds.takes[ti];const t=$('#tx').value;const w=(t.match(/[A-Za-z']+/g)||[]).length;
  $('#sw').textContent=w;$('#sm').textContent=tk.secs?Math.round(w/(tk.secs/60)):0;$('#sf').textContent=(t.match(/\b(um+|uh+|uhm|er+|hmm+|ah+)\b/gi)||[]).length;
- renderCoach(t,tk.secs||0);renderFix(t)}
+ renderCoach(t,tk.secs||0);renderFix(t);renderOrigKo()}
 const setIcon=p=>{$('#playIcon').innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('#play').setAttribute('aria-label',p?'일시정지':'재생')};
 $('#play').onclick=async()=>{
  if(!audio._hasSource)return;
@@ -7717,6 +7829,34 @@ function koTranslations(plain,ai){
  sents.forEach((s,i)=>{if(!out[i])out[i]=koSentenceTr(s)});
  return out;
 }
+// v203: #done 원본 전체 한국어 해석 (#6910) — 문장별 기기 번역 + AI 번역(있을 때) 폴백
+function origKoLines(tk,text){
+ const sents=cakeSents(text||'');
+ if(!sents.length)return [];
+ const A=aiOf(tk,text);
+ const client=koTranslations(text,null);
+ const tr=A&&Array.isArray(A.translations)?A.translations:[];
+ return sents.map((s,i)=>{
+  let ko=client[i]||'';
+  if(!ko&&tr.length){
+   const k=koTrKey(s);
+   const hit=tr.find(t=>t&&t.ko&&koTrKey(t.en||'')===k);
+   if(hit)ko=String(hit.ko).trim();
+   else if(tr.length===sents.length&&tr[i]&&tr[i].ko)ko=String(tr[i].ko).trim();
+  }
+  return {en:s,ko};
+ });
+}
+function renderOrigKo(){
+ const box=$('#origKo'),rows=$('#origKoRows');if(!box||!rows)return;
+ const tk=(ds&&ds.takes&&ds.takes[ti])||{};
+ const text=$('#tx')?$('#tx').value.trim():(tk.text||'');
+ const lines=origKoLines(tk,text).filter(l=>l&&l.ko);
+ rows.textContent='';
+ if(!lines.length){box.hidden=true;return}
+ lines.forEach((l,i)=>{const p=mk('p','okrow');p.append(mk('span','oknum',(i+1)+'.'),document.createTextNode(l.ko));rows.append(p)});
+ box.hidden=false;
+}
 // 원문(취소선) → 교정(하이라이트) 카드 목록
 function bfxList(items){
  const l=mk('div','fixlist bfxlist');
@@ -8288,86 +8428,161 @@ function wrapLines(x,text,maxW,maxLines){const words=text.split(/\s+/).filter(Bo
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 // 글자 사이를 벌려 그리는 헬퍼 (에디토리얼 킥·캡션용)
 function spacedText(x,t,X,Y,sp){const cs=[...t];let cx=X;cs.forEach(ch=>{x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp})}
-async function makeTalkCard(s){
+// v203: 인스타 스토리 카드 (1080×1920 · 9:16) — 코발트 × 웜 크림 스티커, eva-4 토끼, 🔥 N일 연속, 날짜, 질문, 교정 하이라이트 한 줄, TalkyGrow Daily 배지
+async function drawTalkCard(s){
  try{await document.fonts.ready}catch(e){}
- const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
- const x=c.getContext('2d'),F='Pretendard,-apple-system,system-ui,sans-serif';
- const INK='#111827',MUTE='#757063',BLUE='#1E4EE8',CREAM='#FAF5E8',SUN='#D7F75B',SUNLITE='#EEFFC3',LINE='#EFE6D2';
- const M=72,d=new Date(s.ts),isP=s.kind==='photo',k=streakInfo();
- // 바탕: 웜 크림 + 맨 위 코발트 띠
- x.fillStyle=CREAM;x.fillRect(0,0,W,H);x.fillStyle=BLUE;x.fillRect(0,0,W,8);
+ const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d'),FP='"Plus Jakarta Sans",Pretendard,-apple-system,system-ui,sans-serif',F='Pretendard,-apple-system,system-ui,sans-serif';
+ const INK='#111827',MUTE='#6B6456',BLUE='#1E4EE8',CREAM='#FAF5E8',LIME='#D7F75B',WHITE='#FFFFFF';
+ const d=new Date(s.ts),isP=s.kind==='photo',k=streakInfo();
+ // 1) Warm Cream 바탕
+ x.fillStyle=CREAM;x.fillRect(0,0,W,H);
+ // 2) 상단 코발트 스티커 패널 (잉크 테두리 + 하드 섀도)
+ const PX=44,PY=44,PW=W-PX*2,PH=760,PR=54;
+ x.fillStyle=INK;rrect(x,PX,PY+12,PW,PH,PR);x.fill();
+ x.fillStyle=BLUE;rrect(x,PX,PY,PW,PH,PR);x.fill();
+ x.strokeStyle=INK;x.lineWidth=7;rrect(x,PX,PY,PW,PH,PR);x.stroke();
+ // MY STORY 알약 + 날짜
+ const pillT='MY STORY',pillX=PX+40,pillY=PY+40;
+ x.font=`800 26px ${FP}`;const ptw=[...pillT].reduce((a,ch)=>a+x.measureText(ch).width+3,0)-3;
+ const pillW=ptw+56,pillH=58;
+ x.fillStyle=INK;rrect(x,pillX,pillY+5,pillW,pillH,29);x.fill();
+ x.fillStyle=LIME;rrect(x,pillX,pillY,pillW,pillH,29);x.fill();
+ x.strokeStyle=INK;x.lineWidth=5;rrect(x,pillX,pillY,pillW,pillH,29);x.stroke();
+ x.fillStyle=INK;x.font=`800 26px ${FP}`;spacedText(x,pillT,pillX+28,pillY+39,3);
+ const dateTxt=d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()+' · '+d.getFullYear();
+ x.textAlign='right';x.font=`800 26px ${FP}`;x.fillStyle='rgba(255,255,255,.86)';x.fillText(dateTxt,W-PX-40,pillY+39);
  x.textAlign='left';
- // 머리: 머스터드 점 + 킥(왼) · 날짜와 연속 칩(오른)
- x.fillStyle=SUN;x.beginPath();x.arc(M+7,112,7,0,7);x.fill();
- x.font=`800 24px ${F}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S QUESTION",M+26,120,5);
- let rx=W-M;
- if(k.cur>0){x.font=`800 25px ${F}`;const t=`연속 ${k.cur}일`,tw=x.measureText(t).width;
-  x.fillStyle=SUN;rrect(x,rx-(tw+54),94,tw+54,52,26);x.fill();x.fillStyle=INK;x.fillText(t,rx-(tw+54)+27,131);rx-=tw+54+22}
- x.textAlign='right';x.font=`700 22px ${F}`;x.fillStyle=MUTE;
- x.fillText(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()+' '+d.getFullYear(),rx,120);
- x.textAlign='left';
- // 오늘 답한 문장 (교정본 앞 3~4문장)
- const tk=s.takes[s.takes.length-1]||{},A=aiOf(tk);
- const sents=A?(A.corrected.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[]).map(v=>v.trim()).slice(0,4):correctText(tk.text||'',tk.segments).sents.slice(0,4).map(z=>z.map(v=>v.t).join(''));
- const body=sents.join(' ')||'(받아쓰기 없음)';
- // 사진 일기는 폴라로이드 프레임에 사진을 넣는다
- let qy=300,qMax=3,qSize=52;
- if(isP){
-  const pw=W-M*2,pad=22,iw=pw-pad*2,ih=Math.round(iw*.52),py=178,mh=pad+ih+54;
-  x.save();x.shadowColor='rgba(21,27,38,.12)';x.shadowBlur=30;x.shadowOffsetY=12;
-  x.fillStyle='#FFFFFF';rrect(x,M,py,pw,mh,18);x.fill();x.restore();
-  x.strokeStyle=LINE;x.lineWidth=2;rrect(x,M,py,pw,mh,18);x.stroke();
-  let drew=false;
-  try{const u=photoUrl(s);if(u){const im=await loadImg(u);const ar=iw/ih,iar=im.width/im.height;
-   let sw=im.width,sh=im.height,sx=0,sy=0;
-   if(iar>ar){sw=im.height*ar;sx=(im.width-sw)/2}else{sh=im.width/ar;sy=(im.height-sh)/2}
-   x.save();rrect(x,M+pad,py+pad,iw,ih,6);x.clip();x.drawImage(im,sx,sy,sw,sh,M+pad,py+pad,iw,ih);x.restore();drew=true}}catch(e){}
-  if(!drew){x.fillStyle=CREAM;rrect(x,M+pad,py+pad,iw,ih,6);x.fill()}
-  x.font=`800 18px ${F}`;x.fillStyle=MUTE;spacedText(x,'TALKYGROW DAILY · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase(),M+pad,py+pad+ih+35,3.2);
-  qy=py+mh+82;qMax=2;qSize=44;
- }
- // 오늘의 질문 (사진 카드는 사진이 주인공이라 작게)
- const q=isP?((s.prompts||[])[0]||'Photo Journal'):s.q;
- x.font=`900 ${qSize}px ${F}`;x.fillStyle=INK;
- let y=qy;wrapLines(x,q,W-M*2,qMax).forEach(l=>{x.fillText(l,M,y);y+=Math.round(qSize*1.26)});
- // 답변 카드: 흰 카드 + 코발트 왼줄
- const cTop=y+24,cw=W-M*2,fs=isP?30:36,lh=isP?44:52;
- x.font=`600 ${fs}px ${F}`;
- const room=1120-cTop;
- const maxL=Math.max(1,Math.min(isP?4:8,Math.floor((room-74)/lh)));
- const lines=wrapLines(x,body,cw-104,maxL);
- const natural=lines.length*lh+74;
- const ch=Math.max(natural,Math.min(room,560));
- x.save();x.shadowColor='rgba(21,27,38,.07)';x.shadowBlur=24;x.shadowOffsetY=8;
- x.fillStyle='#FFFFFF';rrect(x,M,cTop,cw,ch,22);x.fill();x.restore();
- x.strokeStyle=LINE;x.lineWidth=2;rrect(x,M,cTop,cw,ch,22);x.stroke();
- x.fillStyle=BLUE;rrect(x,M+26,cTop+24,8,Math.max(28,ch-48),4);x.fill();
- x.fillStyle=INK;let ly=cTop+(ch-lines.length*lh)/2+lh*.72;
- lines.forEach(l=>{x.fillText(l,M+58,ly);ly+=lh});
- // 바닥: 당근 이퀄라이저 로고 + 태그라인 + 토끼 (v172: 두 마리 토끼 로고 → 당근 이퀄라이저 로고)
- try{const ic=await loadImg('assets/brand/icon-carrot-eq.png');const ih=58,iw=ih*ic.width/ic.height,fs=32;
-  x.font=`900 ${fs}px ${F}`;const wordW=x.measureText('TalkyGrow').width,cwid=iw+wordW+42,chh=ih+14,cy=1176;
-  x.save();x.shadowColor='rgba(21,27,38,.08)';x.shadowBlur=16;x.shadowOffsetY=6;
-  x.fillStyle='#FFFFFF';rrect(x,M,cy,cwid,chh,16);x.fill();x.restore();
-  x.strokeStyle='#111827';x.lineWidth=2;rrect(x,M,cy,cwid,chh,16);x.stroke();
-  x.drawImage(ic,M+7,cy+7,iw,ih);
-  const tx0=M+iw+18,ty=cy+chh/2+fs*0.35;
-  x.textAlign='left';x.font=`900 ${fs}px ${F}`;x.fillStyle=INK;x.fillText('Talky',tx0,ty);
-  const tkW=x.measureText('Talky').width;
-  x.lineJoin='round';x.lineWidth=5;x.strokeStyle='#111827';x.strokeText('Grow',tx0+tkW,ty);
-  x.fillStyle='#D7F75B';x.fillText('Grow',tx0+tkW,ty);
+ // eva-4 토끼 히어로
+ try{
+  const bun=await loadImg('assets/rabbit/eva-4.webp');
+  const bh=430,bw=bun.width/bun.height*bh;
+  x.save();x.globalAlpha=.16;x.fillStyle=CREAM;x.beginPath();x.arc(W/2,PY+420,238,0,Math.PI*2);x.fill();x.restore();
+  x.drawImage(bun,(W-bw)/2,PY+146,bw,bh);
  }catch(e){}
- x.fillStyle=MUTE;x.font=`800 18px ${F}`;spacedText(x,'TALK MORE, GROW MORE.',M,1296,2.4);
- const oc=(st.shop.equipped.outfit||'').split(':')[0],cos=costumeOf(oc);
- try{const rb=await loadImg(cos?cos.file:RABBIT_IMG);const rh=140,rw=rb.width/rb.height*rh;
-  x.fillStyle=SUNLITE;x.beginPath();x.ellipse(W-M-60,1286,66,15,0,0,Math.PI*2);x.fill();
-  x.drawImage(rb,W-M-rw,1288-rh,rw,rh)}catch(e){}
- return new Promise(r=>c.toBlob(r,'image/png'))}
+ // 🔥 N일 연속 라임 스티커
+ {
+  const t=`🔥 ${Math.max(0,k.cur)}일 연속`;
+  x.font=`900 32px ${F}`;const tw=x.measureText(t).width,chipW=tw+72,chipH=68,cx=(W-chipW)/2,cy=PY+PH-92;
+  x.fillStyle=INK;rrect(x,cx,cy+6,chipW,chipH,34);x.fill();
+  x.fillStyle=LIME;rrect(x,cx,cy,chipW,chipH,34);x.fill();
+  x.strokeStyle=INK;x.lineWidth=5;rrect(x,cx,cy,chipW,chipH,34);x.stroke();
+  x.fillStyle=INK;x.textAlign='center';x.fillText(t,W/2,cy+45);x.textAlign='left';
+ }
+ // 3) 본문 화이트 카드
+ const CX=60,CY=850,CW=W-CX*2,CH=820,CR=48;
+ x.fillStyle=INK;rrect(x,CX,CY+12,CW,CH,CR);x.fill();
+ x.fillStyle=WHITE;rrect(x,CX,CY,CW,CH,CR);x.fill();
+ x.strokeStyle=INK;x.lineWidth=7;rrect(x,CX,CY,CW,CH,CR);x.stroke();
+ const IX=CX+58,IW=CW-116;
+ const q=isP?((s.prompts||[])[0]||'Photo Journal'):s.q;
+ x.font=`900 52px ${FP}`;
+ const qLines=wrapLines(x,q,IW,3);
+ // 교정 하이라이트 한 줄 (라임 마커)
+ const tk=s.takes[s.takes.length-1]||{},A=aiOf(tk);
+ let corrected='',fixes=[];
+ if(A&&A.corrected){corrected=A.corrected;fixes=(A.items||[]).map(i=>i.fix||'')}
+ else{
+  const r=correctText(tk.text||'',tk.segments);corrected=r.plain||'';
+  r.sents.forEach(z=>z.forEach(y=>{if(y.mark)fixes.push(y.t)}));
+  try{koMixParts(tk.text||'').forEach(p=>{if(p&&p.en)fixes.push(p.en)})}catch(e){}
+ }
+ const cs=cakeSents(corrected);
+ let line=cs[0]||corrected||'(받아쓰기 없음)';
+ if(fixes.length){const hit=cs.find(s=>fixes.some(f=>{const t=String(f||'').toLowerCase().replace(/[.,!?]$/,'');return t&&s.toLowerCase().includes(t)}));if(hit)line=hit}
+ const ranges=hlRanges(line,fixes);
+ const qLH=64,hLH=56,hlRows=[];
+ {
+  x.font=`800 40px ${F}`;
+  const parts=(line.match(/\s+|[^\s]+/g)||[]);let cx=0,cur=[],ci=0;
+  const endRow=()=>{if(cur.length){hlRows.push(cur);cur=[]}cx=0};
+  for(const p of parts){
+   const a=ci,b=ci+p.length;ci=b;
+   if(/^\s+$/.test(p)){const sp=x.measureText(p).width;if(cx+sp>IW&&cur.length){endRow();continue}if(cur.length)cur.push({sp:true,w:sp});cx+=sp;continue}
+   const ww=x.measureText(p).width;
+   if(cx+ww>IW&&cur.length){endRow();if(hlRows.length>=2)break}
+   cur.push({p,w:ww,hit:ranges.some(r=>a<r.e&&b>r.s)});cx+=ww;
+  }
+  if(cur.length&&hlRows.length<2)hlRows.push(cur);
+ }
+ // 본문 그룹을 카드 안 가운데에
+ const groupH=26+34+qLines.length*qLH+30+hlRows.length*hLH;
+ let gy=CY+(CH-groupH)/2;
+ x.font=`800 26px ${FP}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S QUESTION",IX,gy+26,4);
+ x.textAlign='right';x.font=`800 24px ${F}`;x.fillStyle=MUTE;x.fillText(`${d.getMonth()+1}월 ${d.getDate()}일`,CX+CW-56,gy+26);x.textAlign='left';
+ gy+=26+34;
+ x.font=`900 52px ${FP}`;x.fillStyle=INK;
+ qLines.forEach((l,i)=>x.fillText(l,IX,gy+48+i*qLH));
+ gy+=qLines.length*qLH+30;
+ hlRows.forEach((row,ri)=>{
+  const by=gy+42+ri*hLH;
+  let run=null;
+  const flush=()=>{if(run){x.fillStyle=LIME;rrect(x,run.x0-5,by-38,run.x1-run.x0+10,50,10);x.fill();x.strokeStyle=INK;x.lineWidth=2.5;rrect(x,run.x0-5,by-38,run.x1-run.x0+10,50,10);x.stroke();run=null}};
+  let cx=IX;x.font=`800 40px ${F}`;
+  row.forEach(t=>{
+   if(t.sp){if(run)run.x1=cx+t.w;cx+=t.w;return}
+   const ww=t.w||x.measureText(t.p).width;
+   if(t.hit){if(!run)run={x0:cx,x1:cx+ww};else run.x1=cx+ww}else flush();
+   cx+=ww;
+  });
+  flush();
+  cx=IX;x.fillStyle=INK;x.font=`800 40px ${F}`;
+  row.forEach(t=>{if(t.sp){cx+=t.w;return}x.fillText(t.p,cx,by);cx+=t.w});
+ });
+ // 4) 바닥: TalkyGrow Daily 배지 + 태그라인
+ try{
+  const ic=await loadImg('assets/brand/icon-carrot-eq.png');
+  x.font=`900 44px ${F}`;const label='TalkyGrow Daily',tw=x.measureText(label).width;
+  const ih=64,iw=ih*ic.width/ic.height,pw=iw+tw+76,ph=82,px=(W-pw)/2,py=1712;
+  x.fillStyle=INK;rrect(x,px,py+7,pw,ph,24);x.fill();
+  x.fillStyle=WHITE;rrect(x,px,py,pw,ph,24);x.fill();
+  x.strokeStyle=INK;x.lineWidth=5;rrect(x,px,py,pw,ph,24);x.stroke();
+  x.drawImage(ic,px+20,py+(ph-ih)/2,iw,ih);
+  const tx0=px+20+iw+16,ty=py+ph/2+16;
+  x.textAlign='left';x.fillStyle=INK;x.fillText('Talky',tx0,ty);
+  const tkW=x.measureText('Talky').width;
+  x.lineJoin='round';x.lineWidth=6;x.strokeStyle=INK;x.strokeText('Grow',tx0+tkW,ty);
+  x.fillStyle=LIME;x.fillText('Grow',tx0+tkW,ty);
+  const gw=x.measureText('Grow').width;
+  x.fillStyle=INK;x.fillText(' Daily',tx0+tkW+gw,ty);
+ }catch(e){}
+ x.textAlign='left';x.font=`800 26px ${FP}`;x.fillStyle=MUTE;
+ {const t='TALK MORE, GROW MORE.',sp=4;let total=0;for(const ch of t)total+=x.measureText(ch).width+sp;total-=sp;let sx=(W-total)/2;for(const ch of t){x.fillText(ch,sx,1870);sx+=x.measureText(ch).width+sp}}
+ return c;
+}
+async function makeTalkCard(s){const c=await drawTalkCard(s);return new Promise(r=>c.toBlob(r,'image/png'))}
+// v203: 스토리 카드 미리보기 · PNG 저장 · 모바일 공유
+let lastStory=null,lastStoryUrl=null,lastStoryFile=null;
+function storyDownload(){
+ if(!lastStory||!lastStoryUrl)return;
+ const a=document.createElement('a');a.href=lastStoryUrl;a.download=lastStory.name;document.body.append(a);a.click();a.remove();
+ toast('인스타 스토리 카드를 저장했어요');
+}
+function openStoryPreview(blob,name,autoSave){
+ if(lastStoryUrl)URL.revokeObjectURL(lastStoryUrl);
+ lastStory={blob,name};lastStoryUrl=URL.createObjectURL(blob);
+ lastStoryFile=null;try{lastStoryFile=new File([blob],name,{type:'image/png'})}catch(e){}
+ const img=$('#storyImg');if(img)img.src=lastStoryUrl;
+ const info=$('#storyInfo');if(info)info.textContent=`${name} · 1080×1920 · 인스타 스토리(9:16)`;
+ const sh=$('#storyShare');const shareOk=!!(lastStoryFile&&navigator.canShare&&navigator.canShare({files:[lastStoryFile]}));
+ if(sh)sh.hidden=!shareOk;
+ const dlg=$('#storyDlg');if(dlg){if(dlg.showModal){if(!dlg.open)dlg.showModal()}else dlg.setAttribute('open','')}
+ if(autoSave)storyDownload();
+}
+$('#storySave').onclick=storyDownload;
+$('#storyShare').onclick=async()=>{
+ if(!lastStoryFile)return;
+ if(navigator.canShare&&navigator.canShare({files:[lastStoryFile]})){try{await navigator.share({files:[lastStoryFile],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어요 · PNG 저장을 눌러 줘')}}
+ else storyDownload();
+};
 $('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.contains('busy'))return;b.classList.add('busy');
- try{const blob=await makeTalkCard(ds),name=`talkygrow-${ds.date}.png`,file=new File([blob],name,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:'TalkyGrow Daily'});return}catch(er){if(er.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('말하기 카드를 저장했어요')}
- catch(er){toast('카드를 만들지 못했어요')}finally{b.classList.remove('busy')}};
+ try{
+  const blob=await makeTalkCard(ds),name=`talkygrow-story-${ds.date}.png`;
+  const file=new File([blob],name,{type:'image/png'});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches);
+  openStoryPreview(blob,name,!canShare);
+  if(canShare){try{await navigator.share({files:[file],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어요 · PNG 저장을 눌러 줘')}}
+ }catch(er){toast('카드를 만들지 못했어요')}finally{b.classList.remove('busy')}};
 
 
 // ================= 서버 AI 교정 (수정 요청 06 3장) =================
@@ -8716,7 +8931,7 @@ function renderSrEntry(){
  // v134: 0/5 분수 배지 없이 — 0장은 남겨봐, 1장 이상은 완료 + 더 올리고 싶을 때만 5장까지
  // v161: 시리얼로그는 올린 뒤 24시간 동안만 유효 — 남은 시간을 한 줄로 살짝 보여 준다
  const left=soon?srLeftLabel(srStamp(soon)):'';
- const sub=n<=0?'진짜 내 일상을 영어로 짧게 남기는 기록 · 15초부터 30초까지':day>=SR_MAX?`오늘 5스푼 완식 · 오늘 ${SR_MAX}장 모두 올렸어 · ${left}`:`오늘 ${day}스푼 부었어 · 친구 피드에 24시간 · ${left}`;
+ const sub=n<=0?'오늘의 순간을 영어로 남겨':day>=SR_MAX?`오늘 5스푼 완식 · ${left}`:`오늘 ${day}스푼 부었어 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
  if(srDrafts.length)tx.append(mk('span','sre-draft','임시저장 '+srDrafts.length+'장'));
@@ -9731,8 +9946,8 @@ function renderDayPick(sel){
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
- const txt=`같은 질문 멤버 답변 ${n}개 보기`;
- b.textContent=txt; chip.setAttribute('aria-label',txt);
+ const txt=`멤버 답변 ${n}개 보기`;
+ b.textContent=txt; chip.setAttribute('aria-label',`같은 질문 멤버 답변 ${n}개 보기`);
 }
 // v139: 오늘 데일리 말하기(질문 답변)를 인증 완료했는지 — 멤버 답변은 오늘 내가 먼저 말해야 열린다
 const todayDailyDone=()=>sessions.some(s=>s.date===todayKey()&&s.takes&&s.takes.length&&!s.noCert&&s.kind!=='seereal'&&s.kind!=='photo');
@@ -10096,6 +10311,37 @@ setInterval(()=>{
 document.querySelectorAll('[data-x]').forEach(b=>{ b.onclick=()=>{ const d=document.getElementById(b.dataset.x); if(!d)return; if(d.close)d.close(); else d.removeAttribute('open') } });
 
 renderPacks();route();
+// ================= v203: 시그니처 온보딩 첫 화면 =================
+function showOnboarding(){
+ const el=$('#onboarding');if(!el)return;
+ const d=$('#onbDate');if(d){const n=new Date();d.textContent=n.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()}
+ el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden';
+}
+function hideOnboarding(mark){
+ if(mark!==false){st.onboardingSeen=true;saveSt()}
+ const el=$('#onboarding');if(el)el.hidden=true;
+ const busy=!$('#session').hidden||!$('#review').hidden||!$('#saved').hidden||!$('#done').hidden||!$('#memPage').hidden;
+ if(!busy)document.body.style.overflow='';
+}
+function onboardingState(){
+ const el=$('#onboarding');if(!el)return {open:false};
+ const b=el.querySelector('.onb-bun img'),cta=$('#onbStart'),sec=$('#onbLogin'),head=$('#onbHead'),sub=el.querySelector('.onb-sub'),pill=el.querySelector('.onb-pill');
+ const r=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {x:Math.round(q.x),y:Math.round(q.y),w:Math.round(q.width),h:Math.round(q.height)}};
+ return {open:!el.hidden,seen:!!st.onboardingSeen,headline:head?head.innerText.replace(/\s+/g,' ').trim():'',sub:sub?sub.textContent:'',pill:pill?pill.textContent:'',cta:cta?cta.textContent.trim():'',secondary:sec?sec.textContent.trim():'',hero:b?b.getAttribute('src'):'',heroLoaded:!!(b&&b.complete&&b.naturalWidth>0),rect:r(el.querySelector('.onb-wrap')),ctaRect:r(cta),heroRect:r(b),overflow:document.documentElement.scrollWidth-innerWidth,overflowY:el.scrollHeight-el.clientHeight};
+}
+function onboardingStart(){
+ hideOnboarding(true);
+ if(typeof tab!=='undefined'&&tab!=='home')go('home');
+ setTimeout(()=>{try{pmode='q';if(recSel!==todayKey())pickDay(todayKey())}catch(e){}startFlow(false)},80);
+}
+function onboardingLogin(){
+ hideOnboarding(true);
+ if(typeof tab!=='undefined'&&tab!=='home')go('home');
+ try{if(window.TGAUTH&&TGAUTH.ready&&TGAUTH.ready())TGAUTH.openSheet()}catch(e){}
+}
+{const a=$('#onbStart'),b=$('#onbLogin'),r=$('#onbReplay');if(a)a.onclick=onboardingStart;if(b)b.onclick=onboardingLogin;if(r)r.onclick=()=>showOnboarding();
+ if(/[?&]onboarding=1\b/.test(location.search))showOnboarding();
+ else if(!st.onboardingSeen&&!DEBUG)showOnboarding();}
 if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 보이고, 실제 기록과 다른 저장소를 쓴다
  const T="So for me the best part of my week is the weekend because I can relax and spend time with my friends. For example last Saturday we went hiking and it was so much fun. That's why I love weekends";
  const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(20,0,0,0);return d};
@@ -10105,6 +10351,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
  const DBG_SR={secs:15,mode:15,text:"I'm going to eat these at a convenience store. This two ramen mix is really good, so next time I totally recommend other people mix them and eat.",corrected:"I'm about to eat these at a convenience store! This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.",translations:[{en:"I'm about to eat these at a convenience store!",ko:"편의점에서 이것들을 먹으려고 해!"},{en:"This two-ramen combo is seriously so good—I totally recommend you try mixing them next time.",ko:"이 두 라면 조합이 진짜 최고야—다음에 꼭 섞어서 먹어보길 강추해."}],items:[{me:"I'm going to eat these",fix:"I'm about to eat these",ko:"바로 먹으려는 순간은 be about to로 말해"},{me:"this two ramen mix",fix:"this two-ramen combo",ko:"두 개를 섞은 조합은 combo"},{me:"I totally recommend other people mix them and eat",fix:"I totally recommend you try mixing them next time",ko:"강추는 I totally recommend you try로 말해"}],phrases:[{en:"combo",ko:"조합",pos:"명사",kind:"단어"},{en:"totally recommend",ko:"강추하다",pos:"동사",kind:"구"}],praise:"라면 두 개를 섞어 먹는 취향을 살려서 아주 자연스럽게 말했어!"};
  const dbgSrTake=ts=>({blob:null,mime:'audio/webm',secs:DBG_SR.secs,text:DBG_SR.text,segments:[],ts:ts||Date.now(),ai:{text:DBG_SR.text,corrected:DBG_SR.corrected,translations:DBG_SR.translations,items:DBG_SR.items,phrases:DBG_SR.phrases,praise:DBG_SR.praise,ts:ts||Date.now()}});
  const dbgSrBlob=async()=>{try{const r=await fetch(DBG_SR_IMG);if(r.ok)return await r.blob()}catch(e){}return new Blob(['x'],{type:'image/webp'})};
+ const v203Vis=e=>{if(!e)return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};
  window.tgDebug={
   streak(n,today=false){const add=[];for(let i=n-(today?1:0);i>=(today?0:1);i--)if(!doneDays().has(key(dayAgo(i))))add.push(fake(i));sessions=[...add,...sessions];renderHome()},
   dropDay(n){const y=key(dayAgo(n));sessions.filter(x=>x.date===y).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==y);st.shop.shieldDays=st.shop.shieldDays.filter(d=>d!==y);saveSt()},
@@ -10515,6 +10762,62 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     toasts:window.__toasts||null
    };
   },
+  // v203 QA: 온보딩 · 홈 다이어트 · 마이크 권한 모달 · 어제 막힌 표현 · 원본 전체 한국어 해석 · 인스타 스토리 카드
+  v203Onboarding(){showOnboarding();return onboardingState()},
+  v203OnboardingClose(){hideOnboarding(true);return onboardingState()},
+  v203OnboardingTap(which='start'){if(which==='login')onboardingLogin();else onboardingStart();return onboardingState()},
+  v203MicDenied(kind='denied'){
+   showMicDenied(kind==='notfound'?'notfound':'denied',null);
+   const d=$('#micDeniedDlg'),card=d.querySelector('.cmod-card'),r=card.getBoundingClientRect();
+   return {open:!d.hidden,title:$('#micDeniedT').textContent,steps:$('#micDeniedSteps').textContent,sub:$('#micDeniedSub').textContent,buttons:[...d.querySelectorAll('.cmbtn')].map(b=>b.textContent.trim()),rect:{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)},overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v203MicDeniedClose(){closeMicDenied();return {open:!$('#micDeniedDlg').hidden}},
+  v203Home(){
+   const t=s=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null};
+   const rc=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}};
+   return {storyStatVis:v203Vis(document.querySelector('#storyStat')),catVis:v203Vis($('#cat')),stateVis:v203Vis($('#sdState')),startNoteVis:v203Vis($('#startNote')),shq:t('#shqChip'),srSub:t('#srEntry .sre-sub'),streak:t('#chipStreak'),carrot:t('#chipCarrot'),bellVis:v203Vis($('#bell')),storyRingVis:v203Vis($('#storyRing')),friendPillVis:v203Vis($('#friendPill')),friendPill:t('#friendPill'),wardrobeVis:v203Vis($('#wardrobeBtn')),tabbarVis:v203Vis(document.querySelector('.tabbar')),hero:rc('#secDay'),startRect:rc('#start'),qtext:t('#qtext'),qtextRect:rc('#qtext'),qtextFs:$('#qtext')?getComputedStyle($('#qtext')).fontSize:null,secDayPad:$('#secDay')?getComputedStyle($('#secDay')).padding:null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v203RecallSeed(text,daysAgo=1){
+   const now=new Date();now.setDate(now.getDate()-(+daysAgo||1));now.setHours(20,0,0,0);
+   const s={id:'v203-recall-'+Date.now(),date:key(now),ts:now.getTime(),qid:0,c:'일상',q:'What did you do yesterday?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:String(text||'Yesterday I go to the cafe and 연차가 많이 남았어.'),segments:[],ts:now.getTime()}]};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
+   return s.id;
+  },
+  v203RecallPrep(text){
+   if(text!=null)this.v203RecallSeed(text,1);
+   this.speaking('prep');
+   return this.v203RecallState();
+  },
+  v203RecallTap(){addRecallKeyword();return this.v203RecallState()},
+  v203RecallState(){
+   const chip=$('#kwRecall'),r=chip?chip.getBoundingClientRect():null;
+   return {cur:recallCur,chipHidden:chip?chip.hidden:null,chipText:chip?(chip.innerText||'').replace(/\s+/g,' ').trim():'',added:chip?chip.classList.contains('added'):null,kw:(cur&&cur.kw||[]).slice(),chipRect:r?{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}:null,kwBoxVis:v203Vis($('#kwBox')),sessionOpen:!$('#session').hidden,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  async v203Done(text){
+   const txt=String(text||'Yesterday I go to the park and I met my friend. It was very fun. The weather was really nice today.');
+   const s={id:'v203-done-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do yesterday?',mode:60,takes:[{blob:this.v201Wav(20),mime:'audio/wav',secs:20,text:txt,segments:[],ts:Date.now()}],target:null};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
+   st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();
+   openDone(s,false);await new Promise(r=>setTimeout(r,600));return this.v203OrigKoState();
+  },
+  v203OrigKo(){setFv('orig');renderOrigKo();return this.v203OrigKoState()},
+  v203OrigKoState(){
+   const box=$('#origKo'),rows=[...document.querySelectorAll('#origKoRows .okrow')],cs=rows[0]?getComputedStyle(rows[0]):null;
+   const r=box?box.getBoundingClientRect():null;
+   return {view:fbView(),doneOpen:!$('#done').hidden,fCorrHidden:$('#fCorr').hidden,dpanesHidden:$('#dpanes').hidden,visible:!!(box&&!box.hidden),title:box?box.querySelector('.okh b').textContent:'',sub:box?box.querySelector('.okh small').textContent:'',rows:rows.map(x=>x.textContent),style:cs?{color:cs.color,fs:cs.fontSize,fw:cs.fontWeight}:null,rect:r?{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}:null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v203SetFv(v='corr'){setFv(v);return this.v203OrigKoState()},
+  async v203StoryCard(open=true){
+   if(!ds)await this.v203Done();
+   const c=await drawTalkCard(ds),dataUrl=c.toDataURL('image/png');
+   const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+   const name=`talkygrow-story-${ds.date}.png`;
+   if(open)openStoryPreview(blob,name,false);
+   await new Promise(r=>setTimeout(r,120));
+   const img=$('#storyImg'),dlg=$('#storyDlg');
+   return {w:c.width,h:c.height,dataUrlLen:dataUrl.length,dataUrlOk:dataUrl.startsWith('data:image/png;base64,')&&dataUrl.length>1000,bytes:blob?blob.size:0,name,previewOpen:!!(dlg&&(dlg.open||!dlg.hidden)),imgLoaded:!!(img&&img.complete&&img.naturalWidth>0),imgNatural:img?[img.naturalWidth,img.naturalHeight]:null,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v203CloseStory(){try{$('#storyDlg').close()}catch(e){}return true},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -14215,6 +14518,84 @@ body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(
  #cakeRows .ckmic svg{width:16px;height:16px}
  .ckshad{font-size:11px;padding:0 8px;height:27px}
 }
+</style>
+<style>
+/* ==========================================================================
+   v203 (2026-12-21): 상용화 패키지 완결 — 시그니처 온보딩 · 홈 다이어트 ·
+   iOS 마이크 권한 안내 · 어제 막힌 표현 재소환 · 원본 전체 한국어 해석 · 인스타 스토리 카드(9:16)
+   팔레트: Warm Cream #FAF5E8 · Cobalt #1E4EE8 · Electric Lime #D7F75B · Ink #111827
+   ========================================================================== */
+
+/* ---- 1) 시그니처 온보딩 첫 화면 ---- */
+#onboarding{position:fixed;inset:0;z-index:70;background:radial-gradient(120% 150% at 80% 0%,#3064EC 0%,#1E4EE8 52%,#1C44BD 100%);overflow-y:auto;display:flex;justify-content:center}
+#onboarding[hidden]{display:none!important}
+.onb-wrap{width:100%;max-width:430px;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 150% at 80% 0%,#3064EC 0%,#1E4EE8 52%,#1C44BD 100%);position:relative}
+.onb-cobalt{flex:1;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 22px 0;color:#fff;position:relative;min-height:0}
+.onb-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.onb-brand{display:inline-flex;align-items:center;gap:7px;font:800 14px/1 var(--disp);letter-spacing:-.01em;color:#fff;white-space:nowrap}
+.onb-brand img{width:24px;height:24px;border-radius:8px;display:block}
+.onb-date{font:800 12px/1 var(--disp);letter-spacing:.08em;color:rgba(255,255,255,.78)}
+.onb-head{margin:26px 0 0;font-family:var(--disp);font-weight:900;font-size:clamp(42px,12.5vw,56px);line-height:.98;letter-spacing:-.045em;text-align:center;color:#fff;text-wrap:balance}
+.onb-lime{color:#D7F75B}
+.onb-bun{margin-top:auto;display:flex;justify-content:center;width:100%;pointer-events:none}
+.onb-bun img{display:block;height:min(38vh,330px);width:auto;max-width:88%;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(6,18,60,.35));margin-bottom:-6px}
+.onb-sheet{position:relative;z-index:1;background:#FAF5E8;border-radius:34px 34px 0 0;padding:24px 22px calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:12px;box-shadow:0 -14px 34px rgba(6,18,60,.22)}
+.onb-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.onb-pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:#D7F75B;border:2px solid #111827;box-shadow:0 2px 0 #111827;font:900 12px/1 var(--disp);letter-spacing:.02em;color:#111827;white-space:nowrap}
+.onb-sub{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;color:#111827;word-break:keep-all}
+.onb-cta{width:100%;min-height:62px;border-radius:999px;border:2.5px solid #111827;background:#1E4EE8;color:#fff;font-size:18px;font-weight:900;letter-spacing:-.02em;box-shadow:0 4px 0 #111827}
+.onb-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #111827}
+.onb-secondary{justify-self:center;min-height:38px;padding:4px 12px;background:none;border:0;font-size:13.5px;font-weight:700;color:#757063;text-decoration:underline;text-underline-offset:3px}
+@media (max-height:700px){.onb-head{margin-top:14px;font-size:40px}.onb-bun img{height:min(33vh,250px)}.onb-sheet{padding-top:20px}}
+
+/* ---- 2) 홈 다이어트: 히어로(오늘의 질문 + 말하기 시작)에 숨 쉴 공간 ---- */
+.prof .storystat{display:none!important}
+.prof .brandtx{align-self:center}
+#secDay #cat{display:none!important}
+#secDay{padding:22px 20px 18px}
+#secDay .sdh{margin-bottom:10px}
+.qcard .qtext{margin:10px 0 4px}
+.qside{margin-top:14px}
+#secDay #start{min-height:60px;font-size:17px}
+#secDay .shq{min-height:46px;padding:12px 2px 0;margin-top:2px;font-size:14px;font-weight:800;color:#4A4131;border-top:1px solid #EFE6D2}
+#secDay .shq .arw{font-size:18px}
+.srentry{margin-top:12px;padding:8px 12px 8px 8px;border-radius:18px}
+.srentry .sre-sub{font-size:11px}
+
+/* ---- 3) iOS Safari 마이크 권한 꺼짐 안내 ---- */
+.micdeny-card{max-width:330px}
+#micDeniedDlg .micdeny-steps{margin-top:10px;padding:9px 10px;border-radius:12px;background:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;color:#111827;font-weight:900;font-size:12.5px;line-height:1.45;word-break:keep-all}
+#micDeniedDlg .micdeny-sub{margin-top:8px;font-weight:700;color:#6B6456;font-size:12px}
+#micDeniedDlg .micdeny-acts{grid-template-columns:1fr 1fr}
+
+/* ---- 4) 어제 막힌 표현 재소환 칩 ---- */
+.kwrecall{display:flex;align-items:center;gap:5px;width:100%;margin:0 0 9px;padding:7px 10px;border-radius:999px;border:1.5px solid #111827;background:#FFF6D9;color:#111827;box-shadow:0 2px 0 #111827;font-size:12px;font-weight:800;line-height:1.3;text-align:left;flex-wrap:wrap;-webkit-tap-highlight-color:transparent}
+.kwrecall[hidden]{display:none!important}
+.kwrecall .kr-k{color:#6B6456;font-weight:700;white-space:nowrap}
+.kwrecall .kr-v{font-weight:900;color:#111827;overflow-wrap:anywhere}
+.kwrecall .kr-go{margin-left:auto;flex:none;color:#1E4EE8;font-weight:900;white-space:nowrap}
+.kwrecall.added{background:#D7F75B}
+.kwrecall.added .kr-go{color:#111827}
+.kwrecall:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+
+/* ---- 5) #done 원본 전체 한국어 해석 ---- */
+#done .origko{margin-top:10px;padding:14px 16px 12px;background:#fff}
+#done .origko[hidden]{display:none!important}
+.origko .okh{display:flex;align-items:baseline;gap:6px;margin:0 0 8px}
+.origko .okh b{font-size:12px;font-weight:900;letter-spacing:.02em;color:#1E4EE8}
+.origko .okh small{font-size:11px;font-weight:700;color:#9A9384}
+.origko .okrows{display:grid;gap:4px}
+.origko .okrow{margin:0;font-size:13px;line-height:1.55;font-weight:500;color:#6B7280;word-break:keep-all;letter-spacing:-.005em}
+.origko .oknum{display:inline-block;margin-right:5px;font-size:11px;font-weight:800;color:#A8A294;font-variant-numeric:tabular-nums}
+
+/* ---- 6) 인스타 스토리 카드(1080×1920) 미리보기 ---- */
+dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow-y:auto;background:#FAF5E8}
+.storydlg .vdh b{font-size:16px}
+.storyprev{display:grid;place-items:center;margin:6px 0 8px;padding:8px;border-radius:18px;background:#F1E8D2;border:1.5px solid #111827}
+.storyprev img{display:block;width:auto;max-width:100%;max-height:min(56vh,calc(100dvh - 255px));border-radius:12px;border:2.5px solid #111827;box-shadow:0 5px 0 #111827;background:#FAF5E8}
+.storyinfo{margin:0 0 10px;text-align:center;font-size:11.5px;font-weight:700;color:#757063;word-break:keep-all}
+.storydlg .rvbtns{margin-top:0}
+.storydlg #storyShare[hidden]{display:none!important}
 </style>
 </body>
 </html>
