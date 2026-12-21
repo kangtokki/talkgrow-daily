@@ -4848,6 +4848,41 @@ function miniPlayer(tk){
   rAudio.play().catch(()=>toast('재생하지 못했어'))};
  w.dataset.s=tk.secs||0;w.append(b,bar,t);return w}
 // v95: 홈에서 오늘 기록을 누르면 내 녹음 + 원문 + 교정 피드백 요약이 바로 이어서 펼쳐진다
+// v195: 달력 날짜 상세·홈 리캡 공용 — 인라인 하이라이트 교정본 + '내 원문' 토글 + 원문→교정 카드
+function attCorrBlock(s,t,opts){
+ opts=opts||{};
+ const out=[],orig=(t.text||'').trim();
+ const minW=s.kind==='seereal'?8:15,wc=((orig.match(/[A-Za-z']+/g)||[]).length),noCert=!!s.noCert||wc<minW;
+ const ai=t.ai||null;
+ let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'',hl=[];
+ if(ai&&Array.isArray(ai.items)){
+  items=ai.items.slice(0,3).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
+  items.forEach(x=>{if(x.fix)hl.push(x.fix)});
+ }else if(!fix&&orig&&!noCert){
+  const r=correctText(orig,t.segments);fix=r.plain||'';
+  items=(r.items||[]).slice(0,2).map(x=>{
+   const full=(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
+   const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+   return {me:x.me,fix:mkp||full,ko:(x.why||[]).join(' · ')};
+  });
+  r.sents.forEach(z=>z.forEach(y=>{if(y.mark)hl.push(y.t)}));
+ }
+ if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'});if(p.en)hl.push(p.en)}});items=items.slice(0,4)}
+ // 내 원문 토글 (기본 접힘 · 받아쓰기 없을 때는 펼침)
+ const od=mk('details','origdet');od.open=noCert;
+ const sm=mk('summary');sm.innerHTML=TGI('pen');sm.append(mk('b',null,' 내 원문'));const th=mk('span','odh','펼쳐 보기 ▾');sm.append(th);
+ od.append(sm,mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));
+ od.addEventListener('toggle',()=>{th.textContent=od.open?'접기 ▴':'펼쳐 보기 ▾'});
+ out.push(od);
+ const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
+ if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 '+(opts.ask||'볼래?')));out.push(f);return out}
+ if(fix){const p=mk('p','corrhl');hlPaint(p,fix,hl);f.append(p)}
+ if(items.length)f.append(bfxList(items));
+ else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
+ if(praise)f.append(mk('p','pr','“'+praise+'”'));
+ out.push(f);
+ return out;
+}
 function recapPanel(s,open){
  const takes=s.takes||[],t=takes[0]||{};
  const box=mk('div','recap');
@@ -4868,22 +4903,8 @@ function recapPanel(s,open){
  body.append(miniPlayer(t));
  const orig=(t.text||'').trim();
  const minW=s.kind==='seereal'?8:15,wc=(orig.match(/[A-Za-z']+/g)||[]).length,noCert=!!s.noCert||wc<minW;
- const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));body.append(o);
  const ai=t.ai||null;
- let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
- if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,3).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);fix=r.plain||'';items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
- if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'})}});items=items.slice(0,4)}
- const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
- if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'))}
- else{
-  if(fix)f.append(mk('p',null,fix));
-  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');
-   if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
-  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
-  if(praise)f.append(mk('p','pr','“'+praise+'”'));
- }
- body.append(f);
+ attCorrBlock(s,t).forEach(n=>body.append(n));
  const cta=mk('div','rcta');
  if(noCert){const retry=mk('button','pri2');retry.innerHTML=TGI('mic');retry.append(' 다시 말하기');retry.onclick=()=>{renderHome();setTimeout(()=>startFlow(false),80)};cta.append(retry)}
  const again=mk('button',noCert?null:'pri2');again.innerHTML=TGI('headphones');again.append(' 다시 듣기');
@@ -4929,21 +4950,7 @@ function dayAttemptBody(s,t,ti,opts={}){
  let statLine=`단어 ${wc} · ${fmt(t.secs||0)}`;
  try{if(orig&&!noCert){const r=coach(orig,t.secs||1,s.mode,s.q,(t.segments||[]));statLine=`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`}}catch(e){}
  const meta=mk('div','att-meta');if(opts.label)meta.append(mk('b',null,opts.label));meta.append(mk('span','csum',statLine));if(opts.onDelete)meta.append(attDelBtn(opts.label||'시도',opts.onDelete));b.append(meta);
- const o=mk('div','blk');o.append(mk('small',null,'내가 말한 문장'),mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));b.append(o);
- const ai=t.ai||null;
- let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'';
- if(ai&&Array.isArray(ai.items))items=ai.items.slice(0,3).map(x=>({me:x.me,fix:x.fix,ko:x.ko}));
- else if(!fix&&orig&&!noCert){const r=correctText(orig,t.segments);fix=r.plain||'';items=(r.items||[]).slice(0,2).map(x=>({me:x.me,fix:(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim(),ko:(x.why||[]).join(' · ')}))}
- if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'})}});items=items.slice(0,4)}
- const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
- if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼까?'))}
- else{
-  if(fix)f.append(mk('p',null,fix));
-  if(items.length){const l=mk('div','fixlist');items.forEach(it=>{const r=mk('div','fx');if(it.me)r.append(mk('s',null,it.me));r.append(mk('b',null,it.fix||''));if(it.ko)r.append(mk('span',null,'· '+it.ko));l.append(r)});f.append(l)}
-  else if(!fix)f.append(mk('p',null,'오늘은 크게 고칠 거 없었어! 내일은 한 문장만 더 길게 말해 봐'));
-  if(praise)f.append(mk('p','pr','“'+praise+'”'));
- }
- b.append(f);
+ attCorrBlock(s,t,{ask:'볼까?'}).forEach(n=>b.append(n));
  const goB=mk('button','att-go');goB.type='button';goB.innerHTML=TGI('pen');goB.append(' 내 답변 보러 가기 ›');
  goB.setAttribute('aria-label',`${opts.label||''} 내 답변 보러 가기`);goB.onclick=()=>openDone(s,false,null,ti);
  b.append(goB);
@@ -5817,7 +5824,7 @@ const cakeAudio=new Audio();cakeAudio.preload='auto';
 function cakeServerOk(){return !!(ttsOn()&&ds&&st.ui&&st.ui.fbUnlocked&&st.ui.fbUnlocked[ds.id])}
 function cakeStop(){cakeState.token++;cakeState.playing=-1;try{speechSynthesis.cancel()}catch(e){}try{cakeAudio.pause()}catch(e){}cakeClear()}
 function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w')];ws.forEach(x=>x.classList.remove('on'));let w=null;for(const x of ws){if(+x.dataset.c<=ci)w=x;else break}if(w)w.classList.add('on')}
-function renderCake(plain){
+function renderCake(plain,phrases){
  cakeStop();const box=$('#cakeRows');if(!box)return;box.textContent='';
  const sents=cakeSents(plain);cakeState.rows=sents;
  if(!sents.length){box.append(mk('p','small ckempty','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));return}
@@ -5825,8 +5832,25 @@ function renderCake(plain){
   const r=mk('div','ckrow');r.dataset.i=i;
   const pb=mk('button','ckplay');pb.type='button';pb.setAttribute('aria-label',`${i+1}번 문장 듣기`);pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   pb.onclick=()=>cakePlay(i,false);
-  const tx=mk('span','cksent');let ci=0;
-  (s.match(/\s+|[^\s]+/g)||[]).forEach(p=>{if(/^\s+$/.test(p))tx.append(document.createTextNode(p));else{const w=mk('span','w');w.textContent=p;w.dataset.c=ci;tx.append(w)}ci+=p.length});
+  // v195: 바뀐 구절은 문장 안에서 인라인 하이라이트(mark.dhl)로 감싼다 — 단어별 재생(.w.on)은 그대로 동작
+  const tx=mk('span','cksent');let ci=0,markEl=null,markEnd=-1;
+  const rs=hlRanges(s,phrases||[]);
+  const wrapW=(t,at)=>{const w=mk('span','w');w.textContent=t;w.dataset.c=at;return w};
+  (s.match(/\s+|[^\s]+/g)||[]).forEach(p=>{
+   const a=ci,b=ci+p.length;ci=b;
+   if(/^\s+$/.test(p)){if(markEl&&a<markEnd)markEl.append(document.createTextNode(p));else{tx.append(document.createTextNode(p));markEl=null}return}
+   // 한 단어 안에서 하이라이트 경계가 갈릴 수 있다 (예: good—I totally → good / —I totally)
+   const cuts=[a,b];
+   rs.forEach(r=>{if(r.s>a&&r.s<b)cuts.push(r.s);if(r.e>a&&r.e<b)cuts.push(r.e)});
+   cuts.sort((x,y)=>x-y);
+   for(let k=0;k<cuts.length-1;k++){
+    const x=cuts[k],y=cuts[k+1];if(y<=x)continue;
+    const part=p.slice(x-a,y-a);
+    const hit=rs.find(r=>x<r.e&&y>r.s);
+    if(hit){if(!markEl){markEl=mk('mark','dhl');tx.append(markEl)}markEl.append(wrapW(part,x));markEnd=Math.max(markEnd,hit.e)}
+    else{tx.append(wrapW(part,x));markEl=null}
+   }
+  });
   const lb=mk('button','ckloop');lb.type='button';lb.setAttribute('aria-pressed',String(cakeState.loop.has(i)));lb.setAttribute('aria-label',`${i+1}번 문장 반복 재생`);lb.title='이 문장만 반복';
   lb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/></svg>';
   lb.onclick=()=>{if(cakeState.loop.has(i)){cakeState.loop.delete(i);lb.setAttribute('aria-pressed','false')}else{cakeState.loop.add(i);lb.setAttribute('aria-pressed','true')}};
@@ -6812,17 +6836,59 @@ function koSeedBtn(p,opts={}){
  b.onclick=()=>{toggleWord({id,en:p.en,ko:p.ko||'',pos:'',kind:'구',ex:p.ex||'',src:'komix'});paint();if(opts.after)opts.after()};
  return b;
 }
+// ================= v195: 교정본 인라인 하이라이트 + 쉬운 전(원문)→후(교정) 비교 =================
+// (renderCake·renderFix·렌더 순서는 위쪽에 있고, 헬퍼는 여기 한곳에 모아 둔다)
+const hlFlat=t=>String(t||'').replace(/\s+/g,' ').trim();
+const hlEdge=s=>String(s||'').replace(/^[\s.,!?~"'“”‘’()\[\]·]+|[\s.,!?~"'“”‘’()\[\]·]+$/g,'');
+// 문장 안에서 바뀐 구절의 글자 범위를 찾는다 (대소문자 무시, 겹침 병합, 앞에서부터 차례대로)
+function hlRanges(sent,phrases){
+ const res=[];const s=hlFlat(sent).toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"');if(!s||!phrases||!phrases.length)return res;
+ let from=0;const out=[];
+ phrases.forEach(p=>{
+  const q=hlFlat(hlEdge(p)).toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"');if(!q)return;
+  let at=s.indexOf(q,from);if(at<0)at=s.indexOf(q);
+  if(at<0)return;out.push({s:at,e:at+q.length});from=at+q.length;
+ });
+ out.sort((a,b)=>a.s-b.s);
+ out.forEach(r=>{const l=res[res.length-1];if(l&&r.s<=l.e)l.e=Math.max(l.e,r.e);else res.push({s:r.s,e:r.e})});
+ return res;
+}
+function hlMark(text){const m=mk('mark','dhl');m.textContent=String(text||'');return m}
+// 컨테이너에 교정본을 인라인 하이라이트와 함께 그린다
+function hlPaint(el,text,phrases){
+ const s=hlFlat(text);el.textContent='';if(!s)return 0;
+ const rs=hlRanges(s,phrases);let at=0;
+ rs.forEach(r=>{if(r.s>at)el.append(document.createTextNode(s.slice(at,r.s)));el.append(hlMark(s.slice(r.s,r.e)));at=r.e});
+ if(at<s.length)el.append(document.createTextNode(s.slice(at)));
+ return rs.length;
+}
+// 원문(취소선) → 교정(하이라이트) 카드 목록
+function bfxList(items){
+ const l=mk('div','fixlist bfxlist');
+ (items||[]).forEach(it=>{
+  if(!it||(!it.me&&!it.fix))return;
+  const c=mk('div','bfx'),row=mk('div','bfxrow'),pair=mk('span','bfpair');
+  if(it.me){const ms=mk('s','bfm');ms.textContent=it.me;row.append(ms)}
+  const ar=mk('span','bfar','→');ar.setAttribute('aria-hidden','true');pair.append(ar);
+  const af=mk('span','bff');af.append(hlMark(it.fix||''));pair.append(af);
+  row.append(pair);c.append(row);
+  if(it.ko)c.append(mk('p','bfxwhy',it.ko));
+  l.append(c);
+ });
+ return l;
+}
 function koMixCard(p){
  const d=mk('div','card fbi kok');
  const me=mk('p','fme');me.append(mk('span','tag me','한국어'),mk('span','ftx',p.ko));
- const co=mk('p','fco');co.append(mk('span','tag co','코치'),mk('b','ftx',p.en));
+ const ar=mk('span','farrow','→');ar.setAttribute('aria-hidden','true');
+ const co=mk('p','fco');const fx=mk('span','ftx');fx.append(hlMark(p.en));co.append(mk('span','tag co','코치'),fx);
  const why=mk('div','fwhy');why.append(mk('p',null,p.why||KO_MIX_WHY));
  if(p.ex)why.append(mk('p','kokex','예 · '+p.ex));
  const act=mk('div','kokact');
  act.append(koSeedBtn(p));
  const say=mk('button','koksay');say.type='button';say.innerHTML=TGI('volume')+' 듣기';say.setAttribute('aria-label',p.en+' 듣기');say.onclick=()=>sayUS(p.en);
  act.append(say);
- d.append(me,co,why,act);
+ d.append(me,ar,co,why,act);
  return d;
 }
 function renderKoCards(L,parts){
@@ -6833,10 +6899,12 @@ function renderFix(text){
  const A=aiOf(tk,text);if(A){renderFixAI(A);return}
  const km=koMixParts(text);
  const c=correctText(text,tk.segments);box.textContent='';
- c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>box.append(y.mark?mk('span','cfix',y.t):document.createTextNode(y.t)))});
+ const hl=[];
+ c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>{if(y.mark){hl.push(y.t);box.append(hlMark(y.t))}else box.append(document.createTextNode(y.t))})});
+ km.forEach(p=>{if(p.en)hl.push(p.en)});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
- renderCake(c.plain||'');
+ renderCake(c.plain||'',hl);
  const L=$('#fbList');L.textContent='';
  if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
  const total=c.items.length+km.length;
@@ -6847,10 +6915,11 @@ function renderFix(text){
  if(km.length&&!c.items.length)$('#fbH').append('막힌 한국어 ',mk('b',null,km.length+'개'),'를 자연스러운 영어로 바꿨어요!');
  else $('#fbH').append('주요 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
  renderKoCards(L,km);
- c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
+ c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),ar=mk('span','farrow','→'),co=mk('p','fco');
+  ar.setAttribute('aria-hidden','true');
   me.append(mk('span','tag me','ME'));me.append(mk('span','ftx',it.me));
-  co.append(mk('span','tag co','코치'));const ctx=mk('span','ftx');it.coach.forEach(y=>ctx.append(y.mark?mk('b',null,y.t):document.createTextNode(y.t)));co.append(ctx);
-  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,co,why);L.append(d)});
+  co.append(mk('span','tag co','코치'));const ctx=mk('span','ftx');it.coach.forEach(y=>ctx.append(y.mark?hlMark(y.t):document.createTextNode(y.t)));co.append(ctx);
+  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,ar,co,why);L.append(d)});
  if(!c.frag&&c.items.length){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
   marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean)
    .map(a=>({a,n:a.split(/\s+/).length,at:sent.indexOf(a)})).filter(x=>x.at>=0);
@@ -6862,12 +6931,15 @@ function renderFix(text){
  if(km.length&&km.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix($('#tx').value)});
 }
 function renderFixAI(A){
- const box=$('#corrText');box.textContent=A.corrected;$('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
- renderCake(A.corrected||'');
+ const box=$('#corrText');
  const tk=ds.takes[ti]||{},text=$('#tx').value;
  const aiKo=(A.items||[]).filter(it=>/[가-힣]/.test(it.me||''));
  const rest=(A.items||[]).filter(it=>!/[가-힣]/.test(it.me||''));
  const parts=aiKo.length?aiKo.map(it=>({ko:it.me,en:it.fix,ex:'',why:it.ko||KO_MIX_WHY,src:'ai'})):koMixParts(text);
+ const hl=[...parts.map(p=>p.en),...rest.map(it=>it.fix)].filter(Boolean);
+ hlPaint(box,A.corrected||'',hl);
+ $('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
+ renderCake(A.corrected||'',hl);
  const L=$('#fbList');L.textContent='';
  const total=rest.length+parts.length;
  if(!total){
@@ -6877,9 +6949,10 @@ function renderFixAI(A){
  if(parts.length&&!rest.length)$('#fbH').append('막힌 한국어 ',mk('b',null,parts.length+'개'),'를 자연스러운 영어로 바꿨어요!');
  else $('#fbH').append('AI 코치 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
  renderKoCards(L,parts);
- rest.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),co=mk('p','fco');
-  me.append(mk('span','tag me','ME'),mk('span','ftx',it.me));co.append(mk('span','tag ai','AI 코치'),mk('b','ftx',it.fix));
-  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,co,why);L.append(d)});
+ rest.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),ar=mk('span','farrow','→'),co=mk('p','fco');
+  ar.setAttribute('aria-hidden','true');
+  me.append(mk('span','tag me','ME'),mk('span','ftx',it.me));co.append(mk('span','tag ai','AI 코치'));const fx=mk('span','ftx');fx.append(hlMark(it.fix));co.append(fx);
+  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,ar,co,why);L.append(d)});
  if(rest.length){const card=blankPractice(rest.map(it=>({sent:A.corrected,ans:it.fix})));if(card)L.append(card)}
  if(!aiKo.length&&parts.length&&parts.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix(text)});
 }
@@ -8964,6 +9037,11 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v193Seed(){const b=document.querySelector('.kokseed');if(!b)return null;b.click();return this.v193FbState()},
   v193Story(){const d=document.querySelector('#storyRing');if(!d)return null;d.click();const v=document.querySelector('#srView'),p=document.querySelector('#srPick');return {srView:!!(v&&v.open),srPick:!!(p&&p.open),viewerAdd:!!(v&&v.open&&v.querySelector('.srvadd')),viewerTitle:(v&&v.querySelector('#srViewT')||{}).textContent||null}},
   v193CloseAll(){document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});closeDone&&closeDone();return true},
+  // v195 QA: AI 피드백 화면(라면 데모 데이터) · 규칙 교정 피드백 · 상태 읽기
+  v195FbAi(){const tk=dbgSrTake(Date.now());const s={id:'v195-fb-ai',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you eat today?',mode:15,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);openDone(s,false);return s.id},
+  v195FbRule(text){const s={id:'v195-fb-rule',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do this week?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:text||"Yesterday I go to the office and I'm very boring. I discuss about it with my friend.",segments:[],ts:Date.now()}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return s.id},
+  v195State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>({txt:r.querySelector('.cksent').innerText,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText)})),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText),cardMarks:[...document.querySelectorAll('#fbList mark.dhl')].map(m=>m.innerText),farrows:document.querySelectorAll('#fbList .farrow').length,head:$('#fbH').innerText,len:$('#corrLen').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v195Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const d=g.querySelector('details.origdet');return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,mks:[...g.querySelectorAll('p.corrhl mark.dhl')].map(m=>m.innerText),bfx:[...g.querySelectorAll('.bfx')].map(x=>x.innerText),detOpen:d?d.open:null,detTxt:d?d.innerText.slice(0,200):null,pr:g.querySelector('.pr')?g.querySelector('.pr').innerText:null,fixlist:(g.querySelector('.fixlist')||{}).innerText||null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v193Archive(){const oldTs=Date.now()-26*3600e3,dk=key(new Date(oldTs));return (async()=>{const blob=await dbgSrBlob();const tk=dbgSrTake(oldTs);const s={id:'v193-arch-1',date:dk,ts:oldTs,kind:'seereal',photo:blob,q:'SeeReal · 오늘의 순간 30초',c:'SeeReal',mode:15,srSrc:'live',srVoice:'ai',prompts:[],words:attWords(tk),noCert:false,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);await new Promise(r=>setTimeout(r,150));const fresh=pruneExpiredSr();const alive=isSrAlive(s),stillIn=sessions.some(x=>x.id===s.id),inFeed=srLogAll().some(c=>c.id===s.id),inToday=srTodayAll().some(x=>x.id===s.id);const all=await idb.all();const inIdb=all.some(x=>x.id===s.id);pickDay(dk);await new Promise(r=>setTimeout(r,500));const sd=$('#secDay'),grp=sd.querySelector('.srgrp');return {dk,fresh,alive,stillIn,inIdb,inFeed,inToday,hasGrp:!!grp,badge:sd?$('#sdState').innerText.trim():null,lb:grp?grp.querySelector('.srg-tx .lb').textContent:null,keep:grp?(grp.querySelector('.srg-keep')||{}).textContent||'':null,img:grp&&grp.querySelector('.srg-solo img')?{blob:/^blob:/.test(grp.querySelector('.srg-solo img').src),nat:grp.querySelector('.srg-solo img').naturalWidth}:null,body:grp?grp.querySelector('.att-body').innerText:null,fixlist:grp?(grp.querySelector('.fixlist')||{}).innerText:null,overflow:document.documentElement.scrollWidth-innerWidth}})()},
   state(){return {sessions:sessions.map(s=>({id:s.id,date:s.date,kind:s.kind||null,takes:(s.takes||[]).length})),today:st.today}},
   revState(){return {rate:revAudio.playbackRate,paused:revAudio.paused,t:revAudio.currentTime,dur:isFinite(revAudio.duration)?revAudio.duration:0,mode:cur&&cur.mode,hintMemo:(cur&&cur.hintMemo)||null,pending:!!(cur&&cur._pending)}},
@@ -12156,6 +12234,38 @@ body:has(#session:not([hidden])) .dbgw{bottom:calc(env(safe-area-inset-bottom) +
 .koksay .tgi{width:15px;height:15px}
 .koksay:active{transform:translateY(1px)}
 @media (max-width:360px){.srprebtns #srBegin{font-size:15.5px;padding:0 14px}}
+</style>
+<style>
+/* ===== v195: 교정본 인라인 하이라이트 + 쉬운 원문→교정 비교 ===== */
+/* 공용 인라인 하이라이트 — 일렉트릭 라임 위 잉크색 굵은 글씨 */
+mark.dhl{background:#E8FF5A;color:#111827;font-weight:900;border-radius:6px;padding:1px 4px;margin:0 -1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:inset 0 0 0 1.5px #B9E72C}
+/* 피드백 화면: Cake 문장 행 안의 하이라이트 (재생 중엔 흰 칩으로 바뀌어 라임 배경 위에서도 또렷) */
+#cakeRows .cksent mark.dhl{font-weight:800}
+.ckrow.on .cksent mark.dhl{background:#fff;box-shadow:inset 0 0 0 1.5px #111827}
+/* 피드백 화면: 원문(취소선) → 교정(하이라이트) 카드 */
+#done .fbi .farrow{display:block;height:12px;line-height:12px;margin:6px 0 0 46px;font-size:14px;font-weight:900;color:#2453D6}
+#done .farrow + .fco{margin-top:4px!important}
+#done .fme .ftx{color:#6B6456;font-weight:600;text-decoration:line-through;text-decoration-color:#B7AE9B;text-decoration-thickness:1.5px}
+#done .fco .ftx{color:#111827}
+#done .fco .ftx mark.dhl{box-shadow:inset 0 0 0 1.5px #111827}
+#done .fbi.kok .fco mark.dhl{background:#fff}
+/* 달력 날짜 상세 · 홈 리캡: 내 원문 토글 + 인라인 하이라이트 교정본 + 원문→교정 카드 */
+.recap details.origdet{border:1.5px solid #EFE6D3;border-radius:12px;background:var(--sunk);padding:0 11px}
+.recap details.origdet summary{display:flex;align-items:center;gap:4px;list-style:none;padding:8px 0;font-size:11px;font-weight:900;color:#565048;cursor:pointer}
+.recap details.origdet summary::-webkit-details-marker{display:none}
+.recap details.origdet summary .tgi{width:13px;height:13px;color:#2453D6}
+.recap details.origdet summary .odh{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--blue)}
+.recap details.origdet p{margin:0 0 10px;font-size:12.5px;line-height:1.62;font-weight:500;color:#565048;word-break:keep-all;overflow-wrap:anywhere}
+.recap .fix p.corrhl{font-size:15px;line-height:1.72;font-weight:700;color:#111827;letter-spacing:-.01em}
+.recap .bfxlist{display:grid;gap:6px;margin-top:6px}
+.recap .bfx{border:1.5px solid #EADFC8;border-radius:12px;background:#FBF7EC;padding:8px 10px}
+.recap .bfxrow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12.5px;line-height:1.5}
+.recap .bfxrow .bfm{color:#8A8271;font-weight:600;text-decoration:line-through;text-decoration-color:#B7AE9B;text-decoration-thickness:1.5px}
+.recap .bfxrow .bfpair{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}
+.recap .bfxrow .bfar{flex:none;color:#2453D6;font-weight:900}
+.recap .bfxrow .bff{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere}
+.recap .bfxwhy{margin:4px 0 0;font-size:11px;line-height:1.45;font-weight:600;color:#6B6456;word-break:keep-all}
+.recap .blk p.pr{margin-top:4px}
 </style>
 </body>
 </html>

@@ -797,3 +797,14 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - `v193Archive` 반환값에 `badge`(`#sdState`) 추가.
 - **검증(로컬 Playwright 390×844, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 가로 넘침 0. `v193Archive` → 12월 20일 상세 배지 `미인증`, `me-ramen.webp`(naturalWidth 720) 표시, 본문에 위 교정문·표현 3개 표시. `v193SrPre` → 시트 사진 720×841. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` 9/9. 라이브: `https://kangtokki.github.io/talkgrow-daily/?debug=1` 390×844 스모크 콘솔·페이지·HTTP 오류 0·넘침 0, 라이브 `sw.js` `tgdaily-v194`, 스크린샷 `downloads/talkgrow-v51-ramen-seereal.png`.
 - `sw.js` `VERSION = 'tgdaily-v194'`.
+---
+
+## v195 (2026-12-21, 은진님 — 교정본 인라인 하이라이트 · 쉬운 원문→교정 비교)
+
+- **교정본 인라인 하이라이트 (`mark.dhl`)**: 바뀐 구절을 교정문 안에서 일렉트릭 라임(`#E8FF5A`) 둥근 칩 + 잉크색(`#111827`) 굵은 글씨로 바로 보이게 했다. 공용 헬퍼 `hlFlat`·`hlEdge`·`hlRanges`·`hlMark`·`hlPaint`·`bfxList`·`attCorrBlock`을 `koMixCard` 위(v195 블록)에 두고 피드백 화면과 달력 상세가 같이 쓴다.
+- **피드백 화면 (`renderFix`·`renderFixAI`·`renderCake`)**: `#cakeRows`의 각 문장 안에서 단어(`.w`)를 `mark.dhl`로 감싼다 — `cakeWord`의 단어별 재생(`.w.on`)과 `▶ 전체 듣기`(`cakePlayAll`)는 그대로 동작하고, 재생 중인 행(`.ckrow.on`)에서는 하이라이트가 흰 칩으로 바뀐다. `#corrText`(sr-only)에도 같은 하이라이트(`<mark class="dhl">`). 하이라이트 구절은 규칙 교정=`c.sents`의 `mark` 조각 + koMix `p.en`, AI=`A.items`의 `fix`(한국어/영어 모두). 한 단어 안에서 경계가 갈리면(예: `good—I`) 토큰을 쪼개 정확한 부분만 칠한다.
+- **쉬운 원문→교정 카드**: 피드백 `#fbList`의 `.fbi` 카드(규칙·AI·koMix)는 `ME/한국어 [취소선 원문]` →(`.farrow`) `코치/AI 코치 [라임 하이라이트 교정]` + 1~2줄 이유(`.fwhy`)로 통일. koMix의 `당근밭에 심기`·`듣기` 버튼과 `.fbi.kok` 구조는 유지.
+- **달력 날짜 상세·홈 리캡 (`dayAttemptBody`·`recapPanel` → `attCorrBlock`)**: `내 원문` 접기/펼치기 토글(`details.origdet`, 받아쓰기 없을 때만 펼침) 아래, 교정본 전문을 `p.corrhl` 15px로 크게 보여 주고 바뀐 곳에 인라인 하이라이트. 기존의 떠 있던 `.fx` 줄은 `.bfx` 카드(원문 취소선 → 교정 하이라이트 + 짧은 이유)로 바꿨고 `.fixlist` 클래스는 유지(디버그 훅 호환). `me-ramen`(`v193Archive`) AI 데모·규칙 교정·koMix 모두 같은 렌더.
+- **?debug=1 QA 훅**: `v195FbAi()`(라면 AI 교정 피드백 열기) · `v195FbRule(text)`(규칙 교정 피드백) · `v195State()` · `v195Cal()`.
+- **검증(로컬 Playwright 390×844, ?debug=1)**: 콘솔·페이지·HTTP 오류 0, 가로 넘침 0. `v193Archive` 달력 상세에서 교정문 하이라이트 3곳(`I'm about to eat these`·`This two-ramen combo`·`I totally recommend you try mixing them next time`)과 원문→교정 카드 3장, `내 원문` 토글 열고 닫힘. AI 피드백 화면(라면) `#cakeRows` 하이라이트 3곳 + 카드 3장, 단어별 재생 `.w.on`이 `mark.dhl` 안에서 동작. koMix(`v193Fb`) “I have a lot of vacation days left” 카드·케이크 행 하이라이트, `v193Seed`로 당근밭 심기 정상. 규칙 교정(`Yesterday I go ... I'm very boring. I discuss about ...`) 하이라이트 `Yesterday I went`·`I'm very bored`·`discuss`. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` 9/9.
+- `sw.js` `VERSION = 'tgdaily-v195'`.
