@@ -919,7 +919,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
   <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b></div>
-  <div class="wchip" id="wChip" aria-label="지금 0단어 · 목표 25단어"><b id="wCur">0</b><span id="wTot"> / 25 단어</span></div>
+  <div class="wring" id="wChip" role="img" aria-label="지금 0단어 · 목표 25단어">
+   <svg class="wring-svg" viewBox="0 0 48 48" aria-hidden="true"><circle class="wring-trk" cx="24" cy="24" r="18"/><circle class="wring-arc" id="wArc" cx="24" cy="24" r="18"/></svg>
+   <b class="wring-num" id="wCur">0</b>
+   <span class="wring-goal" id="wTot">/25</span>
+   <svg class="wring-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6 9.8 17.8 19.4 7.2"/></svg>
+   <span class="wring-plus" id="wPlus">25+</span>
+  </div>
  </div>
  <div class="kwbox" id="kwBox" hidden>
   <button type="button" class="kwrecall" id="kwRecall" hidden></button>
@@ -10872,9 +10878,18 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const chip=$('#wChip'),pill=$('#tPill'),im=$('#evaBun'),S=$('#session');
    const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
    const cs=chip?getComputedStyle(chip):null;
-   return {target:WORD_TARGET,words:evaWords(),text:chip?chip.textContent:null,cls:chip?chip.className:null,done:!!(chip&&chip.classList.contains('done')),chipBox:B(chip),pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,color:cs.color,border:cs.borderTopColor,font:cs.fontSize}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
+   const done=!!(chip&&chip.classList.contains('done'));
+   return {target:WORD_TARGET,words:evaWords(),text:done?('✓ '+WORD_TARGET+'+'):(($('#wCur')?$('#wCur').textContent:'')+' /'+WORD_TARGET),cls:chip?chip.className:null,done,chipBox:B(chip),pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,color:cs.color,shadow:cs.boxShadow,radius:cs.borderRadius}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
   },
   v207Target(){return WORD_TARGET},
+  // v208 QA: 원형 링 게이지 — 아크 비율(stroke-dashoffset)·달성 스티커·"25+" 필·박스
+  v208State(){
+   const chip=$('#wChip'),arc=$('#wArc'),trk=chip?chip.querySelector('.wring-trk'):null,pill=$('#tPill'),im=$('#evaBun'),S=$('#session'),plus=$('#wPlus'),chk=chip?chip.querySelector('.wring-chk'):null,num=$('#wCur'),goal=$('#wTot');
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x*10)/10,y:Math.round(r.y*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,b:Math.round(r.bottom*10)/10,r:Math.round(r.right*10)/10}};
+   const cs=chip?getComputedStyle(chip):null,acs=arc?getComputedStyle(arc):null,pcs=plus?getComputedStyle(plus):null,kcs=chk?getComputedStyle(chk):null;
+   const done=!!(chip&&chip.classList.contains('done'));
+   return {target:WORD_TARGET,words:evaWords(),done,cls:chip?chip.className:null,num:num?num.textContent:null,goal:goal?goal.textContent:null,plus:plus?plus.textContent:null,plusDisplay:pcs?pcs.display:null,chkDisplay:kcs?kcs.display:null,arcOffset:arc?+parseFloat(arc.style.strokeDashoffset||'0').toFixed(2):null,arcColor:acs?acs.stroke:null,trkColor:trk?getComputedStyle(trk).stroke:null,chipBox:B(chip),plusBox:pcs&&pcs.display!=='none'?B(plus):null,chkBox:kcs&&kcs.display!=='none'?B(chk):null,pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,shadow:cs.boxShadow,radius:cs.borderRadius}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -11192,17 +11207,27 @@ function evaPaint(st,bump){
  // v205: 행복지수 미터(#happyMeter) 제거 — 표정(eva-1..4)만 단어 수에 따라 바뀐다
  const im=$('#evaBun');if(im){const src=EVA_SRC[st];if(im.getAttribute('src')!==src)im.setAttribute('src',src)}
 }
-// v207: 토끼 오른쪽 옆 실시간 단어 수 칩 — 목표 전 "12 / 25 단어"(반투명 유리) → 달성 시 "✓ 25+"(네온 라임 + 팝)
+// v208 (1안 PRO): 토끼 오른쪽 옆 실시간 단어 수 원형 링 게이지 — 목표 전 유리 원 + 라임 아크 "12 /25" → 달성 시 라임 스티커 ✓ + "25+" 필
+const WRING_R=18, WRING_C=2*Math.PI*WRING_R; // SVG viewBox 48 기준 반지름 18의 둘레(≈113.1)
 let wChipN=-1,wChipHit=false;
 function wordChipSync(w){
  const chip=$('#wChip');if(!chip)return;
  w=Math.max(0,Math.round(+w||0));
  const hit=w>=WORD_TARGET;
- if(hit!==wChipHit){wChipHit=hit;chip.classList.toggle('done',hit);if(hit){chip.classList.remove('pop');void chip.offsetWidth;chip.classList.add('pop')}else chip.classList.remove('pop')}
- if(hit){if(wChipN!=='hit'){wChipN='hit';chip.textContent='✓ '+WORD_TARGET+'+';chip.setAttribute('aria-label','목표 달성 · '+WORD_TARGET+'단어 이상 말했어')}}
- else if(w!==wChipN){wChipN=w;chip.innerHTML='<b>'+w+'</b><span> / '+WORD_TARGET+' 단어</span>';chip.setAttribute('aria-label','지금 '+w+'단어 · 목표 '+WORD_TARGET+'단어')}
+ if(hit!==wChipHit){
+  wChipHit=hit;chip.classList.toggle('done',hit);
+  if(hit){chip.classList.remove('bump','pop');void chip.offsetWidth;chip.classList.add('pop')}else chip.classList.remove('pop')
+ }
+ if(hit){if(wChipN!=='hit'){wChipN='hit';chip.setAttribute('aria-label','목표 달성 · '+WORD_TARGET+'단어 이상 말했어')}return}
+ const arc=$('#wArc'),cur=$('#wCur');
+ if(arc)arc.style.strokeDashoffset=(WRING_C*(1-Math.min(1,w/WORD_TARGET))).toFixed(2);
+ if(w!==wChipN){
+  if(cur)cur.textContent=String(w);
+  if(wChipN>=0){chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump')}
+  wChipN=w;chip.setAttribute('aria-label','지금 '+w+'단어 · 목표 '+WORD_TARGET+'단어');
+ }
 }
-function evaReset(){evaStage=0;evaPaint(0,false);wChipHit=null;wChipN=-1;wordChipSync(0)}
+function evaReset(){evaStage=0;evaPaint(0,false);wChipHit=null;wChipN=-1;const c=$('#wChip');if(c)c.classList.remove('bump','pop');wordChipSync(0)}
 function evaSync(el){
  const w=evaWords();
  wordChipSync(w);
@@ -11210,8 +11235,8 @@ function evaSync(el){
  if(st!==evaStage){evaStage=st;evaPaint(st,true)}
  return st;
 }
-// v207: 안내 문구도 WORD_TARGET 하나만 바꾸면 따라오게 — 25단어 인증 컷 문구 초기화
-{const wt=$('#wordCutT'),ws=$('#wordCutSub');if(wt)wt.innerHTML='조금만 더!<br>최소 '+WORD_TARGET+'단어 이상 말해야 오늘 인증이 돼';if(ws)ws.textContent='지금 0단어 · '+WORD_TARGET+'단어부터 인증';wordChipSync(0)}
+// v207: 안내 문구도 WORD_TARGET 하나만 바꾸면 따라오게 — 25단어 인증 컷 문구 초기화 (v208: 링의 "/25"·"25+" 도 같이)
+{const wt=$('#wordCutT'),ws=$('#wordCutSub');if(wt)wt.innerHTML='조금만 더!<br>최소 '+WORD_TARGET+'단어 이상 말해야 오늘 인증이 돼';if(ws)ws.textContent='지금 0단어 · '+WORD_TARGET+'단어부터 인증';const wg=$('#wTot'),wp=$('#wPlus');if(wg)wg.textContent='/'+WORD_TARGET;if(wp)wp.textContent=WORD_TARGET+'+';wordChipSync(0)}
 function hideSilHint(){const e=$('#silHint');if(e)e.hidden=true;silHintOn=false;if(silHintT){clearTimeout(silHintT);silHintT=null}}
 function showSilHint(){
  if(silHintOn||silPause||phase!=='rec')return;
@@ -14663,7 +14688,7 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 <style>
 /* ==========================================================================
    v207 (2026-12-22, 은진님 IMG_0962) — ① 타이머 알약을 토끼 턱 아래로 끌어올려 목·칼라 끝선을 뒤에 숨김
-   ② 토끼 오른쪽 옆 실시간 단어 수 칩 (목표 25 — JS WORD_TARGET 하나로 관리)
+   ② 토끼 오른쪽 옆 실시간 단어 수 원형 링 게이지 (v208 1안 PRO — 목표 25, JS WORD_TARGET 하나로 관리)
    팔레트: Cobalt #1E4EE8 · Electric Lime #C8FF00 · Ink #111827
    ========================================================================== */
 /* 1) 목선 가림: 알약 위쪽을 이미지 y=1300/1479(턱 바로 아래)에 맞춘다 — 첫 번째 알약 꼭대기(y≈1294)보다 위로 올라가면 턱·볼터치를 가리므로 금지 */
@@ -14671,17 +14696,36 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 #session.thinking .tfig{height:calc(var(--rh) + 22px)}
 #session .tpill{top:calc(var(--rh) * .879)}
 #session.thinking .tpill{top:calc(var(--rh) * .879)}
-/* 2) 실시간 단어 수 칩: 오른쪽 음파 아래·오른쪽 목 옆 여백에 떠 있는 반투명 유리 알약 */
-#session .wchip{position:absolute;right:-14px;top:calc(var(--rh) * .879 - 40px);z-index:4;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.44);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:800 10.5px/1 Pretendard,sans-serif;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(8,22,68,.35);box-shadow:0 2px 8px rgba(8,22,68,.20);pointer-events:none;box-sizing:border-box;transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,text-shadow .22s ease}
-#session .wchip b{font:900 13px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:-.03em;margin-right:3px}
-#session .wchip span{opacity:.95}
-#session .wchip.done{background:#C8FF00;border-color:#111827;color:#111827;text-shadow:none;box-shadow:0 2px 0 #111827,0 0 16px rgba(200,255,0,.5);font:900 12px/1 Pretendard,sans-serif;letter-spacing:-.01em}
-#session .wchip.done.pop{animation:wChipPop .36s cubic-bezier(.34,1.56,.64,1) both}
+/* 2) v208 (1안 PRO): 실시간 단어 수 원형 링 게이지 — v207 의 반투명 알약(#wChip)을 전면 교체
+   · 위치: 토끼 오른쪽 볼 옆, 오른쪽 네온 음파(.teq.r)의 가로 중심선과 수직 정렬. 타이머(#tPill) 위 12px, 바깥 글로우/하단 필까지 타이머와 겹치지 않음
+   · 진행 중(0~24): 반투명 유리 원(rgba(17,24,39,.42)+blur) + 흰 테두리 1px / 트랙 rgba(255,255,255,.22) 위로 네온 라임 #BDF500 아크(min(1, N/25), 12시 시작, round cap) / 중앙 "12" + "/25"
+   · 달성(25+): 네온 라임 #BDF500 솔리드 스티커 원(#111827 3.2px 인셋 테두리 + 0 3px 0 하드 섀도우 + 라임 글로우) + 체크 ✓ + 하단 "25+" 다크 필 */
+#session .wring{position:absolute;right:calc(50% - var(--rw)/2 - 54.5px);top:calc(var(--rh) * .879 - 60px);width:48px;height:48px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:rgba(17,24,39,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 3px 10px rgba(8,22,68,.28);pointer-events:none;box-sizing:border-box;transition:background .22s ease,box-shadow .22s ease}
+#session .wring-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transform:rotate(-90deg);transform-origin:50% 50%;pointer-events:none}
+#session .wring-trk,#session .wring-arc{fill:none;stroke-width:4.2;stroke-linecap:round}
+#session .wring-trk{stroke:rgba(255,255,255,.22)}
+#session .wring-arc{stroke:#BDF500;stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset .28s cubic-bezier(.3,1,.5,1)}
+#session .wring-num{position:relative;z-index:1;font:800 15.5px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.03em;font-variant-numeric:normal;color:#fff;text-shadow:0 1px 2px rgba(8,22,68,.35)}
+#session .wring-goal{position:relative;z-index:1;font:800 6.5px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:.01em;font-variant-numeric:normal;color:rgba(255,255,255,.72)}
+#session .wring-chk{display:none}
+#session .wring-plus{display:none}
+#session .wring.done{background:#BDF500;box-shadow:inset 0 0 0 3.2px #111827,0 3px 0 #111827,0 0 0 6px rgba(189,245,0,.22),0 0 16px 5px rgba(189,245,0,.30)}
+#session .wring.done .wring-svg,#session .wring.done .wring-num,#session .wring.done .wring-goal{display:none}
+#session .wring.done .wring-chk{display:block;position:relative;z-index:1;width:22px;height:22px;margin-top:-3px;overflow:visible}
+#session .wring-chk path{fill:none;stroke:#111827;stroke-width:4.4;stroke-linecap:butt;stroke-linejoin:round}
+#session .wring.done .wring-plus{display:flex;position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);z-index:2;min-width:30px;height:13px;padding:0 4px;border-radius:999px;background:#111827;color:#BDF500;align-items:center;justify-content:center;font:800 7px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:0;font-variant-numeric:normal;box-sizing:border-box}
+#session .wring.bump{animation:wRingBump .2s ease-out both}
+@keyframes wRingBump{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+#session .wring.done.pop{animation:wChipPop .36s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes wChipPop{0%{transform:scale(.76)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
 @media (max-width:360px){
- #session .wchip{height:24px;padding:0 8px;font-size:10px;right:-14px}
- #session .wchip b{font-size:12px;margin-right:2px}
- #session .wchip.done{font-size:11px}
+ #session .wring{width:44px;height:44px;right:calc(50% - var(--rw)/2 - 51px);top:calc(var(--rh) * .879 - 55px)}
+ #session .wring-num{font-size:14.5px}
+ #session .wring.done .wring-chk{width:20px;height:20px}
+}
+@media (max-width:344px){
+ #session .wring{right:calc(50% - var(--rw)/2 - 47.5px);top:calc(var(--rh) * .879 - 54px)}
+ #session .wring.done .wring-plus{min-width:29px;bottom:-4px}
 }
 /* 짧은 화면(360×740 등)에서 생각 화면의 키워드 상자·긴 질문도 넘치지 않게 여백을 조금 줄인다 */
 @media (max-height:760px){
@@ -14692,9 +14736,9 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
  #session .kwbox{margin-top:6px}
  #session .sact{margin-top:4px}
 }
-@media (prefers-reduced-motion:reduce){#session .wchip.done.pop{animation:none!important}}
-/* 사진 시리얼로그 화면(#sph)에서는 토끼·칩을 숨긴다 */
-#session .sph:not([hidden])~.tfig .wchip{display:none!important}
+@media (prefers-reduced-motion:reduce){#session .wring.done.pop,#session .wring.bump{animation:none!important}}
+/* 사진 시리얼로그 화면(#sph)에서는 토끼·링을 숨긴다 */
+#session .sph:not([hidden])~.tfig .wring{display:none!important}
 /* 3) 피드 날짜 고르기 캘린더 #dayPickDlg (IMG_0964): 세로 2단 셀 — 윗줄 날짜 숫자 · 아랫줄 당근/채찍/방패 아이콘(겹치던 흰 숫자 배지 제거) */
 .dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 2px;text-align:center;justify-items:center;align-items:stretch}
 .dpw{font:700 11px/1 inherit;color:#8A91A0;padding:2px 0 5px}
