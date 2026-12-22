@@ -2876,22 +2876,29 @@ button.pressure:active{transform:translateY(1px)}
 .fqmin .mtag+.mtag{margin-left:2px}
 .fh .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- v98 → v210 (IMG_0990): 말하기 종류별 당근 — 비율 바 + 구분선 3열 (3칸 박스·암호 부제 제거) ---------- */
+/* ---------- v98 → v211 (IMG_0991): 말하기 종류별 당근 — 비율 바 + 구분선 3열 + 라벨 아래 미니 보상 칩(당근 아이콘 개수) ---------- */
 .carrotbd{display:grid;gap:14px;padding:16px 16px 14px}
 .carrotbd .cbstack{display:flex;gap:2px;height:10px;border-radius:999px;background:#EFE6D2;overflow:hidden}
 .carrotbd .cbseg{display:block;height:100%;width:0;min-width:6px;border-radius:999px;transition:width .6s cubic-bezier(.25,.8,.3,1)}
 .carrotbd .cbcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.carrotbd .cbt{display:grid;justify-items:center;gap:4px;text-align:center;padding:0 4px;min-width:0}
+/* v211: 4행 그리드(아이콘 22px · 숫자 · 라벨 · 보상 칩) — 세 열의 숫자·라벨·보상 칩 영역이 같은 높이에서 수평 정렬 */
+.carrotbd .cbt{display:grid;justify-items:center;grid-template-rows:22px auto auto minmax(41px,1fr);gap:4px;text-align:center;padding:0 4px;min-width:0}
 .carrotbd .cbt+.cbt{border-left:1px solid #EFE6D2}
-.carrotbd .cbi{display:inline-flex;align-items:center;gap:5px}
+.carrotbd .cbi{display:inline-flex;align-items:center;gap:5px;height:22px}
 .carrotbd .cbdot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(17,24,39,.28)}
 .carrotbd .cbi .e{width:22px;height:22px;display:grid;place-items:center}
 .carrotbd .cbi .e .tgi{font-size:20px}
 .carrotbd .cbi .e img{width:22px;height:22px;object-fit:contain}
 .carrotbd .cbt b{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#111827;font-variant-numeric:tabular-nums}
-.carrotbd .cbt .n{font-size:11.5px;font-weight:800;color:#565048;letter-spacing:-.02em;white-space:nowrap;word-break:keep-all}
+.carrotbd .cbt .n{font-size:11.5px;font-weight:800;color:#565048;letter-spacing:-.02em;white-space:nowrap;word-break:keep-all;line-height:1.25}
+.carrotbd .cbrw{display:grid;justify-items:center;align-content:center;gap:3px;width:100%;min-height:41px;margin-top:1px}
+.carrotbd .cbrc{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;background:#FBF4E4;box-shadow:inset 0 0 0 1px #EFE6D2;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;line-height:1.2;color:#565048;letter-spacing:-.02em;white-space:nowrap}
+.carrotbd .cbrt{white-space:nowrap}
+.carrotbd .cbrcar{display:block;width:13px;height:13px;object-fit:contain;flex:none}
+.carrotbd .cbrp{font-weight:900;color:#B4470F}
 .carrotbd .cbfoot{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding-top:12px;border-top:1px solid #EFE6D2;font-size:11.5px;font-weight:700;color:#6A6252;text-align:center;line-height:1.4}
 .carrotbd .cbfoot .tgi{font-size:13px}
+@media (max-width:360px){.carrotbd .cbrc{font-size:10px;padding:3px 6px;gap:2px}.carrotbd .cbrcar{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.carrotbd .cbseg{transition:none}}
 
 /* ---------- v98: SeeReal 시리얼 토끼 아이콘 ---------- */
@@ -3815,14 +3822,23 @@ function renderCarrotBd(){
  bar.setAttribute('aria-label',`말하기 종류별 당근 비율 — Today's Topic ${b.topic}, 시리얼로그 ${b.seereal}, 추가 콘텐츠 ${b.opic}`);
  const segs=[];
  rows.forEach(([ic,n,v,c])=>{if(v<=0)return;const s=mk('i','cbseg');s.style.background=c;s.style.width='0%';s.dataset.w=(v/total*100).toFixed(2)+'%';s.title=`${n} ${v}개`;bar.append(s);segs.push(s)});
- // 2) 3열 — 박스 대신 얇은 세로 구분선, 열마다 3요소만(점+아이콘 · 굵은 숫자 · 라벨)
+ // 2) 3열 — 박스 대신 얇은 세로 구분선, 열마다 점+아이콘 · 굵은 숫자 · 라벨 + v211 미니 보상 칩(시간/단위 + 실제 당근 아이콘 개수)
+ // v211 (IMG_0991): "이것도 당근으로 갯수 표현해줘 1분 당근하나 2분 당근 두개 추가컨텐츠는 플러스 알파" — 암호 텍스트 없이 당근 아이콘 개수로만
+ const cbCarrot=()=>{const im=new Image();im.className='cbrcar';im.src='assets/calendar/carrot-vivid.png';im.alt='';im.draggable=false;return im};
+ const cbChip=(txt,carrots,suffix,aria)=>{const c=mk('span','cbrc');c.setAttribute('role','img');c.setAttribute('aria-label',aria);if(txt)c.append(mk('span','cbrt',txt));for(let i=0;i<carrots;i++)c.append(cbCarrot());if(suffix)c.append(mk('span','cbrt cbrp',suffix));return c};
+ const rewards=[
+  [cbChip('1분',1,null,'1분 말하면 당근 1개'),cbChip('2분',2,null,'2분 말하면 당근 2개')],
+  [cbChip('1장',1,null,'시리얼로그 1장 올리면 당근 1개')],
+  [cbChip(null,1,'+ α','당근 1개와 상황에 따라 더 받는 추가 보상')],
+ ];
  const cols=mk('div','cbcols');
- rows.forEach(([ic,n,v,c])=>{
+ rows.forEach(([ic,n,v,c],i)=>{
   const t=mk('div','cbt');
   const top=mk('span','cbi'),dot=mk('i','cbdot');dot.style.background=c;
   const e=mk('span','e');if(ic)e.innerHTML=TGI(ic);else{const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';e.append(im)}
   top.append(dot,e);
-  t.append(top,mk('b','cnt',String(v)),mk('span','n',n));
+  const rw=mk('div','cbrw');rewards[i].forEach(ch=>rw.append(ch));
+  t.append(top,mk('b','cnt',String(v)),mk('span','n',n),rw);
   cols.append(t);
  });
  box.append(bar,cols);
@@ -10940,6 +10956,31 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     stack:bar?{h:+bar.getBoundingClientRect().height.toFixed(1),bg:getComputedStyle(bar).backgroundColor,segs:[...bar.querySelectorAll('.cbseg')].map(s=>({w:+s.getBoundingClientRect().width.toFixed(1),bg:getComputedStyle(s).backgroundColor,wi:s.style.width}))}:null,
     cols:cols.map(c=>{const n=c.querySelector('.n'),v=c.querySelector('.cnt');return {n:n?n.textContent:null,v:v?v.textContent:null,cB:B(c),nB:B(n),nOverflow:n?n.scrollWidth-n.clientWidth:null,hasSmall:!!c.querySelector('small'),borderL:getComputedStyle(c).borderLeftWidth,bg:getComputedStyle(c).backgroundColor,h:+c.getBoundingClientRect().height.toFixed(1)}}),
     foot:foot?foot.innerText.replace(/\s+/g,' ').trim():null,
+    overflow:document.documentElement.scrollWidth-innerWidth
+   };
+  },
+  // v211 QA: 말하기 종류별 당근 — 라벨 아래 미니 보상 칩(당근 아이콘 개수) · 3열 수평 정렬 · 넘침/이미지 로드
+  v211State(){
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),r:+r.right.toFixed(1)}};
+   const card=document.querySelector('#carrotBd');
+   const cols=[...document.querySelectorAll('#carrotBd .cbt')];
+   const info=cols.map(col=>{
+    const cnt=col.querySelector('.cnt'),n=col.querySelector('.n'),rw=col.querySelector('.cbrw');
+    const chips=[...col.querySelectorAll('.cbrc')],imgs=[...col.querySelectorAll('.cbrcar')];
+    return {
+     label:n?n.textContent:null,count:cnt?cnt.textContent:null,
+     cntB:B(cnt),labelB:B(n),rwB:B(rw),
+     chips:chips.map(ch=>{const cs=getComputedStyle(ch);return {text:ch.innerText.replace(/\s+/g,' ').trim(),aria:ch.getAttribute('aria-label'),carrots:ch.querySelectorAll('.cbrcar').length,nOverflow:ch.scrollWidth-ch.clientWidth,box:B(ch),bg:cs.backgroundColor,font:cs.fontSize,color:cs.color}}),
+     carrots:imgs.length,allLoaded:imgs.every(im=>im.complete&&im.naturalWidth>0),imgSrc:imgs[0]?imgs[0].getAttribute('src'):null,imgBox:imgs[0]?B(imgs[0]):null,
+     colOverflow:col.scrollWidth-col.clientWidth,rwOverflow:rw?rw.scrollWidth-rw.clientWidth:null,labelOverflow:n?n.scrollWidth-n.clientWidth:null
+    };
+   });
+   const sameY=k=>{const v=info.map(c=>c[k]?c[k].y:null);return v.length>0&&v.every(y=>y!=null&&Math.abs(y-v[0])<=0.6)};
+   return {
+    count:info.length,cols:info,
+    alignCnt:sameY('cntB'),alignLabel:sameY('labelB'),alignRw:sameY('rwB'),
+    gapLabelToRw:info[0]&&info[0].labelB&&info[0].rwB?+(info[0].rwB.y-info[0].labelB.b).toFixed(1):null,
+    cardB:B(card),cardH:card?+card.getBoundingClientRect().height.toFixed(1):null,cardOverflow:card?card.scrollWidth-card.clientWidth:null,
     overflow:document.documentElement.scrollWidth-innerWidth
    };
   },
