@@ -26,7 +26,7 @@
    딱딱한 그림자는 주 버튼과 히어로 카드에만. 모서리: 카드 20, 버튼 14, 칩 999. */
 :root{color-scheme:light;
 --bg:light-dark(#FAF5E8,#0d1326);--surface:light-dark(#ffffff,#18203a);--sunk:light-dark(#F6EFDE,#222b4a);
---ink:light-dark(#111827,#f6f2e6);--mute:light-dark(#757063,#ABA294);--line:light-dark(#EFE6D2,#2e3a5f);
+--ink:light-dark(#111827,#f6f2e6);--mute:light-dark(#5F5A4E,#ABA294);--line:light-dark(#EFE6D2,#2e3a5f);
 --edge:light-dark(#111827,#f6f2e6);--hard:light-dark(#111827,#000000);
 --blue:#2453d6;--blue-d:#173da9;--bluetx:light-dark(#2453d6,#9ab6ff);
 --sun:#f9b43a;--sunlite:light-dark(#fff0cc,#3a3119);--suntx:light-dark(#8a5500,#f9c766);--tomato:#e2462b;
@@ -332,7 +332,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .mgrid .sun{color:light-dark(#d93a2b,#ff8a7a)}.mgrid .sat{color:light-dark(#2a62d6,#8fb0ff)}
 .md{position:relative;height:36px;display:grid;place-items:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;border-radius:12px;padding:0;isolation:isolate}
 .md.out{opacity:.3}.md.fut{opacity:.45;cursor:default}
-.md.done{color:#fff}.md.done::before{content:"";position:absolute;width:30px;height:30px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg));background:var(--carrot);border-radius:46% 54% 50% 50% / 52% 44% 56% 48%;z-index:-1}
+.md.done{color:#111827}.md.done::before{content:"";position:absolute;width:30px;height:30px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg));background:var(--carrot);border-radius:46% 54% 50% 50% / 52% 44% 56% 48%;z-index:-1}
 .md.done:nth-child(3n)::before{--rot:40deg}.md.done:nth-child(3n+1)::before{--rot:-25deg}
 .md.photo img{position:absolute;width:30px;height:30px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;border:2px solid var(--carrot);z-index:-1}.md.photo::before{display:none}.md.photo{text-shadow:0 0 3px rgba(0,0,0,.8)}
 .md.shield{color:var(--bluetx)}.md.shield svg{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);fill:var(--blue);opacity:.16;z-index:-1}
@@ -344,7 +344,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .dstrip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}.dstrip b{font-size:16px;font-weight:900}.dstrip button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sunk)}.dstrip button:disabled{opacity:.3}
 .selday{display:grid;gap:12px}
 .sdh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}.sdh b{font-size:17px;font-weight:900;letter-spacing:-.02em}
-.sdst{font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--mute)}.sdst.ok{background:var(--carrot);color:#fff}
+.sdst{font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--mute)}.sdst.ok{background:var(--carrot);color:#111827}
 .sdleft{margin-left:auto;font-size:13px;font-weight:900;color:var(--carrot-d);font-variant-numeric:tabular-nums;white-space:nowrap}
 .selday .alert{margin:0}
 #todayBox{display:grid;gap:12px}
@@ -649,7 +649,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="card bellbox nbell" id="bellBox" hidden></div>
  <section class="dday" id="ddayBanner" hidden aria-label="시험 D-Day 축하"></section>
  <section class="selday" id="secDay" aria-label="선택한 날">
-  <div class="sdh"><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span><span class="qrow" id="topicRow"><span class="qtag" id="topicLabel">TODAY'S TOPIC</span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></span></div>
+  <div class="sdh"><span class="qrow" id="topicRow"><span class="qtag" id="topicLabel">TODAY'S TOPIC</span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></span><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span></div>
   <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
   <div id="todayBox">
   <div class="pmode" role="group" aria-label="말하기 모드" hidden><button data-pm="q" aria-pressed="true">Today's Topic</button><button data-pm="p" aria-pressed="false">Photo Journal</button></div>
@@ -738,7 +738,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="card pastgot" id="pastGot" hidden></div>
 
   <section class="mysec" id="secCarrot">
-   <div class="sech"><h3>말하기 종류별 당근</h3><small>Today's Topic · 시리얼로그 · 추가 콘텐츠</small></div>
+   <div class="sech"><h3>말하기 종류별 당근</h3><span class="cbtot" id="carrotBdTotal" aria-label="총 당근"></span></div>
    <div class="card carrotbd" id="carrotBd"></div>
   </section>
 
@@ -1098,7 +1098,7 @@ body{padding-bottom:80px}
 .fbl{display:grid;gap:10px}
 .fbi{padding:14px 16px}.fbi p{margin:0;line-height:1.5}
 .fme,.fco{display:flex;gap:8px;align-items:baseline;font-size:15px}.fco{margin-top:8px!important}.fco b{color:var(--carrot-d);font-weight:800}
-.tag{flex:none;font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;line-height:1.4}.tag.me{background:var(--edge);color:var(--bg)}.tag.co{background:var(--carrot);color:#fff}
+.tag{flex:none;font-size:11px;font-weight:900;border-radius:6px;padding:2px 7px;line-height:1.4}.tag.me{background:var(--edge);color:var(--bg)}.tag.co{background:var(--carrot);color:#111827}
 .fwhy{margin-top:10px;padding-top:10px;border-top:1.5px solid var(--line);display:grid;gap:2px}.fwhy p{font-size:13px;color:var(--mute);font-weight:600}
 .fbgood{margin:0;padding:14px 16px;border-radius:14px;background:var(--sunk);font-weight:700}
 #coach{margin-top:18px;padding:0 16px}#coach>summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:900;font-size:15px}#coach>summary::-webkit-details-marker{display:none}#coach>summary small{display:block;font-size:12px;color:var(--mute);font-weight:700}#coach[open]{padding-bottom:16px}
@@ -1656,7 +1656,7 @@ body{padding-bottom:80px}
  --surface:light-dark(#FFFFFF,#17171C);
  --sunk:light-dark(#F6EFDE,#202027);
  --ink:light-dark(#111827,#F6F2E6);
- --mute:light-dark(#757063,#ABA294);
+ --mute:light-dark(#5F5A4E,#ABA294);
  --line:light-dark(#EFE6D2,#2E3A5F);
  --edge:light-dark(#111827,#F6F2E6);
  --hard:#111827;
@@ -2831,7 +2831,7 @@ button.pressure:active{transform:translateY(1px)}
 /* 선택한 날은 숫자도 진하게 */
 .mcal .md.sel .dn{color:var(--ink)}
 /* 인증한 날 = 진짜 당근. 숫자는 당근 몸통 위에 흰색 굵게 */
-.mcal .md.done .dn{color:#fff;font-weight:900;text-shadow:0 1px 1.5px rgba(150,45,8,.42)}
+.mcal .md.done .dn{color:#111827;font-weight:900;text-shadow:none}
 .mcal .md.done .dn .cdg{position:absolute;left:50%;top:calc(50% + 1px);width:38px;height:44px;transform:translate(-50%,-50%);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2.5px rgba(200,72,20,.28))}
 /* 오늘: 미완료면 깔끔한 코발트 링, 완료면 당근 + 은은한 바깥 강조 */
 .mcal .md.now:not(.done){box-shadow:none;width:auto;height:42px;margin:0;border-radius:12px;color:var(--bluetx);font-weight:800}
@@ -2843,7 +2843,7 @@ button.pressure:active{transform:translateY(1px)}
 .wkrd{display:grid;justify-items:center;gap:5px}
 .wkrd .dn{position:relative;isolation:isolate;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sunk);color:var(--mute);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .wkrd em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--mute);line-height:1}
-.wkrd.done .dn{background:none;color:#fff;font-weight:900;text-shadow:0 1px 1.5px rgba(150,45,8,.45)}
+.wkrd.done .dn{background:none;color:#111827;font-weight:900;text-shadow:none}
 .wkrd.done .dn .cdg{position:absolute;left:50%;top:calc(50% + 1px);width:36px;height:42px;transform:translate(-50%,-50%);z-index:-1;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(200,72,20,.25))}
 .wkrd.done em{color:var(--suntx)}
 .wkrd.now:not(.done) .dn{background:none;box-shadow:inset 0 0 0 2px var(--blue);color:var(--bluetx);font-weight:900}
@@ -2876,14 +2876,23 @@ button.pressure:active{transform:translateY(1px)}
 .fqmin .mtag+.mtag{margin-left:2px}
 .fh .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- v98: 말하기 종류별 당근 3칸 ---------- */
-.carrotbd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 11px 11px}
-.carrotbd .cbt{display:grid;justify-items:center;gap:2px;text-align:center;padding:9px 4px 8px;border-radius:13px;background:var(--mist);border:1px solid #EFE6D3}
-.carrotbd .cbt .e{font-size:15px;line-height:1}
-.carrotbd .cbt b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.carrotbd .cbt .n{font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;word-break:keep-all}
-.carrotbd .cbt small{font-size:8.5px;font-weight:600;color:var(--mute);white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.carrotbd .cbfoot{grid-column:1/-1;margin:1px 0 0;font-size:9.5px;font-weight:600;color:var(--mute);text-align:center;line-height:1.5}
+/* ---------- v98 → v210 (IMG_0990): 말하기 종류별 당근 — 비율 바 + 구분선 3열 (3칸 박스·암호 부제 제거) ---------- */
+.carrotbd{display:grid;gap:14px;padding:16px 16px 14px}
+.carrotbd .cbstack{display:flex;gap:2px;height:10px;border-radius:999px;background:#EFE6D2;overflow:hidden}
+.carrotbd .cbseg{display:block;height:100%;width:0;min-width:6px;border-radius:999px;transition:width .6s cubic-bezier(.25,.8,.3,1)}
+.carrotbd .cbcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.carrotbd .cbt{display:grid;justify-items:center;gap:4px;text-align:center;padding:0 4px;min-width:0}
+.carrotbd .cbt+.cbt{border-left:1px solid #EFE6D2}
+.carrotbd .cbi{display:inline-flex;align-items:center;gap:5px}
+.carrotbd .cbdot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(17,24,39,.28)}
+.carrotbd .cbi .e{width:22px;height:22px;display:grid;place-items:center}
+.carrotbd .cbi .e .tgi{font-size:20px}
+.carrotbd .cbi .e img{width:22px;height:22px;object-fit:contain}
+.carrotbd .cbt b{font-family:var(--disp);font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#111827;font-variant-numeric:tabular-nums}
+.carrotbd .cbt .n{font-size:11.5px;font-weight:800;color:#565048;letter-spacing:-.02em;white-space:nowrap;word-break:keep-all}
+.carrotbd .cbfoot{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding-top:12px;border-top:1px solid #EFE6D2;font-size:11.5px;font-weight:700;color:#6A6252;text-align:center;line-height:1.4}
+.carrotbd .cbfoot .tgi{font-size:13px}
+@media (prefers-reduced-motion:reduce){.carrotbd .cbseg{transition:none}}
 
 /* ---------- v98: SeeReal 시리얼 토끼 아이콘 ---------- */
 .srh .sleo{width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#FFFFFF,#F1F5FF);border:1px solid #EFE6D3;box-shadow:0 3px 9px rgba(30,45,80,.10);overflow:hidden;display:block;flex:none;padding:3px}
@@ -3794,13 +3803,33 @@ function useBanner(id){
 function renderCarrotBd(){
  const box=$('#carrotBd');if(!box)return;const b=econ().bd||{topic:0,seereal:0,opic:0,bonus:0};
  box.textContent='';
- // v209 (IMG_0985): 3칸 카드 라벨 — Today's Topic / 시리얼로그 / 추가 콘텐츠 (내부 집계 키 bd.topic·bd.seereal·bd.opic는 저장 호환 유지, opic 통은 OPIc 외 추가 콘텐츠 보상도 합산)
- [['mic',"Today's Topic",b.topic,'1분 +1 · 2분 +2'],[null,'시리얼로그',b.seereal,'한 장 1 · 하루 5장'],['target','추가 콘텐츠',b.opic,'표현 미션·OPIc 등']].forEach(([ic,n,v,d])=>{
+ // v210 (IMG_0990): 말하기 종류별 당근 — 3칸 박스·암호 부제 삭제. 비율 바 + 구분선 3열(점+아이콘 · 숫자 · 라벨)
+ // 내부 집계 키 bd.topic·bd.seereal·bd.opic는 저장 호환 유지, opic 통은 OPIc 외 추가 콘텐츠 보상도 합산
+ const rows=[['mic',"Today's Topic",b.topic,'#2453d6'],[null,'시리얼로그',b.seereal,'#FF7A2F'],['target','추가 콘텐츠',b.opic,'#b8ef80']];
+ const total=b.topic+b.seereal+b.opic;
+ // 헤더 우측 총합 배지(🥕 N) — 중복 부제 대신
+ const tot=$('#carrotBdTotal');
+ if(tot){tot.innerHTML='총 '+HV_CARROT+' <b>'+total+'</b>';tot.setAttribute('aria-label','총 당근 '+total+'개')}
+ // 1) 비율 바 — 종류별 비율만큼 세그먼트가 차오름 (전부 0이면 옅은 트랙만)
+ const bar=mk('div','cbstack');bar.setAttribute('role','img');
+ bar.setAttribute('aria-label',`말하기 종류별 당근 비율 — Today's Topic ${b.topic}, 시리얼로그 ${b.seereal}, 추가 콘텐츠 ${b.opic}`);
+ const segs=[];
+ rows.forEach(([ic,n,v,c])=>{if(v<=0)return;const s=mk('i','cbseg');s.style.background=c;s.style.width='0%';s.dataset.w=(v/total*100).toFixed(2)+'%';s.title=`${n} ${v}개`;bar.append(s);segs.push(s)});
+ // 2) 3열 — 박스 대신 얇은 세로 구분선, 열마다 3요소만(점+아이콘 · 굵은 숫자 · 라벨)
+ const cols=mk('div','cbcols');
+ rows.forEach(([ic,n,v,c])=>{
   const t=mk('div','cbt');
+  const top=mk('span','cbi'),dot=mk('i','cbdot');dot.style.background=c;
   const e=mk('span','e');if(ic)e.innerHTML=TGI(ic);else{const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';e.append(im)}
-  const cn=mk('b','cnt');cn.innerHTML=HV_CARROT+' '+v;
-  t.append(e,cn,mk('span','n',n),mk('small',null,d));box.append(t)});
- const ft=mk('p','cbfoot');ft.innerHTML=TGI('flame')+' 연속·주간 보너스 '+HV_CARROT+' +'+b.bonus+'는 따로 쌓여요';box.append(ft);
+  top.append(dot,e);
+  t.append(top,mk('b','cnt',String(v)),mk('span','n',n));
+  cols.append(t);
+ });
+ box.append(bar,cols);
+ // 3) 하단 보너스 — 0이면 완전히 숨김, >0일 때만 한 줄
+ if(b.bonus>0){const ft=mk('p','cbfoot');ft.innerHTML=TGI('flame')+' 연속·주간 보너스 +'+b.bonus;box.append(ft)}
+ // 비율 바 차오름 (reduced-motion이면 바로 표시)
+ if(segs.length){if(matchMedia('(prefers-reduced-motion:reduce)').matches)segs.forEach(s=>s.style.width=s.dataset.w);else requestAnimationFrame(()=>requestAnimationFrame(()=>segs.forEach(s=>s.style.width=s.dataset.w)))}
 }
 // 프로필 띠 (수정 요청 05 2장): 토끼 얼굴, 이름, 총 N회 · 🔥 N일 연속 · 🥕 N
 function renderProf(e,k){
@@ -10892,6 +10921,28 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const done=!!(chip&&chip.classList.contains('done'));
    return {target:WORD_TARGET,words:evaWords(),done,cls:chip?chip.className:null,num:num?num.textContent:null,goal:goal?goal.textContent:null,plus:plus?plus.textContent:null,plusDisplay:pcs?pcs.display:null,chkDisplay:kcs?kcs.display:null,arcOffset:arc?+parseFloat(arc.style.strokeDashoffset||'0').toFixed(2):null,arcColor:acs?acs.stroke:null,trkColor:trk?getComputedStyle(trk).stroke:null,chipBox:B(chip),plusBox:pcs&&pcs.display!=='none'?B(plus):null,chkBox:kcs&&kcs.display!=='none'?B(chk):null,pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,shadow:cs.boxShadow,radius:cs.borderRadius,opacity:cs.opacity,visibility:cs.visibility}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
   },
+  // v210 QA: 홈 카드 상단 위계(1줄 TODAY'S TOPIC+버튼 / 2줄 카테고리·상태·남은 시간) + 말하기 종류별 당근 리디자인 상태
+  v210State(){
+   const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),r:+r.right.toFixed(1)}};
+   const sdh=document.querySelector('#secDay .sdh'),row=document.querySelector('#topicRow'),tag=document.querySelector('#topicLabel'),hq=document.querySelector('#hearQ'),rr=document.querySelector('#reroll'),cat=document.querySelector('#cat'),stt=document.querySelector('#sdState'),left=document.querySelector('#sdLeft'),q=document.querySelector('#qtext');
+   const kids=sdh?[...sdh.children].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').map(e=>e.id||e.className):[];
+   const rowB=B(row),tagB=B(tag),hqB=B(hq),rrB=B(rr),catB=B(cat),sttB=B(stt),qB=B(q);
+   const tot=document.querySelector('#carrotBdTotal'),bar=document.querySelector('#carrotBd .cbstack'),cols=[...document.querySelectorAll('#carrotBd .cbt')],foot=document.querySelector('#carrotBd .cbfoot');
+   return {
+    kids,rowB,tagB,hqB,rrB,catB,sttB,leftB:B(left),qB,
+    rowOnTop:!!(rowB&&catB&&rowB.y<catB.y),
+    sameLineTagBtns:!!(tagB&&rrB&&Math.abs((tagB.y+tagB.h/2)-(rrB.y+rrB.h/2))<=1.5&&tagB.r<=rrB.x+0.5),
+    chipsSameLine:!!(catB&&sttB&&Math.abs((catB.y+catB.h/2)-(sttB.y+sttB.h/2))<=1.5),
+    gapRowToChips:catB&&rowB?+(catB.y-(rowB.y+rowB.h)).toFixed(1):null,
+    qBelowChips:!!(qB&&sttB&&qB.y>=sttB.y),
+    sdhText:sdh?sdh.innerText.replace(/\s+/g,' ').trim():null,
+    total:tot?tot.innerText.replace(/\s+/g,' ').trim():null,totalB:B(tot),
+    stack:bar?{h:+bar.getBoundingClientRect().height.toFixed(1),bg:getComputedStyle(bar).backgroundColor,segs:[...bar.querySelectorAll('.cbseg')].map(s=>({w:+s.getBoundingClientRect().width.toFixed(1),bg:getComputedStyle(s).backgroundColor,wi:s.style.width}))}:null,
+    cols:cols.map(c=>{const n=c.querySelector('.n'),v=c.querySelector('.cnt');return {n:n?n.textContent:null,v:v?v.textContent:null,cB:B(c),nB:B(n),nOverflow:n?n.scrollWidth-n.clientWidth:null,hasSmall:!!c.querySelector('small'),borderL:getComputedStyle(c).borderLeftWidth,bg:getComputedStyle(c).backgroundColor,h:+c.getBoundingClientRect().height.toFixed(1)}}),
+    foot:foot?foot.innerText.replace(/\s+/g,' ').trim():null,
+    overflow:document.documentElement.scrollWidth-innerWidth
+   };
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -11487,7 +11538,7 @@ function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
 .gslot em{font-style:normal;font-size:9px;font-weight:800;color:var(--mute)}
 .gslot.me{border:1.5px solid var(--carrot);background:var(--sunlite)}
 .gslot.me em{color:var(--suntx)}
-.gsav{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--carrot);color:#fff;font-size:11px;font-weight:900}
+.gsav{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--carrot);color:#111827;font-size:11px;font-weight:900}
 .gmore{margin:8px 0 0;font-size:10.5px;color:var(--mute);font-weight:600}
 .grulesc{margin-top:12px}
 .grule{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line)}
@@ -11684,7 +11735,7 @@ function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
 .studio .st-act.retry i{background:#FFEDEA;color:#E2462B}
 .studio .st-act.say i{background:var(--bluesoft);color:var(--blue)}
 .studio .st-act.done i{background:#E8F7EF;color:#1E8A57}
-.studio .st-act.rec i{background:var(--carrot);color:#fff;box-shadow:0 8px 20px rgba(255,107,53,.36)}
+.studio .st-act.rec i{background:var(--carrot);color:#111827;box-shadow:0 8px 20px rgba(255,107,53,.36)}
 .studio .st-act.rec.on i{animation:stRec 1.1s ease-in-out infinite}
 @keyframes stRec{50%{box-shadow:0 0 0 10px rgba(255,107,53,.16),0 8px 20px rgba(255,107,53,.36)}}
 .studio .st-wave{display:flex;align-items:center;gap:3px;height:26px;margin-top:2px}
@@ -11978,7 +12029,7 @@ function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
 .srmfire{position:absolute;right:10px;bottom:12px;z-index:2;display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:#FFE1A8}
 .srmfire .tgi{font-size:12px}
 .srwaitact{padding:9px 9px 10px;background:#0B1120}
-.pokeb{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;border:0;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:#fff;background:linear-gradient(180deg,#FF8C4A,#F2561D);box-shadow:0 3px 0 #C43E0D,0 8px 18px rgba(255,107,53,.34);transition:transform .09s ease,box-shadow .09s ease,background .15s}
+.pokeb{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;border:0;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:-.01em;color:#111827;background:linear-gradient(180deg,#FF8C4A,#F2561D);box-shadow:0 3px 0 #C43E0D,0 8px 18px rgba(255,107,53,.34);transition:transform .09s ease,box-shadow .09s ease,background .15s}
 .pokeb:active{transform:translateY(2px);box-shadow:0 1px 0 #C43E0D,0 4px 10px rgba(255,107,53,.3)}
 .pokeb .tgi{font-size:15px;transition:transform .12s ease}
 .pokeb:active .tgi{transform:translateY(2px) rotate(-10deg)}
@@ -12072,13 +12123,13 @@ function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
    3D 매트 클레이 당근·채찍 캘린더 · 주간 랜덤 챌린지 예약 · SeeReal 3장 · 피드백 광고 게이트
    ========================================================================== */
 :root{color-scheme:light;
- --bg:#FAF5E8;--surface:#FFFFFF;--sunk:#F6EFDE;--ink:#111827;--mute:#757063;--line:#EDE3CD;
+ --bg:#FAF5E8;--surface:#FFFFFF;--sunk:#F6EFDE;--ink:#111827;--mute:#5F5A4E;--line:#EDE3CD;
  --edge:#111827;--hard:#111827;
  --blue:#1E4EE8;--blue-d:#173DA9;--bluetx:#1E4EE8;--bluesoft:#E8EFFC;
  --sun:#D7F75B;--sunlite:#EEFFC3;--suntx:#2B3A07;
  --tomato:#E2462B;
  --carrot:#FF7A2F;--carrot-d:#E8561F;--leaf:#23874D;
- --lime:#D7F75B;--lime-d:#BDF52B;--lilac:#F3ECE0;--lilacsoft:#F3ECE0;--lilaxtx:#565048;
+ --lime:#D7F75B;--lime-d:#BDF52B;--lime-soft:#C4F075;--lilac:#F3ECE0;--lilacsoft:#F3ECE0;--lilaxtx:#565048;
  --hl:#DFFF7A;--lip:#173DA9;--mist:#F6EFDE;--hair:#EFE6D2;
  --card-sh2:0 1px 2px rgba(40,32,10,.04),0 10px 26px rgba(60,48,18,.08);
  --card-sh3:0 2px 4px rgba(40,32,10,.04),0 18px 44px rgba(60,48,18,.10);
@@ -12439,7 +12490,8 @@ body{color:var(--ink)}
 #rerollGo .hvcarrot{width:18px;height:18px;vertical-align:-4px;margin:0}
 #secDay .sdh .qbtns{margin-left:auto;gap:5px}
 /* v209 (IMG_0988): 라디오·⇄ 버튼 줄 왼쪽에 선명한 TODAY'S TOPIC 스티커 배지를 두어 상단 밸런스를 맞춘다 */
-#secDay .sdh .qrow{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+/* v210: 홈 카드 상단 위계 — 1줄 topicRow(TODAY'S TOPIC 배지 + 듣기·바꾸기 버튼) → 2줄 카테고리·상태·남은 시간 칩 → 3줄 질문 */
+#secDay .sdh .qrow{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-bottom:2px}
 #secDay .sdh .qtag{display:inline-flex;align-items:center;gap:6px;background:#1E4EE8;color:#fff;border:1.5px solid #111827;border-radius:999px;padding:5px 12px;font-family:var(--disp);font-size:11px;font-weight:900;letter-spacing:.08em;line-height:1.3;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 0 #111827}
 #secDay .sdh .qtag::before{content:"";width:6px;height:6px;border-radius:50%;background:#C8FF00;border:1px solid #111827;flex:none}
 /* v137 (2026-12-19): 질문 듣기·질문 바꾸기 버튼을 또렷한 활성 버튼으로 — 잉크 아이콘·흰 바탕·잉크 테두리 (진짜 비활성일 때만 흐리게)
@@ -12733,7 +12785,7 @@ body{color:var(--ink)}
 #vMy .mystats{padding:16px 14px}
 #vMy .mystats h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#111827}
 #vMy .mystats .stats{gap:8px}
-#vMy .mystats .stats div{background:#FBF4E4;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:16px;padding:11px 4px;gap:2px}
+#vMy .mystats .stats div{background:#FBF6EA;border:1.5px solid light-dark(#E2D8C3,#344166);box-shadow:none;border-radius:14px;padding:11px 4px;gap:2px}
 #vMy .mystats .stats b{font-size:17px;font-weight:900;color:#111827;display:inline-flex;align-items:center;justify-content:center;gap:2px}
 #vMy .mystats .stats span{font-size:11px;font-weight:700;color:#6A6252}
 #vMy .mlinks .minibtn{background:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:999px;font-weight:800;padding:6px 12px}
@@ -12757,15 +12809,10 @@ body{color:var(--ink)}
 #vMy .rowx+.rowx{border-top:1px solid #EFE6D2}
 #vMy .rowx .rt b{font-size:14px;font-weight:800}
 #vMy .rowx .rxv{color:#1E4EE8;font-weight:800;background:#E8EFFC;border-radius:999px;padding:3px 9px;font-size:10.5px}
-#vMy .carrotbd .cbt{background:#FBF4E4;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:16px}
-#vMy .carrotbd .cbt .e{width:22px;height:22px;display:grid;place-items:center}
-#vMy .carrotbd .cbt .e .tgi{font-size:20px}
-#vMy .carrotbd .cbt .e img{width:22px;height:22px;object-fit:contain}
-#vMy .carrotbd .cbt .cnt{display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:900;color:#111827}
-#vMy .carrotbd .cbt .cnt .hvcarrot{width:16px;height:16px}
-#vMy .carrotbd .cbfoot{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;color:#6A6252;font-weight:700}
-#vMy .carrotbd .cbfoot .tgi{font-size:13px}
-#vMy .carrotbd .cbfoot .hvcarrot{width:13px;height:13px}
+/* v210 (IMG_0990): 말하기 종류별 당근 — 3칸 박스 해체. 헤더 총합 배지 + 비율 바 + 얇은 구분선 3열 */
+#vMy .sech .cbtot{display:inline-flex;align-items:center;gap:3px;flex:none;background:#F3ECE0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;color:#565048;line-height:1.3;white-space:nowrap}
+#vMy .sech .cbtot .hvcarrot{width:14px;height:14px}
+#vMy .sech .cbtot b{font-family:var(--disp);font-size:13.5px;font-weight:800;color:#111827;font-variant-numeric:tabular-nums}
 #vMy .bncard .mottof input{border:1.5px solid #111827;border-radius:14px;background:#fff;font-weight:700}
 #vMy .bncard .mottof .minibtn{background:#1E4EE8;color:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:14px;font-weight:800;padding:0 14px}
 #vMy .bnitem .th{border:1.5px solid #111827;box-shadow:0 2px 0 #111827}
@@ -12906,7 +12953,7 @@ body{color:var(--ink)}
 #session .meter i{background:#D7F75B!important;opacity:.9}
 #sNudge{background:rgba(255,255,255,.14)!important;border:0!important;color:#fff!important}
 #session .shint{color:rgba(255,255,255,.75)!important}
-#session .btn.pri{background:#D7F75B!important;color:#111827!important;border:2px solid #111827!important;border-radius:999px!important;box-shadow:0 3px 0 #111827!important;min-height:56px;font-size:17px;font-weight:800}
+#session .btn.pri{background:var(--lime-soft)!important;color:#111827!important;border:2px solid #111827!important;border-radius:999px!important;box-shadow:0 3px 0 #111827!important;min-height:56px;font-size:17px;font-weight:800}
 #session .btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #111827!important}
 #sTrigger .tw{filter:none!important;text-shadow:none!important}
 #sTrigger .tw *{filter:none!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
@@ -13184,7 +13231,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 /* 홈 스터디 드로어의 짧은 콕 */
 #homeChk .chkm{grid-template-rows:84px 15px 16px 14px 28px}
 #homeChk .pkslot{display:block;height:26px}
-.pokemini{height:26px;min-width:0;padding:0 9px;border-radius:999px;border:1.5px solid #111827;background:#FF7A2F;color:#fff;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:2px;box-shadow:0 2px 0 #111827;cursor:pointer;white-space:nowrap}
+.pokemini{height:26px;min-width:0;padding:0 9px;border-radius:999px;border:1.5px solid #111827;background:#FF7A2F;color:#111827;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:2px;box-shadow:0 2px 0 #111827;cursor:pointer;white-space:nowrap}
 .pokemini .tgi{width:14px;height:14px;font-size:14px;color:#111827}
 .pokemini.on{background:#fff;color:#111827}
 .pokemini:active{transform:translateY(2px);box-shadow:none}
@@ -13591,7 +13638,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .g2av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:#F6EFDE;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #111827;position:relative;flex:none;margin-left:-8px}
 .g2av:first-child{margin-left:0}
 .g2av img{position:absolute;left:50%;top:50%;width:190%;height:auto;transform:translate(-50%,-52%)}
-.g2av.me{display:grid;place-items:center;background:#FF7A2F;color:#fff;font-size:11px;font-weight:900}
+.g2av.me{display:grid;place-items:center;background:#FF7A2F;color:#111827;font-size:11px;font-weight:900}
 .g2mem small{font-size:10.5px;font-weight:700;color:#757063;line-height:1.35;min-width:0}
 .g2mem small b{color:#111827;font-weight:900}
 .g2join{min-height:38px;padding:0 15px;border-radius:999px;font-size:12.5px;font-weight:900;border:1.5px solid #111827;background:#1E4EE8;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;box-shadow:0 2px 0 #111827;transition:transform .08s,box-shadow .08s}
@@ -13798,7 +13845,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 #done .fco{margin-top:10px!important;padding:10px 12px;background:#EAF0FF;border:1.5px solid #111827;border-radius:12px;color:#1A39B8;font-weight:800}
 #done .fme .tag,#done .fco .tag{position:static!important;flex:0 0 auto;flex-shrink:0;min-width:38px;margin:0;text-align:center;border:1.5px solid #111827;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:900;line-height:1.5;letter-spacing:0;text-transform:none}
 #done .fme .tag.me{background:#111827;color:#fff}
-#done .fco .tag.co{background:#FF6B2C;color:#fff}
+#done .fco .tag.co{background:#FF6B2C;color:#111827}
 #done .fco .tag.ai{background:#1E4EE8;color:#fff}
 #done .fme .ftx,#done .fco .ftx{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere}
 #done .fco .ftx{color:#1A39B8}
@@ -13891,7 +13938,7 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #session .extbtn.done .extr .hvcarrot{opacity:.85}
 
 /* ---- 5) 주 버튼 끝내기 = 단 하나의 Electric Lime CTA ---- */
-#session .btn.pri{background:#D7F75B!important;color:#111827!important;border:2px solid #111827!important;border-radius:999px!important;box-shadow:0 4px 0 #111827!important;min-height:58px;font-size:17px;font-weight:900}
+#session .btn.pri{background:var(--lime-soft)!important;color:#111827!important;border:2px solid #111827!important;border-radius:999px!important;box-shadow:0 4px 0 #111827!important;min-height:58px;font-size:17px;font-weight:900}
 #session .btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #111827!important}
 #session .phase.live{background:#D7F75B!important;color:#111827!important}
 #session .shl em{color:#D7F75B!important}
