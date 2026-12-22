@@ -649,13 +649,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="card bellbox nbell" id="bellBox" hidden></div>
  <section class="dday" id="ddayBanner" hidden aria-label="시험 D-Day 축하"></section>
  <section class="selday" id="secDay" aria-label="선택한 날">
-  <div class="sdh"><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></div>
+  <div class="sdh"><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span><span class="qrow" id="topicRow"><span class="qtag" id="topicLabel">TODAY'S TOPIC</span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></span></div>
   <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
   <div id="todayBox">
-  <div class="pmode" role="group" aria-label="말하기 모드" hidden><button data-pm="q" aria-pressed="true">Today's Question</button><button data-pm="p" aria-pressed="false">Photo Journal</button></div>
-  <section class="qcard" id="ask" aria-label="오늘의 질문">
+  <div class="pmode" role="group" aria-label="말하기 모드" hidden><button data-pm="q" aria-pressed="true">Today's Topic</button><button data-pm="p" aria-pressed="false">Photo Journal</button></div>
+  <section class="qcard" id="ask" aria-label="Today's Topic">
    <div class="pj" id="pj" hidden>
-    <div class="qmeta"><span class="lbl"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg> Photo Journal</span><span class="pjdate" id="pjdate"></span><button class="minibtn" id="pjBack">오늘의 질문으로</button></div>
+    <div class="qmeta"><span class="lbl"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg> Photo Journal</span><span class="pjdate" id="pjdate"></span><button class="minibtn" id="pjBack">Today's Topic으로</button></div>
     <button class="pjpick" id="pjPick"><span class="emo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg></span><b>사진 고르기</b><small>오늘 찍은 사진 한 장을 골라 영어로 말해봐. 사진은 이 기기에만 저장돼</small></button>
     <div class="pjshow" id="pjShow" hidden><div class="pjmatt"><img id="pjImg" alt="고른 사진"><span class="pjstamp" id="pjStamp"></span></div><button class="minibtn" id="pjChange">다른 사진</button></div>
     <ul class="pjq" id="pjq" hidden></ul>
@@ -738,7 +738,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="card pastgot" id="pastGot" hidden></div>
 
   <section class="mysec" id="secCarrot">
-   <div class="sech"><h3>말하기 종류별 당근</h3><small>투데이 토픽 · SeeReal · OPIc</small></div>
+   <div class="sech"><h3>말하기 종류별 당근</h3><small>Today's Topic · 시리얼로그 · 추가 콘텐츠</small></div>
    <div class="card carrotbd" id="carrotBd"></div>
   </section>
 
@@ -918,7 +918,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">생각 시간 · 10초 제한</span><b id="tClock">0:10</b></div>
+  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">준비 · 곧 시작해요</span><b id="tClock">0:10</b></div>
   <div class="wring" id="wChip" role="img" aria-label="지금 0단어 · 목표 25단어">
    <svg class="wring-svg" viewBox="0 0 48 48" aria-hidden="true"><circle class="wring-trk" cx="24" cy="24" r="18"/><circle class="wring-arc" id="wArc" cx="24" cy="24" r="18"/></svg>
    <b class="wring-num" id="wCur">0</b>
@@ -2881,8 +2881,8 @@ button.pressure:active{transform:translateY(1px)}
 .carrotbd .cbt{display:grid;justify-items:center;gap:2px;text-align:center;padding:9px 4px 8px;border-radius:13px;background:var(--mist);border:1px solid #EFE6D3}
 .carrotbd .cbt .e{font-size:15px;line-height:1}
 .carrotbd .cbt b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.carrotbd .cbt .n{font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
-.carrotbd .cbt small{font-size:8.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.carrotbd .cbt .n{font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;word-break:keep-all}
+.carrotbd .cbt small{font-size:8.5px;font-weight:600;color:var(--mute);white-space:nowrap;word-break:keep-all;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .carrotbd .cbfoot{grid-column:1/-1;margin:1px 0 0;font-size:9.5px;font-weight:600;color:var(--mute);text-align:center;line-height:1.5}
 
 /* ---------- v98: SeeReal 시리얼 토끼 아이콘 ---------- */
@@ -3347,7 +3347,8 @@ function econ(){
  const archSeen=new Set();
  (st.srArchive||[]).forEach(a=>{if(!a)return;const k=a.id||('sr-'+a.date+'-'+a.ts);if(archSeen.has(k)||liveSr.has(a.id))return;archSeen.add(k);
   const d=a.date||(a.ts?key(new Date(a.ts)):'');if(d)srArchN[d]=(srArchN[d]||0)+(Math.max(1,Math.round(+a.carrots||1)))});
- // v98: 말하기 종류별 당근 합계 (투데이 토픽 / SeeReal / OPIc) + 연속·주간 보너스는 bonus
+ // v98: 말하기 종류별 당근 합계 (Today's Topic / SeeReal(시리얼로그) / 추가 콘텐츠(opic)) + 연속·주간 보너스는 bonus
+ // v209: 화면 라벨은 3칸 카드와 통일 — 내부 집계 키(bd.topic·bd.seereal·bd.opic)는 저장 호환을 위해 그대로 둔다
  const catOf=d=>{const a=dcat[d]||[];if(a.includes('opic'))return 'opic';if(a.length&&a.every(x=>x==='seereal'))return 'seereal';return 'topic'};
  // v144: QUEST_FROM 이후 데일리 질문 없이 SeeReal(·사진)만 한 날은 인증이 아니다 → rec에서 빼고 당근만 따로
  const srOnly={};Object.keys(rec).forEach(d=>{if(d>=QUEST_FROM&&!rec[d].ask){srOnly[d]=rec[d];delete rec[d]}});
@@ -3357,7 +3358,7 @@ function econ(){
  const add=(d,l,a,cat='bonus')=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a;bd[cat]=(bd[cat]||0)+a};
  days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
   if(rec[d]){const c=catOf(d);const rl=rec[d].base>=2?modeAnsLabel(rec[d].mode>=180?180:120):'1분 답변';add(d,(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':rl,rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
-  if(dtg[d])add(d,'OPIc 표현 미션',1,'opic');
+  if(dtg[d])add(d,'OPIc 표현 미션',1,'opic'); // v209: bd.opic 통 = 추가 콘텐츠(표현 미션 등) — OPIc 외 추가 콘텐츠 보상도 여기에 합산한다
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
  // v146: SR_FROM부터 SeeReal은 한 장마다 🥕+1 (하루 최대 SR_MAX장). 인증과는 상관없다
  Object.keys(srOnly).forEach(d=>{if(d>=SR_FROM&&srOnly[d].sr&&!srOnly[d].photo)return;add(d,srOnly[d].sr&&d<SR_FROM?'SeeReal 30초':'1분 답변',1,srOnly[d].sr&&d<SR_FROM?'seereal':'topic')});
@@ -3375,7 +3376,7 @@ const carrotsTotal=()=>econ().xp;
 // v146: 오늘 새로 생긴 당근 줄 (같은 줄이 여러 번 생겨도 — SeeReal 한 장마다 +1 — 개수로 비교)
 function newParts(before){const left=(before.parts||[]).slice();return (econ().parts[todayKey()]||[]).filter(x=>{const i=left.indexOf(x.join());if(i<0)return true;left.splice(i,1);return false})}
 // v140: 당근 히스토리 — 적립은 econ().parts(세션·보너스에서 자동 도출), 차감·구매·되돌리기 등은 carrotLog에 기록해 합쳐 보여 준다
-const CARROT_LBL={'1분 답변':'데일리 1분 말하기','1분 30초 답변':'데일리 1분 30초 말하기','2분 답변':'데일리 2분 말하기','3분 답변':'데일리 3분 말하기','SeeReal 30초':'SeeReal 올리기','전원 퀘스트 달성 (인증한 사람)':'전원 퀘스트','SeeReal 내 목소리 보너스':'SeeReal 내 목소리 보너스','SeeReal 카메라 보너스':'SeeReal 카메라 보너스','OPIc 표현 미션':'OPIc 표현 미션','질문 + 사진 일기':'질문 + 사진 일기'};
+const CARROT_LBL={'1분 답변':'데일리 1분 말하기','1분 30초 답변':'데일리 1분 30초 말하기','2분 답변':'데일리 2분 말하기','3분 답변':'데일리 3분 말하기','SeeReal 30초':'SeeReal 올리기','전원 퀘스트 달성 (인증한 사람)':'전원 퀘스트','SeeReal 내 목소리 보너스':'SeeReal 내 목소리 보너스','SeeReal 카메라 보너스':'SeeReal 카메라 보너스','OPIc 표현 미션':'추가 콘텐츠 (표현 미션)','질문 + 사진 일기':'질문 + 사진 일기'};
 const carrotLbl=l=>CARROT_LBL[l]||l;
 function logCarrot(amt,label,ts){st.carrotLog=st.carrotLog||[];st.carrotLog.push({date:todayKey(),ts:ts||Date.now(),amt,label});}
 function carrotHistory(){
@@ -3548,7 +3549,7 @@ function renderShop(){
   box.append(grid)}
  if(shopTab==='learn'){
   const rows=[...(window.LEARN||[]).map(x=>({...x,have:x.id==='hint'?st.shop.hints:x.id==='reroll'?st.shop.rerolls:null})),
-   ...Object.keys(PACKS).map(pk=>({id:'pack:'+pk,name:'질문팩 · '+(PACK_EN[pk]||PACKS[pk].name),desc:`${PACKS[pk].desc} · ${PACKS[pk].qs.length}문항. 오늘의 질문에 섞여 나와요`,price:60,done:st.shop.packs.includes(pk)}))];
+   ...Object.keys(PACKS).map(pk=>({id:'pack:'+pk,name:'질문팩 · '+(PACK_EN[pk]||PACKS[pk].name),desc:`${PACKS[pk].desc} · ${PACKS[pk].qs.length}문항. Today's Topic에 섞여 나와요`,price:60,done:st.shop.packs.includes(pk)}))];
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mkH('button','iact',x.done?'보유 중':e.wallet<x.price?`당근 ${x.price-e.wallet}개 더 필요`:`사기 ${TGI('carrot')} ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{const lb=x.id&&x.id.indexOf('pack:')===0?'질문팩 구매 · '+x.name:x.id==='hint'?'힌트 구매':x.id==='reroll'?'다른 질문권 구매':x.id==='cardpack'?'표현 카드팩 구매':x.name;if(!spend(x.price,lb))return;
@@ -3793,7 +3794,8 @@ function useBanner(id){
 function renderCarrotBd(){
  const box=$('#carrotBd');if(!box)return;const b=econ().bd||{topic:0,seereal:0,opic:0,bonus:0};
  box.textContent='';
- [['mic','투데이 토픽',b.topic,'1분 +1 · 2분 +2'],[null,'SeeReal',b.seereal,'한 장 1 · 하루 5장'],['target','OPIc',b.opic,'표현 미션 +1']].forEach(([ic,n,v,d])=>{
+ // v209 (IMG_0985): 3칸 카드 라벨 — Today's Topic / 시리얼로그 / 추가 콘텐츠 (내부 집계 키 bd.topic·bd.seereal·bd.opic는 저장 호환 유지, opic 통은 OPIc 외 추가 콘텐츠 보상도 합산)
+ [['mic',"Today's Topic",b.topic,'1분 +1 · 2분 +2'],[null,'시리얼로그',b.seereal,'한 장 1 · 하루 5장'],['target','추가 콘텐츠',b.opic,'표현 미션·OPIc 등']].forEach(([ic,n,v,d])=>{
   const t=mk('div','cbt');
   const e=mk('span','e');if(ic)e.innerHTML=TGI(ic);else{const im=new Image();im.src='assets/rabbit/seereal.png';im.alt='';e.append(im)}
   const cn=mk('b','cnt');cn.innerHTML=HV_CARROT+' '+v;
@@ -4421,10 +4423,10 @@ function feedCard(x,noSay){
  who.append(nm,mk('small',null,koWhen(e.when)+' · '+e.tag));
  const go2=mk('button','go');go2.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
  h.append(av,who,go2);
- // v99: Today Topic·OPIc 카드는 사진 없이 (사진은 SeeReal 카드에만)
+ // v99: Today's Topic·추가 콘텐츠 카드는 사진 없이 (사진은 SeeReal 카드에만)
  card.append(h);
  // v176 (#5720): 같은 질문 멤버 답변 보기에서는 질문이 위에 크게 있어서 카드 안 질문 줄을 뺀다
- if(!noSay){const qmin=mk('div','fqmin');qmin.append(mk('span','mtag','Today Topic'),mk('b',null,e.q));card.append(qmin)}
+ if(!noSay){const qmin=mk('div','fqmin');qmin.append(mk('span','mtag',"Today's Topic"),mk('b',null,e.q));card.append(qmin)}
  const mainTx=(e.fix&&e.fix!==e.text)?e.fix:(e.text||'');
  const sent=hlSentence(mainTx,(e.ex||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||''));
@@ -4552,13 +4554,13 @@ function koWhen(w,withDay=true){
  const mm=mi===0?'':` ${mi}분`;
  return (withDay?d+' ':'')+ap+' '+hh+'시'+mm;
 }
-const modeOf=s=>s&&s.kind==='seereal'?'SeeReal':s&&s.target?'OPIc':'Today Topic';
+const modeOf=s=>s&&s.kind==='seereal'?'SeeReal':s&&s.target?'OPIc':"Today's Topic";
 const whenOf=ts=>{const d=new Date(ts),n=new Date();const same=d.toDateString()===n.toDateString();return same?'오늘 '+pad(d.getHours())+':'+pad(d.getMinutes()):`${d.getMonth()+1}월 ${d.getDate()}일`};
 function memberData(id){
  if(id==='me'){
   const k=streakInfo(),mine=sessions.filter(s=>s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts);
   const photos=sessions.filter(s=>s.photo).sort((a,b)=>b.ts-a.ts).slice(0,6).map(s=>photoUrl(s));
-  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('사진 일기 · '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),mode:modeOf(s),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':'오늘의 질문',text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
+  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('사진 일기 · '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),mode:modeOf(s),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':"Today's Topic",text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
   return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries,badge:st.examBadge,cohorts:st.cohorts||[],banner:st.banner.on,motto:st.profile.motto};
  }
  const m=memberById(id);return m?{...m,me:false,entries:(m.entries||[]).map(e=>({...e,when:koWhen(e.when)})),photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
@@ -4637,9 +4639,9 @@ function renderMember(){
  ps.append(ph,pg);b.append(ps);
  // 음성 일기
  const es=mk('section','memcard'),eh=mk('div','mh');
- eh.append(mk('h3',null,'Today Topic'),mk('small',null,d.entries.length+'개'));
+ eh.append(mk('h3',null,"Today's Topic"),mk('small',null,d.entries.length+'개'));
  es.append(eh);
- if(!d.entries.length)es.append(mk('p','mempty','아직 공유한 Today Topic 답변이 없어요'));
+ if(!d.entries.length)es.append(mk('p','mempty',"아직 공유한 Today's Topic 답변이 없어요"));
  d.entries.forEach(e=>{
   const row=mk('div','mentry'),p=mk('button','mp');p.innerHTML=PLAY_SVG;p.setAttribute('aria-label',e.q+' 듣기');
   p.onclick=()=>{socStop();p.classList.add('on');socSay(e.text,d.me?st.voice:(['jun','tei'].includes(d.id)?'m':'f'),()=>p.classList.remove('on'))};
@@ -5134,8 +5136,8 @@ function dayDetail(el,k,nav,home){
   const atts=dayAttempts(grp);if(!atts.length)return;
   const key=k+'|'+qKey(grp[0].q);let sel=dqPick[key];if(sel==null||sel>=atts.length)sel=atts.length-1;dqPick[key]=sel;
   const w=mk('div','hrec dqgrp'),ql=mk('div','hqline');
-  ql.append(mk('span','lb',"TODAY'S QUESTION"));
-  const qp=mk('p',null,grp[0].q||'오늘의 질문');qp.classList.toggle('long',(grp[0].q||'').length>64);ql.append(qp);
+  ql.append(mk('span','lb',"TODAY'S TOPIC"));
+  const qp=mk('p',null,grp[0].q||"Today's Topic");qp.classList.toggle('long',(grp[0].q||'').length>64);ql.append(qp);
   const lsn=mk('button','act ghost2');lsn.type='button';lsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';
   lsn.setAttribute('aria-label','질문 듣기');lsn.onclick=()=>sayUS(grp[0].q,null,lsn);ql.append(lsn);w.append(ql);
   const tabs=mk('div','att-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','시도 선택');
@@ -5465,10 +5467,10 @@ async function shrinkPhoto(file){
  const w=img.width,h=img.height,k=Math.min(1,1080/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  const tb=t=>new Promise(r=>c.toBlob(r,t,.85));let b=await tb('image/webp');if(!b||b.type!=='image/webp')b=await tb('image/jpeg');if(!b)throw new Error('toBlob');return b}
 // v135: 카테고리 칩과 듣기·바꾸기 버튼을 날짜 대신 카드 맨 윗줄에 둔다. 오늘의 질문 카드가 보일 때만 보인다
-function syncQHead(){const c=$('#cat'),bt=$('#qbtns'),tb=$('#todayBox');const on=!!(tb&&!tb.hidden)&&pmode!=='p';if(c)c.hidden=!on;if(bt)bt.hidden=!on;}
+function syncQHead(){const c=$('#cat'),bt=$('#qbtns'),row=$('#topicRow'),tb=$('#todayBox');const on=!!(tb&&!tb.hidden)&&pmode!=='p';if(c)c.hidden=!on;if(row)row.hidden=!on;if(bt)bt.hidden=!on;}
 function renderPMode(){
  const p=pmode==='p';document.querySelectorAll('.pmode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===pmode)));
- $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':'오늘의 질문');
+ $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':"Today's Topic");
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
  $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
@@ -5638,7 +5640,7 @@ function tick(sec,done,isRec,el0=0){
   if(fl2){const pct2=bonus?Math.max(0,Math.min(1,(el-GOAL)/GOAL)):0;fl2.style.width=(pct2*100).toFixed(2)+'%'}
   const st=(achieved?(bonus?'done bonus':'done'):urgent?'urgent':isRec?'rec':'prep');
   if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('bonus',bonus);pill.classList.toggle('urgent',urgent)}}
-  const c=!isRec?'생각 시간 · 10초 제한':see?('SeeReal '+(cur.mode||15)+'초'):achieved?'1분 달성! 최대 2분까지 가능':'최소 1분 · 최대 2분';
+  const c=!isRec?'준비 · 곧 시작해요':see?('SeeReal '+(cur.mode||15)+'초'):achieved?'1분 달성! 최대 2분까지 가능':'최소 1분 · 최대 2분';
   if(c!==lastCap){lastCap=c;if(cap)cap.textContent=c}
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
   const hot=!!isRec&&left<=10;$('#ring').classList.toggle('hot',hot);
@@ -8521,7 +8523,7 @@ async function drawTalkCard(s){
  // 본문 그룹을 카드 안 가운데에
  const groupH=26+34+qLines.length*qLH+30+hlRows.length*hLH;
  let gy=CY+(CH-groupH)/2;
- x.font=`800 26px ${FP}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S QUESTION",IX,gy+26,4);
+ x.font=`800 26px ${FP}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S TOPIC",IX,gy+26,4);
  x.textAlign='right';x.font=`800 24px ${F}`;x.fillStyle=MUTE;x.fillText(`${d.getMonth()+1}월 ${d.getDate()}일`,CX+CW-56,gy+26);x.textAlign='left';
  gy+=26+34;
  x.font=`900 52px ${FP}`;x.fillStyle=INK;
@@ -9997,7 +9999,7 @@ function renderSharedList(box,inline){
   if(!inline){const ex0=mk('button','ib','✕');ex0.setAttribute('aria-label','같은 질문 답변 닫기');ex0.onclick=()=>{feedQ=null;feedDay=null;renderFeed()};etop.append(ex0)}
   // v206: 기록 없는 날도 날짜가 한눈에 바뀌게 — 제목에 그 날짜를 그대로 쓴다 (22→21→20→19…)
   const [dy,dm,dd]=dk0.split('-').map(Number),dwd=WD[new Date(dy,dm-1,dd).getDay()];
-  eb.append(etop,mk('span','shkick',isToday0?"Today's Question":"That Day's Question"),mk('p','shq2 shqempty',`${dm}월 ${dd}일 (${dwd}) · 남긴 질문이 없어`));
+  eb.append(etop,mk('span','shkick',isToday0?"Today's Topic":"That Day's Topic"),mk('p','shq2 shqempty',`${dm}월 ${dd}일 (${dwd}) · 남긴 질문이 없어`));
   const emiss=mk('span','shdaymiss');emiss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';eb.append(emiss);
   const esub=mk('div','shsub');esub.append(mk('p',null,'그날의 질문 기록이 없어 · 다른 날짜를 넘겨서 확인해 봐'));eb.append(esub);
   box.append(eb);return;
@@ -10009,7 +10011,7 @@ function renderSharedList(box,inline){
  if(!inline){const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
   x.onclick=()=>{ feedQ=null; feedDay=null; renderFeed() };
   top.append(x)}
- b.append(top,mk('span','shkick',isToday?"Today's Question":"That Day's Question"),mk('p','shq2',sq.q));
+ b.append(top,mk('span','shkick',isToday?"Today's Topic":"That Day's Topic"),mk('p','shq2',sq.q));
  if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
  if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 담고 바로 말해 봐!`));
@@ -10888,7 +10890,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x*10)/10,y:Math.round(r.y*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,b:Math.round(r.bottom*10)/10,r:Math.round(r.right*10)/10}};
    const cs=chip?getComputedStyle(chip):null,acs=arc?getComputedStyle(arc):null,pcs=plus?getComputedStyle(plus):null,kcs=chk?getComputedStyle(chk):null;
    const done=!!(chip&&chip.classList.contains('done'));
-   return {target:WORD_TARGET,words:evaWords(),done,cls:chip?chip.className:null,num:num?num.textContent:null,goal:goal?goal.textContent:null,plus:plus?plus.textContent:null,plusDisplay:pcs?pcs.display:null,chkDisplay:kcs?kcs.display:null,arcOffset:arc?+parseFloat(arc.style.strokeDashoffset||'0').toFixed(2):null,arcColor:acs?acs.stroke:null,trkColor:trk?getComputedStyle(trk).stroke:null,chipBox:B(chip),plusBox:pcs&&pcs.display!=='none'?B(plus):null,chkBox:kcs&&kcs.display!=='none'?B(chk):null,pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,shadow:cs.boxShadow,radius:cs.borderRadius}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
+   return {target:WORD_TARGET,words:evaWords(),done,cls:chip?chip.className:null,num:num?num.textContent:null,goal:goal?goal.textContent:null,plus:plus?plus.textContent:null,plusDisplay:pcs?pcs.display:null,chkDisplay:kcs?kcs.display:null,arcOffset:arc?+parseFloat(arc.style.strokeDashoffset||'0').toFixed(2):null,arcColor:acs?acs.stroke:null,trkColor:trk?getComputedStyle(trk).stroke:null,chipBox:B(chip),plusBox:pcs&&pcs.display!=='none'?B(plus):null,chkBox:kcs&&kcs.display!=='none'?B(chk):null,pillBox:B(pill),bunBox:B(im),chipStyle:cs?{bg:cs.backgroundColor,shadow:cs.boxShadow,radius:cs.borderRadius,opacity:cs.opacity,visibility:cs.visibility}:null,overflow:document.documentElement.scrollWidth-innerWidth,overflowY:S?S.scrollHeight-S.clientHeight:null};
   },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
@@ -12436,10 +12438,15 @@ body{color:var(--ink)}
 .rrbody .hvcarrot,#rerollGo .hvcarrot{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 1px}
 #rerollGo .hvcarrot{width:18px;height:18px;vertical-align:-4px;margin:0}
 #secDay .sdh .qbtns{margin-left:auto;gap:5px}
-/* v137 (2026-12-19): 질문 듣기·질문 바꾸기 버튼을 또렷한 활성 버튼으로 — 잉크 아이콘·흰 바탕·잉크 테두리 (진짜 비활성일 때만 흐리게) */
+/* v209 (IMG_0988): 라디오·⇄ 버튼 줄 왼쪽에 선명한 TODAY'S TOPIC 스티커 배지를 두어 상단 밸런스를 맞춘다 */
+#secDay .sdh .qrow{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#secDay .sdh .qtag{display:inline-flex;align-items:center;gap:6px;background:#1E4EE8;color:#fff;border:1.5px solid #111827;border-radius:999px;padding:5px 12px;font-family:var(--disp);font-size:11px;font-weight:900;letter-spacing:.08em;line-height:1.3;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 0 #111827}
+#secDay .sdh .qtag::before{content:"";width:6px;height:6px;border-radius:50%;background:#C8FF00;border:1px solid #111827;flex:none}
+/* v137 (2026-12-19): 질문 듣기·질문 바꾸기 버튼을 또렷한 활성 버튼으로 — 잉크 아이콘·흰 바탕·잉크 테두리 (진짜 비활성일 때만 흐리게)
+   v209 (IMG_0987): 라디오(TTS) 아이콘에 걸려 있던 전역 .ib .radio{opacity:.5}를 풀어 ⇄ 버튼과 같은 선명한 스티커 톤으로 (비활성은 .ib:disabled만 흐리게) */
 #secDay .sdh .qbtns .ib{width:36px;height:36px;border:1.5px solid #111827;border-radius:50%;background:#fff;color:#111827;box-shadow:0 2px 0 #111827}
 #secDay .sdh .qbtns .ib .i{width:18px;height:18px;stroke-width:2.4}
-#secDay .sdh .qbtns .ib .radio{width:22px;height:19px}
+#secDay .sdh .qbtns .ib .radio{width:22px;height:19px;opacity:1}
 #secDay .sdh .qbtns .ib:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
 #secDay .sdh .qbtns .ib:disabled{opacity:.38;box-shadow:none;background:#F7F0E1;color:#8C8576;border-color:#C9C1B1}
 /* v136 (2026-12-19): 질문이 카드의 주인공 — 질문 글자는 한 단계 더 크게, '말하기 시작' 버튼은 슬림하게 */
@@ -12712,8 +12719,10 @@ body{color:var(--ink)}
 
 /* 마이 */
 #vMy .mysec{margin-top:20px}
-#vMy .sech h3{font-size:17px;font-weight:800;color:#111827}
-#vMy .sech small{font-size:11.5px;font-weight:700;color:#8C8576}
+#vMy .sech h3{font-size:17px;font-weight:800;color:#111827;flex:none;white-space:nowrap}
+#vMy .sech small{font-size:11.5px;font-weight:700;color:#8C8576;word-break:keep-all;text-align:right}
+/* v209 (IMG_0985): 344px 폰에서도 말하기 종류별 당근 헤더·부제가 한 줄에 들어가고 낱말이 쪼개지지 않게 */
+@media (max-width:350px){#vMy .sech small{font-size:11px;letter-spacing:-.01em}}
 #vMy .sechbtn{background:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:#1E4EE8}
 #vMy .myprof{padding:16px;border-radius:24px;align-items:center}
 #vMy .myprof .pav.big{width:68px;height:68px;border-radius:22px;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;background:radial-gradient(120% 120% at 50% 28%,#FFF8EC,#FFE7C8)}
@@ -14700,7 +14709,9 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
    · 위치: 토끼 오른쪽 볼 옆, 오른쪽 네온 음파(.teq.r)의 가로 중심선과 수직 정렬. 타이머(#tPill) 위 12px, 바깥 글로우/하단 필까지 타이머와 겹치지 않음
    · 진행 중(0~24): 반투명 유리 원(rgba(17,24,39,.42)+blur) + 흰 테두리 1px / 트랙 rgba(255,255,255,.22) 위로 네온 라임 #BDF500 아크(min(1, N/25), 12시 시작, round cap) / 중앙 "12" + "/25"
    · 달성(25+): 네온 라임 #BDF500 솔리드 스티커 원(#111827 3.2px 인셋 테두리 + 0 3px 0 하드 섀도우 + 라임 글로우) + 체크 ✓ + 하단 "25+" 다크 필 */
-#session .wring{position:absolute;right:calc(50% - var(--rw)/2 - 54.5px);top:calc(var(--rh) * .879 - 60px);width:48px;height:48px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:rgba(17,24,39,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 3px 10px rgba(8,22,68,.28);pointer-events:none;box-sizing:border-box;transition:background .22s ease,box-shadow .22s ease}
+#session .wring{position:absolute;right:calc(50% - var(--rw)/2 - 54.5px);top:calc(var(--rh) * .879 - 60px);width:48px;height:48px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;background:rgba(17,24,39,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 3px 10px rgba(8,22,68,.28);pointer-events:none;box-sizing:border-box;opacity:1;visibility:visible;transition:background .22s ease,box-shadow .22s ease,opacity .22s ease,visibility 0s linear 0s}
+/* v209: WARM UP(prep)에서는 단어 수 링을 완전히 숨기고, 녹음(ON AIR)이 시작되면 자연스럽게 나타난다 */
+#session.thinking .wring{opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
 #session .wring-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transform:rotate(-90deg);transform-origin:50% 50%;pointer-events:none}
 #session .wring-trk,#session .wring-arc{fill:none;stroke-width:4.2;stroke-linecap:round}
 #session .wring-trk{stroke:rgba(255,255,255,.22)}
