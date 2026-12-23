@@ -11390,7 +11390,7 @@ function min1Reached(){
  const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
  const ck=$('#tClock'),cl=$('#clock');if(ck)ck.textContent='1:00';if(cl)cl.textContent='1:00';
  const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
- const sub=$('#min1Sub');if(sub)sub.textContent=w>=WORD_TARGET?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2:00 완주하면 🥕2`:`지금 ${w}단어 · ${WORD_TARGET}단어부터 오늘 인증`;
+ const sub=$('#min1Sub');if(sub)sub.textContent=w>=WORD_TARGET?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2분 완주하면 🥕2`:`지금 ${w}단어 · ${WORD_TARGET}단어부터 오늘 인증`;
  const d=$('#min1Dlg');if(d)d.hidden=false;
  const b=$('#min1More');if(b&&b.blur)b.blur();
 }
