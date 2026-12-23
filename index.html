@@ -6476,9 +6476,12 @@ function renderCake(plain,phrases,kos){
     else{tx.append(wrapW(part,x));markEl=null}
    }
   });
-  const lb=mk('button','ckloop');lb.type='button';lb.setAttribute('aria-pressed',String(cakeState.loop.has(i)));lb.setAttribute('aria-label',`${i+1}번 문장 반복 재생`);lb.title='이 문장만 반복';
-  lb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/></svg>';
-  lb.onclick=()=>{if(cakeState.loop.has(i)){cakeState.loop.delete(i);lb.setAttribute('aria-pressed','false')}else{cakeState.loop.add(i);lb.setAttribute('aria-pressed','true')}};
+  const lb=mk('button','ckloop');lb.type='button';
+  // v213: ON이면 YouTube·Spotify식 '1문장 반복(Repeat 1)' 아이콘 — 가운데 선명한 1
+  lb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="lp0"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/></g><g class="lp1"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"/><path class="lp1n" d="M10.6 10.4 12.6 8.8v6.4M10.2 15.2h4.8"/></g></svg>';
+  const syncLb=()=>{const on=cakeState.loop.has(i);lb.setAttribute('aria-pressed',String(on));lb.setAttribute('aria-label',on?`${i+1}번 문장 반복 중 (탭하여 끄기)`:`${i+1}번 문장 반복 재생`);lb.title=on?'한 문장 반복 중 · 탭하여 끄기':'이 문장만 반복'};
+  syncLb();
+  lb.onclick=()=>{if(cakeState.loop.has(i))cakeState.loop.delete(i);else cakeState.loop.add(i);syncLb()};
   // v202: 1초 쉐도잉 마이크 — 탭하면 이 문장만 기기 안 음성 인식으로 따라 말하기
   const mb=mk('button','ckmic');mb.type='button';mb.dataset.i=i;mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`);mb.setAttribute('aria-pressed','false');mb.title='1초 따라 말하기';
   mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
@@ -6547,10 +6550,13 @@ cakeSpeedCtl=initSpeedStepper($('#cakeSpeed'),rate=>{
 function cakePlayAll(){if(cakeState.playing>=0&&cakeState.all){cakeStop();return}if(cakeState.rows.length)cakePlay(0,true)}
 
 // ================= v202: 1초 문장 쉐도잉 마이크 (기기 안 단어 매칭만 · 서버 저장 0) =================
-// 영문 기능어를 뺀 내용어 중 65% 이상을 말하면 통과. 음성은 어디에도 업로드·저장하지 않는다.
+// 영문 기능어를 뺀 내용어의 85% 이상 + 문장 끝 도달 + 전체 단어 70% 이상을 말하면 자동 통과. 말하기를 멈췄을 때는 내용어 85% + 전체 75% 이상. 음성은 어디에도 업로드·저장하지 않는다.
 const SHADOW_STOP=new Set(['a','an','the','i','im','you','youre','he','she','it','its','we','were','they','me','him','her','us','them','my','your','his','our','their','this','that','these','those','is','am','are','was','be','been','being','do','does','did','have','has','had','will','would','can','could','should','shall','may','might','must','to','of','in','on','at','for','with','from','by','as','and','or','but','so','if','than','then','there','heres','what','when','where','who','whom','which','how','why','not','no','yes','just','very','too','also','about','up','out','off','over','into','again','some','any','all','more','most','one','let','lets','dont','cant','wont','isnt','arent','wasnt','didnt','doesnt','havent','hasnt','thats','theres']);
-const SHADOW_PASS=0.65;
-const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),passed:new Set(),timer:null};
+const SHADOW_PASS=0.85;
+const SHADOW_FULL=0.70;
+const SHADOW_FULL_STOP=0.75;
+const SHADOW_LOOK=3;
+const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),cursor:0,passed:new Set(),timer:null};
 function shadowNorm(w){return String(w||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[^a-z']/g,'').replace(/'/g,'')}
 function shadowStem(w){w=shadowNorm(w);if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';if(w.length>4&&/(es|ed)$/.test(w))return w.replace(/(es|ed)$/,'');if(w.length>3&&/s$/.test(w))return w.slice(0,-1);if(w.length>4&&/ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/d$/.test(w))return w.slice(0,-1);if(w.length>4&&/e$/.test(w))return w.slice(0,-1);return w}
 function shadowEq(a,b){const x=shadowNorm(a),y=shadowNorm(b);if(!x||!y)return false;if(x===y)return true;const sx=shadowStem(x),sy=shadowStem(y);return sx===sy&&sx.length>=3}
@@ -6571,6 +6577,9 @@ function shadowPaint(i){
  });
 }
 function shadowRatio(){return shadowState.content.length?shadowState.content.filter(k=>shadowState.matched.has(k)).length/shadowState.content.length:0}
+function shadowTotal(){const n=shadowState.tok.length;if(!n)return 0;let c=0;shadowState.matched.forEach(k=>{if(k>=0&&k<n)c++});return c/n}
+function shadowLastHit(){const tok=shadowState.tok;if(!tok.length)return false;const last=tok.length-1;const lc=shadowState.content.length?shadowState.content[shadowState.content.length-1]:last;return shadowState.matched.has(last)||shadowState.matched.has(lc)}
+function shadowCanPass(){return shadowLastHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL}
 function shadowPass(i){
  i=+i;const r=shadowRow(i);if(!r)return false;
  if(shadowState.i===i)shadowStop(false);
@@ -6584,13 +6593,22 @@ function shadowArmSilence(i){
  clearTimeout(shadowState.timer);
  shadowState.timer=setTimeout(()=>{if(shadowState.i===i)shadowStop(true)},7000);
 }
-function shadowHeard(i,heard){
+function shadowHeard(i,heard,reset){
  if(shadowState.i!==i)return;
  const sp=String(heard||'').split(/[^A-Za-z0-9']+/).filter(Boolean);if(!sp.length)return;
  shadowArmSilence(i);let added=false;
- shadowState.tok.forEach((t,k)=>{if(shadowState.matched.has(k))return;if(sp.some(w=>shadowEq(w,t.w))){shadowState.matched.add(k);added=true}});
+ // v213: 순서대로 매칭 — 현재 커서에서 앞으로 SHADOW_LOOK(3)토큰 안의 처음 일치하는 하나만 켜고 커서를 전진한다.
+ // reset=true(누적 transcript를 처음부터 다시 읽는 SR 콜백)면 커서·매칭을 0부터 다시 계산한다.
+ if(reset){shadowState.matched=new Set();shadowState.cursor=0}
+ const tok=shadowState.tok,n=tok.length;
+ sp.forEach(w=>{
+  const until=Math.min(n,shadowState.cursor+SHADOW_LOOK+1);
+  for(let k=shadowState.cursor;k<until;k++){
+   if(shadowEq(w,tok[k].w)){shadowState.matched.add(k);shadowState.cursor=k+1;added=true;break}
+  }
+ });
  if(added)shadowPaint(i);
- if(shadowRatio()>=SHADOW_PASS)shadowPass(i);
+ if(shadowCanPass())shadowPass(i);
 }
 function shadowStart(i,sim){
  const r=shadowRow(i);if(!r)return;
@@ -6601,7 +6619,7 @@ function shadowStart(i,sim){
  const text=cakeState.rows[i]||'';shadowState.tok=shadowTokens(text);
  let content=shadowState.tok.map((t,k)=>k).filter(k=>!SHADOW_STOP.has(shadowState.tok[k].n)&&shadowState.tok[k].n.length>1);
  if(!content.length)content=shadowState.tok.map((t,k)=>k);
- shadowState.content=content;shadowState.matched=new Set();shadowState.i=i;
+ shadowState.content=content;shadowState.matched=new Set();shadowState.cursor=0;shadowState.i=i;
  shadowPaint(i);
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  // 헤드리스(테스트)에서는 브라우저가 SR을 갖고 있어도 동작하지 않으므로 디버그에선 탭으로 완료하는 시뮬레이션
@@ -6614,7 +6632,8 @@ function shadowStart(i,sim){
  }
  try{
   const rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=3;
-  rec.onresult=e=>{if(shadowState.i!==i)return;let heard='';for(let k=0;k<e.results.length;k++){const res=e.results[k];for(let a=0;a<res.length;a++)heard+=' '+(res[a]&&res[a].transcript||'')}shadowHeard(i,heard)};
+  // v213: 누적 결과의 1순위 transcript만 이어 붙여 처음부터 다시 순서 매칭(reset=true). 대안(2·3순위)은 순서를 흐려서 쓰지 않는다
+  rec.onresult=e=>{if(shadowState.i!==i)return;let heard='';for(let k=0;k<e.results.length;k++){const res=e.results[k],r0=res&&res[0];if(r0&&r0.transcript)heard+=' '+r0.transcript}shadowHeard(i,heard,true)};
   rec.onerror=e=>{if(shadowState.i!==i)return;const code=e&&e.error;if(code==='not-allowed'||code==='service-not-allowed')toast('마이크 권한을 허용해 줘');shadowStop(false)};
   rec.onend=()=>{if(shadowState.i===i&&!shadowState.sim)shadowStop(true)};
   shadowState.rec=rec;shadowState.sim=false;
@@ -6634,7 +6653,7 @@ function shadowStop(finalize){
  const sim=shadowState.sim;shadowState.sim=false;shadowState.i=null;
  const r=shadowRow(i);if(!r)return;
  r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed','false')}
- if(finalize&&(sim||shadowRatio()>=SHADOW_PASS)){shadowPass(i);return}
+ if(finalize&&(sim||(shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL_STOP))){shadowPass(i);return}
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
 }
 function shadowTap(i){
@@ -6644,7 +6663,7 @@ function shadowTap(i){
 }
 function shadowReset(){
  shadowState.passed.clear();
- try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;clearTimeout(shadowState.timer);
+ try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;shadowState.cursor=0;clearTimeout(shadowState.timer);
  const chip=$('#corrShad');if(chip){chip.hidden=true;chip.textContent=''}
 }
 
@@ -10810,7 +10829,18 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    return this.v202ShadowState();
   },
   v202ShadowTap(i=0){shadowTap(i);return this.v202ShadowState()},
-  v202ShadowWord(i,text){if(shadowState.i!==i)shadowStart(i,true);shadowHeard(i,text||'');return this.v202ShadowState()},
+  v202ShadowWord(i,text,reset){if(shadowState.i!==i)shadowStart(i,true);shadowHeard(i,text||'',!!reset);return this.v202ShadowState()},
+  v213ShadowHeard(i,text,reset=true){shadowHeard(i,text||'',reset!==false);return this.v202ShadowState()},
+  v213ShadowStart(i=0){shadowReset();shadowStart(i,true);return this.v202ShadowState()},
+  v213ShadowSetup(text='If I had to move tomorrow I would bring.'){
+   return (async()=>{
+    const s={id:'v213-shadow-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do today?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:30,text:String(text),segments:[],ts:Date.now()}],target:null};
+    sessions=[s,...sessions.filter(x=>x.id!==s.id)];
+    st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();
+    openDone(s,false);await new Promise(r=>setTimeout(r,650));
+    return this.v202ShadowState();
+   })();
+  },
   v202ShadowSay(text){if(shadowState.rec&&shadowState.rec.onresult)shadowState.rec.onresult({results:[[{transcript:String(text||'')}]]});return this.v202ShadowState()},
   v202ShadowPass(i=0){shadowPass(i);return this.v202ShadowState()},
   v202ShadowStop(i){if(i==null)i=shadowState.i;if(i!=null&&shadowState.i===i)shadowStop(true);return this.v202ShadowState()},
@@ -10824,6 +10854,11 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     count:rows.length,passed:shadowState.passed.size,listening:shadowState.i,sim:shadowState.sim,hasRec:!!shadowState.rec,
     ratio:shadowState.i!=null?Math.round(shadowRatio()*100)/100:null,
     contentTotal:shadowState.content.length,
+    cursor:shadowState.i!=null?shadowState.cursor:null,
+    total:shadowState.i!=null?Math.round(shadowTotal()*100)/100:null,
+    lastHit:shadowState.i!=null?shadowLastHit():null,
+    matchedIdx:shadowState.i!=null?[...shadowState.matched].sort((a,b)=>a-b):null,
+    consts:{pass:SHADOW_PASS,full:SHADOW_FULL,fullStop:SHADOW_FULL_STOP,look:SHADOW_LOOK},
     chip:{hidden:chip?chip.hidden:null,text:chip?chip.textContent:null,rect:rr(chip)},
     cbar:rr(document.querySelector('#done .cake .cbar')),
     rows:rows.map((r,i)=>{
@@ -10835,6 +10870,8 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
       micAria:mic?mic.getAttribute('aria-label'):null,micPressed:mic?mic.getAttribute('aria-pressed'):null,
       listening:r.classList.contains('listening'),passed:r.classList.contains('passed'),
       matched:[...r.querySelectorAll('.w.sm')].map(w=>w.textContent),
+      smIdx:[...r.querySelectorAll('.cksent .w')].map((w,k)=>w.classList.contains('sm')?k:-1).filter(k=>k>=0),
+      loop:(()=>{const lb=r.querySelector('.ckloop');if(!lb)return null;const lp0=lb.querySelector('.lp0'),lp1=lb.querySelector('.lp1');return {pressed:lb.getAttribute('aria-pressed'),label:lb.getAttribute('aria-label'),title:lb.title,lp0:lp0?getComputedStyle(lp0).display:null,lp1:lp1?getComputedStyle(lp1).display:null,svg:lb.querySelector('svg').innerHTML.length}})(),
       micRect:rr(mic),sentRect:rr(sent),koRect:rr(ko),rowRect:rr(r),rowOverflow:Math.round(r.scrollWidth-r.clientWidth)};
     }),
     overflow:document.documentElement.scrollWidth-innerWidth,
@@ -13867,7 +13904,11 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .ckloop{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #111827;background:#fff;color:#111827;box-shadow:0 2px 0 #111827;display:grid;place-items:center}
 .ckloop svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ckloop[aria-pressed=true]{background:#D7F75B}
-.ckloop[aria-pressed=true] svg{stroke-width:2.7}
+.ckloop[aria-pressed=true] svg{stroke-width:2.2}
+.ckloop svg .lp1{display:none}
+.ckloop[aria-pressed=true] svg .lp0{display:none}
+.ckloop[aria-pressed=true] svg .lp1{display:block}
+.ckloop[aria-pressed=true] svg .lp1n{stroke-width:2.6}
 .ckloop:active{transform:translateY(1px)}
 .ckempty{margin:2px 2px 6px;font-weight:700;color:#6B6456}
 #done .cake .cbar{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
