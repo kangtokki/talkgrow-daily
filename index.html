@@ -705,6 +705,10 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
   <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
   <div class="cfstatw"><div class="cfstat" id="cfStat"></div><button class="cfi" id="cfInfoBtn" type="button" aria-label="씨앗·새싹·수확 뜻 보기">i</button></div>
+  <section class="mysec" id="secSavedSent" hidden>
+   <div class="sech"><h3>담은 문장</h3><small id="savedSentN">(0)</small><span class="sssub">쉐도잉 연습에서 담은 문장</span></div>
+   <div id="savedSentList"></div>
+  </section>
   <div class="wtools">
    <input type="search" id="wSearch" placeholder="단어·표현 찾기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
   </div>
@@ -1279,11 +1283,11 @@ body{padding-bottom:80px}
    <textarea id="revTx" rows="5" placeholder="받아쓴 내용을 고쳐 줘" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </div>
   <div class="rvacts">
-   <button class="rvbtn fb" id="revFb" type="button">피드백 받기</button>
+   <p class="rvlead">받아쓰기가 맞는지 먼저 확인해 줘</p>
+   <button class="rvbtn fb" id="revFb" type="button"><span class="rvfmt">AI 코치 피드백 받기</span><span class="adbadge" aria-label="광고 보고 열림">광고</span></button>
+   <button class="rvbtn post" id="revPost" type="button"><svg class="i vchk" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5 9-10"/></svg><span class="rvfmt">그냥 올리기</span><span class="rvno">광고 없음</span></button>
    <div class="rvsubacts">
     <button class="rvlink again" id="revAgain" type="button">다시 말하기</button>
-    <span class="rvdot" aria-hidden="true">·</span>
-    <button class="rvlink post" id="revPost" type="button">그냥 올리기</button>
    </div>
   </div>
  </div>
@@ -1296,59 +1300,101 @@ body{padding-bottom:80px}
    <b class="dtitle" id="doneT"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true">오늘의 말하기</b>
    <span style="width:44px"></span>
   </div>
-  <div class="ftabs" role="tablist" aria-label="피드백"><button role="tab" id="ftG" data-ft="gram" aria-controls="fGram">문법·철자</button><button role="tab" id="ftP" data-ft="phr" aria-controls="fPhr">추천표현</button></div>
-  <div class="fpane" id="fGram" role="tabpanel" aria-labelledby="ftG">
-   <div class="fhead"><b id="doneDate"></b><div class="fv" role="group" aria-label="본문 보기"><button data-fv="corr">교정본</button><button data-fv="orig">원본</button></div></div>
-   <details class="fq"><summary>이날의 질문 보기</summary><img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden><p class="dq" id="dq"></p></details>
-   <div class="card player" id="myPlayer">
+
+  <div class="fv fvtabs" role="group" aria-label="본문 보기">
+   <button type="button" id="fvCorr" data-fv="corr" aria-pressed="true">교정본</button>
+   <button type="button" id="fvOrig" data-fv="orig" aria-pressed="false">원본</button>
+  </div>
+  <div class="fhead"><b id="doneDate"></b><span class="fhint" id="fvHint">형광 = 바뀐 부분</span></div>
+
+  <details class="fq"><summary>이날의 질문 보기</summary><img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden><p class="dq" id="dq"></p></details>
+
+  <div class="card player" id="myPlayer">
    <button class="play" id="play" aria-label="재생"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
    <div class="track"><div class="bar wv" id="bar" role="slider" tabindex="0" aria-label="녹음 위치 이동" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div></div>
   </div>
   <div class="takesrow"><div class="takes" id="takes"></div><span class="tgrowth" id="tGrowth" hidden></span></div>
-   <div class="card aibox" id="aiBox" hidden aria-live="polite"></div>
-   <div class="card fbg" id="fbGate" hidden></div>
-   <div class="card cake" id="fCorr">
-    <div class="ckhead">
-     <div class="ckttl"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true"><div><b>교정본 따라 말하기</b></div></div>
-     <div class="ckspeed spdstep" id="cakeSpeed" role="group" aria-label="재생 속도">
-      <button type="button" class="spdprev" id="cakeSpdDown" aria-label="속도 느리게">◀</button>
-      <output class="spdval" id="cakeSpdVal" aria-live="polite">1.0x</output>
-      <button type="button" class="spdnext" id="cakeSpdUp" aria-label="속도 빠르게">▶</button>
-     </div>
+
+  <div class="card aibox" id="aiBox" hidden aria-live="polite"></div>
+  <div class="card fbg" id="fbGate" hidden></div>
+
+  <div class="fpane" id="fCorr">
+   <div class="card corr" id="corrCard">
+    <div class="corhead">
+     <b class="corh">교정본</b>
+     <button class="cpbtn" id="copyCorr" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
     </div>
-    <div class="ckrows" id="cakeRows"></div>
-    <div class="cbar"><button class="ckall" id="corrSay" type="button" aria-label="교정본 전체 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="corrSayT">전체 듣기</span></button><span class="ckshad" id="corrShad" hidden></span><span class="small" id="corrLen"></span></div>
-    <p class="ctext sr" id="corrText"></p>
+    <p class="ctext" id="corrText"></p>
+    <p class="corfoot"><span id="corrLen"></span><span class="corhint">형광 표시한 곳이 원본에서 바뀐 부분이야</span></p>
    </div>
-   <div class="ftones" id="toneRow" role="group" aria-label="피드백 다시 받기">
-    <button type="button" class="tonebtn" id="toneEasy" data-tone="easy" aria-pressed="false">더 쉽게</button>
-    <button type="button" class="tonebtn" id="toneNative" data-tone="native" aria-pressed="false">더 원어민스럽게</button>
-    <button type="button" class="tonebtn edit" id="toneEdit"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg>직접 수정 후 다시 피드백</button>
-   </div>
-   <div id="dpanes">
-  <div class="card script" id="script">
-   <div class="ch"><h3 class="ctitle">내가 말한 스크립트</h3></div>
-   <div class="stats">
-    <div><b id="sw">0</b><span>단어</span></div>
-    <div><b id="sm">0</b><span>분당 단어</span></div>
-    <div><b id="sf">0</b><span>군말 um/uh</span></div>
-   </div>
-   <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
   </div>
+
+  <div class="fpane" id="dpanes" hidden>
+   <div class="card orig" id="origCard">
+    <div class="corhead">
+     <b class="corh">원본</b>
+     <button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
+    </div>
+    <div class="stats ostatic">
+     <div><b id="sw">0</b><span>단어</span></div>
+     <div><b id="sm">0</b><span>분당 단어</span></div>
+     <div><b id="sf">0</b><span>군말 um/uh</span></div>
+    </div>
+    <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
+    <p class="corfoot"><span class="corhint">내가 말한 그대로야. 고쳐서 다시 피드백받을 수도 있어</span></p>
+   </div>
    <div class="card origko" id="origKo" hidden aria-label="내 말 전체 해석">
     <div class="okh"><b>전체 한국어 해석</b><small>내 말 전체 해석</small></div>
     <div class="okrows" id="origKoRows"></div>
    </div>
-   </div>
+  </div>
+
+  <details class="card fbmore" id="fbMore">
+   <summary>고친 곳 자세히 보기</summary>
    <h3 class="fbh" id="fbH"></h3>
    <div class="fbl" id="fbList"></div>
    <details class="card coach" id="coach"><summary>코치 자세히 보기 <small>말한 양 · 군말 · 구성 · 재도전 미션</small></summary><div id="cBody"></div></details>
    <button class="flink aicopy" id="copyFb"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>AI 코치에게 더 자세히 받기 (복사)</button>
+  </details>
+
+  <div class="ftones" id="toneRow" role="group" aria-label="피드백 다시 받기">
+   <span class="ftones-k">마음에 안 들면 다시 받아 봐</span>
+   <button type="button" class="tonebtn" id="toneEasy" data-tone="easy" aria-pressed="false">더 쉽게</button>
+   <button type="button" class="tonebtn" id="toneNative" data-tone="native" aria-pressed="false">더 원어민스럽게</button>
+   <button type="button" class="tonebtn edit" id="toneEdit"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg>수정 후 다시 피드백<span class="adbadge">광고</span></button>
   </div>
-  <div class="fpane" id="fPhr" role="tabpanel" aria-labelledby="ftP" hidden><div id="phrList"></div></div>
-  <div class="ffoot" id="doneFoot">
-   <button class="btn ffretry" id="retryBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg>2차 도전하기</button>
-   <button class="btn ffcard" id="cardSave" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-3M8 8h4"/></svg>말하기 카드로 저장</button>
+
+  <div class="dactions" id="doneActions">
+   <button class="dshadow" id="shadowBtn" type="button"><span class="dshl">🔥 쉐도잉 연습</span><span class="dshn" id="shadowN"></span></button>
+   <div class="dgrid">
+    <button class="dbtn feed" id="feedPostBtn" type="button">피드에 올리기</button>
+    <button class="dbtn card" id="cardSave" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-3M8 8h4"/></svg>말하기 카드로 저장</button>
+   </div>
+   <button class="dretry" id="retryBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg>2차 도전하기</button>
+  </div>
+ </div>
+</section>
+
+<section id="shadowSheet" hidden aria-label="쉐도잉 연습">
+ <div class="app">
+  <div class="dtop shTop">
+   <button class="close" id="shClose" aria-label="쉐도잉 연습 닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+   <b class="dtitle" id="shT"><span aria-hidden="true">🔥</span> 쉐도잉 연습</b>
+   <div class="ckspeed spdstep" id="cakeSpeed" role="group" aria-label="재생 속도">
+    <button type="button" class="spdprev" id="cakeSpdDown" aria-label="속도 느리게">◀</button>
+    <output class="spdval" id="cakeSpdVal" aria-live="polite">1.0x</output>
+    <button type="button" class="spdnext" id="cakeSpdUp" aria-label="속도 빠르게">▶</button>
+   </div>
+  </div>
+  <div class="shBar">
+   <button class="ckall" id="corrSay" type="button" aria-label="교정본 전체 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="corrSayT">전체 듣기</span></button>
+   <span class="ckshad" id="corrShad" hidden></span>
+  </div>
+  <div class="card cake" id="shCard">
+   <div class="ckhead">
+    <div class="ckttl"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true"><div><b>어려운 문장만 골라 따라 말해 봐</b></div></div>
+   </div>
+   <div class="ckrows" id="cakeRows"></div>
   </div>
  </div>
 </section>
@@ -3149,6 +3195,7 @@ function normSt(){
  // v178 (#5882): 읽은 알림 id 지도 {id: ts}. 알림 점·읽음/안 읽음 표시가 새로고침 뒤에도 이어진다
  if(!st.notifRead||typeof st.notifRead!=='object'||Array.isArray(st.notifRead))st.notifRead={};
  if(!st.words||typeof st.words!=='object')st.words={}; // 단어장 (05 5장) {id:{en,ko,pos,kind,ex,src,ts,seen,known}}
+ if(!Array.isArray(st.savedSentences))st.savedSentences=[]; // v214: 쉐도잉 연습에서 당근밭에 담은 문장 [{en,ko,ts,src}]
  if(!st.stamps||typeof st.stamps!=='object')st.stamps={};if(!Array.isArray(st.themes))st.themes=[];if(typeof st.coupons!=='number')st.coupons=0;
  st.cards=Object.assign({owned:{},lastCardDate:null,pending:0,rare:0,day:null,usedDate:null},st.cards);
  // 함께 말하기 (2026-12-17): 팔로우한 친구, 오늘 콕 찔러 둔 친구, 내가 누른 반응, 피드에 공유한 내 기록
@@ -6222,7 +6269,7 @@ function openDone(s,fresh,before,takeIdx){
  {$('#dq').textContent='';if(isP){$('#dq').innerHTML=TGI('cam')+' ';$('#dq').append((s.prompts||[]).join('  ·  '))}else $('#dq').textContent=s.q}
  if(cakeSpeedCtl)cakeSpeedCtl.reset();
  renderTakes();loadTake();
- fTab('gram');setFv(fbView());fbUpdateGate();$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
+ closeShadowSheet();const fm=$('#fbMore');if(fm)fm.open=false;const co=$('#coach');if(co)co.open=false;setFv(fbView());fbUpdateGate();syncFeedPostBtn();$('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';fitTx();
 }
 // ================= v128: 피드백 광고 게이트 =================
 // 데일리 1분/2분 말하기를 마치고 상세 교정 피드백을 확인할 때 보상형 광고 모달(3초 카운트다운) 또는 Plus로 연다
@@ -6237,10 +6284,10 @@ function fbUpdateGate(){
  if(locked&&ds){
   gate.textContent='';
   const ic=mk('div','fbg-ic'); ic.innerHTML=TGI('pen');
-  const t=mk('b','fbg-t','이 답변의 교정 피드백');
-  const p=mk('p','fbg-s','문장별 교정과 비교, 추천 표현까지 한 번에 볼 수 있어');
-  const ad=mk('button','btn cta fbg-ad'); ad.type='button'; ad.id='fbAdGo'; ad.append(document.createTextNode('피드백 보기')); ad.onclick=openFbAd;
-  const skip=mk('button','btn ghost fbg-plus'); skip.type='button'; skip.id='fbSkipGo'; skip.append(document.createTextNode('그냥 올리기')); skip.onclick=()=>justPost(ds);
+  const t=mk('b','fbg-t','AI 코치 피드백');
+  const p=mk('p','fbg-s','원본에서 달라진 부분을 형광으로 한눈에 볼 수 있어');
+  const ad=mk('button','btn cta fbg-ad'); ad.type='button'; ad.id='fbAdGo'; ad.append(document.createTextNode('피드백 받기')); const adb=mk('span','adbadge','광고'); ad.append(adb); ad.onclick=openFbAd;
+  const skip=mk('button','btn ghost fbg-plus'); skip.type='button'; skip.id='fbSkipGo'; skip.append(document.createTextNode('그냥 올리기 · 광고 없음')); skip.onclick=()=>justPost(ds);
   const note=mk('p','fbg-note','한 번 열면 이 답변의 피드백이 계속 보여');
   gate.append(ic,t,p,ad,skip,note);
  }
@@ -6402,17 +6449,29 @@ ${ds.kind==='photo'?`사진 일기: 오늘 찍은 사진에 대해 말했어. �
 6. 다음 재도전 미션 1개
 
 특히 끝나지 않은 문장, 주어나 동사가 빠진 문장을 빠짐없이 찾아서, 원문 → 완성된 자연스러운 문장으로 고쳐줘. 받아쓰기라 마침표가 없으니 문맥으로 문장을 나눠서 봐줘.`;
- navigator.clipboard.writeText(p).then(()=>toast('복사했어요. AI 채팅에 붙여 넣으세요')).catch(()=>{$('#script').hidden=false;$('#tx').select();toast('복사가 안 돼서 직접 복사해 주세요')});
+ navigator.clipboard.writeText(p).then(()=>toast('복사했어요. AI 채팅에 붙여 넣으세요')).catch(()=>{setFv('orig');$('#tx').select();toast('복사가 안 돼서 직접 복사해 주세요')});
 };
 // v172: 다시 말하기·음성 저장 버튼은 없앴다 — 재도전은 아래 방금 고친 문장으로 2차 도전하기(힌트 메모), 녹음은 앱에 저장됨
 // 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
-function fTab(t){if(t==='phr'&&fbGateLocked()){toast('피드백 보기를 누르면 추천 표현도 볼 수 있어');return}document.querySelectorAll('.ftabs button[data-ft]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ft===t)));$('#fGram').hidden=t!=='gram';$('#fPhr').hidden=t!=='phr';if(t==='phr'&&typeof renderPhr==='function')renderPhr()}
-document.querySelectorAll('.ftabs button[data-ft]').forEach(b=>b.onclick=()=>fTab(b.dataset.ft));
+// v214: 상단 문법·철자 | 추천표현 탭 제거 — 상단은 [교정본 | 원본] 2탭만 둔다
 const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
-function setFv(v){st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';if(v==='orig')requestAnimationFrame(fitTx)}
+function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';const h=$('#fvHint');if(h)h.textContent=v==='corr'?'형광 = 바뀐 부분':'내가 말한 그대로';if(v==='orig')requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
 $('#corrSay').onclick=cakePlayAll;
-function closeDone(){pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+// v214: 교정본 · 원본 복사 (navigator.clipboard + 실패 시 폴백)
+function copyDoneText(t,okMsg){const txt=String(t||'').trim();if(!txt){toast('복사할 내용이 없어');return}
+ const done=()=>toast(okMsg);
+ const fallback=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();ta.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');ta.remove();if(ok)done();else toast('복사가 안 돼 · 길게 눌러서 직접 복사해 줘')}catch(e){toast('복사가 안 돼 · 길게 눌러서 직접 복사해 줘')}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fallback);else fallback()}
+$('#copyCorr').onclick=()=>copyDoneText($('#corrText').textContent,'교정본 복사 완료!');
+$('#copyOrig').onclick=()=>copyDoneText($('#tx').value,'원본 복사 완료!');
+// v214: 쉐도잉 연습 분리 시트 + 피드에 올리기
+function openShadowSheet(){const sh=$('#shadowSheet');if(!sh||!ds)return;sh.hidden=false;sh.scrollTop=0}
+function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true}
+$('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
+function syncFeedPostBtn(){const b=$('#feedPostBtn');if(!b||!ds)return;const on=!!(st.social&&st.social.shared&&st.social.shared[ds.id]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?'✓ 피드에 올렸어':'피드에 올리기'}
+$('#feedPostBtn').onclick=()=>{if(!ds)return;if(!st.social.shared[ds.id]){st.social.shared[ds.id]=Date.now();saveSt()}syncFeedPostBtn();toast('피드에 올렸어!')};
+function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 // v172: Step 4 — 방금 고친 문장으로 2차 도전 (직전 피드백의 핵심 수정 표현 1~2개를 힌트 메모로 붙인다)
 function retryHints(){
@@ -6450,6 +6509,9 @@ function cakeWord(el,ci){if(ci==null)return;const ws=[...el.querySelectorAll('.w
 function renderCake(plain,phrases,kos){
  cakeStop();shadowReset();const box=$('#cakeRows');if(!box)return;box.textContent='';
  const sents=cakeSents(plain);cakeState.rows=sents;
+ // v214: 쉐도잉 연습 버튼 문장 수 배지 · 문장이 없으면 비활성
+ const nb=$('#shadowN');if(nb)nb.textContent=sents.length?`${sents.length}문장`:'';
+ const sbtn=$('#shadowBtn');if(sbtn)sbtn.disabled=!sents.length;
  if(!sents.length){box.append(mk('p','small ckempty','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));return}
  // v196: 문장별 잔잔한 한국어 번역 (있을 때만 조용히 한 줄) — AI 번역이 없으면 기기 번역으로
  const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslations(plain,null);
@@ -6486,9 +6548,14 @@ function renderCake(plain,phrases,kos){
   const mb=mk('button','ckmic');mb.type='button';mb.dataset.i=i;mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`);mb.setAttribute('aria-pressed','false');mb.title='1초 따라 말하기';
   mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
   mb.onclick=()=>shadowTap(i);
+  // v214: 어려운 문장 당근밭 담기 토글 (문장 텍스트 기준 중복 방지)
+  const cb=mk('button','ckcar');cb.type='button';cb.dataset.sent=s;
+  const paintCar=()=>{const on=isSavedSent(s);cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',String(on));cb.setAttribute('aria-label',on?`${i+1}번 문장 당근밭에서 빼기`:`${i+1}번 문장 당근밭에 담기`);cb.title=on?'당근밭에서 빼기':'당근밭에 담기';cb.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'담음':'담기'}</span>`};
+  paintCar();
+  cb.onclick=()=>{toggleSavedSentence(s,klines[i]||'');syncCarrotRows();renderSavedSent()};
   r.append(pb,tx);
   if(klines[i]){const kk=mk('span','ckko',klines[i]);kk.lang='ko';r.append(kk)}
-  r.append(mb,lb);box.append(r);
+  r.append(mb,lb,cb);box.append(r);
  });
 }
 function cakeRow(i){return document.querySelector(`#cakeRows .ckrow[data-i="${i}"]`)}
@@ -6665,6 +6732,47 @@ function shadowReset(){
  shadowState.passed.clear();
  try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;shadowState.cursor=0;clearTimeout(shadowState.timer);
  const chip=$('#corrShad');if(chip){chip.hidden=true;chip.textContent=''}
+}
+
+// ================= v214: 어려운 문장 당근밭에 담기 (북마크) =================
+// 쉐도잉 연습 시트의 문장 행 [🥕 담기] 토글 · st.savedSentences에 저장(문장 텍스트 기준 중복 방지) · 당근밭 '담은 문장 (N)' 섹션에 모임
+const ssNorm=t=>String(t||'').replace(/\s+/g,' ').trim();
+const ssKey=t=>ssNorm(t).toLowerCase();
+function savedSentences(){return Array.isArray(st.savedSentences)?st.savedSentences:[]}
+function isSavedSent(t){const k=ssKey(t);return !!k&&savedSentences().some(x=>ssKey(x.en)===k)}
+function toggleSavedSentence(en,ko){
+ const t=ssNorm(en);if(!t)return false;
+ if(!Array.isArray(st.savedSentences))st.savedSentences=[];
+ const k=ssKey(t),at=st.savedSentences.findIndex(x=>ssKey(x.en)===k);
+ if(at>=0){st.savedSentences.splice(at,1);saveSt();toast('당근밭에서 뺐어');return false}
+ st.savedSentences.unshift({en:t,ko:ssNorm(ko||''),ts:Date.now(),src:ds?ds.id:''});
+ saveSt();toast('당근밭에 담았어!');return true;
+}
+function syncCarrotRows(){
+ document.querySelectorAll('#cakeRows .ckrow').forEach(r=>{
+  const b=r.querySelector('.ckcar');if(!b)return;
+  const s=b.dataset.sent||'',on=isSavedSent(s),i=+r.dataset.i||0;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',on?`${i+1}번 문장 당근밭에서 빼기`:`${i+1}번 문장 당근밭에 담기`);
+  b.title=on?'당근밭에서 빼기':'당근밭에 담기';
+  b.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'담음':'담기'}</span>`;
+ });
+}
+function renderSavedSent(){
+ const sec=$('#secSavedSent');if(!sec)return;
+ const list=savedSentences().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const box=$('#savedSentList');if(!box)return;box.textContent='';
+ sec.hidden=!list.length;
+ const n=$('#savedSentN');if(n)n.textContent=`(${list.length})`;
+ list.forEach(s=>{
+  const row=mk('div','ssrow');
+  const pb=mk('button','ssplay');pb.type='button';pb.setAttribute('aria-label',s.en+' 듣기');pb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  pb.onclick=()=>sayUS(s.en,undefined,pb);
+  const tx=mk('div','sstx'),en=mk('b',null,s.en);tx.append(en);if(s.ko)tx.append(mk('span','ssko',s.ko));
+  const del=mk('button','ssdel');del.type='button';del.setAttribute('aria-label',s.en+' 당근밭에서 빼기');del.textContent='삭제';
+  del.onclick=()=>{const arr=st.savedSentences||[];const i=arr.findIndex(x=>ssKey(x.en)===ssKey(s.en));if(i>=0)arr.splice(i,1);saveSt();renderSavedSent();syncCarrotRows();toast('당근밭에서 뺐어')};
+  row.append(pb,tx,del);box.append(row);
+ });
 }
 
 // ================= coach =================
@@ -8330,7 +8438,7 @@ function wordCard(w,opts={}){
  }
  return d}
 function renderPhr(){
- const box=$('#phrList');box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},A=aiOf(tk);
+ const box=$('#phrList');if(!box)return;box.textContent='';if(!ds)return;const tk=ds.takes[ti]||{},A=aiOf(tk);
  const list=A?A.phrases.map(p=>({...p,id:phId(p),src:'phrase'})):pickPhrases(ds,tk.text||'');
  const h=mk('h3','fbh');if(A)h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' '));h.append(`이 답변에 어울리는 표현 ${list.length}개`);
  box.append(h,mkH('p','small',TGI('bookmark')+'를 누르면 당근밭에 심겨요. 다음 답변에서 실제로 써 봐'));
@@ -8470,7 +8578,7 @@ function renderWords(keepDict){
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
  const bm=mine.length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 소리 내 연습하기 · ${Math.min(5,bm)}개`:' 소리 내 연습하기 (심은 표현이 없어)';
- $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex()}
+ $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent()}
 $('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
 $('#wSearch').addEventListener('focus',()=>dictLoad(),{once:true});
@@ -8702,7 +8810,7 @@ async function askAIClick(){
  aiState.busy=true;aiState.err='';renderAI();
  try{const r=await TGAI.ask({text,question:s.kind==='photo'?'Photo journal: '+(s.prompts||[]).join(' / '):s.q,category:s.kind==='photo'?'사진 일기':s.c,mode:s.mode});
   tk.text=text;tk.ai={text,corrected:r.corrected,items:r.items,phrases:r.phrases,praise:r.praise,translations:Array.isArray(r.translations)?r.translations:[],ts:Date.now()};persist(s);aiState.left=Math.max(0,(aiState.left||1)-1);
-  if(ds===s&&ti===i){aiState.busy=false;stats();if(!$('#fPhr').hidden)renderPhr();toast('AI 코치 교정을 받았어요')}}
+  if(ds===s&&ti===i){aiState.busy=false;stats();toast('AI 코치 교정을 받았어요')}}
  catch(e){const why=e&&e.reason||'ai';if(why==='limit')aiState.left=0;aiState.err=why==='limit'?'':(why==='offline'&&navigator.onLine?AI_ERR.ai:(AI_ERR[why]??AI_ERR.ai))}
  finally{aiState.busy=false;if(ds===s)renderAI()}}
 // 마이 → 설정의 AI 코치 칸 (3.3)
@@ -10876,6 +10984,68 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     }),
     overflow:document.documentElement.scrollWidth-innerWidth,
     toasts:window.__toasts||null
+   };
+  },
+  // v214 QA: 오늘의 말하기 심플 리디자인 (교정본|원본 2탭 · 복사 · sticky 겹침 0 · 쉐도잉 시트 · 🥕 당근밭 담기)
+  async v214Setup(text='If I had to move tomorrow I would bring. If I had to move tomorrow I would bring a book and my phone. I would also bring my laptop.'){
+   const s={id:'v214-done-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'If you had to move tomorrow, what three things would you take?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:String(text),segments:[],ts:Date.now()}],target:null};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];
+   st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();
+   openDone(s,false);await new Promise(r=>setTimeout(r,650));
+   return this.v214State();
+  },
+  v214SetFv(v){setFv(v);return this.v214State()},
+  async v214SetupLocked(text='Yesterday I go to the office and I\'m very boring.'){
+   const s={id:'v214-locked-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do yesterday?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:String(text),segments:[],ts:Date.now()}],target:null};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
+   openDone(s,false);await new Promise(r=>setTimeout(r,300));
+   return Object.assign(this.v214State(),{locked:$('#done').classList.contains('fb-locked'),gateHidden:$('#fbGate').hidden,gateText:$('#fbGate').innerText.replace(/\s+/g,' ').trim()});
+  },
+  v214UnlockGate(){fbUnlockNow('교정 피드백이 열렸어!');return this.v214State()},
+  v214OpenShadow(){openShadowSheet();return this.v214State()},
+  v214CloseShadow(){closeShadowSheet();return this.v214State()},
+  v214ToggleCarrot(i=0){const b=document.querySelector(`#cakeRows .ckrow[data-i="${i}"] .ckcar`);if(b)b.click();return this.v214State()},
+  v214DeleteSaved(i=0){const el=document.querySelectorAll('#savedSentList .ssdel')[i];if(el)el.click();return this.v214State()},
+  v214Words(){showTab('words');renderWords();return this.v214State()},
+  v214State(){
+   const D=$('#done'),sh=$('#shadowSheet');
+   const bs=sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return {vis:e.getClientRects().length>0&&cs.visibility!=='hidden',x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),pos:cs.position,t:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,80)}};
+   const rows=[...document.querySelectorAll('#cakeRows .ckrow')];
+   const foot=$('#doneActions'),fr=foot&&foot.getClientRects().length?foot.getBoundingClientRect():null;
+   const allCards=[...document.querySelectorAll('#done .fpane .card, #done details.fbmore, #done #toneRow')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>0);
+   const lastCard=allCards.length?allCards[allCards.length-1]:null;
+   return {
+    doneOpen:!!D&&!D.hidden,
+    locked:!!D&&D.classList.contains('fb-locked'),gate:bs('#fbGate'),gateHidden:$('#fbGate')?$('#fbGate').hidden:null,
+    ftabs:[...document.querySelectorAll('#done .ftabs button')].map(b=>b.textContent.trim()),
+    tabs:[...document.querySelectorAll('#done .fvtabs button')].map(b=>({id:b.id,t:b.textContent.trim(),p:b.getAttribute('aria-pressed'),bg:getComputedStyle(b).backgroundColor})),
+    view:fbView(),fCorrHidden:$('#fCorr')?$('#fCorr').hidden:null,dpanesHidden:$('#dpanes')?$('#dpanes').hidden:null,
+    corr:($('#corrText')||{}).textContent||'',
+    corrMarks:[...document.querySelectorAll('#corrText mark.dhl')].map(m=>m.innerText),
+    corrText:bs('#corrText'),corrCard:bs('#corrCard'),
+    copyCorr:bs('#copyCorr'),copyOrig:bs('#copyOrig'),
+    origVal:($('#tx')||{}).value||'',origCard:bs('#origCard'),
+    fbMoreOpen:!!($('#fbMore')&&$('#fbMore').open),
+    shadowBtn:bs('#shadowBtn'),shadowN:($('#shadowN')||{}).textContent||'',shadowDisabled:!!($('#shadowBtn')||{}).disabled,
+    feedBtn:bs('#feedPostBtn'),feedOn:!!($('#feedPostBtn')||{}).classList.contains('on'),
+    cardSave:bs('#cardSave'),retryBtn:bs('#retryBtn'),toneEdit:bs('#toneEdit'),
+    tonePills:[...document.querySelectorAll('#toneRow .tonebtn')].map(b=>b.innerText.replace(/\s+/g,' ').trim()),
+    actions:{pos:foot?getComputedStyle(foot).position:null,gapToLastCard:fr&&lastCard?Math.round(fr.top-lastCard.getBoundingClientRect().bottom):null,footH:fr?Math.round(fr.height):null},
+    doneClient:{scrollH:D?D.scrollHeight:null,clientH:D?D.clientHeight:null,padBottom:D?getComputedStyle(D.querySelector('.app')).paddingBottom:null},
+    sheetOpen:!!(sh&&!sh.hidden),
+    sheet:{header:sh&&sh.querySelector('.shTop')?(sh.querySelector('.shTop').innerText||'').replace(/\s+/g,' ').trim():'',close:bs('#shClose'),speed:(sh&&sh.querySelector('#cakeSpeed')||{}).innerText?.replace(/\s+/g,' ').trim()||'',speedVal:($('#cakeSpdVal')||{}).textContent||'',sayAll:bs('#corrSay'),shad:($('#corrShad')||{}).textContent||'',shadHidden:$('#corrShad')?$('#corrShad').hidden:null,scrollW:sh?sh.scrollWidth:null,clientW:sh?sh.clientWidth:null},
+    rows:rows.map((r,i)=>{const c=r.querySelector('.ckcar'),p=r.querySelector('.cksent'),lp=r.querySelector('.ckloop'),mb=r.querySelector('.ckmic'),ko=r.querySelector('.ckko');
+     const pc=p.getBoundingClientRect(),cc=c?c.getBoundingClientRect():null,kc=ko?ko.getBoundingClientRect():null;
+     return {i,txt:p.innerText,order:[...r.children].map(x=>x.className.split(' ')[0]),sentW:Math.round(pc.width),rowH:Math.round(r.getBoundingClientRect().height),rowOverflow:Math.round(r.scrollWidth-r.clientWidth),
+      car:!!c,carOn:!!(c&&c.classList.contains('on')),carPressed:c?c.getAttribute('aria-pressed'):null,carLabel:c?c.getAttribute('aria-label'):null,carText:c?c.innerText.trim():null,carRect:cc?{x:Math.round(cc.x),y:Math.round(cc.y),w:Math.round(cc.width),h:Math.round(cc.height),b:Math.round(cc.bottom)}:null,
+      ko:ko?ko.innerText:null,koRect:kc?{x:Math.round(kc.x),y:Math.round(kc.y),w:Math.round(kc.width),h:Math.round(kc.height),b:Math.round(kc.bottom)}:null,
+      overlapKO:!!(cc&&kc&&!(kc.right<=cc.left||kc.bottom<=cc.top||kc.top>=cc.bottom||kc.left>=cc.right)),
+      loop:lp?lp.getAttribute('aria-pressed'):null,mic:mb?mb.getAttribute('aria-pressed'):null,smIdx:[...r.querySelectorAll('.cksent .w')].map((w,k)=>w.classList.contains('sm')?k:-1).filter(k=>k>=0)}}),
+    saved:{n:(st.savedSentences||[]).length,list:(st.savedSentences||[]).map(x=>x.en)},
+    section:bs('#secSavedSent'),sectionHidden:$('#secSavedSent')?$('#secSavedSent').hidden:null,sectionN:($('#savedSentN')||{}).textContent||'',
+    sectionRows:[...document.querySelectorAll('#savedSentList .ssrow')].map(x=>({en:(x.querySelector('.sstx b')||{}).textContent||'',ko:(x.querySelector('.ssko')||{}).textContent||'',play:!!x.querySelector('.ssplay'),del:!!x.querySelector('.ssdel')})),
+    toast:$('#toast')&&!$('#toast').hidden?$('#toast').textContent:null,
+    overflow:document.documentElement.scrollWidth-innerWidth
    };
   },
   // v203 QA: 온보딩 · 홈 다이어트 · 마이크 권한 모달 · 어제 막힌 표현 · 원본 전체 한국어 해석 · 인스타 스토리 카드
@@ -14904,6 +15074,142 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 .dpd.prejoin .dpn{color:#CFC6B0}
 .dpd.fut .dpn{color:#C9CDD6}
 .dpd:not(:disabled):active{transform:translateY(1px)}
+</style>
+<style>
+/* ==========================================================================
+   v214 (2026-12-24, 은진님 IMG_1001 + 음성) — 오늘의 말하기 심플 리디자인
+   교정본 | 원본 2탭 · 교정본 형광 하이라이트 · 복사 · sticky 겹침 제거
+   쉐도잉 연습 분리 시트(🔥) · 어려운 문장 🥕 당근밭 담기 · 광고 배지
+   ========================================================================== */
+
+/* ---- 1) #done 상단: [교정본 | 원본] 2탭 ---- */
+#done .app{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)!important}
+#done .fhead{margin:10px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#done .fhead b{font-size:15px;font-weight:900;color:#111827}
+#done .fhead .fhint{font-size:11px;font-weight:800;color:#6B6456;white-space:nowrap}
+#done .fv.fvtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 0;padding:4px;border-radius:999px;background:#fff;border:2px solid #111827;box-shadow:0 3px 0 #111827}
+#done .fv.fvtabs button{padding:11px 0;margin:0;border:0;border-radius:999px;background:none;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#6B6456;box-shadow:none}
+#done .fv.fvtabs button[aria-pressed=true]{background:#1E4EE8;color:#fff;box-shadow:none}
+#done .fpane{padding-bottom:0}
+#done .fpane[hidden],#dpanes[hidden]{display:none!important}
+
+/* ---- 2) 교정본 · 원본 카드 ---- */
+#done .card.corr,#done .card.orig{margin-top:12px;padding:13px 14px 12px;background:#fff;border:2px solid #111827;border-radius:20px;box-shadow:0 3px 0 #111827}
+#done .corhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+#done .corh{font-size:12.5px;font-weight:900;letter-spacing:.04em;color:#1E4EE8}
+#done .cpbtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;font-size:12.5px;font-weight:900;box-shadow:0 2px 0 #111827;line-height:1}
+#done .cpbtn .i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#done .cpbtn:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+#done #corrText{margin:0;font-size:18px;line-height:1.72;font-weight:700;letter-spacing:-.01em;color:#111827;word-break:keep-all;overflow-wrap:anywhere}
+#done #corrText mark.dhl{font-weight:900}
+#done .corfoot{margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#done .corfoot #corrLen{font-size:11.5px;font-weight:800;color:#6B6456}
+#done .corhint{font-size:10.5px;font-weight:700;color:#8C8576}
+#done .orig .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+#done .orig .stats div{background:#FAF5E8;border:1.5px solid #111827;border-radius:12px;padding:7px 9px}
+#done .orig .stats b{display:block;font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#111827}
+#done .orig .stats span{font-size:10.5px;font-weight:700;color:#6B6456}
+#done .orig .txwrap{background:#FAF5E8;border:1.5px solid #111827;border-radius:14px}
+#done #tx{position:relative;display:block;width:100%;min-height:120px;padding:12px 13px;border:0;background:transparent;color:#111827;font:700 17px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow:hidden}
+#done #tx:focus{outline:none}
+#done .orig .txbg{padding:12px 13px;font:700 17px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}
+#done .orig .txbg mark{background:none;color:transparent;text-decoration:underline wavy #E2462B 1.5px;text-underline-offset:5px;text-decoration-skip-ink:none;border-radius:4px}
+
+/* ---- 3) 접힌 자세히 보기 ---- */
+#done details.fbmore{margin-top:12px;padding:0 14px;background:#fff;border:2px solid #111827;border-radius:18px;box-shadow:0 2px 0 #111827}
+#done details.fbmore>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:13px 0;font-size:13.5px;font-weight:900;color:#111827}
+#done details.fbmore>summary::-webkit-details-marker{display:none}
+#done details.fbmore>summary::after{content:"⌄";font-weight:900;color:#111827}
+#done details.fbmore[open]>summary::after{content:"⌃"}
+#done details.fbmore[open]>summary{border-bottom:1.5px dashed #E3D9C4;margin-bottom:4px}
+#done .fbmore .fbh{margin:12px 2px 8px;font-size:14.5px;font-weight:900;color:#111827}
+#done .fbmore .fbh b{color:#1E4EE8}
+#done .fbmore .flink.aicopy{display:inline-flex;align-items:center;gap:5px;margin:12px 0 14px}
+#done .fbmore .flink.aicopy .i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#done.fb-locked #fbMore,#done.fb-locked #doneActions,#done.fb-locked #toneRow{display:none!important}
+
+/* ---- 4) 광고 배지 ---- */
+.adbadge{display:inline-flex;align-items:center;height:19px;padding:0 6px;margin-left:5px;border-radius:999px;background:#FFF1BF;border:1.5px solid #111827;color:#111827;font-size:10px;font-weight:900;letter-spacing:.01em;line-height:1;white-space:nowrap}
+.adbadge.sm{height:17px;font-size:9.5px;padding:0 5px}
+
+/* ---- 5) 검토 화면: [AI 코치 피드백 받기(광고)] vs [그냥 올리기(광고 없음)] ---- */
+.rvlead{margin:2px 2px 2px;font-size:12px;font-weight:800;color:#6B6456;text-align:center}
+.rvbtn{display:flex;align-items:center;justify-content:center;gap:6px}
+.rvbtn .rvfmt{white-space:nowrap}
+.rvbtn.fb .adbadge{background:#D7F75B;border-color:#111827}
+.rvbtn.post{background:#fff!important;color:#111827!important;border:2px solid #111827;box-shadow:0 3px 0 #111827;min-height:50px;font-size:15px}
+.rvbtn.post .rvno{font-size:11px;font-weight:800;color:#6B6456;background:#F3ECE0;border:1.5px solid #111827;border-radius:999px;padding:2px 7px;line-height:1.2}
+.rvbtn.post .vchk{width:17px;height:17px;fill:none;stroke:#1E4EE8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rvbtn.post:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+
+/* ---- 6) #done 하단 액션 (고정 아님 — 겹침 0) ---- */
+#done .dactions{position:static;margin-top:14px;display:grid;gap:8px}
+.dshadow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border-radius:999px;border:2px solid #111827;background:linear-gradient(180deg,#E6FFA8,#D7F75B);color:#111827;font-size:17px;font-weight:900;letter-spacing:-.03em;box-shadow:0 4px 0 #111827}
+.dshadow .dshl{white-space:nowrap}
+.dshadow .dshn{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#fff;border:1.5px solid #111827;font-size:11.5px;font-weight:900;line-height:1}
+.dshadow .dshn:empty{display:none}
+.dshadow:active{transform:translateY(2px);box-shadow:0 2px 0 #111827}
+.dshadow:disabled{opacity:.45}
+#done .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#done .dbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:48px;padding:0 8px;border-radius:999px;border:2px solid #111827;background:#fff;color:#111827;font-size:13.5px;font-weight:900;letter-spacing:-.02em;box-shadow:0 3px 0 #111827;white-space:nowrap}
+#done .dbtn .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#done .dbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111827}
+#done .dbtn.feed.on{background:#D7F75B}
+#done .dretry{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border-radius:999px;border:1.5px solid #111827;background:transparent;color:#111827;font-size:14px;font-weight:900;letter-spacing:-.02em}
+#done .dretry .tgi{width:17px;height:17px;color:#1E4EE8}
+#done .dretry:active{background:#F3ECE0}
+#done #toneRow{margin-top:12px}
+#done #toneEdit .adbadge{background:#D7F75B;margin-left:4px}
+@media (max-width:360px){
+ #done .dbtn{font-size:12.5px;min-height:46px}
+ #done .dshadow{font-size:16px;min-height:54px}
+}
+
+/* ---- 7) 쉐도잉 연습 시트 ---- */
+#shadowSheet{position:fixed;inset:0;left:50%;right:auto;width:min(100%,430px);transform:translateX(-50%);z-index:40;background:#FAF5E8;color:#111827;overflow-y:auto;box-shadow:0 0 0 1px rgba(17,17,20,.05),0 24px 80px rgba(17,17,20,.1)}
+#shadowSheet[hidden]{display:none!important}
+#shadowSheet .app{width:100%;max-width:100%;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+#shadowSheet .shTop{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 8px;background:#FAF5E8}
+#shadowSheet .shTop .close{width:42px;height:42px;flex:none;border-radius:50%;background:#fff;border:1.5px solid #111827;box-shadow:0 2px 0 #111827;color:#111827;display:grid;place-items:center;padding:0}
+#shadowSheet .shTop .close .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#shadowSheet .shTop .dtitle{display:inline-flex;align-items:center;gap:5px;font-size:16px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;margin-right:auto;padding-left:2px}
+#shadowSheet .shTop .ckspeed{flex:none}
+#shadowSheet .shBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
+#shadowSheet .card.cake{background:#fff;border:2px solid #111827;border-radius:20px;box-shadow:0 3px 0 #111827;padding:12px 12px 11px}
+#shadowSheet .ckttl b{font-size:13px}
+#shadowSheet .ckhead{margin-bottom:8px}
+#cakeRows .ckrow{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 34px;column-gap:6px;row-gap:2px;align-items:start}
+#cakeRows .ckko{grid-column:2 / 3;grid-row:2;padding:0 4px 1px}
+#cakeRows .ckcar{grid-column:3 / 5;grid-row:2;justify-self:end;align-self:start;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 5px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#111827;font-size:11.5px;font-weight:900;line-height:1;box-shadow:0 1.5px 0 #111827;-webkit-tap-highlight-color:transparent}
+#cakeRows .ckcar .ckcarim{width:17px;height:17px;display:block;flex:none}
+#cakeRows .ckcar[aria-pressed=true]{background:#D7F75B}
+#cakeRows .ckcar:active{transform:translateY(1px);box-shadow:none}
+@media (max-width:360px){
+ #shadowSheet .shTop .dtitle{font-size:15px}
+ #shadowSheet .card.cake{padding:11px 10px 10px}
+ #cakeRows .ckcar{font-size:11px;height:27px;padding:0 8px 0 4px}
+}
+
+/* ---- 8) 당근밭: 담은 문장 ---- */
+#secSavedSent{margin:0 0 16px}
+#secSavedSent[hidden]{display:none!important}
+#secSavedSent .sech{display:flex;align-items:center;gap:6px;margin:0 2px 8px}
+#secSavedSent .sech h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em;color:#111827}
+#secSavedSent .sech small{font-size:13px;font-weight:900;color:#1E4EE8}
+#secSavedSent .sech .sssub{margin-left:auto;font-size:11px;font-weight:700;color:#8C8576}
+#savedSentList{display:grid;gap:8px}
+.ssrow{display:flex;align-items:flex-start;gap:8px;padding:9px 9px 9px 10px;border-radius:16px;background:#fff;border:2px solid #111827;box-shadow:0 2px 0 #111827}
+.ssplay{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #111827;background:#1E4EE8;color:#fff;box-shadow:0 2px 0 #111827;display:grid;place-items:center;padding:0}
+.ssplay svg{width:15px;height:15px;fill:#fff}
+.ssplay:active{transform:translateY(1px)}
+.sstx{flex:1;min-width:0;display:grid;gap:2px;padding:1px 0}
+.sstx b{font-size:14.5px;font-weight:800;line-height:1.45;letter-spacing:-.01em;color:#111827;word-break:keep-all;overflow-wrap:anywhere}
+.ssko{font-size:12px;font-weight:500;line-height:1.45;color:#6B7280;word-break:keep-all;overflow-wrap:anywhere}
+.ssdel{flex:none;align-self:center;height:30px;padding:0 9px;border-radius:999px;border:1.5px solid #111827;background:#fff;color:#6B6456;font-size:11.5px;font-weight:900;box-shadow:0 1.5px 0 #111827}
+.ssdel:active{transform:translateY(1px);box-shadow:none}
+
+/* ---- 9) #done 토스트 위치 (고정 하단 버튼 없음) ---- */
+body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 28px)}
 </style>
 </body>
 </html>
