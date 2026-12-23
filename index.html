@@ -6255,7 +6255,7 @@ function reviewFeedback(){
 $('#revX').onclick=reviewClose;$('#revAgain').onclick=reviewAgain;$('#revPost').onclick=reviewPost;$('#revFb').onclick=reviewFeedback;
 
 // ================= done =================
-const audio=new Audio();let curUrl=null,ds=null,ti=0,cakeSpeedCtl=null;
+const audio=new Audio();let curUrl=null,ds=null,ti=0,cakeSpeedCtl=null,toneLive=false;
 initSeekAudio(audio,{
  onState:p=>setIcon(p),
  onTime:(t,d)=>{const tk=ds&&ds.takes[ti];const dd=d||(tk?tk.secs:0);$('#tCur').textContent=fmt(t);if(!$('#bar')._dragging)wavePaint($('#bar'),dd?Math.min(1,t/dd):0)},
@@ -6408,7 +6408,10 @@ function renderTakes(){
 }
 function takeWords(tk){return ((tk&&tk.text)||'').match(/[A-Za-z']+/g)?.length||0}
 function loadTake(){
- const tk=ds.takes[ti];pausePlayer(audio);waReset(audio);audio._nativeBroken=false;
+ const tk=ds.takes[ti];toneLive=false;
+ // v215: 재피드백(더 쉽게/더 원어민스럽게/직접 수정) 결과는 저장돼 있어도 다시 열 때는 기본 피드백부터 보여 준다 — 버튼을 누른 뒤에만 diff를 연다
+ if(tk&&(tk.tone||tk.toneFor||tk.toneFix||tk.toneItems||tk.toneHl)){clearToneFix(tk);persist(ds)}
+ pausePlayer(audio);waReset(audio);audio._nativeBroken=false;
  if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
  const hasBlob=!!(tk.blob&&tk.blob.size>0);
  curUrl=hasBlob?URL.createObjectURL(tk.blob):null;
@@ -8165,13 +8168,16 @@ function toneBaseFor(tk,text){
  return correctText(text,tk.segments).plain||'';
 }
 function toneLabel(t){return t==='easy'?'더 쉽게':t==='native'?'더 원어민스럽게':'직접 수정'}
+// v215: toneLive는 이 화면에서 사용자가 재피드백 버튼을 실제로 눌렀을 때만 true (저장하지 않는 실행 중 상태)
+function clearToneFix(tk){if(!tk)return;delete tk.tone;delete tk.toneFor;delete tk.toneFix;delete tk.toneItems;delete tk.toneHl}
 function renderToneRow(tk){
  const row=$('#toneRow');if(!row)return;
- const t=(tk&&tk.tone)||'';
+ const t=(toneLive&&tk&&tk.tone)||'';
  row.querySelectorAll('.tonebtn[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===t)));
  const ed=$('#toneEdit');if(ed)ed.classList.toggle('on',t==='custom');
 }
 function renderToneFix(tk,text){
+ if(!toneLive||!tk||!(tk.tone&&tk.toneFix))return;
  const box=$('#corrText'),T=tk.toneFix||'';
  const its=(tk.toneItems||[]).map(x=>({me:x.from,fix:x.to,ko:x.why}));
  const hl=[...new Set((tk.tone==='custom'?(tk.toneHl||[]):its.map(i=>i.fix)).filter(Boolean))];
@@ -8200,20 +8206,20 @@ function setTone(tone){
  if(!ds)return;const tk=ds.takes[ti]||{},text=$('#tx').value;
  const base=toneBaseFor(tk,text);
  if(!base){toast('교정할 문장이 없어');return}
- if(tk.tone===tone){
-  delete tk.tone;delete tk.toneFor;delete tk.toneFix;delete tk.toneItems;delete tk.toneHl;persist(ds);stats();
+ if(toneLive&&tk.tone===tone){
+  clearToneFix(tk);toneLive=false;persist(ds);stats();
   toast('기본 교정본으로 돌아왔어');return;
  }
  const res=tone==='easy'?toneEasy(base):tone==='native'?toneNative(base):null;
  if(!res)return;
  if(aiNorm(res.text)===aiNorm(base)){toast(tone==='easy'?'이미 쉬운 문장이야':'이미 자연스러운 문장이야');return}
- tk.tone=tone;tk.toneFor=text;tk.toneFix=res.text;tk.toneItems=res.changes;delete tk.toneHl;
- persist(ds);stats();
+ clearToneFix(tk);tk.tone=tone;tk.toneFor=text;tk.toneFix=res.text;tk.toneItems=res.changes;
+ toneLive=true;persist(ds);stats();
  toast(tone==='easy'?'더 쉽게 다시 말해 봤어':'더 원어민스럽게 다시 말해 봤어');
 }
 function currentFixText(){
  if(!ds)return '';const tk=ds.takes[ti]||{},text=$('#tx').value;
- return (tk.tone&&tk.toneFix)||toneBaseFor(tk,text)||'';
+ return (toneLive&&tk.tone&&tk.toneFix)||toneBaseFor(tk,text)||'';
 }
 function openFixEdit(){
  if(!ds)return;const tx=$('#fixEditTx');if(!tx)return;tx.value=currentFixText();
@@ -8226,11 +8232,12 @@ function applyFixEdit(){
  if(!val){toast('수정할 문장을 적어 줘');return}
  const base=toneBaseFor(tk,text);
  if(aiNorm(val)===aiNorm(base)){
-  delete tk.tone;delete tk.toneFor;delete tk.toneFix;delete tk.toneItems;delete tk.toneHl;persist(ds);stats();
+  clearToneFix(tk);toneLive=false;persist(ds);stats();
   closeDlg('fixEditDlg');toast('기본 교정본 그대로야');return;
  }
  const d=toneCustomItems(base,val);
- tk.tone='custom';tk.toneFor=text;tk.toneFix=val;tk.toneItems=d.items;tk.toneHl=d.hl;persist(ds);stats();
+ clearToneFix(tk);tk.tone='custom';tk.toneFor=text;tk.toneFix=val;tk.toneItems=d.items;tk.toneHl=d.hl;
+ toneLive=true;persist(ds);stats();
  closeDlg('fixEditDlg');
  toast('고친 문장으로 다시 피드백했어');
  requestAnimationFrame(()=>{try{$('#fCorr').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
@@ -8243,9 +8250,9 @@ $('#fixEditGo').onclick=applyFixEdit;
 $('#fixEditDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('fixEditDlg')});
 function renderFix(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
- if(tk.tone&&aiNorm(tk.toneFor||'')!==aiNorm(text)){delete tk.tone;delete tk.toneFor;delete tk.toneFix;delete tk.toneItems;delete tk.toneHl}
+ if(tk.tone&&aiNorm(tk.toneFor||'')!==aiNorm(text)){clearToneFix(tk);toneLive=false}
  renderToneRow(tk);
- if(tk.tone&&tk.toneFix){renderToneFix(tk,text);return}
+ if(toneLive&&tk.tone&&tk.toneFix){renderToneFix(tk,text);return}
  const A=aiOf(tk,text);if(A){renderFixAI(A);return}
  const km=koMixParts(text);
  const c=correctText(text,tk.segments);box.textContent='';
@@ -11048,6 +11055,21 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     overflow:document.documentElement.scrollWidth-innerWidth
    };
   },
+  // v215 QA: 재피드백 diff 가드(초기 진입·버튼 클릭 전에는 기본 피드백) · 2탭 순서 · 받아쓰기 글자 크기
+  v215Tone(){
+   const tk=ds&&ds.takes[ti]||{};
+   return {toneLive,tone:tk.tone||null,toneFor:tk.toneFor||null,hasToneFix:!!tk.toneFix,items:(tk.toneItems||[]).length,
+    head:($('#fbH')||{}).textContent||'',corr:($('#corrText')||{}).textContent||'C',
+    tags:[...document.querySelectorAll('#fbList .fbi .tag')].map(x=>x.textContent),cards:document.querySelectorAll('#fbList .fbi').length,
+    toneBtns:[...document.querySelectorAll('#toneRow .tonebtn')].map(b=>({t:b.innerText.replace(/\s+/g,' ').trim(),p:b.getAttribute('aria-pressed'),on:b.classList.contains('on')})),
+    fbMoreOpen:!!($('#fbMore')&&$('#fbMore').open),
+    header:($('#doneT')||{}).textContent||'',tabs:[...document.querySelectorAll('#done .fvtabs button')].map(b=>({id:b.id,t:b.textContent.trim(),x:Math.round(b.getBoundingClientRect().x),pressed:b.getAttribute('aria-pressed')})),
+    fonts:(()=>{const g=s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e);return {fs:c.fontSize,lh:c.lineHeight}};return {tx:g('#tx'),corr:g('#corrText'),revTx:g('#revTx')}})(),
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v215Reopen(){if(!ds)return null;openDone(ds,false);return this.v215Tone()},
+  v215Stale(tone='native'){if(!ds)return null;const tk=ds.takes[ti];tk.tone=tone;tk.toneFor=tk.text;tk.toneFix='STALE '+(tk.text||'');tk.toneItems=[{from:'I would',to:"I'd",why:'stale'}];persist(ds);openDone(ds,false);return this.v215Tone()},
+  v215Close(){closeDone();return true},
   // v203 QA: 온보딩 · 홈 다이어트 · 마이크 권한 모달 · 어제 막힌 표현 · 원본 전체 한국어 해석 · 인스타 스토리 카드
   v203Onboarding(){showOnboarding();return onboardingState()},
   v203OnboardingClose(){hideOnboarding(true);return onboardingState()},
