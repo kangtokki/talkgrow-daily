@@ -708,6 +708,24 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <!-- ===== 단어장 탭 ===== -->
  <div class="view" id="vWords" hidden>
   <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
+  <!-- v219: 내 기록 [캘린더 | 목록] — 날짜별 질문 타임라인 + 달력 -->
+  <section class="grec" id="secGarden" aria-label="내 기록 캘린더와 목록">
+   <div class="gseg" id="gseg" role="group" aria-label="내 기록 보기">
+    <button type="button" data-gv="cal" aria-pressed="true">캘린더</button>
+    <button type="button" data-gv="list" aria-pressed="false">목록</button>
+   </div>
+   <div class="gview" id="gcalView">
+    <div class="gcard">
+     <div class="ghd"><b id="gcalLabel"></b><span class="gnavs"><button type="button" class="gnav" id="gcalPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="gnav" id="gcalNext" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
+     <div class="mcal" id="gcalGrid"></div>
+     <p class="msum" id="gcalSum"></p>
+    </div>
+    <div class="gday" id="gcalDay"></div>
+   </div>
+   <div class="gview" id="glistView" hidden>
+    <div class="glist" id="glist"></div>
+   </div>
+  </section>
   <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
   <div class="cfstatw"><div class="cfstat" id="cfStat"></div><button class="cfi" id="cfInfoBtn" type="button" aria-label="씨앗·새싹·수확 뜻 보기">i</button></div>
   <section class="mysec" id="secSavedSent" hidden>
@@ -1312,13 +1330,15 @@ body{padding-bottom:80px}
    <span style="width:44px"></span>
   </div>
 
+  <!-- v219: 날짜 줄 + 책 넘기듯 이전/다음 기록 이동(< >) — 1단계·2단계 모두에서 보인다 -->
+  <div class="fhead"><b id="doneDate"></b><span class="fhint" id="fvHint">파란색 = 바뀐 부분</span><span class="dnav" id="doneNav" role="group" aria-label="날짜 이동"><button type="button" class="dnavbtn" id="donePrev" aria-label="이전 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="dnavbtn" id="doneNext" aria-label="다음 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
+
   <!-- v217 1단계 · 교정본 확인 -->
   <div id="doneStep1">
    <div class="fv fvtabs" role="group" aria-label="본문 보기">
     <button type="button" id="fvOrig" data-fv="orig" aria-pressed="false">원본</button>
     <button type="button" id="fvCorr" data-fv="corr" aria-pressed="true">교정본</button>
    </div>
-   <div class="fhead"><b id="doneDate"></b><span class="fhint" id="fvHint">파란색 = 바뀐 부분</span></div>
 
    <details class="fq"><summary>이날의 질문 보기</summary><img class="dphoto" id="dphoto" alt="이날 고른 사진" hidden><p class="dq" id="dq"></p></details>
 
@@ -1338,16 +1358,9 @@ body{padding-bottom:80px}
       <button class="cpbtn" id="copyCorr" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
      </div>
      <p class="ctext" id="corrText"></p>
+     <p class="corrnote" id="corrNote" hidden></p>
      <p class="corfoot"><span id="corrLen"></span><span class="corhint">파란색 표시한 곳이 원본에서 바뀐 부분이야</span></p>
     </div>
-
-    <details class="card fbmore" id="fbMore">
-     <summary>원본과 달라진 곳 확인</summary>
-     <h3 class="fbh" id="fbH"></h3>
-     <div class="fbl" id="fbList"></div>
-     <details class="card coach" id="coach"><summary>코치 자세히 보기 <small>말한 양 · 군말 · 구성 · 재도전 미션</small></summary><div id="cBody"></div></details>
-     <button class="flink aicopy" id="copyFb"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>AI 코치에게 더 자세히 받기 (복사)</button>
-    </details>
 
     <div class="kokwrap" id="corrKoWrap">
      <button type="button" class="kotrans" id="corrKoToggle" aria-expanded="false" aria-controls="corrKo">번역</button>
@@ -1357,7 +1370,7 @@ body{padding-bottom:80px}
     <details class="card altmore" id="altMore">
      <summary>교정본이 마음에 안 들면</summary>
      <div class="altbody">
-      <button type="button" class="altrow" id="toneEdit"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg><span><b>직접 수정·붙여넣기 저장</b><small id="toneEditSub">외부에서 받은 문장이나 내가 고친 문장을 붙여넣어 교정본으로 저장</small></span></button>
+      <button type="button" class="altrow" id="toneEdit"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg><span><b>직접 수정·붙여넣기 저장</b><small id="toneEditSub">외부 문장이나 직접 고친 문장 붙여넣기</small></span></button>
       <div class="oneline">
        <label class="oneline-k" for="oneReq">한줄 요청으로 다시 피드백</label>
        <div class="oneline-row">
@@ -4968,9 +4981,10 @@ const CARROT_IMG='<img class="cdg" src="assets/calendar/carrot-vivid.png" alt=""
 const HV_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">'; // v134: 작은 당근 표시도 같은 3번 당근
 const WHIP_IMG='<img class="wdg" src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true" draggable="false">';
 // 홈 달력: 인증한 날은 숫자 자체를 '당근 동그라미'(주황 원 + 초록 잎)로, 오늘은 링으로 구분한다 (v118)
-function renderCal(){
- const days=doneDays(),y=calM.getFullYear(),m=calM.getMonth(),tk=todayKey(),t=new Date(),start=userStartDay();
- const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),box=$('#recMonth');box.textContent='';
+// v219: 홈 달력과 당근밭 달력이 같은 격자를 쓴다
+function buildMonthGrid(y,m,sel,onPick){
+ const days=doneDays(),tk=todayKey(),start=userStartDay();
+ const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
  const g=mk('div','mgrid');let cnt=0;
  WD.forEach((w,i)=>g.append(mk('div','w'+(i===0?' sun':i===6?' sat':''),w)));
  const cell=(dt,out)=>{const kk=key(dt),d=dt.getDate(),wd=dt.getDay(),e=mk(out?'div':'button','md'+(wd===0?' sun':wd===6?' sat':'')+(out?' out':'')),dn=mk('span','dn',d);e.append(dn);
@@ -4981,17 +4995,26 @@ function renderCal(){
   else if(kk<tk&&kk>=start){e.classList.add('miss');lab+=' 기록 없음';dn.textContent='';dn.innerHTML=WHIP_IMG}
   else if(kk<start){e.classList.add('prejoin');lab+=' 시작 전'} // v169: 가입 전 날짜는 채찍 없이 흐린 숫자만
   if(kk===tk){e.classList.add('now');lab+=' · 오늘'}
-  if(kk>tk||e.classList.contains('prejoin')){e.disabled=true}else{e.classList.add('pick');e.onclick=()=>pickDay(kk,true)}
-  if(kk===recSel)e.classList.add('sel');e.setAttribute('aria-label',lab);if(kk===recSel)e.setAttribute('aria-pressed','true');return e};
+  if(kk>tk||e.classList.contains('prejoin')){e.disabled=true}else{e.classList.add('pick');e.onclick=()=>onPick(kk)}
+  if(kk===sel){e.classList.add('sel');e.setAttribute('aria-pressed','true')}
+  e.setAttribute('aria-label',lab);return e};
  for(let i=first;i>0;i--)g.append(cell(new Date(y,m,1-i),true));
  for(let d=1;d<=n;d++)g.append(cell(new Date(y,m,d),false));
  const tail=(7-(first+n)%7)%7;for(let i=1;i<=tail;i++)g.append(cell(new Date(y,m+1,i),true));
- box.append(g);
- $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
+ return {g,cnt};
+}
+function monthSum(box,y,m,cnt){
  const pre=y+'-'+pad(m+1)+'-',ms=sessions.filter(x=>x.date.startsWith(pre)&&x.takes&&x.takes.length);
  const sec=ms.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),long2=ms.filter(x=>x.mode>=120).length,sm=mk('p','msum');
  [[cnt+'일','연습'],[Math.round(sec/60)+'분','말한 시간'],[long2+'번','2분 답변']].forEach(([b,l],i)=>{if(i)sm.append(' · ');sm.append(l+' ',mk('b',null,b))});
  const sp=stampOf(cnt);if(sp)sm.append(' · ',mk('b',null,sp));box.append(sm);
+}
+function renderCal(){
+ const y=calM.getFullYear(),m=calM.getMonth(),t=new Date(),box=$('#recMonth');box.textContent='';
+ const {g,cnt}=buildMonthGrid(y,m,recSel,kk=>pickDay(kk,true));
+ box.append(g);
+ $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
+ monthSum(box,y,m,cnt);
 }
 function renderPacks(){
  const p=$('#packs');p.textContent='';
@@ -5378,6 +5401,94 @@ function histInto(h,list,rec){
  list.forEach(s=>{if(s.date!==last){last=s.date;const d=new Date(s.ts),gr=mk('div','hgrp'),dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));g=mk('div');gr.append(dt,g);h.append(gr)}
   g.append(histCard(s,true))});
 }
+// ================= v219: 당근밭 [캘린더 | 목록] — 날짜별 질문 타임라인 =================
+const gardenView=()=>((st.ui&&st.ui.gardenView)==='list'?'list':'cal');
+let gcalM=new Date(),gsel=todayKey();gcalM.setDate(1);
+const recDateLabel=k=>{const d=kd(k);return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`};
+const recDaySessions=k=>sessions.filter(s=>s&&s.date===k&&(s.takes||[]).length).sort((a,b)=>(b.ts||0)-(a.ts||0));
+const recKindOf=s=>s.kind==='seereal'?{c:'seereal',t:'시리얼로그'}:s.kind==='photo'?{c:'photo',t:'Photo Journal'}:s.topicType==='journal'?{c:'journal',t:'오늘 내 얘기'}:{c:'topic',t:"Today's Topic"};
+const recQuestionOf=s=>{
+ if(s.kind==='seereal')return SR_PROMPT;
+ if(s.kind==='photo')return ((s.prompts||[])[0])||'Photo Journal';
+ if(s.topicType==='journal')return s.memo||'오늘 하고 싶은 얘기';
+ return s.q||"Today's Topic";
+};
+const recPreviewOf=s=>{
+ const tk=(s.takes||[])[s.takes.length-1]||{};
+ const t=String((tk.ai&&tk.ai.corrected)||tk.toneFix||tk.text||'').replace(/\s+/g,' ').trim();
+ return t||'녹음만 있어';
+};
+function gardenRow(s,plain){
+ const k=recKindOf(s),b=mk('button','grow');b.type='button';
+ b.setAttribute('aria-label',`${recDateLabel(s.date)} ${k.t} · ${recQuestionOf(s)} 기록 보기`);
+ const main=mk('span','gmain'),meta=mk('span','gmeta');
+ if(!plain)meta.append(mk('span','gdate',recDateLabel(s.date)));
+ meta.append(mk('span','gtag '+k.c,k.t));
+ main.append(meta,mk('span','gq',recQuestionOf(s)),mk('span','gp',recPreviewOf(s)));
+ const ar=mk('span','gar');ar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+ b.append(main,ar);
+ b.onclick=()=>openDone(s,false,null,(s.takes||[]).length-1,{browse:true});
+ return b;
+}
+function gardenPick(k){if(k>todayKey())return;gsel=k;renderGardenCal();renderGardenDay()}
+function gardenMonthMove(dir){
+ gcalM=new Date(gcalM.getFullYear(),gcalM.getMonth()+dir,1);
+ const pre=gcalM.getFullYear()+'-'+pad(gcalM.getMonth()+1)+'-',tk=todayKey();
+ if(!String(gsel||'').startsWith(pre)){
+  const ds=[...new Set(sessions.filter(s=>s&&s.date&&(s.takes||[]).length&&s.date.startsWith(pre)).map(s=>s.date))].sort();
+  gsel=ds.length?ds[ds.length-1]:(pre.slice(0,7)===tk.slice(0,7)?tk:null);
+ }
+ renderGardenCal();renderGardenDay();
+}
+function renderGardenCal(){
+ const box=$('#gcalGrid');if(!box)return;
+ const tk=todayKey();
+ if(gsel&&gsel>tk)gsel=tk;
+ const y=gcalM.getFullYear(),m=gcalM.getMonth();
+ $('#gcalLabel').textContent=`${y}년 ${m+1}월`;
+ box.textContent='';
+ const {g,cnt}=buildMonthGrid(y,m,gsel,gardenPick);
+ box.append(g);
+ const t=new Date();$('#gcalNext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
+ const sum=$('#gcalSum');sum.textContent='';
+ const pre=y+'-'+pad(m+1)+'-',ms=sessions.filter(x=>x.date.startsWith(pre)&&x.takes&&x.takes.length);
+ const sec=ms.reduce((a,x)=>a+x.takes.reduce((b,t)=>b+(t.secs||0),0),0),long2=ms.filter(x=>x.mode>=120).length;
+ [[cnt+'일','연습'],[Math.round(sec/60)+'분','말한 시간'],[long2+'번','2분 답변']].forEach(([b,l],i)=>{if(i)sum.append(' · ');sum.append(l+' ',mk('b',null,b))});
+ const sp=stampOf(cnt);if(sp)sum.append(' · ',mk('b',null,sp));
+}
+function renderGardenDay(){
+ const box=$('#gcalDay');if(!box)return;box.textContent='';
+ if(!gsel){box.append(mk('p','gnote','이 달에는 기록이 없어.'));return}
+ const ss=recDaySessions(gsel);
+ const h=mk('div','gdayh');h.append(mk('b',null,recDateLabel(gsel)));
+ if(ss.length)h.append(mk('small',null,`기록 ${ss.length}개`));
+ box.append(h);
+ if(!ss.length){box.append(mk('p','gnote',gsel===todayKey()?'오늘은 아직 기록이 없어. 오늘 질문에 1분만 말해 보면 여기에 모여.':'이날은 기록이 없어.'));return}
+ const list=mk('div','glist');ss.forEach(s=>list.append(gardenRow(s,true)));box.append(list);
+}
+function renderGardenList(){
+ const box=$('#glist');if(!box)return;box.textContent='';
+ const all=sessions.filter(s=>s&&(s.takes||[]).length).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||((b.ts||0)-(a.ts||0)));
+ if(!all.length){
+  const e=mk('div','gempty');
+  e.append(mk('b',null,'아직 기록이 없어'),mk('p',null,'오늘 1분만 말해 보면 날짜별 질문과 답이 여기에 쌓여.'));
+  const gob=mk('button','gempty-go','오늘 질문으로 말하기');gob.type='button';gob.onclick=()=>go('home');e.append(gob);
+  box.append(e);return;
+ }
+ all.forEach(s=>box.append(gardenRow(s,false)));
+}
+function renderGarden(){
+ const seg=$('#gseg');if(!seg)return;
+ const v=gardenView();
+ seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gv===v)));
+ const cal=$('#gcalView'),list=$('#glistView');if(cal)cal.hidden=v!=='cal';if(list)list.hidden=v!=='list';
+ if(v==='cal'){renderGardenCal();renderGardenDay()}else renderGardenList();
+}
+function setGardenView(v){v=v==='list'?'list':'cal';st.ui=st.ui||{};if(st.ui.gardenView!==v){st.ui.gardenView=v;saveSt()}renderGarden()}
+document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>setGardenView(b.dataset.gv));
+$('#gcalPrev').onclick=()=>gardenMonthMove(-1);
+$('#gcalNext').onclick=()=>gardenMonthMove(1);
+
 // v140: 앱 톤 확인 모달 (브라우저 confirm 대신)
 function tgConfirm(o){
  return new Promise(res=>{
@@ -6377,23 +6488,41 @@ function renderCorrKo(text,ai){
  el.textContent=ko||'이 문장은 아직 번역이 없어';
  el.classList.toggle('empty',!ko);
 }
+// ================= v219: #done 날짜 이동(< >) · 기록 둘러보기 모드 =================
+let doneBrowse=false;
+const recDatesAsc=()=>[...new Set(sessions.filter(s=>s&&s.date&&(s.takes||[]).length).map(s=>s.date))].sort();
+function recMainOn(k){const ss=sessions.filter(s=>s.date===k&&(s.takes||[]).length).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!ss.length)return null;const daily=ss.filter(s=>s.kind!=='seereal');return daily.length?daily[daily.length-1]:ss[ss.length-1]}
+function doneNavTargets(){const k=ds&&ds.date;if(!k)return{prev:null,next:null};const L=recDatesAsc(),i=L.indexOf(k);return{prev:i>0?L[i-1]:null,next:i>=0&&i<L.length-1?L[i+1]:null}}
+function paintDoneNav(){
+ const t=doneNavTargets(),p=$('#donePrev'),n=$('#doneNext');
+ if(p){p.disabled=!t.prev;p.setAttribute('aria-label',t.prev?`이전 기록 · ${recDateLabel(t.prev)}`:'이전 기록 없음')}
+ if(n){n.disabled=!t.next;n.setAttribute('aria-label',t.next?`다음 기록 · ${recDateLabel(t.next)}`:'다음 기록 없음')}
+}
+function paintConfirmBtn(){
+ const b=$('#confirmBtn');if(!b)return;
+ const conf=!!(ds&&ds.confirmedAt);
+ b.classList.toggle('confirmed',conf);
+ b.innerHTML=`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본 · 완료 화면':'이 교정본으로 확정하기'}`;
+}
+function doneStepTo(k){const s=k&&recMainOn(k);if(!s)return;openDone(s,false,null,null,{browse:true})}
 function setDoneStep(step){
- const D=$('#done');if(!D)return;const full=step==='complete';
+ const D=$('#done');if(!D)return;const full=step==='complete'&&!doneBrowse;
  D.classList.toggle('is-complete',full);
  const s1=$('#doneStep1'),s2=$('#doneStep2');if(s1)s1.hidden=full;if(s2)s2.hidden=!full;
- fbUpdateGate();D.scrollTop=0;
+ fbUpdateGate();D.scrollTop=0;paintDoneNav();paintConfirmBtn();
 }
 function confirmCorrection(){
  if(!ds)return;
- ds.confirmedAt=Date.now();persist(ds);
- toast('교정본 저장 완료!');
+ if(!ds.confirmedAt){ds.confirmedAt=Date.now();persist(ds);toast('교정본 저장 완료!')}
+ doneBrowse=false;
  setDoneStep('complete');
 }
-function openDone(s,fresh,before,takeIdx){
+function openDone(s,fresh,before,takeIdx,opts){
  ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
+ doneBrowse=!!(opts&&opts.browse&&!fresh);
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;$('.fq').open=false;
  const isJ=!!(s&&s.topicType==='journal');
- const dtl=$('#doneTLbl');if(dtl)dtl.textContent=isJ?'오늘 내 얘기':"Today's Topic";
+ const dtl=$('#doneTLbl');if(dtl)dtl.textContent=s.kind==='seereal'?'시리얼로그':s.kind==='photo'?'Photo Journal':isJ?'오늘 내 얘기':"Today's Topic";
  const fqs=document.querySelector('#done .fq summary');if(fqs)fqs.textContent=isJ?'오늘 얘기 메모 보기':'이날의 질문 보기';
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
@@ -6401,7 +6530,7 @@ function openDone(s,fresh,before,takeIdx){
  if(cakeSpeedCtl)cakeSpeedCtl.reset();
  renderTakes();loadTake();
  closeShadowSheet();
- const fm=$('#fbMore');if(fm)fm.open=false;const co=$('#coach');if(co)co.open=false;const am=$('#altMore');if(am)am.open=false;
+ const am=$('#altMore');if(am)am.open=false;
  corrKoOpen=false;origKoOpen=false;koTogglePaint('corr');koTogglePaint('orig');
  const ckb=$('#corrKo');if(ckb)ckb.hidden=true;const okb=$('#origKo');if(okb)okb.hidden=true;
  setFv(fbView());
@@ -6409,6 +6538,8 @@ function openDone(s,fresh,before,takeIdx){
  setDoneStep(s.confirmedAt?'complete':'confirm');
  fitTx();
 }
+$('#donePrev').onclick=()=>{const t=doneNavTargets().prev;if(t)doneStepTo(t)};
+$('#doneNext').onclick=()=>{const t=doneNavTargets().next;if(t)doneStepTo(t)};
 // ================= v128: 피드백 광고 게이트 =================
 // 데일리 1분/2분 말하기를 마치고 상세 교정 피드백을 확인할 때 보상형 광고 모달(3초 카운트다운) 또는 Plus로 연다
 function fbGateApplies(s){return !!(s&&s.date===todayKey()&&s.kind!=='seereal'&&(s.mode||60)>=60)}
@@ -6573,7 +6704,7 @@ $('#play').onclick=async()=>{
 };
 waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];const d=playerDur(audio);return d>0?d:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
 let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=$('#tx').value;persist(ds)},600)};
-$('#copyFb').onclick=()=>{
+function copyAiPrompt(){
  const text=$('#tx').value.trim();
  const p=`나는 영어 스피킹을 연습하는 한국인 직장인이야. 일상회화와 오픽을 준비하고 있어.
 아래 ${ds.kind==='photo'?'사진 일기를':'질문에'} ${lenLabel(ds)} 동안 영어로 말한 내용이야. 자동 받아쓰기라 문장부호와 일부 단어가 틀릴 수 있어.
@@ -6591,7 +6722,7 @@ ${ds.kind==='photo'?`사진 일기: 오늘 찍은 사진에 대해 말했어. �
 
 특히 끝나지 않은 문장, 주어나 동사가 빠진 문장을 빠짐없이 찾아서, 원문 → 완성된 자연스러운 문장으로 고쳐줘. 받아쓰기라 마침표가 없으니 문맥으로 문장을 나눠서 봐줘.`;
  navigator.clipboard.writeText(p).then(()=>toast('복사했어요. AI 채팅에 붙여 넣으세요')).catch(()=>{setFv('orig');$('#tx').select();toast('복사가 안 돼서 직접 복사해 주세요')});
-};
+}
 // v172: 다시 말하기·음성 저장 버튼은 없앴다 — 재도전은 아래 방금 고친 문장으로 2차 도전하기(힌트 메모), 녹음은 앱에 저장됨
 // 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
 // v214: 상단 문법·철자 | 추천표현 탭 제거 — 상단은 [교정본 | 원본] 2탭만 둔다
@@ -6610,7 +6741,7 @@ $('#copyOrig').onclick=()=>copyDoneText($('#tx').value,'원본 복사 완료!');
 function openShadowSheet(){const sh=$('#shadowSheet');if(!sh||!ds)return;sh.hidden=false;sh.scrollTop=0}
 function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true}
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
-function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 $('#confirmBtn').onclick=confirmCorrection;
 $('#doneAgainEdit').onclick=()=>{setDoneStep('confirm');toast('교정본을 다시 고쳐도 돼')};
@@ -8323,8 +8454,10 @@ function renderToneRow(tk){
  const t=(toneLive&&tk&&tk.tone)||'';
  row.querySelectorAll('.tonebtn[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===t)));
  const ed=$('#toneEdit');if(ed)ed.classList.toggle('on',t==='custom');
- const sub=$('#toneEditSub');if(sub)sub.textContent=t==='custom'?'내가 고친 문장을 교정본으로 저장했어 · 눌러서 다시 바꾸기':'외부에서 받은 문장이나 내가 고친 문장을 붙여넣어 교정본으로 저장';
+ const sub=$('#toneEditSub');if(sub)sub.textContent=t==='custom'?'내가 고친 문장을 교정본으로 저장했어 · 눌러서 다시 바꾸기':'외부 문장이나 직접 고친 문장 붙여넣기';
 }
+// v219: '원본과 달라진 곳 확인' 아코디언을 빼고, 다시 피드백 결과는 교정본 카드 안 한 줄 메모로 보여 준다
+function setCorrNote(text){const n=$('#corrNote');if(!n)return;n.textContent=text||'';n.hidden=!text}
 function renderToneFix(tk,text){
  if(!toneLive||!tk||!(tk.tone&&tk.toneFix))return;
  const box=$('#corrText'),T=tk.toneFix||'';
@@ -8334,24 +8467,10 @@ function renderToneFix(tk,text){
  $('#corrLen').textContent=T?`${(T.match(/[A-Za-z']+/g)||[]).length}단어 · ${T.length}자`:'';
  renderCake(T,hl,koTranslations(T,null));
  renderCorrKo(T,null);
- const L=$('#fbList');L.textContent='';
- const H=$('#fbH');H.textContent='';
- const tag=tk.tone==='easy'?'쉽게':tk.tone==='native'?'원어민':tk.tone==='custom'?'내 수정':tk.tone==='request'?'요청 반영':'코치';
- if(tk.tone==='custom')H.append('내가 고친 문장을 교정본으로 저장했어요');
- else if(tk.tone==='request')H.append(mk('b',null,'"'+(tk.toneReq||'요청')+'"'),' 한줄 요청을 반영했어요');
- else H.append(mk('b',null,toneLabel(tk.tone)),'로 다시 말해 봤어요');
- if(!T){L.append(mk('p','fbgood','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));return}
- if(!its.length){L.append(mk('p','fbgood',tk.tone==='custom'?'직접 다듬은 그대로가 좋은 문장이야!':'이미 좋은 문장이야. 더 바꿀 곳이 없어'));return}
- H.append(document.createTextNode(' · '),mk('b',null,its.length+'곳'));
- its.forEach(it=>{
-  const d=mk('div','card fbi'),me=mk('p','fme'),ar=mk('span','farrow','→'),co=mk('p','fco');
-  ar.setAttribute('aria-hidden','true');
-  me.append(mk('span','tag me',tk.tone==='custom'?'교정본':'고치기 전'),mk('span','ftx',it.me||''));
-  co.append(mk('span','tag co',tag));const fx=mk('span','ftx');fx.append(hlMark(it.fix||''));co.append(fx);
-  const why=mk('div','fwhy');why.append(mk('p',null,it.ko||''));d.append(me,ar,co,why);L.append(d);
- });
- const rows=its.map(it=>({sent:T,ans:it.fix||''})).filter(r=>r.ans&&T.toLowerCase().includes(String(r.ans).toLowerCase()));
- if(rows.length){const card=blankPractice(rows.slice(0,3));if(card)L.append(card)}
+ const msg=tk.tone==='custom'?'내가 고친 문장을 교정본으로 저장했어요':tk.tone==='request'?`"${tk.toneReq||'요청'}" 한줄 요청을 반영했어요`:`${toneLabel(tk.tone)}로 다시 말해 봤어요`;
+ if(!T){setCorrNote(msg+' · 받아쓰기가 없어서 바꿀 문장이 없어');return}
+ if(!its.length){setCorrNote(msg+' · '+(tk.tone==='custom'?'직접 다듬은 그대로가 좋은 문장이야!':'이미 좋은 문장이라 바꿀 곳이 없어'));return}
+ setCorrNote(msg+' · '+its.length+'곳');
 }
 function setTone(tone){
  if(!ds)return;const tk=ds.takes[ti]||{},text=$('#tx').value;
@@ -8456,7 +8575,7 @@ $('#fixEditDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)clos
 function renderFix(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
  if(tk.tone&&aiNorm(tk.toneFor||'')!==aiNorm(text)){clearToneFix(tk);toneLive=false}
- renderToneRow(tk);
+ renderToneRow(tk);setCorrNote('');
  if(toneLive&&tk.tone&&tk.toneFix){renderToneFix(tk,text);return}
  const A=aiOf(tk,text);if(A){renderFixAI(A);return}
  const km=koMixParts(text);
@@ -8468,29 +8587,12 @@ function renderFix(text){
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
  renderCake(c.plain||'',hl,koTranslations(c.plain||'',null));
  renderCorrKo(c.plain||'',null);
- const L=$('#fbList');L.textContent='';
- if(!c.plain){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
+ if(!c.plain){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
  const total=c.items.length+km.length;
  if(!total){
-  if(ds.noCert){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
-  $('#fbH').textContent='좋아요! 고칠 곳이 없어요';const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);L.append(mk('p','fbgood',(r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
- $('#fbH').textContent='';
- if(km.length&&!c.items.length)$('#fbH').append('막힌 한국어 ',mk('b',null,km.length+'개'),'를 자연스러운 영어로 바꿨어요!');
- else $('#fbH').append('주요 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
- renderKoCards(L,km);
- c.items.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),ar=mk('span','farrow','→'),co=mk('p','fco');
-  ar.setAttribute('aria-hidden','true');
-  me.append(mk('span','tag me','ME'));me.append(mk('span','ftx',it.me));
-  co.append(mk('span','tag co','코치'));const ctx=mk('span','ftx');it.coach.forEach(y=>ctx.append(y.mark?hlMark(y.t):document.createTextNode(y.t)));co.append(ctx);
-  const why=mk('div','fwhy');it.why.forEach(w=>why.append(mk('p',null,w)));d.append(me,ar,co,why);L.append(d)});
- if(!c.frag&&c.items.length){const rows=c.items.map(it=>{const sent=it.coach.map(y=>y.t).join('').replace(/\s+/g,' ').trim(),
-  marks=it.coach.filter(y=>y.mark).map(y=>String(y.t).replace(/^[\s.,!?]+|[\s.,!?]+$/g,'').trim()).filter(Boolean)
-   .map(a=>({a,n:a.split(/\s+/).length,at:sent.indexOf(a)})).filter(x=>x.at>=0);
-  // 짧은 교정을 먼저, 같은 길이면 문장 뒤쪽을 골라 빈칸이 문장 맨 앞에 오지 않게 한다
-  marks.sort((x,y)=>x.n-y.n||y.at-x.at);
-  const pick=marks.length?marks[0].a:'';
-  return{sent,ans:pick}});
-  const card=blankPractice(rows);if(card)L.append(card)}
+  if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
+  const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);
+  setCorrNote('좋아요! 고칠 곳이 없어요 · '+((r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));return}
  if(km.length&&km.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix($('#tx').value)});
 }
 function renderFixAI(A){
@@ -8504,20 +8606,11 @@ function renderFixAI(A){
  $('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
  renderCake(A.corrected||'',hl,koTranslations(A.corrected||'',A));
  renderCorrKo(A.corrected||'',A);
- const L=$('#fbList');L.textContent='';
  const total=rest.length+parts.length;
  if(!total){
-  if(ds.noCert){$('#fbH').textContent='';L.append(mk('p','fbgood','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'));return}
-  $('#fbH').textContent='좋아요! AI 코치가 고칠 곳을 못 찾았어요';L.append(mk('p','fbgood',A.praise));return}
- $('#fbH').textContent='';
- if(parts.length&&!rest.length)$('#fbH').append('막힌 한국어 ',mk('b',null,parts.length+'개'),'를 자연스러운 영어로 바꿨어요!');
- else $('#fbH').append('AI 코치 피드백 ',mk('b',null,total+'개'),'를 알려드릴게요!');
- renderKoCards(L,parts);
- rest.forEach(it=>{const d=mk('div','card fbi'),me=mk('p','fme'),ar=mk('span','farrow','→'),co=mk('p','fco');
-  ar.setAttribute('aria-hidden','true');
-  me.append(mk('span','tag me','ME'),mk('span','ftx',it.me));co.append(mk('span','tag ai','AI 코치'));const fx=mk('span','ftx');fx.append(hlMark(it.fix));co.append(fx);
-  const why=mk('div','fwhy');why.append(mk('p',null,it.ko));d.append(me,ar,co,why);L.append(d)});
- if(rest.length){const card=blankPractice(rest.map(it=>({sent:A.corrected,ans:it.fix})));if(card)L.append(card)}
+  if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
+  setCorrNote('좋아요! AI 코치가 고칠 곳을 못 찾았어요'+(A.praise?' · '+A.praise:''));return}
+ setCorrNote('');
  if(!aiKo.length&&parts.length&&parts.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix(text)});
 }
 // 🧩 빈칸 채워 말하기 (v81 → v120): 좁은 카드 대신 풀스크린 '표현 연습 스튜디오'로 연다
@@ -8547,7 +8640,12 @@ function flashSentence(i){if(fbView()!=='orig'){setFv('orig');requestAnimationFr
  const m=$(`#txbg mark[data-i="${i}"]`);if(!m)return;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash');
  const r=m.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-40)$('#done').scrollBy({top:r.top-innerHeight/3,behavior:'smooth'})}
 function renderCoach(text,secs){
- const box=$('#cBody');box.textContent='';loadNlp();
+ const box=$('#cBody');
+ if(!box){ // v219: '코치 자세히 보기'가 없어져도 원본 탭의 끝나지 않은 문장 물결 밑줄은 갱신한다
+  if(!text||!text.trim()){paintTx('',[]);return}
+  const tk0=ds.takes[ti]||{},r0=coach(text,secs,ds.mode,ds.kind==='photo'?(ds.prompts||[]).join(' '):ds.q,tk0.segments);paintTx(text,r0.unf);return;
+ }
+ box.textContent='';loadNlp();
  if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
  const used=cardsUsed(text);if(used.length){const b=mk('div','cardbadge');b.append(mk('b',null,'카드 표현 사용!'),document.createTextNode(' '+used.map(x=>x.en).join(', ')));box.append(b)}
  const tk=ds.takes[ti]||{},r=coach(text,secs,ds.mode,ds.kind==='photo'?(ds.prompts||[]).join(' '):ds.q,tk.segments);paintTx(text,r.unf);
@@ -8792,7 +8890,7 @@ function renderWords(keepDict){
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
  const bm=mine.length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 소리 내 연습하기 · ${Math.min(5,bm)}개`:' 소리 내 연습하기 (심은 표현이 없어)';
- $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent()}
+ $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent();renderGarden()}
 $('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
 $('#wSearch').addEventListener('focus',()=>dictLoad(),{once:true});
@@ -9008,7 +9106,7 @@ function renderAI(){
  else if(aiState.left===0){
   box.append(mk('p','aih','오늘 AI 교정을 다 썼어요'));
   if(isApp()){const ad=mkH('button','btn ghost block aiad',TGI('tv')+' 광고 보고 1회 더 받기');ad.id='aiAd';ad.onclick=watchAdForAI;box.append(ad,mk('p','small','광고는 누를 때만 나와요. 하루 3회까지'))}
-  else{box.append(mk('p','small','내일 다시 받을 수 있어요. 지금 더 자세히 받고 싶으면 아래처럼 해 보세요'));const c=mk('button','flink','복사해서 AI에게 물어보기');c.onclick=()=>$('#copyFb').click();box.append(c)}}
+  else{box.append(mk('p','small','내일 다시 받을 수 있어요. 지금 더 자세히 받고 싶으면 아래처럼 해 보세요'));const c=mk('button','flink','복사해서 AI에게 물어보기');c.onclick=()=>copyAiPrompt();box.append(c)}}
  else{const b=mk('button','btn cta block aigo');b.id='aiGo';b.append(mkH('span','emo',TGI('sparkle')),document.createTextNode(' AI 코치 교정 받기'),mk('small',null,aiState.left===null?'':` · 오늘 ${aiState.left}회 남음`));b.onclick=askAIClick;box.append(b)}
  if(aiState.err&&!(tk.ai&&!a))box.append(mk('p','aierr',aiState.err));
  aiLeft()}
@@ -10906,16 +11004,16 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v193Resolver(){return ['연차가 많이 남았어','회사 가기 싫어','눈치 보여','너무 배고파','오픽 준비 중이야','갑자기','주말에 친구랑 카페에 갔어','어제 친구랑 카페에 갔어','배가 아파','시간 없어','내일 보자','잘 모르겠어','밥 먹었어','집에 가고 싶어','너무 피곤해','스트레스 받았어','이거 영어로 뭐라고 하지','휴가가 많이 남았어요','답답해','친구들이랑 놀았어','영어 공부했어','돈이 많이 남았어'].map(t=>{const r=koMixResolve(t);return [t,r?r.en:null,r?r.src:null]})},
   v193Correct(){return ["Hi, I'm not going to the office for a week because 연차가 많이 남았어",'어제 친구랑 카페에 갔어',"I'm so tired because 야근했어",'오늘 너무 피곤해','영어 공부했어'].map(t=>{const c=correctText(t,[]);return [t,c.plain,c.items.length]})},
   v193Fb(text){const s={id:'v193-fb-1',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do this week?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:text||"Hi, I'm not going to the office for a week because 연차가 많이 남았어",segments:[],ts:Date.now()}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return s.id},
-  v193FbState(){const L=$('#fbList'),k=L.querySelector('.fbi.kok'),sd=L.querySelector('.kokseed');return {doneOpen:!$('#done').hidden,corr:$('#corrText').innerText,head:$('#fbH').innerText,cards:L.querySelectorAll('.fbi.kok').length,kok:k?k.innerText:null,kokHtml:k?k.innerHTML:null,seedText:sd?sd.innerText.trim():null,seedAria:sd?sd.getAttribute('aria-label'):null,seeded:sd?sd.getAttribute('aria-pressed'):null,komix:Object.keys(st.words).filter(x=>st.words[x].src==='komix').map(x=>st.words[x]),overflow:document.documentElement.scrollWidth-innerWidth}},
+  v193FbState(){const L=$('#fbList')||{querySelector:()=>null,querySelectorAll:()=>[]},k=L.querySelector('.fbi.kok'),sd=L.querySelector('.kokseed');return {doneOpen:!$('#done').hidden,corr:$('#corrText').innerText,head:($('#corrNote')||{}).textContent||'',cards:L.querySelectorAll('.fbi.kok').length,kok:k?k.innerText:null,kokHtml:k?k.innerHTML:null,seedText:sd?sd.innerText.trim():null,seedAria:sd?sd.getAttribute('aria-label'):null,seeded:sd?sd.getAttribute('aria-pressed'):null,komix:Object.keys(st.words).filter(x=>st.words[x].src==='komix').map(x=>st.words[x]),overflow:document.documentElement.scrollWidth-innerWidth}},
   v193Seed(){const b=document.querySelector('.kokseed');if(!b)return null;b.click();return this.v193FbState()},
   v193Story(){const d=document.querySelector('#storyRing');if(!d)return null;d.click();const v=document.querySelector('#srView'),p=document.querySelector('#srPick');return {srView:!!(v&&v.open),srPick:!!(p&&p.open),viewerAdd:!!(v&&v.open&&v.querySelector('.srvadd')),viewerTitle:(v&&v.querySelector('#srViewT')||{}).textContent||null}},
   v193CloseAll(){document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});closeDone&&closeDone();return true},
   // v195 QA: AI 피드백 화면(라면 데모 데이터) · 규칙 교정 피드백 · 상태 읽기
   v195FbAi(){const tk=dbgSrTake(Date.now());const s={id:'v195-fb-ai',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you eat today?',mode:15,takes:[tk]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);openDone(s,false);return s.id},
   v195FbRule(text){const s={id:'v195-fb-rule',date:todayKey(),ts:Date.now(),qid:0,c:'일상',q:'What did you do this week?',mode:60,takes:[{blob:null,mime:'audio/webm',secs:60,text:text||"Yesterday I go to the office and I'm very boring. I discuss about it with my friend.",segments:[],ts:Date.now()}]};sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return s.id},
-  v195State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>({txt:r.querySelector('.cksent').innerText,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText)})),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText),cardMarks:[...document.querySelectorAll('#fbList mark.dhl')].map(m=>m.innerText),farrows:document.querySelectorAll('#fbList .farrow').length,head:$('#fbH').innerText,len:$('#corrLen').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v195State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>({txt:r.querySelector('.cksent').innerText,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText)})),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText),cardMarks:[...document.querySelectorAll('#fbList mark.dhl')].map(m=>m.innerText),farrows:document.querySelectorAll('#fbList .farrow').length,head:($('#corrNote')||{}).textContent||'',len:$('#corrLen').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
   // v196 QA: 문장별 한국어 번역 (케이크 행·달력 상세)과 기기 번역기 확인
-  v196State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),rows:rows.map(r=>{const k=r.querySelector('.ckko'),cs=k?getComputedStyle(k):null;return {txt:r.querySelector('.cksent').innerText,ko:k?k.innerText:null,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText),koStyle:k?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color,mark:!!k.closest('mark.dhl'),pill:getComputedStyle(k).borderRadius}:null}}),head:$('#fbH').innerText,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v196State(){const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')];return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),rows:rows.map(r=>{const k=r.querySelector('.ckko'),cs=k?getComputedStyle(k):null;return {txt:r.querySelector('.cksent').innerText,ko:k?k.innerText:null,mks:[...r.querySelectorAll('mark.dhl')].map(m=>m.innerText),koStyle:k?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color,mark:!!k.closest('mark.dhl'),pill:getComputedStyle(k).borderRadius}:null}}),head:($('#corrNote')||{}).textContent||'',overflow:document.documentElement.scrollWidth-innerWidth}},
   v196Tr(list){return (list||[]).map(s=>[s,koSentenceTr(s)])},
   v196Cal(){const g=document.querySelector('#secDay .att-body');if(!g)return null;const pk=g.querySelector('p.corrko'),cs=pk?getComputedStyle(pk):null;return {corr:g.querySelector('p.corrhl')?g.querySelector('p.corrhl').innerText:null,corrKo:pk?pk.innerText:null,corrKoStyle:cs?{fs:cs.fontSize,fw:cs.fontWeight,color:cs.color}:null,overflow:document.documentElement.scrollWidth-innerWidth}},
   // v197 QA: 질문 강조(아이브로우·질문 폰트)와 타이머 알약 상태(캡션·숫자·막대·달성/임박)
@@ -11119,7 +11217,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v200ToneState(){
    const D=$('#done'),rows=[...document.querySelectorAll('#cakeRows .ckrow')],row=$('#toneRow');
-   return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>r.querySelector('.cksent').innerText),mks:[...document.querySelectorAll('#corrText mark.dhl')].map(m=>m.innerText),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText.replace(/\n+/g,' | ')),head:$('#fbH').innerText,pills:[...row.querySelectorAll('.tonebtn')].map(b=>({t:b.innerText.replace(/\s+/g,' ').trim(),p:b.getAttribute('aria-pressed'),on:b.classList.contains('on')})),editOpen:$('#fixEditDlg')?$('#fixEditDlg').open:false,tx:$('#tx').value,tone:ds&&ds.takes[ti]?ds.takes[ti].tone||null:null,overflow:document.documentElement.scrollWidth-innerWidth};
+   return {doneOpen:!D.hidden,locked:D.classList.contains('fb-locked'),corr:$('#corrText').textContent,rows:rows.map(r=>r.querySelector('.cksent').innerText),mks:[...document.querySelectorAll('#corrText mark.dhl')].map(m=>m.innerText),cards:[...document.querySelectorAll('#fbList .fbi')].map(x=>x.innerText.replace(/\n+/g,' | ')),head:($('#corrNote')||{}).textContent||'',pills:[...row.querySelectorAll('.tonebtn')].map(b=>({t:b.innerText.replace(/\s+/g,' ').trim(),p:b.getAttribute('aria-pressed'),on:b.classList.contains('on')})),editOpen:$('#fixEditDlg')?$('#fixEditDlg').open:false,tx:$('#tx').value,tone:ds&&ds.takes[ti]?ds.takes[ti].tone||null:null,overflow:document.documentElement.scrollWidth-innerWidth};
   },
   async v200Cereal(n=1){
    try{if(!$('#done').hidden)closeDone()}catch(e){}
@@ -11292,7 +11390,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v215Tone(){
    const tk=ds&&ds.takes[ti]||{};
    return {toneLive,tone:tk.tone||null,toneFor:tk.toneFor||null,hasToneFix:!!tk.toneFix,items:(tk.toneItems||[]).length,
-    head:($('#fbH')||{}).textContent||'',corr:($('#corrText')||{}).textContent||'C',
+    head:($('#corrNote')||{}).textContent||'',corr:($('#corrText')||{}).textContent||'C',
     tags:[...document.querySelectorAll('#fbList .fbi .tag')].map(x=>x.textContent),cards:document.querySelectorAll('#fbList .fbi').length,
     toneBtns:[...document.querySelectorAll('#toneRow .tonebtn')].map(b=>({t:b.innerText.replace(/\s+/g,' ').trim(),p:b.getAttribute('aria-pressed'),on:b.classList.contains('on')})),
     fbMoreOpen:!!($('#fbMore')&&$('#fbMore').open),
@@ -11331,7 +11429,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     reviewBtns:[...document.querySelectorAll('#review .rvacts button')].map(b=>({id:b.id,t:b.innerText.replace(/\s+/g,' ').trim()})),
     revKoHidden:$('#revKo')?$('#revKo').hidden:null,revKoToggleText:($('#revKoToggle')||{}).textContent||'',revKoText:($('#revKoText')||{}).textContent||'',revKoStyle:g('#revKoText'),
     fonts:{corr:g('#corrText'),tx:g('#tx'),revTx:g('#revTx'),cksent:g('#cakeRows .cksent')},
-    tone:{live:toneLive,tone:tk.tone||null,fix:tk.toneFix||null,req:tk.toneReq||null,head:($('#fbH')||{}).textContent||''},
+    tone:{live:toneLive,tone:tk.tone||null,fix:tk.toneFix||null,req:tk.toneReq||null,head:($('#corrNote')||{}).textContent||''},
     dsId:ds&&ds.id||null,
     sheetOpen:!!($('#shadowSheet')&&!$('#shadowSheet').hidden),sheetHeader:($('#shadowSheet .shTop')||{}).innerText?$('#shadowSheet .shTop').innerText.replace(/\s+/g,' ').trim():'',
     toast:$('#toast')&&!$('#toast').hidden?$('#toast').textContent:null,
@@ -11402,6 +11500,80 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v218FreeCommit(){if(!cur||!cur._pending)return {ok:false,used:freeUsed()};const r=commitPending($('#revTx').value);const sv=$('#saved');sv.hidden=true;document.body.style.overflow='';const rm=$('#review');rm.hidden=true;openDone(r.s,false);const h=$('#doneT'),lbl=$('#doneTLbl'),fq=document.querySelector('#done .fq summary'),dq=$('#dq');return {ok:!!r,used:freeUsed(),q:r.s.q,memo:r.s.memo,topicType:r.s.topicType,counted:!!r.s._freeCounted,doneOpen:!$('#done').hidden,header:h?h.textContent.trim():null,lbl:lbl?lbl.textContent:null,summary:fq?fq.textContent:null,dq:dq?dq.textContent:null,overflow:document.documentElement.scrollWidth-innerWidth}},
   v218CountedTwice(){if(!cur)return null;const b=freeUsed();cur._pending={blob:this.v201Wav(20),mime:'audio/wav',secs:20,text:'I want to talk about my day again because it was really fun and I enjoyed every moment with my friends.',segments:[],ts:Date.now()};commitPending($('#revTx').value||cur._pending.text);return {before:b,after:freeUsed()}},
+  // v219 QA: 당근밭 [캘린더 | 목록] · 기록 날짜 이동(< >) · '원본과 달라진 곳 확인' 제거 · '교정본이 마음에 안 들면' 폴리싱
+  v219State(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),fs:c.fontSize,lh:c.lineHeight,sw:e.scrollWidth,cw:e.clientWidth}};
+   const D=$('#done');
+   const rows=sel=>[...document.querySelectorAll(sel)].map(r=>({date:t(r.querySelector('.gdate')),tag:t(r.querySelector('.gtag')),tagCls:r.querySelector('.gtag')?r.querySelector('.gtag').className:null,q:t(r.querySelector('.gq')),p:t(r.querySelector('.gp')),ar:!!r.querySelector('.gar'),gqH:Math.round(r.querySelector('.gq').getBoundingClientRect().height),rowOverflow:Math.round(r.scrollWidth-r.clientWidth)}));
+   const sub=$('#toneEditSub');
+   return {
+    view:gardenView(),seg:[...document.querySelectorAll('#gseg button')].map(b=>({t:b.textContent.trim(),p:b.getAttribute('aria-pressed'),w:Math.round(b.getBoundingClientRect().width),h:Math.round(b.getBoundingClientRect().height)})),
+    calHidden:$('#gcalView').hidden,listHidden:$('#glistView').hidden,
+    calLabel:t($('#gcalLabel')),calSum:t($('#gcalSum')),calCells:document.querySelectorAll('#gcalGrid .md').length,calDone:document.querySelectorAll('#gcalGrid .md.done').length,calSel:[...document.querySelectorAll('#gcalGrid .md.sel')].map(e=>e.getAttribute('aria-label')),
+    dayHead:t($('#gcalDay .gdayh')),dayNote:t($('#gcalDay .gnote')),dayRows:rows('#gcalDay .grow'),
+    listRows:rows('#glist .grow'),listEmpty:!!$('#glist .gempty'),listEmptyTxt:t($('#glist .gempty')),
+    doneOpen:!!D&&!D.hidden,locked:!!D&&D.classList.contains('fb-locked'),step:D&&D.classList.contains('is-complete')?'complete':'confirm',
+    doneDate:t($('#doneDate')),hint:t($('#fvHint')),header:t($('#doneTLbl')),
+    prev:Object.assign({dis:$('#donePrev').disabled,aria:$('#donePrev').getAttribute('aria-label')},R($('#donePrev'))),
+    next:Object.assign({dis:$('#doneNext').disabled,aria:$('#doneNext').getAttribute('aria-label')},R($('#doneNext'))),
+    fbMore:!!$('#fbMore'),diffBtnExists:!![...document.querySelectorAll('#done summary')].find(x=>/원본과 달라진/.test(x.textContent)),
+    corrNote:{hidden:$('#corrNote').hidden,txt:t($('#corrNote')),color:getComputedStyle($('#corrNote')).color},
+    confirm:{txt:t($('#confirmBtn')),cls:$('#confirmBtn').className,bg:getComputedStyle($('#confirmBtn')).backgroundColor,h:Math.round($('#confirmBtn').getBoundingClientRect().height)},
+    alt:{open:!!($('#altMore')&&$('#altMore').open),sub:{txt:t(sub),h:R(sub).h,lines:Math.round(sub.getBoundingClientRect().height/parseFloat(getComputedStyle(sub).lineHeight)),sw:sub.scrollWidth,cw:sub.clientWidth},
+      edit:R($('#toneEdit')),oneReq:R($('#oneReq')),go:Object.assign(R($('#oneReqGo')),{bg:getComputedStyle($('#oneReqGo')).backgroundColor,br:getComputedStyle($('#oneReqGo')).borderRadius}),
+      row:R($('.oneline-row')),lblK:{txt:t($('.oneline-k')),fs:getComputedStyle($('.oneline-k')).fontSize,color:getComputedStyle($('.oneline-k')).color},
+      ftoneK:{txt:t($('#toneRow .ftones-k')),fs:getComputedStyle($('#toneRow .ftones-k')).fontSize,color:getComputedStyle($('#toneRow .ftones-k')).color},
+      chips:[...document.querySelectorAll('#toneRow .tonebtn')].map(b=>({t:b.textContent.trim(),h:Math.round(b.getBoundingClientRect().height)})),
+      gapAltToLine:Math.round($('.oneline').getBoundingClientRect().top-$('#toneEdit').getBoundingClientRect().bottom),
+      gapLineToTone:Math.round($('#toneRow').getBoundingClientRect().top-$('.oneline').getBoundingClientRect().bottom),
+      overflow:Math.round($('#altMore').scrollWidth-$('#altMore').clientWidth)},
+    ids:(ds&&ds.id)||null,toast:$('#toast')&&!$('#toast').hidden?$('#toast').textContent:null,
+    overflow:document.documentElement.scrollWidth-innerWidth
+   };
+  },
+  v219GView(v='list'){setGardenView(v);return this.v219State()},
+  v219GDay(k){gardenPick(k);return this.v219State()},
+  v219GMonth(dir=-1){gardenMonthMove(dir);return this.v219State()},
+  v219GRow(i=0){const b=document.querySelectorAll('#glist .grow')[i]||document.querySelectorAll('#gcalDay .grow')[i];if(b)b.click();return this.v219State()},
+  v219GRowClick(sel,i=0){const b=document.querySelectorAll(sel)[i];if(b)b.click();return this.v219State()},
+  v219Prev(){$('#donePrev').click();return this.v219State()},
+  v219Next(){$('#doneNext').click();return this.v219State()},
+  v219OpenAlt(open=true){const d=$('#altMore');if(d)d.open=!!open;return this.v219State()},
+  v219Close(){closeDone();return this.v219State()},
+  v219Tone(t='native'){setTone(t);return this.v219State()},
+  v219Empty(on=true){if(on){if(!this._stash)this._stash=sessions;sessions=[]}else if(this._stash){sessions=this._stash;this._stash=null}renderGarden();return this.v219State()},
+  async v219Seed(){
+   const blob=await dbgSrBlob();
+   const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return key(d)};
+   const tsOf=(n,h)=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(h||20,0,0,0);return d.getTime()};
+   const put=o=>{const ts=o.ts,text=o.text,corr=o.corrected||o.text,its=o.items||[];delete o.text;delete o.corrected;delete o.items;
+    o.takes=[{blob:null,mime:'audio/webm',secs:60,text,segments:[],ts,ai:{text,corrected:corr,items:its,translations:[],phrases:[],praise:'',ts}}];
+    o.words=attWords(o.takes[0]);o.noCert=false;
+    sessions=[o,...sessions.filter(x=>x.id!==o.id)];persist(o);return o};
+   const out=[
+    put({id:'v219-seed-1',date:day(1),ts:tsOf(1,21),qid:null,c:'오늘 내 얘기',q:'회사에서 있었던 일',memo:'회사에서 있었던 일',topicType:'journal',mode:60,
+      text:'Today I want to talk about my work. I had a lot of meetings and I felt tired, but my team finish everything on time.',
+      corrected:'Today I want to talk about my work. I had a lot of meetings and I felt tired, but my team finished everything on time.',
+      items:[{me:'my team finish',fix:'my team finished',ko:'어제 끝난 일은 과거형 finished로 말해'}]}),
+    put({id:'v219-seed-2',date:day(2),ts:tsOf(2,19),qid:null,kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',srHow:'talk',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,
+      text:'Right now I am sitting by the window with a warm latte. The rain is tapping on the glass, and it makes me feel calm.',
+      corrected:"Right now I'm sitting by the window with a warm latte. Rain is tapping on the glass, and it makes me feel calm.",
+      items:[{me:'I am sitting',fix:"I'm sitting",ko:'지금 하고 있는 일은 I\'m으로 줄여 말해'}]}),
+    put({id:'v219-seed-3',date:day(3),ts:tsOf(3,12),qid:null,kind:'photo',photo:blob,prompts:['What did you eat today?'],c:'Photo Journal',q:'Photo Journal',mode:60,
+      text:'This is my breakfast this morning. Toast with butter and a glass of milk. I usually eat quickly, but today I am taking my time.',
+      corrected:"This is my breakfast this morning. Toast with butter and a glass of milk. I usually eat quickly, but today I'm taking my time.",
+      items:[{me:'today I am taking',fix:"today I'm taking",ko:'입으로 말할 때는 I\'m으로 줄여 말해'}]}),
+    put({id:'v219-seed-4',date:day(4),ts:tsOf(4,20),qid:11,c:'일상',q:'What is your favorite way to relax after work?',mode:60,
+      text:'My favorite way to relax is listen to music and walking in the park. It helps me forget about work.',
+      corrected:'My favorite way to relax is listening to music and walking in the park. It helps me forget about work.',
+      items:[{me:'is listen to music',fix:'is listening to music',ko:'is 뒤에는 -ing 모양으로 써'}]}),
+    put({id:'v219-seed-5',date:day(5),ts:tsOf(5,22),qid:null,c:'오늘 내 얘기',q:'오늘 하고 싶은 얘기',memo:'',topicType:'journal',mode:60,
+      text:'Today I want to talk about my weekend plan. I will meet my friends and eat delicious food.',
+      corrected:'Today I want to talk about my weekend plan. I will meet my friends and eat delicious food.'})
+   ];
+   return {ids:out.map(s=>s.id),dates:out.map(s=>s.date),n:out.length};
+  },
   // v203 QA: 온보딩 · 홈 다이어트 · 마이크 권한 모달 · 어제 막힌 표현 · 원본 전체 한국어 해석 · 인스타 스토리 카드
   v203Onboarding(){showOnboarding();return onboardingState()},
   v203OnboardingClose(){hideOnboarding(true);return onboardingState()},
@@ -15716,6 +15888,86 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 2
 #freeLimitDlg .fllater{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#8C8576}
 #freeLimitDlg .rvbtns{grid-template-columns:1fr 1.25fr;gap:8px}
 #freeLimitDlg .rvbtns .btn{min-height:46px;font-size:14px;padding:0 10px}
+</style>
+<style>
+/* ================= v219: 당근밭 [캘린더 | 목록] · #done 날짜 이동(< >) · '교정본이 마음에 안 들면' 폴리싱 ================= */
+/* ---- 1) 당근밭 [캘린더 | 목록] ---- */
+#secGarden{margin:2px 0 18px}
+#gseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#fff;border:2px solid #111827;box-shadow:0 3px 0 #111827;margin:0 0 12px}
+#gseg button{padding:10px 0;border:0;border-radius:999px;background:none;font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1.15;color:#6B6456}
+#gseg button[aria-pressed="true"]{background:#1E4EE8;color:#fff}
+.gview[hidden]{display:none!important}
+.gcard{background:#fff;border:2px solid #111827;border-radius:20px;box-shadow:0 3px 0 #111827;padding:12px 12px 14px}
+.gcard .msum{margin:10px 2px 0}
+.ghd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.ghd b{font-size:15px;font-weight:900;letter-spacing:-.02em;color:#111827}
+.gnavs{display:inline-flex;gap:6px}
+.gnav{width:34px;height:34px;border-radius:50%;border:1.5px solid #111827;background:#fff;box-shadow:0 2px 0 #111827;display:grid;place-items:center;padding:0}
+.gnav svg{width:16px;height:16px;fill:none;stroke:#111827;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gnav:disabled{opacity:.32;box-shadow:none}
+.gnav:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.gday{margin-top:12px}
+.gdayh{display:flex;align-items:baseline;gap:6px;margin:0 2px 8px}
+.gdayh b{font-size:14px;font-weight:900;letter-spacing:-.02em;color:#111827}
+.gdayh small{font-size:11.5px;font-weight:800;color:#6B6456}
+.gnote{margin:0 2px;font-size:12.5px;font-weight:700;line-height:1.5;color:#6B6456;word-break:keep-all}
+.glist{display:grid;gap:9px}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) 18px;column-gap:8px;align-items:center;width:100%;text-align:left;padding:12px 12px 12px 13px;border-radius:18px;border:2px solid #111827;background:#fff;color:#111827;box-shadow:0 3px 0 #111827}
+.grow:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+.gmain{min-width:0;display:grid;gap:4px}
+.gmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gdate{font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#111827;white-space:nowrap}
+.gtag{display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 8px;border-radius:999px;border:1.5px solid #111827;font-size:10.5px;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.gtag.topic{background:#1E4EE8;border-color:#1E4EE8;color:#fff}
+.gtag.journal{background:#111827;color:#fff}
+.gtag.journal::before{content:"";width:5px;height:5px;border-radius:50%;background:#C4F075;flex:none}
+.gtag.seereal{background:#C4F075;color:#111827}
+.gtag.photo{background:#FAF5E8;color:#111827}
+.gq{font-size:14px;font-weight:900;line-height:1.35;letter-spacing:-.02em;color:#111827;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gp{font-size:12px;font-weight:600;line-height:1.4;color:#6B6456;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gar{display:grid;place-items:center;width:18px;height:18px;color:#1E4EE8}
+.gar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.gempty{background:#fff;border:2px solid #111827;border-radius:20px;box-shadow:0 3px 0 #111827;padding:22px 16px;text-align:center;display:grid;justify-items:center;gap:6px}
+.gempty b{font-size:16px;font-weight:900;letter-spacing:-.02em;color:#111827}
+.gempty p{margin:0;font-size:12.5px;font-weight:700;line-height:1.5;color:#6B6456;word-break:keep-all}
+.gempty-go{margin-top:8px;height:44px;padding:0 18px;border-radius:999px;border:2px solid #111827;background:#1E4EE8;color:#fff;font-size:13.5px;font-weight:900;letter-spacing:-.02em;box-shadow:0 3px 0 #111827}
+.gempty-go:active{transform:translateY(1px);box-shadow:0 1px 0 #111827}
+
+/* ---- 2) #done 날짜 줄 + < > 날짜 이동 ---- */
+#done .fhead{display:flex;align-items:center;gap:8px;margin:12px 2px 10px}
+#done .fhead b{font-size:15px;font-weight:900;letter-spacing:-.01em;color:#111827;white-space:nowrap}
+#done .fhead .fhint{margin-right:auto;font-size:11px;font-weight:800;color:#6B6456;white-space:nowrap}
+#done .dnav{margin-left:auto;display:inline-flex;gap:5px;flex:none}
+#done .dnavbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid #111827;background:#fff;box-shadow:0 2px 0 #111827;display:grid;place-items:center;padding:0}
+#done .dnavbtn svg{width:17px;height:17px;fill:none;stroke:#111827;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#done .dnavbtn:disabled{opacity:.3;box-shadow:none}
+#done .dnavbtn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+#done.is-complete .fhead .fhint{display:none}
+#done #confirmBtn.confirmed{background:#C4F075;color:#111827}
+
+/* ---- 3) 교정본 카드 한 줄 메모 (다시 피드백 결과·고칠 곳 없음) ---- */
+#done .corrnote{margin:8px 0 0;font-size:12px;font-weight:800;line-height:1.45;letter-spacing:-.01em;color:#1E4EE8;word-break:keep-all;overflow-wrap:anywhere}
+#done .corrnote[hidden]{display:none!important}
+
+/* ---- 4) '교정본이 마음에 안 들면' 폴리싱 ---- */
+#done .altbody{gap:13px;padding:6px 0 14px}
+#done .altrow{min-height:50px;padding:9px 12px}
+#done .altrow small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#done .oneline{gap:7px}
+#done .oneline-k{font-size:12px;font-weight:900;color:#111827;padding-left:2px;line-height:1.3}
+#done .oneline-row{align-items:center;gap:8px}
+#done #oneReq{height:46px;padding:0 15px;border-radius:999px;font-size:13px}
+#done #oneReqGo{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:46px;padding:0 16px;border-radius:999px;border:1.5px solid #111827;background:#1E4EE8;color:#fff;font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1;box-shadow:0 2px 0 #111827;white-space:nowrap}
+#done #oneReqGo:active{transform:translateY(1px);box-shadow:none}
+#done #toneRow{margin:0;gap:6px 7px}
+#done #toneRow .ftones-k{flex-basis:100%;font-size:12px;font-weight:900;color:#111827;padding-left:2px;line-height:1.3;margin:0 2px -2px}
+#done #toneRow .tonebtn{min-height:40px;padding:0 13px;font-size:12.5px}
+@media (max-width:360px){
+ #done .fhead b{font-size:14px}
+ #done .fhead .fhint{font-size:10.5px}
+ #done .altrow small{font-size:10.5px}
+ #done #oneReqGo{min-width:56px;padding:0 13px}
+}
 </style>
 </body>
 </html>
