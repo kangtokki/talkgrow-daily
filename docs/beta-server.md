@@ -16,6 +16,7 @@
 | `supabase/migrations/20261226600000_consent_export.sql` | 약관·만 14세 동의 기록(`profiles.terms_ver`·`terms_at`·`age14`, `accept_terms()`, 사용자가 직접 못 바꿈), 내 데이터 내려받기 `my_export()` |
 | `terms.html` | 이용약관 초안 (무관용 UGC 조항, 만 14세, 신고·차단 24시간, 계정 삭제·내 데이터). 바꾸면 `auth.js` `TERMS_VER`도 올린다 → 로그인한 사람에게 다시 동의 화면 |
 | `supabase/migrations/20261226300000_ops.sql` | 운영 `ops_usage()`·`ops_alert_once()`, 수료 뱃지 표 `user_badges`·`ops_issue_cohort()` |
+| `supabase/functions/coach/` · `supabase/migrations/20261227000000_coach.sql` | 교정+번역 한 번(`feedback`) · 번역(`translate`) · 한 줄 요청 재교정(`revise`). 호출 URL·응답 형식은 `docs/coach-api.md` |
 | `supabase/functions/stt/` | 서버 받아쓰기 Edge Function (OpenAI `gpt-4o-mini-transcribe`, 예비 `whisper-1`). 녹음은 저장 안 함 |
 | `docs/ops.md` | 운영자 SQL 모음: 신고 처리, 정지, 사용량, 수료 뱃지 발급 |
 | `docs/ui-handoff-server.md` | UI 에이전트용 연결 메모: 아이폰 서버 받아쓰기, 신고·차단 메뉴, 반응·친구 페이지를 화면에 붙이는 법 |
@@ -157,7 +158,7 @@ supabase secrets set ALERT_WEBHOOK_URL=<Slack·Discord 웹후크 주소>   # 선
 PGHOST=... PGPORT=... PGUSER=postgres bash tests/sql/run.sh   # → ALL BETA CORE TESTS PASSED
 node --test tests/api.test.mjs tests/auth.test.mjs
 npm i --no-save fake-indexeddb && node --test tests/sync.test.mjs
-deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts supabase/functions/tts-proxy/core_test.ts supabase/functions/stt/core_test.ts
+deno test supabase/functions/cron/core_test.ts supabase/functions/account/core_test.ts supabase/functions/correct/core_test.ts supabase/functions/tts-proxy/core_test.ts supabase/functions/stt/core_test.ts supabase/functions/coach/core_test.ts
 ```
 
 ## index.html에 붙일 인터페이스

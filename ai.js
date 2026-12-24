@@ -73,9 +73,41 @@
     const reason = (j && j.reason) || (r.status === 429 ? 'limit' : r.status === 503 ? 'busy' : 'ai');
     throw fail(reason === 'bad_input' ? 'ai' : reason, { status: r.status });
   }
+  // coach 함수 한 번 (docs/coach-api.md). mode: 'feedback' | 'translate' | 'revise'
+  //  TGAI.coach('feedback',  {originalText, question?, tone?})                     → {corrected, changes, diff, translation}   (AI 교정 1회 차감)
+  //  TGAI.coach('translate', {originalText})                                       → {translation}                             (하루 30번)
+  //  TGAI.coach('revise',    {originalText, correctedText, userRequest, tone?})    → {corrected, changes, diff, translation, note} (하루 10번)
+  // 실패하면 {reason}을 던진다: limit busy ai offline timeout auth too_long request_too_long bad_input off
+  async function coach(mode, input, retried) {
+    if (!ready()) throw fail('off');
+    if (!navigator.onLine) throw fail('offline');
+    const s = await session(retried);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 18000);
+    const body = { mode, originalText: String((input && input.originalText) || '').slice(0, 2500) };
+    ['correctedText', 'userRequest', 'tone', 'question'].forEach((k) => { if (input && input[k]) body[k] = String(input[k]); });
+    let r;
+    try {
+      r = await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/coach', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
+        body: JSON.stringify(body),
+      });
+    } catch (e) { throw fail(e.name === 'AbortError' ? 'timeout' : 'offline'); }
+    finally { clearTimeout(timer); }
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    if (r.ok && j && j.result) return j.result;
+    if (r.status === 401 && !retried) return coach(mode, input, true);
+    throw fail((j && j.reason) || (r.status === 429 ? 'limit' : r.status === 503 ? 'busy' : 'ai'), { status: r.status });
+  }
+  // 오늘 번역·재교정 쓴 횟수 {translate, revise}. 모르면 null
+  async function coachToday() {
+    if (!ready()) return null;
+    try { const sb = await client(); await session(); const { data, error } = await sb.rpc('my_coach_today'); return error ? null : data; } catch (e) { return null; }
+  }
   // 앱을 열면 조용히 익명 계정을 만들어 둔다 (처음 누를 때 기다리지 않게)
   function warm() { if (ready()) session().catch(() => {}); }
   // client·session은 api.js(베타 서버 모듈)가 같은 익명 계정을 함께 쓰려고 쓴다
-  window.TGAI = { ready, warm, remaining, ask, day, client, session };
+  window.TGAI = { ready, warm, remaining, ask, coach, coachToday, day, client, session };
   if (ready()) { if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500); }
 })();

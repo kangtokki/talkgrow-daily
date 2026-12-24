@@ -68,3 +68,18 @@ set request.jwt.claim.is_anonymous = 'true';
 do $$ begin perform accept_terms('2026-12-21'); raise exception 'ASSERT FAILED'; exception when others then if sqlerrm <> 'auth' then raise; end if; raise notice 'ok - 익명 계정은 약관 동의 기록을 못 남긴다'; end $$;
 reset role;
 select 'ALL CONSENT EXPORT TESTS PASSED';
+
+-- ───── coach 가벼운 횟수 (20261227000000_coach.sql) ─────
+reset role; set role service_role;
+select tg_assert(coach_reserve('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'revise', 2, 100) = 'ok', '재교정 1');
+select tg_assert(coach_reserve('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'revise', 2, 100) = 'ok', '재교정 2');
+select tg_assert(coach_reserve('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'revise', 2, 100) = 'limit', '재교정 하루 상한');
+select tg_assert(coach_reserve('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'translate', 2, 100) = 'ok', '번역은 따로 센다');
+select coach_refund('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'revise');
+select tg_assert((select calls from coach_usage where kind = 'revise' and day = '2026-12-24') = 1, '실패하면 돌려준다');
+select tg_assert(coach_reserve('dddd0002-0000-0000-0000-000000000000', '2026-12-24', 'translate', 9, 2) = 'busy', '서비스 하루 상한');
+reset role; set role authenticated; set request.jwt.claim.is_anonymous = 'false'; set request.jwt.claim.sub = 'dddd0001-0000-0000-0000-000000000000';
+do $$ begin perform coach_reserve('dddd0001-0000-0000-0000-000000000000', '2026-12-24', 'revise', 99, 99); raise exception 'ASSERT FAILED';
+exception when insufficient_privilege then raise notice 'ok - 앱은 횟수를 직접 못 잡는다'; end $$;
+reset role;
+select 'ALL COACH USAGE TESTS PASSED';
