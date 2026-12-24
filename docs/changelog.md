@@ -976,3 +976,24 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **검증(로컬 + 라이브 Playwright 390×844 DSF3, ?debug=1)**: 콘솔·페이지·HTTP 4xx/5xx 오류 0. 탭 `#fvOrig` x=22 왼쪽 / `#fvCorr` x=197 오른쪽, 기본 교정본 표시(`#fCorr` visible, `#dpanes` hidden), 왼쪽 클릭 → `#dpanes` visible·hint `내가 말한 그대로`, 오른쪽 클릭 → `#fCorr` visible·hint `형광 = 바뀐 부분`. 헤더 `Today's Topic`(149×26, 한 줄, `overflow 0`). 글자 크기 `#revTx 15px/24px` · `#done #tx 15px/24.75px` · `#done #corrText 16px/27.52px`, `overflow 0`. 재피드백 — `v214Setup` 초기 진입 `toneLive false·tone null·tags []·toneBtns 전부 false` → `#toneNative` 클릭 `toneLive true·head 더 원어민스럽게로 다시 말해 봤어요 · 4곳·I'd/I'll/I'm 형광·tag 고치기 전/원어민` → 닫고 재진입 `tone null·head 좋아요! 고칠 곳이 없어요·tags []`(기본 복귀) → 다시 클릭 `4곳`(토글 아님) → 한 번 더 클릭 OFF `기본 복귀` → 저장된 `tk.tone='native'` 강제 주입 후 재진입 `tone null·tags []`(잔존 상태 제거) → `v200Tone('native')` `5곳·더 원어민스럽게`, `v200CustomFix` `3곳·직접 수정한 문장으로 다시 피드백했어요` 정상. `tests/smoke.html` 콘솔 오류 0, `tests/nocert-test.html` PASS 11/11.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 DSF3, 2026-12-24, 앱 커밋 `657d756`; GitHub Pages build `built`(657d756), 라이브 `sw.js` `tgdaily-v215`, 캐시 `[\"tgdaily-v215\"]`): 로컬과 동일 결과(탭 순서·헤더·글자 크기·재피드백 A~H 전 항목). 스크린샷(라이브) `downloads/talkgrow-v71-tab-swap-orig.png` · `downloads/talkgrow-v71-tab-swap-corr.png`(1170×2532).
 - `sw.js` `VERSION = 'tgdaily-v215'`.
+
+## v216 (2026-12-24, 은진님 IMG_1025 + 음성 4건 — 날짜 표기 한국어 통일 `12월 24일 (목)` · 원본 카드 통계 박스 컴팩트·하단 이동 + 받아쓰기 창 확대 · 안내 문구 교체 · 전체 한국어 해석 연속 문단)
+
+- **요청(은진님)**: 실기기 캡처(IMG_1025 — 왼쪽 `12월 24일 Thursday`, 오른쪽 `내가 말한 그대로`)를 보내고 "미국식으로 쓸 거면 그렇게 쓰든가, 한국어로 쓰든가"라고 물어 선택 카드에서 **`12월 24일 (목) (추천 · 깔끔)`**을 골랐다. 같은 날 음성으로 ① 원본 화면 통계 박스(단어·분당 단어·군말)를 밑으로 빼고 크기를 줄인 뒤 받아쓰기 창을 키워 달라, ② "내가 말한 그대로야 고쳐서 다시 피드백 받을 수도 있어" 대신 "녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 보세요"처럼 간단한 안내로 바꿔 달라, ③ `전체 한국어 해석`을 1·2번으로 나누지 말고 원본처럼 이어서 써 달라는 요청이 왔다.
+- **① 날짜 표기 한국어 통일**:
+  - 완료 화면 날짜 `#doneDate`(openDone, `index.html` 6265): `` `${m}월 ${d}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}` `` → `` `${m}월 ${d}일 (${WD[d.getDay()]})` `` (`12월 24일 Thursday` → `12월 24일 (목)`). 이미 있던 `WD=['일','월','화','수','목','금','토']`(3055줄)를 쓴다.
+  - 기록 상세 날짜 `#sdDate`(renderRec, 5009줄): `` `${m}월 ${d}일 ${WDF[sel.getDay()]}` ``(`12월 24일 목요일`) → `` `${m}월 ${d}일 (${WDK[sel.getDay()]})` ``(`12월 24일 (목)`). 더 이상 쓰지 않는 `WDF` 배열 삭제.
+  - 앱 안의 다른 날짜 표기(`todayLabel`·`pjdate`·주간/일간 뷰 제목·`dyh`)는 이미 `N월 N일 (요일)` 형식이었고, `DEC 24` 같은 영어 스탬프(`#pjStamp`, 스토리 카드, 시리얼로그 캡션, 온보딩)는 영어 전용 디자인 요소라 그대로 두었다. 화면에 한국어 날짜+영어 요일 혼용은 0건.
+- **② 원본 카드 레이아웃(통계 박스 컴팩트 + 하단 이동, 받아쓰기 창 확대)**:
+  - `#origCard` 순서를 `원본 헤더 → 받아쓰기 창(.txwrap/#tx) → 통계(.stats)`로 바꿨다(1337~1345줄). 글을 열자마자 내가 말한 원본이 먼저 보인다.
+  - 통계 박스 컴팩트(15129~15133줄): 3칸 한 줄 유지, 숫자·라벨을 한 줄에 나란히(`b 19px → 14px`, `span 10.5px → 9.5px`, `padding 7px 9px → 3px 6px`, `border-radius 12px → 10px`, `gap 6px → 5px`, `margin 0 0 8px → 8px 0 0`). 박스 높이 54px → **25px**.
+  - 받아쓰기 창 `#done #tx` `min-height 120px → 260px`(15134줄). 내용이 길면 기존 `fitTx()`(scrollHeight+4)로 계속 자동 확장.
+  - 받아쓰기 검토 화면 `#revTx` `min-height 220px → 300px`(14030줄) 및 `fitRevTx()` 최소 높이 `Math.max(220,…) → Math.max(300,…)`(6174줄).
+- **③ 안내 문구 교체**:
+  - 검토 화면 안내 `.rvlead`(1286줄): `받아쓰기가 맞는지 먼저 확인해 줘` → `녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 보세요` (`word-break:keep-all`, `line-height:1.45` 15157줄).
+  - 원본 카드 하단 `.corhint`(1345줄): `내가 말한 그대로야. 고쳐서 다시 피드백받을 수도 있어` → 같은 안내 문구.
+  - 완료 화면 날짜 옆 `#fvHint` 원본 탭 문구(6460줄): `내가 말한 그대로` → `녹음 듣고 고쳐`(짧은 라벨).
+- **④ 전체 한국어 해석 연속 문단**(renderOrigKo, 8046줄): 문장마다 `1.` `2.` 번호(`span.oknum`)와 `p.okrow` 분리 출력 → 번호 없이 한 문단으로 공백 연결(`lines.map(l=>l.ko).join(' ')`). 문장 단위 쉐도잉 시트·카드 등은 그대로.
+- **검증(로컬 + 라이브 Playwright 390×844 · 360×740 DSF3, ?debug=1)**: 콘솔·페이지·HTTP 4xx/5xx 오류 0(`tests/nocert-test.html` 포함). `#doneDate` `12월 24일 (목)` · 한국어 날짜+영어 요일 혼용 0건. 원본 탭 통계 박스 `y 674`(txwrap 하단 `666`)로 창 아래 이동, 높이 25px, 숫자 14px·라벨 9.5px · `#tx` 높이 264(390)/276(360)px로 긴 글(66단어·329자)이 잘리지 않고 한눈에 표시 · 힌트 `녹음 듣고 고쳐`·`녹음을 들며…` 문구 확인 · `전체 한국어 해석` 1문단(`어제 공원에 가고 친구를 만났어. 정말 재밌었어. 오늘 날씨가 정말 좋았어.`, `.oknum` 0). 검토 화면 안내 한 줄(390 354px 폭·360 324px 폭, 줄바꿈 없음) · `#revTx` 302px로 긴 글 전체 표시 · `AI 코치 피드백 받기` 58px·`그냥 올리기` 50px·`다시 말하기` 38px 버튼이 창 아래에 겹침 없이 배치(390×844 화면 안에 모두 들어옴, 360×740은 71px 스크롤). 가로 넘침 0.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-24, 앱 커밋 `7db146f`; GitHub Pages build `built`(7db146f), 라이브 `sw.js` `tgdaily-v216`, 캐시 `["tgdaily-v216"]`): 로컬과 동일 결과. 스크린샷(라이브) `downloads/talkgrow-v72-date-ko.png` · `downloads/talkgrow-v72-review-layout.png` · `downloads/talkgrow-v72-ko-paragraph.png`(1170×2532).
+- `sw.js` `VERSION = 'tgdaily-v216'`.
