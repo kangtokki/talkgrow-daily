@@ -1283,7 +1283,7 @@ body{padding-bottom:80px}
    <textarea id="revTx" rows="5" placeholder="받아쓴 내용을 고쳐 줘" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </div>
   <div class="rvacts">
-   <p class="rvlead">받아쓰기가 맞는지 먼저 확인해 줘</p>
+   <p class="rvlead">녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 보세요</p>
    <button class="rvbtn fb" id="revFb" type="button"><span class="rvfmt">AI 코치 피드백 받기</span><span class="adbadge" aria-label="광고 보고 열림">광고</span></button>
    <button class="rvbtn post" id="revPost" type="button"><svg class="i vchk" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5 9-10"/></svg><span class="rvfmt">그냥 올리기</span><span class="rvno">광고 없음</span></button>
    <div class="rvsubacts">
@@ -1335,13 +1335,13 @@ body{padding-bottom:80px}
      <b class="corh">원본</b>
      <button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
     </div>
+    <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
     <div class="stats ostatic">
      <div><b id="sw">0</b><span>단어</span></div>
      <div><b id="sm">0</b><span>분당 단어</span></div>
      <div><b id="sf">0</b><span>군말 um/uh</span></div>
     </div>
-    <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
-    <p class="corfoot"><span class="corhint">내가 말한 그대로야. 고쳐서 다시 피드백받을 수도 있어</span></p>
+    <p class="corfoot"><span class="corhint">녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 보세요</span></p>
    </div>
    <div class="card origko" id="origKo" hidden aria-label="내 말 전체 해석">
     <div class="okh"><b>전체 한국어 해석</b><small>내 말 전체 해석</small></div>
@@ -4995,7 +4995,6 @@ function pickDay(k,scroll){if(k>todayKey())return;if(k!==recSel)againOpen=false;
  if(scroll&&tab==='home'&&innerWidth<1100){const r=$('#secDay').getBoundingClientRect();if(r.top>innerHeight*.7||r.top<0)requestAnimationFrame(()=>$('#secDay').scrollIntoView({behavior:smooth(),block:'start'}))}}
 // 주차: 월요일 시작, 그 달 첫 월요일이 든 주가 1주차
 const wkLabel=mon=>{const sun=new Date(mon);sun.setDate(mon.getDate()+6);return[`${mon.getMonth()+1}월 ${Math.ceil(mon.getDate()/7)}주차`,`${mon.getMonth()+1}/${mon.getDate()}–${sun.getMonth()+1}/${sun.getDate()}`]};
-const WDF=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
 let againOpen=false; // 오늘 이미 했어도 "한 번 더 말하기"를 누르면 질문 카드를 다시 보여 준다
 function renderRec(){
  if(!recPicked||!recSel||recSel>todayKey())recSel=recDefault();
@@ -5007,7 +5006,7 @@ function renderRec(){
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=recSel>=tk;pv.onclick=()=>pickDay(kOf(dnum(recSel)-1));nx.onclick=()=>pickDay(kOf(dnum(recSel)+1));
   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
  const isT=recSel===tk,done=doneDays().has(recSel),pre=recSel<userStartDay();
- $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 ${WDF[sel.getDay()]}`;
+ $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`;
  const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
  syncQHead();
@@ -6172,7 +6171,7 @@ function fitRevTx(){
  const t=$('#revTx');if(!t||$('#review').hidden)return;
  const MAX=2000;
  t.style.height='auto';
- const h=Math.max(220,t.scrollHeight+4);
+ const h=Math.max(300,t.scrollHeight+4);
  if(h>MAX){t.style.height=MAX+'px';t.style.overflowY='auto'}
  else{t.style.height=h+'px';t.style.overflowY='hidden'}
 }
@@ -6263,7 +6262,7 @@ initSeekAudio(audio,{
 });
 function openDone(s,fresh,before,takeIdx){
  ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
- const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${d.toLocaleDateString('en-US',{weekday:'long'})}`;$('.fq').open=false;
+ const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;$('.fq').open=false;
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
  {$('#dq').textContent='';if(isP){$('#dq').innerHTML=TGI('cam')+' ';$('#dq').append((s.prompts||[]).join('  ·  '))}else $('#dq').textContent=s.q}
@@ -6458,7 +6457,7 @@ ${ds.kind==='photo'?`사진 일기: 오늘 찍은 사진에 대해 말했어. �
 // 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
 // v214: 상단 문법·철자 | 추천표현 탭 제거 — 상단은 [교정본 | 원본] 2탭만 둔다
 const fbView=()=>(st.ui&&st.ui.fbView)||'corr';
-function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';const h=$('#fvHint');if(h)h.textContent=v==='corr'?'형광 = 바뀐 부분':'내가 말한 그대로';if(v==='orig')requestAnimationFrame(fitTx)}
+function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));$('#fCorr').hidden=v!=='corr';$('#dpanes').hidden=v!=='orig';const h=$('#fvHint');if(h)h.textContent=v==='corr'?'형광 = 바뀐 부분':'녹음 듣고 고쳐';if(v==='orig')requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
 $('#corrSay').onclick=cakePlayAll;
 // v214: 교정본 · 원본 복사 (navigator.clipboard + 실패 시 폴백)
@@ -8044,7 +8043,7 @@ function renderOrigKo(){
  const lines=origKoLines(tk,text).filter(l=>l&&l.ko);
  rows.textContent='';
  if(!lines.length){box.hidden=true;return}
- lines.forEach((l,i)=>{const p=mk('p','okrow');p.append(mk('span','oknum',(i+1)+'.'),document.createTextNode(l.ko));rows.append(p)});
+ const par=mk('p','okrow',lines.map(l=>l.ko).join(' '));rows.append(par);
  box.hidden=false;
 }
 // 원문(취소선) → 교정(하이라이트) 카드 목록
@@ -14028,7 +14027,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .rvedithead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
 .rvedithead label{font-size:12.5px;font-weight:900;letter-spacing:.02em;color:#1A39B8}
 .rvedithead span{font-size:12px;font-weight:900;color:#6B6456;background:#F4EEDD;border:1.5px solid #111827;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
-#revTx{display:block;width:100%;min-height:220px;height:auto;padding:12px 13px;border-radius:14px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font:700 15px/1.6 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow-y:hidden}
+#revTx{display:block;width:100%;min-height:300px;height:auto;padding:12px 13px;border-radius:14px;border:1.5px solid #111827;background:#FAF5E8;color:#111827;font:700 15px/1.6 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow-y:hidden}
 #revTx:focus{outline:none;border-color:#1E4EE8;box-shadow:0 0 0 3px rgba(36,83,214,.18)}
 .rvnote{margin:8px 2px 0;font-size:11.5px;font-weight:700;color:#6B6456;line-height:1.45}
 .rvacts{display:flex;flex-direction:column;gap:9px;margin-top:2px}
@@ -15127,12 +15126,12 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 #done .corfoot{margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #done .corfoot #corrLen{font-size:11.5px;font-weight:800;color:#6B6456}
 #done .corhint{font-size:10.5px;font-weight:700;color:#8C8576}
-#done .orig .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
-#done .orig .stats div{background:#FAF5E8;border:1.5px solid #111827;border-radius:12px;padding:7px 9px}
-#done .orig .stats b{display:block;font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#111827}
-#done .orig .stats span{font-size:10.5px;font-weight:700;color:#6B6456}
+#done .orig .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 0}
+#done .orig .stats div{display:flex;align-items:baseline;justify-content:center;gap:4px;background:#FAF5E8;border:1.5px solid #111827;border-radius:10px;padding:3px 6px}
+#done .orig .stats b{display:inline;font-family:var(--disp);font-weight:900;font-size:14px;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#111827}
+#done .orig .stats span{font-size:9.5px;font-weight:700;color:#6B6456;white-space:nowrap}
 #done .orig .txwrap{background:#FAF5E8;border:1.5px solid #111827;border-radius:14px}
-#done #tx{position:relative;display:block;width:100%;min-height:120px;padding:12px 13px;border:0;background:transparent;color:#111827;font:700 15px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow:hidden}
+#done #tx{position:relative;display:block;width:100%;min-height:260px;padding:12px 13px;border:0;background:transparent;color:#111827;font:700 15px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:none;overflow:hidden}
 #done #tx:focus{outline:none}
 #done .orig .txbg{padding:12px 13px;font:700 17px/1.65 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}
 #done .orig .txbg mark{background:none;color:transparent;text-decoration:underline wavy #E2462B 1.5px;text-underline-offset:5px;text-decoration-skip-ink:none;border-radius:4px}
@@ -15155,7 +15154,7 @@ dialog.vdlg.storydlg{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh 
 .adbadge.sm{height:17px;font-size:9.5px;padding:0 5px}
 
 /* ---- 5) 검토 화면: [AI 코치 피드백 받기(광고)] vs [그냥 올리기(광고 없음)] ---- */
-.rvlead{margin:2px 2px 2px;font-size:12px;font-weight:800;color:#6B6456;text-align:center}
+.rvlead{margin:2px 2px 2px;font-size:12px;font-weight:800;line-height:1.45;color:#6B6456;text-align:center;word-break:keep-all}
 .rvbtn{display:flex;align-items:center;justify-content:center;gap:6px}
 .rvbtn .rvfmt{white-space:nowrap}
 .rvbtn.fb .adbadge{background:#D7F75B;border-color:#111827}
