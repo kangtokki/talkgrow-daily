@@ -89,7 +89,7 @@ CORS 허용 주소: `https://kangtokki.github.io`, `http://localhost:8000`, `cap
 
 | mode | 횟수 | 기본값 (비밀값으로 바꿈) |
 | --- | --- | --- |
-| feedback | AI 교정과 **같은 횟수**(`ai_usage`, `correct`와 공유) — 교정+번역이 한 번에 1회 | `FREE_PER_DAY`=1, 서비스 하루 `DAILY_CAP`=2000 |
+| feedback | AI 교정과 **같은 횟수**(`ai_usage`, `correct`와 공유) — 교정+번역이 한 번에 1회 | 무료 `FREE_PER_DAY`=1 · PRO `PRO_PER_DAY`=20, 서비스 하루 `DAILY_CAP`=2000 |
 | translate | `coach_usage` 'translate' | 한 사람 하루 `TRANSLATE_PER_DAY`=30 |
 | revise | `coach_usage` 'revise' | 한 사람 하루 `REVISE_PER_DAY`=10 |
 | translate+revise | 서비스 전체 하루 | `COACH_DAY_CAP`=5000 |

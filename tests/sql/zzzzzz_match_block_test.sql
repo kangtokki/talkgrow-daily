@@ -52,10 +52,13 @@ select 'ALL MATCH BLOCK TESTS PASSED';
 -- ───── 약관 동의 · 내 데이터 내려받기 (20261226600000_consent_export.sql) ─────
 reset role; insert into auth.users (id) values ('dddd0001-0000-0000-0000-000000000000'), ('dddd0002-0000-0000-0000-000000000000');
 set role authenticated; set request.jwt.claim.is_anonymous = 'false'; set request.jwt.claim.sub = 'dddd0001-0000-0000-0000-000000000000';
-insert into profiles (user_id, nickname, age14, terms_ver) values ('dddd0001-0000-0000-0000-000000000000', 'E', true, 'x');
-select tg_assert((select not age14 and terms_ver is null from profiles where user_id = 'dddd0001-0000-0000-0000-000000000000'), '동의 칸은 직접 못 채운다');
+do $$ begin insert into profiles (user_id, nickname, age14, terms_ver) values ('dddd0001-0000-0000-0000-000000000000', 'E', true, 'x'); raise exception 'ASSERT FAILED';
+exception when insufficient_privilege then raise notice 'ok - 동의 칸은 직접 못 채운다(컬럼 권한)'; end $$;
+insert into profiles (user_id, nickname) values ('dddd0001-0000-0000-0000-000000000000', 'E');
+select tg_assert((select not age14 and terms_ver is null from profiles where user_id = 'dddd0001-0000-0000-0000-000000000000'), '닉네임만 넣으면 동의 칸은 비어 있다');
 select tg_assert((accept_terms('2026-12-21')->>'ver') = '2026-12-21', '약관 동의');
-update profiles set age14 = false, terms_ver = null where user_id = 'dddd0001-0000-0000-0000-000000000000';
+do $$ begin update profiles set age14 = false, terms_ver = null where user_id = 'dddd0001-0000-0000-0000-000000000000'; raise exception 'ASSERT FAILED';
+exception when insufficient_privilege then raise notice 'ok - 동의 칸은 직접 못 지운다(컬럼 권한)'; end $$;
 select tg_assert((select age14 and terms_ver = '2026-12-21' from profiles where user_id = 'dddd0001-0000-0000-0000-000000000000'), '동의 기록은 사용자가 못 지운다');
 insert into daily_talks (client_id, mode, secs, transcript, audio_path) values ('ex1', 60, 60, repeat('word ', 30), 'dddd0001-0000-0000-0000-000000000000/ex1.webm');
 set request.jwt.claim.sub = 'dddd0002-0000-0000-0000-000000000000';

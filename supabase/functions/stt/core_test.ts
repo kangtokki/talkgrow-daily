@@ -6,6 +6,7 @@ function mk(over: Partial<Deps> = {}) {
   const log: string[] = [];
   const deps: Deps = {
     getUserId: async (t) => (t === 'good' ? 'u1' : null),
+    isPro: async () => true,
     reserve: async (_u, _d, s) => { log.push('reserve ' + s); return 'ok'; },
     refund: async (_u, _d, s) => { log.push('refund ' + s); },
     transcribe: async (_a, name, m) => { log.push(`stt ${m.model} ${name}`); return { text: 'I went to the gym. It was fun', segments: [] }; },
@@ -79,4 +80,12 @@ Deno.test('조용한 녹음의 지어낸 말은 버린다 · 길이는 파일 �
   assertEquals(extOf('image/png'), null);
   assertEquals(splitSentences('Hi. How are you? fine'), ['Hi.', 'How are you?', 'fine']);
   assertEquals(promptOf('Q\nline').includes('Question they are answering: Q line'), true);
+});
+
+Deno.test('서버 받아쓰기는 PRO만: 무료는 403 pro_only, 횟수도 안 잡는다', async () => {
+  const { deps, log } = mk({ isPro: async () => false });
+  const r = await handle(req({ secs: '30' }), deps);
+  assertEquals(r.status, 403);
+  assertEquals((await r.json()).reason, 'pro_only');
+  assertEquals(log, []);
 });

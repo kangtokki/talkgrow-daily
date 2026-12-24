@@ -95,17 +95,20 @@ select tg_assert((select certified from daily_talks where client_id = 'c-short')
   and (select shared from daily_talks where client_id = 'c-short'), '지난 날 기록: 글·길이는 그대로, 공유만 바뀐다');
 select tg_assert(not exists (select 1 from carrot_ledger where ref_key = 'daily:' || (tg_today() - 3)), '지난 날 당근이 새로 생기지 않는다');
 
--- 시리얼로그: 재시도 · 하루 5장 · 목소리 보너스
+-- 시리얼로그: 재시도 · 하루 5장(PRO) · 목소리 보너스
+reset role; insert into profiles (user_id, plan, pro_until) values (:'h3', 'pro', now() + interval '30 days')
+  on conflict (user_id) do update set plan = 'pro', pro_until = now() + interval '30 days';
+set role authenticated; set request.jwt.claim.sub = :'h3';
 insert into seereal_logs (client_id) select 'q' || g from generate_series(1, 5) g;
 insert into seereal_logs (client_id) values ('q3') on conflict (user_id, client_id) do nothing;
 select tg_assert((select count(*) from seereal_logs where user_id = auth.uid()) = 5, '5장 찬 뒤 같은 장 재시도는 한도 오류 없이 그대로');
 select tg_assert((select count(*) from carrot_ledger where kind = 'seereal') = 5, '재시도해도 시리얼로그 당근 5');
 delete from seereal_logs where client_id = 'q5';
-insert into seereal_logs (client_id, voice, audio_path) values ('qv', 'mine', :'h3' || '/qv-voice.webm');
+insert into seereal_logs (client_id, voice, audio_path, transcript) values ('qv', 'mine', :'h3' || '/qv-voice.webm', 'hello there');
 select tg_assert(not exists (select 1 from carrot_ledger where kind = 'bonus'), '녹음 파일 없이 내 목소리라고 해도 보너스 없음');
 delete from seereal_logs where client_id = 'qv';
 insert into storage.objects (bucket_id, name) values ('seereal', :'h3' || '/qv2-voice.webm');
-insert into seereal_logs (client_id, voice, audio_path) values ('qv2', 'mine', :'h3' || '/qv2-voice.webm');
+insert into seereal_logs (client_id, voice, audio_path, transcript) values ('qv2', 'mine', :'h3' || '/qv2-voice.webm', 'hello there');
 select tg_assert((select count(*) from carrot_ledger where kind = 'bonus') = 1, '녹음 파일이 있으면 내 목소리 보너스 +1');
 update seereal_logs set voice = 'ai' where client_id = 'qv2';
 select tg_assert((select voice from seereal_logs where client_id = 'qv2') = 'mine', '목소리 종류는 올린 뒤 못 바꾼다');

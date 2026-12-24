@@ -29,10 +29,12 @@ reset role; update daily_talks set shared = true where client_id = 's1';
 set role authenticated; set request.jwt.claim.sub = :'u2';
 select tg_assert((select count(*) from daily_talks) = 1, 'shared=true면 보인다');
 
--- ───── 시리얼로그 · 하루 5장 · 장마다 당근 ─────
-set request.jwt.claim.sub = :'u1';
+-- ───── 시리얼로그 · 하루 5장(PRO) · 장마다 당근 ─────
+reset role; insert into profiles (user_id, plan, pro_until) values (:'u1', 'pro', now() + interval '30 days')
+  on conflict (user_id) do update set plan = 'pro', pro_until = now() + interval '30 days';
+set role authenticated; set request.jwt.claim.sub = :'u1';
 insert into storage.objects (bucket_id, name) values ('seereal', :'u1' || '/sr1-voice.webm');
-insert into seereal_logs (client_id, voice, src, photo_path, audio_path) values ('sr1', 'mine', 'live', :'u1' || '/sr1.webp', :'u1' || '/sr1-voice.webm');
+insert into seereal_logs (client_id, voice, src, photo_path, audio_path, transcript) values ('sr1', 'mine', 'live', :'u1' || '/sr1.webp', :'u1' || '/sr1-voice.webm', 'my coffee this morning');
 insert into seereal_logs (client_id) select 'sr' || g from generate_series(2, 5) g;
 select tg_assert((my_carrots()->>'balance')::int = 2 + 5 + 1, '시리얼로그 5장 +5, 내 목소리 보너스 +1');
 do $$ begin

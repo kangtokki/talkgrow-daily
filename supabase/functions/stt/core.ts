@@ -7,6 +7,7 @@ export type Model = { model: string; segments: boolean };
 export type Out = { text: string; segments: string[] };
 export type Deps = {
   getUserId(token: string): Promise<string | null>;
+  isPro(userId: string): Promise<boolean>; // 한·영 Whisper 받아쓰기는 PRO만 (무료는 기기 영어 받아쓰기)
   // 'ok' | 'limit'(이 사람 오늘) | 'busy'(서비스 오늘) | 'month'(서비스 이번 달)
   reserve(userId: string, day: string, secs: number): Promise<'ok' | 'limit' | 'busy' | 'month'>;
   refund(userId: string, day: string, secs: number): Promise<void>;
@@ -68,6 +69,7 @@ export async function handle(req: Request, deps: Deps, extraOrigins: string[] = 
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const userId = token ? await deps.getUserId(token).catch(() => null) : null;
   if (!userId) return json(401, { reason: 'auth' });
+  if (!(await deps.isPro(userId).catch(() => false))) return json(403, { reason: 'pro_only' });
 
   const len = Number(req.headers.get('content-length') || 0);
   if (len > MAX_BYTES + 64 * 1024) return json(413, { reason: 'too_big' });

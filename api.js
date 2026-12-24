@@ -14,7 +14,8 @@
   const MAX_AUDIO = 6 * 1024 * 1024; // 녹음 파일 상한 (버킷 제한과 같게)
   const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
-    'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own'];
+    'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own',
+    'free_limit', 'sr_too_long', 'sr_silent', 'pro_only'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -92,7 +93,15 @@
       words: Math.min(2000, s.words != null ? s.words : wordsOf(t.text)),
       transcript: t.text ? String(t.text).slice(0, 6000) : null,
       corrected: t.ai && t.ai.text === t.text ? { corrected: t.ai.corrected, translations: t.ai.translations || [], items: t.ai.items, phrases: t.ai.phrases, praise: t.ai.praise } : null,
+      topic: s.topicType === 'journal' ? 'free' : 'topic',            // 자유 주제(오늘 내 얘기)는 무료 주 1회 — 서버가 센다
+      ko_translation: koOf(t),
+      confirmed_at: t.ts ? new Date(t.ts).toISOString() : null,
     };
+  }
+  // 한국어 번역 문단: coach 결과(translation) 또는 AI 교정의 문장별 번역을 이어 붙인 것
+  function koOf(t) {
+    const tr = t && t.ai ? (t.ai.translation || (Array.isArray(t.ai.translations) ? t.ai.translations.map((x) => x && x.ko).filter(Boolean).join(' ') : '')) : '';
+    return tr ? String(tr).slice(0, 3000) : null;
   }
   function srRow(s, uid, opts) {
     const t = lastTake(s);
@@ -105,6 +114,9 @@
       voice: s.srVoice === 'mine' ? 'mine' : 'ai', src: s.srSrc === 'live' ? 'live' : 'gallery',
       category: s.srCat ? String(s.srCat).slice(0, 20) : null,
       visibility: ['public', 'group', 'private'].includes(opts && opts.visibility) ? opts.visibility : 'public',
+      secs: Math.max(0, Math.min(30.5, Math.round((t.secs || 0) * 10) / 10)), // 최대 30초 · 녹음인데 말소리가 없으면 서버가 sr_silent
+      ko_translation: koOf(t),
+      confirmed_at: t.ts ? new Date(t.ts).toISOString() : null,
     };
   }
   async function upload(sb, bucket, path, blob) {
@@ -364,9 +376,23 @@
     },
   };
 
+  // ── 요금제 (무료/PRO) ──
+  // plan.get() → {plan:'free'|'pro', pro, proUntil, prepSec, freeTopic:{used,limit,left,weekStart}, seereal:{used,limit,left,maxSecs}, ai:{usedToday,perDay}, whisperStt}
+  // plan.setPrep(0|10|30|45) → 준비 시간 저장. 자유 주제·시리얼로그 한도는 저장할 때 서버가 막는다(reason: free_limit · sr_limit · sr_too_long · sr_silent)
+  const plan = {
+    get: () => rpcSafe('my_entitlements', { p_free_ai: cfg().freePerDay || 1, p_pro_ai: cfg().proPerDay || 20 }),
+    setPrep: (sec) => rpc('set_prep_sec', { p_sec: Number(sec) }),
+    async entries({ mode = null, limit = 50 } = {}) { // 내 기록 한 표 (Today's Topic · 자유 주제 · 시리얼로그)
+      const { sb } = await ctx();
+      let q = sb.from('entries').select('id,mode,duration_sec,word_count,original_text,corrected_text,ko_translation,photo_path,audio_path,question,day,confirmed_at,created_at,client_id').order('created_at', { ascending: false }).limit(Math.min(200, limit));
+      if (mode) q = q.eq('mode', mode);
+      return must(await retry(async () => q)) || [];
+    },
+  };
+
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge, guild, stt, safety, social,
+    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
     _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; }, sttReset() { sttDownUntil = 0; } },
   };

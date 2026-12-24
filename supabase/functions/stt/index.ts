@@ -1,6 +1,6 @@
 // Edge Function `stt`. 녹음 파일(multipart: audio, secs, question) → {text, segments, words, secs, model}.
 // 아이폰 Safari는 브라우저 받아쓰기가 자주 비거나 끊겨서, 앱이 녹음이 끝난 뒤 이 함수로 받아쓴다.
-// 녹음은 저장하지 않는다. OpenAI 받아쓰기로 한 번 보내고 결과만 돌려준다.
+// PRO만 쓸 수 있다(무료는 403 pro_only → 기기 영어 받아쓰기). 녹음은 저장하지 않는다. OpenAI 받아쓰기로 한 번 보내고 결과만 돌려준다.
 // 비밀값 (supabase secrets set, 앱·GitHub에 두지 않는다): OPENAI_API_KEY
 // 선택: STT_MODEL(기본 gpt-4o-mini-transcribe, 1분 약 $0.003) STT_FALLBACK_MODEL(기본 whisper-1, 문장 구간을 준다)
 //       STT_USER_SECS(한 사람 하루, 1200 = 20분) STT_DAY_SECS(서비스 하루, 90000) STT_MONTH_SECS(서비스 이번 달, 600000 = 1만 분 ≈ $30)
@@ -23,6 +23,11 @@ const deps: Deps = {
   async getUserId(token) {
     const { data, error } = await admin.auth.getUser(token);
     return error || !data.user ? null : data.user.id;
+  },
+  async isPro(userId) {
+    const { data, error } = await admin.rpc('tg_is_pro', { u: userId });
+    if (error) throw error;
+    return data === true;
   },
   async reserve(userId, day, secs) {
     const { data, error } = await admin.rpc('stt_reserve', { p_user: userId, p_day: day, p_secs: secs, p_user_cap: USER_SECS, p_day_cap: DAY_SECS, p_month_cap: MONTH_SECS });
