@@ -650,7 +650,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="card bellbox nbell" id="bellBox" hidden></div>
  <section class="dday" id="ddayBanner" hidden aria-label="시험 D-Day 축하"></section>
  <section class="selday" id="secDay" aria-label="선택한 날">
-  <div class="sdh"><span class="qrow" id="topicRow"><span class="qtag" id="topicLabel">TODAY'S TOPIC</span><span class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="다른 질문으로 바꾸기" title="다른 질문"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button></span></span><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span></div>
+  <div class="sdh"><div class="qrow" id="topicRow"><span class="qtag" id="topicLabel">TODAY'S TOPIC</span><div class="qbtns" id="qbtns"><button class="ib" id="hearQ" aria-label="질문 듣기"><svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg></button><button class="ib" id="reroll" aria-label="질문 메뉴 열기" title="질문 바꾸기" aria-haspopup="menu" aria-expanded="false" aria-controls="swapMenu"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button><button class="freeback" id="freeBack" type="button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>질문으로 돌아가기</button><div class="swapmenu" id="swapMenu" role="menu" aria-label="오늘의 질문 메뉴" hidden><button class="swapitem" id="swapOther" type="button" role="menuitem"><span class="swic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><span class="swtx"><b>다른 질문으로 바꾸기</b><small id="swapOtherSub">오늘의 질문을 새로 뽑아</small></span></button><button class="swapitem free" id="swapFree" type="button" role="menuitem"><span class="swic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a3.2 3.2 0 0 0-3.2 3.2v5.4a3.2 3.2 0 0 0 6.4 0V6.2A3.2 3.2 0 0 0 12 3z"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4V21M8.8 21h6.4"/></svg></span><span class="swtx"><b>오늘 내 얘기 하기</b><small id="swapFreeSub">질문 대신 내 얘기 해도 돼요 · 무료 3회 남음</small></span></button></div></div></div><b id="sdDate" hidden></b><span class="lbl" id="cat"></span><span class="sdst" id="sdState"></span><span class="sdleft" id="sdLeft" hidden></span></div>
   <div class="alert" id="alert" hidden role="status"><span id="alertF"></span><div class="at"><b id="alertB"></b><span id="alertT"></span></div><button id="alertGo">지금 말하기</button></div>
   <div id="todayBox">
   <div class="pmode" role="group" aria-label="말하기 모드" hidden><button data-pm="q" aria-pressed="true">Today's Topic</button><button data-pm="p" aria-pressed="false">Photo Journal</button></div>
@@ -664,6 +664,10 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    </div>
    <div id="qq">
     <p class="qtext" id="qtext"></p>
+   </div>
+   <div id="freeTalkBox" class="freebox" hidden>
+    <p class="freetitle" id="freeTitle"><span>오늘 하고 싶은 얘기를</span><span>자유롭게 말해 보세요</span></p>
+    <input class="freememo" id="freeMemo" type="text" maxlength="60" placeholder="메모(선택): 오늘 회사 회의 얘기, 점심 메뉴..." aria-label="오늘 내 얘기 메모 (선택)" autocomplete="off">
    </div>
   </section>
   <div class="qside">
@@ -916,6 +920,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </div>
  <div class="tgt" id="sTarget" hidden></div>
  <p class="shl" id="sHead"></p>
+ <div class="smode" id="sMode" hidden><span class="ftbadge onblue"><i aria-hidden="true"></i>오늘 내 얘기</span></div>
  <p class="sq" id="sq"></p>
  <div class="sph" id="sph" hidden><img id="sphImg" alt=""><ul id="sphQ"></ul></div>
  <div class="tfig" id="tFig" aria-hidden="true">
@@ -1265,6 +1270,7 @@ body{padding-bottom:80px}
  <div class="app">
   <div class="dtop rvtop">
    <button class="close" id="revX" aria-label="녹음 버리기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+   <span class="ftbadge" id="revMode" hidden><i aria-hidden="true"></i>오늘 내 얘기</span>
    <h2 class="rvtitle">내 말 확인</h2>
   </div>
   <div class="card rvaudio">
@@ -1302,7 +1308,7 @@ body{padding-bottom:80px}
  <div class="app">
   <div class="dtop">
    <button class="close" id="doneClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-   <b class="dtitle" id="doneT"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true">Today's Topic</b>
+   <b class="dtitle" id="doneT"><img src="assets/brand/icon-carrot-eq.png" alt="" aria-hidden="true"><span id="doneTLbl">Today's Topic</span></b>
    <span style="width:44px"></span>
   </div>
 
@@ -1544,6 +1550,11 @@ body{padding-bottom:80px}
  <div class="vdh"><b id="rerollT">정말 질문 바꿀래?</b></div>
  <p class="rrbody" id="rerollBody"></p>
  <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg> 운명에 맡기기</button></div>
+</dialog>
+<dialog class="vdlg cfmdlg" id="freeLimitDlg" aria-labelledby="freeLimitT">
+ <div class="vdh"><b id="freeLimitT">무료 3회를 다 썼어요!</b></div>
+ <p class="rrbody" id="freeLimitBody">오늘 내 얘기는 무료로 3번까지 말할 수 있어요.<br><b>PRO(월 1,990원)</b>에서 무제한으로 말할 수 있어요.<br><span class="fllater">결제는 곧 열려</span></p>
+ <div class="rvbtns"><button class="btn ghost" id="freeLimitClose" type="button">닫기</button><button class="btn pri" id="freeLimitGo" type="button">오늘 질문으로 말하기</button></div>
 </dialog>
 <dialog class="vdlg" id="examDlg" aria-labelledby="examT">
  <div class="vdh"><b id="examT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-target"/></svg> 시험 목표 &amp; D-Day</b><button class="minibtn" data-x="examDlg">닫기</button></div>
@@ -3231,6 +3242,8 @@ function normSt(){
  {const ids=(window.BANNERS||[]).map(b=>b.id);if(!ids.includes(st.banner.on))st.banner.on='studio'}
  st.notify=Object.assign({on:false,time:'20:30'},st.notify);
  if(!Array.isArray(st.notes))st.notes=[];
+ // v218: 오늘 내 얘기(자유 말하기) 무료 3회 사용 횟수
+ if(typeof st.freeJournalUsed!=='number'||!isFinite(st.freeJournalUsed)||st.freeJournalUsed<0)st.freeJournalUsed=0;
  // v178 (#5882): 읽은 알림 id 지도 {id: ts}. 알림 점·읽음/안 읽음 표시가 새로고침 뒤에도 이어진다
  if(!st.notifRead||typeof st.notifRead!=='object'||Array.isArray(st.notifRead))st.notifRead={};
  if(!st.words||typeof st.words!=='object')st.words={}; // 단어장 (05 5장) {id:{en,ko,pos,kind,ex,src,ts,seen,known}}
@@ -3337,8 +3350,14 @@ function draw(){const ev=eventNow(),ok=i=>QS[i].event?!!ev&&QS[i].event===ev.key
  const sp=pool.filter(i=>SHARED().some(sq=>sameQuestion(sq.q,sq.qid,{qid:i,q:QS[i].q})));
  if(sp.length)pool=sp;
  const i=pool[Math.floor(Math.random()*pool.length)];st.seen.push(i);return i}
-function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false,origQid:null,restored:false};saveSt()}
- else{if(st.today.origQid===undefined)st.today.origQid=null;if(st.today.restored===undefined)st.today.restored=false}}
+function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false,origQid:null,restored:false,freeTalk:false,freeMemo:''};saveSt()}
+ else{if(st.today.origQid===undefined)st.today.origQid=null;if(st.today.restored===undefined)st.today.restored=false;if(st.today.freeTalk===undefined)st.today.freeTalk=false;if(typeof st.today.freeMemo!=='string')st.today.freeMemo=''}}
+// ================= v218: 오늘 내 얘기(자유 말하기) =================
+const FREE_MAX=3;
+const freeUsed=()=>Math.max(0,Math.min(FREE_MAX,+st.freeJournalUsed||0));
+const freeLeft=()=>Math.max(0,FREE_MAX-freeUsed());
+const isFreeTalk=()=>!!(st.today&&st.today.freeTalk);
+const freeSubCopy=()=>freeLeft()>0?`질문 대신 내 얘기 해도 돼요 · 무료 ${freeLeft()}회 남음`:'질문 대신 내 얘기 해도 돼요 · 무료 3회 다 씀';
 
 // ================= progress =================
 // v144: 2026-12-19부터 오늘 인증은 Today's Quest(데일리 질문)가 있어야 한다. SeeReal만 한 날은 인증·연속에 안 들어간다(당근은 보너스로 받음). 그 전 기록은 예전 규칙 그대로
@@ -3810,7 +3829,7 @@ function renderHome(){
  const it=QS[st.today.qid];
  $('#cat').textContent=catEn(it.c);$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
  const canRestore=st.today.rerolled&&st.today.origQid!=null&&!st.today.restored;
- const rr=$('#reroll');if(rr){rr.disabled=st.today.rerolled&&!canRestore&&!st.shop.rerolls;const rl=canRestore?'원래 질문으로 되돌리기 (당근 1)':st.today.rerolled?(st.shop.rerolls?'다른 질문권으로 바꾸기':'오늘은 질문 교환을 다 썼어'):'질문 바꾸기';rr.setAttribute('aria-label',rl);rr.title=rl}
+ const rr=$('#reroll');if(rr){const spent=st.today.rerolled&&!canRestore&&!st.shop.rerolls;rr.disabled=false;rr.classList.toggle('spent',spent);const rl=canRestore?'원래 질문으로 되돌리기 (당근 1)':st.today.rerolled?(st.shop.rerolls?'다른 질문권으로 바꾸기':'오늘은 질문 교환을 다 썼어'):'질문 바꾸기';rr.setAttribute('aria-label','질문 메뉴 열기');rr.title=rl}
  renderVoice();
 
  guardStreak();const got=claimRewards();
@@ -4685,13 +4704,13 @@ function koWhen(w,withDay=true){
  const mm=mi===0?'':` ${mi}분`;
  return (withDay?d+' ':'')+ap+' '+hh+'시'+mm;
 }
-const modeOf=s=>s&&s.kind==='seereal'?'SeeReal':s&&s.target?'OPIc':"Today's Topic";
+ const modeOf=s=>s&&s.kind==='seereal'?'SeeReal':s&&s.target?'OPIc':s&&s.topicType==='journal'?'오늘 내 얘기':"Today's Topic";
 const whenOf=ts=>{const d=new Date(ts),n=new Date();const same=d.toDateString()===n.toDateString();return same?'오늘 '+pad(d.getHours())+':'+pad(d.getMinutes()):`${d.getMonth()+1}월 ${d.getDate()}일`};
 function memberData(id){
  if(id==='me'){
   const k=streakInfo(),mine=sessions.filter(s=>s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts);
   const photos=sessions.filter(s=>s.photo).sort((a,b)=>b.ts-a.ts).slice(0,6).map(s=>photoUrl(s));
-  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('사진 일기 · '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),mode:modeOf(s),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':"Today's Topic",text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
+  const entries=mine.slice(0,3).map(s=>{const t=s.takes[0]||{};return{id:s.id,q:s.kind==='photo'?('사진 일기 · '+(((s.prompts||[])[0])||'Photo Journal')):s.kind==='seereal'?'SeeReal · 오늘의 순간':s.q,when:whenOf(s.ts),mode:modeOf(s),tag:s.kind==='photo'?'사진 일기':s.kind==='seereal'?'SeeReal':s.topicType==='journal'?'오늘 내 얘기':"Today's Topic",text:(t.ai&&t.ai.corrected)||t.text||'',ex:((t.ai&&t.ai.phrases)||[]).slice(0,2).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구'}))}});
   return{id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,speaks:mine.length,done:k.doneToday,photos,entries,badge:st.examBadge,cohorts:st.cohorts||[],banner:st.banner.on,motto:st.profile.motto};
  }
  const m=memberById(id);return m?{...m,me:false,entries:(m.entries||[]).map(e=>({...e,when:koWhen(e.when)})),photos:(m.photos||[]).map(x=>'assets/social/'+x+'.webp')}:null;
@@ -5053,6 +5072,7 @@ function renderRec(){
  homeOrder();
  tickLeft();
  renderShqChip();
+ renderFreeHome();
 }
 // v92 · 홈 순서: 오늘 아직이면 오늘의 질문이 먼저, 오늘 완료했으면 달력이 먼저 올라오고 그 아래 오늘 기록 카드
 // v142: 시리얼로그 카드(#srEntry)는 언제나 달력(#secCal) 바로 위 — 아직이면 오늘의 질문(#secDay) 아래, 완료했으면 달력 바로 위에 둔다
@@ -5261,15 +5281,16 @@ function dayDetail(el,k,nav,home){
   shq.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span>';
   shq.append(mk('b',null,`같은 질문 멤버 답변 ${n}개 보기`),mk('span','arw','›'));shq.onclick=openShqSheet;return shq;
  };
- let shqPlaced=false;
+ let shqPlaced=false,hasQGrp=false,hasJGrp=false;
  groups.forEach(grp=>{
   const atts=dayAttempts(grp);if(!atts.length)return;
   const key=k+'|'+qKey(grp[0].q);let sel=dqPick[key];if(sel==null||sel>=atts.length)sel=atts.length-1;dqPick[key]=sel;
   const w=mk('div','hrec dqgrp'),ql=mk('div','hqline');
-  ql.append(mk('span','lb',"TODAY'S TOPIC"));
-  const qp=mk('p',null,grp[0].q||"Today's Topic");qp.classList.toggle('long',(grp[0].q||'').length>64);ql.append(qp);
-  const lsn=mk('button','act ghost2');lsn.type='button';lsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';
-  lsn.setAttribute('aria-label','질문 듣기');lsn.onclick=()=>sayUS(grp[0].q,null,lsn);ql.append(lsn);w.append(ql);
+  const isJ=grp[0].topicType==='journal';if(isJ)hasJGrp=true;else hasQGrp=true;
+  ql.append(mk('span','lb',isJ?'오늘 내 얘기':"TODAY'S TOPIC"));
+  const qp=mk('p',null,grp[0].q||(isJ?'오늘 하고 싶은 얘기':"Today's Topic"));qp.classList.toggle('long',(grp[0].q||'').length>64);ql.append(qp);
+  if(!isJ){const lsn=mk('button','act ghost2');lsn.type='button';lsn.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg> 질문 듣기';
+  lsn.setAttribute('aria-label','질문 듣기');lsn.onclick=()=>sayUS(grp[0].q,null,lsn);ql.append(lsn)}w.append(ql);
   const tabs=mk('div','att-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','시도 선택');
   atts.forEach((a,i)=>{const b=mk('button','att-tab'+(i===sel?' on':''),`${i+1}차 시도`);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===sel));
    b.onclick=()=>{if(dqPick[key]===i)return;dqPick[key]=i;dayDetail(el,k,nav,home)};tabs.append(b)});
@@ -5279,7 +5300,7 @@ function dayDetail(el,k,nav,home){
    const diff=wc[wc.length-1]-wc[0];if(diff)g.append(mk('em',diff>0?'up':'down',(diff>0?'+':'−')+Math.abs(diff)+'단어'));
    w.append(g)}
   const cur=atts[sel];
-  if(todayMode){w.append(dayTodayCard(cur,sel,k));el.append(w);if(!shqPlaced){el.append(mkShq());shqPlaced=true}}
+  if(todayMode){w.append(dayTodayCard(cur,sel,k));el.append(w);if(!shqPlaced&&!isJ){el.append(mkShq());shqPlaced=true}}
   else{w.append(dayAttemptBody(cur.s,cur.t,cur.ti,{label:`${sel+1}차 시도`,onDelete:()=>delAttempt(cur.s,cur.ti,key,`${sel+1}차 시도`)}));el.append(w)}
  });
  // 2) SeeReal: 1장은 크게, 2~5장은 한눈에 보는 그리드 + 선택한 사진의 30초 상세
@@ -5318,7 +5339,7 @@ function dayDetail(el,k,nav,home){
   if(s.photo){const ph=new Image();ph.className='hph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';w.append(ph)}
   w.append(dayAttemptBody(s,s.takes[0]||{},0,{}));el.append(w);
  });
- if(todayMode&&!shqPlaced)el.append(mkShq());
+ if(todayMode&&!shqPlaced&&!(hasJGrp&&!hasQGrp))el.append(mkShq());
 }
 // 예전 기록 탭 말풍선 보기 (지금은 home 만 쓰지만 남겨 둔다)
 function dayTalk(doc,el,ss){
@@ -5327,7 +5348,8 @@ function dayTalk(doc,el,ss){
   const bub=mk('div','bub');
   if(isP&&s.photo){const ph=new Image();ph.className='ph';ph.src=photoUrl(s);ph.alt='이날 고른 사진';ph.loading='lazy';bub.append(ph)}
   const qtext=s.kind==='seereal'?(s.takes&&s.takes.length?'SeeReal · 오늘의 순간':''):isP?(s.prompts||[]).join(' '):s.q,say=mk('button','say');say.setAttribute('aria-label','질문 듣기');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.onclick=()=>sayUS(qtext,null,say);
-  bub.append(say,mk('span','chip',s.kind==='seereal'?'SeeReal':isP?'Photo Journal':catEn(s.c)));
+  if(s.topicType==='journal')say.style.display='none';
+  bub.append(say,mk('span','chip',s.kind==='seereal'?'SeeReal':isP?'Photo Journal':s.topicType==='journal'?'오늘 내 얘기':catEn(s.c)));
   if(isP)(s.prompts||[]).forEach(x=>bub.append(mk('p',null,x)));else bub.append(mk('p',null,s.q));
   qb.append(av,bub);t.append(qb);
   s.takes.forEach(tk0=>{const ab=mk('div','ab'),b=mk('div','bub');b.append(miniPlayer(tk0));const txt=(tk0.text||'').trim();
@@ -5597,14 +5619,29 @@ async function shrinkPhoto(file){
  const w=img.width,h=img.height,k=Math.min(1,1080/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  const tb=t=>new Promise(r=>c.toBlob(r,t,.85));let b=await tb('image/webp');if(!b||b.type!=='image/webp')b=await tb('image/jpeg');if(!b)throw new Error('toBlob');return b}
 // v135: 카테고리 칩과 듣기·바꾸기 버튼을 날짜 대신 카드 맨 윗줄에 둔다. 오늘의 질문 카드가 보일 때만 보인다
-function syncQHead(){const c=$('#cat'),bt=$('#qbtns'),row=$('#topicRow'),tb=$('#todayBox');const on=!!(tb&&!tb.hidden)&&pmode!=='p';if(c)c.hidden=!on;if(row)row.hidden=!on;if(bt)bt.hidden=!on;}
+function syncQHead(){const c=$('#cat'),bt=$('#qbtns'),row=$('#topicRow'),tb=$('#todayBox');const on=!!(tb&&!tb.hidden)&&pmode!=='p';if(c)c.hidden=!on||isFreeTalk();if(row)row.hidden=!on;if(bt)bt.hidden=!on;}
+// v218: 오늘 내 얘기 모드 홈 카드 — 배지·링크·제목·메모입력·버튼을 한 번에 맞춘이고, 질문 모드로 돌아가면 즉시 원상 복구한다
+function renderFreeHome(){
+ const free=isFreeTalk();
+ const show=free&&pmode!=='p'&&!!($('#todayBox')&&!$('#todayBox').hidden);
+ const sd=$('#secDay');if(sd)sd.classList.toggle('freeTalk',show);
+ const tag=$('#topicLabel');if(tag){tag.textContent=free?'오늘 내 얘기':"TODAY'S TOPIC";tag.classList.toggle('free',free)}
+ const hq=$('#hearQ'),rr=$('#reroll'),fb=$('#freeBack');if(hq)hq.hidden=free;if(rr)rr.hidden=free;if(fb)fb.hidden=!free;
+ const qq=$('#qq'),fbox=$('#freeTalkBox');if(qq)qq.hidden=free||pmode==='p';if(fbox)fbox.hidden=!free;
+ const memo=$('#freeMemo');if(memo&&document.activeElement!==memo)memo.value=(st.today&&st.today.freeMemo)||'';
+ const sl=$('#startLabel'),sn=$('#startNote');
+ if(sl)sl.textContent=(pmode==='p'&&!pj)?'사진 고르기':(free?'내 얘기 시작':'말하기 시작');
+ if(sn)sn.textContent=(pmode==='p'&&!pj)?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
+ const ask=$('#ask');if(ask)ask.setAttribute('aria-label',pmode==='p'?'사진 저널':(free?'오늘 내 얘기':"Today's Topic"));
+ if(!free)closeSwapMenu();
+}
 function renderPMode(){
  const p=pmode==='p';document.querySelectorAll('.pmode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===pmode)));
- $('#pj').hidden=!p;$('#qq').hidden=p;$('#ask').setAttribute('aria-label',p?'사진 저널':"Today's Topic");
+ $('#pj').hidden=!p;$('#qq').hidden=p||isFreeTalk();$('#ask').setAttribute('aria-label',p?'사진 저널':(isFreeTalk()?'오늘 내 얘기':"Today's Topic"));
  $('#pjPick').hidden=!!pj;$('#pjShow').hidden=!pj;$('#pjq').hidden=!pj;
  if(pj){$('#pjImg').src=pj.url;$('#pjStamp').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();const ul=$('#pjq');ul.textContent='';pj.prompts.forEach(q=>{const li=mk('li'),b=mk('button');b.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';b.append(document.createTextNode(q));b.setAttribute('aria-label',q+' 듣기');b.onclick=()=>sayUS(q,undefined,b);li.append(b);ul.append(li)})}
  $('#startNote').textContent=p&&!pj?'사진을 고르면 1분 또는 2분 동안 그 사진 이야기를 해':'10초 생각한 뒤 자동으로 녹음돼';
- $('#startLabel').textContent=p&&!pj?'사진 고르기':'말하기 시작';syncQHead()}
+ $('#startLabel').textContent=p&&!pj?'사진 고르기':(isFreeTalk()?'내 얘기 시작':'말하기 시작');syncQHead()}
 if($('#pjGo'))$('#pjGo').onclick=()=>{pmode='p';if(recSel!==todayKey())pickDay(todayKey());againOpen=true;renderRec();renderPMode();$('#ask').scrollIntoView({behavior:smooth(),block:'center'});if(!pj)$('#pjFile').click()};
 $('#pjBack').onclick=()=>{pmode='q';renderPMode()};
 document.querySelectorAll('.pmode button').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;renderPMode()});
@@ -5613,6 +5650,8 @@ $('#pjFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.targ
  try{const blob=await shrinkPhoto(f);if(pj)URL.revokeObjectURL(pj.url);pj={blob,url:URL.createObjectURL(blob),prompts:pickPrompt()};renderPMode()}catch(err){toast('이 사진은 열 수 없어. 다른 사진을 골라 봐')}};
 async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹음 (배너의 지금 말하기) · kind:'seereal'이면 30초 SeeReal
  closeSilModals();
+ // v218: 오늘 내 얘기 무료 3회를 다 쓰면 녹음 대신 부드러운 안내 모달
+ if(!same&&!kind&&pmode!=='p'&&isFreeTalk()&&freeLeft()<=0){openFreeLimit();return}
  const tg0=srTarget; srTarget=null; // 목표 표현은 한 번만 쓰고 바로 비운다 (마이크 실패 때 다음 녹음으로 새지 않게)
  if(!same&&!kind&&pmode==='p'&&!pj){$('#pjFile').click();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
@@ -5624,8 +5663,10 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
    if(!srPhoto){toast('사진을 먼저 골라');return}
    cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:15,takes:[],target:null};
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'Photo Journal',q:'Photo Journal',mode:st.mode,takes:[],target:tg};
+  else if(isFreeTalk()){const memo=String((st.today&&st.today.freeMemo)||'').trim().slice(0,60);cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'오늘 내 얘기',q:memo||'오늘 하고 싶은 얘기',memo,topicType:'journal',mode:st.mode,takes:[],target:tg}}
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
  const isP=cur.kind==='photo'||cur.kind==='seereal';$('#sq').hidden=isP;$('#sph').hidden=!isP;$('#sq').textContent=isP?'':cur.q;
+ {const sm=$('#sMode');if(sm)sm.hidden=!(cur&&cur.topicType==='journal')}
  if(isP){$('#sphImg').src=photoUrl(cur);const u=$('#sphQ');u.textContent='';
   if(cur.kind==='seereal')u.append(mk('li',null,SR_PROMPT));else (cur.prompts||[]).forEach(q=>u.append(mk('li',null,q)))}
  renderTargetBanner();$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal())); // v121: 헤드폰(🎧) 아이콘 없이 토끼만
@@ -6230,6 +6271,7 @@ function openTranscriptReview(s){
  $('#revTx').value=p.text||'';revCount();
  revKoOpen=false;koTogglePaint('rev');const rkb=$('#revKo');if(rkb)rkb.hidden=true;renderRevKo();
  $('#review').hidden=false;$('#review').scrollTop=0;document.body.style.overflow='hidden';
+ {const rm=$('#revMode');if(rm)rm.hidden=!(s&&s.topicType==='journal')}
  fitRevTx();requestAnimationFrame(fitRevTx);
 }
 initSeekAudio(revAudio,{
@@ -6261,6 +6303,8 @@ function commitPending(text){
  before.card=cardsOnFinish(t);before.harvest=harvestCheck(s,t);
  const got=claimRewards();if(got.length)got.forEach(addNote);
  if(s.kind==='photo'&&pj&&s.photo===pj.blob){URL.revokeObjectURL(pj.url);pj=null}
+ // v218: 오늘 내 얘기 한 번 저장하면 무료 3회 카운트 +1 (같은 세션의 2차 도전은 다시 세지 않는다)
+ if(s.topicType==='journal'&&!s._freeCounted){s._freeCounted=true;st.freeJournalUsed=Math.min(FREE_MAX,(+st.freeJournalUsed||0)+1)}
  saveSt();
  return {s,take,before};
 }
@@ -6348,9 +6392,12 @@ function confirmCorrection(){
 function openDone(s,fresh,before,takeIdx){
  ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;$('.fq').open=false;
+ const isJ=!!(s&&s.topicType==='journal');
+ const dtl=$('#doneTLbl');if(dtl)dtl.textContent=isJ?'오늘 내 얘기':"Today's Topic";
+ const fqs=document.querySelector('#done .fq summary');if(fqs)fqs.textContent=isJ?'오늘 얘기 메모 보기':'이날의 질문 보기';
  if(fresh){openSaved(s,before);return}
  const isP=s.kind==='photo',dp=$('#dphoto');dp.hidden=!isP;if(isP)dp.src=photoUrl(s);
- {$('#dq').textContent='';if(isP){$('#dq').innerHTML=TGI('cam')+' ';$('#dq').append((s.prompts||[]).join('  ·  '))}else $('#dq').textContent=s.q}
+ {$('#dq').textContent='';if(isP){$('#dq').innerHTML=TGI('cam')+' ';$('#dq').append((s.prompts||[]).join('  ·  '))}else $('#dq').textContent=isJ?('오늘 내 얘기'+(s.memo?' · '+s.memo:' · 오늘 하고 싶은 얘기')):s.q}
  if(cakeSpeedCtl)cakeSpeedCtl.reset();
  renderTakes();loadTake();
  closeShadowSheet();
@@ -8862,7 +8909,7 @@ async function drawTalkCard(s){
  // 본문 그룹을 카드 안 가운데에
  const groupH=26+34+qLines.length*qLH+30+hlRows.length*hLH;
  let gy=CY+(CH-groupH)/2;
- x.font=`800 26px ${FP}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':"TODAY'S TOPIC",IX,gy+26,4);
+ x.font=`800 26px ${FP}`;x.fillStyle=BLUE;spacedText(x,isP?'PHOTO JOURNAL':(s.topicType==='journal'?'오늘 내 얘기':"TODAY'S TOPIC"),IX,gy+26,4);
  x.textAlign='right';x.font=`800 24px ${F}`;x.fillStyle=MUTE;x.fillText(`${d.getMonth()+1}월 ${d.getDate()}일`,CX+CW-56,gy+26);x.textAlign='left';
  gy+=26+34;
  x.font=`900 52px ${FP}`;x.fillStyle=INK;
@@ -9034,14 +9081,40 @@ $('#rerollGo').onclick=()=>{
   feedQ=null;renderHome();renderChips();toast('원래 질문으로 돌아왔어 · 당근 -1');
  }
 };
-$('#reroll').onclick=()=>{feedQ=null;
+// v218: ⇄ 버튼은 질문 바꾸기 팝오버 메뉴를 연다 — ① 다른 질문으로 바꾸기(기존 ⇄ 동작) ② 오늘 내 얘기 하기(자유 말하기 모드)
+function doReroll(){feedQ=null;
  if(!st.today.rerolled){openRerollDlg('swap');return}
  if(st.today.origQid!=null&&!st.today.restored){
   if(econ().wallet<1){toast('당근이 부족해 · 원래 질문으로 돌아가려면 당근 1개가 필요해');return}
   openRerollDlg('restore');return;
  }
  if(!st.shop.rerolls){toast('오늘은 원래 질문으로 돌아왔어 · 질문 변경은 하루 한 번이야');return}
- st.shop.rerolls--;st.today.qid=drawOtherQ();saveSt();renderHome();toast(`다른 질문권을 썼어 · 남은 ${st.shop.rerolls}개`)};
+ st.shop.rerolls--;st.today.qid=drawOtherQ();saveSt();renderHome();toast(`다른 질문권을 썼어 · 남은 ${st.shop.rerolls}개`)}
+function swapOtherSub(){if(!st.today.rerolled)return '오늘의 질문을 새로 뽑아';if(st.today.origQid!=null&&!st.today.restored)return '원래 질문으로 되돌리기 · 당근 1개';if(st.shop.rerolls)return `다른 질문권으로 바꾸기 · ${st.shop.rerolls}개 남음`;return '오늘은 질문 교환을 다 썼어'}
+function renderSwapMenu(){
+ const a=$('#swapOtherSub');if(a)a.textContent=swapOtherSub();
+ const f=$('#swapFreeSub');if(f)f.textContent=freeSubCopy();
+ const o=$('#swapOther');if(o)o.classList.toggle('spent',st.today.rerolled&&!(st.today.origQid!=null&&!st.today.restored)&&!st.shop.rerolls);
+}
+let swapOpen=false;
+function swapOutside(e){const m=$('#swapMenu'),r=$('#reroll');if(m&&m.contains(e.target))return;if(r&&r.contains(e.target))return;closeSwapMenu()}
+function swapKey(e){if(e.key==='Escape'||e.key==='Esc'){closeSwapMenu();try{$('#reroll').focus()}catch(x){}}}
+function closeSwapMenu(){if(!swapOpen)return;swapOpen=false;const m=$('#swapMenu');if(m)m.hidden=true;const r=$('#reroll');if(r)r.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',swapOutside,true);document.removeEventListener('keydown',swapKey,true);window.removeEventListener('scroll',closeSwapMenu,true)}
+function openSwapMenu(){if(swapOpen||!st.today||isFreeTalk())return;renderSwapMenu();const m=$('#swapMenu');if(!m)return;m.hidden=false;swapOpen=true;const r=$('#reroll');if(r)r.setAttribute('aria-expanded','true');document.addEventListener('pointerdown',swapOutside,true);document.addEventListener('keydown',swapKey,true);window.addEventListener('scroll',closeSwapMenu,true)}
+function toggleSwapMenu(){swapOpen?closeSwapMenu():openSwapMenu()}
+function openFreeLimit(){const d=$('#freeLimitDlg');if(!d)return;if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function enterFreeTalk(){ensureToday();closeSwapMenu();st.today.freeTalk=true;saveSt();pmode='q';feedQ=null;renderHome();const el=$('#secDay');if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:smooth(),block:'nearest'}));toast('오늘 내 얘기 모드야 · 하고 싶은 얘기를 자유롭게 말해 봐',2600)}
+function exitFreeTalk(quiet){ensureToday();closeSwapMenu();st.today.freeTalk=false;saveSt();renderHome();if(!quiet)toast('오늘의 질문으로 돌아왔어')}
+function requestFreeTalk(){closeSwapMenu();if(freeLeft()<=0){openFreeLimit();return}enterFreeTalk()}
+$('#reroll').onclick=e=>{e.stopPropagation();toggleSwapMenu()};
+$('#swapOther').onclick=()=>{closeSwapMenu();doReroll()};
+$('#swapFree').onclick=()=>requestFreeTalk();
+$('#freeBack').onclick=()=>exitFreeTalk(false);
+$('#freeMemo').oninput=()=>{ensureToday();st.today.freeMemo=String($('#freeMemo').value||'').slice(0,60);saveSt()};
+$('#freeMemo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#freeMemo').blur();startFlow(false)}};
+$('#freeLimitClose').onclick=()=>closeDlg('freeLimitDlg');
+$('#freeLimitGo').onclick=()=>{closeDlg('freeLimitDlg');if(isFreeTalk())exitFreeTalk(true);else renderHome();try{$('#secDay').scrollIntoView({behavior:smooth(),block:'start'})}catch(e){}toast('오늘의 질문으로 돌아왔어')};
+$('#freeLimitDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('freeLimitDlg')});
 $('#rerollDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('rerollDlg')});
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
@@ -11278,6 +11351,57 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v217Items(){if(!ds)return null;const tk=ds.takes[ti]||{},text=$('#tx').value,A=aiOf(tk,text);if(A)return {src:'ai',items:(A.items||[]).map(it=>({me:it.me,fix:it.fix}))};const c=correctText(text,tk.segments);return {src:'rule',plain:c.plain,items:c.items.map(it=>({me:it.me,fix:it.fix,marks:it.coach.filter(y=>y.mark).map(y=>y.t)}))}},
   v217OpenId(id){const s=sessions.find(x=>x&&x.id===id);if(!s)return null;openDone(s,false);return this.v217State()},
   v217Persist(id){const s=sessions.find(x=>x&&x.id===id);return {found:!!s,confirmedAt:s&&s.confirmedAt||null}},
+  // v218 QA: ⇄ 팝오버 메뉴 · 오늘 내 얘기(자유 말하기) 모드 · 무료 3회 카운트 · 소진 안내
+  v218State(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const vis=e=>!!(e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getClientRects().length);
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),r:+r.right.toFixed(1)}};
+   const tag=$('#topicLabel'),menu=$('#swapMenu'),fb=$('#freeBack'),rr=$('#reroll'),hq=$('#hearQ'),cat=$('#cat'),stt=$('#sdState'),left=$('#sdLeft'),shq=$('#shqChip'),qq=$('#qq'),fbox=$('#freeTalkBox'),memo=$('#freeMemo'),start=$('#startLabel'),lim=$('#freeLimitDlg');
+   const cs=tag?getComputedStyle(tag):null,dot=tag?getComputedStyle(tag,'::before'):null;
+   const itText=e=>e?e.textContent:null;
+   return {free:isFreeTalk(),used:freeUsed(),left:freeLeft(),rawUsed:st.freeJournalUsed,memoVal:memo?memo.value:null,memoPh:memo?memo.getAttribute('placeholder'):null,
+    tag:t(tag),tagBg:cs?cs.backgroundColor:null,tagColor:cs?cs.color:null,dotBg:dot?dot.backgroundColor:null,
+    rerolled:!!(st.today&&st.today.rerolled),restored:!!(st.today&&st.today.restored),origQid:st.today?st.today.origQid:null,shopRerolls:st.shop?st.shop.rerolls:null,q:itText($('#qtext')),
+    menuHidden:menu?menu.hidden:null,menuOpen:swapOpen,menuVis:vis(menu),menuText:t(menu),menuBox:R(menu),
+    swapOtherSub:t($('#swapOtherSub')),swapFreeSub:t($('#swapFreeSub')),swapOtherSpent:$('#swapOther')?$('#swapOther').classList.contains('spent'):null,
+    rerollVis:vis(rr),rerollAria:rr?rr.getAttribute('aria-expanded'):null,hearVis:vis(hq),freeBackVis:vis(fb),freeBackTxt:t(fb),
+    catVis:vis(cat),stateVis:vis(stt),leftVis:vis(left),shqVis:vis(shq),qqVis:vis(qq),freeBoxVis:vis(fbox),title:t($('#freeTitle')),titleBlockTxt:$('.freetitle')?[...document.querySelectorAll('.freetitle span')].map(s=>s.textContent):null,titleFs:$('.freetitle')?getComputedStyle($('.freetitle')).fontSize:null,
+    startLabel:t(start),startNote:t($('#startNote')),secDayClass:$('#secDay')?$('#secDay').className:null,
+    limitOpen:!!(lim&&(lim.open||lim.hasAttribute('open'))),limitTitle:t($('#freeLimitT')),limitBody:t($('#freeLimitBody')),limitBtns:lim?[...lim.querySelectorAll('.rvbtns button')].map(b=>b.textContent.trim()):[],
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v218OpenSwap(){$('#reroll').click();return this.v218State()},
+  v218CloseSwap(){$('#reroll').click();return this.v218State()},
+  v218EscSwap(){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return this.v218State()},
+  v218ScrollClose(){window.dispatchEvent(new Event('scroll'));return this.v218State()},
+  v218Outside(){document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return this.v218State()},
+  v218TapOther(){$('#swapOther').click();return this.v218State()},
+  v218TapFree(){$('#swapFree').click();return this.v218State()},
+  v218TapBack(){$('#freeBack').click();return this.v218State()},
+  v218SetUsed(n=0){st.freeJournalUsed=Math.max(0,Math.min(FREE_MAX,+n||0));saveSt();renderHome();return this.v218State()},
+  v218Memo(v=''){const m=$('#freeMemo');if(m){m.value=v;m.dispatchEvent(new Event('input',{bubbles:true}))}return this.v218State()},
+  v218LimitClose(){$('#freeLimitClose').click();return this.v218State()},
+  v218LimitGo(){$('#freeLimitGo').click();return this.v218State()},
+  v218Again(){againOpen=true;renderRec();return this.v218State()},
+  v218OpenLimit(){openFreeLimit();return this.v218State()},
+  v218MarkRestored(){st.today.restored=true;st.shop.rerolls=0;saveSt();renderHome();return this.v218State()},
+  v218Toast(){const t=$('#toast');return t?t.textContent:null},
+  v218FreePrep(memo=''){
+   const m=String(memo||'').trim(),q=m||'오늘 하고 싶은 얘기';
+   this.speaking('prep');
+   cur=Object.assign({},cur,{qid:null,c:'오늘 내 얘기',q,memo:m,topicType:'journal'});
+   $('#sq').textContent=q;const sm=$('#sMode');if(sm)sm.hidden=false;
+   return {open:!$('#session').hidden,head:$('#sHead')?$('#sHead').textContent:null,sq:$('#sq').textContent,sModeVis:!!(sm&&!sm.hidden),sModeText:sm?sm.innerHTML.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():null,clockSub:$('#clockSub').textContent,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v218Cancel(){cancel();return {sessionHidden:$('#session').hidden}},
+  v218FreeReview(memo=''){
+   const m=String(memo||'').trim(),q=m||'오늘 하고 싶은 얘기';
+   const s={mission:'',id:'v218-free-'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'오늘 내 얘기',q,memo:m,topicType:'journal',mode:60,takes:[],_pending:{blob:this.v201Wav(60),mime:'audio/wav',secs:60,text:"Today I want to talk about my busy day at work. I had a lot of meetings and I felt tired, but my team finished everything on time. After work I ate dinner with my friend and we laughed a lot. It was a really good day.",segments:[],ts:Date.now()}};
+   cur=s;openTranscriptReview(s);
+   return new Promise(r=>setTimeout(()=>{const rm=$('#revMode');r({open:!$('#review').hidden,revModeVis:!!(rm&&!rm.hidden),revMode:(rm?(rm.innerText||'').replace(/\s+/g,' ').trim():null),savedUsed:freeUsed(),s:!!s});},700));
+  },
+  v218FreeCommit(){if(!cur||!cur._pending)return {ok:false,used:freeUsed()};const r=commitPending($('#revTx').value);const sv=$('#saved');sv.hidden=true;document.body.style.overflow='';const rm=$('#review');rm.hidden=true;openDone(r.s,false);const h=$('#doneT'),lbl=$('#doneTLbl'),fq=document.querySelector('#done .fq summary'),dq=$('#dq');return {ok:!!r,used:freeUsed(),q:r.s.q,memo:r.s.memo,topicType:r.s.topicType,counted:!!r.s._freeCounted,doneOpen:!$('#done').hidden,header:h?h.textContent.trim():null,lbl:lbl?lbl.textContent:null,summary:fq?fq.textContent:null,dq:dq?dq.textContent:null,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v218CountedTwice(){if(!cur)return null;const b=freeUsed();cur._pending={blob:this.v201Wav(20),mime:'audio/wav',secs:20,text:'I want to talk about my day again because it was really fun and I enjoyed every moment with my friends.',segments:[],ts:Date.now()};commitPending($('#revTx').value||cur._pending.text);return {before:b,after:freeUsed()}},
   // v203 QA: 온보딩 · 홈 다이어트 · 마이크 권한 모달 · 어제 막힌 표현 · 원본 전체 한국어 해석 · 인스타 스토리 카드
   v203Onboarding(){showOnboarding();return onboardingState()},
   v203OnboardingClose(){hideOnboarding(true);return onboardingState()},
@@ -15535,6 +15659,63 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 2
 
 /* ---- 8) 쉐도잉 시트 헤더 ---- */
 #shadowSheet .shTop .dtitle .shhp{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+<style>
+/* ================= v218: ⇄ 팝오버 메뉴 · 오늘 내 얘기(자유 말하기) 모드 ================= */
+#secDay .sdh .qbtns{position:relative}
+/* ⇄ 버튼: 질문 교환을 다 썼어도 팝오버 메뉴(오늘 내 얘기)를 열 수 있게 흐리게만 표시 */
+#secDay .sdh .qbtns .ib.spent{opacity:.5;background:#F7F0E1;color:#8C8576;border-color:#C9C1B1;box-shadow:none}
+#secDay .sdh .qbtns .ib.spent:active{transform:none}
+.swapmenu{position:absolute;top:calc(100% + 10px);right:0;width:min(304px,calc(100vw - 44px));background:#fff;border:2px solid #111827;border-radius:20px;box-shadow:0 4px 0 #111827,0 18px 34px rgba(17,24,39,.18);padding:7px;z-index:40;display:grid;gap:3px;text-align:left}
+.swapmenu[hidden]{display:none}
+.swapitem{display:flex;align-items:center;gap:11px;width:100%;padding:11px 10px;border:0;border-radius:14px;background:transparent;text-align:left;color:#111827;min-height:0}
+.swapitem:hover,.swapitem:focus-visible{background:#F6EFDE;outline:none}
+.swapitem:active{transform:translateY(1px)}
+.swapitem .swic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#F1F5FF;border:1.5px solid #111827;color:#1E4EE8}
+.swapitem .swic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.swapitem.free .swic{background:#C4F075;color:#111827}
+.swapitem .swtx{display:grid;gap:2px;min-width:0;flex:1}
+/* #secDay .sdh b(날짜 배지 스타일)보다 우선하도록 ID 포함 셀렉터 */
+#secDay .sdh .swapmenu .swtx b{display:block;background:none;color:#111827;border-radius:0;padding:0;font-size:15px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+#secDay .sdh .swapmenu .swtx small{display:block;font-size:11px;font-weight:700;color:#6B6456;line-height:1.35;word-break:keep-all}
+#secDay .sdh .swapmenu .swapitem.free .swtx small{color:#4A432F}
+.swapitem.spent{opacity:.55}
+.swapitem.spent:hover{background:transparent}
+/* freeTalk: 질문으로 돌아가기 링크 */
+.freeback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:6px 2px 6px 6px;min-height:34px;color:#1E4EE8;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.freeback[hidden]{display:none}
+.freeback .i{width:14px;height:14px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* 오늘 내 얘기 배지: 다크 알약 + 라임 점 */
+#secDay .sdh .qtag.free{background:#111827;color:#fff;border-color:#111827;font-family:var(--font,Pretendard,sans-serif);font-size:12px;font-weight:900;letter-spacing:-.02em;text-transform:none;padding:6px 12px;box-shadow:0 2px 0 #111827}
+#secDay .sdh .qtag.free::before{background:#C4F075;border-color:#C4F075}
+/* 오늘 내 얘기 모드에서는 질문 전용 것들(카테고리·상태·남은 시간·같은 질문 답변) 숨김 */
+#secDay.freeTalk #cat,#secDay.freeTalk #sdState,#secDay.freeTalk #sdLeft,#secDay.freeTalk #sdDate{display:none!important}
+#secDay.freeTalk #shqChip{display:none!important}
+/* 자유 말하기 제목·메모 입력 */
+#freeTalkBox{margin-top:16px}
+#freeTalkBox[hidden]{display:none}
+.freetitle{margin:0;font-family:var(--disp);font-weight:800;letter-spacing:-.036em;line-height:1.22;color:#111827;font-size:clamp(23px,calc(6.2vw - 1px),27px)}
+.freetitle span{display:block}
+.freememo{display:block;width:100%;margin:16px 0 2px;padding:12px 14px;border-radius:14px;border:1.5px solid #111827;background:#fff;color:#111827;font:700 14px/1.35 var(--font);letter-spacing:-.01em;box-shadow:0 2px 0 #111827;-webkit-appearance:none;appearance:none}
+.freememo::placeholder{color:#A0978A;font-weight:600;opacity:1}
+.freememo:focus{outline:none;border-color:#1E4EE8;box-shadow:0 2px 0 #1E4EE8,0 0 0 3px rgba(30,78,232,.12)}
+/* 녹음·검토·완료 헤더의 오늘 내 얘기 표시 */
+.ftbadge{display:inline-flex;align-items:center;gap:5px;background:#111827;color:#fff;border:1.5px solid #111827;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;flex:none}
+.ftbadge[hidden]{display:none}
+.ftbadge i{width:6px;height:6px;border-radius:50%;background:#C4F075;flex:none}
+.ftbadge.onblue{background:rgba(17,24,39,.88);border-color:rgba(196,240,117,.65);color:#fff}
+#review .dtop.rvtop{gap:8px}
+#review .rvtitle{min-width:0}
+#session .smode{display:flex;justify-content:center;margin-top:12px}
+#session .smode[hidden]{display:none}
+/* 무료 3회 소진 안내 다이얼로그 */
+#freeLimitDlg .vdh{justify-content:center}
+#freeLimitDlg .vdh b{text-align:center;font-size:19px}
+#freeLimitDlg .rrbody{text-align:center;margin:12px 0 18px}
+#freeLimitDlg .rrbody b{color:#1E4EE8;font-weight:900}
+#freeLimitDlg .fllater{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#8C8576}
+#freeLimitDlg .rvbtns{grid-template-columns:1fr 1.25fr;gap:8px}
+#freeLimitDlg .rvbtns .btn{min-height:46px;font-size:14px;padding:0 10px}
 </style>
 </body>
 </html>
