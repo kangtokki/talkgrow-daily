@@ -102,7 +102,7 @@ set role authenticated; set request.jwt.claim.sub = :'h3';
 insert into seereal_logs (client_id) select 'q' || g from generate_series(1, 5) g;
 insert into seereal_logs (client_id) values ('q3') on conflict (user_id, client_id) do nothing;
 select tg_assert((select count(*) from seereal_logs where user_id = auth.uid()) = 5, '5장 찬 뒤 같은 장 재시도는 한도 오류 없이 그대로');
-select tg_assert((select count(*) from carrot_ledger where kind = 'seereal') = 5, '재시도해도 시리얼로그 당근 5');
+select tg_assert((select coalesce(sum(amount), 0) from carrot_ledger where kind = 'seereal') = 1, '재시도해도 시리얼로그 당근은 그날 1');
 delete from seereal_logs where client_id = 'q5';
 insert into seereal_logs (client_id, voice, audio_path, transcript) values ('qv', 'mine', :'h3' || '/qv-voice.webm', 'hello there');
 select tg_assert(not exists (select 1 from carrot_ledger where kind = 'bonus'), '녹음 파일 없이 내 목소리라고 해도 보너스 없음');

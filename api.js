@@ -15,7 +15,7 @@
   const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
     'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own',
-    'free_limit', 'sr_too_long', 'sr_silent', 'pro_only'];
+    'free_limit', 'sr_too_long', 'sr_silent', 'pro_only', 'not_enough', 'not_in_shop', 'not_owned', 'owned'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -390,9 +390,26 @@
     },
   };
 
+  // ── 옷장 상점 (진열은 날마다 KST 0시에 바뀐다 · 무료 6칸 · PRO 12칸 + 1칸 30% 할인) ──
+  // shop.list() → {day, resetsAt, pro, carrots, equipped, slots:[{slot,itemId,kind,series,name,basePrice,price,discount,sold}], owned:[{itemId,kind,series,name,acquiredAt}]}
+  // shop.buy(id) → {ok, itemId, price, carrots}  실패 reason: not_enough · not_in_shop · owned
+  // shop.equip(id) → {ok, equipped}            실패 reason: not_owned
+  const shop = {
+    list: () => rpcSafe('shop_list'),
+    buy: (itemId) => rpc('shop_buy', { p_item: String(itemId) }),
+    equip: (itemId) => rpc('shop_equip', { p_item: String(itemId) }),
+  };
+
+  // ── 주간 통계 (월~일) ──
+  // stats.weekly(week?) → {weekStart, streakDays, lastTopicDate, weekDays:[bool×7], wordsThisWeek, longestSec, newExpressions, topicCounts:[7], freeCounts:[7], seerealCounts:[7]}
+  // week: 그 주 아무 날짜 'YYYY-MM-DD' (없으면 이번 주)
+  const stats = {
+    weekly: (week) => rpcSafe('my_week_stats', week ? { p_week: String(week) } : {}),
+  };
+
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan,
+    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan, shop, stats,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
     _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; }, sttReset() { sttDownUntil = 0; } },
   };

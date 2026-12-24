@@ -200,4 +200,5 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
 - **스터디·챌린지**: 1~5인 스쿼드 보드(라임 = 1분 인증, 시리얼로그 아이콘 뱃지, 미인증은 회색·콕). 다음 주 챌린지 예약은 월요일 0시~일요일 밤 8시, 그 전까지 취소 가능, 밤 10시 랜덤 매칭(2~5명). 예약 안 하면 그 주는 자동 혼자 하기, 매칭된 주는 혼자 하기 불가. 주 5회 인증, 쉬기 2번
 - **길드**: 원서읽기 3기 · 오픽 챌린지 2종만(`SOCIAL_GUILDS`), 길드 개설·보이스룸은 출시 예정
 - **당근밭**: 씨앗(주움) → 새싹(연습) → 수확(실제 말하기에서 씀, 하루 3개 당근). 사전 `dict.js` + `dict/*.js` 묶음(검색할 때만 불러옴) + 영영·위키낱말사전 조회
+- **서버 ↔ UI 질문 게시판 `docs/handoff/server-ui-qna.md`**: 작업을 시작할 때 먼저 열어 `상태: 열림`인 질문에 답을 적는다(UI 담당은 `UI 답변:` 줄, 서버에 물을 것은 `UI → 서버` 칸). 서버 API는 `docs/plans-api.md`·`docs/coach-api.md`·`docs/wardrobe-api.md`
 - **서버**: 코드만 있고 아직 연결 안 함(`config.js` 비어 있음). 로그인·동기화(`auth.js`·`api.js`·`sync.js`), AI 교정 `correct`, 읽어주기 `tts-proxy`(Google WaveNet), 자동 백업 워크플로. 자세한 것은 `docs/beta-server.md`

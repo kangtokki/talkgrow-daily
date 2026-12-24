@@ -36,7 +36,7 @@ set role authenticated; set request.jwt.claim.sub = :'u1';
 insert into storage.objects (bucket_id, name) values ('seereal', :'u1' || '/sr1-voice.webm');
 insert into seereal_logs (client_id, voice, src, photo_path, audio_path, transcript) values ('sr1', 'mine', 'live', :'u1' || '/sr1.webp', :'u1' || '/sr1-voice.webm', 'my coffee this morning');
 insert into seereal_logs (client_id) select 'sr' || g from generate_series(2, 5) g;
-select tg_assert((my_carrots()->>'balance')::int = 2 + 5 + 1, '시리얼로그 5장 +5, 내 목소리 보너스 +1');
+select tg_assert((my_carrots()->>'balance')::int = 2 + 1 + 1, '시리얼로그 5장 → 그날 첫 장만 +1, 내 목소리 보너스 +1');
 do $$ begin
   insert into seereal_logs (client_id) values ('sr6');
   raise exception 'ASSERT FAILED: 6번째가 들어감';
@@ -66,9 +66,9 @@ select tg_assert(seereal_mark_purged(array(select id from seereal_expired_batch(
 select tg_assert((select count(*) from seereal_expired_batch(100)) = 0, '정리 후 대상 없음');
 reset role; set role authenticated; set request.jwt.claim.sub = :'u1';
 select tg_assert((select count(*) from seereal_logs where purged_at is not null and photo_path is null) = 2, '정리된 행은 사진·글만 비우고 남는다');
-select tg_assert((my_carrots()->>'balance')::int = 8, '만료 정리 뒤에도 당근 그대로 (영구)');
+select tg_assert((my_carrots()->>'balance')::int = 4, '만료 정리 뒤에도 당근 그대로 (영구)');
 delete from seereal_logs where client_id = 'sr4';
-select tg_assert((my_carrots()->>'balance')::int = 7, '직접 지운 것만 당근이 빠진다');
+select tg_assert((my_carrots()->>'balance')::int = 4, '그날 남은 장이 있으면 지워도 +1 유지');
 
 -- Storage: 내 폴더에만 올린다
 insert into storage.objects (bucket_id, name) values ('talk-audio', :'u1' || '/s1.webm');
