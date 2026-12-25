@@ -10252,14 +10252,14 @@ function openSrPlayer(id){
  const hero=mk('div','srphero');
  const im=new Image();im.src=c.photo;im.alt=c.name+' 시리얼로그 사진';hero.append(im);
  const hwho=mk('div','srpwho');
- const av=mk('span','srpav',c.name.slice(0,1).toUpperCase());av.style.background=srNameColor(c.name);
+ // v228: 사진 위 (J) 원형 이니셜 아바타 제거 — 이름·레벨 칩만 깔끔하게 (IMG_1098)
  const nm=mk('b');nm.id='srpT';nm.append(document.createTextNode(c.name));
  if(c.badge){const bd=badgeEl(c.badge,'sm');if(bd)nm.append(bd)}
- // v160: 작성자 아바타·이름을 탭하면 그 사람의 프로필 페이지(openMember)로
+ // v160: 작성자 이름을 탭하면 그 사람의 프로필 페이지(openMember)로
  const mem=memberById(c.id);
  if(mem){const pb=mk('button','srpprof');pb.type='button';pb.setAttribute('aria-label',c.name+' 프로필 보기');pb.title=c.name+' 프로필 보기';
-  pb.append(av,nm,mk('i','srpprofarr','›'));pb.onclick=()=>{closeSrPlayer();openMember(mem.id)};hwho.append(pb)}
- else hwho.append(av,nm);
+  pb.append(nm,mk('i','srpprofarr','›'));pb.onclick=()=>{closeSrPlayer();openMember(mem.id)};hwho.append(pb)}
+ else hwho.append(nm);
  if(c.streak){const fl=mk('span','srpfire');fl.innerHTML=TGI('flame');fl.append(document.createTextNode(String(c.streak)));hwho.append(fl)}
  if(c.at)hwho.append(mk('span','srpat',c.at));
  hero.append(hwho);
@@ -14142,8 +14142,8 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 .srphero{position:relative;margin:12px 14px 0;border-radius:24px;overflow:hidden;background:#101A31;aspect-ratio:4/3.15;flex:none}
 .srphero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .srphero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,18,.34) 0%,rgba(4,8,18,0) 30%,rgba(4,8,18,0) 55%,rgba(4,8,18,.82) 100%);pointer-events:none}
-.srpwho{position:absolute;top:12px;left:12px;z-index:2;display:flex;align-items:center;gap:6px;max-width:calc(100% - 92px)}
-.srpav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--disp);font-size:12px;font-weight:900;border:1.5px solid rgba(255,255,255,.9);flex:none}
+/* v228: (J) 원형 이니셜 아바타 제거 — gap·좌상단 여백 정돈(진행 바 왼쪽 16px 기준선에 정렬) */
+.srpwho{position:absolute;top:13px;left:16px;z-index:2;display:flex;align-items:center;gap:7px;max-width:calc(100% - 96px);padding-left:0}
 .srpwho b{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
 .srpwho b .badge{font-size:8px;padding:1px 5px 1px 4px}
 .srpfire{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:800;color:#fff;background:rgba(12,18,32,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:2px 7px}
@@ -16534,7 +16534,6 @@ body{background:var(--bg);color:var(--ink)}
 #vFeed .srFeed .srlockin b{font-size:14px;line-height:1.45}
 .cbtot{font-size:12px}
 .srentry .sre-tx>b{font-size:15.5px}
-.prof .homebar .fpill b{font-size:14.5px}
 
 /* 4) 핵심 CTA·활성 포인트만 선명한 코발트 #1E54FF · 라임 #C4F075 */
 #start{background:linear-gradient(180deg,#3D6BFF 0%,#1E54FF 100%);color:#fff;box-shadow:0 8px 20px rgba(30,84,255,.24);border:0}
@@ -16586,10 +16585,7 @@ dialog[open]{animation:v224Dlg .2s cubic-bezier(.2,.8,.2,1) both}
 /* 1) +1분 더 알약 — 아이콘 옆 '+' 중복 제거 */
 #session .extbtn .extm{gap:5px}
 
-/* 2) 홈 타이포 슬림화 (IMG_1060) */
-.prof .homebar .fpill b{font-size:13px;font-weight:600;letter-spacing:-.01em}
-.prof .homebar .fpill .fpnum{font-size:13px;font-weight:600;padding:1px 7px}
-.prof .homebar .wardrobe{font-size:13px;font-weight:600;letter-spacing:-.01em}
+/* 2) 홈 타이포 슬림화 (IMG_1060) — v228: 홈 헤더 '오늘 스터디 · 4/5 · 옷장 ›'는 v223 굵은 글씨(800/900)로 원복(IMG_1099) */
 #secDay .qcard .qtext{font-size:clamp(20.5px,calc(3.333vw + 8.5px),23px);font-weight:700;line-height:1.38;letter-spacing:-.02em}
 #secDay .qcard .qtext.long{font-size:clamp(19.5px,calc(3.333vw + 7.5px),22px);font-weight:700;line-height:1.38;letter-spacing:-.018em}
 @media (min-width:720px){#secDay .qcard .qtext,#secDay .qcard .qtext.long{font-size:23px}}
@@ -16714,6 +16710,27 @@ dialog#srPlayer::backdrop{background:rgba(17,24,39,.36);-webkit-backdrop-filter:
 
 /* v227: 시리얼로그 뷰어 사진 위 라이브 자막 오버레이 제거 — 사진은 깨끗하게, 문장은 아래 '오늘의 한 문장'에만 (IMG_1082) */
 #srPlayer .srpsub{display:none!important}
+
+/* ==========================================================================
+   v228 (2026-12-25): 시리얼로그 뷰어 사진 위 (J) 원형 이니셜 아바타 제거(IMG_1098) · 홈 헤더 '오늘 스터디 · 4/5 · 옷장 ›' 굵기 v223 원복(IMG_1099)
+   ========================================================================== */
+/* 1) 시리얼로그 뷰어 #srPlayer .srpwho — 원형 이니셜(.srpav) 없이 이름 + 레벨 칩 + '›'만 */
+#srPlayer .srpwho{top:13px;left:16px;gap:7px;max-width:calc(100% - 96px);padding-left:0}
+#srPlayer .srpwho .srpprof{gap:6px}
+#srPlayer .srpav{display:none!important}
+/* 2) 홈 상단 파란 헤더 글씨 두께·크기 — v223 원래값(800/900)으로 원복 */
+.prof .homebar .fpill b{font-size:clamp(13.5px,3.7vw,15.5px);font-weight:800;letter-spacing:-.02em}
+.prof .homebar .fpill .fpnum{font-size:14.5px;font-weight:900;letter-spacing:-.02em;padding:2px 8px}
+.prof .homebar .wardrobe{font-size:14px;font-weight:900;letter-spacing:-.03em}
+.prof .homebar .wardrobe .war{font-size:17px;font-weight:800}
+@media (max-width:379px){
+ .prof .homebar .fpill b{font-size:13px}
+ .prof .homebar .fpill .fpnum{font-size:13px;padding:2px 6px}
+ .prof .homebar .wardrobe{font-size:13.5px}
+}
+@media (max-width:330px){
+ .prof .homebar .wardrobe{font-size:13px}
+}
 </style>
 </body>
 </html>
