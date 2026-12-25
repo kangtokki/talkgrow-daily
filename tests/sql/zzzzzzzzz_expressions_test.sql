@@ -18,8 +18,8 @@ do $$ begin perform expr_add('  '); raise exception 'ASSERT FAILED'; exception w
   if sqlerrm <> 'bad_input' then raise; end if; raise notice 'ok - 빈 표현은 안 된다'; end $$;
 select count(expr_add('phrase ' || g)) from generate_series(2, 12) g;
 select tg_assert(jsonb_array_length(expr_list()->'active') = 12, '12칸 꽉 참');
-do $$ begin perform expr_add('one too many'); raise exception 'ASSERT FAILED'; exception when others then
-  if sqlerrm <> 'garden_full' then raise; end if; raise notice 'ok - 13번째는 garden_full'; end $$;
+select tg_assert((expr_add('one too many')->>'queued')::boolean, '13번째는 씨앗 주머니로 (queued)');
+select tg_assert((expr_remove((select id from expressions where text = 'one too many'))->>'promotedExpression') is null, '주머니 씨앗은 뽑을 수 있다 (칸 변화 없음)');
 do $$ begin insert into expressions (user_id, text, slot) values (auth.uid(), 'hack', 5); raise exception 'ASSERT FAILED';
 exception when insufficient_privilege then raise notice 'ok - 표에 직접 못 쓴다(RPC로만)'; end $$;
 
@@ -88,12 +88,45 @@ set role authenticated; set request.jwt.claim.sub = :'c';
 select expr_add('already here') \gset x_
 select expr_import((select jsonb_agg(jsonb_build_object('text', 'old ' || g, 'ko', '옛 ' || g) order by g) from generate_series(1, 14) g)
   || '[{"text":"Already Here!"},{"text":"  "}]'::jsonb) as imp \gset
-select tg_assert(jsonb_array_length(:'imp'::jsonb->'imported') = 11 and jsonb_array_length(:'imp'::jsonb->'left') = 3
-  and (:'imp'::jsonb->>'skipped')::int = 2, '빈 11칸만 심고 3개는 left · 중복·빈 글자는 skipped');
-select tg_assert((select bool_and(status = 'saved') from expressions where user_id = auth.uid()) and jsonb_array_length(expr_list()->'active') = 12, '이관한 표현은 saved · 12칸 꽉');
-select tg_assert(:'imp'::jsonb->'imported'->0->>'text' = 'old 1' and :'imp'::jsonb->'left'->0->>'text' = 'old 12', '보낸 순서(최근 순)대로 심는다');
+select tg_assert(jsonb_array_length(:'imp'::jsonb->'imported') = 11 and jsonb_array_length(:'imp'::jsonb->'queued') = 3
+  and jsonb_array_length(:'imp'::jsonb->'left') = 0 and (:'imp'::jsonb->>'skipped')::int = 2, '빈 11칸에 심고 넘친 3개는 주머니 · 중복·빈 글자는 skipped');
+select tg_assert((select bool_and(status = 'saved') from expressions where user_id = auth.uid() and slot is not null) and jsonb_array_length(expr_list()->'active') = 12, '이관한 표현은 saved · 12칸 꽉');
+select tg_assert(:'imp'::jsonb->'imported'->0->>'text' = 'old 1' and :'imp'::jsonb->'queued'->0->>'text' = 'old 12', '보낸 순서(최근 순)대로 심는다');
 select expr_remove((select id from expressions where user_id = auth.uid() and text = 'old 1')) \gset y_
 select tg_assert((expr_import('[{"text":"again"}]'::jsonb)->>'already')::boolean
   and not exists (select 1 from expressions where user_id = auth.uid() and text = 'again'), '두 번째 이관은 아무것도 안 한다 (계정당 한 번)');
 reset role;
 select 'ALL EXPR IMPORT TESTS PASSED';
+
+-- 8) 씨앗 주머니: 무료 5 · PRO 15 · 자동 파종
+\set d 'abab0004-0000-0000-0000-000000000000'
+reset role; insert into auth.users (id) values (:'d');
+set role authenticated; set request.jwt.claim.sub = :'d';
+select count(expr_add('seed ' || g)) from generate_series(1, 12) g;
+select expr_add('pouch 1') as q1 \gset
+select tg_assert((:'q1'::jsonb->>'queued')::boolean and :'q1'::jsonb->>'status' = 'queued' and :'q1'::jsonb->'slot' = 'null'::jsonb
+  and (:'q1'::jsonb->>'pouchUsed')::int = 1 and (:'q1'::jsonb->>'pouchCap')::int = 5, '꽉 찬 밭 → 주머니 {queued, pouchUsed 1, pouchCap 5}');
+select count(expr_add('pouch ' || g)) from generate_series(2, 5) g;
+do $$ begin perform expr_add('pouch 6'); raise exception 'ASSERT FAILED'; exception when others then
+  if sqlerrm <> 'pouch_full' then raise; end if; raise notice 'ok - 무료 주머니 5개가 차면 pouch_full'; end $$;
+do $$ begin perform expr_add('Pouch 1'); raise exception 'ASSERT FAILED'; exception when others then
+  if sqlerrm <> 'duplicate' then raise; end if; raise notice 'ok - 주머니에 있는 표현도 중복으로 본다'; end $$;
+select tg_assert(jsonb_array_length(expr_list()->'queued') = 5 and (expr_list()->>'pouchUsed')::int = 5 and (expr_list()->>'pouchCap')::int = 5
+  and jsonb_array_length(expr_list()->'active') = 12 and expr_list()->'queued'->0->>'text' = 'pouch 1', 'list: active 12 · queued 5(오래된 순) · pouchCap 5');
+insert into daily_talks (client_id, mode, secs, transcript) values ('pq', 60, 70, 'I said pouch 1 and seed 3 today ' || repeat('word ', 25));
+select tg_assert((select status from expressions where text = 'pouch 1') = 'queued' and (select status from expressions where text = 'seed 3') = 'used', '주머니 씨앗은 말해도 used가 안 된다(심은 것만)');
+select expr_remove((select id from expressions where text = 'seed 5')) as r1 \gset
+select tg_assert(:'r1'::jsonb->'promotedExpression'->>'text' = 'pouch 1' and (:'r1'::jsonb->'promotedExpression'->>'slot')::int = 4
+  and :'r1'::jsonb->'promotedExpression'->>'status' = 'saved', '뽑은 칸(4번)에 가장 오래된 씨앗이 자동 파종');
+select expr_harvest((select id from expressions where text = 'seed 3')) as h \gset
+select tg_assert(:'h'::jsonb->'promotedExpression'->>'text' = 'pouch 2' and (:'h'::jsonb->'promotedExpression'->>'slot')::int = 2, '수확한 칸(2번)에 다음 씨앗 파종');
+select tg_assert((expr_list()->>'pouchUsed')::int = 3 and jsonb_array_length(expr_list()->'active') = 12, '주머니 3 · 밭은 계속 12');
+reset role; insert into subscriptions (user_id, provider, external_id, status, current_period_end) values (:'d', 'manual', 'pouch-pro', 'active', now() + interval '30 days');
+set role authenticated; set request.jwt.claim.sub = :'d';
+select tg_assert((expr_list()->>'pouchCap')::int = 15, 'PRO 주머니 15');
+select count(expr_add('pro pouch ' || g)) from generate_series(1, 12) g;
+do $$ begin perform expr_add('pro pouch 13'); raise exception 'ASSERT FAILED'; exception when others then
+  if sqlerrm <> 'pouch_full' then raise; end if; raise notice 'ok - PRO 주머니 15개가 차면 pouch_full'; end $$;
+select tg_assert(not exists (select 1 from expressions where status = 'queued' and slot is not null) and not exists (select 1 from expressions where status in ('saved','practiced','used') and slot is null), '주머니=칸 없음 · 밭=칸 있음');
+reset role;
+select 'ALL POUCH TESTS PASSED';

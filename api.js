@@ -16,7 +16,7 @@
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
     'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own',
     'free_limit', 'sr_too_long', 'sr_silent', 'pro_only', 'not_enough', 'not_in_shop', 'not_owned', 'owned',
-    'garden_full', 'duplicate', 'not_used', 'already_harvested', 'bad_status', 'bad_input'];
+    'garden_full', 'pouch_full', 'duplicate', 'not_used', 'already_harvested', 'bad_status', 'bad_input'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -401,14 +401,15 @@
     equip: (itemId) => rpc('shop_equip', { p_item: String(itemId) }),
   };
 
-  // ── 표현 당근밭 (활성 12칸 · 수확한 표현은 평생 도감) ──
-  // 상태: saved → practiced(연습) → used(말하기·시리얼로그·AI 교정 원문에 나오면 서버가 자동으로) → harvested(수확, 🥕+1 · 하루 3개까지)
-  // expr.list() → {max:12, active:[{id,text,ko,source,status,slot,createdAt,practicedAt,usedAt,harvestedAt}], mastered:[…], harvestCarrotsToday, harvestCarrotCap}
-  // expr.add({text, ko, source:'topic'|'free'|'seereal'}) → 표현 1개   실패 reason: garden_full · duplicate · bad_input
-  // expr.remove(id) → {ok, slot}   saved·practiced만 (실패: bad_status · not_found)
+  // ── 표현 당근밭 (밭 12칸 · 씨앗 주머니 무료 5 / PRO 15 · 수확한 표현은 평생 도감) ──
+  // 상태: queued(주머니) → saved(심음) → practiced(연습) → used(말하기·시리얼로그·AI 교정 원문에 나오면 서버가 자동으로) → harvested(수확, 🥕+1 · 하루 3개까지)
+  // expr.list() → {max:12, active:[{id,text,ko,source,status,slot,…}], queued:[…(오래된 순)], pouchUsed, pouchCap:5|15, mastered:[…], harvestCarrotsToday, harvestCarrotCap}
+  // expr.add({text, ko, source:'topic'|'free'|'seereal'}) → 표현 1개 + {queued:false|true, pouchUsed, pouchCap}
+  //   밭이 차면 주머니로(queued:true). 실패 reason: pouch_full(주머니까지 참) · duplicate · bad_input
+  // expr.remove(id) → {ok, slot, promotedExpression}  saved·practiced·queued만 (실패: bad_status · not_found). 밭에서 뽑으면 주머니 씨앗이 그 칸으로
   // expr.markPracticed(id) → 표현 1개
-  // expr.harvest(id) → {ok, carrot:0|1, carrots, expression}   used일 때만 (실패: not_used · already_harvested · not_found)
-  // expr.importLocal(st.words) → 기존 단어장 최근 12개 이관 (계정당 한 번)
+  // expr.harvest(id) → {ok, carrot:0|1, carrots, expression, promotedExpression}   used일 때만 (실패: not_used · already_harvested · not_found)
+  // expr.importLocal(st.words) → 기존 단어장 이관 (계정당 한 번): {already, imported, queued, left, skipped}
   const expr = {
     list: () => rpcSafe('expr_list'),
     add: ({ text, ko = null, source = 'topic' } = {}) => rpc('expr_add', { p_text: String(text || ''), p_ko: ko, p_source: source }),
@@ -416,7 +417,7 @@
     markPracticed: (id) => rpc('expr_practice', { p_id: id }),
     harvest: (id) => rpc('expr_harvest', { p_id: id }),
     // 기존 단어장(st.words) 한 번 이관: 최근 담은 순으로 보내면 서버가 빈 칸만큼(최대 12) saved로 심는다. 계정당 한 번
-    // → {already, imported:[표현…], left:[{text,ko}] (칸이 모자라 못 들어간 것 · 앱 단어장엔 그대로), skipped}
+    // → {already, imported:[밭에 심은 것], queued:[주머니에 담은 것], left:[{text,ko}] (주머니까지 차서 못 들어간 것 · 앱 단어장엔 그대로), skipped}
     importLocal(words) {
       const list = Object.values(words || {}).filter((w) => w && typeof w.en === 'string' && w.en.trim())
         .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, 200)
