@@ -4277,11 +4277,12 @@ function challengeReserveRow(){
   const mt=ph==='matched'&&on?ensureMatch():null;
   if(mt){const names=mt.members.map(id=>(memberById(id)||{}).name).filter(Boolean);
    b.classList.add('on');b.innerHTML=TGI('check');b.append(document.createTextNode(' 매칭 완료 · 월요일 시작'));
-   box.append(rule,sub,b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'));return box}
+   box.append(b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'),rule,sub);return box}
   b.innerHTML=TGI('clock');
   b.append(document.createTextNode(ph==='closed'?(on?' 예약 완료 · 밤 10시 매칭':' 이번 주 예약 마감 · 밤 10시 매칭'):' 이번 주 예약 마감 · 다음 주에 만나'));
  }
- box.append(rule,sub,b);
+ // v231: 버튼을 맨 위로, 규칙 설명은 아래로 (마감 안내는 버튼 바로 밑)
+ box.append(b);
  // v181: 마감 중에는 언제 매칭되고 언제 다시 누르면 되는지 알려 준다
  if(ph!=='open'){
   const t=ph==='closed'
@@ -4289,6 +4290,7 @@ function challengeReserveRow(){
    :'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘';
   box.append(mk('p','chwhen',t));
  }
+ box.append(rule,sub);
  return box;
 }
 const idleOf=m=>+((m&&m.idle)||0);
@@ -4351,10 +4353,11 @@ function questState(){
  const meWin=win&&!!me&&me.done&&!me.rest;
  return {all,active,done,n:done.length,total:active.length,win,meWin,me}
 }
+const QUEST_BONUS=2; // 전원 퀘스트 달성 보너스 당근 (쉬는 사람은 못 받는다)
 function grantQuest(){
  const k=todayKey();st.social.quest=st.social.quest||{};
  if(st.social.quest[k]||!questState().meWin)return false;
- st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:2,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
+ st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:QUEST_BONUS,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v160: 3단계 상태를 한눈에 — ①미인증(회색 점선+흑백) ②1분 인증 완료(라임 링+라임 ✓) ③시리얼로그까지 완료(당근 오렌지 링+✓+시리얼 배지)
@@ -4438,7 +4441,7 @@ function squadNodes(q,closeBtn){
  const tt=mk('div','sqttl'),ic=mk('span','sqico');ic.innerHTML=TGI('sqtarget');
  tt.append(ic,mk('b',null,n>1?'전원 퀘스트':'혼자 완주 모드'));
  const cnt=mk('span','sqcnt',q.done.length+'/'+q.total+' 완료');cnt.setAttribute('aria-label','오늘 '+q.total+'명 중 '+q.done.length+'명 완료');
- const cr=mk('span','sqcarrot'+(q.win?' win':''));cr.innerHTML=HV_CARROT;cr.append(mk('b',null,'+2'));
+ const cr=mk('span','sqcarrot'+(q.win?' win':''));cr.innerHTML=HV_CARROT;cr.append(mk('b',null,'+'+QUEST_BONUS));
  cr.title='전원 퀘스트 달성 시 인증한 사람 모두 당근 +2';cr.setAttribute('aria-label','전원 퀘스트 달성 보상 당근 +2');
  head.append(tt,cnt,cr);if(closeBtn)head.append(closeBtn);
  frag.push(head);
@@ -4496,9 +4499,12 @@ function ticketEl(){
   const after=restTickets();
   renderCheckin();renderFriendPill();renderHomeChk();if(tab==='feed')renderChkMode();
   toast(rest?`다시 함께해! 쉬기 1번 돌려받았어 (남은 쉬기 ${after.left}/${REST_MAX})`
-   :`오늘은 쉬는 중 · 이번 주 남은 쉬기 ${after.left}/${REST_MAX} · 인원에서 빠지고 전원 퀘스트 당근도 쉬어`);
+   :`오늘은 쉬는 중 · 전원 퀘스트 보너스 🥕+${QUEST_BONUS}는 없어 · 이번 주 남은 쉬기 ${after.left}/${REST_MAX}`);
  };
  row.append(rb);box.append(row);
+ // v231: 쉬면 추가 당근(전원 퀘스트 보너스)이 없다는 걸 누르기 전에 알 수 있게
+ if(rest)box.append(mk('p','tkhint rest','오늘은 쉬는 중이라 전원 퀘스트 보너스 🥕+'+QUEST_BONUS+'는 없어'));
+ else if(t.left)box.append(mk('p','tkhint','쉬면 오늘 인원에서 빠지고, 전원 퀘스트 보너스 🥕+'+QUEST_BONUS+'는 못 받아'));
  return box;
 }
 function renderSolo(){
@@ -10236,7 +10242,7 @@ function renderStoryRing(){
  const pav=document.getElementById('pAv');if(pav){pav.tabIndex=0;pav.addEventListener('click',()=>{if(srToday())openSrView('me');else srGo()})}
 })();
 // ================= v230: 에바 토끼 — 숨쉬기 · 자연 눈 깜빡임(3.0~5.2초 랜덤, 20% 더블) · 탭 반응(톡 튀어오르기) =================
-const EVA_BLINK_MIN=3000,EVA_BLINK_MAX=5200,EVA_BLINK_MS=140,EVA_DBL_P=0.2,EVA_BOOP_MS=460;
+const EVA_BLINK_MIN=1600,EVA_BLINK_MAX=3000,EVA_BLINK_MS=140,EVA_DBL_P=0.2,EVA_BOOP_MS=460;
 const evaTimers=new WeakMap();
 function evaArm(root){
  if(!root)return;
@@ -17691,6 +17697,13 @@ button.gexchip:active{transform:scale(.96)}
 #vWords .pcard h4 .cfsay .radio{width:22px;height:19px;opacity:1}
 #vWords .pcard .pex .ib{border:1px solid #E6E6E2;background:#fff;color:#111827;box-shadow:0 2px 8px rgba(17,24,39,.08)}
 #vWords .pcard .pex .ib .radio{width:20px;height:17px;opacity:1}
+
+/* v231: 챌린지 예약 버튼 맨 위 · 설명 아래 / 쉬기 당근 안내 */
+.chres .chresbtn,#vFeed .chres .chresbtn{margin-top:0}
+.chres .chrule{margin-top:6px}
+.chres .chwhen{margin-top:0}
+.ticket .tkhint{margin:2px 2px 0;font-size:11.5px;font-weight:700;line-height:1.45;color:#8A8170;word-break:keep-all}
+.ticket .tkhint.rest{color:#1E54FF}
 </style>
 </body>
 </html>

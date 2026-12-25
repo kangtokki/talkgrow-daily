@@ -180,7 +180,7 @@ Playwright가 있으면 `--use-fake-ui-for-media-stream --use-fake-device-for-me
   - 클라우드 백업
   - 실제 결제는 2단계 서버가 생긴 뒤에 붙인다. 그 전에는 결제가 되는 것처럼 보이는 UI를 만들지 않는다.
 
-## 현재 상태 요약 (v209 기준)
+## 현재 상태 요약 (v209 기준, 최신 v231)
 
 버전별 자세한 기록은 `docs/changelog.md`에 있다. 새 버전을 배포하면 **CLAUDE.md에는 길게 쓰지 말고** `docs/changelog.md` 끝에 기록을 붙이고, 아래 요약 중 바뀐 줄만 고친다.
 
