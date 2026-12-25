@@ -682,12 +682,22 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="dayv" id="recDay"></div>
  </section>
  <button class="srentry" id="srEntry" type="button" aria-label="시리얼로그 보기"></button>
- <section class="hcal" id="secCal" aria-label="출석 달력">
-  <div class="hch"><button class="cvbtn" id="cvBtn" aria-expanded="false" aria-controls="cvMenu"><span id="cvLabel"></span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="calnav" id="calNav"><button class="cprev" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="cnext" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span></div>
-  <div class="cvseg" id="cvMenu" role="group" aria-label="달력 보기" hidden><button data-cv="day">일</button><button data-cv="week">주</button><button data-cv="month">월</button></div>
-  <div class="mcal" id="recMonth"></div>
-  <div class="wkv" id="recWeek" hidden></div>
-  <div class="dstrip" id="recDayIn" hidden></div>
+ <section class="grec" id="secGarden" aria-label="내 기록 캘린더와 목록">
+ <div class="gseg" id="gseg" role="group" aria-label="내 기록 보기">
+  <button type="button" data-gv="cal" aria-pressed="true">캘린더</button>
+  <button type="button" data-gv="list" aria-pressed="false">목록</button>
+ </div>
+ <div class="gview" id="gcalView">
+  <div class="gcard">
+   <div class="ghd"><b id="gcalLabel"></b><span class="gnavs"><button type="button" class="gnav" id="gcalPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="gnav" id="gcalNext" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
+   <div class="mcal" id="gcalGrid"></div>
+   <p class="msum" id="gcalSum"></p>
+  </div>
+  <div class="gday" id="gcalDay"></div>
+ </div>
+ <div class="gview" id="glistView" hidden>
+  <div class="glist" id="glist"></div>
+ </div>
  </section>
  </div>
  </div>
@@ -729,23 +739,10 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <button class="gexpouchrow" id="gexPouchRow" type="button" hidden><span class="gexpouchic" aria-hidden="true">🌱</span><span class="gexpouchTx" id="gexPouchRowTx">씨앗 주머니 0개 · 빈 칸이 생기면 자동으로 심어</span><em aria-hidden="true">›</em></button>
    <button class="gexdexbtn" id="gexDexBtn" type="button"><span>내 마스터 도감</span><b>· <i id="gexDexN">0</i></b><em aria-hidden="true">›</em></button>
   </section>
-  <!-- v219: 내 기록 [캘린더 | 목록] — 날짜별 질문 타임라인 + 달력 -->
-  <section class="grec" id="secGarden" aria-label="내 기록 캘린더와 목록">
-   <div class="gseg" id="gseg" role="group" aria-label="내 기록 보기">
-    <button type="button" data-gv="cal" aria-pressed="true">캘린더</button>
-    <button type="button" data-gv="list" aria-pressed="false">목록</button>
-   </div>
-   <div class="gview" id="gcalView">
-    <div class="gcard">
-     <div class="ghd"><b id="gcalLabel"></b><span class="gnavs"><button type="button" class="gnav" id="gcalPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="gnav" id="gcalNext" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
-     <div class="mcal" id="gcalGrid"></div>
-     <p class="msum" id="gcalSum"></p>
-    </div>
-    <div class="gday" id="gcalDay"></div>
-   </div>
-   <div class="gview" id="glistView" hidden>
-    <div class="glist" id="glist"></div>
-   </div>
+  <!-- v230: 밭에 심은 표현 — 상태 뱃지(수확! / 입에 붙는 중 / 새싹) · 탭하면 팝오버 · 바로 써 보기 / 수확하기 -->
+  <section class="gplant" id="secPlanted" aria-label="밭에 심은 표현">
+   <div class="gphd"><b>밭에 심은 표현</b><small id="gpSub">탭해서 써 보거나 수확해</small></div>
+   <div class="gplist" id="gpList"></div>
   </section>
   <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
   <div class="cfstatw"><div class="cfstat" id="cfStat"></div><button class="cfi" id="cfInfoBtn" type="button" aria-label="씨앗·새싹·수확 뜻 보기">i</button></div>
@@ -1540,6 +1537,12 @@ body{padding-bottom:80px}
  <div class="vdh"><b id="gDexT">내 마스터 도감</b><button class="minibtn" data-x="gDexDlg" type="button">닫기</button></div>
  <p class="gdexsub" id="gDexSub"></p>
  <div class="gdexlist" id="gDexList"></div>
+</dialog>
+<!-- v230: 표현 써먹기 모드 선택 시트 — Today's Topic / 자유 주제 / 시리얼로그 -->
+<dialog class="vdlg gxusedlg" id="gxUseDlg" aria-labelledby="gxUseT" tabindex="-1">
+ <div class="vdh"><b id="gxUseT">어디에서 써 볼까?</b><button class="minibtn" data-x="gxUseDlg" type="button">닫기</button></div>
+ <p class="gxuseex" id="gxUseExpr"></p>
+ <div class="gxuseopts" id="gxUseOpts"></div>
 </dialog>
 <dialog class="vdlg rvdlg" id="rvDlg" aria-labelledby="rvT">
  <div class="vdh"><b id="rvT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cards"/></svg> 카드 복습</b><button class="minibtn" id="rvX">닫기</button></div>
@@ -3242,7 +3245,7 @@ const SCENE_DECO={spring:[['blossom',8,12],['blossom',80,22],['blossom',18,34],[
 function sceneBg(id){const it=itemOf(id),sc=it&&it.scene||(!it?'default':null);
  if(sc)return `<div class="scene sc-${sc}" aria-hidden="true">${(SCENE_DECO[sc]||[]).map(([e,x,y])=>`<span class="dc" style="left:${x}%;top:${y}%">${TGI(e)}</span>`).join('')}</div>`;
  return it.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${it.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${it.bgc||'#F6EFDF'};--gr:${it.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${it.emoji}</span></div>`}
-function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label='',scene=false,ears=null}={}){
+function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label='',scene=false,ears=null,eva=false}={}){
  const S=STAGES[level]||STAGES[0],t=level/(STAGES.length-1),op=partOf(outfit.outfit);
  // 옷 단품 그림이 없는 세트는 세트 통째 그림(모자·소품 포함)을 그린다. 그림이 있으면 "옷만 입은 토끼" + 모자·소품을 겹친다
  const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;
@@ -3260,8 +3263,11 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
   if(n)wear+=im(A.neck,n);if(g)wear+=im(A.gloves,g,'mir')+im({...A.gloves,x:A.gloves.x2,y:A.gloves.y2},g);
   if(gl)wear+=im(A.glasses,gl);if(h)wear+=im(A.hat,h);if(hd)wear+=im(A.hand,hd)}
  const name=label||('토끼'+(cos?` · ${cos.name}`:body?` · ${body.name}`:''));
- return `<div class="rv${still?' still':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
-  `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in"><img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||RABBIT_IMG)}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>${wear}</div>${pet}</div>`+
+ // v230: 에바 토끼 — 기본 파스텔 하늘·구름(옷·장식 없음)이면 open·blink 두 레이어로 그려 숨쉬기·눈깜빡임·탭 반응을 붙인다
+ const evaOk=eva&&!cos&&!body&&!ears&&!wear&&!bg&&!seat&&!pet;
+ const evaImg=evaOk?`<span class="eva-pair"><span class="eva-breathe"><img class="eva-open" src="assets/rabbit/eva-pastel-open.webp" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}><img class="eva-blink" src="assets/rabbit/eva-pastel-blink.webp" alt="" decoding="async" aria-hidden="true"${filter?` style="filter:${filter}"`:''}></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||RABBIT_IMG)}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
+ return `<div class="rv${still?' still':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
+  `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in">${evaImg}${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+`</div>`;
 }
 // 지금 입은 옷으로 그리기
@@ -3975,7 +3981,7 @@ function renderHome(){
  // v135: 홈 '오늘 스터디' 드로어는 앱 진입 시 항상 닫힘 (열림 상태를 저장하지 않는다 · 사용자가 알약을 누를 때만 열림)
  {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk();else hc.textContent=''}}
  if(tab==='my')renderMy();
- renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();
+ renderRoad(c,si);renderRec();renderCal();renderHist();renderBook();renderGarden(); // v230: 홈으로 이동한 [캘린더 | 목록]
  const tt=$('#rTitle');tt.hidden=!st.titles.length;tt.textContent='';if(st.titles.length)tt.append(mkH('span',null,TGI('medal')+' '+st.titles[st.titles.length-1]));
  if(tab==='shop')renderShop();if(tab==='words')renderWords();
 }
@@ -4966,9 +4972,10 @@ function saveNick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,20);st.p
 $('#nickForm')&&($('#nickForm').onsubmit=ev=>{ev.preventDefault();const i=$('#nickIn');saveNick(i.value);i.blur()});
 function renderMy(){
  const el=$('#myTop');el.textContent='';const e=econ(),k=streakInfo();
- const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true});
- // v226: 기본 파스텔 하늘·구름 정사각 아트(장식 없음)면 크림 여백 없이 타일을 꽉 채우는 .sqart
- {const avIm=av.querySelector('.rv-in>img');if(avIm&&/default-pastel-sky\.webp$/.test(avIm.getAttribute('src')||'')&&!av.querySelector('.rv-part,.rv-e'))av.classList.add('sqart')}
+ const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true,eva:true});
+ // v226: 기본 파스텔 하늘·구름 정사각 아트(장식 없음)면 크림 여백 없이 타일을 꽉 채우는 .sqart (v230: 에바 두 레이어 .eva-pair 포함)
+ {const avIm=av.querySelector('.rv-in>img');if(((avIm&&/default-pastel-sky\.webp$/.test(avIm.getAttribute('src')||''))||av.querySelector('.eva-pair'))&&!av.querySelector('.rv-part,.rv-e'))av.classList.add('sqart')}
+ evaArm(av);av.onclick=()=>{const p=av.querySelector('.eva-pair');if(p)evaBoop(p)};
  const nm=mk('div','mpn');
  // v225: '나' 옆 연필 수정 버튼 제거 — 닉네임 변경은 마이 > 설정(#nickForm)에서만
  nm.append(mk('b',null,st.profile.name||'나'));
@@ -5096,8 +5103,9 @@ function renderRoad(c,si){
  $('#roadSub').textContent=`${si+1} / ${STAGES.length}단계`;
 }
 let calM=new Date();calM.setDate(1);
-$('#secCal .cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal();renderRec()};
-$('#secCal .cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal();renderRec()};
+// v230: 홈의 단순 달력(#secCal)은 당근밭의 [캘린더 | 목록](#secGarden)으로 통합·이동 — 있으면 그대로 연결한다
+if($('#secCal .cprev'))$('#secCal .cprev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal();renderRec()};
+if($('#secCal .cnext'))$('#secCal .cnext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal();renderRec()};
 // v222(IMG_1049): 달력 배지는 시리얼로그를 함께 한 날에만 — 공식 시리얼로그 아이콘(assets/rabbit/seereal.png)을 당근 왼쪽 위 미니 스티커로.
 // 자유 주제 사진 썸네일 배지는 달력에서 완전히 뺐다 (시각 노이즈·과부하 0).
 const srOn=k=>sessions.filter(s=>s.date===k&&isSeeReal(s)&&s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts)[0];
@@ -5138,7 +5146,7 @@ function monthSum(box,y,m,cnt){
  const sp=stampOf(cnt);if(sp)sm.append(' · ',mk('b',null,sp));box.append(sm);
 }
 function renderCal(){
- const y=calM.getFullYear(),m=calM.getMonth(),t=new Date(),box=$('#recMonth');box.textContent='';
+ const y=calM.getFullYear(),m=calM.getMonth(),t=new Date(),box=$('#recMonth');if(!box)return;box.textContent='';
  const {g,cnt}=buildMonthGrid(y,m,recSel,kk=>pickDay(kk,true));
  box.append(g);
  $('#secCal .cnext').disabled=y>t.getFullYear()||(y===t.getFullYear()&&m>=t.getMonth());
@@ -5207,13 +5215,16 @@ const wkLabel=mon=>{const sun=new Date(mon);sun.setDate(mon.getDate()+6);return[
 let againOpen=false; // 오늘 이미 했어도 "한 번 더 말하기"를 누르면 질문 카드를 다시 보여 준다
 function renderRec(){
  if(!recPicked||!recSel||recSel>todayKey())recSel=recDefault();
- const v=calView(),tk=todayKey(),sel=kd(recSel);document.querySelectorAll('.cvseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cv===v)));
- $('#recMonth').hidden=v!=='month';$('#recWeek').hidden=v!=='week';$('#recDayIn').hidden=v!=='day';$('#calNav').hidden=v!=='month';
- const lm=v==='month'?calM:v==='week'?kd(recWk||weekKey(recSel)):sel;$('#cvLabel').textContent=`${lm.getFullYear()}년 ${lm.getMonth()+1}월`;
- if(v==='week')renderWeekView();
- if(v==='day'){const el=$('#recDayIn');el.textContent='';const pv=mk('button'),nx=mk('button');pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
-  pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=recSel>=tk;pv.onclick=()=>pickDay(kOf(dnum(recSel)-1));nx.onclick=()=>pickDay(kOf(dnum(recSel)+1));
-  el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
+ const v=calView(),tk=todayKey(),sel=kd(recSel);
+ if($('#recMonth')){ // v230: 홈 단순 달력이 있던 때의 일·주·월 보기 — 지금은 월간 캘린더가 #secGarden으로 이동해 없으므로 안전하게 건너뛴다
+  document.querySelectorAll('.cvseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cv===v)));
+  $('#recMonth').hidden=v!=='month';$('#recWeek').hidden=v!=='week';$('#recDayIn').hidden=v!=='day';$('#calNav').hidden=v!=='month';
+  const lm=v==='month'?calM:v==='week'?kd(recWk||weekKey(recSel)):sel;$('#cvLabel').textContent=`${lm.getFullYear()}년 ${lm.getMonth()+1}월`;
+  if(v==='week')renderWeekView();
+  if(v==='day'){const el=$('#recDayIn');el.textContent='';const pv=mk('button'),nx=mk('button');pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=recSel>=tk;pv.onclick=()=>pickDay(kOf(dnum(recSel)-1));nx.onclick=()=>pickDay(kOf(dnum(recSel)+1));
+   el.append(pv,mk('b',null,`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`),nx)}
+ }
  const isT=recSel===tk,done=doneDays().has(recSel),pre=recSel<userStartDay();
  $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`;
  const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');
@@ -5229,7 +5240,7 @@ function renderRec(){
 // v142: 시리얼로그 카드(#srEntry)는 언제나 달력(#secCal) 바로 위 — 아직이면 오늘의 질문(#secDay) 아래, 완료했으면 달력 바로 위에 둔다
 function homeOrder(){
  const sheet=document.querySelector('#vToday .sheet'); if(!sheet)return;
- const day=$('#secDay'),cal=$('#secCal'),banner=$('#ddayBanner'),entry=$('#srEntry');
+ const day=$('#secDay'),cal=$('#secCal')||$('#secGarden'),banner=$('#ddayBanner'),entry=$('#srEntry');
  if(!day||!cal)return;
  const done=doneDays().has(todayKey())&&!againOpen;
  const seq=(done?[entry,cal,day]:[day,entry,cal]).filter(Boolean);
@@ -5242,7 +5253,7 @@ function homeOrder(){
  });
 }
 function renderWeekView(){
- const el=$('#recWeek'),e=econ(),tk=todayKey(),mk0=recWk||weekKey(recSel),mon=kd(mk0),[lab,range]=wkLabel(mon),start=userStartDay();el.textContent='';
+ const el=$('#recWeek'),e=econ(),tk=todayKey(),mk0=recWk||weekKey(recSel),mon=kd(mk0),[lab,range]=wkLabel(mon),start=userStartDay();if(!el)return;el.textContent='';
  const h=mk('div','wkh'),pv=mk('button',null),nx=mk('button',null),b=mk('b',null,lab);b.append(mk('small',null,`(${range})`));
  pv.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>';nx.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
  pv.setAttribute('aria-label','지난주');nx.setAttribute('aria-label','다음 주');nx.disabled=kOf(dnum(mk0)+7)>tk;
@@ -5510,8 +5521,8 @@ function dayTalk(doc,el,ss){
   const more=mk('button','dmore','피드백 보기 ›');more.onclick=()=>openDone(s,false);t.append(more);el.append(t)});
 }
 document.querySelectorAll('.cvseg button').forEach(b=>b.onclick=()=>{st.ui=st.ui||{};st.ui.calView=b.dataset.cv;saveSt();cvMenu(false);renderCal();renderRec()});
-const cvMenu=o=>{$('#cvMenu').hidden=!o;$('#cvBtn').setAttribute('aria-expanded',String(o))};
-$('#cvBtn').onclick=()=>cvMenu($('#cvMenu').hidden);
+const cvMenu=o=>{const m=$('#cvMenu'),bt=$('#cvBtn');if(!m||!bt)return;m.hidden=!o;bt.setAttribute('aria-expanded',String(o))};
+if($('#cvBtn'))$('#cvBtn').onclick=()=>cvMenu($('#cvMenu').hidden);
 function histCard(s,rec){
  const d=new Date(s.ts),w=mk('div','card hi'+(rec&&s.date===recSel?' sel':'')),b=mk('button','hmain');
  if(!rec){const dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));b.append(dt)}
@@ -5905,7 +5916,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라');return}
-   cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,takes:[],target:null};
+   const srt=gxSrTarget||null;gxSrTarget=null;cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,takes:[],target:srt}; // v230: 선택 시트에서 고른 targetExpr
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'시리얼로그',q:'시리얼로그',mode:st.mode,takes:[],target:tg};
   else if(isFreeTalk()){cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'자유 주제',q:'오늘 하루를 자유롭게',topicType:'journal',mode:st.mode,takes:[],target:tg}}
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
@@ -8917,7 +8928,10 @@ const GEX_PART={saved:'assets/garden/part-sprout.webp',practiced:'assets/garden/
 const GEX_ST={saved:{l:'새싹',d:'아직 안 써먹었어!'},practiced:{l:'성장',d:'입에 붙는 중!'},used:{l:'수확 가능',d:'다 자랐어! 얼른 수확해 🥕'},queued:{l:'씨앗 주머니',d:'빈 칸이 생기면 자동으로 심어'}};
 const GEX_SRC={topic:"Today's Topic",free:'자유 주제',seereal:'시리얼로그'};
 // 3×4 아이소메트릭 칸 중심(%) — 뒤(위) → 앞(아래) 순서 = DOM 쌓임 순서
-const GEX_SLOTS=[[59.2,19.8],[67.8,29.4],[46.0,32.0],[77.8,37.8],[55.4,40.4],[33.2,43.0],[65.1,49.2],[42.9,51.8],[20.6,54.2],[52.5,60.4],[30.2,62.8],[39.8,71.5]];
+// v230: 쨍한 햇살 당근밭 v2(나무 울타리 3×4 밭) — 12칸 정중앙 좌표 (plot 900×502 기준 %)
+const GEX_SLOTS=[[48.0,22.2],[56.8,28.3],[65.6,34.4],[74.4,40.5],[37.4,30.9],[46.1,37.0],[54.8,43.0],[63.5,49.1],[26.7,39.6],[35.3,45.6],[43.9,51.6],[52.5,57.6]];
+// v230: 앞(아래) → 뒤(위) 순서. 수확 가능(used) 당근은 항상 앞줄·최상단부터 배치한다
+const GEX_ORDER=GEX_SLOTS.map((p,i)=>[p[1],i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 let GX={max:MAX_GARDEN_SLOTS,active:[],queued:[],pouchUsed:0,pouchCap:POUCH_CAP_FREE,mastered:[],harvestCarrotsToday:0,harvestCarrotCap:GEX_HARVEST_CAP,srv:false,loaded:false};
 let gexPopSlot=null;
 function gexNorm(t){return String(t||'').replace(/\s+/g,' ').trim()}
@@ -9153,6 +9167,23 @@ function tryAddExpression(expr,opts){
 }
 function gexPromoteToast(p){if(p&&p.text)toast('주머니에서 "'+p.text+'" 씨앗이 밭에 쏙 심어졌어!',3000)}
 // ── 정원 렌더 ──
+// v230: 밭 표시 순서 — 수확 가능(used)은 항상 가장 앞줄·눈에 띄는 칸에 우선 배치(나머지는 제 칸 유지, 밀려난 식물은 그 자리로 스왑)
+function gexDisplayMap(){
+ const act=(GX.active||[]).filter(e=>e.slot!=null&&e.slot>=0&&e.slot<GEX_SLOTS.length);
+ const map=new Map();act.forEach(e=>map.set(+e.slot,e));
+ const used=act.filter(e=>e.status==='used').sort((a,b)=>a.slot-b.slot);
+ for(let k=0;k<used.length;k++){
+  const it=used[k],target=GEX_ORDER[k];if(target==null)break;
+  const from=[...map.keys()].find(sl=>map.get(sl)===it);
+  if(from===target)continue;
+  if(from!=null)map.delete(from);
+  const occ=map.get(target);
+  map.set(target,it);
+  if(occ&&occ!==it)map.set(from!=null?from:it.slot,occ);
+ }
+ return map;
+}
+function gexDisplaySlot(it){for(const [sl,e] of gexDisplayMap())if(e===it||(e.id&&e.id===it.id))return sl;return it.slot}
 function renderExprGarden(){
  const sec=$('#secExprGarden');if(!sec)return;
  if(!GX.loaded)gexApplyLocal();
@@ -9172,11 +9203,12 @@ function renderExprGarden(){
  // 식물(뒤→앞 순서) · 빈 칸 투명 클릭 영역
  const plants=$('#gexPlants'),slots=$('#gexSlots');
  if(plants)plants.textContent='';if(slots)slots.textContent='';
- const bySlot=new Map();active.forEach(e=>{if(e.slot!=null)bySlot.set(+e.slot,e)});
+ const bySlot=gexDisplayMap();
+ const zOrder=[...bySlot.keys()].sort((a,b)=>GEX_SLOTS[b][1]-GEX_SLOTS[a][1]); // 앞(아래)이 가장 높은 z
  for(let i=0;i<GEX_SLOTS.length;i++){
   const cx=GEX_SLOTS[i][0],cy=GEX_SLOTS[i][1],it=bySlot.get(i);
   if(it&&plants){
-   const w=mk('span','gexplant gex-'+it.status);w.style.left=cx+'%';w.style.top=(cy+1.6)+'%';
+   const w=mk('span','gexplant gex-'+it.status);w.style.left=cx+'%';w.style.top=(cy+1.4)+'%';w.style.zIndex=String(40-zOrder.indexOf(i));
    const im=new Image();im.src=GEX_PART[it.status]||GEX_PART.saved;im.alt='';im.draggable=false;w.append(im);
    if(it.status==='used'){const sp=mk('i','gexspark','✦');sp.setAttribute('aria-hidden','true');const sp2=mk('i','gexspark s2','✧');sp2.setAttribute('aria-hidden','true');const sp3=mk('i','gexspark s3','✦');sp3.setAttribute('aria-hidden','true');const hb=mk('i','gexhb','수확!');hb.setAttribute('aria-hidden','true');w.append(sp,sp2,sp3,hb)}
    plants.append(w);
@@ -9190,8 +9222,42 @@ function renderExprGarden(){
   }
  }
  closeExprPop();
+ renderPlanted();
  if($('#gPouchDlg')&&$('#gPouchDlg').open)gexRenderPouch();
  if($('#gDexDlg')&&$('#gDexDlg').open)gexRenderDex();
+}
+// v230: 밭에 심은 표현 — 상태 뱃지(수확! / 입에 붙는 중 / 새싹) · 탭하면 팝오버 · 바로 써 보기 / 수확하기
+function renderPlanted(){
+ const box=$('#gpList');if(!box)return;
+ const map=gexDisplayMap();
+ const order=[...map.keys()].sort((a,b)=>GEX_ORDER.indexOf(a)-GEX_ORDER.indexOf(b));
+ const sub=$('#gpSub');
+ box.textContent='';
+ if(sub)sub.textContent=order.length?'탭해서 써 보거나 수확해':'아직 심은 표현이 없어';
+ if(!order.length){
+  const e=mk('div','gpempty');e.append(mk('b',null,'밭이 아직 비어 있어'),mk('p',null,'말하기 피드백·시리얼로그·피드에서 + 담기를 누르면 여기에 새싹이 돼.'));box.append(e);return;
+ }
+ const badge={saved:'새싹',practiced:'입에 붙는 중',used:'수확!'};
+ order.forEach(sl=>{
+  const it=map.get(sl);if(!it)return;
+  const row=mk('div','gprow gex-'+it.status);
+  const main=mk('button','gpmain');main.type='button';main.dataset.slot=String(sl);
+  main.setAttribute('aria-label',(it.text||'표현')+' · '+(badge[it.status]||'새싹')+' · 정보 보기');
+  const bd=mk('span','gpbadge '+it.status,badge[it.status]||'새싹');
+  const tx=mk('span','gptx');tx.append(mk('b',null,it.text||''));if(it.ko)tx.append(mk('span',null,it.ko));
+  main.append(bd,tx);
+  main.onclick=()=>{const plot=$('#gexPlot');if(plot&&plot.getBoundingClientRect().top<0)plot.scrollIntoView({behavior:smooth(),block:'center'});openExprPop(sl)};
+  row.append(main);
+  if(it.status==='used'){
+   const cap=GX.harvestCarrotCap||GEX_HARVEST_CAP,done=Math.min(GX.harvestCarrotsToday||0,cap),can=done<cap;
+   const act=mk('button','gpact harv',can?'수확하기 🥕 +1':'수확하기');act.type='button';act.setAttribute('aria-label',it.text+' 수확하기');
+   act.onclick=()=>gexHarvestFlow(it);row.append(act);
+  }else{
+   const act=mk('button','gpact','써 보기');act.type='button';act.setAttribute('aria-label',it.text+' 오늘 말하기에 써 보기');
+   act.onclick=()=>gexOpenUseSheet(it);row.append(act);
+  }
+  box.append(row);
+ });
 }
 function closeExprPop(){const p=$('#gexPop');if(p){p.hidden=true;p.textContent=''}gexPopSlot=null}
 function placeExprPop(slot){
@@ -9206,7 +9272,7 @@ function placeExprPop(slot){
 function openExprPop(slot){
  const pop=$('#gexPop');if(!pop)return;
  if(!GX.loaded)gexApplyLocal();
- const it=(GX.active||[]).find(e=>e.slot===slot);
+ const it=gexDisplayMap().get(+slot);
  gexPopSlot=slot;pop.textContent='';
  const close=mk('button','gexpopx','✕');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=closeExprPop;
  const hd=mk('div','gexpophd');
@@ -9221,8 +9287,8 @@ function openExprPop(slot){
  if(it.ko)pop.append(mk('span','gexpopko',it.ko));
  pop.append(mk('p','gexpopd',stt.d));
  if(it.status==='saved'||it.status==='practiced'){
-  const say=mk('button','gexpbtn pri','오늘 말하기에 써 보기');say.type='button';say.onclick=()=>gexUseNow(it);
-  const del=mk('button','gexpbtn ghost','밭에서 빼기');del.type='button';del.onclick=()=>gexRemoveFromGarden(it);
+  const say=mk('button','gexpbtn pri','오늘 말하기에 써 보기');say.type='button';say.onclick=()=>gexOpenUseSheet(it);
+  const del=mk('button','gexpbtn ghost gexdel','밭에서 빼기');del.type='button';del.onclick=()=>gexRemoveFromGarden(it);
   pop.append(say,del);
  }else if(it.status==='used'){
   const cap=GX.harvestCarrotCap||GEX_HARVEST_CAP,done=Math.min(GX.harvestCarrotsToday||0,cap),can=done<cap;
@@ -9236,6 +9302,49 @@ function gexUseNow(it){
  gxMarkPracticed(it.id); // 새싹 → 성장 (써 보러 가는 중)
  closeExprPop();renderExprGarden();
  try{speakExpr(it.text,it.ko||'',null,'표현 당근밭')}catch(e){}
+}
+// v230: 표현 써먹기 모드 선택 시트 — Today's Topic / 자유 주제 / 시리얼로그 (선택한 모드 세션으로 targetExpr를 넘긴다)
+let gxUseCur=null,gxSrTarget=null;
+function gexOpenUseSheet(it){
+ if(!it)return;gxUseCur=it;closeExprPop();
+ const d=$('#gxUseDlg');if(!d)return;
+ const ex=$('#gxUseExpr');if(ex){ex.textContent='';ex.append(mk('b',null,'"'+it.text+'"'));if(it.ko)ex.append(mk('span',null,it.ko))}
+ const box=$('#gxUseOpts');box.textContent='';
+ const tk=todayKey(),done=doneDays().has(tk);
+ const itq=QS[st.today.qid];
+ let fl=0;try{fl=freeLeft()}catch(e){}
+ const opts=[
+  {k:'topic',ic:'chat',t:"Today's Topic",sub:done?'오늘 완료됨 · 한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 완료됨':'',off:done},
+  {k:'free',ic:'pen',t:'자유 주제',sub:'1~2분 · 내 이야기',tag:fl>0?('이번 주 '+fl+'회 남음'):'이번 주 다 씀',off:fl<=0},
+  {k:'sr',ic:'cam',t:'시리얼로그',sub:'사진 한 장 · 최대 30초',tag:'',off:false,cls:'seereal'}
+ ];
+ opts.forEach(o=>{
+  const b=mk('button','gxuseopt '+(o.cls||o.k)+(o.off?' off':''));b.type='button';b.dataset.mode=o.k;
+  const ic=mk('span','gxuseic');ic.innerHTML=TGI(o.ic);
+  const tx=mk('span','gxusetx');tx.append(mk('b',null,o.t),mk('small',null,o.sub));
+  b.append(ic,tx);
+  if(o.tag)b.append(mk('span','gxusetag'+(o.off?' off':''),o.tag));
+  b.onclick=()=>gexUsePick(o.k);
+  box.append(b);
+ });
+ if(d.showModal)d.showModal();else d.setAttribute('open','');
+ try{if(d.focus)d.focus()}catch(e){}
+}
+function gexUsePick(k){
+ const it=gxUseCur;if(!it)return;
+ gexCloseDlg('gxUseDlg');
+ gxMarkPracticed(it.id); // 새싹 → 성장 (써 보러 가는 중)
+ closeExprPop();renderExprGarden();
+ if(k==='sr'){gxSrTarget={en:it.text,ko:it.ko||''};try{srGo()}catch(e){}return}
+ srTarget={en:it.text,ko:it.ko||''};
+ pmode='q';
+ if(recSel!==todayKey())pickDay(todayKey());
+ if(k==='free'){
+  if(freeLeft()<=0){srTarget=null;openFreeLimit();return}
+  if(!isFreeTalk())enterFreeTalk();
+ }else if(isFreeTalk())exitFreeTalk(true);
+ againOpen=true;renderRec();closeSwapMenu();
+ try{startFlow(false)}catch(e){}
 }
 function gexRemoveFromGarden(it){
  closeExprPop();
@@ -9251,7 +9360,7 @@ function gexRemoveFromGarden(it){
  });
 }
 function gexHarvestFlow(it){
- const slot=it.slot;
+ const slot=gexDisplaySlot(it);
  closeExprPop();
  gexThen(gxHarvestExpr(it.id),r=>{
   if(!r||!r.ok){
@@ -10092,7 +10201,8 @@ function syncSrVoice(){
 function renderStoryRing(){
  const btn=$('#storyRing'),av=$('#storyAv'),sub=$('#storySub');if(!btn||!av)return;
  const n=srCount(),done=n>0,lv=stageOf(carrotsTotal());
- av.innerHTML=myRabbit(lv,{still:true}); // v225: 홈 프로필 기본 토끼 = '1. 파스텔 하늘·구름'(옷 미착용 기본 상태)
+ av.innerHTML=myRabbit(lv,{still:true,eva:true}); // v225: 홈 프로필 기본 토끼 = '1. 파스텔 하늘·구름'(옷 미착용 기본 상태) · v230: 숨쉬기·눈깜빡임·탭 반응 두 레이어
+ evaArm(av);
  // v176 (#5689·#5700): Lv. 칩 대신 — 🔥 N일 연속 · 총 N회 (실제 연속·총 말하기 횟수)
  const statEl=$('#storyStat');
  if(statEl){const tot=sessions.filter(s=>s.takes&&s.takes.length).length,tEl=$('#storyTotal');if(tEl)tEl.textContent=`총 ${tot}회`;statEl.title=`총 ${tot}회 말했어`}
@@ -10109,6 +10219,7 @@ function renderStoryRing(){
  const cancel=()=>{if(tmr){clearTimeout(tmr);tmr=null}};
  btn.addEventListener('pointerdown',ev=>{
   if(ev.button!=null&&ev.button!==0)return;
+  evaTapStory();
   fired=false;cancel();
   tmr=setTimeout(()=>{tmr=null;fired=true;srGo()},450);
  });
@@ -10117,12 +10228,57 @@ function renderStoryRing(){
  btn.addEventListener('click',ev=>{
   ev.preventDefault();
   if(fired){fired=false;return}
+  if(ev.detail===0)evaTapStory(); // v230: 키보드(Enter/Space) 탭도 톡
   // v193: 홈 시리얼로그 링은 항상 시리얼로그로 — 오늘 올렸으면 내 오늘의 시리얼로그 보기(한 장 더), 아직이면 올리기 모달
   if(srToday())openSrView('me'); else srGo();
  });
  if(plus)plus.addEventListener('click',ev=>{ev.stopPropagation();srGo()});
  const pav=document.getElementById('pAv');if(pav){pav.tabIndex=0;pav.addEventListener('click',()=>{if(srToday())openSrView('me');else srGo()})}
 })();
+// ================= v230: 에바 토끼 — 숨쉬기 · 자연 눈 깜빡임(3.0~5.2초 랜덤, 20% 더블) · 탭 반응(톡 튀어오르기) =================
+const EVA_BLINK_MIN=3000,EVA_BLINK_MAX=5200,EVA_BLINK_MS=140,EVA_DBL_P=0.2,EVA_BOOP_MS=460;
+const evaTimers=new WeakMap();
+function evaArm(root){
+ if(!root)return;
+ const list=root.matches&&root.matches('.eva-pair')?[root]:[...root.querySelectorAll('.eva-pair')];
+ list.forEach(el=>{if(el._evaArmed)return;el._evaArmed=true;evaSchedule(el)});
+}
+function evaSchedule(el){
+ const prev=evaTimers.get(el);if(prev)clearTimeout(prev);
+ const arm=()=>{
+  if(!el.isConnected)return;
+  const t=setTimeout(()=>{
+   if(!el.isConnected)return;
+   evaBlink(el,()=>{
+    if(Math.random()<EVA_DBL_P)setTimeout(()=>{if(el.isConnected)evaBlink(el,arm)},110);
+    else arm();
+   });
+  },EVA_BLINK_MIN+Math.random()*(EVA_BLINK_MAX-EVA_BLINK_MIN));
+  evaTimers.set(el,t);
+ };
+ arm();
+}
+function evaBlink(el,done){
+ if(!el)return;el.classList.add('is-blink');
+ setTimeout(()=>{el.classList.remove('is-blink');if(done)done()},EVA_BLINK_MS);
+}
+function evaSpark(el){
+ const rv=el.closest('.rv');if(!rv)return;
+ rv.querySelectorAll('.eva-sp').forEach(x=>x.remove());
+ [['s1','✦'],['s2','✧']].forEach(([c,ch],i)=>{
+  const sp=mk('span','eva-sp '+c,ch);sp.setAttribute('aria-hidden','true');rv.append(sp);
+  setTimeout(()=>sp.remove(),820+i*90);
+ });
+}
+function evaBoop(el){
+ if(!el)return;
+ el.classList.remove('is-boop');void el.offsetWidth;
+ el.classList.add('is-boop');
+ try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+ evaSpark(el);
+ clearTimeout(el._boopT);el._boopT=setTimeout(()=>el.classList.remove('is-boop'),EVA_BOOP_MS);
+}
+function evaTapStory(){const av=document.getElementById('storyAv'),p=av&&av.querySelector('.eva-pair');if(p)evaBoop(p)}
 function renderSrEntry(){
  const b=$('#srEntry'); if(!b)return; const n=srCount(),day=srUploadedToday(),soon=srTodayAll()[0];
  b.textContent='';
@@ -12584,6 +12740,48 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     overflow:document.documentElement.scrollWidth-innerWidth
    };
   },
+  // v230 QA: 에바 토끼 숨쉬기·눈깜빡임·탭 반응 · 캘린더 홈 이동 · 당근밭 v2 · 밭에 심은 표현 · 써먹기 모드 시트 · WARM UP 칩 · 표현 카드 라디오
+  v230Eva(){
+   const read=sel=>{const rv=document.querySelector(sel);const pair=rv&&rv.querySelector('.eva-pair');if(!pair)return null;
+    const op=pair.querySelector('.eva-open'),bl=pair.querySelector('.eva-blink'),br=pair.querySelector('.eva-breathe');
+    const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
+    const cs=br?getComputedStyle(br):null,ocs=op?getComputedStyle(op):null;
+    return {pairCls:pair.className,rvCls:rv.className,openSrc:op?op.getAttribute('src'):null,blinkSrc:bl?bl.getAttribute('src'):null,openOk:!!(op&&op.complete&&op.naturalWidth>0),blinkOk:!!(bl&&bl.complete&&bl.naturalWidth>0),
+     pairBox:R(pair),openBox:R(op),blinkBox:R(bl),openFit:ocs?ocs.objectFit:null,openPos:ocs?ocs.objectPosition:null,
+     blinkOpacity:bl?getComputedStyle(bl).opacity:null,anim:cs?cs.animationName:null,animDur:cs?cs.animationDuration:null,origin:cs?cs.transformOrigin:null,transform:cs?cs.transform:null,
+     sparks:rv.querySelectorAll('.eva-sp').length,sparkSrc:(rv.querySelector('.eva-sp')||{textContent:''}).textContent}};
+   return {home:read('#storyAv'),my:read('#vMy .pav.big'),mySqart:!!document.querySelector('#vMy .pav.big.sqart'),reduce:matchMedia('(prefers-reduced-motion:reduce)').matches,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v230Blink(where='home'){const pair=document.querySelector((where==='my'?'#vMy .pav.big':'#storyAv')+' .eva-pair');if(pair)evaBlink(pair);return this.v230Eva()},
+  v230Boop(where='home'){const pair=document.querySelector((where==='my'?'#vMy .pav.big':'#storyAv')+' .eva-pair');if(pair)evaBoop(pair);return this.v230Eva()},
+  v230State(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1)}};
+   return {tab,homeHasCal:!!document.querySelector('#vToday #secGarden'),wordsHasCal:!!document.querySelector('#vWords #secGarden'),calCount:document.querySelectorAll('#secGarden').length,secCalLeft:!!$('#secCal'),
+    seg:[...document.querySelectorAll('#gseg button')].map(b=>({t:b.textContent.trim(),p:b.getAttribute('aria-pressed')})),
+    gcalLabel:t($('#gcalLabel')),gcalSum:t($('#gcalSum')),gcalCells:document.querySelectorAll('#gcalGrid .md').length,calHidden:$('#gcalView').hidden,listHidden:$('#glistView').hidden,listRows:document.querySelectorAll('#glist .grow').length,
+    planted:[...document.querySelectorAll('#gpList .gprow')].map(r=>({cls:r.className,badge:t(r.querySelector('.gpbadge')),text:t(r.querySelector('.gptx b')),ko:t(r.querySelector('.gptx span')),act:t(r.querySelector('.gpact')),slot:r.querySelector('.gpmain')?r.querySelector('.gpmain').dataset.slot:null})),
+    plants:[...document.querySelectorAll('#gexPlants .gexplant')].map(e=>({cls:e.className,x:e.style.left,y:e.style.top,z:e.style.zIndex,box:R(e)})),
+    pills:[...document.querySelectorAll('#gexPlants .gexhb')].map(e=>R(e)),order:GEX_ORDER,slots:GEX_SLOTS,
+    plot:R($('#gexPlot')),bg:!!(document.querySelector('#gexPlot .gexbg')&&document.querySelector('#gexPlot .gexbg').naturalWidth>0),bgNat:(document.querySelector('#gexPlot .gexbg')||{}).naturalWidth+'x'+(document.querySelector('#gexPlot .gexbg')||{}).naturalHeight,
+    sheetOpen:!!($('#gxUseDlg')&&$('#gxUseDlg').open),sheetOpts:[...document.querySelectorAll('#gxUseOpts .gxuseopt')].map(b=>({mode:b.dataset.mode,t:t(b.querySelector('b')),sub:t(b.querySelector('small')),tag:t(b.querySelector('.gxusetag')),cls:b.className})),
+    session:{open:$('#session')&&!$('#session').hidden,phase:typeof phase!=='undefined'?phase:null,target:cur&&cur.target?{en:cur.target.en,ko:cur.target.ko}:null,kind:cur?(cur.kind||null):null,q:cur?cur.q:null,c:cur?cur.c:null},
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v230Pop(slot){const tx=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;openExprPop(slot);const pop=$('#gexPop');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};return {open:!!pop&&!pop.hidden,text:tx(pop),box:R(pop),btns:[...pop.querySelectorAll('button')].map(b=>({cls:b.className,t:b.textContent.trim(),h:Math.round(b.getBoundingClientRect().height),fs:getComputedStyle(b).fontSize,color:getComputedStyle(b).color,bg:getComputedStyle(b).backgroundColor,border:getComputedStyle(b).borderTopWidth}))}},
+  v230UseOpen(slot){const it=gexDisplayMap().get(+slot);if(!it)return {ok:false};gexOpenUseSheet(it);return this.v230State()},
+  v230UsePick(k){gexUsePick(k);return this.v230State()},
+  v230CloseDlg(id){gexCloseDlg(id);return this.v230State()},
+  v230Warm(expr,ko){const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;const it=QS[st.today.qid]||{q:"What's your favorite way to spend a weekend?",c:'일상'};cur={mission:'',id:'v230-warm',date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:st.mode,takes:[],target:expr?{en:expr,ko:ko||''}:null};$('#miniBunny').innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'open'});renderTargetBanner();$('#sq').hidden=false;$('#sq').textContent=it.q;$('#sph').hidden=true;const S=$('#session');S.hidden=false;S.classList.add('thinking');document.body.style.overflow='hidden';$('#phase').textContent='WARM UP';$('#sHead').textContent='';$('#sHead').append(document.createTextNode('Plan your '),mk('em',null,'talk.'));showTrig("Let's",'Think!','think');clearTimeout(trigT);$('#sTrigger').classList.add('hold');phase='prep';kwOpen(true);
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1)}};
+   const tg=$('#sTarget'),hd=$('#sHead'),cs=e=>e?getComputedStyle(e):null;
+   return {targetBanner:t(tg),hidden:tg.hidden,tgtBox:R(tg),headBox:R(hd),gap:+(hd.getBoundingClientRect().top-tg.getBoundingClientRect().bottom).toFixed(1),bg:cs(tg).backgroundColor,radius:cs(tg).borderRadius,txtColor:cs(tg.querySelector('b')).color,lbColor:cs(tg.querySelector('.lb')).color,lbFs:cs(tg.querySelector('.lb')).fontSize,bFs:cs(tg.querySelector('b')).fontSize,koColor:cs(tg.querySelector('.ko')).color,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v230Card(){const r=document.querySelector('#wList .pcard h4 .cfsay');const hq=$('#hearQ');const d=e=>{if(!e)return null;const b=e.getBoundingClientRect(),c=getComputedStyle(e),rd=e.querySelector('.radio');return {w:Math.round(b.width),h:Math.round(b.height),cls:e.className,opacity:c.opacity,color:c.color,bg:c.backgroundColor,border:c.borderTopWidth+' '+c.borderTopColor,radius:c.borderRadius,shadow:c.boxShadow==='none'?null:'yes',radio:rd?{w:Math.round(rd.getBoundingClientRect().width),h:Math.round(rd.getBoundingClientRect().height),opacity:getComputedStyle(rd).opacity}:null}};
+   return {card:d(r),hearQ:d(hq),cards:document.querySelectorAll('#wList .pcard').length,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v230ResetPlant(){st.garden=null;delete st.garden;st.gardenImported=false;GX.loaded=false;gexApplyLocal();renderExprGarden();return this.v230State()},
+  v230SetStatus(slot,status){const it=(GX.active||[]).find(e=>e.slot===slot)||[...gexDisplayMap().values()].find(e=>e.slot===slot);if(!it)return null;const raw=gardenItems().find(e=>e.id===it.id);if(raw){raw.status=status;if(status==='used')raw.usedAt=Date.now();saveSt()}gexApplyLocal();renderExprGarden();return this.v230State()},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -17381,6 +17579,118 @@ button.gexchip:active{transform:scale(.96)}
  .gexplot{margin-top:22px}
  .gexpop{width:min(224px,84%)}
 }
+</style>
+<style>
+/* ==========================================================================
+   v230 (2026-12-25): 에바 토끼 숨쉬기·눈깜빡임·탭 반응 · [캘린더|목록] 홈 이동 · 쨍한 햇살 당근밭 v2 · 밭에 심은 표현 ·
+   표현 써먹기 모드 선택 시트 · WARM UP "오늘 써볼 표현" 칩 · 표현 카드 라디오 아이콘
+   ========================================================================== */
+/* 1) 에바 토끼 — open·blink 두 레이어(기존 단일 img 자리 그대로, 크롭·여백 0) */
+.rv-in .eva-pair{position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1/1;width:auto;transform:translateX(-50%);display:block;pointer-events:none}
+.rv-in .eva-breathe{position:absolute;inset:0;display:block;transform-origin:50% 92%;pointer-events:none}
+.rv-in .eva-pair img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block;transform:none;pointer-events:none;-webkit-user-drag:none}
+.rv-in .eva-pair .eva-open{opacity:1}
+.rv-in .eva-pair .eva-blink{opacity:0}
+.rv-in .eva-pair.is-blink .eva-blink,.rv-in .eva-pair.is-boop .eva-blink{opacity:1}
+#vMy .myprof .pav.big.sqart .rv-in .eva-pair{left:0;top:0;bottom:auto;width:100%;height:100%;aspect-ratio:auto;transform:none}
+#vMy .myprof .pav.big.sqart{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@keyframes evaBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022) translateY(-1px)}}
+@keyframes evaBoop{0%{transform:scale(1.08,.92)}35%{transform:scale(.95,1.09) translateY(-6px)}70%{transform:scale(1.02,.98)}100%{transform:scale(1,1)}}
+.storyav .rv .eva-breathe,.rv.still .eva-breathe{animation:evaBreathe 3.4s ease-in-out infinite!important;will-change:transform}
+.storyav .rv .eva-pair.is-boop .eva-breathe,.rv.still .eva-pair.is-boop .eva-breathe{animation:evaBoop .46s cubic-bezier(.34,1.56,.64,1) both!important}
+.eva-sp{position:absolute;z-index:6;font-style:normal;line-height:1;pointer-events:none;text-shadow:0 0 6px rgba(249,180,58,.85),0 1px 0 #fff}
+.storyav .rv .eva-sp,.rv.still .eva-sp{animation:evaSpark .74s ease-out forwards!important}
+.eva-sp.s1{left:82%;top:20%;font-size:15px;color:#C4F075}
+.eva-sp.s2{left:6%;top:36%;font-size:11px;color:#FFD43B}
+@keyframes evaSpark{0%{opacity:0;transform:translateY(5px) scale(.35) rotate(-25deg)}30%{opacity:1;transform:translateY(-3px) scale(1.18) rotate(8deg)}100%{opacity:0;transform:translateY(-15px) scale(.72) rotate(26deg)}}
+@media (prefers-reduced-motion:reduce){
+ .storyav .rv .eva-breathe,.rv.still .eva-breathe,.storyav .rv .eva-pair.is-boop .eva-breathe,.rv.still .eva-pair.is-boop .eva-breathe{animation:none!important}
+ .storyav .rv .eva-sp,.rv.still .eva-sp{animation:none!important;display:none}
+}
+
+/* 2) 홈으로 이동한 [캘린더 | 목록] (#secGarden) — 기존 홈 단순 달력(#secCal) 자리 */
+#secGarden.grec{margin:14px 0 4px}
+.sheet>#srEntry+#secGarden,.sheet>#secGarden+#srEntry,.sheet>#secGarden+#secDay,.sheet>#secDay+#secGarden{margin-top:14px!important}
+#vToday #secGarden .gcard{padding:12px 12px 14px}
+
+/* 3) 쨍한 햇살 당근밭 v2 — 나무 울타리 12칸(3×4) 정중앙 · used 맨 앞·최상단 z-index */
+.gexplot{aspect-ratio:900/502;margin:34px 0 6px}
+.gexplant{width:10.5%;z-index:1}
+.gexplant.gex-practiced{width:11.5%}
+.gexplant.gex-used{width:11%}
+.gexslot{width:15%;height:11%;clip-path:none;border-radius:8px}
+.gexslot.gex-empty:active{background:rgba(196,240,117,.42)}
+/* 수확! 알약은 다 자란 당근의 흙 밑동 앞쪽(맨 앞 z)에 — 뒤 식물 파츠와 겹치지 않는다 */
+.gexplant.gex-used .gexhb{top:auto;bottom:-4%;left:50%;transform:translate(-50%,50%);animation:gexPill 1.2s ease-in-out infinite}
+@keyframes gexPill{0%,100%{transform:translate(-50%,50%) scale(1)}50%{transform:translate(-50%,50%) scale(1.1)}}
+@media (max-width:379px){.gexplot{margin-top:30px}}
+
+/* 4) 밭에 심은 표현 (당근밭 탭 — 캘린더가 있던 자리) */
+.gplant{margin:0 0 16px;padding:12px;border:1px solid #E6E6E2;border-radius:22px;background:#fff;box-shadow:0 2px 10px rgba(17,24,39,.04)}
+.gphd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 8px}
+.gphd b{font-size:16px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.gphd small{font-size:11.5px;font-weight:600;color:#6A6A66;letter-spacing:-.01em}
+.gplist{display:flex;flex-direction:column;gap:7px}
+.gprow{display:flex;align-items:stretch;gap:6px}
+.gpmain{flex:1;min-width:0;display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 10px;border:1px solid #EFEFEC;border-radius:14px;background:#FAFAF8;text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.gpmain:active{transform:translateY(1px)}
+.gprow.gex-used .gpmain{background:#FFF8F1;border-color:#FFE0C8}
+.gpbadge{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1}
+.gpbadge.saved{background:#EAF6D6;color:#2f5a12}
+.gpbadge.practiced{background:#FFF0CC;color:#8a5500}
+.gpbadge.used{background:#FF7A2F;color:#fff;box-shadow:0 2px 6px rgba(255,122,47,.35)}
+.gptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gptx b{font-size:13.5px;font-weight:800;letter-spacing:-.015em;color:#111827;overflow-wrap:anywhere;line-height:1.25}
+.gptx span{font-size:11.5px;font-weight:600;color:#6A6A66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpact{flex:none;min-width:66px;padding:0 11px;border-radius:14px;border:1px solid #E6E6E2;background:#fff;color:#1E54FF;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.gpact:active{transform:translateY(1px)}
+.gpact.harv{border:0;background:linear-gradient(180deg,#FF8A3D,#FF6B24);color:#fff;box-shadow:0 3px 10px rgba(255,107,36,.35)}
+.gpempty{padding:10px 4px 4px;text-align:center}
+.gpempty b{display:block;font-size:14px;font-weight:800;color:#111827}
+.gpempty p{margin:6px 0 0;font-size:12.5px;font-weight:600;color:#6A6A66;line-height:1.5}
+
+/* 5) 슬롯 팝오버 위계 — [오늘 말하기에 써 보기]만 Primary, [밭에서 빼기]는 작고 차분한 슬림 링크 */
+.gexpbtn.ghost.gexdel{height:32px;min-height:32px;padding:0 6px;margin-top:2px;background:transparent;border:0;color:#8C8576;font-size:13px;font-weight:700;box-shadow:none}
+.gexpbtn.ghost.gexdel:active{background:#F4F4F2}
+
+/* 6) 표현 써먹기 모드 선택 시트 (#gxUseDlg) */
+.gxusedlg{width:min(420px,calc(100vw - 24px));padding:18px 16px 16px}
+.gxuseex{margin:6px 2px 12px;display:flex;align-items:baseline;gap:6px;min-width:0}
+.gxuseex b{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#111827;overflow-wrap:anywhere}
+.gxuseex span{font-size:12px;font-weight:600;color:#6A6A66}
+.gxuseopts{display:flex;flex-direction:column;gap:8px}
+.gxuseopt{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 12px;border:1.5px solid #E6E6E2;border-radius:16px;background:#fff;text-align:left;font-family:inherit}
+.gxuseopt.topic{border-color:#C9D4FF;background:#F5F7FF}
+.gxuseopt.seereal{border-color:#DFF0C0;background:#F7FCEB}
+.gxuseopt.off{background:#FAFAF8;border-color:#EFEFEC}
+.gxuseopt:active{transform:translateY(1px)}
+.gxuseic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid #E6E6E2;color:#1E54FF}
+.gxuseopt.seereal .gxuseic{color:#2f5a12}
+.gxuseic .tgi{width:20px;height:20px}
+.gxusetx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gxusetx b{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#111827;line-height:1.2}
+.gxusetx small{font-size:11.5px;font-weight:600;color:#6A6A66;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gxuseopt.off .gxusetx b,.gxuseopt.off .gxusetx small{color:#8C8576}
+.gxusetag{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#EAF6D6;color:#2f5a12;font-size:10.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.gxusetag.off{background:#EFEFEC;color:#8C8576}
+.gxuseopt.topic .gxusetag:not(.off){background:#1E54FF;color:#fff}
+#gxUseDlg:focus,#gDexDlg:focus,#gPouchDlg:focus{outline:none}
+#gxUseDlg .minibtn:focus{outline:none}
+#gxUseDlg .minibtn:focus-visible{outline:1.5px solid #1E54FF;outline-offset:1px}
+
+/* 7) WARM UP 상단 "오늘 써볼 표현" — Plan your talk.와 16px 여백 · 밝은 화이트 유리 칩 */
+#session .shl{margin-top:0}
+#session .tgt{margin:18px 2px 16px;padding:10px 14px 11px;border-radius:16px;background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.92);box-shadow:0 8px 22px rgba(9,26,92,.18);display:grid;gap:3px;text-align:left;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#session .tgt .lb{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;letter-spacing:.05em;color:#1E54FF;text-transform:none}
+#session .tgt .lb .tgi{width:13px;height:13px}
+#session .tgt b{font-size:16px;font-weight:800;color:#111827;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
+#session .tgt .ko{font-size:12px;font-weight:600;color:#6A6A66;line-height:1.35}
+
+/* 8) 표현 카드 라디오 아이콘 — 홈 Today's Topic 듣기 버튼과 같은 선명한 흰 원·잉크 아이콘(불투명도 1) */
+#vWords .pcard h4 .cfsay{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #E6E6E2;color:#111827;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+#vWords .pcard h4 .cfsay .radio{width:22px;height:19px;opacity:1}
+#vWords .pcard .pex .ib{border:1px solid #E6E6E2;background:#fff;color:#111827;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+#vWords .pcard .pex .ib .radio{width:20px;height:17px;opacity:1}
 </style>
 </body>
 </html>
