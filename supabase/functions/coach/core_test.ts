@@ -90,3 +90,18 @@ Deno.test('diff·문단·지시문 감싸기', () => {
   assertEquals(m.includes('TONE: Make it easier'), true);
   assertEquals(validate('translate', JSON.stringify({ translation: '' }), 'x'), null);
 });
+
+Deno.test('feedback: 심어 둔 표현을 원문에서 찾으면 usedExpressions로 알려 준다 · 감지 실패해도 교정은 그대로', async () => {
+  const seen: string[] = [];
+  const { deps } = mk({ markUsed: async (u, text) => { seen.push(u + '|' + text); return [{ id: 'e1', text: 'go to work' }]; } });
+  const j = await (await handle(req({ mode: 'feedback', originalText: "yesterday I go to work and I'm very boring" }), deps)).json();
+  assertEquals(j.usedExpressions, [{ id: 'e1', text: 'go to work' }]);
+  assertEquals(seen, ["u1|yesterday I go to work and I'm very boring"]);
+  const { deps: d2 } = mk({ markUsed: async () => { throw new Error('db down'); } });
+  const r2 = await handle(req({ mode: 'feedback', originalText: "yesterday I go to work and I'm very boring" }), d2);
+  const j2 = await r2.json();
+  assertEquals([r2.status, j2.ok, j2.usedExpressions], [200, true, []]);
+  const { deps: d3, log } = mk({ markUsed: async () => { log.push('mark'); return []; } });
+  await handle(req({ mode: 'translate', originalText: 'hello' }), d3);
+  assertEquals(log.includes('mark'), false);
+});

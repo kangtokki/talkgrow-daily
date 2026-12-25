@@ -16,6 +16,8 @@ export type Deps = {
   reserveLight(userId: string, day: string, mode: 'translate' | 'revise'): Promise<'ok' | 'limit' | 'busy'>;
   refundLight(userId: string, day: string, mode: 'translate' | 'revise'): Promise<void>;
   callAI(input: Input): Promise<string | null>;
+  // 당근밭: 원문에 심어 둔 표현(saved·practiced)이 들어 있으면 used로 올리고 그 목록을 돌려준다 (feedback 때만, 실패해도 교정은 그대로)
+  markUsed?(userId: string, text: string): Promise<{ id: string; text: string }[]>;
   now?(): Date;
 };
 
@@ -118,6 +120,10 @@ export async function handle(req: Request, deps: Deps, extraOrigins: string[] = 
     let result: Result | null = null;
     for (let t = 0; t < 2 && !result; t++) result = validate(mode, await deps.callAI(input), originalText);
     if (!result) { await refund(); return json(502, { reason: 'ai' }); }
+    if (mode === 'feedback' && deps.markUsed) {
+      const usedExpressions = await deps.markUsed(userId, originalText).catch(() => []);
+      return json(200, { ok: true, mode, ...(kind ? { kind } : {}), result, usedExpressions });
+    }
     return json(200, { ok: true, mode, ...(kind ? { kind } : {}), result });
   } catch (e) {
     await refund();

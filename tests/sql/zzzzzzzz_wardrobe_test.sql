@@ -8,7 +8,8 @@ insert into auth.users (id) values (:'f'), (:'p'), (:'o');
 insert into shop_items (item_id, kind, series, name, price, sort)
 select 'travel-' || g, 'set', 'travel', '여행지 ' || g, 20 + g, g from generate_series(1, 10) g
 union all select 'job-' || g, 'set', 'job', '직업 ' || g, 30 + g, 10 + g from generate_series(1, 15) g
-union all select 'bg-night', 'bg', 'etc', '밤 무대', 15, 30;
+union all select 'bg-night', 'bg', 'etc', '밤 무대', 15, 30
+on conflict (item_id) do nothing;
 set role authenticated; set request.jwt.claim.is_anonymous = 'false';
 
 -- 1) 시리얼로그 당근: 하루 첫 장만

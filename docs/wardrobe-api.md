@@ -27,6 +27,8 @@ create table user_items (            -- 보유
   primary key (user_id, item_id));
 ```
 
+상품 (2026-12-25 확정 가격): 기본 스튜디오 `default-studio` 0 · 여행지 `travel-01`~`travel-10` 각 10 · 직업 `job-01`~`job-15` 각 15. id·이름은 임시(Q10). 이름 바꾸기: `update shop_items set item_id = 'travel-paris', name = '파리' where item_id = 'travel-01';` (산 기록이 따라간다)
+
 상품 넣기 (운영자, SQL Editor):
 
 ```sql
@@ -39,6 +41,7 @@ on conflict (item_id) do update set name = excluded.name, price = excluded.price
 
 ## 규칙
 
+- **상점 잔액은 서버 장부만** 쓴다(은진님 확정, Q2). 착용은 1칸 통합 세트(Q4).
 - **당근 장부가 원본**이다. `profiles.carrots`는 트리거가 맞추는 읽기용 합계다. 구매는 장부에 `spend` 한 줄(−가격)과 `user_items` 한 줄을 한 트랜잭션에 쓴다. 두 번 눌러도(동시에) 한 번만 빠진다.
 - **시리얼로그 당근**: 하루 첫 장만 +1, 2~5번째 장은 0. 그날 장을 다 지우면 +1도 빠진다. 내 목소리 보너스 +1(하루 1번)은 그대로다.
 - **데일리 당근**: 지금과 같다(1분 +1, 60초 넘게 말한 2분 +2, 하루 한 줄).

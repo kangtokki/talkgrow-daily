@@ -68,13 +68,13 @@
     finally { clearTimeout(timer); }
     let j = null;
     try { j = await r.json(); } catch (e) {}
-    if (r.ok && j && j.result) return j.result;
+    if (r.ok && j && j.result) return Array.isArray(j.usedExpressions) ? Object.assign({}, j.result, { usedExpressions: j.usedExpressions }) : j.result;
     if (r.status === 401 && !retried) return ask(input, true);
     const reason = (j && j.reason) || (r.status === 429 ? 'limit' : r.status === 503 ? 'busy' : 'ai');
     throw fail(reason === 'bad_input' ? 'ai' : reason, { status: r.status });
   }
   // coach 함수 한 번 (docs/coach-api.md). mode: 'feedback' | 'translate' | 'revise'
-  //  TGAI.coach('feedback',  {originalText, question?, tone?})                     → {corrected, changes, diff, translation}   (AI 교정 1회 차감)
+  //  TGAI.coach('feedback',  {originalText, question?, tone?})                     → {corrected, changes, diff, translation, usedExpressions:[{id,text}]} (AI 교정 1회 차감 · 당근밭 표현 자동 used)
   //  TGAI.coach('translate', {originalText})                                       → {translation}                             (하루 30번)
   //  TGAI.coach('revise',    {originalText, correctedText, userRequest, tone?})    → {corrected, changes, diff, translation, note} (하루 10번)
   // 실패하면 {reason}을 던진다: limit busy ai offline timeout auth too_long request_too_long bad_input off
@@ -96,7 +96,7 @@
     finally { clearTimeout(timer); }
     let j = null;
     try { j = await r.json(); } catch (e) {}
-    if (r.ok && j && j.result) return j.result;
+    if (r.ok && j && j.result) return Array.isArray(j.usedExpressions) ? Object.assign({}, j.result, { usedExpressions: j.usedExpressions }) : j.result;
     if (r.status === 401 && !retried) return coach(mode, input, true);
     throw fail((j && j.reason) || (r.status === 429 ? 'limit' : r.status === 503 ? 'busy' : 'ai'), { status: r.status });
   }

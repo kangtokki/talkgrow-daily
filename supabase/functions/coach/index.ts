@@ -32,6 +32,11 @@ const deps: Deps = {
     if (error) throw error; return data as 'ok' | 'limit' | 'busy';
   },
   async refundLight(userId, day, mode) { await admin.rpc('coach_refund', { p_user: userId, p_day: day, p_kind: mode }); },
+  async markUsed(userId, text) {
+    const { data, error } = await admin.rpc('expr_mark_used', { p_user: userId, p_text: text });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
   callAI: (input) => callCoach(anthropic, MODEL, MAX_TOKENS, input),
 };
 

@@ -103,3 +103,8 @@ supabase functions deploy coach        # ANTHROPIC_API_KEY는 correct와 같은 
 
 API 키는 `supabase secrets`에만 둔다. 앱·GitHub·채팅에 붙이지 않는다.
 모델은 `AI_MODEL`(기본 `claude-haiku-5-5`). 요청 한 번 비용은 교정 한 번과 비슷하다(번역은 더 싸다).
+
+
+## 당근밭 자동 사용 (2026-12-25)
+
+`feedback` 응답에 `usedExpressions: [{id, text}]`가 붙는다. 원문(`originalText`)에 심어 둔 표현이 들어 있어서 이번에 `used`로 바뀐 것들이다(없으면 `[]`). `TGAI.coach('feedback', …)` 결과에도 같은 이름으로 붙는다. 자세한 것은 `docs/expressions-api.md`.

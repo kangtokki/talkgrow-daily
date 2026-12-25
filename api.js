@@ -15,7 +15,8 @@
   const KNOWN = ['sr_limit', 'closed', 'rest_limit', 'already_done', 'not_in_group', 'no_challenge', 'auth',
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
     'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own',
-    'free_limit', 'sr_too_long', 'sr_silent', 'pro_only', 'not_enough', 'not_in_shop', 'not_owned', 'owned'];
+    'free_limit', 'sr_too_long', 'sr_silent', 'pro_only', 'not_enough', 'not_in_shop', 'not_owned', 'owned',
+    'garden_full', 'duplicate', 'not_used', 'already_harvested', 'bad_status', 'bad_input'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -400,6 +401,21 @@
     equip: (itemId) => rpc('shop_equip', { p_item: String(itemId) }),
   };
 
+  // ── 표현 당근밭 (활성 12칸 · 수확한 표현은 평생 도감) ──
+  // 상태: saved → practiced(연습) → used(말하기·시리얼로그·AI 교정 원문에 나오면 서버가 자동으로) → harvested(수확, 🥕+1 · 하루 3개까지)
+  // expr.list() → {max:12, active:[{id,text,ko,source,status,slot,createdAt,practicedAt,usedAt,harvestedAt}], mastered:[…], harvestCarrotsToday, harvestCarrotCap}
+  // expr.add({text, ko, source:'topic'|'free'|'seereal'}) → 표현 1개   실패 reason: garden_full · duplicate · bad_input
+  // expr.remove(id) → {ok, slot}   saved·practiced만 (실패: bad_status · not_found)
+  // expr.markPracticed(id) → 표현 1개
+  // expr.harvest(id) → {ok, carrot:0|1, carrots, expression}   used일 때만 (실패: not_used · already_harvested · not_found)
+  const expr = {
+    list: () => rpcSafe('expr_list'),
+    add: ({ text, ko = null, source = 'topic' } = {}) => rpc('expr_add', { p_text: String(text || ''), p_ko: ko, p_source: source }),
+    remove: (id) => rpc('expr_remove', { p_id: id }),
+    markPracticed: (id) => rpc('expr_practice', { p_id: id }),
+    harvest: (id) => rpc('expr_harvest', { p_id: id }),
+  };
+
   // ── 주간 통계 (월~일) ──
   // stats.weekly(week?) → {weekStart, streakDays, lastTopicDate, weekDays:[bool×7], wordsThisWeek, longestSec, newExpressions, topicCounts:[7], freeCounts:[7], seerealCounts:[7]}
   // week: 그 주 아무 날짜 'YYYY-MM-DD' (없으면 이번 주)
@@ -409,7 +425,7 @@
 
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan, shop, stats,
+    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan, shop, stats, expr,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
     _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; }, sttReset() { sttDownUntil = 0; } },
   };
