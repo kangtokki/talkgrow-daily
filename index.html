@@ -9357,7 +9357,7 @@ function toggleWord(w,btn){
     renderExprGarden();if(tab==='words')renderWords(true);
     if(r.promotedExpression)gexPromoteToast(r.promotedExpression);
     else toast((qq?'씨앗 주머니에서 뺐어':'밭에서 뺐어')+' · '+text);
-   }else if(r&&r.reason==='bad_status')toast('이미 써먹은 표현이야 · 수확하면 마스터 도감에 평생 남아');
+   }else if(r&&r.reason==='bad_status')toast(target.status==='harvested'?'이미 수확한 표현이야 · 마스터 도감에 평생 남아':'이미 써먹은 표현이야 · 수확하면 마스터 도감에 평생 남아');
    else if(r&&r.reason==='not_found'){gexRefresh();toast('이미 밭에 없어')}
    paint();
    return (r&&r.ok)?'removed':'blocked';

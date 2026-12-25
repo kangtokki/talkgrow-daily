@@ -93,6 +93,7 @@ const r = await TGAPI.expr.importLocal(st.words); // → {already, imported, que
 - 씨앗 주머니 상한: **무료 5 / PRO 15** (`POUCH_CAP_FREE=5`, `POUCH_CAP_PRO=15`, `planPro()`로 판단).
 - `remove`·`harvest` 응답의 **`promotedExpression`**(주머니에서 가장 오래된 씨앗 1개 → 빈 칸 `saved`)이 오면 토스트 `주머니에서 "{text}" 씨앗이 밭에 쏙 심어졌어!`.
 - `harvested`는 개수 제한 없이 `mastered`(내 마스터 도감)에 **평생 보관**. 수확 당근은 하루 3개(`harvestCarrotsToday`/`harvestCarrotCap`) — 4개째부터 `carrot:0`, 도감 이동은 그대로.
+- 구 `garden_full` reason은 이제 서버가 던지지 않는다(밭이 차면 `expr_add`가 `queued`로 자동 전환) — UI가 받는 reason은 `pouch_full`·`duplicate`·`bad_input`뿐이다. `api.js` KNOWN 목록의 `garden_full`은 호환용으로 남아 있음.
 - 자동 used: 받아쓰기 저장(서버 트리거)·`TGAI` 응답 `usedExpressions`·앱 `harvestCheck`(로컬) 모두 **정확 매칭**(대소문자·문장부호·띄어쓰기 무시, 단어 경계). 활용형은 아직 안 잡는다(Q12).
 - 서버가 꺼져 있거나 비로그인(`TGAPI.ready()` false) → **같은 데이터 키**의 로컬 fallback(`st.garden.items` → `{active, queued, pouchUsed, pouchCap, mastered, harvestCarrotsToday, harvestCarrotCap}`)으로 같은 동작을 한다. 서버가 켜지면 `st.words`를 `expr.importLocal`로 한 번 이관한다.
 
