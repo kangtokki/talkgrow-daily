@@ -10267,8 +10267,7 @@ function openSrPlayer(id){
  const big=mk('button','srpbig');big.type='button';big.innerHTML=IC.play;big.setAttribute('aria-label','시리얼로그 30초 재생');hero.append(big);
  const prog=mk('div','srpprog');const pfill=mk('i');prog.append(pfill);hero.append(prog);
  const ptime=mk('span','srptime');hero.append(ptime);
- // v178: 말하는 동안 사진 위에 지금 단어가 라임으로 빛나는 라이브 자막
- const sub=mk('div','srpsub');sub.setAttribute('aria-hidden','true');hero.append(sub);
+ // v227: 사진 위 라이브 자막 오버레이 제거(사진을 깨끗하게) — 문장은 사진 아래 '오늘의 한 문장'에 그대로
  box.append(hero);
  // 오늘의 한 문장 — 핵심 표현 하이라이트 + 원문 보기 토글
  const quote=mk('div','srpquote');
@@ -10296,7 +10295,7 @@ function openSrPlayer(id){
  }
  // 하단 컨트롤 5버튼
  srpSyncPick=null;
- const ctl=srpCtl(c,big,pfill,ptime,sub);
+ const ctl=srpCtl(c,big,pfill,ptime,null);
  box.append(ctl);
  srpStopFn=ctl._stop;
  if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
@@ -16669,20 +16668,7 @@ dialog#srPlayer:focus{outline:none}
 #vFeed .shban .shq2{font-size:clamp(22px,calc(6.6vw - 1px),27px);font-weight:800;line-height:1.24;letter-spacing:-.022em}
 @media (min-width:720px){#vFeed .shban .shq2{font-size:27px}}
 
-/* 2) 상단 버튼·알약 한 단계 슬림 — 옷장 · 오늘 스터디 4/5 · 말하기 시작 · 피드 잠금 버튼 */
-.prof .homebar .fpill{min-height:36px;height:36px;padding:0 10px 0 11px;gap:5px;border-radius:999px}
-.prof .homebar .fpill b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;gap:5px}
-.prof .homebar .fpill .femo{width:16px;height:16px}
-.prof .homebar .fpill .femo .tgi{font-size:16px}
-.prof .homebar .fpill .fpnum{font-size:12px;font-weight:700;padding:1px 6px;border-radius:7px}
-.prof .homebar .fpill .fparw{font-size:15px}
-.prof .homebar .wardrobe{height:36px;min-width:54px;padding:0 12px;gap:1px;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
-.prof .homebar .wardrobe .war{font-size:14px;margin-top:-2px}
-@media (max-width:379px){
- .prof .homebar .fpill{padding:0 9px;gap:4px}
- .prof .homebar .fpill .fpnum{font-size:12px;padding:1px 6px}
- .prof .homebar .wardrobe{min-width:50px;padding:0 11px}
-}
+/* 2) 말하기 시작 · 피드 잠금 버튼 48px 슬림 (v227: 옷장 · 오늘 스터디 알약은 v225 크기로 원복 — 이 블록에서 뺌) */
 #secDay #start{min-height:48px;height:48px;padding:0 20px;font-size:15px;font-weight:600;letter-spacing:-.01em}
 #vFeed .shlockcap .btn{min-height:48px;height:48px;padding:0 18px;font-size:15px;font-weight:600;border-radius:999px}
 
@@ -16725,6 +16711,9 @@ dialog#srPlayer::backdrop{background:rgba(17,24,39,.36);-webkit-backdrop-filter:
 #vMy .myprof .pav.big.sqart .rv::before{display:none}
 #vMy .myprof .pav.big.sqart .rv-fig{left:0;top:0;bottom:0;height:100%;width:100%;aspect-ratio:auto;transform:none}
 #vMy .myprof .pav.big.sqart .rv-in img{left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:center;display:block}
+
+/* v227: 시리얼로그 뷰어 사진 위 라이브 자막 오버레이 제거 — 사진은 깨끗하게, 문장은 아래 '오늘의 한 문장'에만 (IMG_1082) */
+#srPlayer .srpsub{display:none!important}
 </style>
 </body>
 </html>
