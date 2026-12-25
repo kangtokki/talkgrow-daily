@@ -4931,6 +4931,8 @@ $('#nickForm')&&($('#nickForm').onsubmit=ev=>{ev.preventDefault();const i=$('#ni
 function renderMy(){
  const el=$('#myTop');el.textContent='';const e=econ(),k=streakInfo();
  const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true});
+ // v226: 기본 파스텔 하늘·구름 정사각 아트(장식 없음)면 크림 여백 없이 타일을 꽉 채우는 .sqart
+ {const avIm=av.querySelector('.rv-in>img');if(avIm&&/default-pastel-sky\.webp$/.test(avIm.getAttribute('src')||'')&&!av.querySelector('.rv-part,.rv-e'))av.classList.add('sqart')}
  const nm=mk('div','mpn');
  // v225: '나' 옆 연필 수정 버튼 제거 — 닉네임 변경은 마이 > 설정(#nickForm)에서만
  nm.append(mk('b',null,st.profile.name||'나'));
@@ -16656,6 +16658,73 @@ dialog#srPlayer:focus{outline:none}
 #vMy .myprof .bnr.myprof-bnr .bspot{font-size:9.5px}
 #vMy .myprof .bnr.myprof-bnr .bmotto{font-size:14px;max-width:92%}
 #vMy .myprof .mydeco{grid-row:4;margin-top:10px}
+
+/* ==========================================================================
+   v226 (2026-12-25): 타이포 원복 + 버튼·알약 슬림 + 시리얼로그 뷰어 라이트(Apple 미니멀) + 마이페이지 토끼 아바타 꽉 채우기
+   ========================================================================== */
+/* 1) 홈·피드 질문 타이포 원복 — v224의 크고 시원한 질문 (390 24.74px · 360 22.76px · weight 800 · lh 1.24/1.28) */
+#secDay .qcard .qtext{font-size:clamp(22px,calc(6.6vw - 1px),27px);font-weight:800;line-height:1.24;letter-spacing:-.022em}
+#secDay .qcard .qtext.long{font-size:clamp(19.5px,calc(5.9vw - 1px),24px);font-weight:800;line-height:1.28;letter-spacing:-.018em}
+@media (min-width:720px){#secDay .qcard .qtext{font-size:27px}#secDay .qcard .qtext.long{font-size:24px}}
+#vFeed .shban .shq2{font-size:clamp(22px,calc(6.6vw - 1px),27px);font-weight:800;line-height:1.24;letter-spacing:-.022em}
+@media (min-width:720px){#vFeed .shban .shq2{font-size:27px}}
+
+/* 2) 상단 버튼·알약 한 단계 슬림 — 옷장 · 오늘 스터디 4/5 · 말하기 시작 · 피드 잠금 버튼 */
+.prof .homebar .fpill{min-height:36px;height:36px;padding:0 10px 0 11px;gap:5px;border-radius:999px}
+.prof .homebar .fpill b{font-size:12.5px;font-weight:600;letter-spacing:-.01em;gap:5px}
+.prof .homebar .fpill .femo{width:16px;height:16px}
+.prof .homebar .fpill .femo .tgi{font-size:16px}
+.prof .homebar .fpill .fpnum{font-size:12px;font-weight:700;padding:1px 6px;border-radius:7px}
+.prof .homebar .fpill .fparw{font-size:15px}
+.prof .homebar .wardrobe{height:36px;min-width:54px;padding:0 12px;gap:1px;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.prof .homebar .wardrobe .war{font-size:14px;margin-top:-2px}
+@media (max-width:379px){
+ .prof .homebar .fpill{padding:0 9px;gap:4px}
+ .prof .homebar .fpill .fpnum{font-size:12px;padding:1px 6px}
+ .prof .homebar .wardrobe{min-width:50px;padding:0 11px}
+}
+#secDay #start{min-height:48px;height:48px;padding:0 20px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+#vFeed .shlockcap .btn{min-height:48px;height:48px;padding:0 18px;font-size:15px;font-weight:600;border-radius:999px}
+
+/* 3) 시리얼로그 뷰어(#srPlayer) — 2. Apple 미니멀 라이트 (#F6F6F4 캔버스 · #FFF 카드 · 1px #E6E6E2 · 코발트/라임 포인트) */
+dialog#srPlayer{background:#F6F6F4;color:#111827}
+dialog#srPlayer.vdlg{background:#F6F6F4}
+dialog#srPlayer::backdrop{background:rgba(17,24,39,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#srPlayer .srpw{background:#F6F6F4}
+#srPlayer .srpkick{color:#111827}
+#srPlayer .srpkick .srpnm{color:#111827}
+#srPlayer .srpkick .srpcat{color:#8C8576}
+#srPlayer .srplogo{background:#fff;border:1px solid #E6E6E2}
+#srPlayer .srpleft{color:#6A6A66}
+#srPlayer .srpleft .tgi{opacity:.85}
+#srPlayer .srpx{width:34px;height:34px;background:#FFFFFF;border:1px solid #E6E6E2!important;color:#111827;box-shadow:0 1px 3px rgba(17,24,39,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+#srPlayer .srphero{border-radius:24px;background:#EFEFEC;box-shadow:0 8px 24px rgba(17,24,39,.08)}
+#srPlayer .srpbig{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.8);color:#111827;box-shadow:0 8px 24px rgba(17,24,39,.18)}
+#srPlayer .srpbig.on{background:#C4F075;color:#111827;border-color:rgba(17,24,39,.12)}
+#srPlayer .srpprog{background:rgba(255,255,255,.45)}
+#srPlayer .srptime{color:rgba(255,255,255,.94);text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#srPlayer .srpqk{color:#1E54FF}
+#srPlayer .srpln{color:#111827}
+#srPlayer .srpln mark{background:#C4F075;color:#111827}
+#srPlayer .scripts .moret.origtt{color:#565048;background:#FFFFFF;border:1px solid #E6E6E2;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700}
+#srPlayer .scripts .fscript{color:#111827;background:#FFFFFF;border:1px solid #E6E6E2;border-radius:12px}
+#srPlayer .srpexrow{background:#FFFFFF;border:1px solid #E6E6E2;border-radius:16px;padding:10px 10px 10px 13px;box-shadow:0 1px 3px rgba(17,24,39,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+#srPlayer .srpexrow .et b{color:#111827}
+#srPlayer .srpexrow .et span{color:#6A6A66}
+#srPlayer .srpexrow .add{padding:7px 12px;border:1px solid transparent;border-radius:999px;background:#1E54FF;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 1px 3px rgba(30,84,255,.22)}
+#srPlayer .srpexrow .add.on{background:#C4F075;color:#111827;border-color:rgba(17,24,39,.10);box-shadow:0 1px 3px rgba(17,24,39,.06)}
+#srPlayer .srpctl{padding:16px 10px 8px}
+#srPlayer .srpbtn{color:#6A6A66}
+#srPlayer .srpbtn .ic{background:#EFEFEC;color:#111827;border:1px solid #E6E6E2}
+#srPlayer .srpbtn.on{color:#111827}
+#srPlayer .srpbtn.on .ic{background:#C4F075;color:#111827;border-color:rgba(17,24,39,.10)}
+
+/* 4) 마이페이지 토끼 아바타 — 크림 여백 없이 파스텔 하늘·구름 정사각 아트가 라운드 타일을 꽉 채움 */
+#vMy .myprof .pav.big{background:#DCEAF6;padding:0}
+#vMy .myprof .pav.big.sqart .rv{inset:0}
+#vMy .myprof .pav.big.sqart .rv::before{display:none}
+#vMy .myprof .pav.big.sqart .rv-fig{left:0;top:0;bottom:0;height:100%;width:100%;aspect-ratio:auto;transform:none}
+#vMy .myprof .pav.big.sqart .rv-in img{left:0;top:0;width:100%;height:100%;max-width:none;transform:none;object-fit:cover;object-position:center;display:block}
 </style>
 </body>
 </html>
