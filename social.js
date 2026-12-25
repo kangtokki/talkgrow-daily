@@ -310,8 +310,7 @@ window.SOCIAL_GUILDS = [
   meta: ['매일 1분', '오픽 질문', '정원 20명'],
   rules: [
    ['target', '매일 1분 인증', '오픽 질문 하나에 1분씩 답해요'],
-   ['mic', '표현 줍기', '답변에 쓴 표현을 단어장에 담아요'],
-   ['headphones', '길드 보이스룸', '나중에 출시 예정']
+   ['mic', '표현 줍기', '답변에 쓴 표현을 단어장에 담아요']
   ],
   cap: 20, members: ['yujin', 'dohyun', 'seoyeon']
  }
