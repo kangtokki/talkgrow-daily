@@ -408,12 +408,21 @@
   // expr.remove(id) → {ok, slot}   saved·practiced만 (실패: bad_status · not_found)
   // expr.markPracticed(id) → 표현 1개
   // expr.harvest(id) → {ok, carrot:0|1, carrots, expression}   used일 때만 (실패: not_used · already_harvested · not_found)
+  // expr.importLocal(st.words) → 기존 단어장 최근 12개 이관 (계정당 한 번)
   const expr = {
     list: () => rpcSafe('expr_list'),
     add: ({ text, ko = null, source = 'topic' } = {}) => rpc('expr_add', { p_text: String(text || ''), p_ko: ko, p_source: source }),
     remove: (id) => rpc('expr_remove', { p_id: id }),
     markPracticed: (id) => rpc('expr_practice', { p_id: id }),
     harvest: (id) => rpc('expr_harvest', { p_id: id }),
+    // 기존 단어장(st.words) 한 번 이관: 최근 담은 순으로 보내면 서버가 빈 칸만큼(최대 12) saved로 심는다. 계정당 한 번
+    // → {already, imported:[표현…], left:[{text,ko}] (칸이 모자라 못 들어간 것 · 앱 단어장엔 그대로), skipped}
+    importLocal(words) {
+      const list = Object.values(words || {}).filter((w) => w && typeof w.en === 'string' && w.en.trim())
+        .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, 200)
+        .map((w) => ({ text: w.en.trim().slice(0, 120), ko: typeof w.ko === 'string' ? w.ko.slice(0, 120) : null }));
+      return rpc('expr_import', { p_items: list });
+    },
   };
 
   // ── 주간 통계 (월~일) ──

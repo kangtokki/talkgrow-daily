@@ -1,7 +1,7 @@
 # 표현 당근밭
 
 마이그레이션: `supabase/migrations/20261230000000_expressions.sql` · 테스트: `tests/sql/zzzzzzzzz_expressions_test.sql`
-UI와 확인할 것: `docs/handoff/server-ui-qna.md` (Q11~Q13)
+확정(2026-12-25): 수확 당근 하루 3개 상한 유지, 정확 매칭으로 출시(활용형은 나중에 coach 규칙으로), 기존 단어장은 한 번 이관.
 
 ## 표
 
@@ -75,5 +75,15 @@ const fb = await TGAI.coach('feedback', { originalText }); // fb.usedExpressions
 - `expr.add()`, `expr.markPracticed()` → 표현 1개 (위 `active` 항목과 같은 모양)
 - `expr.remove()` → `{ "ok": true, "slot": 5 }`
 - `expr.harvest()` → `{ "ok": true, "carrot": 1, "carrots": 43, "expression": { …, "status": "harvested", "slot": null } }`
+
+### 기존 단어장 이관 (계정당 한 번)
+
+```js
+const r = await TGAPI.expr.importLocal(st.words); // 최근 담은 순으로 빈 칸만큼(최대 12) saved로 심는다
+// → { already:false, imported:[표현…], left:[{text, ko}], skipped:2 }
+// 두 번째부터는 { already:true, imported:[] } (수확·뽑은 표현이 되살아나지 않게)
+```
+
+`left`는 칸이 모자라 못 들어간 표현이다. 앱 단어장에는 그대로 남아 있으니 "N개는 단어장에 남겨 뒀어" 정도로 안내하면 된다. 중복이거나 빈 글자는 `skipped`로 센다. 마이그레이션은 `20261231000000_expr_import.sql`.
 
 주간 통계 `TGAPI.stats.weekly()`의 `newExpressions`는 이제 그 주에 당근밭에 심은 표현 수다. `harvestedThisWeek`(그 주에 수확한 수)도 새로 생겼다.

@@ -15,6 +15,7 @@
 | `supabase/migrations/20261226500000_match_blocks.sql` | 주간 랜덤 매칭에서 서로 차단한 사람을 다른 그룹으로 |
 | `supabase/migrations/20261226600000_consent_export.sql` | 약관·만 14세 동의 기록(`profiles.terms_ver`·`terms_at`·`age14`, `accept_terms()`, 사용자가 직접 못 바꿈), 내 데이터 내려받기 `my_export()` |
 | `terms.html` | 이용약관 초안 (무관용 UGC 조항, 만 14세, 신고·차단 24시간, 계정 삭제·내 데이터). 바꾸면 `auth.js` `TERMS_VER`도 올린다 → 로그인한 사람에게 다시 동의 화면 |
+| `supabase/migrations/20261231000000_expr_import.sql` | 기존 단어장 → 당근밭 한 번 이관 `expr_import()` (빈 칸만큼, 계정당 한 번) |
 | `supabase/migrations/20261230000000_expressions.sql` | 표현 당근밭(`expressions`, 활성 12칸·수확 도감, `expr_add/remove/practice/harvest/list`, 받아쓰기·coach 자동 used 판정, 수확 🥕 하루 3개), 옷장 상품 확정 가격, `my_export`에 아이템·표현. 정리는 `docs/expressions-api.md` |
 | `supabase/migrations/20261229000000_wardrobe.sql` | 옷장 상점(`shop_items`·`user_items`, 일일 진열 무료 6·PRO 12, `shop_buy`·`shop_equip`), `profiles.carrots`·`equipped_set`·`streak_days`, 시리얼로그 당근 하루 첫 장만, `my_week_stats()`. 정리는 `docs/wardrobe-api.md` |
 | `supabase/migrations/20261228000000_plans.sql` | 무료/PRO: `profiles` 요금제·사용량 칸(사용자 수정 불가), 자유 주제 주 1회·시리얼로그 3/5장·30초·무음 차단, `subscriptions`, `my_entitlements()`, 읽기용 뷰 `entries`. 정리는 `docs/plans-api.md` |

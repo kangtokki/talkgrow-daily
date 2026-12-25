@@ -80,3 +80,20 @@ select tg_assert((my_week_stats()->>'harvestedThisWeek')::int = 5, '이번 주 �
 select tg_assert(jsonb_array_length(my_export()->'expressions') > 0 and my_export() ? 'items' and my_export() ? 'dailyTalks', '내보내기에 표현·보유 아이템 포함 (기존 항목 유지)');
 reset role;
 select 'ALL EXPRESSION TESTS PASSED';
+
+-- 7) 기존 단어장 이관 (Q13): 빈 칸만큼 · 계정당 한 번
+\set c 'abab0003-0000-0000-0000-000000000000'
+reset role; insert into auth.users (id) values (:'c');
+set role authenticated; set request.jwt.claim.sub = :'c';
+select expr_add('already here') \gset x_
+select expr_import((select jsonb_agg(jsonb_build_object('text', 'old ' || g, 'ko', '옛 ' || g) order by g) from generate_series(1, 14) g)
+  || '[{"text":"Already Here!"},{"text":"  "}]'::jsonb) as imp \gset
+select tg_assert(jsonb_array_length(:'imp'::jsonb->'imported') = 11 and jsonb_array_length(:'imp'::jsonb->'left') = 3
+  and (:'imp'::jsonb->>'skipped')::int = 2, '빈 11칸만 심고 3개는 left · 중복·빈 글자는 skipped');
+select tg_assert((select bool_and(status = 'saved') from expressions where user_id = auth.uid()) and jsonb_array_length(expr_list()->'active') = 12, '이관한 표현은 saved · 12칸 꽉');
+select tg_assert(:'imp'::jsonb->'imported'->0->>'text' = 'old 1' and :'imp'::jsonb->'left'->0->>'text' = 'old 12', '보낸 순서(최근 순)대로 심는다');
+select expr_remove((select id from expressions where user_id = auth.uid() and text = 'old 1')) \gset y_
+select tg_assert((expr_import('[{"text":"again"}]'::jsonb)->>'already')::boolean
+  and not exists (select 1 from expressions where user_id = auth.uid() and text = 'again'), '두 번째 이관은 아무것도 안 한다 (계정당 한 번)');
+reset role;
+select 'ALL EXPR IMPORT TESTS PASSED';
