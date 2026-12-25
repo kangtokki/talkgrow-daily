@@ -141,7 +141,7 @@ const r = await TGAPI.expr.importLocal(st.words); // → {already, imported, que
 - 말하기·시리얼로그 받아쓰기가 서버에 저장될 때, 그리고 `TGAI.coach('feedback')` 때, 심어 둔 표현(saved·practiced)이 원문에 **단어 그대로** 들어 있으면 used가 된다(대소문자·문장부호 무시).
 - 활용형은 못 잡는다: `take a break` ↔ `took a break`. 앱에서 "비슷하게 말해도 인정"이 필요하면 알려 줘(동사 변화 몇 가지는 서버에서 더 잡을 수 있다).
 - feedback 응답에 `usedExpressions:[{id,text}]`가 오니, 피드백 화면에서 "🥕 수확할 수 있어!" 같은 알림을 바로 띄울 수 있다.
-- UI 답변: (은진님) 지금은 정확 매칭으로 출시. 활용형 인정은 나중에 coach 프롬프트 규칙으로 추가한다(서버 할 일).
+- UI 답변: (은진님) 지금은 정확 매칭으로 출시. 활용형 인정은 나중에 coach 프롬프트 규칙으로 추가한다(서버 할 일). → 2026-12-25 추가 완료: coach feedback에서 활용형 인정(AI 판정 + 서버 원형 검사), 응답 모양 그대로.
 
 ### Q13. 기존 단어장(`st.words`)을 당근밭으로 옮기나?
 - 상태: 반영함 (2026-12-25)

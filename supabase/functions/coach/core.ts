@@ -8,7 +8,7 @@ import { TONES } from './prompt.ts';
 
 export type Change = { from: string; to: string; why: string };
 export type Seg = { op: 'eq' | 'ins' | 'del'; text: string };
-export type Result = { corrected?: string; changes?: Change[]; diff?: Seg[]; translation: string; note?: string };
+export type Result = { corrected?: string; changes?: Change[]; diff?: Seg[]; translation: string; note?: string; used?: number[] }; // used: 서버 안에서만 (응답 전에 뺀다)
 export type Deps = {
   getUserId(token: string): Promise<string | null>;
   reserveAI(userId: string, day: string): Promise<Kind | 'limit' | 'busy'>;
@@ -16,8 +16,11 @@ export type Deps = {
   reserveLight(userId: string, day: string, mode: 'translate' | 'revise'): Promise<'ok' | 'limit' | 'busy'>;
   refundLight(userId: string, day: string, mode: 'translate' | 'revise'): Promise<void>;
   callAI(input: Input): Promise<string | null>;
-  // 당근밭: 원문에 심어 둔 표현(saved·practiced)이 들어 있으면 used로 올리고 그 목록을 돌려준다 (feedback 때만, 실패해도 교정은 그대로)
-  markUsed?(userId: string, text: string): Promise<{ id: string; text: string }[]>;
+  // 당근밭 (feedback 때만, 실패해도 교정은 그대로)
+  //  candidates: 밭에 심어 둔 표현(saved·practiced, 최대 12) — AI에 번호를 붙여 같이 보낸다
+  //  markUsed:   원문에 그대로 들어 있는 표현 + ids(AI가 활용형으로 쓴 것으로 판정하고 서버 검사도 통과한 것)를 used로 올리고 바뀐 목록을 돌려준다
+  candidates?(userId: string): Promise<{ id: string; text: string }[]>;
+  markUsed?(userId: string, text: string, ids?: string[]): Promise<{ id: string; text: string }[]>;
   now?(): Date;
 };
 
@@ -52,6 +55,46 @@ export function wordDiff(a: string, b: string): Seg[] {
 // 번역은 문단 하나: 번호·글머리표·줄바꿈을 지운다
 export const oneParagraph = (t: string) => t.replace(/^\s*(?:\d+[.)]|[-•*])\s+/gm, '').replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
 
+// ── 활용형 검사 (AI 판정을 한 번 더 거른다): 표현의 핵심 단어가 원형 기준으로 전부 원문에 있어야 인정 ──
+const STOP = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'and', 'or', 'i', 'you', 'he', 'she', 'it', 'we',
+  'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'its', 'our', 'their', 'one', "one's", 'someone', "someone's", 'something',
+  'sb', 'sth', 'this', 'that']);
+const IRR: Record<string, string> = {};
+for (const [base, forms] of Object.entries({
+  be: 'is am are was were been being', have: 'has had having', do: 'does did done doing', go: 'goes went gone going', take: 'took taken',
+  make: 'made', get: 'got gotten', come: 'came', see: 'saw seen', give: 'gave given', say: 'said says', think: 'thought', bring: 'brought',
+  buy: 'bought', catch: 'caught', feel: 'felt', keep: 'kept', leave: 'left', meet: 'met', run: 'ran', sit: 'sat', spend: 'spent', stand: 'stood',
+  tell: 'told', understand: 'understood', write: 'wrote written', eat: 'ate eaten', drink: 'drank drunk', fall: 'fell fallen', find: 'found',
+  forget: 'forgot forgotten', hear: 'heard', hold: 'held', know: 'knew known', lead: 'led', lose: 'lost', mean: 'meant', pay: 'paid',
+  send: 'sent', sleep: 'slept', speak: 'spoke spoken', teach: 'taught', win: 'won', wake: 'woke woken', wear: 'wore worn', begin: 'began begun',
+  become: 'became', break: 'broke broken', choose: 'chose chosen', drive: 'drove driven', fly: 'flew flown', grow: 'grew grown', hang: 'hung',
+  build: 'built', fight: 'fought', seek: 'sought', sell: 'sold', shoot: 'shot', show: 'shown', swim: 'swam swum', throw: 'threw thrown',
+  can: 'could', will: 'would', may: 'might', shall: 'should', not: "n't",
+})) for (const f of forms.split(' ')) IRR[f] = base;
+function stem(w: string): string {
+  if (IRR[w]) return IRR[w];
+  let s = w;
+  if (s.length > 4 && s.endsWith('ies')) s = s.slice(0, -3) + 'y';
+  else if (s.length > 4 && s.endsWith('ied')) s = s.slice(0, -3) + 'y';
+  else if (s.length > 4 && s.endsWith('ing')) s = s.slice(0, -3);
+  else if (s.length > 3 && s.endsWith('ed')) s = s.slice(0, -2);
+  else if (s.length > 3 && /(s|x|z|ch|sh)es$/.test(s)) s = s.slice(0, -2);
+  else if (s.length > 3 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1);
+  if (s.length > 3 && s !== w && /([b-df-hj-np-tv-z])\1$/.test(s)) s = s.slice(0, -1); // running → runn → run
+  return s;
+}
+const words = (t: string) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/n't\b/g, ' not').replace(/'(s|re|m|ve|ll|d)\b/g, '')
+  .match(/[a-z']+/g)?.map((w) => w.replace(/'/g, '')).filter(Boolean) || [];
+const same = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 2);
+export function usesExpression(expr: string, text: string): boolean {
+  const all = words(expr);
+  const core = all.filter((w) => !STOP.has(w));
+  const need = (core.length ? core : all).map(stem);
+  if (!need.length) return false;
+  const have = words(text).map(stem);
+  return need.every((n) => have.some((h) => same(n, h)));
+}
+
 export function validate(mode: Mode, raw: string | null, original: string): Result | null {
   if (!raw) return null;
   let j: any;
@@ -69,6 +112,7 @@ export function validate(mode: Mode, raw: string | null, original: string): Resu
     if (to && why) changes.push({ from, to, why });
   }
   const r: Result = { corrected, changes, diff: wordDiff(original, corrected), translation };
+  if (mode === 'feedback' && Array.isArray(j.usedExpressions)) r.used = j.usedExpressions.filter((n: unknown) => Number.isInteger(n)).slice(0, 12);
   if (mode === 'revise') r.note = s(j.note, 200) || '요청대로 고쳤어요';
   return r;
 }
@@ -114,14 +158,20 @@ export async function handle(req: Request, deps: Deps, extraOrigins: string[] = 
     if (r === 'limit') return json(429, { reason: 'limit' });
     if (r !== 'ok') return json(503, { reason: 'busy' });
   }
+  const cands = mode === 'feedback' && deps.candidates ? (await deps.candidates(userId).catch(() => [])).slice(0, 12) : [];
+  if (cands.length) input.expressions = cands.map((c) => c.text);
   const refund = () => (kind ? deps.refundAI(userId, day, kind) : deps.refundLight(userId, day, mode as 'translate' | 'revise')).catch(() => {});
 
   try {
     let result: Result | null = null;
     for (let t = 0; t < 2 && !result; t++) result = validate(mode, await deps.callAI(input), originalText);
     if (!result) { await refund(); return json(502, { reason: 'ai' }); }
+    const picked = result.used || [];
+    delete result.used;
     if (mode === 'feedback' && deps.markUsed) {
-      const usedExpressions = await deps.markUsed(userId, originalText).catch(() => []);
+      // AI가 고른 번호 중 실제 후보이고 서버 활용형 검사도 통과한 것만 (단어 하나만 겹치는 건 여기서 걸러진다)
+      const ids = [...new Set(picked)].map((n) => cands[n - 1]).filter((c) => c && usesExpression(c.text, originalText)).map((c) => c.id);
+      const usedExpressions = await deps.markUsed(userId, originalText, ids).catch(() => []);
       return json(200, { ok: true, mode, ...(kind ? { kind } : {}), result, usedExpressions });
     }
     return json(200, { ok: true, mode, ...(kind ? { kind } : {}), result });

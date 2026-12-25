@@ -43,7 +43,10 @@ create unique index expressions_active_text on expressions (user_id, tg_expr_nor
 - `seereal_logs` 받아쓰기가 저장될 때
 - `TGAI.coach('feedback')`를 부를 때. 응답의 `usedExpressions`에 이번에 바뀐 표현이 온다.
 
-활용형은 못 잡는다. 예를 들어 `take a break`를 심고 `took a break`라고 말하면 다른 표현으로 본다(Q12).
+**활용형 (coach feedback만, 2026-12-25 Q12).** 받아쓰기 저장 때 트리거는 정확히 같은 말만 잡는다. `TGAI.coach('feedback')` 때는 시제·인칭·조동사·단복수·-ing 활용형도 인정한다(`took a break` → `take a break`, `could use` → `can use`, `looking forward to` → `look forward to`).
+- 서버가 밭에 심긴 표현(saved·practiced, 최대 12개)에 번호를 붙여 AI에 같이 보낸다. AI가 원문에서 쓴 것의 번호를 돌려준다.
+- 서버가 한 번 더 거른다. 표현의 핵심 단어가 원형 기준으로 **전부** 원문에 있어야 인정한다(불규칙 동사·조동사 표 + 어미 처리, 관사·대명사는 빼고 비교). 그래서 뜻이 달라졌거나 단어 하나만 겹치는 것(`call it a day` ↔ `what a day`)은 제외된다.
+- DB 변경은 없다(coach 함수만 바뀜).
 
 앱이 표에 직접 쓰거나 used를 직접 붙일 수는 없다. 모든 쓰기는 아래 RPC로만 한다.
 

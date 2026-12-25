@@ -32,10 +32,23 @@ const deps: Deps = {
     if (error) throw error; return data as 'ok' | 'limit' | 'busy';
   },
   async refundLight(userId, day, mode) { await admin.rpc('coach_refund', { p_user: userId, p_day: day, p_kind: mode }); },
-  async markUsed(userId, text) {
-    const { data, error } = await admin.rpc('expr_mark_used', { p_user: userId, p_text: text });
+  async candidates(userId) {
+    const { data, error } = await admin.from('expressions').select('id,text').eq('user_id', userId)
+      .in('status', ['saved', 'practiced']).order('slot').limit(12);
     if (error) throw error;
-    return Array.isArray(data) ? data : [];
+    return data || [];
+  },
+  async markUsed(userId, text, ids = []) {
+    const { data, error } = await admin.rpc('expr_mark_used', { p_user: userId, p_text: text }); // 그대로 들어 있는 것
+    if (error) throw error;
+    const out: { id: string; text: string }[] = Array.isArray(data) ? data : [];
+    const rest = ids.filter((id) => !out.some((o) => o.id === id));
+    if (rest.length) { // AI + 서버 검사로 인정한 활용형
+      const r = await admin.from('expressions').update({ status: 'used', used_at: new Date().toISOString(), used_ref: 'coach' })
+        .eq('user_id', userId).in('id', rest).in('status', ['saved', 'practiced']).select('id,text');
+      if (!r.error && r.data) out.push(...r.data);
+    }
+    return out;
   },
   callAI: (input) => callCoach(anthropic, MODEL, MAX_TOKENS, input),
 };

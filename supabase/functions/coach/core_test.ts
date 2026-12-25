@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { handle, oneParagraph, validate, wordDiff, type Deps } from './core.ts';
+import { usesExpression, handle, oneParagraph, validate, wordDiff, type Deps } from './core.ts';
 import { Busy } from '../correct/core.ts';
 import { userMessage } from './prompt.ts';
 
@@ -104,4 +104,41 @@ Deno.test('feedback: 심어 둔 표현을 원문에서 찾으면 usedExpressions
   const { deps: d3, log } = mk({ markUsed: async () => { log.push('mark'); return []; } });
   await handle(req({ mode: 'translate', originalText: 'hello' }), d3);
   assertEquals(log.includes('mark'), false);
+});
+
+Deno.test('활용형 검사: 시제·인칭·조동사·단복수·-ing는 인정, 단어 하나만 겹치거나 뜻이 다르면 아님', () => {
+  const ok: [string, string][] = [
+    ['take a break', 'I took a break after lunch'],
+    ['take a break', 'we are taking breaks every hour'],
+    ['I can use', 'honestly I could use a coffee'],
+    ['look forward to', "I'm really looking forward to the weekend"],
+    ['make up my mind', 'she finally made up her mind'],
+    ['run into', 'I ran into my boss'],
+    ['give it a try', 'I gave it a try'],
+    ['take a break', 'Take a break.'],
+  ];
+  for (const [e, t] of ok) assertEquals(usesExpression(e, t), true, `${e} ← ${t}`);
+  const no: [string, string][] = [
+    ['take a break', 'I had a break'],
+    ['call it a day', 'what a day'],
+    ['look forward to', 'look at this'],
+    ['take a break', 'I had breakfast'],
+    ['run into', 'I ran to the station'],
+  ];
+  for (const [e, t] of no) assertEquals(usesExpression(e, t), false, `${e} ← ${t}`);
+});
+
+Deno.test('feedback: 심어 둔 표현을 AI에 번호로 보내고, AI가 고른 것 중 서버 검사를 통과한 것만 used', async () => {
+  const fb = JSON.stringify({ corrected: 'I took a break.', changes: [], translation: '쉬었어.', usedExpressions: [1, 2, 3, 9] });
+  let sent: unknown = null, marked: string[] = [];
+  const { deps } = mk({
+    candidates: async () => [{ id: 'e1', text: 'take a break' }, { id: 'e2', text: 'look forward to' }, { id: 'e3', text: 'call it a day' }],
+    callAI: async (i) => { sent = i.expressions; return fb; },
+    markUsed: async (_u, _t, ids = []) => { marked = ids; return ids.map((id) => ({ id, text: id })); },
+  });
+  const j = await (await handle(req({ mode: 'feedback', originalText: "I took a break and I'm looking forward to it, what a day" }), deps)).json();
+  assertEquals(sent, ['take a break', 'look forward to', 'call it a day']);
+  assertEquals(marked, ['e1', 'e2']); // 3번(call it a day)은 'day' 하나만 겹쳐서 제외, 9번은 없는 번호
+  assertEquals(j.usedExpressions.map((e: { id: string }) => e.id), ['e1', 'e2']);
+  assertEquals('used' in j.result, false);
 });

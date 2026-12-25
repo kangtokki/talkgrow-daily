@@ -108,3 +108,5 @@ API 키는 `supabase secrets`에만 둔다. 앱·GitHub·채팅에 붙이지 않
 ## 당근밭 자동 사용 (2026-12-25)
 
 `feedback` 응답에 `usedExpressions: [{id, text}]`가 붙는다. 원문(`originalText`)에 심어 둔 표현이 들어 있어서 이번에 `used`로 바뀐 것들이다(없으면 `[]`). `TGAI.coach('feedback', …)` 결과에도 같은 이름으로 붙는다. 자세한 것은 `docs/expressions-api.md`.
+
+활용형 인정(2026-12-25): feedback은 밭에 심긴 표현을 `<saved_expressions>`로 AI에 함께 보내고, AI가 고른 것 중 서버 활용형 검사(`usesExpression`)를 통과한 것만 used로 올린다. 응답 모양은 그대로(`usedExpressions: [{id, text}]`).
