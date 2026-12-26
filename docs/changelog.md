@@ -1369,3 +1369,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - 저장소 테스트: 로컬 `tests/smoke.html` 자체 집계 **콘솔 오류 0개** `errors: []`, `tests/nocert-test.html` **PASS 15 / 15**. 라이브 `tests/smoke.html` 콘솔 오류 0개, `tests/nocert-test.html` 1회차 기존 간헐 실패 1건(`빈 받아쓰기 → 저장 안 함`) 뒤 재실행 **PASS 15 / 15**.
 - `sw.js` `VERSION = 'tgdaily-v238'`.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-26, 앱 커밋 `fb95bca`; GitHub Pages build `built`(`fb95bca`), 라이브 `sw.js` `tgdaily-v238`): 로컬과 동일 결과(0px 표·명암비·게이트 3종·오류 0·가로 넘침 0). 스크린샷(라이브, 1170×2532): `downloads/talkgrow-v93-home-hint-tight.png`(홈 — 안내가 버튼에 4px로 붙음) · `downloads/talkgrow-v93-warmup-locked.png`(WARM UP) · `downloads/talkgrow-v93-onair-locked.png`(ON AIR) · `downloads/talkgrow-v93-min-1min-modal.png`(30단어·20초 모달).
+
+## v239 (2026-12-26, QA 루프 — 용어·톤 통일 · QA 훅)
+
+- **용어 통일 (docs/qa-inbox.md Q-001·Q-006·Q-007)**: 홈 오늘 완료 카드 `오늘의 토픽 완료` → `Today's Topic 완료`(제목·aria-label) · 같은 질문 배너·알림함 `표현을 담고 바로 말해 봐` → `표현을 심고 바로 말해 봐` · 전원 퀘스트 토스트 `오늘 인증한 사람에게 당근 +2를 드렸어요` → `오늘 인증한 사람 모두 🥕 +2`(3곳), 보상 칩 `전원 퀘스트 달성 · 🥕 +2`.
+- **`?debug=1` `tgDebug.finishQa({…, sec})`**: 경과 초를 받는다(기본 5초 그대로). v238 2조건 인증 게이트(1분 AND 25단어) 뒤로 `tools/qa-walk.mjs`가 `sec:65`로 내 말 확인·피드백 흐름까지 가도록. 워크에 `17-cert-gate`(30단어·20초 → 2조건 모달) 단계 추가.
+- `sw.js` `VERSION = 'tgdaily-v239'`.

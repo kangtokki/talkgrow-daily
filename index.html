@@ -682,8 +682,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="dayv" id="recDay"></div>
  </section>
  <!-- v232: 완료 후 2층 구조 — 1층 오늘의 토픽 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드 -->
- <section class="tdone" id="todayDone" hidden aria-label="오늘의 토픽 완료">
-  <div class="tdh"><span class="tdchk" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span><b class="tdttl">오늘의 토픽 완료</b></div>
+ <section class="tdone" id="todayDone" hidden aria-label="Today's Topic 완료">
+  <div class="tdh"><span class="tdchk" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span><b class="tdttl">Today's Topic 완료</b></div>
   <p class="tdq" id="tdQ" hidden></p>
   <div class="tdbtns">
    <button class="tdb corr" id="tdCorr" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg><span>교정본</span></button>
@@ -3990,7 +3990,7 @@ function renderHome(){
 
  guardStreak();const got=claimRewards();
  // v142: 전원 퀘스트 🥕 +2 — 피드 보드가 없어져도 홈을 그릴 때 자동으로 확인·지급한다
- if(questState().meWin&&grantQuest()){got.push('전원 퀘스트 달성 · 당근 +2');setTimeout(()=>toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요'),450)}
+ if(questState().meWin&&grantQuest()){got.push('전원 퀘스트 달성 · 🥕 +2');setTimeout(()=>toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2'),450)}
  // 이 버전을 처음 연 사람: 지난 기록으로 이미 넘은 마일스톤 보상을 한 번에 주고 카드로 보여 준다 (수정 요청 04 11.9)
  if(loaded&&!st.longInit){st.longInit=true;const e0=econ();[14,50,200].forEach(r=>{if(e0.mile[r])got.push(`${r}일 연속 · 당근 +${MILE_CARROT[r]}`)});saveSt();if(got.length)pastGot=got}
  if(got.length)got.forEach(addNote);
@@ -4130,7 +4130,7 @@ function liveNotifs(){
  }
  // 2) 같은 질문 멤버 답변
  let ansN=0;try{ansN=sameQuestionData(currentQuestion()).list.length}catch(e){}
- if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 오늘 질문에 답변을 올렸어`,s:'표현을 담고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
+ if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 오늘 질문에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
  // 3) 오늘 스터디 현황
  if(q.total>0){
   const left=q.total-q.done.length;
@@ -4595,7 +4595,7 @@ function renderCheckin(){
  squadNodes(q,null).forEach(el=>card.append(el));
  card.append(ticketEl());
  box.append(card);
- if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
+ if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2');
 }
 // v95: 홈 상단 필을 누르면 피드로 가지 않고 그 자리에서 5명 인증 보드가 펼쳐진다 (다시 누르면 접힘)
 let homeChkOpen=false;
@@ -4629,7 +4629,7 @@ function renderHomeChk(){
  card.append(ticketEl());
  card.append(challengeReserveRow());
  box.append(card);
- if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람에게 당근 +2를 드렸어요');
+ if(q.meWin&&grantQuest())toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2');
 }
 // 피드 카드: 내 스터디 방 = 팔로우한 친구 + 내가 공유한 기록, 전체 피드 = 모두 (v81)
 function feedItems(){
@@ -11533,7 +11533,7 @@ function renderSharedList(box,inline){
  b.append(top,mk('span','shkick',isToday?"Today's Topic":"That Day's Topic"),mk('p','shq2',sq.q));
  if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
- if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 담고 바로 말해 봐!`));
+ if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));
  else if(!locked)sub.append(mk('p',null,isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));
  if(sub.childNodes.length)b.append(sub);box.append(b);
  if(locked){
@@ -11944,7 +11944,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   // v140 QA: 15단어 미만·빈 발화·정상 발화를 실제 finish() 흐름으로 돌려 화면 결과를 돌려준다
   async finishQa(o){
    o=o||{};const sleep=ms=>new Promise(r=>setTimeout(r,ms));const kind=o.kind||'daily',fin=o.fin||[];
-   phase='rec';finals=fin.map(String);interim='';heardVoice=true;chunks=[];dur=kind==='seereal'?30:(o.mode||60);t0=performance.now()-5000;
+   phase='rec';finals=fin.map(String);interim='';heardVoice=true;chunks=[];dur=kind==='seereal'?30:(o.mode||60);t0=performance.now()-(+o.sec||5)*1000;
    const it=QS[st.today.qid]||{q:'QA question',c:'Daily Life'};
    cur=kind==='seereal'?{mission:'',id:o.id||('qa-sr-'+Date.now()),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:new Blob(['x'],{type:'image/webp'}),srSrc:'live',srVoice:'ai',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간 30초',mode:30,takes:[],target:null}
     :{mission:'',id:o.id||('qa-d-'+Date.now()),date:todayKey(),ts:Date.now(),qid:st.today.qid,c:it.c,q:it.q,mode:o.mode||60,takes:[],target:null};

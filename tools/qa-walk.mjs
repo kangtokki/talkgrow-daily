@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';mkdirSync(OUT,{recursive:true});
 const W=+process.argv[2]||390,H=+process.argv[3]||844;
 const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
 const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,permissions:['microphone']});
-const p=await ctx.newPage();const errs=[];
+let p=await ctx.newPage();const errs=[];
 p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|jsdelivr|Failed to load resource/.test(m.text()))errs.push(m.text().slice(0,200))});
 p.on('pageerror',e=>errs.push('PAGEERR '+String(e).slice(0,200)));
 const log=[];const sleep=ms=>p.waitForTimeout(ms);
@@ -27,7 +27,7 @@ await p.evaluate(()=>scrollTo(0,500));await sleep(400);await shot('03-home-scrol
 await p.click('#start');await sleep(2500);await shot('04-warmup');
 await sleep(10500);await shot('05-onair');
 const fin=['Last weekend I went hiking with my friends near the city and it was really fun because the weather was perfect and we ate kimbap on top of the mountain'];
-const r1=await p.evaluate(f=>tgDebug.finishQa({fin:f,mode:60}),fin).catch(e=>String(e));
+const r1=await p.evaluate(f=>tgDebug.finishQa({fin:f,mode:60,sec:65}),fin).catch(e=>String(e));
 await sleep(800);await shot('06-review',{finishQa:typeof r1==='object'?{reviewVisible:r1.reviewVisible,revWords:r1.revWords,doneToday:r1.doneToday}:r1});
 const fb=p.getByRole('button',{name:/피드백 받기/}).first();
 if(await fb.count()){await fb.click();await sleep(4500);}
@@ -45,5 +45,12 @@ await p.evaluate(()=>tgDebug.qaSeeReal&&tgDebug.qaSeeReal());await sleep(1200);a
 for(const [t,n] of [['#words','13-garden'],['#feed','14-feed'],['#my','15-my']]){await p.evaluate(h=>{location.hash=h},t);await sleep(1500);await shot(n);
   await p.evaluate(()=>scrollTo(0,document.body.scrollHeight*0.45));await sleep(500);await shot(n+'-mid');await p.evaluate(()=>scrollTo(0,0));}
 await p.evaluate(()=>{location.hash='#my/shop'});await sleep(1500);await shot('16-shop');
+// v238: 1분 AND 25단어 2조건 인증 모달 (30단어·20초 → 끝내기)
+{const c2=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,permissions:['microphone']});const q=await c2.newPage();
+q.on('pageerror',e=>errs.push('PAGEERR '+String(e).slice(0,200)));
+await q.goto(BASE+'?debug=1#home');await sleep(2000);
+await q.click('#start');await sleep(12500);
+const cg=await q.evaluate(f=>tgDebug.testFinish(f,true,'qa-cert',20).then(r=>({wordCutOpen:r.wordCutOpen,wordCutText:r.wordCutText,certT:r.certT,certW:r.certW,btn:r.wordCutBtn})),fin).catch(e=>String(e));
+await sleep(600);const pp=p;p=q;await shot('17-cert-gate',{certGate:cg});p=pp;await c2.close();}
 console.log(JSON.stringify({W,log},null,0));
 await b.close();
