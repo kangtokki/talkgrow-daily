@@ -1341,3 +1341,31 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - 저장소 테스트: 로컬 `tests/smoke.html` 자체 집계 **콘솔 오류 0개** `errors: []`, `tests/nocert-test.html` **PASS 11 / 11**. 라이브 `tests/smoke.html` 콘솔 오류 0개, `tests/nocert-test.html` 1·2회차 기존 간헐 실패 `빈 받아쓰기 → 저장 안 함` 1건 뒤 3회차 **PASS 11 / 11**.
 - `sw.js` `VERSION = 'tgdaily-v237'`.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-26, 앱 커밋 `763b7e3`; GitHub Pages build `built`(`763b7e3`), 라이브 `sw.js` `tgdaily-v237`): 로컬과 동일 결과(위 12/17 시드·엣지·목록 보기 전 항목 통과, 오류 0·가로 넘침 0). 스크린샷(라이브, 1170×2532): `downloads/talkgrow-v92-grouped-list.png`(홈 캘린더 `12월 17일 (목) 주제 2개 · 4회 기록` — `Today's Topic` 카드에 `3회 시도` 배지 1장 + `시리얼로그` 카드 1장, 4장 → 2장) · `downloads/talkgrow-v92-attempt-switcher.png`(카드 탭 → 상세 상단 회차 칩 `1차/교정완료` · `2차/12:30`(선택) · `3차/녹음만`, `1차 16 → 2차 20 (+4단어)` 성장 기록).
+
+## v238 (2026-12-26, 은진님 실기기 캡처 IMG_1212·1213·1214·1215 — 웜업↔온에어 0px 고정 슬롯 · 키커 필·질문 카드 강조 · 1분 AND 25단어 2조건 인증)
+
+- **요청**: ① 홈 카드 `"10초 생각한 뒤 자동으로 녹음돼"` 안내를 `말하기 시작` 버튼에 바짝 붙여 올리기(IMG_1215) ② `WARM UP`(IMG_1212) ↔ `ON AIR`(IMG_1213) 배치를 완전히 동일하게(배지·`Plan your talk.`/`Talk it out.`·질문·토끼·타이머·주요 버튼) + "불만 켜지는" 전환 ③ `Plan your talk.`/`Talk it out.`과 질문을 계산해서 강조 ④ 데일리 인증은 **최소 1분 AND 최소 25단어** 둘 다 충족해야 — 25단어를 넘어도 1분 전에 `끝내기`를 누르면 IMG_1214 스타일 체크 모달로 안내(IMG_1214).
+- **고정 슬롯 골격 (`#session` 재구성)**: `#sHead`·`#sMode`·`#sq`·`#sph`를 `.sTop` 슬롯(높이 146px · 390 / 134px · 360 — 키커 28 + 질문 카드 2~3줄 106.7 = 142.7 이내, 내용은 슬롯 안 가운데 정렬)으로 묶고, `#kwBox`·`#kwStrip`·`#hintMemo`·`#sNudge`·`#extBtn`는 하단 `.sact > .sAbove`(버튼 위에서 column-reverse로 쌓임)로 옮겼다. `#sBtn`·`#shint`·`#hintBtn`은 `#session` 하단 고정(`bottom: env + 80px` / `53px`, 360: `46px` / `20px`), 토끼 무대 `--rw/--rh`는 210/345(390) · 178/292(360)로 맞춰 키워드 상자가 절대 밀지 않는다. 사진(#sph) 화면은 `:has(#sph:not([hidden]))`로 슬롯을 자동 높이로 되돌리고 기존 90px 타이머 배치를 유지. 표현 목표 배지(`.tgt`)가 뜨면 컴팩트 1줄 + 토끼 무대만 줄여(186/306) 겹침 0.
+- **0px 실측 (`getBoundingClientRect`, prefers-reduced-motion으로 애니메이션 고정, 로컬·라이브 동일)** — WARM UP → ON AIR `top` 차이:
+  - 390×844: 배지 `#phase` 17.75→17.75 (**0.0**) · 키커 `#sHead` 78.61→78.61 (**0.0**) · 질문 `#sq` 114.61→114.61 (**0.0**, 높이 76.78) · 토끼 `#evaBun`/`#tFig` 212→212 (**0.0**, 345.09×210 / 367) · 타이머 `#tPill` 515.25→515.25 (**0.0**, 68) · 버튼 `#sBtn` 706→706 (**0.0**, 58) · 힌트 `#shint` 772→772 (**0.0**).
+  - 360×740: 배지 11.75 · 키커 56.55 · 질문 90.55(높이 98.89) · 토끼 194 · 타이머 450.66 · 버튼 636 · 힌트 701 — 전부 **차이 0.0px**.
+  - 키워드 상자(596–696 / 526–626)는 타이머(끝 583.25 / 516.66)와 겹침 0. 사진 프롬프트·표현 목표 배지 화면도 겹침 0·스크롤 0.
+- **키커 필 + 질문 카드 + ON AIR 점등 (WCAG 상대휘도 계산)**:
+  - `Plan your talk.` = 흰 필 `#FFFFFF` + 잉크 `#111827` **17.74:1** (AAA), `talk.` `#1440D8` **7.62:1** (AAA). `Talk it out.` = 라임 필 `#C4F075` + 잉크 **13.57:1**, `out.` 흰 칩 + 잉크 **17.74:1**.
+  - 질문 `#sq` = 흰 카드(radius 18, 23px/1.3·800, 자간 −.02em, 2~3줄 중앙 정렬) + 잉크 **17.74:1** (AAA). (기존 파란 바탕 위 흰 글씨 5.57:1 → 카드로 강화)
+  - `ON AIR` = 배지 `#C4F075`+잉크 13.57:1 라임 글로우 펄스(`livePulse`), 키커 필 라임 점등, 바탕 라임 방사형 글로우(`airGlow`), 단어 링·파형 그대로. WARM UP 배지 잉크 `#111827`+흰 글씨 17.74:1.
+- **2조건 인증 게이트 (`CERT_SEC=60` · `WORD_TARGET=25`)**: `finish()` 맨 앞 `certGatePass()` — 데일리는 `단어 ≥ 25 AND 경과 ≥ 60초` 둘 다여야 통과, 아니면 녹음을 일시정지(min1pause)하고 2조건 모달(`#wordCutDlg`)을 띄운다.
+  - 제목: 둘 다 부족 `조금만 더! / 최소 1분 & 25단어 채워야 오늘 인증이 돼` · 단어만 충족 `25단어는 넘었어! / 1분까지만 더 말해 보자` · 시간만 충족 `거의 다 왔어! / 25단어를 채워야 오늘 인증이 돼`.
+  - 두 진행 막대: `⏱ 말한 시간 0:20 / 1:00` (+ `40초 남았어` / `1분 달성 ✓`), `💬 말한 단어 30 / 25단어` (+ `25단어 이상 말했어 ✓` / 남은 단어 수). 충족 행은 라임 막대·✓·연두 카드.
+  - 버튼 `[계속 말하기]`(파란 메인, `certResume()` — 같은 녹음 이어가기, 시간만 이미 1분 넘었으면 2분 연장으로 이어감) / `[그만두기]`(밑줄 링크, 세션 종료). 기존 `0단어`·`25단어 미만` 안내도 같은 2조건 모달로 통일.
+  - 1:00 도달 자동 모달(`min1Dlg`)에서 `오늘은 여기까지` → `finish()` → 단어가 25 미만이면 위 모달(시간 충족)로 이어진다.
+- **홈 카드**: `#secDay .qside{gap:4px}` · `#startNote{margin-top:0}` · `#shqChip{margin-top:12px}` — 버튼↔안내 16px → **4px**, 안내↔구분선 2px → **12px**.
+- **`?debug=1` QA**: `tgDebug.testFinish(fin, heard, id, sec=5)`(경과 초 인자 추가), `v199WordCutState()`가 `certT/certW/certOkT/certOkW/fillT/fillW` 반환, `testRetry()`가 이어 말하기 결과(`restartCalls/phase/wordCutOpen`) 반환. `tests/nocert-test.html`을 v238 규칙(15개 검사)으로 갱신.
+- **검증 (로컬 · 라이브 Playwright Chromium 390×844 · 360×740 DSF3, `?debug=1`, 스크립트 `scratch/v238/qa.py` · `run_tests.py` · `probe.py` · `probe_tgt.py` · `probe_sph.py`)**:
+  - ① 0단어·10초: 모달 `조금만 더! 최소 1분 & 25단어 채워야 오늘 인증이 돼` · `0:10 / 1:00` · `0 / 25단어` · 저장 0 → `[계속 말하기]` 0:11 이어 녹음.
+  - ② 30단어·20초: 모달 `25단어는 넘었어! 1분까지만 더 말해 보자` · `0:20 / 1:00`(33%, 40초 남았어) · `30 / 25단어`(100%, ✓) · 저장 0 → `[계속 말하기]` 0:21 이어 녹음.
+  - ③ 30단어·62초: 1:00 자동 모달 → `오늘은 여기까지` → 받아쓰기 확인(`#review`) 열림(30단어) = 인증 통과. ④ 10단어·62초: `거의 다 왔어!` 모달(시간 ✓·단어 10/25) → 계속 말하기 → `2분 완주 🥕2 · 연장됨` 1:03 이어 녹음.
+  - 오류·넘침: 로컬·라이브 콘솔·페이지·HTTP 오류 **0**, 가로 넘침 **0** (390·360, 홈·WARM UP·ON AIR·모달·사진).
+  - 저장소 테스트: 로컬 `tests/smoke.html` 자체 집계 **콘솔 오류 0개** `errors: []`, `tests/nocert-test.html` **PASS 15 / 15**. 라이브 `tests/smoke.html` 콘솔 오류 0개, `tests/nocert-test.html` 1회차 기존 간헐 실패 1건(`빈 받아쓰기 → 저장 안 함`) 뒤 재실행 **PASS 15 / 15**.
+- `sw.js` `VERSION = 'tgdaily-v238'`.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-26, 앱 커밋 `fb95bca`; GitHub Pages build `built`(`fb95bca`), 라이브 `sw.js` `tgdaily-v238`): 로컬과 동일 결과(0px 표·명암비·게이트 3종·오류 0·가로 넘침 0). 스크린샷(라이브, 1170×2532): `downloads/talkgrow-v93-home-hint-tight.png`(홈 — 안내가 버튼에 4px로 붙음) · `downloads/talkgrow-v93-warmup-locked.png`(WARM UP) · `downloads/talkgrow-v93-onair-locked.png`(ON AIR) · `downloads/talkgrow-v93-min-1min-modal.png`(30단어·20초 모달).
