@@ -1370,8 +1370,23 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - `sw.js` `VERSION = 'tgdaily-v238'`.
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-26, 앱 커밋 `fb95bca`; GitHub Pages build `built`(`fb95bca`), 라이브 `sw.js` `tgdaily-v238`): 로컬과 동일 결과(0px 표·명암비·게이트 3종·오류 0·가로 넘침 0). 스크린샷(라이브, 1170×2532): `downloads/talkgrow-v93-home-hint-tight.png`(홈 — 안내가 버튼에 4px로 붙음) · `downloads/talkgrow-v93-warmup-locked.png`(WARM UP) · `downloads/talkgrow-v93-onair-locked.png`(ON AIR) · `downloads/talkgrow-v93-min-1min-modal.png`(30단어·20초 모달).
 
-## v239 (2026-12-26, QA 루프 — 용어·톤 통일 · QA 훅)
+## v239 (2026-12-26~27, QA 루프 — 용어·톤 통일 · QA 훅 · Q-002~Q-005·Q-008 표시 수정)
 
 - **용어 통일 (docs/qa-inbox.md Q-001·Q-006·Q-007)**: 홈 오늘 완료 카드 `오늘의 토픽 완료` → `Today's Topic 완료`(제목·aria-label) · 같은 질문 배너·알림함 `표현을 담고 바로 말해 봐` → `표현을 심고 바로 말해 봐` · 전원 퀘스트 토스트 `오늘 인증한 사람에게 당근 +2를 드렸어요` → `오늘 인증한 사람 모두 🥕 +2`(3곳), 보상 칩 `전원 퀘스트 달성 · 🥕 +2`.
 - **`?debug=1` `tgDebug.finishQa({…, sec})`**: 경과 초를 받는다(기본 5초 그대로). v238 2조건 인증 게이트(1분 AND 25단어) 뒤로 `tools/qa-walk.mjs`가 `sec:65`로 내 말 확인·피드백 흐름까지 가도록. 워크에 `17-cert-gate`(30단어·20초 → 2조건 모달) 단계 추가.
+- **Q-002 홈 Today's Topic 칩**: `⌛ HH:MM` → `⌛ HH:MM 남음`(`tickLeft`). 다른 곳(`N시간 M분 남음`)과 같은 말로 남은 시간임을 명확히. `≤380px`는 `font-size 11.5px`·`padding 5px 8px`·`gap 3px` 컴팩트로 360에서도 한 줄(390·360 `sdh` 높이 74 유지, 가로 넘침 0). `10시간 13분 남음`은 360에서 긴 카테고리(`Hobbies & Free Time` 등) 시 줄바꿈이라 짧은 형식 선택.
+- **Q-003 교정본 '파란색 = 바뀐 부분' 안내**: `corHintPaint()` — `#corrText mark.dhl` 개수 0이면 날짜 옆 `#fvHint`·교정본 아래 `.corhint` 둘 다 숨김, 1개 이상이면 교정본 아래 한 줄(`파란색 표시한 곳이 원본에서 바뀐 부분이야`)만 표시. 날짜 옆 `#fvHint`는 원본 탭에서만(`녹음 듣고 고쳐`). `setFv`·`renderFix`(기본·AI·톤 다시 고르기 경로)에서 갱신.
+- **Q-004 비정상 말하기 속도 숨김**: `WPM_MAX=220` — `wpm > 220`(녹음 길이와 받아쓰기가 어긋날 때. 예: 3초·23단어 → 분당 460)이면 원본 탭 `분당 단어` 칸(`#sm` 부모) 숨김 + 2열 그리드, 달력 상세 `단어 N · 군말 N`(`분당` 뺌), `coach()` '말한 양'·'군말'·잘한 점 문구에서도 속도 뺌.
+- **Q-005 마이 '말하기 종류별 당근' 보너스 설명**: 합계 옆 `+ 보너스 🥕 K` 칩(`#carrotBdBonus`, `bonus>0`일 때만) + 아래 줄을 출처 이름 그대로(`보너스 · 전원 퀘스트 +2`, `econ().bd.bl` 출처별 합계 — 연속·주간·전원 퀘스트·기간 한정 등). 보유 당근 6 = 종류별 4 + 보너스 2로 숫자가 맞아떨어짐.
+- **Q-008 당근밭 머리**: `N개 심음` → `누적 N개 심음`(수확한 표현까지 포함하는 누적 값 유지 — 밭 `N / 12`는 현재 칸수).
 - `sw.js` `VERSION = 'tgdaily-v239'`.
+- **검증 (로컬 · 라이브 Playwright Chromium 390×844 · 360×740 DSF3, `?debug=1`, 스크립트 `scratch/v239/verify239.py` · `run_tests.py`)**:
+  - Q-001 `Today's Topic 완료`(제목·aria) · Q-006 배너 `멤버 3명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!` · Q-007 토스트 `전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2`.
+  - Q-002 390 `⌛ 23:54 남음`(x 171.3→r 278.9, sdh 우 359) · 360 `⌛ 23:50 남음`(r 261.2, sdh 우 329, 높이 74 유지, 넘침 0).
+  - Q-003 바뀐 곳 0(33단어 깨끗한 답): `marks 0`, `#fvHint`·`.corhint` 둘 다 `display:none`. 바뀐 곳 3(`Yesterday I go…`): `.corhint`만 보임, `#fvHint` 숨김. 원본 탭: `#fvHint` `녹음 듣고 고쳐`. `더 쉽게`(marks 1)·기본 복귀(marks 3)에서도 `.corhint` 표시.
+  - Q-004 3초·23단어(wpm 460): 원본 통계 `[단어 23, 분당 단어 숨김, 군말 0]` + `grid-template-columns: repeat(2, minmax(0,1fr))`, 달력 상세 `단어 21 · 군말 0`(분당 없음), 정상 속도(60초·21단어 wpm 21)는 `분당 21` 그대로 표시.
+  - Q-005 `보유 당근 6` · 합계 `총 🥕 4` · `+ 보너스 🥕 2` · `보너스 · 전원 퀘스트 +2`(390·360 `sech` 한 줄, 넘침 0).
+  - Q-008 `누적 7개 심음`, `밭 7 / 12`(390·360 헤더 한 줄, 넘침 0).
+  - 오류·넘침: 로컬·라이브 콘솔·페이지·HTTP 오류 **0**, 가로 넘침 **0**. WARM UP↔ON AIR 0px(390·360, 0.0) · 2조건 인증 모달 `tests/nocert-test.html` PASS 15/15.
+  - 저장소 테스트: 로컬·라이브 `tests/smoke.html` 자체 집계 **콘솔 오류 0개** `errors: []`, `tests/nocert-test.html` **PASS 15 / 15**.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `0a985fb`; GitHub Pages build `built`(`0a985fb`), 라이브 `sw.js` `tgdaily-v239`): 로컬과 동일 결과(위 Q-001~Q-008 전 항목 통과, 오류 0·가로 넘침 0). 스크린샷(라이브, 1170×2532): `downloads/talkgrow-v94-home-remain.png`(미완료 홈 — `⌛ 23:54 남음`) · `downloads/talkgrow-v94-home-done.png`(완료 홈 — `Today's Topic 완료` + 전원 퀘스트 토스트) · `downloads/talkgrow-v94-done-hint.png`(교정본 — 바뀐 곳 3, 안내 한 줄) · `downloads/talkgrow-v94-done-clean.png`(교정본 — 바뀐 곳 0, 안내 숨김) · `downloads/talkgrow-v94-my-bonus.png`(마이 — `총 🥕 4` `+ 보너스 🥕 2`, `보너스 · 전원 퀘스트 +2`) · `downloads/talkgrow-v94-garden-count.png`(당근밭 — `누적 7개 심음`) · `downloads/talkgrow-v94-feed-banner.png`(피드 — `표현을 심고 바로 말해 봐!`).
