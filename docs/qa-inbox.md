@@ -18,8 +18,8 @@
 
 - [OPEN] Q-012 · 2026-12-27 · 인증 모달(25단어·1분 / 0단어 모달) · 토끼 캐릭터 에셋의 목/어깨 아랫부분이 딱 잘려 보여 신경 쓰임(은진님 피드백, `IMG_1216`·`IMG_1214`) — 제안: 목 아래를 깔끔하게 빼고 **귀~얼굴(턱선)까지만 보이게** 크롭하거나 원형 뱃지/얼굴 단독 아바타로 정리 (은진님)
 - [OPEN] Q-013 · 2026-12-27 · 온보딩/설정 `내 스피킹 레벨 · 목표` 시트 · 스피킹 점수 칩(`OPIc IH`, `OPIc AL`, `토스 140`, `토스 160`, `IELTS 6.5`, `IELTS 7.0`) 안 텍스트가 위로 살짝 붙어 보임 — 제안: `display: inline-flex; align-items: center; justify-content: center;`로 세로 가운데 정렬 (QA 확인)
-
-(지금은 열린 항목이 없다 — 다음 점검에서 새로 발견하면 여기에 `[OPEN]`으로 남긴다)
+- [OPEN] Q-014 · 2026-12-27 · 피드백(한 단계 올려 말하기 · 구어체) · 내 문장 `it was really fun because the weather was perfect`에 `because → the thing is,`를 제안하고, 예문은 내 말과 상관없는 `The thing is, I don't really have time these days.`가 나온다 — `the thing is`는 이유 접속사 대신 쓸 수 없어 문장이 어색해진다 — 재현: 30단어 하이킹 답변(qa-walk 06) → 피드백 받기 → 교정본 아래 카드 — 제안: 접속사 `because` 자리에는 `since`·`'cause` 같은 같은 역할 표현만 매칭하고, 예문은 내 문장을 바꿔 쓴 버전으로 (Claude QA)
+- [OPEN] Q-015 · 2026-12-27 · 피드백 교정본 메모·마이 설정 · 해요체가 남아 있다: `좋아요! 고칠 곳이 없어요 · um/uh 없이 깔끔하게 말했어요`(코치 `r.good` 문구 전반), 설정 알림 안내 `…앱 버전에서 드려요 … 배지를 달아요` — 앱의 반말 톤과 다르다 — 제안: `좋아! 고칠 곳이 없어 · um/uh 없이 깔끔하게 말했어`, `…앱 버전에서 줄게. 지금은 … 배지를 달아 둘게` (낮음, 코치 문구 전체 톤 정리는 UI 담당, Claude QA)
 
 점검 메모 (2026-12-26, v237, 390×844·360×740): 19단계 모두 콘솔 오류 0 · 가로 넘침 0. 녹음(가짜 마이크) → 내 말 확인 → 피드백 → 확정 → 저장 완료 → 홈·시리얼로그·당근밭·피드·마이·샵 정상.
 점검 메모 (2026-12-26, v238→v239, 390×844·360×740): 20단계 콘솔 오류 0 · 가로 넘침 0. WARM UP↔ON AIR 고정 슬롯·키커 필 정상, 2조건 모달(30단어·20초) 정상. v238 게이트로 `finishQa`가 막혀 `sec` 인자 추가. 새 항목 Q-009(2분 후 계속 말하기 반복)·Q-010.
@@ -29,6 +29,7 @@
 - Q-010: `#review .rvlead`와 `#origCard .corhint` 모두 `녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 봐`.
 - Q-011(구어체 Speaking 전용 기준 적용): ① 피드백 화면 `한 단계 올려 말하기 · 구어체` 카드 — 현재→목표 레벨에 맞춘 실제 입으로 쓰는 표현 2개(예: 초급→중급 `I think`→`I feel like`·`very good`→`really nice`, 중급→중상급 `I think`→`Honestly, I'd say`·`very`→`pretty`, 고급 심화 `I think`→`If you ask me`·`very good`→`seriously good`)와 한국어 뜻·구어체 예문·이유, `+ 당근밭에 심기` 원클릭(심은 뒤 `✓ 당근밭에 심었어`). 문어체(From my point of view·On balance·I'd argue that·considering that·particularly·therefore·moreover·furthermore·in addition·consequently·demonstrate·utilize·as a result)는 제외. ② `오늘 써 볼 표현` 미션 — 당근밭에 심은(saved·practiced) 표현 중 하루 하나를 홈 슬림 칩·WARM UP/ON AIR 상단 배지(`오늘 써 볼 표현 "…"`)로 보여 주고, 실제 답변에 쓰면 피드백 화면에 `🎉 오늘 표현 써먹기 성공!` + `당근밭에서 수확하기`. ③ `더 깊게 말해 볼까?` — 25단어·1분 이상 2분 미만 답변에 주제·답 길이·레벨(초급 이유/예시 · 중급 경험·느낌 · 고급 관점·비교)에 맞는 질문 1개와 `다시 도전 · 이 질문으로 말하기`(그 질문을 미션으로 2차 도전). 125초·30초 답변에서는 숨김. ④ 실력 체크 — `st.levelProfile`(currentLevel beginner/intermediate/advanced, score 선택, targetLevel intermediate/upper_intermediate/advanced, profileSet), 온보딩 `바로 1분 말하기` 뒤 `내 스피킹 레벨 · 목표` 시트(초급/중급/고급 · 점수 칩/직접 입력 · 목표 레벨 · `저장하고 시작`/`나중에 설정할게`, 기존 사용자는 강제 안 함), 마이 > 설정 `내 스피킹 레벨 · 목표` 줄(예: `초급 → 중급 · OPIc IH`)에서 언제든 수정. 카드 배지 `중급 → 중상급 기준`·`고급 심화 기준`.
 - 검증: 로컬·라이브 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · `WARM UP ↔ ON AIR` 0.0px(미션 배지 포함 390·360, phase·sHead·sq·eva·tFig·tPill·sBtn·shint·sTarget) · `tests/smoke.html` 콘솔 오류 0 · `tests/nocert-test.html` PASS 18/18(기존 15 + Q-009 연장·다시 말하기 3건 추가).
+점검 메모 (2026-12-27, v240, 390×844·360×740, 은진님 요청 재점검): 20단계 콘솔 오류 0 · 가로 넘침 0. 온보딩·홈·WARM UP/ON AIR·2조건 모달·내 말 확인·피드백·확정·홈 완료 카드·마이 설정(`내 스피킹 레벨 · 목표`) 정상. 새 항목 Q-014(구어체 제안 매칭)·Q-015(해요체 잔여).
 
 ## 닫힌 항목
 
