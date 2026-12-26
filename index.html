@@ -8969,8 +8969,8 @@ const GEX_PART={saved:'assets/garden/part-sprout.webp',practiced:'assets/garden/
 const GEX_ST={saved:{l:'새싹',d:'아직 안 써먹었어!'},practiced:{l:'성장',d:'입에 붙는 중!'},used:{l:'수확 가능',d:'다 자랐어! 얼른 수확해 🥕'},queued:{l:'씨앗 주머니',d:'빈 칸이 생기면 자동으로 심어'}};
 const GEX_SRC={topic:"Today's Topic",free:'자유 주제',seereal:'시리얼로그'};
 // 3×4 아이소메트릭 칸 중심(%) — 뒤(위) → 앞(아래) 순서 = DOM 쌓임 순서
-// v230: 쨍한 햇살 당근밭 v2(나무 울타리 3×4 밭) — 12칸 정중앙 좌표 (plot 900×502 기준 %)
-const GEX_SLOTS=[[48.0,22.2],[56.8,28.3],[65.6,34.4],[74.4,40.5],[37.4,30.9],[46.1,37.0],[54.8,43.0],[63.5,49.1],[26.7,39.6],[35.3,45.6],[43.9,51.6],[52.5,57.6]];
+// v233: 햇살 테라코타 당근밭(빨간 삽 · 3×4 밭) — 12칸 흙 두둑 정중앙 좌표 (plot 900×552 기준 %)
+const GEX_SLOTS=[[46.5,18.9],[55.2,25.7],[63.8,32.6],[72.3,39.3],[36.7,27.1],[45.1,34.0],[53.7,40.9],[62.8,47.7],[27.5,34.9],[36.0,41.9],[44.7,48.9],[53.4,55.8]];
 // v230: 앞(아래) → 뒤(위) 순서. 수확 가능(used) 당근은 항상 앞줄·최상단부터 배치한다
 const GEX_ORDER=GEX_SLOTS.map((p,i)=>[p[1],i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 let GX={max:MAX_GARDEN_SLOTS,active:[],queued:[],pouchUsed:0,pouchCap:POUCH_CAP_FREE,mastered:[],harvestCarrotsToday:0,harvestCarrotCap:GEX_HARVEST_CAP,srv:false,loaded:false};
@@ -17672,11 +17672,11 @@ button.gexchip:active{transform:scale(.96)}
 #vToday #secGarden .gcard{padding:12px 12px 14px}
 
 /* 3) 쨍한 햇살 당근밭 v2 — 나무 울타리 12칸(3×4) 정중앙 · used 맨 앞·최상단 z-index */
-.gexplot{aspect-ratio:900/502;margin:34px 0 6px}
+.gexplot{aspect-ratio:900/552;margin:34px 0 6px}
 .gexplant{width:10.5%;z-index:1}
 .gexplant.gex-practiced{width:11.5%}
 .gexplant.gex-used{width:11%}
-.gexslot{width:15%;height:11%;clip-path:none;border-radius:8px}
+.gexslot{width:14%;height:12%;clip-path:none;border-radius:8px}
 .gexslot.gex-empty:active{background:rgba(196,240,117,.42)}
 /* 수확! 알약은 다 자란 당근의 흙 밑동 앞쪽(맨 앞 z)에 — 뒤 식물 파츠와 겹치지 않는다 */
 .gexplant.gex-used .gexhb{top:auto;bottom:-4%;left:50%;transform:translate(-50%,50%);animation:gexPill 1.2s ease-in-out infinite}
