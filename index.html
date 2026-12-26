@@ -681,6 +681,21 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   </div>
   <div class="dayv" id="recDay"></div>
  </section>
+ <!-- v232: 완료 후 2층 구조 — 1층 오늘의 토픽 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드 -->
+ <section class="tdone" id="todayDone" hidden aria-label="오늘의 토픽 완료">
+  <div class="tdh"><span class="tdchk" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span><b class="tdttl">오늘의 토픽 완료</b></div>
+  <p class="tdq" id="tdQ" hidden></p>
+  <div class="tdbtns">
+   <button class="tdb corr" id="tdCorr" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg><span>교정본</span></button>
+   <button class="tdb shad" id="tdShad" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-headphones"/></svg><span>쉐도잉</span></button>
+   <button class="tdb retry" id="tdRetry" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg><span>다시 도전</span></button>
+  </div>
+ </section>
+ <button class="srnext" id="srNext" type="button" aria-label="시리얼로그 · 사진 한 장, 최대 30초 · 한 컷 남기기" hidden>
+  <span class="srn-ic"><img src="assets/rabbit/seereal.png" alt="" draggable="false"></span>
+  <span class="srn-tx"><b>시리얼로그 <em class="sre-en">SeeReal Log</em></b><span>사진 한 장, 최대 30초</span></span>
+  <span class="srn-go">한 컷 남기기</span>
+ </button>
  <button class="srentry" id="srEntry" type="button" aria-label="시리얼로그 보기"></button>
  <section class="grec" id="secGarden" aria-label="내 기록 캘린더와 목록">
  <div class="gseg" id="gseg" role="group" aria-label="내 기록 보기">
@@ -5235,6 +5250,10 @@ function renderRec(){
  $('#sdDate').hidden=isT;$('#sdDate').textContent=isT?'':`${sel.getMonth()+1}월 ${sel.getDate()}일 (${WDK[sel.getDay()]})`;
  const stt=$('#sdState');if(done)stt.innerHTML=HV_CARROT+' 완료';else if(isT)stt.textContent='미완료';else if(pre)stt.textContent='시작 전';else if(st.shop.shieldDays.includes(recSel))stt.innerHTML=TGI('shield')+' 방패';else stt.textContent='미인증';stt.className='sdst'+(done?' ok':'');
  $('#todayBox').hidden=!(isT&&(!done||againOpen));
+ const tdone=isT&&done&&!againOpen; // v232: 완료 후 2층 구조 — 1층 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드
+ const tdB=$('#todayDone'),srN=$('#srNext'),srE=$('#srEntry');
+ if(tdB)tdB.hidden=!tdone;if(srN)srN.hidden=!tdone;if(srE)srE.hidden=tdone;
+ if(tdone)renderTodayDone();
  syncQHead();
  const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
  homeOrder();
@@ -5242,14 +5261,28 @@ function renderRec(){
  renderShqChip();
  renderFreeHome();
 }
+// v232: 오늘 완료한 Today's Topic 세션(오늘 질문 — 시리얼로그·사진 일기 제외, 인증된 답변 우선)
+function todayTopicDoneSess(){
+ const tk=todayKey(),all=sessions.filter(s=>s&&s.date===tk&&(s.takes||[]).length&&s.kind!=='seereal'&&s.kind!=='photo').sort((a,b)=>(b.ts||0)-(a.ts||0));
+ if(!all.length)return null;
+ return all.find(s=>!s.noCert&&attWords(s.takes[s.takes.length-1])>=15)||all[0];
+}
+// v232: 1층 슬림 완료 바의 오늘 질문 1줄 캡션 (넘치면 말줄임)
+function renderTodayDone(){
+ const q=$('#tdQ');if(!q)return;
+ const s=todayTopicDoneSess(),tx=s?(isFreeTopic(s)?'오늘 하루를 자유롭게':(s.q||'')):'';
+ q.textContent=tx;q.hidden=!tx;q.title=tx;
+}
 // v92 · 홈 순서: 오늘 아직이면 오늘의 질문이 먼저, 오늘 완료했으면 달력이 먼저 올라오고 그 아래 오늘 기록 카드
 // v142: 시리얼로그 카드(#srEntry)는 언제나 달력(#secCal) 바로 위 — 아직이면 오늘의 질문(#secDay) 아래, 완료했으면 달력 바로 위에 둔다
+// v232: 오늘 완료했으면 맨 위 1층 슬림 완료 바(#todayDone) → 바로 아래 2층 시리얼로그 다음 액션 카드(#srNext) → 달력 → 오늘 기록
 function homeOrder(){
  const sheet=document.querySelector('#vToday .sheet'); if(!sheet)return;
  const day=$('#secDay'),cal=$('#secCal')||$('#secGarden'),banner=$('#ddayBanner'),entry=$('#srEntry');
  if(!day||!cal)return;
- const done=doneDays().has(todayKey())&&!againOpen;
- const seq=(done?[entry,cal,day]:[day,entry,cal]).filter(Boolean);
+ const tk=todayKey(),bar=$('#todayDone'),next=$('#srNext');
+ const done=(recSel||tk)===tk&&doneDays().has(tk)&&!againOpen;
+ const seq=(done?[bar,next,cal,day]:[day,entry,cal]).filter(Boolean);
  let prev=banner&&banner.parentNode===sheet?banner:sheet.firstElementChild;
  if(seq.includes(prev))prev=null;
  seq.forEach(el=>{
@@ -6921,7 +6954,9 @@ $('#copyCorr').onclick=()=>copyDoneText($('#corrText').textContent,'교정본 �
 $('#copyOrig').onclick=()=>copyDoneText($('#tx').value,'원본 복사 완료!');
 // v214: 쉐도잉 연습 분리 시트 (v217: 피드에 올리기 제거)
 function openShadowSheet(){const sh=$('#shadowSheet');if(!sh||!ds)return;sh.hidden=false;sh.scrollTop=0}
-function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true}
+let shFromHome=false; // v232: 홈 완료 바 [쉐도잉]으로 바로 열었으면 닫을 때 홈으로 복귀
+function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true;
+ if(shFromHome){shFromHome=false;closeDone();renderHome()}}
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
 function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
@@ -11021,6 +11056,13 @@ $('#srFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.va
 $('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'gallery')};
 document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더':'AI 음성으로 올려 (기본)')});
 $('#srEntry')&&($('#srEntry').onclick=()=>openFeedTab('sr'));
+// v232: 홈 완료 후 1층 슬림 완료 바 — [교정본] 오늘 교정본(#done) · [쉐도잉] 쉐도잉 연습 시트 · [다시 도전] 2차 도전(힌트만 보고 말하기)
+function tdOpenDone(){const s=todayTopicDoneSess();if(!s){toast('오늘 기록을 찾을 수 없어');return null}openDone(s,false,null,(s.takes||[]).length-1);return s}
+$('#tdCorr')&&($('#tdCorr').onclick=()=>{tdOpenDone()});
+$('#tdShad')&&($('#tdShad').onclick=()=>{if(!tdOpenDone())return;shFromHome=true;openShadowSheet()});
+$('#tdRetry')&&($('#tdRetry').onclick=()=>{if(!tdOpenDone())return;startRetry()});
+// v232: 2층 시리얼로그 다음 액션 카드 [한 컷 남기기] — 기존 사진 선택/시리얼로그 시작 흐름(srGo: 무료 3장·PRO 5장 상한 포함)
+$('#srNext')&&($('#srNext').onclick=()=>{try{srGo()}catch(e){toast('시리얼로그를 열지 못했어')}});
 $('#srPreChange').onclick=()=>{closeDlg('srPre');openSrPick()};
 $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
 $('#srBegin').onclick=()=>{
@@ -12788,6 +12830,16 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v230ResetPlant(){st.garden=null;delete st.garden;st.gardenImported=false;GX.loaded=false;gexApplyLocal();renderExprGarden();return this.v230State()},
   v230SetStatus(slot,status){const it=(GX.active||[]).find(e=>e.slot===slot)||[...gexDisplayMap().values()].find(e=>e.slot===slot);if(!it)return null;const raw=gardenItems().find(e=>e.id===it.id);if(raw){raw.status=status;if(status==='used')raw.usedAt=Date.now();saveSt()}gexApplyLocal();renderExprGarden();return this.v230State()},
+  // v232 QA: 완료 후 2층 구조(1층 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드) 상태 읽기
+  v232State(){const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1)}};const V=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;
+   const sheet=document.querySelector('#vToday .sheet'),btns=[...document.querySelectorAll('#todayDone .tdb')],q=$('#tdQ'),cs=e=>e?getComputedStyle(e):null;
+   return {order:sheet?[...sheet.children].filter(e=>e.id&&V(e)).map(e=>e.id):[],bar:{vis:V($('#todayDone')),box:B($('#todayDone')),ttl:t($('#todayDone .tdttl')),q:t(q),qHidden:q?q.hidden:null,qClip:q?{sw:q.scrollWidth,cw:q.clientWidth,ws:cs(q).whiteSpace,to:cs(q).textOverflow}:null,radius:cs($('#todayDone')).borderRadius,bg:cs($('#todayDone')).backgroundColor,border:cs($('#todayDone')).borderTopWidth+' '+cs($('#todayDone')).borderTopColor},
+    btns:btns.map(b=>({t:b.textContent.trim(),box:B(b),fs:cs(b).fontSize,fw:cs(b).fontWeight,ws:cs(b).whiteSpace,bg:cs(b).backgroundColor,color:cs(b).color,sw:b.scrollWidth,cw:b.clientWidth,h:b.getBoundingClientRect().height})),btnTops:btns.length?[...new Set(btns.map(b=>Math.round(b.getBoundingClientRect().top)))]:[],btnGap:btns.length>1?+(btns[1].getBoundingClientRect().left-btns[0].getBoundingClientRect().right).toFixed(1):null,
+    srNext:{vis:V($('#srNext')),box:B($('#srNext')),txt:t($('#srNext')),go:t($('#srNext .srn-go')),goBox:B($('#srNext .srn-go')),bg:cs($('#srNext')).backgroundColor,border:cs($('#srNext')).borderTopWidth+' '+cs($('#srNext')).borderTopColor},
+    srEntry:{vis:V($('#srEntry')),box:B($('#srEntry'))},todayBox:{vis:V($('#todayBox')),box:B($('#todayBox'))},secDay:{vis:V($('#secDay')),box:B($('#secDay'))},secGarden:{vis:V($('#secGarden')),box:B($('#secGarden'))},
+    done:{open:!$('#done').hidden,locked:$('#done').classList.contains('fb-locked'),title:t($('#done .dtitle'))},shadow:{open:!$('#shadowSheet').hidden,rows:document.querySelectorAll('#cakeRows .ckrow').length,top:t($('#shadowSheet .dtitle'))},srPick:{open:!!($('#srPick')&&($('#srPick').open||$('#srPick').hasAttribute('open')))},srLimit:{open:!!($('#srLimitDlg')&&($('#srLimitDlg').open||$('#srLimitDlg').hasAttribute('open'))),title:$('#srLimitT')?$('#srLimitT').textContent:null},dayMax:srDayMax(),srToday:srUploadedToday(),session:{open:!$('#session').hidden,hint:t($('#hintMemo'))||null},overflow:document.documentElement.scrollWidth-innerWidth}},
+  // v232 QA: 오늘 데일리 세션을 '확정된 교본'으로 — 피드백 게이트 없이 교정본 확인
+  v232ConfirmToday(){const tk=todayKey();let n=0;sessions.filter(s=>s.date===tk&&s.kind!=='seereal'&&s.kind!=='photo'&&s.takes&&s.takes.length).forEach(s=>{s.confirmedAt=Date.now();persist(s);n++});renderHome();return n},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -17704,6 +17756,52 @@ button.gexchip:active{transform:scale(.96)}
 .chres .chwhen{margin-top:0}
 .ticket .tkhint{margin:2px 2px 0;font-size:11.5px;font-weight:700;line-height:1.45;color:#8A8170;word-break:keep-all}
 .ticket .tkhint.rest{color:#1E54FF}
+</style>
+<style>
+/* ==========================================================================
+   v232 (2026-12-26): 오늘의 토픽 완료 후 2층 구조 — 1층 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드
+   2. Apple 미니멀 (#F6F6F4 바탕 · #FFF 카드 · 1px #E6E6E2 · 코발트 #1E54FF · 라임 #C4F075)
+   ========================================================================== */
+#todayDone[hidden],#srNext[hidden],#srEntry[hidden]{display:none!important}
+#todayDone{margin:0;padding:13px 14px 14px;border-radius:24px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 2px 10px rgba(17,24,39,.04)}
+#todayDone .tdh{display:flex;align-items:center;gap:7px;min-width:0}
+#todayDone .tdchk{flex:none;width:22px;height:22px;border-radius:50%;background:#C4F075;display:grid;place-items:center;color:#111827}
+#todayDone .tdchk .tgi{font-size:13px;width:13px;height:13px}
+#todayDone .tdttl{min-width:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#todayDone .tdq{margin:5px 0 0;font-size:12.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#6A6A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#todayDone .tdq[hidden]{display:none}
+#todayDone .tdbtns{display:flex;align-items:stretch;gap:6px;margin-top:11px}
+#todayDone .tdb{flex:1 1 0;min-width:0;height:40px;min-height:40px;margin:0;padding:0 6px;border-radius:13px;border:1px solid #E6E6E2;background:#fff;color:#111827;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#todayDone .tdb .tgi{font-size:15px;width:15px;height:15px}
+#todayDone .tdb span{overflow:hidden;text-overflow:ellipsis}
+#todayDone .tdb.corr{background:#1E54FF;border-color:#1E54FF;color:#fff;box-shadow:0 4px 12px rgba(30,84,255,.22)}
+#todayDone .tdb.shad{background:#C4F075;border-color:rgba(17,24,39,.12);color:#111827}
+#todayDone .tdb.retry{background:#fff;border-color:#E6E6E2;color:#111827}
+#todayDone .tdb:active{transform:scale(.975)}
+@media (max-width:360px){
+ #todayDone{padding:12px 12px 13px;border-radius:22px}
+ #todayDone .tdb{font-size:13px;height:40px;padding:0 4px;gap:3px}
+ #todayDone .tdb .tgi{font-size:14px;width:14px;height:14px}
+}
+
+/* 2층 — 바로 아래 시리얼로그 다음 액션 카드 */
+#srNext{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 10px 9px 9px;border-radius:20px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 2px 10px rgba(17,24,39,.04);text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#srNext .srn-ic{width:42px;height:42px;flex:none;border-radius:14px;background:linear-gradient(160deg,#FFF3D9,#FFE6C7);display:grid;place-items:center;overflow:hidden}
+#srNext .srn-ic img{width:42px;height:42px;object-fit:contain;display:block}
+#srNext .srn-tx{flex:1;min-width:0;display:grid;gap:1px}
+#srNext .srn-tx>b{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#srNext .srn-tx>span{font-size:11.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#6A6A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#srNext .sre-en{font-style:normal;font-family:var(--disp);font-size:10px;font-weight:800;letter-spacing:.02em;color:#1E54FF;background:#E8EFFC;border:1px solid #E6E6E2;border-radius:999px;padding:1px 6px;margin-left:3px;vertical-align:2px;white-space:nowrap}
+#srNext .srn-go{flex:none;display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 13px;border-radius:999px;background:#1E54FF;color:#fff;font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 4px 12px rgba(30,84,255,.22)}
+#srNext:active{transform:scale(.985)}
+@media (max-width:360px){
+ #srNext{gap:8px;padding:8px 9px 8px 8px}
+ #srNext .srn-go{height:36px;padding:0 11px;font-size:12.5px}
+}
+/* 시트 안 간격: 1층 → 2층 10px, 2층 → 캘린더 14px (기존 카드 간격과 같게) */
+.sheet>#todayDone{margin-top:0!important}
+.sheet>#todayDone+#srNext{margin-top:10px!important}
+.sheet>#srNext+#secGarden,.sheet>#srNext+#secCal,.sheet>#todayDone+#secGarden,.sheet>#todayDone+#secCal{margin-top:14px!important}
 </style>
 </body>
 </html>
