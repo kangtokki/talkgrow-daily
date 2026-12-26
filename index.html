@@ -978,10 +978,12 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <span style="width:44px"></span>
  </div>
  <div class="tgt" id="sTarget" hidden></div>
+ <div class="sTop" id="sTop">
  <p class="shl" id="sHead"></p>
  <div class="smode" id="sMode" hidden><span class="ftbadge onblue"><i aria-hidden="true"></i>Today's Topic · 자유 주제</span></div>
  <p class="sq" id="sq"></p>
  <div class="sph" id="sph" hidden><img id="sphImg" alt=""><ul id="sphQ"></ul></div>
+ </div>
  <div class="tfig" id="tFig" aria-hidden="true">
   <div class="teq l"><i style="--k:.45"></i><i style="--k:.8"></i><i style="--k:1"></i><i style="--k:.7"></i><i style="--k:.4"></i></div>
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
@@ -995,17 +997,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <svg class="wring-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6 9.8 17.8 19.4 7.2"/></svg>
    <span class="wring-plus" id="wPlus"><svg class="wring-dchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6 9.8 17.8 19.4 7.2"/></svg><b class="wring-cnt" id="wCnt">25</b></span>
   </div>
- </div>
- <div class="kwbox" id="kwBox" hidden>
-  <button type="button" class="kwrecall" id="kwRecall" hidden></button>
-  <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
-  <div class="kwchips" id="kwChips"></div>
-  <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="submit" aria-label="키워드 추가">+</button></form>
- </div>
- <div class="kwstrip" id="kwStrip" hidden></div>
- <div class="hmemo" id="hintMemo" hidden>
-  <span class="hmemo-k"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-target"/></svg> 2차 도전 힌트</span>
-  <div class="hmemo-xs" id="hintMemoXs"></div>
  </div>
  <div class="mid">
   <div>
@@ -1058,9 +1049,22 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="meter" id="meter" hidden></div>
   </div>
  </div>
- <div class="sact">
-  <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
-  <button class="extbtn" id="extBtn" type="button" hidden aria-label="1분 더 말하기, 2분 완주하면 당근 1개 더 · 총 2개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span></button>
+ <div class="sact" id="sAct">
+  <div class="sAbove" id="sAbove">
+   <div class="kwbox" id="kwBox" hidden>
+    <button type="button" class="kwrecall" id="kwRecall" hidden></button>
+    <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
+    <div class="kwchips" id="kwChips"></div>
+    <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="submit" aria-label="키워드 추가">+</button></form>
+   </div>
+   <div class="kwstrip" id="kwStrip" hidden></div>
+   <div class="hmemo" id="hintMemo" hidden>
+    <span class="hmemo-k"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-target"/></svg> 2차 도전 힌트</span>
+    <div class="hmemo-xs" id="hintMemoXs"></div>
+   </div>
+   <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
+   <button class="extbtn" id="extBtn" type="button" hidden aria-label="1분 더 말하기, 2분 완주하면 당근 1개 더 · 총 2개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span></button>
+  </div>
   <button class="btn pri" id="sBtn"></button>
   <p class="shint" id="shint"></p>
   <button class="hintbtn" id="hintBtn" hidden></button>
@@ -1789,13 +1793,23 @@ body{padding-bottom:80px}
 </div>
 <div class="cmod" id="wordCutDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wordCutT">
  <div class="cmod-bk"></div>
- <div class="cmod-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-2.webp" alt="" aria-hidden="true" draggable="false"></div>
-  <p class="cmod-t" id="wordCutT">조금만 더!<br>최소 25단어 이상 말해야 오늘 인증이 돼</p>
-  <p class="cmod-s" id="wordCutSub">지금 0단어 · 25단어부터 인증</p>
-  <div class="cmod-meter" aria-hidden="true"><i id="wordCutFill"></i></div>
+ <div class="cmod-card cert-card">
+  <div class="cmod-ico"><img class="cmod-bun" id="wordCutBun" src="assets/rabbit/eva-2.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <p class="cmod-t" id="wordCutT">조금만 더!<br>최소 1분 &amp; 25단어 채워야 오늘 인증이 돼</p>
+  <div class="cert-rows">
+   <div class="cert-row" id="certRowT">
+    <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">⏱</span>말한 시간</span><b class="cert-val" id="certTxtT">0:00 / 1:00</b><span class="cert-chk" aria-hidden="true">✓</span></div>
+    <div class="cert-bar" aria-hidden="true"><i id="certFillT"></i></div>
+    <span class="cert-note" id="certNoteT">60초 남았어</span>
+   </div>
+   <div class="cert-row" id="certRowW">
+    <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">💬</span>말한 단어</span><b class="cert-val" id="certTxtW">0 / 25단어</b><span class="cert-chk" aria-hidden="true">✓</span></div>
+    <div class="cert-bar" aria-hidden="true"><i id="certFillW"></i></div>
+    <span class="cert-note" id="certNoteW">25단어 남았어</span>
+   </div>
+  </div>
   <div class="cmod-acts">
-   <button type="button" class="cmbtn pri" id="wordCutRetry">다시 말하기</button>
+   <button type="button" class="cmbtn pri" id="wordCutRetry">계속 말하기</button>
    <button type="button" class="cmbtn ghost" id="wordCutQuit">그만두기</button>
   </div>
  </div>
@@ -6236,7 +6250,9 @@ function stopAll(){
  if(msrc){try{msrc.disconnect()}catch(e){}msrc=null}stream=null;showMic();
 }
 function finish(){
- if(phase!=='rec')return;phase='saving';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;
+ if(phase!=='rec')return;
+ if(!certGatePass())return; // v238: 데일리는 1분 AND 25단어 — 부족하면 2조건 모달 (녹음 일시정지)
+ phase='saving';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;
  const secs=Math.min(dur,Math.round((performance.now()-t0)/1000));
  const mime=rec.mimeType||'audio/webm';
  rec.onstop=()=>{setTimeout(()=>{
@@ -11886,18 +11902,18 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   shortDemo(w=6){if(!DEBUG)return;const s={id:'demo-short',date:todayKey(),ts:Date.now(),q:'What hobby have you kept up the longest?',c:'Hobbies & Free Time',mode:60,takes:[{text:'I like to play the guitar on weekends.',secs:22,segments:[]}],words:w,noCert:true};openShortSaved(s,{})},
   trig(kind='think',hold=true){showTrig("Let's",kind==='think'?'Think!':'Start!',kind==='think'?'think':'start');if(hold){clearTimeout(trigT);const el=$('#sTrigger');el.classList.add('hold')}},
   // 테스트 하네스(tests/nocert-test.html)용: 가짜 녹음기로 finish()를 실제 흐름대로 실행하고 결과를 돌려준다
-  async testFinish(fin=[],heard=true,id='test'){
+  async testFinish(fin=[],heard=true,id='test',sec=5){
    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    const b={xp:econ().xp,parts:(econ().parts[todayKey()]||[]).length,partsAmt:(econ().parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0),done:doneDays().has(todayKey()),streak:streakInfo().cur};
-   phase='rec';finals=fin.map(x=>String(x));interim='';heardVoice=!!heard;chunks=[];dur=30;t0=performance.now()-5000;
+   phase='rec';finals=fin.map(x=>String(x));interim='';heardVoice=!!heard;chunks=[];dur=60;t0=performance.now()-Math.max(0,+sec||0)*1000;
    cur={mission:'',id:id+'-'+Math.random().toString(36).slice(2,6),date:todayKey(),ts:Date.now(),qid:null,c:'Daily Life',q:'What is your favorite hobby?',mode:60,takes:[],target:null};
    rec={mimeType:'audio/webm',onstop:null,requestData(){},stop(){setTimeout(()=>this.onstop&&this.onstop(),0)}};
    finish();await sleep(1300);
    const e=econ(),s=cur,sv=$('#saved');
-   const res={base:b,noCert:s.noCert,words:s.words,certWords:s.certWords,minW:s.minW,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
+   const res={base:b,sec:+sec,noCert:s.noCert,words:s.words,certWords:s.certWords,minW:s.minW,xpDelta:e.xp-b.xp,todayPartDelta:(e.parts[todayKey()]||[]).reduce((a,x)=>a+(x[1]||0),0)-b.partsAmt,doneToday:doneDays().has(todayKey()),streakNow:streakInfo().cur,calTodayDone:!!$('#recMonth .md.now.done'),
     savedVisible:!sv.hidden,h2:(sv.querySelector('h2')||{}).textContent||'',sub:(sv.querySelector('.svsub')||{}).textContent||'',go:$('#savedGo').textContent,savedPraise:sv.innerText.includes('오늘은 크게 고칠 거 없었어'),
     noSpeech:!!sv.querySelector('.nospeech'),noSpeechText:(sv.querySelector('.nospeech h2')||{}).textContent||'',meter:(sv.querySelector('.shortmeter')||{}).innerText||'',
-    wordCut:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutOpen:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutText:$('#wordCutT')?$('#wordCutT').innerText.replace(/\n+/g,' '):'',wordCutSub:($('#wordCutSub')||{}).textContent||'',fillPct:$('#wordCutFill')?+parseFloat($('#wordCutFill').style.width||'0').toFixed(0):null,wordCutBtn:[...document.querySelectorAll('#wordCutDlg button')].map(b=>b.textContent.trim()),review:!$('#review').hidden,sessionHidden:$('#session').hidden};
+    wordCut:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutOpen:!!($('#wordCutDlg')&&!$('#wordCutDlg').hidden),wordCutText:$('#wordCutT')?$('#wordCutT').innerText.replace(/\n+/g,' '):'',certT:$('#certTxtT')?$('#certTxtT').textContent:'',certW:$('#certTxtW')?$('#certTxtW').textContent:'',certOkT:!!($('#certRowT')&&$('#certRowT').classList.contains('ok')),certOkW:!!($('#certRowW')&&$('#certRowW').classList.contains('ok')),fillT:$('#certFillT')?+parseFloat($('#certFillT').style.width||'0').toFixed(0):null,fillW:$('#certFillW')?+parseFloat($('#certFillW').style.width||'0').toFixed(0):null,wordCutBtn:[...document.querySelectorAll('#wordCutDlg button')].map(b=>b.textContent.trim()),review:!$('#review').hidden,sessionHidden:$('#session').hidden};
    // v140: 받아쓰기 없음·짧음은 저장하지 않고 재시도 안내만 띄운다 (피드백·리캡 없음)
    if(s.noCert){res.share=$('#savedShare').textContent;res.donePraise=false;res.recapPraise=false;res.recapGuide=false;res.recapRetry=false;res.doneGuide=false;res.doneAgainBtn=false;res.savedPraise=false;return res}
    if(!$('#review').hidden){$('#review').hidden=true;document.body.style.overflow='';commitPending($('#revTx').value)}
@@ -11920,7 +11936,9 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const wc=$('#wordCutDlg')&&!$('#wordCutDlg').hidden;
    (wc?$('#wordCutRetry'):$('#savedGo')).click();await new Promise(r=>setTimeout(r,300));
    startFlow=real;$('#saved').hidden=true;document.body.style.overflow='';renderHome();
-   return n;
+   const out={restartCalls:n,wordCutOpen:!$('#wordCutDlg').hidden,phase,sessionHidden:$('#session').hidden};
+   try{stopTick();stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');closeSilModals()}catch(e){}
+   return out;
   },
   demo17(){return seedDemo17(true).then(n=>{renderHome();toast('12월 17일 예시 '+(n||0)+'개를 넣었어')})},
   // v140 QA: 15단어 미만·빈 발화·정상 발화를 실제 finish() 흐름으로 돌려 화면 결과를 돌려준다
@@ -12092,7 +12110,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v199WordCutState(){
    const B=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),r:Math.round(r.right)}};
    const d=$('#wordCutDlg');
-   return {wordCutOpen:!!(d&&!d.hidden),wordCutText:d?d.querySelector('.cmod-t').innerText.replace(/\n+/g,' '):null,wordCutSub:$('#wordCutSub')?$('#wordCutSub').textContent:null,wordCutBtns:d?[...d.querySelectorAll('button')].map(b=>b.textContent.trim()):[],wordCutCard:(d&&!d.hidden)?B(d.querySelector('.cmod-card')):null,fillPct:$('#wordCutFill')?+parseFloat($('#wordCutFill').style.width||'0').toFixed(0):null,sessionHidden:$('#session').hidden};
+   return {wordCutOpen:!!(d&&!d.hidden),wordCutText:d?d.querySelector('.cmod-t').innerText.replace(/\n+/g,' '):null,wordCutBtns:d?[...d.querySelectorAll('button')].map(b=>b.textContent.trim()):[],certT:$('#certTxtT')?$('#certTxtT').textContent:'',certW:$('#certTxtW')?$('#certTxtW').textContent:'',certOkT:!!($('#certRowT')&&$('#certRowT').classList.contains('ok')),certOkW:!!($('#certRowW')&&$('#certRowW').classList.contains('ok')),fillT:$('#certFillT')?+parseFloat($('#certFillT').style.width||'0').toFixed(0):null,fillW:$('#certFillW')?+parseFloat($('#certFillW').style.width||'0').toFixed(0):null,wordCutCard:(d&&!d.hidden)?B(d.querySelector('.cmod-card')):null,sessionHidden:$('#session').hidden};
   },
   async v199WordCut(words=8){
    const fin=words>0?[Array.from({length:+words},()=> 'test').join(' ')]:[];
@@ -13287,6 +13305,7 @@ async function stuRecord(btn,wave,note){
 }
 // ================= v199: 에바식 4단계 행복 토끼 · 중앙 팝업 · 15초 무음 일시정지 · 25단어 인증 컷 =================
 const WORD_TARGET=25; // v207: 데일리 1분 말하기 최소 인증 단어 수 — 이 값 하나만 바꾸면 실시간 단어 칩·인증 컷·안내 문구가 함께 바뀐다
+const CERT_SEC=60; // v238 (은진님 IMG_1214): 데일리 말하기는 최소 1분(CERT_SEC)과 최소 25단어(WORD_TARGET)를 둘 다 채워야 오늘 인증
 const EVA_SRC=['assets/rabbit/eva-1.webp','assets/rabbit/eva-2.webp','assets/rabbit/eva-3.webp','assets/rabbit/eva-4.webp'];
 EVA_SRC.forEach(s=>{const im=new Image();im.src=s;try{if(im.decode)im.decode().catch(()=>{})}catch(e){}}); // 미리 받아 둬서 표정 교체가 끊기지 않게
 let evaStage=0,silPause=false,silPausedEl=0,silTotalSec=60,silLastWordT=0,silWordN=0,silHintOn=false,silHintT=null;
@@ -13342,7 +13361,57 @@ function evaSync(el){
  return st;
 }
 // v207: 안내 문구도 WORD_TARGET 하나만 바꾸면 따라오게 — 25단어 인증 컷 문구 초기화 (v208: 링의 "/25"·"25+" 도 같이)
-{const wt=$('#wordCutT'),ws=$('#wordCutSub');if(wt)wt.innerHTML='조금만 더!<br>최소 '+WORD_TARGET+'단어 이상 말해야 오늘 인증이 돼';if(ws)ws.textContent='지금 0단어 · '+WORD_TARGET+'단어부터 인증';const wg=$('#wTot'),wc=$('#wCnt');if(wg)wg.textContent='/'+WORD_TARGET;if(wc)wc.textContent=String(WORD_TARGET);wordChipSync(0)}
+{const wg=$('#wTot'),wc=$('#wCnt');if(wg)wg.textContent='/'+WORD_TARGET;if(wc)wc.textContent=String(WORD_TARGET);wordChipSync(0)}
+// v238: 2조건(말한 시간 ≥ 1:00 · 말한 단어 ≥ 25) 인증 게이트 — 모달을 열고 있으면 일시정지된 녹음을 이어 말한다
+let certOpen=false,certPausedEl=0,certSnap=null;
+function certTitle(okT,okW){return okW&&!okT?'25단어는 넘었어!<br>1분까지만 더 말해 보자':(okT&&!okW?'거의 다 왔어!<br>'+WORD_TARGET+'단어를 채워야 오늘 인증이 돼':'조금만 더!<br>최소 1분 &amp; '+WORD_TARGET+'단어 채워야 오늘 인증이 돼')}
+function showCertGate(elSec,certW,okT,okW){
+ const el=Math.max(0,Math.round(+elSec||0)),w=Math.max(0,Math.round(+certW||0));
+ certSnap={el,w,okT:!!okT,okW:!!okW};certOpen=true;certPausedEl=Math.max(0,+elSec||0);
+ const t=$('#wordCutT');if(t)t.innerHTML=certTitle(certSnap.okT,certSnap.okW);
+ const bun=$('#wordCutBun');if(bun)bun.setAttribute('src',certSnap.okW?'assets/rabbit/eva-3.webp':'assets/rabbit/eva-2.webp');
+ const tt=$('#certTxtT'),tw=$('#certTxtW'),ft=$('#certFillT'),fw=$('#certFillW'),nt=$('#certNoteT'),nw=$('#certNoteW');
+ if(tt)tt.textContent=fmt(el)+' / '+fmt(CERT_SEC);
+ if(tw)tw.textContent=w+' / '+WORD_TARGET+'단어';
+ if(ft)ft.style.width=Math.max(3,Math.min(100,Math.round(el/CERT_SEC*100)))+'%';
+ if(fw)fw.style.width=Math.max(3,Math.min(100,Math.round(w/WORD_TARGET*100)))+'%';
+ if(nt)nt.textContent=certSnap.okT?'1분 달성 ✓':(CERT_SEC-el)+'초 남았어';
+ if(nw)nw.textContent=certSnap.okW?WORD_TARGET+'단어 이상 말했어 ✓':(WORD_TARGET-w)+'단어 남았어';
+ const rt=$('#certRowT'),rw=$('#certRowW');if(rt)rt.classList.toggle('ok',certSnap.okT);if(rw)rw.classList.toggle('ok',certSnap.okW);
+ const d=$('#wordCutDlg');if(d)d.hidden=false;
+ const b=$('#wordCutRetry');if(b)b.blur&&b.blur();
+}
+// 데일리 인증 조건: 말한 시간 ≥ 60초 AND 단어 ≥ 25 — 부족하면 모달을 띄우고 녹음을 잠시 멈춘다 (v238)
+function certGatePass(){
+ const see=!!(cur&&(cur.kind==='seereal'||cur.kind==='photo'));if(see)return true;
+ const el=(performance.now()-t0)/1000;
+ const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
+ const w=certWordCount(text);
+ const okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET;
+ if(okT&&okW)return true;
+ if(cur){cur.minW=WORD_TARGET;cur.words=(text.match(/[A-Za-z']+/g)||[]).length;cur.certWords=w;cur.noCert=true} // v238: 미달 상태를 세션에도 남긴다
+ hideSilHint();stopTick();
+ phase='pause';
+ try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}
+ silCloseAudio();
+ const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
+ showCertGate(el,w,okT,okW);
+ return false;
+}
+function certResume(){
+ if(!certOpen)return;certOpen=false;const d=$('#wordCutDlg');if(d)d.hidden=true;
+ const S=$('#session');if(S){S.classList.remove('min1pause','silpause');S.classList.add('recording')}
+ phase='rec';
+ try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}
+ try{startSR()}catch(e){}
+ try{if(micLive())stream=mic;startMeter()}catch(e){}
+ const el=Math.max(0,certPausedEl||0);
+ let total=(cur&&cur.mode)||CERT_SEC;
+ if(el>=CERT_SEC-0.5&&total===CERT_SEC){cur.mode=120;cur.extended=true;total=120;const cs=$('#clockSub');if(cs)cs.textContent='2분 완주 🥕2 · 연장됨'}
+ silLastWordT=performance.now();silWordN=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());hideSilHint();renderHintMemo();
+ tick(total,finish,true,el);
+}
+function closeCertGate(){certOpen=false;const d=$('#wordCutDlg');if(d)d.hidden=true}
 function hideSilNudge(){const n=$('#sNudge');if(n)n.hidden=true}
 function hideSilHint(){const e=$('#silHint');if(e)e.hidden=true;silHintOn=false;if(silHintT){clearTimeout(silHintT);silHintT=null}hideSilNudge()}
 function showSilHint(){
@@ -13381,9 +13450,11 @@ function silPauseRecording(){
  const S=$('#session');if(S){S.classList.add('silpause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
  const d=$('#silPauseDlg');if(d)d.hidden=false;
 }
+let certFresh=false; // showWordCut 폴백(녹음기가 이미 멈춘 경우)에서 계속 말하기를 누르면 새로 녹음
 function closeSilModals(){
  const a=$('#silPauseDlg');if(a)a.hidden=true;
  const b=$('#wordCutDlg');if(b)b.hidden=true;
+ certOpen=false;
  closeMin1();
  hideSilHint();silPause=false;
  const S=$('#session');if(S)S.classList.remove('silpause');
@@ -13465,21 +13536,22 @@ function silRestart(){
  }
 }
 function showWordCut(s,certW){
- const mw=(s&&s.minW)||WORD_TARGET;
- const w=Math.max(0,Math.min(mw,Math.round(+certW||0)));
- const sub=$('#wordCutSub');if(sub)sub.textContent=(w>0?('지금 '+w+'단어'):'아직 0단어')+' · '+mw+'단어부터 오늘 인증';
- const fill=$('#wordCutFill');if(fill)fill.style.width=Math.max(4,Math.round(w/mw*100))+'%';
- const d=$('#wordCutDlg');if(d)d.hidden=false;
- const b=$('#wordCutRetry');if(b)b.blur&&b.blur();
+ const tk=s&&s.takes&&s.takes[s.takes.length-1];const secs=tk?(+tk.secs||0):0;
+ const w=Math.max(0,Math.round(+certW||0));
+ certFresh=true;certOpen=true;certPausedEl=0;
+ showCertGate(secs,w,secs>=CERT_SEC,w>=WORD_TARGET);
 }
-function closeWordCut(){const d=$('#wordCutDlg');if(d)d.hidden=true}
+function closeWordCut(){closeCertGate()}
 function wordCutRetry(){
- const s=cur;closeWordCut();
- const S=$('#session');if(S){S.hidden=true;S.classList.remove('thinking','recording','silent','talking','silpause','min1pause')}
- document.body.style.overflow='';
- retryNoSpeech(s);
+ if(certFresh){ // 녹음기가 이미 멈춘 예외 경로 — 처음부터 다시 녹음
+  certFresh=false;closeCertGate();
+  const s=cur;const S=$('#session');if(S){S.hidden=true;S.classList.remove('thinking','recording','silent','talking','silpause','min1pause')}
+  document.body.style.overflow='';
+  retryNoSpeech(s);return;
+ }
+ certResume();
 }
-function wordCutQuit(){closeWordCut();cancel();try{renderHome()}catch(e){}}
+function wordCutQuit(){certFresh=false;closeCertGate();cancel();try{renderHome()}catch(e){}}
 {const a=$('#silAgain');if(a)a.onclick=()=>silRestart();
  const b=$('#silResumeBtn');if(b)b.onclick=()=>silResume();
  const c=$('#wordCutRetry');if(c)c.onclick=()=>wordCutRetry();
@@ -17976,6 +18048,119 @@ button.gexchip:active{transform:scale(.96)}
 #done .dgrp button:active{transform:translateY(1px)}
 @media (max-width:360px){
  #done .dgrp button{min-width:62px;padding:6px 10px 5px}
+}
+</style>
+<style>
+/* ==========================================================================
+   v238 (2026-12-26, 은진님 IMG_1212·1213·1214·1215) — 웜업↔온에어 0px 고정 슬롯 레이아웃
+   · Plan your talk. / Talk it out. 키커 필 + 질문 카드 강조 (WCAG 계산: 잉크/흰 17.8:1, 잉크/라임 13.6:1)
+   · ON AIR 라임 점등·글로우·컬러 포인트 전환
+   · 1분 AND 25단어 2조건 인증 모달 · 홈 카드 '10초 생각한 뒤...' 안내를 버튼에 바짝
+   ========================================================================== */
+
+/* ---- 1) 홈 카드: '10초 생각한 뒤 자동으로 녹음돼'를 버튼에 딱 붙는 한 덩어리로 (하단 구분선과는 여유) ---- */
+#secDay .qside{gap:4px}
+#secDay #startNote{margin-top:0}
+#secDay #shqChip{margin-top:12px}
+
+/* ---- 2) 세션 고정 슬롯 골격: 상단 배지 · [키커+질문] 슬롯 · 토끼/타이머 · 하단 버튼 슬롯 ---- */
+#session{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px 0;
+ --slot-top:146px;--slot-rw:210px;--slot-rh:345px;--slot-mt:8px;--btn-h:58px;
+ --btn-b:calc(env(safe-area-inset-bottom) + 80px);--hint-b:calc(env(safe-area-inset-bottom) + 53px)}
+#session .stop{flex:none;margin:0}
+#session .tgt{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:6px 2px 0;padding:6px 10px;border-radius:12px;font-size:12px;line-height:1.3;text-align:left}
+#session .tgt .lb{font-size:9.5px}
+#session .tgt b{font-size:13px;line-height:1.3}
+#session .tgt .ko{font-size:11px}
+#session .sTop{flex:none;height:var(--slot-top);margin:var(--slot-mt) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0}
+#session .sTop .smode{margin-top:0}
+#session .tfig{--rw:var(--slot-rw);--rh:var(--slot-rh);height:calc(var(--rh) + 22px);margin:4px auto 0;flex:none;transform:none!important;transform-origin:50% 0;margin-bottom:0!important}
+#session.thinking .tfig{height:calc(var(--rh) + 22px)}
+/* 표현 목표(.tgt) 배지가 떠도 하단 키워드 상자와 겹치지 않게 토끼 무대만 살짝 줄인다 */
+#session:has(.tgt:not([hidden])) .tfig{--rw:183px;--rh:300px}
+
+/* ---- 3) 키커 필: Plan your talk. (흰 필 · 잉크 17.8:1 · talk. #1440D8 7.6:1) / Talk it out. (라임 필 · 잉크 13.6:1 · out. 흰 칩 17.8:1) ---- */
+#session .shl{margin:0;display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 14px;border-radius:999px;background:#fff;color:#111827;font:900 12px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:.035em;box-shadow:0 3px 10px rgba(8,22,68,.22),inset 0 0 0 1px #E6E6E2;white-space:nowrap}
+#session .shl em{font-style:normal;color:#1440D8!important;margin-left:4px}
+#session.recording .shl{background:#C4F075;color:#111827;box-shadow:0 0 0 3px rgba(196,240,117,.24),0 0 20px 3px rgba(196,240,117,.42),inset 0 0 0 1px #E6E6E2}
+#session.recording .shl em{display:inline-block;margin-left:4px;padding:3px 7px 2px;border-radius:999px;background:#fff;color:#111827!important;box-shadow:inset 0 0 0 1px #E6E6E2}
+
+/* ---- 4) 질문 카드: 흰 카드 + 잉크 글씨(17.8:1 · AAA) · 2~3줄 모두 고정 슬롯 가운데 정렬 ---- */
+#session .sq{margin:0;width:100%;max-width:352px;padding:8px 14px 9px;border-radius:18px;background:#fff;color:#111827!important;font:800 23px/1.3 Pretendard,sans-serif;letter-spacing:-.02em;text-wrap:balance;word-break:keep-all;text-align:center;text-shadow:none;box-shadow:0 6px 16px rgba(8,22,68,.22),inset 0 0 0 1px #E6E6E2;opacity:1!important}
+
+/* ---- 5) ON AIR '불 켜짐': 코발트 위 라임 글로우 + 배지 펄스 ---- */
+#session.recording{background:#1E54FF!important;background-image:radial-gradient(88% 52% at 50% 45%,rgba(196,240,117,.30) 0%,rgba(196,240,117,.11) 40%,rgba(255,255,255,0) 68%),radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%)!important}
+#session.recording::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(46% 30% at 50% 47%,rgba(196,240,117,.24) 0%,rgba(196,240,117,0) 72%);animation:airGlow 2.2s ease-in-out infinite alternate}
+@keyframes airGlow{from{opacity:.45}to{opacity:1}}
+#session>*{position:relative;z-index:1}
+#session>.trig{position:absolute;z-index:8}
+#session>.sact{position:absolute;z-index:3}
+#session.recording .phase.live{box-shadow:0 0 0 3px rgba(196,240,117,.30),0 0 18px 3px rgba(196,240,117,.50);animation:livePulse 1.1s ease-in-out infinite alternate}
+@keyframes livePulse{from{box-shadow:0 0 0 2px rgba(196,240,117,.22),0 0 12px 1px rgba(196,240,117,.34)}to{box-shadow:0 0 0 5px rgba(196,240,117,.38),0 0 24px 6px rgba(196,240,117,.55)}}
+@media (prefers-reduced-motion:reduce){#session.recording::after,#session.recording .phase.live{animation:none!important}}
+
+/* ---- 6) 하단 고정 슬롯: 키워드/힌트/+1분 더는 버튼 위로 쌓이고, 버튼·안내 문구는 항상 같은 자리 ---- */
+#session .sact{position:absolute;left:20px;right:20px;bottom:0;height:0;margin:0!important;padding:0!important;display:block;width:auto;max-width:none;z-index:3}
+#session .sact .sAbove{position:absolute;left:0;right:0;bottom:calc(var(--btn-b) + var(--btn-h) + 10px);display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px;pointer-events:none;min-width:0}
+#session .sact .sAbove>*{pointer-events:auto}
+#session .sact .sAbove .kwbox{margin:0}
+#session .sact .sAbove .kwstrip{margin:0 auto}
+#session .sact .sAbove .hmemo{margin:0}
+#session .sact .sAbove #sNudge{margin:0 auto}
+#session .sact .sAbove #extBtn{align-self:center;justify-self:auto;margin:0}
+#session #sBtn{position:absolute;left:0;right:0;bottom:var(--btn-b);height:var(--btn-h);min-height:var(--btn-h);margin:0}
+#session #shint{position:absolute;left:0;right:0;bottom:var(--hint-b);margin:0;min-height:19px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;line-height:1.4;text-shadow:0 1px 2px rgba(8,22,68,.28)}
+#session #hintBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 24px);margin:0;white-space:nowrap}
+
+/* ---- 7) 사진(시리얼로그) 화면: 질문 슬롯을 고정 높이 대신 내용만큼 늘리고 타이머만 위에 ---- */
+#session:has(#sph:not([hidden])) .sTop{height:auto;margin-top:4px;justify-content:flex-start;gap:0}
+#session:has(#sph:not([hidden])) .sph{margin:4px 0 0}
+#session:has(#sph:not([hidden])) .tfig{height:90px;margin-top:4px}
+#session:has(#sph:not([hidden])) .tfig .rstg-bun,#session:has(#sph:not([hidden])) .tfig .teq,#session:has(#sph:not([hidden])) .tfig .bang,#session:has(#sph:not([hidden])) .tfig .wring{display:none!important}
+#session:has(#sph:not([hidden])) .tfig .tpill{top:8px;width:196px;height:60px;padding-top:3px}
+#session:has(#sph:not([hidden])) .tfig .tpill b{font-size:28px}
+
+/* ---- 8) 반응형: 360×740 (좁은 화면) · 낮은 화면 ---- */
+@media (max-width:360px){
+ #session{--slot-top:134px;--slot-rw:178px;--slot-rh:292px;--slot-mt:8px;--btn-b:calc(env(safe-area-inset-bottom) + 46px);--hint-b:calc(env(safe-area-inset-bottom) + 20px);padding-top:calc(env(safe-area-inset-top) + 8px)}
+ #session .shl{height:26px;font-size:11px;padding:0 11px}
+ #session .sq{font-size:21px;padding:8px 12px 9px;border-radius:16px}
+ #session:has(.tgt:not([hidden])) .tfig{--rw:150px;--rh:246px}
+}
+@media (max-height:760px) and (min-width:361px){
+ #session{padding-top:calc(env(safe-area-inset-top) + 8px);--slot-mt:4px}
+}
+@media (max-height:700px){
+ #session{--slot-top:122px;--slot-rw:150px;--slot-rh:246px;--slot-mt:4px;--btn-h:54px;--btn-b:calc(env(safe-area-inset-bottom) + 40px);--hint-b:calc(env(safe-area-inset-bottom) + 16px);padding-top:calc(env(safe-area-inset-top) + 8px)}
+ #session .shl{height:24px;font-size:10.5px;padding:0 10px}
+ #session .sq{font-size:19px;padding:6px 11px 7px;border-radius:14px}
+ #session:has(.tgt:not([hidden])) .tfig{--rw:122px;--rh:200px}
+}
+
+/* ---- 9) 2조건 인증 모달 (IMG_1214 스타일): ⏱ 말한 시간 / 💬 말한 단어 막대 + ✓ · [계속 말하기] / [그만두기] ---- */
+.cmod-card.cert-card{max-width:332px;padding:16px 18px 16px;background:#F6F6F4}
+#wordCutDlg .cmod-bun{width:104px}
+#wordCutDlg .cmod-t{font-size:19px;line-height:1.38}
+.cert-rows{display:grid;gap:8px;margin:12px 0 0;text-align:left}
+.cert-row{position:relative;padding:9px 12px 9px;border-radius:14px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 2px 8px rgba(17,24,39,.06)}
+.cert-rh{display:flex;align-items:center;gap:6px;color:#111827}
+.cert-lb{display:inline-flex;align-items:center;gap:4px;font:800 12.5px/1.2 Pretendard,sans-serif;color:#565048;white-space:nowrap}
+.cert-emo{font-size:13px;line-height:1}
+.cert-val{margin-left:auto;font:900 15px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#111827;white-space:nowrap}
+.cert-chk{display:none;flex:none;width:18px;height:18px;border-radius:50%;background:#C4F075;color:#111827;font:900 11px/18px Pretendard,sans-serif;text-align:center;box-shadow:inset 0 0 0 1px #E6E6E2}
+.cert-row.ok .cert-chk{display:inline-block}
+.cert-row.ok{background:#FBFFF0;border-color:#CFE89A}
+.cert-bar{height:9px;margin:7px 0 0;border-radius:999px;background:#EFE4C9;overflow:hidden}
+.cert-bar i{display:block;height:100%;width:3%;border-radius:999px;background:linear-gradient(90deg,#FFC83D,#FF9E1B);transition:width .35s ease}
+.cert-row.ok .cert-bar{background:#E3F5BC}
+.cert-row.ok .cert-bar i{background:linear-gradient(90deg,#A7E026,#C4F075)}
+.cert-note{display:block;margin:5px 0 0;font:800 11px/1.3 Pretendard,sans-serif;color:#B4470E}
+.cert-row.ok .cert-note{color:#2E7D32}
+#wordCutDlg .cmod-acts{margin-top:14px}
+#wordCutDlg .cmbtn.ghost{min-height:40px}
+@media (max-width:360px){
+ #wordCutDlg .cmod-t{font-size:16.5px}
+ .cert-val{font-size:14px}
 }
 </style>
 </body>

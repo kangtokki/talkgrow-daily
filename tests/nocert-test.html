@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>TalkyGrow 미인증(25단어 컷 · koMix 포함) 테스트</title>
+<title>TalkyGrow 미인증(1분 & 25단어 2조건 컷 · koMix 포함) 테스트</title>
 <style>
 html,body{margin:0;background:#0F1424;color:#E7ECF8;font:13px/1.5 ui-monospace,Menlo,monospace}
 #wrap{display:flex;gap:16px;padding:14px;align-items:flex-start}
@@ -16,7 +16,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   <iframe id="f" title="TalkyGrow 390px 테스트 화면"></iframe>
   <pre id="out">running…</pre>
 </div>
-<!-- 운영자 확인용: v199 데일리 1분 말하기는 koMix 포함 25단어부터 인증인지 실제 finish() 흐름으로 검사한다 (?debug=1 테스트 저장소만 사용). 앱 화면 자체는 이 파일을 쓰지 않는다 -->
+<!-- 운영자 확인용: v238 데일리 말하기는 '최소 1분(CERT_SEC) AND 최소 25단어(WORD_TARGET, koMix 포함)'를 둘 다 채워야 인증인지 실제 finish() 흐름으로 검사한다 (?debug=1 테스트 저장소만 사용). 앱 화면 자체는 이 파일을 쓰지 않는다 -->
 <script>
 (async()=>{
   const out=document.getElementById('out'),f=document.getElementById('f');
@@ -27,47 +27,51 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   await wait(500);
   const w=f.contentWindow,D=w.tgDebug,R={};
   const W=n=>Array.from({length:n},(_,i)=>'word').join(' ');
+  const quit=async()=>{D.v199WordCutTap('quit');await wait(140)};
   try{
     D.clearToday(); await wait(80);
-    // 1) 빈 받아쓰기 + 마이크 음량(heardVoice) true
-    R.empty=await D.testFinish([],true,'empty');
-    // 2) 8단어 (예전 15단어 컷은 통과하던 길이)
-    R.short=await D.testFinish(['I like to play the guitar on weekends.'],true,'short');
-    // 3) 2단어 — 중앙 안내 + '다시 말하기' 클릭 동작
-    R.tiny=await D.testFinish(['Hello','there'],true,'tiny');
-    R.retry=async()=>0;
-    // 4) 24단어 — 25단어 한 개 부족
-    D.v199WordCutTap('quit'); await wait(120);
-    R.wc24=await D.testFinish([W(24)],true,'wc24');
-    D.v199WordCutTap('quit'); await wait(120);
-    // 5) koMix만 8단어 ("연차가 많이 남았어" = I have a lot of vacation days left)
-    R.mix1=await D.testFinish(['연차가 많이 남았어'],true,'mix1');
-    D.v199WordCutTap('quit'); await wait(120);
-    // 6) koMix 3문장 + 영어 6단어 → 25단어 이상 통과
-    R.mixPass=await D.testFinish(['연차가 많이 남았어. I need it. 연차가 많이 남았어. I want it. 연차가 많이 남았어.'],true,'mixpass');
+    // 1) 빈 받아쓰기, 10초 — 시간·단어 둘 다 부족
+    R.empty=await D.testFinish([],true,'empty',10); await quit();
+    // 2) 8단어, 10초 (예전 15단어 컷은 통과하던 길이)
+    R.short=await D.testFinish(['I like to play the guitar on weekends.'],true,'short',10); await quit();
+    // 3) 2단어, 10초
+    R.tiny=await D.testFinish(['Hello','there'],true,'tiny',10); await quit();
+    // 4) 24단어, 10초 — 단어 한 개 부족 · 시간도 부족
+    R.wc24=await D.testFinish([W(24)],true,'wc24',10); await quit();
+    // 5) koMix만 8단어 ("연차가 많이 남았어" = I have a lot of vacation days left), 10초
+    R.mix1=await D.testFinish(['연차가 많이 남았어'],true,'mix1',10); await quit();
+    // 6) 핵심: 30단어, 20초 — 25단어는 넘었어도 1분 미만이면 차단 + 1분 더 말하라는 모달
+    R.w20=await D.testFinish([W(30)],true,'w20',20); await quit();
+    // 7) 딱 25단어, 62초 — 두 조건 모두 충족 → 인증 통과(받아쓰기 확인으로 진행)
     D.clearToday(); await wait(80);
-    // 7) 딱 25단어 — 통과해서 받아쓰기 확인으로 넘어감
-    R.pass25=await D.testFinish([W(25)],true,'pass25');
+    R.pass25=await D.testFinish([W(25)],true,'pass25',62);
     D.clearToday(); w.eval('renderHome()'); await wait(80);
-    // 8) 2단어 다시 실행 후 '다시 말하기' 클릭 → 새 말하기 시작 1회
-    R.tiny2=await D.testFinish(['Hello','there'],true,'tiny2');
+    // 8) koMix 3문장 + 영어 6단어, 62초 → 25단어 이상·1분 이상으로 통과
+    R.mixPass=await D.testFinish(['연차가 많이 남았어. I need it. 연차가 많이 남았어. I want it. 연차가 많이 남았어.'],true,'mixpass',62);
+    D.clearToday(); w.eval('renderHome()'); await wait(80);
+    // 9) 2단어, 10초에서 [계속 말하기] → 녹음 이어가기(같은 세션 유지)
+    R.tiny2=await D.testFinish(['Hello','there'],true,'tiny2',10);
     R.retry=await D.testRetry();
     D.clearToday(); w.eval('renderHome()');
   }catch(e){ out.textContent='테스트 실행 오류: '+(e&&e.stack||e); return; }
   const A=[];
   const chk=(name,cond)=>A.push({name,pass:!!cond});
-  const E=R.empty,S=R.short,T=R.tiny,W24=R.wc24,M1=R.mix1,MP=R.mixPass,P25=R.pass25;
-  chk('빈 받아쓰기 → noCert=true · certWords 0 · minW 25',E.noCert===true&&E.certWords===0&&E.minW===25);
-  chk('빈 받아쓰기 → 저장 안 함(당근 0·인증/연속/달력 미반영)',E.xpDelta===0&&E.todayPartDelta===0&&E.doneToday===false&&E.streakNow===E.base.streak&&E.calTodayDone===false);
-  chk('빈 받아쓰기 → 화면 중앙 안내 문구 + [다시 말하기][그만두기] + 말하기 화면 유지',E.wordCutOpen&&/조금만 더!\s*최소 25단어 이상 말해야 오늘 인증이 돼/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='다시 말하기,그만두기');
-  chk('8단어(예전 15단어 통과 길이) → noCert=true · 저장 안 함 · 당근 0',S.noCert===true&&S.certWords===8&&S.xpDelta===0&&S.doneToday===false&&S.todayPartDelta===0);
-  chk('8단어 → 중앙 안내 + 지금 8단어 미터 32%',S.wordCutOpen&&S.wordCutSub==='지금 8단어 · 25단어부터 오늘 인증'&&S.fillPct===32);
-  chk('2단어 → 지금 2단어 미터 8%',T.noCert===true&&T.wordCutOpen&&T.wordCutSub==='지금 2단어 · 25단어부터 오늘 인증'&&T.fillPct===8);
-  chk('24단어 → 한 개 부족으로 중앙 안내 (96%)',W24.noCert===true&&W24.wordCutOpen&&W24.wordCutSub==='지금 24단어 · 25단어부터 오늘 인증'&&W24.fillPct===96);
-  chk('딱 25단어 → 인증 통과 (noCert=false · wordCut=false · 받아쓰기 확인으로 진행)',P25.noCert===false&&P25.wordCut===false&&P25.certWords===25&&P25.review===true);
-  chk('koMix "연차가 많이 남았어" → 영어 단어 0개여도 8단어로 인정 (아직 25 미만 안내)',M1.words===0&&M1.certWords===8&&M1.noCert===true&&M1.wordCutOpen&&M1.wordCutSub==='지금 8단어 · 25단어부터 오늘 인증');
-  chk('koMix 3문장 포함 → 25단어 이상으로 통과',MP.noCert===false&&MP.wordCut===false&&MP.certWords>=25);
-  chk('중앙 [다시 말하기] 클릭 → 새 말하기 시작 1회',R.retry===1);
+  const E=R.empty,S=R.short,T=R.tiny,W24=R.wc24,M1=R.mix1,W20=R.w20,MP=R.mixPass,P25=R.pass25;
+  chk('빈 받아쓰기 10초 → noCert=true · certWords 0 · minW 25',E.noCert===true&&E.certWords===0&&E.minW===25);
+  chk('빈 받아쓰기 10초 → 저장 안 함(당근 0·인증/연속/달력 미반영)',E.xpDelta===0&&E.todayPartDelta===0&&E.doneToday===false&&E.streakNow===E.base.streak&&E.calTodayDone===false);
+  chk('빈 받아쓰기 10초 → 2조건 모달 + [계속 말하기][그만두기]',E.wordCutOpen&&/^조금만 더! 최소 1분 & 25단어 채워야 오늘 인증이 돼$/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('빈 받아쓰기 10초 → 시간 0:10 / 1:00 (미충족) · 단어 0 / 25단어 (미충족)',E.certT==='0:10 / 1:00'&&E.certW==='0 / 25단어'&&E.certOkT===false&&E.certOkW===false&&E.fillW===3);
+  chk('8단어 10초 → noCert=true · 저장 안 함 · 당근 0',S.noCert===true&&S.certWords===8&&S.xpDelta===0&&S.doneToday===false&&S.todayPartDelta===0);
+  chk('8단어 10초 → 단어 8 / 25단어 · 막대 0% · 시간 미충족',S.wordCutOpen&&S.certW==='8 / 25단어'&&S.certT==='0:10 / 1:00'&&S.certOkW===false&&S.certOkT===false);
+  chk('2단어 10초 → 단어 2 / 25단어 · 막대 0%',T.noCert===true&&T.wordCutOpen&&T.certW==='2 / 25단어');
+  chk('24단어 10초 → 단어 한 개 부족(24 / 25단어 · 막대 96%)',W24.noCert===true&&W24.wordCutOpen&&W24.certW==='24 / 25단어'&&W24.fillW===96&&W24.certOkW===false);
+  chk('30단어 20초 → 25단어는 넘었지만 1분 미만이라 차단 (okW ✓ · okT ✗)',W20.noCert===true&&W20.wordCutOpen&&W20.certOkW===true&&W20.certOkT===false&&W20.certT==='0:20 / 1:00'&&W20.certW==='30 / 25단어'&&W20.fillT===33&&W20.fillW===100);
+  chk('30단어 20초 → 제목 "25단어는 넘었어! 1분까지만 더 말해 보자" + [계속 말하기][그만두기]',/^25단어는 넘었어! 1분까지만 더 말해 보자$/.test(W20.wordCutText)&&W20.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('30단어 20초 → 저장 안 함(당근 0·오늘 인증 0)',W20.xpDelta===0&&W20.todayPartDelta===0&&W20.doneToday===false);
+  chk('딱 25단어 62초 → 두 조건 충족 · 인증 통과 (noCert=false · review=true)',P25.noCert===false&&P25.wordCut===false&&P25.certWords===25&&P25.review===true);
+  chk('koMix "연차가 많이 남았어" 10초 → 영어 0단어여도 8단어로 인정 (25 미만 · 1분 미만 차단)',M1.words===0&&M1.certWords===8&&M1.noCert===true&&M1.wordCutOpen&&M1.certW==='8 / 25단어');
+  chk('koMix 3문장 포함 62초 → 25단어 이상·1분 이상으로 통과',MP.noCert===false&&MP.wordCut===false&&MP.certWords>=25&&MP.review===true);
+  chk('2단어 10초 모달에서 [계속 말하기] → 같은 녹음 이어가기 (모달 닫힘 · phase rec · 새 시작 0회)',R.retry.wordCutOpen===false&&R.retry.phase==='rec'&&R.retry.restartCalls===0);
   const fails=A.filter(x=>!x.pass);
   out.innerHTML=(fails.length?'<span class="no">FAIL '+fails.length+' / '+A.length+'</span>':'<span class="ok">PASS '+A.length+' / '+A.length+'</span>')+'\n'+A.map(x=>(x.pass?'✓ ':'✗ ')+x.name).join('\n')+'\n\n'+JSON.stringify(R,null,1);
 })();
