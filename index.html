@@ -9256,7 +9256,7 @@ function renderExprGarden(){
   }
   if(slots){
    const b=mk('button','gexslot'+(it?(' gex-'+it.status):' gex-empty'));b.type='button';b.dataset.slot=String(i);
-   b.style.left=cx+'%';b.style.top=cy+'%';
+   b.style.left=cx+'%';b.style.top=cy+'%';b.style.zIndex=String(12-GEX_ORDER.indexOf(i)); // v234: 앞줄(아래)일수록 높은 z — 겹침 0이지만 경계 픽셀도 앞칸이 받게
    b.setAttribute('aria-label',(i+1)+'번 칸 · '+(it?('"'+it.text+'" · '+(GEX_ST[it.status]||GEX_ST.saved).l):'빈 칸'));
    b.onclick=()=>openExprPop(i);
    slots.append(b);
@@ -9300,7 +9300,8 @@ function renderPlanted(){
   box.append(row);
  });
 }
-function closeExprPop(){const p=$('#gexPop');if(p){p.hidden=true;p.textContent=''}gexPopSlot=null}
+function gexMarkSlot(slot){document.querySelectorAll('#gexSlots .gexslot').forEach(el=>el.classList.toggle('is-sel',+el.dataset.slot===+slot))}
+function closeExprPop(){const p=$('#gexPop');if(p){p.hidden=true;p.textContent=''}document.querySelectorAll('#gexSlots .gexslot.is-sel').forEach(el=>el.classList.remove('is-sel'));gexPopSlot=null}
 function placeExprPop(slot){
  const plot=$('#gexPlot'),pop=$('#gexPop');if(!plot||!pop)return;
  const W=plot.clientWidth,H=plot.clientHeight,P0=GEX_SLOTS[slot]||[50,50];
@@ -9314,7 +9315,7 @@ function openExprPop(slot){
  const pop=$('#gexPop');if(!pop)return;
  if(!GX.loaded)gexApplyLocal();
  const it=gexDisplayMap().get(+slot);
- gexPopSlot=slot;pop.textContent='';
+ gexPopSlot=slot;pop.textContent='';gexMarkSlot(slot);
  const close=mk('button','gexpopx','✕');close.type='button';close.setAttribute('aria-label','닫기');close.onclick=closeExprPop;
  const hd=mk('div','gexpophd');
  if(!it){
@@ -17579,10 +17580,14 @@ button.gexchip:active{transform:scale(.96)}
 @keyframes gexTw{0%,100%{opacity:.25;transform:scale(.75) rotate(-10deg)}50%{opacity:1;transform:scale(1.15) rotate(10deg)}}
 @keyframes gexPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
 @keyframes gexSlotGlow{0%,100%{background-color:rgba(255,150,60,.12)}50%{background-color:rgba(255,150,60,.42)}}
-.gexslot{position:absolute;width:22.4%;height:20.6%;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);clip-path:polygon(57% 0%,100% 44%,43% 100%,0% 56%);pointer-events:auto;cursor:pointer;color:transparent;font-size:0;line-height:0;-webkit-tap-highlight-color:transparent}
+/* v234: 12칸 터치 영역 = 흙 두둑에 맞춘 마름모(다이아몬드) — clip-path 바깥 클릭은 통과, 12개 마름모는 서로 겹치지 않는다(900×552 기준 115.2×68.5px · 이웃 최소 간격 여유 20%) */
+.gexslot{position:absolute;width:12.8%;height:12.4%;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);pointer-events:auto;cursor:pointer;color:transparent;font-size:0;line-height:0;-webkit-tap-highlight-color:transparent}
+.gexslot.is-sel{background:rgba(196,240,117,.55)}
+.gexslot:active{background:rgba(255,255,255,.42)}
 .gexslot.gex-empty:active{background:rgba(196,240,117,.45)}
 .gexslot.gex-used{animation:gexSlotGlow 1.25s ease-in-out infinite}
-.gexslot:focus-visible{outline:none;background:rgba(30,84,255,.25)}
+.gexslot.gex-used.is-sel,.gexslot.gex-used:active{animation:none;background:rgba(196,240,117,.55)}
+.gexslot:focus-visible{outline:none;background:rgba(196,240,117,.55)}
 @media (prefers-reduced-motion:reduce){.gexplant.gex-used,.gexplant.gex-used::before,.gexslot.gex-used,.gexspark,.gexhb,.gexgain{animation:none!important}}
 .gexpop{position:absolute;z-index:30;width:min(238px,82%);padding:11px 12px 12px;border-radius:16px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 12px 30px rgba(17,24,39,.20);display:flex;flex-direction:column;gap:3px;text-align:left}
 .gexpop[hidden]{display:none}
@@ -17676,8 +17681,8 @@ button.gexchip:active{transform:scale(.96)}
 .gexplant{width:10.5%;z-index:1}
 .gexplant.gex-practiced{width:11.5%}
 .gexplant.gex-used{width:11%}
-.gexslot{width:14%;height:12%;clip-path:none;border-radius:8px}
-.gexslot.gex-empty:active{background:rgba(196,240,117,.42)}
+/* v234: 칸 히트 영역은 v229 .gexslot 규칙의 마름모(12.8%×12.4% 다이아몬드) — 식물·반짝임·수확! 배지는 장식이라 클릭을 가로채지 않는다 */
+.gexplant,.gexplant *,.gexspark,.gexhb{pointer-events:none}
 /* 수확! 알약은 다 자란 당근의 흙 밑동 앞쪽(맨 앞 z)에 — 뒤 식물 파츠와 겹치지 않는다 */
 .gexplant.gex-used .gexhb{top:auto;bottom:-4%;left:50%;transform:translate(-50%,50%);animation:gexPill 1.2s ease-in-out infinite}
 @keyframes gexPill{0%,100%{transform:translate(-50%,50%) scale(1)}50%{transform:translate(-50%,50%) scale(1.1)}}
