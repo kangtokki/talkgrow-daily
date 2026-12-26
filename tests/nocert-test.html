@@ -16,7 +16,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   <iframe id="f" title="TalkyGrow 390px 테스트 화면"></iframe>
   <pre id="out">running…</pre>
 </div>
-<!-- 운영자 확인용: v238 데일리 말하기는 '최소 1분(CERT_SEC) AND 최소 25단어(WORD_TARGET, koMix 포함)'를 둘 다 채워야 인증인지 실제 finish() 흐름으로 검사한다 (?debug=1 테스트 저장소만 사용). 앱 화면 자체는 이 파일을 쓰지 않는다 -->
+<!-- 운영자 확인용: v238 데일리 말하기는 '최소 1분(CERT_SEC) AND 최소 25단어(WORD_TARGET, koMix 포함)'를 둘 다 채워야 인증인지 실제 finish() 흐름으로 검사한다 (?debug=1 테스트 저장소만 사용). v240 Q-009: 2분(최대) 초과 후 25단어 미만이면 +1분 연장 1회 → 연장 소진 뒤에는 '다시 말하기'로 새로 녹음해서 무한 반복이 없는지까지 검사한다. 앱 화면 자체는 이 파일을 쓰지 않는다 -->
 <script>
 (async()=>{
   const out=document.getElementById('out'),f=document.getElementById('f');
@@ -53,6 +53,19 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
     R.tiny2=await D.testFinish(['Hello','there'],true,'tiny2',10);
     R.retry=await D.testRetry();
     D.clearToday(); w.eval('renderHome()');
+    // 10) v240 Q-009: 10단어·125초(2분 초과) → [＋1분 더 말하기][그만두기] · 클릭하면 같은 녹음 이어서 +1분
+    R.q9=await D.testFinish([W(10)],true,'q9a',125);
+    R.q9s=D.v199WordCutState();
+    R.q9Retry=await D.testRetry(); await wait(120);
+    R.q9State=w.eval('tgDebug.v199WordCutState()');
+    D.clearToday(); w.eval('renderHome()'); await wait(60);
+    // 11) 연장까지 소진해 3분을 넘기면 [다시 말하기] → 클릭하면 새로 녹음(restartCalls 1)
+    R.q9b=await D.testFinish([W(10)],true,'q9b',125);
+    w.eval("document.getElementById('wordCutRetry').click()"); await wait(150); // +1분 연장 소진
+    w.eval('tgDebug.v240Exhaust(186)'); await wait(120);
+    R.q9c=D.v199WordCutState();
+    R.q9Again=await D.testRetry();
+    D.clearToday(); w.eval('renderHome()');
   }catch(e){ out.textContent='테스트 실행 오류: '+(e&&e.stack||e); return; }
   const A=[];
   const chk=(name,cond)=>A.push({name,pass:!!cond});
@@ -72,6 +85,9 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   chk('koMix "연차가 많이 남았어" 10초 → 영어 0단어여도 8단어로 인정 (25 미만 · 1분 미만 차단)',M1.words===0&&M1.certWords===8&&M1.noCert===true&&M1.wordCutOpen&&M1.certW==='8 / 25단어');
   chk('koMix 3문장 포함 62초 → 25단어 이상·1분 이상으로 통과',MP.noCert===false&&MP.wordCut===false&&MP.certWords>=25&&MP.review===true);
   chk('2단어 10초 모달에서 [계속 말하기] → 같은 녹음 이어가기 (모달 닫힘 · phase rec · 새 시작 0회)',R.retry.wordCutOpen===false&&R.retry.phase==='rec'&&R.retry.restartCalls===0);
+  chk('v240 Q-009: 10단어·125초(2분 초과) → [＋1분 더 말하기][그만두기] + 연장 안내 (2조건 게이트 유지: 시간 ✓·단어 ✗)',R.q9.wordCutOpen&&R.q9.certOkT===true&&R.q9.certOkW===false&&R.q9.wordCutBtn.join(',')==='+1분 더 말하기,그만두기'&&R.q9s.certMode==='extend'&&/1분 더 이어서/.test(R.q9s.certExtNote||''));
+  chk('v240 Q-009: [＋1분 더 말하기] → 같은 녹음 이어서 +1분 (모달 닫힘 · phase rec · 새 시작 0회 · 3분 모드 · 연장 1회 기록)',R.q9Retry.wordCutOpen===false&&R.q9Retry.phase==='rec'&&R.q9Retry.restartCalls===0&&R.q9State.certExt===true&&R.q9State.curMode===180);
+  chk('v240 Q-009: 연장 소진 후 3분 초과 → [다시 말하기][그만두기] · 클릭하면 새로 녹음(restartCalls 1 · 모달 닫힘)',R.q9c.wordCutBtns.join(',')==='다시 말하기,그만두기'&&R.q9c.certMode==='restart'&&R.q9Again.restartCalls===1&&R.q9Again.wordCutOpen===false);
   const fails=A.filter(x=>!x.pass);
   out.innerHTML=(fails.length?'<span class="no">FAIL '+fails.length+' / '+A.length+'</span>':'<span class="ok">PASS '+A.length+' / '+A.length+'</span>')+'\n'+A.map(x=>(x.pass?'✓ ':'✗ ')+x.name).join('\n')+'\n\n'+JSON.stringify(R,null,1);
 })();
