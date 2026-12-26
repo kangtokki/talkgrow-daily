@@ -12755,7 +12755,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v229Reset(){st.words={};delete st.garden;st.gardenImported=false;migrateExprGarden();GX.loaded=false;gexApplyLocal();renderExprGarden();return this.v229State()},
   v229Fill(n=12){let k=1;const pad=x=>'test phrase '+x;const taken=t=>gexActiveByKey(gexKey(t))||gexQueuedByKey(gexKey(t));
    while(taken(pad(k)))k++;
-   for(;(GX.active||[]).length<Math.min(12,+n||12);k++){const text=pad(k);if(taken(text))continue;gxAddLocalItem(text,'테스트 '+k,'free','saved',null)}
+   for(;(GX.active||[]).length<Math.min(12,+n||12);k++){const text=pad(k);if(taken(text))continue;gxAddLocalItem(text,'테스트 '+k,'free','saved',null);const id=gexPhId(text);if(!st.words[id])st.words[id]={en:text,ko:'테스트 '+k,pos:'',kind:'',ex:'',src:'phrase',ts:Date.now(),seen:0,known:0}}
    renderExprGarden();return this.v229State()},
   v229Queue(n=1){let k=1;const pad=x=>'pouch seed '+x;const taken=t=>gexActiveByKey(gexKey(t))||gexQueuedByKey(gexKey(t));
    while(taken(pad(k)))k++;
