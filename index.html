@@ -1374,6 +1374,9 @@ body{padding-bottom:80px}
   <!-- v219: 날짜 줄 + 책 넘기듯 이전/다음 기록 이동(< >) — 1단계·2단계 모두에서 보인다 -->
   <div class="fhead"><b id="doneDate"></b><span class="fhint" id="fvHint">파란색 = 바뀐 부분</span><span class="dnav" id="doneNav" role="group" aria-label="날짜 이동"><button type="button" class="dnavbtn" id="donePrev" aria-label="이전 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="dnavbtn" id="doneNext" aria-label="다음 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
 
+  <!-- v237: 같은 날짜·같은 주제 여러 시도 — 회차 전환 칩(1차 · 2차 · 3차) -->
+  <div class="dgrp" id="doneGrp" role="tablist" aria-label="시도 선택" hidden></div>
+
   <!-- v217 1단계 · 교정본 확인 -->
   <div id="doneStep1">
    <div class="fv fvtabs" role="group" aria-label="본문 보기">
@@ -5593,23 +5596,83 @@ const recQuestionOf=s=>{
  if(isFreeTopic(s))return '오늘 하루를 자유롭게';
  return s.q||"Today's Topic";
 };
+const takePreviewOf=tk=>String((tk&&((tk.ai&&tk.ai.corrected)||tk.toneFix||tk.text))||'').replace(/\s+/g,' ').trim();
 const recPreviewOf=s=>{
  const tk=(s.takes||[])[s.takes.length-1]||{};
- const t=String((tk.ai&&tk.ai.corrected)||tk.toneFix||tk.text||'').replace(/\s+/g,' ').trim();
- return t||'녹음만 있어';
+ return takePreviewOf(tk)||'녹음만 있어';
 };
-function gardenRow(s,plain){
- const k=recKindOf(s),b=mk('button','grow');b.type='button';
- b.setAttribute('aria-label',`${recDateLabel(s.date)} ${k.t}${k.sub?' · '+k.sub:''} · ${recQuestionOf(s)} 기록 보기`);
+// ================= v237: 같은 날짜·같은 주제의 여러 시도는 1장 카드로 묶기 =================
+// 그룹 열쇠: 시리얼로그는 사진 한 장씩 따로, 그 외에는 종류 + 질문(정규화) + 자유 주제는 메모
+const recKindKeyOf=s=>isSeeReal(s)?'seereal':(isFreeTopic(s)?'journal':'topic');
+const recGroupKeyOf=s=>{
+ if(isSeeReal(s))return 'seereal|'+(s.id||s.ts||'');
+ const kind=recKindKeyOf(s);
+ const q=kind==='journal'?qKey(s.memo||s.q||'오늘 하루를 자유롭게'):qKey(s.q||"Today's Topic");
+ return kind+'|'+q;
+};
+// 그룹 안의 세션들(ts 오름차순)의 테이크를 시간순으로 펼친다 — 각 테이크가 1회 시도
+const recGroupAttempts=ss=>{
+ const out=[];
+ ss.forEach(s=>{(s.takes||[]).forEach((tk,i)=>out.push({s,tk,ti:i}))});
+ return out;
+};
+const recAttemptHasText=a=>!!takePreviewOf(a.tk);
+const recAttemptTime=a=>{const d=new Date((a.tk&&a.tk.ts)||(a.s&&a.s.ts)||0);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// 회차 표시: 녹음만 / 최신 / 교정완료 / 시각(HH:MM)
+const recAttemptLabel=(a,i,last)=>{
+ const tk=a.tk||{},s=a.s||{};
+ const hasText=recAttemptHasText(a);
+ const corr=!!(s.confirmedAt||(tk.ai&&tk.ai.corrected)||tk.toneFix);
+ if(!hasText&&!corr)return '녹음만';
+ if(i===last)return '최신';
+ if(corr)return '교정완료';
+ return recAttemptTime(a);
+};
+// 같은 날짜 세션들 → 카드 그룹들 (최근 시도 순). 대표 미리보기는 '텍스트/교정이 있는 최신 시도' 우선, 없으면 최신 시도
+function recGroupOfSessions(ss){
+ const map=new Map();
+ ss.forEach(s=>{const k=recGroupKeyOf(s);if(!map.has(k))map.set(k,[]);map.get(k).push(s)});
+ const out=[];
+ map.forEach((list,k)=>{
+  const sessionsAsc=list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const attempts=recGroupAttempts(sessionsAsc);
+  if(!attempts.length)return;
+  const latest=attempts[attempts.length-1];
+  const rep=attempts.slice().reverse().find(recAttemptHasText)||latest;
+  const latestTs=attempts.reduce((m,a)=>Math.max(m,(a.s&&a.s.ts)||0,(a.tk&&a.tk.ts)||0),0);
+  out.push({key:k,date:rep.s.date,attempts,latest,rep,sessions:sessionsAsc,
+   question:recQuestionOf(rep.s),preview:takePreviewOf(rep.tk),
+   photo:list.some(s=>s.photo),latestTs});
+ });
+ out.sort((a,b)=>(b.latestTs||0)-(a.latestTs||0));
+ return out;
+}
+const recGroupsForDay=k=>recGroupOfSessions(recDaySessions(k));
+// 상세 화면(#done)에서 지금 연 세션과 같은 날·같은 주제의 시도들 (2회 이상일 때만)
+function recGroupForSession(s){
+ if(!s||!s.date||isSeeReal(s))return null;
+ const key=recGroupKeyOf(s),list=recDaySessions(s.date).filter(x=>recGroupKeyOf(x)===key);
+ const sessionsAsc=list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const attempts=recGroupAttempts(sessionsAsc);
+ return attempts.length>=2?{key,date:s.date,attempts,sessions:sessionsAsc}:null;
+}
+function openRecGroup(g){
+ const a=g.rep||g.latest;
+ openDone(a.s,false,null,a.ti,{browse:true,group:g.attempts.length>=2?g:null});
+}
+function gardenRow(g,plain){
+ const s=g.rep.s,k=recKindOf(s),n=g.attempts.length,b=mk('button','grow');b.type='button';
+ b.setAttribute('aria-label',`${recDateLabel(g.date)} ${k.t}${k.sub?' · '+k.sub:''} · ${g.question}${n>=2?' · '+n+'회 시도':''} 기록 보기`);
  const main=mk('span','gmain'),meta=mk('span','gmeta');
- if(!plain)meta.append(mk('span','gdate',recDateLabel(s.date)));
+ if(!plain)meta.append(mk('span','gdate',recDateLabel(g.date)));
  meta.append(mk('span','gtag '+k.c,k.t));
  if(k.sub)meta.append(mk('span','gsub',k.sub));
- if(s.photo){const cam=mk('span','gcam');cam.innerHTML='<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg>';cam.setAttribute('aria-label','사진 첨부');meta.append(cam)}
- main.append(meta,mk('span','gq',recQuestionOf(s)),mk('span','gp',recPreviewOf(s)));
+ if(n>=2){const at=mk('span','gatt');at.append(mk('b',null,`${n}회`),document.createTextNode(' 시도'));meta.append(at)}
+ if(g.photo){const cam=mk('span','gcam');cam.innerHTML='<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg>';cam.setAttribute('aria-label','사진 첨부');meta.append(cam)}
+ main.append(meta,mk('span','gq',g.question),mk('span','gp',g.preview||'녹음만 있어'));
  const ar=mk('span','gar');ar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  b.append(main,ar);
- b.onclick=()=>openDone(s,false,null,(s.takes||[]).length-1,{browse:true});
+ b.onclick=()=>openRecGroup(g);
  return b;
 }
 function gardenPick(k){if(k>todayKey())return;gsel=k;renderGardenCal();renderGardenDay()}
@@ -5641,23 +5704,25 @@ function renderGardenCal(){
 function renderGardenDay(){
  const box=$('#gcalDay');if(!box)return;box.textContent='';
  if(!gsel){box.append(mk('p','gnote','이 달에는 기록이 없어.'));return}
- const ss=recDaySessions(gsel);
+ const gs=recGroupsForDay(gsel);
  const h=mk('div','gdayh');h.append(mk('b',null,recDateLabel(gsel)));
- if(ss.length)h.append(mk('small',null,`기록 ${ss.length}개`));
+ if(gs.length){const total=gs.reduce((a,g)=>a+g.attempts.length,0);h.append(mk('small',null,total>gs.length?`주제 ${gs.length}개 · ${total}회 기록`:`기록 ${total}개`))}
  box.append(h);
- if(!ss.length){box.append(mk('p','gnote',gsel===todayKey()?'오늘은 아직 기록이 없어. 오늘 질문에 1분만 말해 보면 여기에 모여.':'이날은 기록이 없어.'));return}
- const list=mk('div','glist');ss.forEach(s=>list.append(gardenRow(s,true)));box.append(list);
+ if(!gs.length){box.append(mk('p','gnote',gsel===todayKey()?'오늘은 아직 기록이 없어. 오늘 질문에 1분만 말해 보면 여기에 모여.':'이날은 기록이 없어.'));return}
+ const list=mk('div','glist');gs.forEach(g=>list.append(gardenRow(g,true)));box.append(list);
 }
 function renderGardenList(){
  const box=$('#glist');if(!box)return;box.textContent='';
- const all=sessions.filter(s=>s&&(s.takes||[]).length).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||((b.ts||0)-(a.ts||0)));
+ const all=sessions.filter(s=>s&&(s.takes||[]).length);
  if(!all.length){
   const e=mk('div','gempty');
   e.append(mk('b',null,'아직 기록이 없어'),mk('p',null,'오늘 1분만 말해 보면 날짜별 질문과 답이 여기에 쌓여.'));
   const gob=mk('button','gempty-go','오늘 질문으로 말하기');gob.type='button';gob.onclick=()=>go('home');e.append(gob);
   box.append(e);return;
  }
- all.forEach(s=>box.append(gardenRow(s,false)));
+ const byDate=new Map();
+ all.forEach(s=>{const k=s.date||'';if(!byDate.has(k))byDate.set(k,[]);byDate.get(k).push(s)});
+ [...byDate.keys()].sort((a,b)=>String(b).localeCompare(String(a))).forEach(k=>recGroupOfSessions(byDate.get(k)).forEach(g=>box.append(gardenRow(g,false))));
 }
 function renderGarden(){
  const seg=$('#gseg');if(!seg)return;
@@ -6704,6 +6769,7 @@ function renderCorrKo(text,ai){
 }
 // ================= v219: #done 날짜 이동(< >) · 기록 둘러보기 모드 =================
 let doneBrowse=false;
+let dsGroup=null; // v237: 같은 날짜·같은 주제의 시도 묶음 — 상세 화면 상단 회차 전환 칩(#doneGrp)
 const recDatesAsc=()=>[...new Set(sessions.filter(s=>s&&s.date&&(s.takes||[]).length).map(s=>s.date))].sort();
 function recMainOn(k){const ss=sessions.filter(s=>s.date===k&&(s.takes||[]).length).sort((a,b)=>(a.ts||0)-(b.ts||0));if(!ss.length)return null;const daily=ss.filter(s=>s.kind!=='seereal');return daily.length?daily[daily.length-1]:ss[ss.length-1]}
 function doneNavTargets(){const k=ds&&ds.date;if(!k)return{prev:null,next:null};const L=recDatesAsc(),i=L.indexOf(k);return{prev:i>0?L[i-1]:null,next:i>=0&&i<L.length-1?L[i+1]:null}}
@@ -6734,6 +6800,7 @@ function confirmCorrection(){
 function openDone(s,fresh,before,takeIdx,opts){
  ds=s;ti=(takeIdx!=null&&takeIdx>=0&&takeIdx<s.takes.length)?takeIdx:s.takes.length-1;aiState.err='';
  doneBrowse=!!(opts&&opts.browse&&!fresh);
+ dsGroup=(opts&&'group' in opts)?opts.group:(!fresh?recGroupForSession(s):null);
  const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;$('.fq').open=false;
  const isFT=isFreeTopic(s),isSr=isSeeReal(s);
  const dtl=$('#doneTLbl');if(dtl)dtl.textContent=isSr?'시리얼로그':"Today's Topic";
@@ -6885,13 +6952,41 @@ function countUp(el,from,to){const t0=performance.now()+450,d=700;
  const f=now=>{const r=Math.min(1,Math.max(0,(now-t0)/d));el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-r,3)))+'일';if(r<1)requestAnimationFrame(f)};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to+'일';return}requestAnimationFrame(f)}
 function renderTakes(){
- const t=$('#takes');t.textContent='';t.hidden=ds.takes.length<2;
- ds.takes.forEach((tk,i)=>{const b=mk('button',null,`${i+1}차 · ${takeWords(tk)}단어`);b.setAttribute('aria-pressed',String(i===ti));b.onclick=()=>{ti=i;renderTakes();loadTake()};t.append(b)});
+ const t=$('#takes');t.textContent='';
+ // v237: 같은 날짜·같은 주제의 시도가 2회 이상이면 상세 상단 회차 칩(#doneGrp)이 대신한다
+ const grp=dsGroup&&dsGroup.attempts&&dsGroup.attempts.length>=2?dsGroup.attempts:null;
+ if(grp)t.hidden=true;
+ else{
+  t.hidden=ds.takes.length<2;
+  ds.takes.forEach((tk,i)=>{const b=mk('button',null,`${i+1}차 · ${takeWords(tk)}단어`);b.setAttribute('aria-pressed',String(i===ti));b.onclick=()=>{ti=i;renderTakes();loadTake()};t.append(b)});
+ }
  const g=$('#tGrowth');
- if(g){g.hidden=ds.takes.length<2;
-  if(ds.takes.length>=2){const a=takeWords(ds.takes[0]),z=takeWords(ds.takes[ds.takes.length-1]),d=z-a;
-   g.textContent=`1차 ${a} → ${ds.takes.length}차 ${z} (${d>0?'+':''}${d}단어)`;
-   g.classList.toggle('down',d<0)}}
+ if(g){
+  const A=grp||ds.takes.map((tk,i)=>({s:ds,tk,ti:i}));
+  const wi=A.map((a,i)=>({i,w:takeWords(a.tk)})).filter(x=>x.w>0);
+  g.hidden=wi.length<2;
+  if(wi.length>=2){const f=wi[0],l=wi[wi.length-1],d=l.w-f.w;
+   g.textContent=`${f.i+1}차 ${f.w} → ${l.i+1}차 ${l.w} (${d>0?'+':''}${d}단어)`;
+   g.classList.toggle('down',d<0)}
+ }
+ renderGroupBar();
+}
+// v237: 상세 화면 상단 회차 전환 칩 — 1차 · 2차 · 3차 (녹음만 / 최신 / 교정완료 / 시각)
+function renderGroupBar(){
+ const bar=$('#doneGrp');if(!bar)return;bar.textContent='';
+ const A=(dsGroup&&dsGroup.attempts)||[];
+ if(A.length<2){bar.hidden=true;bar.setAttribute('aria-label','시도 선택');return}
+ const last=A.length-1;
+ bar.setAttribute('aria-label',`시도 선택 · ${A.length}회 시도`);
+ A.forEach((a,i)=>{
+  const on=!!ds&&a.s===ds&&a.ti===ti,lb=recAttemptLabel(a,i,last),tm=recAttemptTime(a);
+  const b=mk('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(on));
+  b.setAttribute('aria-label',`${i+1}차 시도${i===last&&lb!=='최신'?' (최신)':''} · ${lb===tm?lb:lb+' · '+tm}`);
+  b.append(mk('b',null,`${i+1}차`),mk('small',null,lb));
+  b.onclick=()=>{if(ds&&a.s===ds&&a.ti===ti)return;openDone(a.s,false,null,a.ti,{browse:true,group:dsGroup})};
+  bar.append(b);
+ });
+ bar.hidden=false;
 }
 function takeWords(tk){return ((tk&&tk.text)||'').match(/[A-Za-z']+/g)?.length||0}
 function loadTake(){
@@ -6961,7 +7056,7 @@ let shFromHome=false; // v232: 홈 완료 바 [쉐도잉]으로 바로 열었으
 function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true;
  if(shFromHome){shFromHome=false;closeDone();renderHome()}}
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
-function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;dsGroup=null;if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 $('#confirmBtn').onclick=confirmCorrection;
 $('#doneAgainEdit').onclick=()=>{setDoneStep('confirm');toast('교정본을 다시 고쳐도 돼')};
@@ -12845,6 +12940,56 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     done:{open:!$('#done').hidden,locked:$('#done').classList.contains('fb-locked'),title:t($('#done .dtitle'))},shadow:{open:!$('#shadowSheet').hidden,rows:document.querySelectorAll('#cakeRows .ckrow').length,top:t($('#shadowSheet .dtitle'))},srPick:{open:!!($('#srPick')&&($('#srPick').open||$('#srPick').hasAttribute('open')))},srLimit:{open:!!($('#srLimitDlg')&&($('#srLimitDlg').open||$('#srLimitDlg').hasAttribute('open'))),title:$('#srLimitT')?$('#srLimitT').textContent:null},dayMax:srDayMax(),srToday:srUploadedToday(),session:{open:!$('#session').hidden,hint:t($('#hintMemo'))||null},overflow:document.documentElement.scrollWidth-innerWidth}},
   // v232 QA: 오늘 데일리 세션을 '확정된 교본'으로 — 피드백 게이트 없이 교정본 확인
   v232ConfirmToday(){const tk=todayKey();let n=0;sessions.filter(s=>s.date===tk&&s.kind!=='seereal'&&s.kind!=='photo'&&s.takes&&s.takes.length).forEach(s=>{s.confirmedAt=Date.now();persist(s);n++});renderHome();return n},
+  // v237 QA: 같은 날짜·같은 주제 여러 시도 → 1장 카드 · 'N회 시도' 배지 · 상세 회차 전환 칩
+  async v237Seed(){
+   const blob=await dbgSrBlob();
+   const dt=(h,m)=>new Date(2026,11,17,h,m,0,0).getTime();
+   const dk=key(new Date(2026,11,17));
+   sessions.filter(x=>x.date===dk).forEach(x=>idb.del(x.id));sessions=sessions.filter(x=>x.date!==dk);
+   const q="What do you usually talk about with your friends?";
+   const T1="I usually talk about our daily life and what we eat these days with my friends.";
+   const C1="I usually talk about our daily lives and what we've been eating these days with my friends.";
+   const T2="I do a lot of things with friends. We are talking about movies, food and we also play games together.";
+   const SR="So right now I'm just chilling out at home and this is my cozy little evening.";
+   const put=o=>{o.words=attWords(o.takes[0]);o.noCert=false;sessions=[o,...sessions.filter(x=>x.id!==o.id)];persist(o);return o};
+   const out=[
+    put({id:'v237-t1',date:dk,ts:dt(9,10),qid:0,c:'Daily Life',q,mode:60,confirmedAt:dt(9,20),
+     takes:[{blob:null,mime:'audio/wav',secs:52,text:T1,segments:[],ts:dt(9,10),ai:{text:T1,corrected:C1,items:[{me:'our daily life',fix:'our daily lives',ko:'여러 날의 일상은 lives'},{me:'what we eat these days',fix:"what we've been eating these days",ko:'요즘 계속 해 온 일은 have been -ing'}]}}]}),
+    put({id:'v237-sr1',date:dk,ts:dt(15,0),kind:'seereal',photo:blob,srSrc:'live',srVoice:'ai',srHow:'talk',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,
+     takes:[{blob:null,mime:'audio/webm',secs:28,text:SR,segments:[],ts:dt(15,0),ai:{text:SR,corrected:SR,items:[],phrases:[],praise:'',ts:dt(15,0)}}]}),
+    put({id:'v237-t2',date:dk,ts:dt(12,30),qid:0,c:'Daily Life',q,mode:60,
+     takes:[{blob:null,mime:'audio/wav',secs:60,text:T2,segments:[],ts:dt(12,30)}]}),
+    put({id:'v237-t3',date:dk,ts:dt(21,5),qid:0,c:'Daily Life',q,mode:60,
+     takes:[{blob:null,mime:'audio/wav',secs:44,text:'',segments:[],ts:dt(21,5)}]})
+   ];
+   gcalM=new Date(2026,11,1);gsel=dk;st.ui=st.ui||{};st.ui.gardenView='cal';saveSt();
+   if(typeof tab!=='undefined'&&tab!=='home')go('home');
+   renderGarden();
+   return {ids:out.map(s=>s.id),date:dk,state:this.v237State()};
+  },
+  v237State(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const rows=sel=>[...document.querySelectorAll(sel)].map(r=>{
+    const a=r.querySelector('.gatt'),cs=a?getComputedStyle(a):null;
+    return {aria:r.getAttribute('aria-label'),tag:t(r.querySelector('.gtag')),sub:t(r.querySelector('.gsub')),att:t(a),attBg:cs?cs.backgroundColor:null,attColor:cs?cs.color:null,cam:r.querySelectorAll('.gcam').length,q:t(r.querySelector('.gq')),p:t(r.querySelector('.gp')),rowOverflow:Math.round(r.scrollWidth-r.clientWidth)};
+   });
+   const D=$('#done'),bar=$('#doneGrp'),cs=e=>e?getComputedStyle(e):null;
+   const chips=[...document.querySelectorAll('#doneGrp button')].map(b=>({t:t(b.querySelector('b')),s:t(b.querySelector('small')),sel:b.getAttribute('aria-selected'),aria:b.getAttribute('aria-label'),bg:cs(b).backgroundColor,color:cs(b).color,smallColor:b.querySelector('small')?cs(b.querySelector('small')).color:null,w:Math.round(b.getBoundingClientRect().width),h:Math.round(b.getBoundingClientRect().height),sw:b.scrollWidth,cw:b.clientWidth}));
+   return {view:gardenView(),dayHead:t($('#gcalDay .gdayh')),dayRows:rows('#gcalDay .grow'),listRows:rows('#glist .grow'),
+    doneOpen:!!D&&!D.hidden,dsId:ds?ds.id:null,ti,
+    grpHidden:bar?bar.hidden:null,grpAria:bar?bar.getAttribute('aria-label'):null,chips,
+    doneDate:t($('#doneDate')),dq:t($('#dq')),tx:($('#tx')&&$('#tx').value)||'',corr:t($('#corrText')),corrVis:$('#fCorr')?!$('#fCorr').hidden:null,
+    takesHidden:$('#takes').hidden,takesBtn:[...document.querySelectorAll('#takes button')].map(b=>b.textContent.trim()),
+    growthHidden:$('#tGrowth').hidden,growth:t($('#tGrowth')),
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v237GView(v){setGardenView(v);return this.v237State()},
+  v237Put(o){if(!o||!o.takes)return null;o.words=attWords(o.takes[0]);if(o.noCert==null)o.noCert=false;sessions=[o,...sessions.filter(x=>x.id!==o.id)];persist(o);return o.id},
+  v237DayView(dk){gcalM=new Date(Number(dk.slice(0,4)),Number(dk.slice(5,7))-1,1);gardenPick(dk);const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;return {head:t($('#gcalDay .gdayh')),rows:[...document.querySelectorAll('#gcalDay .grow')].map(r=>({att:t(r.querySelector('.gatt')),aria:r.getAttribute('aria-label'),q:t(r.querySelector('.gq')),p:t(r.querySelector('.gp'))}))}},
+  v237Pick(dk){gcalM=new Date(Number(dk.slice(0,4)),Number(dk.slice(5,7))-1,1);gardenPick(dk);return this.v237State()},
+  v237Row(sel,i=0){const b=document.querySelectorAll(sel)[i];if(b)b.click();return this.v237State()},
+  v237Chip(i){const b=document.querySelectorAll('#doneGrp button')[i];if(b)b.click();return this.v237State()},
+  v237Close(){closeDone();return this.v237State()},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -17813,6 +17958,25 @@ button.gexchip:active{transform:scale(.96)}
 .sheet>#todayDone{margin-top:0!important}
 .sheet>#todayDone+#srNext{margin-top:10px!important}
 .sheet>#srNext+#secGarden,.sheet>#srNext+#secCal,.sheet>#todayDone+#secGarden,.sheet>#todayDone+#secCal{margin-top:14px!important}
+</style>
+<style>
+/* ==========================================================================
+   v237 (2026-12-26): 같은 날짜·같은 주제 여러 시도 1장 카드 · 'N회 시도' 배지 · 상세 상단 회차 전환 칩
+   ========================================================================== */
+.gatt{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;background:#111827;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.gatt b{color:#C4F075;font-weight:900;margin-right:3px}
+#done .dgrp{display:flex;align-items:stretch;gap:6px;margin:0 2px 10px;padding:1px 1px 3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#done .dgrp[hidden]{display:none!important}
+#done .dgrp::-webkit-scrollbar{display:none}
+#done .dgrp button{flex:1 0 auto;min-width:68px;display:grid;justify-items:center;gap:2px;padding:7px 12px 6px;border-radius:14px;border:1.5px solid #E6E6E2;background:#F6F6F4;color:#111827;font-family:inherit;line-height:1.1;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#done .dgrp button b{font-size:12.5px;font-weight:900;letter-spacing:-.02em}
+#done .dgrp button small{font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:#6B6456}
+#done .dgrp button[aria-selected="true"]{background:#1E54FF;border-color:#1E54FF;color:#fff;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+#done .dgrp button[aria-selected="true"] small{color:#EEF3FF}
+#done .dgrp button:active{transform:translateY(1px)}
+@media (max-width:360px){
+ #done .dgrp button{min-width:62px;padding:6px 10px 5px}
+}
 </style>
 </body>
 </html>
