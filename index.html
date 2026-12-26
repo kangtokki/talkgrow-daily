@@ -746,9 +746,12 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <button class="gexchip master" id="gexChipMaster" type="button" aria-label="내 마스터 도감 보기">도감 <b>0</b></button>
    </div>
    <div class="gexplot" id="gexPlot" aria-label="12칸 당근밭 정원">
-    <img class="gexbg" src="assets/garden/plot-empty.webp" alt="" aria-hidden="true" draggable="false">
-    <div class="gexslots" id="gexSlots"></div>
-    <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
+    <!-- v235: 배경·슬롯·식물을 격리 레이어(.gexstage) 하나에 가둔다 — 식물 z-index가 아무리 커도 팝오버(z-index 900) 위로 올라오지 못한다 -->
+    <div class="gexstage">
+     <img class="gexbg" src="assets/garden/plot-empty.webp" alt="" aria-hidden="true" draggable="false">
+     <div class="gexslots" id="gexSlots"></div>
+     <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
+    </div>
     <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
    </div>
    <button class="gexpouchrow" id="gexPouchRow" type="button" hidden><span class="gexpouchic" aria-hidden="true">🌱</span><span class="gexpouchTx" id="gexPouchRowTx">씨앗 주머니 0개 · 빈 칸이 생기면 자동으로 심어</span><em aria-hidden="true">›</em></button>
@@ -17561,7 +17564,9 @@ dialog#srPlayer::backdrop{background:rgba(17,24,39,.36);-webkit-backdrop-filter:
 .gexchip.master b{color:#2f5a12}
 button.gexchip{cursor:pointer}
 button.gexchip:active{transform:scale(.96)}
-.gexplot{position:relative;width:100%;aspect-ratio:900/543;margin:26px 0 4px;touch-action:manipulation}
+.gexplot{position:relative;width:100%;aspect-ratio:900/543;margin:26px 0 4px;touch-action:manipulation;isolation:isolate} /* v235: 팝오버 레이어를 밭 그림과 분리하는 자체 스태킹 컨텍스트 */
+/* v235: 배경+식물+슬롯 전용 격리 레이어 — 안쪽 z-index(식물 29~40 · 슬롯 1~12)는 이 상자 안에서만 경쟁한다. 팝오버(.gexpop, z-index 900)는 이 레이어 바깥 형제라 어떤 식물도 위로 뚫고 나올 수 없다 */
+.gexstage{position:absolute;inset:0;z-index:1;isolation:isolate;pointer-events:none}
 .gexbg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .gexplants,.gexslots{position:absolute;inset:0;pointer-events:none}
 .gexplant{position:absolute;display:block;width:12.6%;transform:translate(-50%,-100%);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(17,24,39,.14));will-change:transform}
@@ -17589,7 +17594,7 @@ button.gexchip:active{transform:scale(.96)}
 .gexslot.gex-used.is-sel,.gexslot.gex-used:active{animation:none;background:rgba(196,240,117,.55)}
 .gexslot:focus-visible{outline:none;background:rgba(196,240,117,.55)}
 @media (prefers-reduced-motion:reduce){.gexplant.gex-used,.gexplant.gex-used::before,.gexslot.gex-used,.gexspark,.gexhb,.gexgain{animation:none!important}}
-.gexpop{position:absolute;z-index:30;width:min(238px,82%);padding:11px 12px 12px;border-radius:16px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 12px 30px rgba(17,24,39,.20);display:flex;flex-direction:column;gap:3px;text-align:left}
+.gexpop{position:absolute;z-index:900;width:min(238px,82%);padding:11px 12px 12px;border-radius:16px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 12px 30px rgba(17,24,39,.20);display:flex;flex-direction:column;gap:3px;text-align:left}
 .gexpop[hidden]{display:none}
 .gexpophd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
 .gexpst{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#EFEFEC;color:#565048;font-size:11px;font-weight:800;letter-spacing:-.01em}
