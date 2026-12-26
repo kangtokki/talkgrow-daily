@@ -4714,7 +4714,7 @@ function pickExprOne(x){
  const list=x.mine?(((x.s.takes&&x.s.takes[0]||{}).ai&&(x.s.takes[0].ai.phrases))||[]).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구',ex:''})):(x.e.ex||[]);
  const e0=list[0];if(!e0)return null;
  const id=phId(e0);
- const b=mk('button','act pick');const pickTxt=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?(TGI('check')+' 단어장에 담음'):(TGI('spark')+' + 단어장 줍기')};pickTxt();
+ const b=mk('button','act pick');const pickTxt=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?(TGI('check')+' 당근밭에 심음'):(TGI('spark')+' + 당근밭에 심기')};pickTxt();
  b.onclick=()=>{gexThen(toggleWord({id,en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'}),r=>{
   pickTxt();if(r==='added')toast('당근밭에 심었어 · '+e0.en+' ('+e0.ko+')');else if(r==='removed')toast('당근밭에서 뺐어')})};
  const sp=mk('button','act say');sp.innerHTML=TGI('mic')+' 이 표현으로 말하기';
@@ -11733,9 +11733,10 @@ function onboardingStart(){
  setTimeout(()=>{try{pmode='q';if(recSel!==todayKey())pickDay(todayKey())}catch(e){}startFlow(false)},80);
 }
 function onboardingLogin(){
- hideOnboarding(true);
  if(typeof tab!=='undefined'&&tab!=='home')go('home');
- try{if(window.TGAUTH&&TGAUTH.ready&&TGAUTH.ready())TGAUTH.openSheet()}catch(e){}
+ // v236: 서버 미연결(로그인 준비 전)에도 '로그인 준비 중 · 기록은 이 기기에 저장' 안내 시트가 뜨게 (예전엔 ready()가 아니면 눌러도 아무 일이 없었다)
+ try{if(window.TGAUTH&&TGAUTH.openSheet){TGAUTH.openSheet();return}}catch(e){}
+ hideOnboarding(true);
 }
 {const a=$('#onbStart'),b=$('#onbLogin'),r=$('#onbReplay');if(a)a.onclick=onboardingStart;if(b)b.onclick=onboardingLogin;if(r)r.onclick=()=>showOnboarding();
  if(/[?&]onboarding=1\b/.test(location.search))showOnboarding();
