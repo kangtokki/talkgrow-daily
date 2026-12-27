@@ -1879,7 +1879,7 @@ body{padding-bottom:80px}
    <div class="cert-row" id="certRowT">
     <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">⏱</span>말한 시간</span><b class="cert-val" id="certTxtT">0:00 / 1:00</b><span class="cert-chk" aria-hidden="true">✓</span></div>
     <div class="cert-bar" aria-hidden="true"><i id="certFillT"></i></div>
-    <span class="cert-note" id="certNoteT">60초 남았어</span>
+    <span class="cert-note" id="certNoteT">1분까지 60초 더</span>
    </div>
    <div class="cert-row" id="certRowW">
     <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">💬</span>말한 단어</span><b class="cert-val" id="certTxtW">0 / 25단어</b><span class="cert-chk" aria-hidden="true">✓</span></div>
@@ -14758,7 +14758,7 @@ function showCertGate(elSec,certW,okT,okW,forceRestart){
  if(tw)tw.textContent=w+' / '+WORD_TARGET+'단어';
  if(ft)ft.style.width=Math.max(3,Math.min(100,Math.round(el/CERT_SEC*100)))+'%';
  if(fw)fw.style.width=Math.max(3,Math.min(100,Math.round(w/WORD_TARGET*100)))+'%';
- if(nt)nt.textContent=certSnap.okT?'1분 달성 ✓':(CERT_SEC-el)+'초 남았어';
+ if(nt)nt.textContent=certSnap.okT?'1분 달성 ✓':'1분까지 '+Math.max(1,CERT_SEC-el)+'초 더'; // v251 (Q-079 중복 제거): 제목의 'N초 남았어!'와 같은 말이 두 번 나오지 않게 짧게
  if(nw)nw.textContent=certSnap.okW?WORD_TARGET+'단어 이상 말했어 ✓':(WORD_TARGET-w)+'단어 남았어';
  const rt=$('#certRowT'),rw=$('#certRowW');if(rt)rt.classList.toggle('ok',certSnap.okT);if(rw)rw.classList.toggle('ok',certSnap.okW);
  const d=$('#wordCutDlg');if(d)d.hidden=false;
