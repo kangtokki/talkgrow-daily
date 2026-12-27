@@ -1598,3 +1598,26 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - 둘 다 미달: `13초 남았어! / 1분 & 25단어 채워야 당근 받아 🥕`
   - 1분은 넘고 25단어 미달: 그대로 `거의 다 왔어! 25단어를 채워야 오늘 인증이 돼`
 - `sw.js` `VERSION = 'tgdaily-v250'`.
+
+## v250 (2026-12-27) — Q-079 말하기 사전 한글 일반 단어 검색 확장 · Q-080 홈 캘린더 정리 · Q-081 재도전 보너스 +1 제거 (은진님)
+
+- **요청**: 은진님 `"사전은 구어체밖에 안 들어가는 거야?"` → `"한글로 일반 단어(예: 협상, 일정) 검색했을 때도 영영사전 말고 바로 한국어 뜻+구어 예문 나오게 확장해 볼까?"` → `"음, 그렇게 확장해 줘."`(Q-079) + 추가 지시 `IMG_1264`(Q-080) + `"재도전 보너스 없애야 돼."`(Q-081). 앱 커밋 **`b9ec5bf`** — 되돌리려면 `git revert b9ec5bf` (파일: `index.html`, `sw.js`, `dict.js`, `tests/nocert-test.html`, `CLAUDE.md`, `docs/next-update-plan.md`; 저장 데이터 마이그레이션 없음). `sw.js` `VERSION = 'tgdaily-v250'`(병행 커밋 `9dc1482` 1분 미달 인증 안내와 같은 버전).
+- **Q-079 말하기 사전 한글 일반 단어 확장 (AI 토큰 0원 · 무료 API + 캐시/폴백)**
+  - **1순위 유지**: `dict.js` + 13개 팩 + 추천 표현 + 표현 카드(`dictFind`) 그대로.
+  - **2순위 확장**: 한글 검색 결과가 **2개 미만**이면 무료 한→영 MyMemory(`api.mymemory.translated.net/get?q=…&langpair=ko|en`, CORS `*` 확인) → 영어 단어 후보(번역문 + `matches` 대안 + 활용형 원형, 이미 보여 준 내장 단어는 제외) → 무료 영영사전 `dictionaryapi.dev`(발음·품사·뜻·예문, 예문이 없으면 en.wiktionary `{{ux|en|…}}` 사용례) → 기존 v249 `dictRow()` **62px 슬림 아코디언** 그대로: `영어 표현 · 검색한 한글 뜻` + 우측 `듣기·▾`, 펼치면 `품사·발음 + 영영 뜻`(`.dmeta`) + `예문` + `써보기·저장·메모`.
+  - **영문 단어**: `dictionaryapi.dev` 결과에 무료 영→한(MyMemory `en|ko`) 짧은 한국어 라벨을 붙여 같은 슬림 아코디언으로 정리 — 예문·`써보기`·`저장`·`메모` 동작.
+  - **폴백**: 모든 요청에 **3초 타임아웃**(`AbortController`). 오프라인/API 실패/타임아웃이면 조용히 내장 결과만 유지하거나 `"q"는 사전에서 못 찾았어. 다른 표현으로 다시 찾아봐` 안내 — 멈춤·깨짐 0.
+  - **캐시**: 세션 캐시 + `localStorage`(`tgdaily-dict-ko-v1`, 최대 60개) — 같은 단어 재검색은 요청 0건.
+  - **내장 보강 24개**(`dict.js` 끝): schedule 일정 · reschedule 일정을 바꾸다 · report 보고하다 · interview 면접 · decline 정중히 거절하다 · favor 부탁 · compliment/praise 칭찬 · apologize/apology 사과 · coordinate/align 조율 · focus on/concentrate 집중 · approve 승인하다 · request 요청 · notice 공지 · teamwork 팀워크 · leave early 일찍 퇴근하다 · hand over 인수인계하다 · first impression 첫인상 · suggestion 제안 · recommend 추천하다 · encourage 격려하다. 기존 `다시` 6개 결과 그대로.
+  - `sw.js`: `VERSION='tgdaily-v250'`, MyMemory 응답은 SW 캐시 제외. **유료 AI 호출 0건**(Anthropic/Supabase 요청 0).
+- **Q-080 홈 캘린더 아래 중복 상세 제거 + 요약 카드 → `피드` 탭 내 글 상세**
+  - 홈에서 `#recDay` 상세를 그리지 않고 오늘 완료 상태면 `#secDay`도 숨김 → `todayDone → srNext → secGarden`(달력 + `12월 27일 (일) 기록 1개` + `Today's Topic` 컴팩트 요약 카드)만. 다른 날짜를 눌러도 그날 컴팩트 요약 카드만 표시.
+  - 컴팩트 요약 카드 탭(`openRecFromGarden`) → `피드` 탭(`#feed` 데일리 퀘스트, 지난 날짜면 `feedDay`) + 그 기록의 `#done` 상세를 바로 연다: `Today's Topic` + 날짜 + 회차(`#takes`) + 재생기 + `원본 | 교정본` 탭(`#fvTabs`) 첫 화면. 하단 주 버튼 `피드로`(닫으면 피드 탭). `✕`로 닫으면 피드의 내 카드(`.fcard.mine[data-rec-date]`)로 스크롤 + 1.8초 코발트 강조(`.fhit`). 시리얼로그 요약 카드는 피드 `시리얼로그` 탭.
+- **Q-081 `재도전 보너스 +1` 제거**: `econ()`의 `if(rec[d].retry)add(d,'재도전 보너스',1,c)`·`retry` 판정 삭제. `1분 = +1` · `2분 = +2`(하루 기본 최대 2개) 유지 — 1분 뒤 2분을 채운 차액 `+1`만 총 `+2`, 같은 1분 재도전은 `+0`. `전원 퀘스트 +2`·`시리얼로그 하루 첫 1장 +1`·`당근밭 첫 수확 +1` 유지.
+- **검증 (로컬 + 라이브 Playwright Chromium 390×844 · 360×740 DSF3, `?debug=1`, 스크립트 `scratch/v250/verify.py`·`smoke.py`·`nocert.py`)**: 콘솔·페이지·HTTP 오류 **0건**(API 실패·타임아웃 시험 포함), 가로 넘침 **0건**. `WARM UP ↔ ON AIR` 10요소 **0.0px** · `tests/smoke.html` 콘솔 오류 **0개** · `tests/nocert-test.html` **PASS 18 / 18**.
+  - Q-079: `협상` **2개**(negotiate 내장 + negotiation 무료 확장, 펼침 279px·품사·발음·뜻·예문·버튼 3) · `일정` **6개**(schedule 첫 행) · `다시` **6개 62px 유지** · `도서관` → library(명사·/ˈlaɪbɹi/·뜻·예문) · 영문 `library` → 도서관 라벨 · `집중` 2개 · 저장 `저장됨`·메모 저장 · 재검색 요청 0 · API 빈 응답 → `"우산"는 사전에서 못 찾았어. 다른 표현으로 다시 찾아봐` · 3초 타임아웃 → 내장 1개만 조용히 유지.
+  - Q-080: `#secDay` 숨김·`#recDay` 빈 값 0 · 중복 항목(`연속 1일째`·`내 답변 보러 가기`·`2차 도전`) 0개 · 카드 탭 → `#feed`·`#done`·`#fvTabs`(`원본|교정본`)·`1차 · 36단어`·재생기·`피드로` · `원본` 전환 · `✕` → 피드 복귀·내 카드 강조(`fhit 1`, scrollY 576/605) · `피드로` → 피드 유지.
+  - Q-081: 1분 완료 `+1`(base 1, xp 1→4) → 같은 질문 1분 재도전 **`+0`**(xp 4→4) → 2분 완료 `+1`(base 2, xp 4→5) · 페이지에 `재도전 보너스` 0건.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `b9ec5bf`; GitHub Pages build `built`(`b9ec5bf`), 라이브 `sw.js` `tgdaily-v250`): 로컬과 동일 전 항목 통과.
+- **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v105-dict-ko-negotiate.png`(협상 검색 + negotiation 펼침) · `downloads/talkgrow-v105-dict-ko-fallback.png`(도서관 → library 무료 확장) · `downloads/talkgrow-v105-home-cal-compact.png`(홈 달력 아래 컴팩트 요약 카드만).
+- **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 삭제 없음.
