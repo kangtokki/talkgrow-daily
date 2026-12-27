@@ -20489,6 +20489,8 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #wDict .drowb .pex .ib{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #E6E6E2;box-shadow:0 2px 8px rgba(17,24,39,.08);color:#111827}
 #wDict .drowb .pex .ib .radio{opacity:1;width:24px;height:20px}
 #wDict .drowb .pex .ib:active{transform:scale(.96)}
+/* v253 (Q-086): 말하기 사전 영어 자간·단어 간격 — Pretendard는 영어 띄어쓰기가 좁아 보여, 영영 설명·예문·품사/발음은 SF Pro/Inter 시스템 스택 + 자간 0.012em·단어 간격 0.06em·줄간격 1.55로 시원하게 (한글 '명사'는 Pretendard 폴백) */
+#wDict .dmeta,#wDict .ddef,#wDict .drowb .pex,#wDict .drowb .pex>span,#wDict .dmeta .dmetah{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',Pretendard,system-ui,sans-serif;letter-spacing:.012em;word-spacing:.06em;line-height:1.55}
 /* ---- v250 Q-080: 홈 달력 요약 카드 → 피드 내 글 상세 (닫으면 내 카드로 포커스) ---- */
 #feedList .fcard.fhit{box-shadow:0 0 0 2px #1E54FF,0 8px 22px rgba(30,84,255,.16)}
 </style>
