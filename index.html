@@ -676,7 +676,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="qside">
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
    <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼</p>
-   <div class="mission-chip" id="homeMission" hidden></div>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -737,6 +736,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <!-- ===== 단어장 탭 ===== -->
  <div class="view" id="vWords" hidden>
   <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
+  <!-- v242 (Q-025): 오늘 써 볼 표현 — 홈 Today's Topic 카드에서 당근밭 탭 상단으로 이동. 말해 보기를 누르면 Today's Topic으로 강제 이동하지 않고 말하기 모드 선택 시트(1분·자유 주제·시리얼로그)를 연다 -->
+  <section class="gmiss" id="gardenMission" hidden aria-label="오늘 써 볼 표현"></section>
   <!-- v229: 표현 당근밭 — 모듈형 12칸 정원 + 씨앗 주머니 (saved 새싹 → practiced 성장 → used 당근 → harvested 수확 · 꽉 차면 씨앗 주머니에 대기) -->
   <section class="gex" id="secExprGarden" aria-label="표현 당근밭 12칸">
    <div class="gexhd"><b>표현 당근밭</b><small>12칸 · 실제로 써먹으면 수확</small></div>
@@ -747,11 +748,14 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <button class="gexchip master" id="gexChipMaster" type="button" aria-label="내 마스터 도감 보기">도감 <b>0</b></button>
    </div>
    <div class="gexplot" id="gexPlot" aria-label="12칸 당근밭 정원">
-    <!-- v235: 배경·슬롯·식물을 격리 레이어(.gexstage) 하나에 가둔다 — 식물 z-index가 아무리 커도 팝오버(z-index 900) 위로 올라오지 못한다 -->
-    <div class="gexstage">
-     <img class="gexbg" src="assets/garden/plot-empty.webp" alt="" aria-hidden="true" draggable="false">
-     <div class="gexslots" id="gexSlots"></div>
-     <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
+    <!-- v242 (Q-023): 밭을 카드 밖 가장자리까지 넓히고 .gexclip 안에서 112%로 키워 12칸 터치 면적을 넓힌다. 팝오버(.gexpop)는 클립 밖 형제라 팝오버가 잘리지 않는다 -->
+    <div class="gexclip">
+     <!-- v235: 배경·슬롯·식물을 격리 레이어(.gexstage) 하나에 가둔다 — 식물 z-index가 아무리 커도 팝오버(z-index 900) 위로 올라오지 못한다 -->
+     <div class="gexstage">
+      <img class="gexbg" src="assets/garden/plot-empty.webp" alt="" aria-hidden="true" draggable="false">
+      <div class="gexslots" id="gexSlots"></div>
+      <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
+     </div>
     </div>
     <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
    </div>
@@ -991,7 +995,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">준비 · 곧 시작해요</span><b id="tClock">0:10</b></div>
+  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">준비 · 곧 시작해요</span><div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div><b id="tClock">0:10</b></div>
   <div class="wring" id="wChip" role="img" aria-label="지금 0단어 · 목표 25단어">
    <svg class="wring-svg" viewBox="0 0 48 48" aria-hidden="true"><circle class="wring-trk" cx="24" cy="24" r="18"/><circle class="wring-arc" id="wArc" cx="24" cy="24" r="18"/></svg>
    <b class="wring-num" id="wCur">0</b>
@@ -1064,7 +1068,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <span class="hmemo-k"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-target"/></svg> 2차 도전 힌트</span>
     <div class="hmemo-xs" id="hintMemoXs"></div>
    </div>
-   <div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div>
    <button class="extbtn" id="extBtn" type="button" hidden aria-label="1분 더 말하기, 2분 완주하면 당근 1개 더 · 총 2개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span></button>
   </div>
   <button class="btn pri" id="sBtn"></button>
@@ -6146,7 +6149,10 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
   else if(isFreeTalk()){cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'자유 주제',q:'오늘 하루를 자유롭게',topicType:'journal',mode:st.mode,takes:[],target:tg}}
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
  if(cur){cur.certExt=false;cur.certTotal=0} // v240 (Q-009): 새 녹음(또는 다시 도전)마다 인증 연장 횟수를 초기화
- const isP=cur.kind==='photo'||cur.kind==='seereal',hasPh=!!(cur&&cur.photo);$('#sq').hidden=isP||hasPh;$('#sph').hidden=!isP&&!hasPh;$('#sq').textContent=isP?'':cur.q;
+ const isP=cur.kind==='photo'||cur.kind==='seereal',hasPh=!!(cur&&cur.photo);$('#sq').hidden=isP||hasPh;$('#sph').hidden=!isP&&!hasPh;
+ // v242 (Q-028): 더 깊게 말해 볼까? 이어 말하기는 질문 카드에 미션 질문 전체를 보여 주고(말줄임 없음), 말줄임 미션 줄은 쓰지 않는다
+ const fuMis=!!(cur&&cur.followUp&&cur.mission&&!isP&&!hasPh);
+ $('#sq').textContent=isP?'':(fuMis?cur.mission:cur.q);$('#sq').classList.toggle('sqmiss',fuMis);
  {const sm=$('#sMode');if(sm)sm.hidden=!(cur&&cur.topicType==='journal')}
  if(isP||hasPh){$('#sphImg').src=photoUrl(cur);const u=$('#sphQ');u.textContent='';
   if(cur.kind==='seereal')u.append(mk('li',null,SR_PROMPT));else if(cur.kind==='photo')(cur.prompts||[]).forEach(q=>u.append(mk('li',null,q)))}
@@ -6248,15 +6254,20 @@ function record(){
  const mb=$('#miniBunny');if(mb)mb.innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'listen'});
  $('#sNudge').hidden=true;
  const ph=$('#phase');ph.textContent='';ph.append(mk('i','dot'),document.createTextNode('ON AIR'));ph.classList.add('live');
- $('#clockSub').textContent=cur.kind==='seereal'?'사진 한 장, 최대 30초':(cur.mode===120?'2분 완주 🥕2 · 연장됨':'1분 완주 🥕1 · 2분 완주 🥕2');
+ const ap=cur.appendRun||null;
+ $('#clockSub').textContent=cur.kind==='seereal'?'사진 한 장, 최대 30초':(ap?'2분 완주 🥕2 · 이어 말하기':(cur.mode===120?'2분 완주 🥕2 · 연장됨':'1분 완주 🥕1 · 2분 완주 🥕2'));
  $('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;extReset();renderHintMemo(); // v222: +1분 더는 0:50에 tick이 부드럽게 보여 준다
- $('#sBtn').textContent='끝내기';{const mis=cur.mission?('미션: '+(cur.mission.length>20?cur.mission.slice(0,19)+'…':cur.mission)):'';$('#shint').textContent=(cur.followUp&&mis)?mis:cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):mis||'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~'}
- chunks=[];finals=[];interim='';heardVoice=false;silResetClock();
+ $('#sBtn').textContent='끝내기';
+ if(ap)$('#shint').textContent='지난 답 '+fmt(ap.baseSecs)+'에 이어서 '+fmt(Math.max(0,REWARD_2MIN-ap.baseSecs))+'만 더 말하면 2분!';
+ else{const mis=cur.mission?('미션: '+(cur.mission.length>20?cur.mission.slice(0,19)+'…':cur.mission)):'';$('#shint').textContent=(cur.followUp&&mis)?mis:cur.target?('"'+cur.target.en+'" 표현 꼭 넣어서 말해 봐!'):mis||'멈추지 말고 계속 말해 봐! 틀려도 괜찮아~'}
+ // v242 (Q-028): 이어 말하기는 지난 답의 텍스트·단어 수를 출발점으로 삼는다 (단어 링·인증 25단어가 누적)
+ chunks=[];finals=(ap&&ap.baseText)?[ap.baseText]:[];interim='';heardVoice=!!ap;silResetClock();
  const types=['audio/webm;codecs=opus','audio/mp4','audio/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
  try{rec=new MediaRecorder(stream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:REC_BPS}))}catch(e){try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e2){rec=new MediaRecorder(stream)}}
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.start(1000);startSR();startMeter();
- tick(cur.mode,finish,true);
+ // v242 (Q-028): 이어 말하기는 지난 답 시간(예: 1:05)에서 이어 2:00까지 추가로 녹음
+ if(ap)tick(REWARD_2MIN,finish,true,ap.baseSecs);else tick(cur.mode,finish,true);
 }
 // v125: 타이머 링 트랙을 따라 도는 팬티 토끼 — 링 진행 끝점에 놓고 진행 방향으로 살짝 기울인다
 function trackBun(p,instant){
@@ -6288,15 +6299,15 @@ function tick(sec,done,isRec,el0=0){
   if(!see){if(isRec&&!silPause){evaSync(el);silCheck(performance.now());if(silPause)return} else if(!isRec){evaSync(0)}}
   fg.style.strokeDashoffset=CIRC*(1-prog);
   // v206: 검은 막대 대신 알약 배경 자체가 차오른다 — 1단계 네온 라임(0→1:00), 2단계 당근 오렌지(1:00→2:00)
-  const bonus=!!(up&&achieved&&cur&&cur.extended&&!see&&el>GOAL+0.4);
+  const bonus=!!(up&&achieved&&cur&&(cur.extended||cur.appendRun)&&!see&&el>GOAL+0.4);
   if(fl){const pct=see?prog:(up?Math.min(1,el/GOAL):Math.max(0,left/sec));fl.style.width=(pct*100).toFixed(2)+'%';fl.style.opacity=(see&&prog<=0.025)?'0':'1'}
   if(fl2){const pct2=bonus?Math.max(0,Math.min(1,(el-GOAL)/GOAL)):0;fl2.style.width=(pct2*100).toFixed(2)+'%'}
   const st=(achieved?(bonus?'done bonus':'done'):urgent?'urgent':isRec?'rec':'prep');
   if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('bonus',bonus);pill.classList.toggle('urgent',urgent)}}
-  const c=!isRec?'준비 · 곧 시작해요':see?'사진 한 장, 최대 30초':achieved?'1분 달성! 최대 2분까지 가능':'최소 1분 · 최대 2분';
+  const c=!isRec?'준비 · 곧 시작해요':see?'사진 한 장, 최대 30초':achieved?(cur&&cur.appendRun?'지난 답에 이어 말하는 중 · 2분까지':'1분 달성! 최대 2분까지 가능'):'최소 1분 · 최대 2분';
   if(c!==lastCap){lastCap=c;if(cap)cap.textContent=c}
   // v222: +1분 더 🥕2 — 1분 종료 10초 전(0:50)에 부드럽게 등장, 2분 연장 후엔 숨김 (질문·자유 주제 동일)
-  {const exb=$('#extBtn');if(exb){const want=!!(isRec&&!see&&cur&&cur.kind!=='photo'&&cur.mode===60&&!cur.extended&&!min1Open&&el>=50);
+  {const exb=$('#extBtn');if(exb){const want=!!(isRec&&!see&&cur&&cur.kind!=='photo'&&cur.mode===60&&!cur.extended&&!cur.appendRun&&!min1Open&&el>=50);
    if(want){if(exb.hidden||!extShown){extShown=true;exb.hidden=false;exb.classList.remove('extshow');void exb.offsetWidth;exb.classList.add('extshow')}}
    else if(!exb.hidden||extShown){extShown=false;exb.hidden=true;exb.classList.remove('extshow')}}}
   trackBun(isRec?prog:0); // 말하기(녹음) 중에만 링 트랙을 따라 달린다. 생각 중에는 링 위에 앉아 갸웃거린다
@@ -6304,7 +6315,7 @@ function tick(sec,done,isRec,el0=0){
   if(hot&&!buzz){buzz=true;try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
   if(left<=0){stopTick();
    // v200: 데일리 1분 말하기는 1:00에 바로 끊지 않고 계속 말할지 선택하는 중앙 모달을 띄운다
-   if(isRec&&cur&&!see&&cur.kind!=='photo'&&!cur.extended&&cur.mode===60){min1Reached();return}
+   if(isRec&&cur&&!see&&cur.kind!=='photo'&&!cur.extended&&cur.mode===60&&!cur.appendRun){min1Reached();return}
    done();return}
   tmr=requestAnimationFrame(step);
  };
@@ -6360,9 +6371,16 @@ function finish(){
  phase='saving';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;
  const secs=Math.min(dur,Math.round((performance.now()-t0)/1000));
  const mime=rec.mimeType||'audio/webm';
- rec.onstop=()=>{setTimeout(()=>{
+ rec.onstop=()=>{setTimeout(async()=>{
    const blob=new Blob(chunks,{type:mime});
    const wave=waveBuckets(recAmp); // v200: 녹음 중 모은 음량 샘플 → 음파 막대
+   // v242 (Q-028): 이어 말하기 — 지난 1차 녹음 오디오 뒤에 이번 추가 녹음을 이어 붙여 하나의 WAV로 보관 (합치기 실패 시 이번 추가분만)
+   const ap=cur&&cur.appendRun;
+   let outBlob=blob,outMime=mime,outWave=wave;
+   if(ap){
+     try{if(ap.baseBlob){const mg=await mergeAudioBlobs(ap.baseBlob,blob);if(mg){outBlob=mg;outMime='audio/wav';outWave=null}}}catch(e){}
+     cur.appendRun=null;
+   }
    const text=(finals.join(' ')+' '+interim).replace(/\s+/g,' ').trim();
    // v122: 상용화 최소 발화 기준 — 받아쓰기가 없거나 단어 미만이면 미인증(당근·연속 0)
    // v140: 모든 녹음(데일리·SeeReal 포함)에서 받아쓰기가 비었거나(words 0) 단어 미만이면 저장·완료·칭찬으로 넘어가지 않고 다시 시도 안내
@@ -6398,7 +6416,7 @@ function finish(){
      openSrSaved(cur,before);renderHome();return;
    }
    // v172: 저장·피드백 전에 받아쓰기 확인 & 수정 게이트를 먼저 연다 (Step 1)
-   cur._pending={blob,mime,secs,text,segments,ts:Date.now(),wave};
+   cur._pending={blob:outBlob,mime:outMime,secs,text,segments,ts:Date.now(),wave:outWave};
    document.body.style.overflow='hidden';
    openTranscriptReview(cur);
  },700)};
@@ -6407,6 +6425,7 @@ function finish(){
 }
 function cancel(){
  if((phase==='rec'||phase==='pause')&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
+ if(cur&&cur.appendRun)cur.appendRun=null; // v242 (Q-028): 이어 말하기를 중간에 그만두면 이어 말하기 상태만 해제
  phase='idle';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');
  closeSilModals();
 }
@@ -6482,6 +6501,36 @@ async function decodeWave(blob){
   }
   if(!(mx>0.0004))return null;
   return out.map(v=>Math.max(4,Math.min(100,Math.round(Math.pow(v/mx,0.65)*100))));
+ }catch(e){return null}
+}
+// v242 (Q-028): 이어 말하기 오디오 — 지난 녹음 + 이번 녹음을 한 트랙으로 이어 붙여 16비트 WAV로 (실패하면 null)
+function wavFromBuffer(buf){
+ try{
+  const ch=Math.min(2,buf.numberOfChannels),len=buf.length,sr=buf.sampleRate;
+  const bytes=44+len*ch*2,ab=new ArrayBuffer(bytes),dv=new DataView(ab);
+  const wr=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+  wr(0,'RIFF');dv.setUint32(4,bytes-8,true);wr(8,'WAVE');wr(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);wr(36,'data');dv.setUint32(40,len*ch*2,true);
+  const chs=[];for(let c=0;c<ch;c++)chs.push(buf.getChannelData(c));
+  let off=44;
+  for(let i=0;i<len;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,chs[c][i]));dv.setInt16(off,s<0?s*0x8000:s*0x7FFF,true);off+=2}
+  return new Blob([ab],{type:'audio/wav'});
+ }catch(e){return null}
+}
+async function mergeAudioBlobs(a,b){
+ try{
+  if(!a||!a.size||!b||!b.size)return null;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  const ctx=getPlayAC()||new AC();
+  const dec=async bl=>{const ab=await bl.arrayBuffer();return await new Promise((res,rej)=>{let pr;try{pr=ctx.decodeAudioData(ab,res,rej)}catch(e){rej(e)}if(pr&&pr.then)pr.then(res,rej)})};
+  const [ba,bb]=await Promise.all([dec(a),dec(b)]);
+  if(!ba||!bb||!ba.length)return null;
+  const sr=ctx.sampleRate,len=ba.length+bb.length,ch=Math.min(2,Math.max(ba.numberOfChannels,bb.numberOfChannels));
+  const out=ctx.createBuffer(ch,len,sr);
+  for(let c=0;c<ch;c++){
+   const dst=out.getChannelData(c),sa=ba.getChannelData(Math.min(c,ba.numberOfChannels-1)),sb=bb.getChannelData(Math.min(c,bb.numberOfChannels-1));
+   dst.set(sa,0);dst.set(sb,sa.length);
+  }
+  return wavFromBuffer(out);
  }catch(e){return null}
 }
 function waveFor(tk){
@@ -7090,6 +7139,8 @@ function renderTakes(){
    g.textContent=`${f.i+1}차 ${f.w} → ${l.i+1}차 ${l.w} (${d>0?'+':''}${d}단어)`;
    g.classList.toggle('down',d<0)}
  }
+ // v242 (Q-026): 시도 칩·성장 배지가 없으면 빈 takesrow가 12px 간격을 두 번 차지하지 않게 통째로 숨김
+ const tr=document.querySelector('#done .takesrow');if(tr)tr.hidden=!!(t.hidden&&g&&g.hidden);
  renderGroupBar();
 }
 // v237: 상세 화면 상단 회차 전환 칩 — 1차 · 2차 · 3차 (녹음만 / 최신 / 교정완료 / 시각)
@@ -7218,7 +7269,7 @@ function startRetry(){
  if(!ds)return;
  const hints=retryHints();
  fx=null;closeDone();
- cur=ds;cur.mission='';cur.followUp=false;cur.hintMemo=hints;
+ cur=ds;cur.mission='';cur.followUp=false;cur.hintMemo=hints;cur.appendRun=null;
  startFlow(true);
 }
 $('#retryBtn').onclick=startRetry;
@@ -9207,6 +9258,9 @@ const GEX_SRC={topic:"Today's Topic",free:'자유 주제',seereal:'시리얼로�
 // 3×4 아이소메트릭 칸 중심(%) — 뒤(위) → 앞(아래) 순서 = DOM 쌓임 순서
 // v233: 햇살 테라코타 당근밭(빨간 삽 · 3×4 밭) — 12칸 흙 두둑 정중앙 좌표 (plot 900×552 기준 %)
 const GEX_SLOTS=[[46.5,18.9],[55.2,25.7],[63.8,32.6],[72.3,39.3],[36.7,27.1],[45.1,34.0],[53.7,40.9],[62.8,47.7],[27.5,34.9],[36.0,41.9],[44.7,48.9],[53.4,55.8]];
+// v242 (Q-023): 밭 스테이지를 카드 안에서 112%로 확대 — 배경·식물·12칸이 같은 비율로 커져 배치·겹침 비율은 그대로다.
+const GEX_STAGE_SCALE=1.12;
+function gexPlotXY(cx,cy,W,H){return [W*(0.5+((cx/100)-0.5)*GEX_STAGE_SCALE),H*(0.5+((cy/100)-0.5)*GEX_STAGE_SCALE)]}
 // v230: 앞(아래) → 뒤(위) 순서. 수확 가능(used) 당근은 항상 앞줄·최상단부터 배치한다
 const GEX_ORDER=GEX_SLOTS.map((p,i)=>[p[1],i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 let GX={max:MAX_GARDEN_SLOTS,active:[],queued:[],pouchUsed:0,pouchCap:POUCH_CAP_FREE,mastered:[],harvestCarrotsToday:0,harvestCarrotCap:GEX_HARVEST_CAP,srv:false,loaded:false};
@@ -9542,10 +9596,12 @@ function closeExprPop(){const p=$('#gexPop');if(p){p.hidden=true;p.textContent='
 function placeExprPop(slot){
  const plot=$('#gexPlot'),pop=$('#gexPop');if(!plot||!pop)return;
  const W=plot.clientWidth,H=plot.clientHeight,P0=GEX_SLOTS[slot]||[50,50];
+ const [px,py]=gexPlotXY(P0[0],P0[1],W,H);
  const w=pop.offsetWidth,h=pop.offsetHeight;
- const left=Math.max(w/2+2,Math.min(W-w/2-2,W*P0[0]/100));
- let top=H*P0[1]/100-h-14;
- if(top< -64)top=H*P0[1]/100+16;
+ const left=Math.max(w/2+4,Math.min(W-w/2-4,px));
+ let top=py-h-18;
+ if(top< -64)top=Math.min(H-h-4,py+16);
+ top=Math.max(-64,Math.min(H-h-4,top));
  pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(top)+'px';pop.style.transform='translateX(-50%)';
 }
 function openExprPop(slot){
@@ -9659,7 +9715,8 @@ function gexHarvestFlow(it){
 function gexHarvestFx(slot){
  const plot=$('#gexPlot');if(!plot)return;
  const p=GEX_SLOTS[slot]||[50,50];
- const f=mk('span','gexgain','🥕 +1');f.style.left=p[0]+'%';f.style.top=p[1]+'%';
+ const [px,py]=gexPlotXY(p[0],p[1],plot.clientWidth,plot.clientHeight);
+ const f=mk('span','gexgain','🥕 +1');f.style.left=Math.round(px)+'px';f.style.top=Math.round(py)+'px';
  plot.append(f);setTimeout(()=>f.remove(),1100);
 }
 // ── 시트: 내 마스터 도감 · 씨앗 주머니 ──
@@ -9946,23 +10003,38 @@ function paintMission(text){
  goB.onclick=()=>{try{closeDone()}catch(e){};go('words')};
  box.append(goB);
 }
-// 홈 말하기 카드 아래 슬림 미션 칩
-function renderHomeMission(){
- const el=$('#homeMission');if(!el)return;
- const tb=$('#todayBox');const m=todayMissionExpr();
- const on=!!m&&!!tb&&!tb.hidden&&pmode!=='p'&&!isFreeTalk();
- el.hidden=!on;el.textContent='';
- if(!on)return;
- const go=mk('button','mc-main');go.type='button';
- go.append(mk('span','mc-lb','오늘 써 볼 표현'),mk('b','mc-en','"'+m.en+'"'),mk('span','mc-go','어울리면 오늘 말해 보기 ›'));
- if(m.ko)go.title=m.ko;
- go.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' · 말하기 시작하기');
- go.onclick=()=>startFlow(false);
- const sw=mk('button','mc-opt','다른 표현');sw.type='button';sw.setAttribute('aria-label','다른 표현 보기');sw.onclick=ev=>{ev.stopPropagation();missionSwap()};
- const ps=mk('button','mc-opt','오늘은 패스');ps.type='button';ps.setAttribute('aria-label','오늘은 패스');ps.onclick=ev=>{ev.stopPropagation();missionPass()};
- el.append(go,sw,ps);
- el.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' · 다른 표현 · 오늘은 패스');
+// v242 (Q-025): 오늘 써 볼 표현 — 홈 Today's Topic 카드에서 당근밭 탭 상단(#gardenMission)으로 이동.
+// '말해 보기'는 Today's Topic으로 강제 이동하지 않고 말하기 모드 선택 시트(1분 · 자유 주제 · 시리얼로그)를 연다.
+function renderGardenMission(){
+ const el=$('#gardenMission');if(!el)return;
+ const m=todayMissionExpr();
+ el.hidden=!m;el.textContent='';
+ if(!m)return;
+ const hd=mk('div','gmhd');
+ hd.append(mk('span','gmlb','오늘 써 볼 표현'),mk('span','gmsub','어울리면 어디서든 오늘 말해 보기'));
+ el.append(hd);
+ const ex=mk('div','gmex');
+ ex.append(mk('b','gmen','"'+m.en+'"'));
+ if(m.ko)ex.append(mk('span','gmko',m.ko));
+ el.append(ex);
+ const acts=mk('div','gmacts');
+ const go=mk('button','gmgo');go.type='button';
+ go.append(mk('span',null,'말해 보기'),mk('span','gmar','›'));
+ go.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' 말해 보기 · 말하기 모드 고르기');
+ go.onclick=()=>{
+  try{
+   if(!GX.loaded)gexApplyLocal();
+   const it=(GX.active||[]).find(e=>gexKey(e.text)===gexKey(m.en));
+   if(it){gexOpenUseSheet(it);return}
+  }catch(e){}
+  toast('이 표현은 지금 밭에 없어 · 다른 표현을 골라 봐',2200);
+ };
+ const sw=mk('button','gmopt','다른 표현');sw.type='button';sw.setAttribute('aria-label','다른 표현 보기');sw.onclick=()=>missionSwap();
+ const ps=mk('button','gmopt','오늘은 패스');ps.type='button';ps.setAttribute('aria-label','오늘은 패스');ps.onclick=()=>missionPass();
+ acts.append(go,sw,ps);el.append(acts);
+ el.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+(m.ko?' · '+m.ko:'')+' · 말해 보기 · 다른 표현 · 오늘은 패스');
 }
+function renderHomeMission(){renderGardenMission()}
 
 // ================= v241 (Q-011 · Q-014 · Q-016): 한 단계 올려 말하기 — 구어체(Speaking) 전용 규칙 (4단계 분기) =================
 // 문어체(essay·IELTS writing) 표현은 넣지 않는다. 실제 네이티브가 입으로 쓰는 말만.
@@ -10103,16 +10175,23 @@ function renderFollowUp(text){
  const tk=ds.takes[ti]||{},secs=+tk.secs||0;
  const info=followUpQuestion(ds,text,secs);
  box.textContent='';box.hidden=!info;if(!info)return;
- const hd=mk('div','fu-head');hd.append(mk('b','fu-k','더 깊게 말해 볼까?'),mk('span','fu-badge','지금 '+fmt(secs)+' · 2분까지'));
- box.append(hd,mk('p','fu-q',info.q),mk('p','fu-sub','이유·예시·느낌을 한 겹 더해서 2분 답변에 도전해 봐 · '+info.label));
- const goB=mk('button','fu-go');goB.type='button';goB.innerHTML=TGI('mic')+' 다시 도전 · 이 질문으로 말하기';
+ // v242 (Q-028): '지금 1:05 · 2분까지' + '다시 도전'이 새 녹음(0:00)으로 시작해 헷갈리던 것을 실제 이어 말하기(Append)로 바꾸고 문구를 동작에 맞게 통일
+ const left=Math.max(0,REWARD_2MIN-secs);
+ const hd=mk('div','fu-head');hd.append(mk('b','fu-k','더 깊게 말해 볼까?'),mk('span','fu-badge','지난 답 '+fmt(secs)+' · '+fmt(left)+' 더 말하면 2분'));
+ box.append(hd,mk('p','fu-q',info.q),mk('p','fu-sub','방금 답에 이어서 '+fmt(left)+'만 더 말하면 2분 완성! 이유·예시·느낌을 한 겹 더 붙여 말해 봐 · '+info.label));
+ const goB=mk('button','fu-go');goB.type='button';goB.innerHTML=TGI('mic')+' + 이어서 2분까지 말하기'+(left>0?' · '+fmt(left)+' 남음':'');
+ goB.setAttribute('aria-label','이어서 2분까지 말하기 · 지난 답 '+fmt(secs)+'에서 이어서 '+fmt(left)+' 더 녹음');
  goB.onclick=()=>startFollowUpRetry(info.q);
  box.append(goB);
 }
 function startFollowUpRetry(q){
  if(!ds)return;
+ const tk=ds.takes[ti]||{},secs=Math.max(1,Math.min(REWARD_2MIN-1,Math.round(+tk.secs||CERT_SEC)));
+ const baseText=String(($('#tx')&&$('#tx').value)||tk.text||'').replace(/\s+/g,' ').trim();
  const hints=retryHints();fx=null;const s=ds;closeDone();
  cur=s;cur.mission=q||'';cur.followUp=true;cur.hintMemo=hints;
+ // v242 (Q-028): 기존 1차 녹음의 시간·텍스트에서 이어서 2:00까지 추가 녹음 (새로 0:00부터 시작하지 않는다)
+ cur.appendRun={baseSecs:secs,baseText,baseBlob:(tk.blob&&tk.blob.size?tk.blob:null),baseMime:tk.mime||'audio/webm',baseTi:ti};
  startFlow(true);
 }
 
@@ -13554,7 +13633,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v240LevelPick(key,val){if(!lvDraft)return this.v240LevelState();if(key==='cur'){lvDraft.currentLevel=val}else if(key==='tgt')lvDraft.targetLevel=val;else if(key==='score')lvDraft.score=val;else if(key==='open'){const f=$('#lvScoreFold');if(f)f.open=!!val;return this.v240LevelState()}lvPaintDlg();return this.v240LevelState()},
   v240LevelSave(){const b=$('#lvSave');if(b)b.click();return this.v240LevelState()},
   v240LevelSkip(){const b=$('#lvSkip');if(b)b.click();return this.v240LevelState()},
-  v240Mission(){const m=todayMissionExpr();return {m,homeHidden:$('#homeMission')?$('#homeMission').hidden:null,homeTxt:$('#homeMission')?$('#homeMission').innerText.replace(/\s+/g,' ').trim():null,sTargetTxt:$('#sTarget')?$('#sTarget').innerText.replace(/\s+/g,' ').trim():null,sTargetHidden:$('#sTarget')?$('#sTarget').hidden:null,curTarget:cur&&cur.target?{en:cur.target.en,ko:cur.target.ko}:null}},
+  v240Mission(){const m=todayMissionExpr();const el=$('#gardenMission');return {m,gmHidden:el?el.hidden:null,gmTxt:el?el.innerText.replace(/\s+/g,' ').trim():null,homeMission:!!$('#homeMission'),sTargetTxt:$('#sTarget')?$('#sTarget').innerText.replace(/\s+/g,' ').trim():null,sTargetHidden:$('#sTarget')?$('#sTarget').hidden:null,curTarget:cur&&cur.target?{en:cur.target.en,ko:cur.target.ko}:null}},
   v240Garden(){return {active:(GX.active||[]).map(e=>({slot:e.slot,text:e.text,ko:e.ko,status:e.status})),queued:(GX.queued||[]).length,words:Object.keys(st.words||{}).length,srv:!!GX.srv}},
   v240SetProfile(cur,tgt,score,set=true){st.levelProfile={currentLevel:cur||'mid',targetLevel:tgt||lvDefaultTarget(cur||'mid'),score:score||'',profileSet:!!set};saveSt();try{renderMy()}catch(e){};try{if(ds&&!$('#done').hidden)renderFix($('#tx').value)}catch(e){};return levelProfile()},
   v240Exhaust(sec=185){t0=performance.now()-Math.max(0,+sec||0)*1000;finish();return this.v199WordCutState()},
@@ -13587,6 +13666,39 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
     doneToday:(function(){try{return streakInfo().doneToday}catch(e){return null}})(),
     overflow:document.documentElement.scrollWidth-innerWidth};
   },
+  // v242 (Q-027·Q-028) QA: 이어 말하기(Append) 상태 · 추가 말하기로 마무리 · 오디오 합치기 단위 확인
+  v242State(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),r:+r.right.toFixed(1),b:+r.bottom.toFixed(1)}};
+   const n=$('#sNudge'),ck=$('#tClock'),pl=$('#tPill');
+   const ov=(()=>{if(!n||n.hidden||!ck)return null;const a=ck.getBoundingClientRect(),b=n.getBoundingClientRect();return {x:+Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)).toFixed(2),y:+Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)).toFixed(2)}})();
+   return {sessionOpen:!$('#session').hidden,phase,clock:ck?ck.textContent:null,cap:$('#tCap')?$('#tCap').textContent:null,capHidden:$('#tCap')?getComputedStyle($('#tCap')).display==='none':null,
+    nudge:{hidden:n?n.hidden:null,txt:n?n.textContent:null,box:R(n),inPill:!!(n&&pl&&pl.contains(n))},tClock:R(ck),tPill:R(pl),overlap:ov,
+    sq:$('#sq')?$('#sq').textContent:null,sqCls:$('#sq')?$('#sq').className:null,shint:$('#shint')?$('#shint').textContent:null,
+    cur:this.v240Cur(),appendRun:cur&&cur.appendRun?{...cur.appendRun,baseBlob:cur.appendRun.baseBlob?cur.appendRun.baseBlob.size:0}:null,
+    followUp:(()=>{const fu=$('#followUpCard');return fu?{hidden:fu.hidden,txt:t(fu),badge:t(fu.querySelector('.fu-badge')),q:t(fu.querySelector('.fu-q')),sub:t(fu.querySelector('.fu-sub')),go:fu.querySelector('.fu-go')?fu.querySelector('.fu-go').textContent.trim():null,goBox:R(fu.querySelector('.fu-go')),box:R(fu)}:null})(),
+    review:{open:!$('#review').hidden,domTxt:$('#revTx')?$('#revTx').value.slice(0,120):null,domLen:$('#revTx')?$('#revTx').value.length:0,dur:$('#revDur')?$('#revDur').textContent:null},
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v242AppendFinish(extra,addSec){
+   const ap=cur&&cur.appendRun;if(!ap)return {ok:false,reason:'no-append'}
+   if(extra)finals.push(String(extra));
+   t0=performance.now()-(ap.baseSecs+Math.max(0,+addSec||0))*1000;try{finish()}catch(e){return {ok:false,err:String(e)}}
+   return {ok:true,base:ap.baseSecs,add:+addSec||0};
+  },
+  v242PutBlobSession(sec,text){try{
+   const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),sr=ac.sampleRate,n=Math.round(sr*(+sec||2)),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.sin(i/25)*.15;
+   const blob=wavFromBuffer(b);const s={id:'v242-blob-'+Date.now(),date:todayKey(),ts:Date.now(),qid:0,c:'Daily Life',q:'What do you do on weekends?',mode:60,takes:[{blob,mime:'audio/wav',secs:Math.round(+sec||2),text:String(text),segments:[],ts:Date.now()}]};
+   sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[s.id]=Date.now();saveSt();openDone(s,false);return {id:s.id,blobSize:blob.size};
+  }catch(e){return {err:String(e)}}},
+  v242LastSession(){try{const s=[...sessions].filter(x=>x.date===todayKey()&&x.takes&&x.takes.length&&x.kind!=='seereal'&&x.kind!=='photo').sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(!s)return null;const tk=s.takes[s.takes.length-1];return {id:s.id,takes:s.takes.length,secs:tk.secs,words:(tk.text.match(/[A-Za-z']+/g)||[]).length||0,startsQA:tk.text.startsWith('I think this is a really interesting'),hasExtra:tk.text.includes('Plus I also went to the market'),mode:s.mode,blobSize:tk.blob?tk.blob.size:0,mime:tk.mime||null,textTail:tk.text.slice(-80)}}catch(e){return {err:String(e)}}},
+  async v242AudioMerge(){try{
+   const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),sr=ac.sampleRate;
+   const mkBuf=sec=>{const b=ac.createBuffer(1,Math.round(sr*sec),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.sin(i/20)*.2;return b};
+   const a=wavFromBuffer(mkBuf(1.0)),b=wavFromBuffer(mkBuf(0.5));const m=await mergeAudioBlobs(a,b);if(!m)return {ok:false,reason:'merge-null'};
+   const ab=await m.arrayBuffer();const dec=await new Promise((res,rej)=>{let pr;try{pr=ac.decodeAudioData(ab,res,rej)}catch(e){rej(e)}if(pr&&pr.then)pr.then(res,rej)});
+   return {ok:true,size:m.size,type:m.type,dur:+dec.duration.toFixed(2),expect:1.5};
+  }catch(e){return {ok:false,err:String(e)}}},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -18886,6 +18998,59 @@ button.gexchip:active{transform:scale(.96)}
 .chrulelist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid #E6E6E2;background:#FAFAF8}
 .chrulelist li b{font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#111827;word-break:keep-all}
 .chrulelist li span{font-size:12px;font-weight:600;color:#6A6A66;line-height:1.4;word-break:keep-all}
+</style>
+<style>
+/* ==========================================================================
+   v242 (2026-12-27, 은진님 IMG_1220~1223 · Q-023 · Q-025 · Q-026 · Q-027 · Q-028)
+   Q-023 당근밭 12칸 터치 면적 확대 · Q-025 오늘 써 볼 표현 → 당근밭 상단 · Q-026 상세 카드 간격 12px 통일 ·
+   Q-027 말해 봐 배지가 타이머 숫자를 가리지 않게 알약 캡션 줄로 · Q-028 이어서 2분까지 말하기(Append)
+   ========================================================================== */
+
+/* ---- Q-023: 당근밭 카드 양옆 여백 제거(full-bleed) + 밭 스테이지 112% 확대 + 마름모 14%×13.5% ---- */
+#vWords #secExprGarden.gex{margin-left:-10px;margin-right:-10px;padding-left:4px;padding-right:4px;padding-bottom:12px;border-left:0;border-right:0;border-radius:0}
+#vWords #secExprGarden .gexhd{padding-left:8px;padding-right:8px}
+#vWords #secExprGarden .gexchips{padding-left:8px;padding-right:8px}
+#vWords #gexPlot{aspect-ratio:900/552;margin:10px 0 6px}
+#vWords .gexclip{position:absolute;left:0;right:0;top:-18px;bottom:0;overflow:hidden}
+#vWords .gexstage{position:absolute;inset:auto;left:50%;top:50%;width:112%;height:112%;transform:translate(-50%,-50%)}
+#vWords .gexslot{width:14%;height:13.5%}
+@media (max-width:379px){#vWords #gexPlot{margin-top:8px}}
+
+/* ---- Q-025: 당근밭 탭 상단 '오늘 써 볼 표현' 카드 ---- */
+.gmiss{margin:0 0 14px;padding:13px 14px 13px;border:1px solid #C9D4FF;border-radius:20px;background:linear-gradient(180deg,#F7F9FF,#FFFFFF);box-shadow:0 2px 10px rgba(17,24,39,.04)}
+.gmiss[hidden]{display:none!important}
+.gmhd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.gmlb{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#1E54FF;color:#fff;font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1}
+.gmsub{font-size:11.5px;font-weight:700;color:#6A6A66;letter-spacing:-.01em}
+.gmex{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;margin-top:8px}
+.gmen{font-size:17px;font-weight:900;letter-spacing:-.02em;color:#111827;line-height:1.25;overflow-wrap:anywhere}
+.gmko{font-size:12.5px;font-weight:700;color:#6A6A66}
+.gmacts{display:flex;align-items:center;gap:6px;margin-top:10px}
+.gmgo{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:#1E54FF;color:#fff;font:900 13.5px/1.1 Pretendard,sans-serif;letter-spacing:-.02em;box-shadow:0 4px 12px rgba(30,84,255,.24);white-space:nowrap}
+.gmgo .gmar{font-size:16px;line-height:1;opacity:.9}
+.gmopt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 11px;border-radius:12px;border:1px solid #C9D4FF;background:#fff;color:#4257A8;font:800 12px/1 Pretendard,sans-serif;white-space:nowrap}
+.gmgo:active,.gmopt:active{transform:translateY(1px)}
+@media (max-width:360px){.gmiss{padding:12px 12px}.gmopt{padding:0 8px;font-size:11.5px}.gmgo{font-size:13px;padding:0 8px}}
+
+/* ---- Q-026: 피드백/상세(#done) 세로 스택 간격을 전부 12px로 통일 ---- */
+#doneStep1{display:flex;flex-direction:column;gap:12px}
+#doneStep1>*{margin-top:0!important;margin-bottom:0!important}
+#doneStep1 .takesrow[hidden]{display:none!important}
+#fCorr,#dpanes{display:flex;flex-direction:column;gap:12px}
+#fCorr>*,#dpanes>*{margin-top:0!important;margin-bottom:0!important}
+#fCorr[hidden],#dpanes[hidden]{display:none!important}
+
+/* ---- Q-027: '말해 봐' 배지를 타이머 알약 안 캡션 전용 줄로 옮겨 숫자와 절대 겹치지 않게 ---- */
+#session .tpill .tcap{display:flex;align-items:center;justify-content:center;height:16px;line-height:1;max-width:calc(100% - 14px)}
+#session .tpill #sNudge{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:2;width:auto!important;max-width:calc(100% - 14px);height:16px;min-height:0;margin:0!important;padding:0 7px!important;border:0!important;border-radius:999px!important;background:#111827!important;color:#fff!important;font:800 10.5px/16px Pretendard,sans-serif!important;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;animation:none!important;text-align:center}
+#session .tpill #sNudge[hidden]{display:none!important}
+#session .tpill:has(#sNudge:not([hidden])) .tcap{display:none}
+
+/* ---- Q-028: 이어 말하기 미션 질문은 질문 카드에 말줄임 없이 ---- */
+#session .sq.sqmiss{font-size:17.5px;line-height:1.38;padding:9px 14px 10px;letter-spacing:-.02em}
+#session .fu-go{font-size:13.5px;padding:0 8px;line-height:1.2;text-align:center}
+@media (max-width:360px){#session .sq.sqmiss{font-size:15.5px;padding:8px 11px 9px}#session .fu-go{font-size:13px}}
+@media (max-height:700px){#session .sq.sqmiss{font-size:15.5px;line-height:1.34;padding:7px 11px 8px}}
 </style>
 </body>
 </html>
