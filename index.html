@@ -10274,7 +10274,7 @@ function renderPhr(){
 let wFilter='all';
 const W_FILTERS=[['all','전체'],['card','표현 카드 도감']];
 const isUnknown=w=>!(w.known>0); // 카드 복습에서 '알아요'를 한 번도 못 받은 표현 (v81)
-const CROP={seed:{l:'새싹',d:'심었어'},sprout:{l:'성장',d:'연습했어'},harvest:{l:'수확',d:'실제로 써먹었어'}}; // v247: 밭 단계 이름과 통일
+const CROP={seed:{l:'새싹',d:'심었어'},sprout:{l:'성장',d:'연습했어'},harvest:{l:'수확 가능',d:'실제로 써먹었어'}}; // v247: 밭 단계 이름과 통일 (v248: '수확' → '수확 가능', Q-069)
 const cropOf=w=>w.harvest?'harvest':(w.sprout||w.known>0)?'sprout':'seed';
 const SEED_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="5.2" ry="6.4" fill="#C98A4B" stroke="#111827" stroke-width="1.6"/><path d="M10 11.5c.8-1.2 2.6-1.4 3.6-.6" fill="none" stroke="#FFE3BF" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const cropIcon=k=>k==='harvest'?'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">':k==='sprout'?TGI('sprout'):SEED_SVG;
