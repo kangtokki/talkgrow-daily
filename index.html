@@ -735,18 +735,20 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
   <!-- ===== 단어장 탭 ===== -->
  <div class="view" id="vWords" hidden>
-  <div class="pagehead"><h2>당근밭</h2><button class="wkchip" id="wReport" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 주간 리포트</button><small id="wCount"></small></div>
-  <!-- v242 (Q-025): 오늘 써 볼 표현 — 홈 Today's Topic 카드에서 당근밭 탭 상단으로 이동. 말해 보기를 누르면 Today's Topic으로 강제 이동하지 않고 말하기 모드 선택 시트(1분·자유 주제·시리얼로그)를 연다 -->
+  <!-- v247: 당근밭 정리 — 검색 → 오늘 써 볼 표현 → 내 밭 → 심은 표현(+연습) → 모든 표현(접힘) → 도감·리포트 링크. 같은 표현이 두 번 나오지 않게 하고, 단계 이름은 새싹·성장·수확 가능 하나로 -->
+  <div class="pagehead"><h2>당근밭</h2><small id="wCount"></small><button class="cfi wgrow" id="cfInfoBtn" type="button" aria-label="새싹·성장·수확 뜻 보기">자라는 법</button></div>
+  <div class="wtools">
+   <input type="search" id="wSearch" placeholder="표현 찾아서 심기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="cfdict" id="wDict" hidden></div>
   <section class="gmiss" id="gardenMission" hidden aria-label="오늘 써 볼 표현"></section>
-  <!-- v229: 표현 당근밭 — 모듈형 12칸 정원 + 씨앗 주머니 (saved 새싹 → practiced 성장 → used 당근 → harvested 수확 · 꽉 차면 씨앗 주머니에 대기) -->
   <section class="gex" id="secExprGarden" aria-label="표현 당근밭 12칸">
-   <div class="gexhd"><b>표현 당근밭</b><small>12칸 · 실제로 써먹으면 수확</small></div>
-   <div class="gexchips" id="gexChips">
+   <div class="gexhd"><b>내 밭</b><div class="gexchips" id="gexChips">
     <span class="gexchip" id="gexChipPlot">밭 <b>0</b> / 12</span>
-    <button class="gexchip pouch" id="gexChipPouch" type="button" aria-label="씨앗 주머니 보기">씨앗 주머니 <b>0</b></button>
     <span class="gexchip ready" id="gexChipReady">수확 가능 <b>0</b></span>
+    <button class="gexchip pouch" id="gexChipPouch" type="button" aria-label="씨앗 주머니 보기">씨앗 주머니 <b>0</b></button>
     <button class="gexchip master" id="gexChipMaster" type="button" aria-label="내 마스터 도감 보기">도감 <b>0</b></button>
-   </div>
+   </div></div>
    <div class="gexplot" id="gexPlot" aria-label="12칸 당근밭 정원">
     <!-- v242 (Q-023): 밭을 카드 밖 가장자리까지 넓히고 .gexclip 안에서 112%로 키워 12칸 터치 면적을 넓힌다. 팝오버(.gexpop)는 클립 밖 형제라 팝오버가 잘리지 않는다 -->
     <div class="gexclip">
@@ -759,33 +761,34 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     </div>
     <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
    </div>
+
    <button class="gexpouchrow" id="gexPouchRow" type="button" hidden><span class="gexpouchic" aria-hidden="true">🌱</span><span class="gexpouchTx" id="gexPouchRowTx">씨앗 주머니 0개 · 빈 칸이 생기면 자동으로 심어</span><em aria-hidden="true">›</em></button>
-   <button class="gexdexbtn" id="gexDexBtn" type="button"><span>내 마스터 도감</span><b>· <i id="gexDexN">0</i></b><em aria-hidden="true">›</em></button>
   </section>
-  <!-- v230: 밭에 심은 표현 — 상태 뱃지(수확! / 입에 붙는 중 / 새싹) · 탭하면 팝오버 · 바로 써 보기 / 수확하기 -->
   <section class="gplant" id="secPlanted" aria-label="밭에 심은 표현">
-   <div class="gphd"><b>밭에 심은 표현</b><small id="gpSub">탭해서 써 보거나 수확해</small></div>
+   <div class="gphd"><b>심은 표현</b><small id="gpSub">탭해서 써 보거나 수확해</small></div>
    <div class="gplist" id="gpList"></div>
+  <button class="wrev rvlaunch" id="wReview"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg></span><span>소리 내 연습하기</span></button>
   </section>
-  <p class="cfhero">여기는 실제로 내가 써먹을 대사를 모으는 공간이야.<br><b>여기에 모은 표현은 내가 실제로 말할 수 있어야 해.</b></p>
-  <div class="cfstatw"><div class="cfstat" id="cfStat"></div><button class="cfi" id="cfInfoBtn" type="button" aria-label="씨앗·새싹·수확 뜻 보기">i</button></div>
-  <section class="mysec" id="secSavedSent" hidden>
-   <div class="sech"><h3>담은 문장</h3><small id="savedSentN">(0)</small><span class="sssub">쉐도잉 연습에서 담은 문장</span></div>
-   <div id="savedSentList"></div>
-  </section>
-  <div class="wtools">
-   <input type="search" id="wSearch" placeholder="단어·표현 찾기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
-  </div>
-  <div class="cfdict" id="wDict" hidden></div>
-  <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
-  <button class="wrev rvlaunch" id="wReview"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg></span><span>카드 복습</span></button>
-  <div class="wlist" id="wList"></div>
+  <details class="wall" id="wAll">
+   <summary><b>모든 표현</b><small id="wAllN"></small><em aria-hidden="true">›</em></summary>
+   <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
+   <div class="wlist" id="wList"></div>
+  </details>
   <section class="mysec" id="secDex">
    <div class="sech"><h3>표현 카드 도감</h3></div>
    <p class="dexhelp">녹음을 끝낼 때마다 표현 카드를 1장 받아 (하루 3장까지). 다음 녹음에서 그 표현을 쓰면 코치 피드백에 배지가 붙고 <img class="hvcarrot hinl" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> +1</p>
    <div id="dexTop"></div>
    <div id="dexSets"></div>
   </section>
+  <section class="mysec" id="secSavedSent" hidden>
+   <div class="sech"><h3>담은 문장</h3><small id="savedSentN">(0)</small><span class="sssub">쉐도잉 연습에서 담은 문장</span></div>
+   <div id="savedSentList"></div>
+  </section>
+  <div class="wlinks">
+   <button class="gexdexbtn" id="gexDexBtn" type="button"><span>내 마스터 도감</span><b><i id="gexDexN">0</i>개</b><em aria-hidden="true">›</em></button>
+   <button class="gexdexbtn" id="wReport" type="button"><span>주간 내 문장 리포트</span><b></b><em aria-hidden="true">›</em></button>
+  </div>
+  <div class="cfstatw" hidden><div class="cfstat" id="cfStat"></div></div>
  </div>
 
  <!-- ===== 피드 탭: 오늘 스터디 인증 + 친구들의 말하기 (2026-12-17 은진님) ===== -->
@@ -1787,11 +1790,11 @@ body{padding-bottom:80px}
 <dialog class="vdlg cfinfo" id="cfInfoDlg" aria-labelledby="cfInfoT">
  <div class="certtop"><b id="cfInfoT">당근밭은 이렇게 자라</b><button class="minibtn" data-x="cfInfoDlg" type="button">닫기</button></div>
  <ul class="cfsteps">
-  <li class="seed"><span class="cfic"></span><div><b>씨앗 · 주웠어</b><p>피드·피드백·사전에서 마음에 드는 표현을 줍기만 하면 씨앗이야. 아직 내 말은 아니야.</p></div></li>
-  <li class="sprout"><span class="cfic"></span><div><b>새싹 · 연습했어</b><p>소리 내 연습하기나 <b>써보기</b>로 한 번이라도 입으로 말해 보면 싹이 터.</p></div></li>
+  <li class="seed"><span class="cfic"></span><div><b>새싹 · 심었어</b><p>피드·피드백·사전에서 마음에 드는 표현을 담으면 밭에 새싹으로 심어져. 밭이 꽉 차면 씨앗 주머니에서 기다려.</p></div></li>
+  <li class="sprout"><span class="cfic"></span><div><b>성장 · 연습했어</b><p>소리 내 연습하기나 <b>써 보기</b>로 한 번이라도 입으로 말해 보면 쑥 자라.</p></div></li>
   <li class="harvest"><span class="cfic"></span><div><b>수확 · 실제로 써먹었어</b><p>1분 말하기에서 그 표현을 진짜로 쓰면 당근으로 수확! 처음 수확하면 당근 +1 (하루 3개까지)</p></div></li>
  </ul>
- <p class="cfnote">연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 씨앗에서 바로 수확돼. 진짜로 말한 게 제일 중요하니까!</p>
+ <p class="cfnote">연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 새싹에서 바로 수확돼. 진짜로 말한 게 제일 중요하니까!</p>
 </dialog>
 <dialog class="vdlg dpdlg" id="dayPickDlg" aria-labelledby="dayPickT">
  <div class="certtop"><b id="dayPickT">날짜 고르기</b><button class="minibtn" data-x="dayPickDlg" type="button">닫기</button></div>
@@ -9849,6 +9852,7 @@ function renderExprGarden(){
  put('gexChipMaster','도감 <b>'+mastered.length+'</b>');
  const cp=$('#gexChipPouch');if(cp)cp.classList.toggle('has',pUsed>0);
  const cm=$('#gexChipMaster');if(cm)cm.classList.toggle('has',mastered.length>0);
+ const cr=$('#gexChipReady');if(cr)cr.classList.toggle('has',ready>0);
  const dn=$('#gexDexN');if(dn)dn.textContent=mastered.length;
  const pr=$('#gexPouchRow'),prt=$('#gexPouchRowTx');
  if(pr){pr.hidden=!pUsed;if(prt&&pUsed)prt.textContent='씨앗 주머니 '+pUsed+'/'+(GX.pouchCap||gexPouchCap())+'개 · 빈 칸이 생기면 자동으로 심어';}
@@ -9890,7 +9894,7 @@ function renderPlanted(){
  if(!order.length){
   const e=mk('div','gpempty');e.append(mk('b',null,'밭이 아직 비어 있어'),mk('p',null,'말하기 피드백·시리얼로그·피드에서 + 담기를 누르면 여기에 새싹이 돼.'));box.append(e);return;
  }
- const badge={saved:'새싹',practiced:'입에 붙는 중',used:'수확!'};
+ const badge={saved:'새싹',practiced:'성장',used:'수확 가능'}; // v247: 단계 이름 하나로 (새싹 · 성장 · 수확 가능)
  order.forEach(sl=>{
   const it=map.get(sl);if(!it)return;
   const row=mk('div','gprow gex-'+it.status);
@@ -10192,7 +10196,7 @@ function renderPhr(){
 let wFilter='all';
 const W_FILTERS=[['all','전체'],['card','표현 카드 도감']];
 const isUnknown=w=>!(w.known>0); // 카드 복습에서 '알아요'를 한 번도 못 받은 표현 (v81)
-const CROP={seed:{l:'씨앗',d:'주웠어'},sprout:{l:'새싹',d:'연습했어'},harvest:{l:'수확',d:'실제로 써먹었어'}};
+const CROP={seed:{l:'새싹',d:'심었어'},sprout:{l:'성장',d:'연습했어'},harvest:{l:'수확',d:'실제로 써먹었어'}}; // v247: 밭 단계 이름과 통일
 const cropOf=w=>w.harvest?'harvest':(w.sprout||w.known>0)?'sprout':'seed';
 const SEED_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="5.2" ry="6.4" fill="#C98A4B" stroke="#111827" stroke-width="1.6"/><path d="M10 11.5c.8-1.2 2.6-1.4 3.6-.6" fill="none" stroke="#FFE3BF" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const cropIcon=k=>k==='harvest'?'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">':k==='sprout'?TGI('sprout'):SEED_SVG;
@@ -10712,7 +10716,8 @@ function renderWords(keepDict){
  let L=all.filter(w=>wFilter==='all'||(wFilter==='card'?w.src==='card':(!w.auto&&cropOf(w)===wFilter)));
  if(ql)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(ql));
  L.sort((a,b)=>(b.ts||0)-(a.ts||0));
- $('#wCount').textContent=`누적 ${mine.length}개 심음`; // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
+ $('#wCount').textContent=`누적 ${mine.length}개 심음`;
+ {const an=$('#wAllN');if(an)an.textContent=String(all.length);const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
  const box=$('#wList');box.textContent='';
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
@@ -19721,6 +19726,77 @@ mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;bord
 .chunkprow button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;font:800 11.5px/1 Pretendard,sans-serif;color:#111827}
 /* 당근밭 식물 팝오버에 원문 예문 한 줄 (Q-052) */
 #gexPop .gexpopex{margin:4px 0 0;font:600 11px/1.45 "Plus Jakarta Sans",Pretendard,sans-serif;color:#5F5A4E;word-break:keep-all;overflow-wrap:anywhere}
+</style>
+<style id="v247words">
+/* v247 당근밭 정리 — 글씨 5단계(22·17·15·13·11), 버튼 3종(코발트 꽉 · 흰+테두리 · 글자 링크), 같은 표현은 한 번만 */
+#vWords{--w-ink:#111827;--w-mute:#6B7280;--w-line:#E7E3D8}
+#vWords .pagehead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#vWords .pagehead h2{font-size:22px;font-weight:900;margin:0}
+#vWords .pagehead #wCount{margin-right:auto;font-size:12px;font-weight:700;color:var(--w-mute)}
+#vWords .cfi.wgrow{position:static;width:auto;height:auto;min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--bluesoft,#EEF2FF);color:var(--blue,#1E4EE8);font-size:13px;font-weight:700;line-height:1;box-shadow:none;transform:none}
+#vWords .wtools{margin:0 0 14px}
+#vWords .wtools input{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--w-line);background:#fff;padding:0 16px;font-size:15px;font-weight:500;box-shadow:none}
+#vWords .wtools input:focus{border-color:var(--blue,#1E4EE8);outline:0}
+/* 오늘 써 볼 표현: 주 버튼 하나 + 글자 링크 둘 */
+#vWords .gmiss{margin:0 0 18px;border-radius:20px;padding:16px}
+#vWords .gmiss .gmhd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#vWords .gmiss .gmlb{font-size:11px;font-weight:800}
+#vWords .gmiss .gmsub{font-size:12px;font-weight:600;color:var(--w-mute)}
+#vWords .gmiss .gmen{font-size:17px;font-weight:800}
+#vWords .gmiss .gmko{font-size:13px;font-weight:500;color:var(--w-mute)}
+#vWords .gmiss .gmacts{display:flex;align-items:center;gap:4px;margin-top:12px}
+#vWords .gmiss .gmgo{flex:1;min-height:46px;border-radius:14px;font-size:15px;font-weight:800}
+#vWords .gmiss .gmopt{flex:none;min-height:46px;padding:0 10px;background:none;border:0;box-shadow:none;color:var(--w-mute);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* 내 밭: 제목 + 조용한 요약 한 줄 (0인 칩은 숨김) */
+#vWords .gex{margin:0 0 6px;padding:0;background:none;border:0;box-shadow:none}
+#vWords .gex .gexhd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 2px 8px}
+#vWords .gex .gexhd>b{font-size:17px;font-weight:800}
+#vWords .gex .gexchips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#vWords .gex .gexchip{min-height:26px;padding:0 10px;border-radius:999px;border:0;background:#F1EEE6;color:#3F3B33;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:3px;box-shadow:none}
+#vWords .gex .gexchip b{font-weight:800}
+#vWords .gex .gexchip.ready.has{background:#FFF1E6;color:#C2410C}
+#vWords .gex .gexchip.ready:not(.has),#vWords .gex .gexchip.pouch:not(.has),#vWords .gex .gexchip.master:not(.has){display:none}
+#vWords .gexpouchrow{margin-top:8px;font-size:13px;font-weight:700}
+/* 심은 표현: 줄마다 단계 · 영어 · 한국어 · 버튼 하나 */
+#vWords .gplant{margin:14px 0 14px;padding:16px;border-radius:20px;background:#fff;border:1px solid var(--w-line);box-shadow:var(--card-sh,0 1px 2px rgba(17,24,39,.04),0 8px 22px rgba(17,24,39,.05))}
+#vWords .gplant .gphd{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+#vWords .gplant .gphd b{font-size:17px;font-weight:800}
+#vWords .gplant .gphd small{margin-left:auto;font-size:12px;font-weight:600;color:var(--w-mute)}
+#vWords .gplist{display:flex;flex-direction:column;gap:0}
+#vWords .gprow{display:flex;align-items:center;gap:10px;padding:10px 0;border:0;border-top:1px solid #F0EDE5;background:none;box-shadow:none;border-radius:0}
+#vWords .gprow:first-child{border-top:0}
+#vWords .gpmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;background:none;border:0;box-shadow:none;text-align:left}
+#vWords .gpbadge{flex:none;min-width:58px;text-align:center;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#EEF7E6;color:#3B6D11;border:0}
+#vWords .gpbadge.practiced{background:#EEF2FF;color:#1E4EE8}
+#vWords .gpbadge.used{background:#FFF1E6;color:#C2410C}
+#vWords .gptx{min-width:0;display:flex;flex-direction:column;gap:2px}
+#vWords .gptx b{font-size:15px;font-weight:700;color:var(--w-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vWords .gptx span{font-size:13px;font-weight:500;color:var(--w-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vWords .gpact{flex:none;min-height:36px;min-width:72px;padding:0 12px;border-radius:999px;border:1.5px solid var(--w-ink);background:#fff;color:var(--w-ink);font-size:13px;font-weight:800;box-shadow:none}
+#vWords .gpact.harv{border-color:#FF7A2F;background:#FF7A2F;color:#fff}
+#vWords .gplant .wrev.rvlaunch{margin:12px 0 0;min-height:48px;border-radius:14px;border:1.5px solid var(--w-ink);background:#fff;color:var(--blue,#1E4EE8);font-size:15px;font-weight:800;box-shadow:none}
+#vWords .gplant .wrev.rvlaunch:disabled{background:#F0F0EE;color:#8C8576;box-shadow:none}
+/* 모든 표현 (접힘) */
+#vWords details.wall{margin:0 0 14px;border-radius:20px;background:#fff;border:1px solid var(--w-line);box-shadow:var(--card-sh,0 1px 2px rgba(17,24,39,.04),0 8px 22px rgba(17,24,39,.05));overflow:hidden}
+#vWords details.wall>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;cursor:pointer}
+#vWords details.wall>summary::-webkit-details-marker{display:none}
+#vWords details.wall>summary b{font-size:17px;font-weight:800}
+#vWords details.wall>summary small{font-size:12px;font-weight:700;color:var(--w-mute);background:#F1EEE6;border-radius:999px;padding:3px 8px}
+#vWords details.wall>summary em{margin-left:auto;font-style:normal;font-size:20px;color:var(--w-mute);transition:transform .2s}
+#vWords details.wall[open]>summary em{transform:rotate(90deg)}
+#vWords details.wall .wchips{padding:0 16px 10px;margin:0}
+#vWords details.wall .wlist{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+#vWords .wlist .card.pcard{position:relative;padding:12px 14px;border-radius:14px;margin:0;box-shadow:none;border:1px solid #EFEBE2}
+#vWords .wlist .card.pcard .ptop{position:absolute;top:8px;right:8px;margin:0;gap:4px}
+#vWords .wlist .card.pcard h4{font-size:15px;font-weight:700;margin:2px 150px 2px 0;display:flex;align-items:center;gap:6px}
+#vWords .wlist .card.pcard .pko{font-size:13px;font-weight:500;color:var(--w-mute)}
+#vWords .wlist .card.pcard .cfsay{width:28px;height:28px}
+#vWords .wlist .card.pcard>*:not(.ptop):not(h4):not(.pko){font-size:12px}
+/* 아래 링크: 마스터 도감 · 주간 리포트 */
+#vWords .wlinks{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+#vWords .wlinks .gexdexbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:0;padding:0 16px;border-radius:14px;background:#fff;border:1px solid var(--w-line);box-shadow:none;font-size:15px;font-weight:700;color:var(--w-ink);text-align:left}
+#vWords .wlinks .gexdexbtn b{font-size:13px;font-weight:700;color:var(--w-mute)}
+#vWords .wlinks .gexdexbtn em{margin-left:auto;font-style:normal;color:var(--w-mute);font-size:18px}
 </style>
 </body>
 </html>
