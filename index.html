@@ -14653,7 +14653,8 @@ function evaSync(el){
 {const wg=$('#wTot'),wc=$('#wCnt');if(wg)wg.textContent='/'+WORD_TARGET+'단어';if(wc)wc.textContent=String(WORD_TARGET);wordChipSync(0)}
 // v238: 2조건(말한 시간 ≥ 1:00 · 말한 단어 ≥ 25) 인증 게이트 — 모달을 열고 있으면 일시정지된 녹음을 이어 말한다
 let certOpen=false,certPausedEl=0,certSnap=null;
-function certTitle(okT,okW){return okW&&!okT?'25단어는 넘었어!<br>1분까지만 더 말해 보자':(okT&&!okW?'거의 다 왔어!<br>'+WORD_TARGET+'단어를 채워야 오늘 인증이 돼':'조금만 더!<br>최소 1분 &amp; '+WORD_TARGET+'단어 채워야 오늘 인증이 돼')}
+// v250 (은진님): 1분 못 채웠으면 남은 초 + '1분까지 해야 당근 받아' 안내
+function certTitle(okT,okW,el){const left=Math.max(1,CERT_SEC-Math.round(+el||0));return okW&&!okT?left+'초 남았어!<br>1분까지 해야 당근 받아 🥕':(!okT&&!okW)?left+'초 남았어!<br>1분 &amp; '+WORD_TARGET+'단어 채워야 당근 받아 🥕':(okT&&!okW?'거의 다 왔어!<br>'+WORD_TARGET+'단어를 채워야 오늘 인증이 돼':'조금만 더!<br>최소 1분 &amp; '+WORD_TARGET+'단어 채워야 오늘 인증이 돼')}
 // v240 (Q-009): 2분(최대)까지 다 말했는데 25단어 미만이면 — 같은 녹음을 살려 +1분 연장(한 번만), 연장까지 쓰면 '다시 말하기'
 function certMaxSec(){const c=cur;if(!c)return CERT_SEC;if(c.certTotal)return +c.certTotal;const m=+c.mode||CERT_SEC;return m>=120?m:Math.max(CERT_SEC*2,m)}
 function certExtState(el,okT,okW){
@@ -14666,7 +14667,7 @@ function showCertGate(elSec,certW,okT,okW,forceRestart){
  const el=Math.max(0,Math.round(+elSec||0)),w=Math.max(0,Math.round(+certW||0));
  const mode=forceRestart?'restart':certExtState(el,!!okT,!!okW);
  certSnap={el,w,okT:!!okT,okW:!!okW,mode};certOpen=true;certPausedEl=Math.max(0,+elSec||0);
- const t=$('#wordCutT');if(t)t.innerHTML=certTitle(certSnap.okT,certSnap.okW);
+ const t=$('#wordCutT');if(t)t.innerHTML=certTitle(certSnap.okT,certSnap.okW,certSnap.el);
  const bun=$('#wordCutBun');if(bun)bun.setAttribute('src',certSnap.okW?'assets/rabbit/eva-3-face.webp':'assets/rabbit/eva-2-face.webp');
  const tt=$('#certTxtT'),tw=$('#certTxtW'),ft=$('#certFillT'),fw=$('#certFillW'),nt=$('#certNoteT'),nw=$('#certNoteW');
  if(tt)tt.textContent=fmt(el)+' / '+fmt(CERT_SEC);

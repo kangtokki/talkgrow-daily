@@ -1590,3 +1590,11 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `c606d0e`; GitHub Pages build `built`(`c606d0e`), 라이브 `sw.js` `tgdaily-v249`): 로컬과 동일 전 항목 통과.
 - **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v104-home-done-retry.png` · `downloads/talkgrow-v104-detail-orig-corr-tabs.png` · `downloads/talkgrow-v104-done-clean-header.png` · `downloads/talkgrow-v104-dict-slim-accordion.png` · 보충 `downloads/talkgrow-v104-grow-guide.png`(자라는 법 모달).
 - **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 삭제 없음.
+
+## v250 (2026-12-27) — 1분 미달 인증 안내 문구 (은진님 요청)
+
+- 인증 게이트 `#wordCutDlg` 제목 `certTitle(okT,okW,el)`: 1분을 못 채웠으면 남은 초를 넣어 안내한다.
+  - 25단어는 넘고 1분 미달: `13초 남았어! / 1분까지 해야 당근 받아 🥕` (예전 `25단어는 넘었어! 1분까지만 더 말해 보자`)
+  - 둘 다 미달: `13초 남았어! / 1분 & 25단어 채워야 당근 받아 🥕`
+  - 1분은 넘고 25단어 미달: 그대로 `거의 다 왔어! 25단어를 채워야 오늘 인증이 돼`
+- `sw.js` `VERSION = 'tgdaily-v250'`.
