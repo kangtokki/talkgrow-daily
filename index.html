@@ -15143,52 +15143,54 @@ function wordCutQuit(){certFresh=false;closeCertGate();cancel();try{renderHome()
  const aq=$('#appendQuit');if(aq)aq.onclick=()=>appendQuitNow();}
 /* ==========================================================================
    v256 (Q-038) — A-1 치어업 카드 3종 + 모드별 월~일 미니 막대 3줄 + 코멘트 비중복 회전
+   v257 (Q-090) — 토끼 원 프레임 제거·확대 · 이번 주 목표 체크 원형 · 코멘트 30개 재작성 · weekly 토끼 ↔ ✕ 0.0px
    은진님 확정: 치어업 v5 A-1(블루 #1644EB + 오렌지 #F2542D) 그대로 · 실제 앱 데이터 바인딩
    트리거: 하루 첫 인증 직후 1번(연속 3·7·14·30·50·100일은 연속 카드로 승격, 일요일은 위클리) ·
            월요일 첫 접속 위클리 1번(lastWeeklyCheerKey) · 평소엔 #wAccWk에서 열기 ·
            ?debug=1에서 tgDebug.showCheer('daily'|'streak'|'weekly')
    ========================================================================== */
 const CHEER_MILES=[3,7,14,30,50,100];
+// v257 (Q-090): 30개 전부 담백한 한국어 반말로 재작성 — 번역투/어색한 문장 폐기
 const CHEER_STAGES=[
  {id:'s1',max:1,lines:[
-  '첫 걸음 뗐어. 오늘부터야.',
-  '시작이 반이야. 잘했어.',
-  '오늘 한 번, 내일 또 한 번.',
-  '말문 열었어. 이대로 가자.',
-  '1일차, 가볍게 출발!',
-  '첫 날부터 이 정도면 충분해.'
+  '오늘 첫 마디 남겼어.',
+  '시작이 반이야, 진짜로.',
+  '딱 1분, 깔끔하게 해냈네.',
+  '여기서부터 쌓이는 거야.',
+  '첫 날인데 벌써 감이 좋은데?',
+  '오늘 한 번, 내일 또 한 번.'
  ]},
  {id:'s2',max:6,lines:[
-  '오늘 말하기, 깔끔하게 끝냈어.',
-  '이틀 넘게 안 끊겼어. 좋아.',
-  '말하는 근육 붙는 중이야.',
-  '괜찮아, 계속 가는 게 답이야.',
-  '조금씩 길어지고 있어. 감 좋은데?',
-  '손에 익어 가는 거 느껴져.'
+  '꾸준히 입이 풀리고 있어.',
+  '어제보다 더 자연스러웠어.',
+  '이 흐름 그대로 가자.',
+  '이틀 넘게 안 끊긴 거, 좋아.',
+  '말하는 게 조금 가벼워졌네.',
+  '손에 익어 가는 게 느껴져.'
  ]},
  {id:'s7',max:13,lines:[
-  '한 번도 안 끊겼어.',
-  '일주일 개근! 진짜 가는구나.',
-  '7일 달성, 이제 습관이 됐네.',
-  '꾸준함이 무기야. 멋지다!',
-  '매일 말하는 사람은 달라.',
-  '이 속도면 다음 목표도 금방이야.'
+  '일주일 안 빠지고 완주했어!',
+  '7일 연속, 이제 루틴 됐네.',
+  '하루도 안 놓치고 일주일 채웠어.',
+  '일주일 내내 해낸 거, 대단해.',
+  '이제 매일 말하는 게 자연스럽지?',
+  '루틴 잡힌 거 보이니까 좋다.'
  ]},
  {id:'s14',max:29,lines:[
-  '2주 연속, 이제 말이 자연스러워.',
-  '반달 넘게 안 끊겼어. 대단해.',
-  '습관을 넘어 루틴이 됐네.',
-  '영어가 일상에 들어온 거야.',
-  '2주 동안 쌓인 게 어디 가겠어.',
-  '흔들려도 다시 오는 힘이 있어.'
+  '2주 연속! 습관 완전히 잡혔다.',
+  '이제 영어로 생각부터 나오겠는데?',
+  '반달 넘게 안 끊긴 거, 쉽지 않지.',
+  '2주 채웠어. 말이 더 편해졌지?',
+  '여기까지 오면 진짜 습관이야.',
+  '흔들려도 다시 오는 힘, 멋지다.'
  ]},
  {id:'s30',max:Infinity,lines:[
-  '한 달 연속! 이제 못 멈추겠는데?',
-  '30일 넘게 이어 온 사람은 달라.',
-  '매일 말하는 게 그냥 루틴이야.',
-  '한 달 쌓였어. 감각이 살아 있어.',
-  '어제보다 오늘이 더 편해졌을 거야.',
-  '이쯤 되면 자랑해도 돼.'
+  '한 달 연속, 이건 진짜 실력이야.',
+  '30일을 안 끊기고 해냈어.',
+  '한 달 동안 매일 말한 거, 드물어.',
+  '이제 진짜 실력이야. 계속 가자.',
+  '한 달 넘게 이어 온 거, 자랑해.',
+  '말하는 감각이 완전히 살아 있네.'
  ]}
 ];
 const CHEER_MODE_ROWS=[['topic',"Today's Topic",'오늘의 주제 말하기'],['free','자유 주제','자유롭게 말하기'],['sr','시리얼로그','오늘의 순간 기록']];
@@ -15275,14 +15277,13 @@ function cheerTop(dateText){
  return top;
 }
 function cheerHero(img,alt,w,h,opt){
+ // v257 (Q-090): 토끼를 가두던 원형 프레임 삭제 — 카드 바탕 위에 자유롭게, 발밑엔 은은한 타원 그림자만
  opt=opt||{};
  const hero=mk('div','ch-hero');
- const halo=cheerSetI(mk('span','halo ch-in-fade'),opt.haloI!=null?opt.haloI:4);
- const dot=opt.dot?cheerSetI(mk('span','halo-dot ch-in-fade'),opt.dotI!=null?opt.dotI:6):null;
  const gr=cheerSetI(mk('span','ch-ground ch-in-fade'),opt.grI!=null?opt.grI:5);
  const wrap=cheerSetI(mk('div','ch-bunny-wrap ch-in'),opt.wrapI!=null?opt.wrapI:4);
  const bin=mk('div','ch-bunny-in');const im=new Image();im.className='ch-bunny ch-breathe'+(opt.soft?' soft':'');im.src=img;im.alt=alt;im.width=w;im.height=h;im.draggable=false;
- bin.append(im);wrap.append(bin);hero.append(halo,gr);if(dot)hero.append(dot);hero.append(wrap);
+ bin.append(im);wrap.append(bin);hero.append(gr,wrap);
  return hero;
 }
 
@@ -15303,7 +15304,7 @@ function cheerBuildDaily(scr){
  else subTxt=`오늘 ${day.words}단어 · ${fmt(day.secs)} 말했어.`;
  const sub=cheerSetI(mk('p','ch-sub ch-in',subTxt),3);
  head.append(kick,h,sub);
- const hero=cheerHero('assets/garden/corner-talky-carrot.webp','당근을 안고 웃는 토키',252,484,{dot:true});
+ const hero=cheerHero('assets/garden/corner-talky-carrot.webp','당근을 안고 웃는 토키',252,484,{});
  const stats=mk('div','ch-stats ch-in');cheerSetI(stats,5);
  const s1=mk('div','st'),b1=mk('b','ch-tn','0');b1.dataset.count=String(day.words);s1.append(b1,mk('span','lb','오늘 말한 단어'));
  const s2=mk('div','st');s2.append(mk('b','ch-tn',fmt(day.secs)),mk('span','lb','말하기 시간'));
@@ -15313,7 +15314,11 @@ function cheerBuildDaily(scr){
  const wh=mk('div','wk-h');const ws=mk('span');ws.append(mk('strong','ch-tn',String(doneN)),document.createTextNode('/7일'));wh.append(mk('b',null,'이번 주 목표'),ws);
  const track=mk('div','ch-track2');const fill=mk('span','ch-fill');fill.style.setProperty('--w',pct+'%');track.append(fill);
  const days=mk('div','ch-days');
- wkDays.forEach((d,i)=>{const dy=mk('span','dy ch-unit'+(dset.has(d)&&d<=tk?' on':'')+(d===tk?' today':''));dy.style.setProperty('--i',String(i));dy.append(mk('i'),document.createTextNode(WD[(i+1)%7]));days.append(dy)});
+ // v257 (Q-090): 작은 점 대신 체크 원형 — 완료 #1644EB · 오늘 #F2542D · 미완료 옅은 회파랑 빈 원
+ wkDays.forEach((d,i)=>{const on=dset.has(d)&&d<=tk,today=d===tk;
+  const dy=mk('span','dy ch-unit'+(on?' on':'')+(today?' today':''));dy.style.setProperty('--i',String(i));
+  const c=mk('span','ck');if(on||today)c.innerHTML=CHEER_CHECK_SVG;
+  dy.append(c,document.createTextNode(WD[(i+1)%7]));days.append(dy)});
  week.append(wh,track,days);
  const cta=mk('div','ch-cta ch-in');cheerSetI(cta,7);
  const pri=mkH('button','ch-btn-primary','교정본 보기'+CHEER_ARROW_SVG);pri.type='button';pri.id='cheerPrimary';pri.onclick=()=>cheerClose('correct');
@@ -21111,6 +21116,8 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
    v256 (2026-12-27) — Q-038 A-1 치어업 카드 3종 (오늘 완료 · 연속 달성 · 위클리 리포트)
    · 은진님 확정: 치어업 v5 A-1 그대로 — 배경 #F7F9FF · 카드 #FFFFFF · 헤어라인 #DCE5FF
      메인/헤드라인/체크원/막대 기본/CTA #1644EB · 포인트/오늘 링/하이라이트 숫자/당근 게이지 #F2542D
+   · v257 (2026-12-27) Q-090 — 원형 프레임(.halo·.halo-dot) 삭제 · daily 토끼 244px/streak 228px 확대(360은 210/194)
+     · 이번 주 목표 체크 원형 · weekly 토끼 right 0/top 2px(✕ 겹침 0.0px) · 360×740 압축
    · 토키: assets/garden/corner-talky-{carrot,cheer,trophy}.webp 재사용 (새 이미지 0장)
    · 가짜 레벨(LV/XP)·불꽃·컨페티·이모지·"토키를 눌러봐" 칩 0개
    ========================================================================== */
@@ -21165,12 +21172,11 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg h2.ch-title{margin:0;font-weight:900;letter-spacing:-.032em;line-height:1.17;color:var(--ch-title);word-break:keep-all}
 #cheerDlg .ch-sub{margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ch-body);letter-spacing:-.011em;word-break:keep-all}
 
+/* v257 (Q-090): 토끼를 가두던 원(테두리·배경 프레임) 완전 제거 — 카드 바탕 위에 자유롭게, 발밑에만 은은한 타원 그림자 */
 #cheerDlg .ch-hero{position:relative;display:grid;place-items:center}
-#cheerDlg .ch-hero .halo{position:absolute;border-radius:50%;border:1px solid rgba(22,68,235,.15);background:radial-gradient(72% 72% at 50% 40%,#FFFFFF 0%,#E6EEFF 100%)}
-#cheerDlg .ch-hero .halo-dot{position:absolute;border-radius:50%;background:var(--ch-point)}
 #cheerDlg .ch-hero img.ch-bunny{position:relative;filter:drop-shadow(0 14px 14px rgba(16,36,94,.13));width:auto}
 #cheerDlg .ch-bunny-wrap{position:relative;z-index:1}
-#cheerDlg .ch-ground{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(16,36,94,.17),rgba(16,36,94,0));filter:blur(2px)}
+#cheerDlg .ch-ground{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(16,36,94,.16),rgba(16,36,94,0));filter:blur(2.5px)}
 
 #cheerDlg .ch-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ch-line);border-bottom:1px solid var(--ch-line)}
 #cheerDlg .ch-stats .st{padding:11px 0 10px;text-align:center}
@@ -21187,12 +21193,14 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg .ch-track2{position:relative;border-radius:999px;background:var(--ch-track);overflow:hidden}
 #cheerDlg .ch-track2 .ch-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--ch-point)}
 #cheerDlg .ch-days{display:grid;grid-template-columns:repeat(7,1fr)}
-#cheerDlg .ch-days .dy{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ch-muted);letter-spacing:-.01em;text-align:center}
-#cheerDlg .ch-days .dy i{width:6px;height:6px;border-radius:50%;background:var(--ch-track);display:block}
+#cheerDlg .ch-days .dy{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;line-height:1.15;color:var(--ch-muted);letter-spacing:-.01em;text-align:center}
+/* v257 (Q-090): 작은 점 대신 작고 쨍한 체크 원형 — 완료 #1644EB · 오늘 #F2542D · 미완료 옅은 회파랑 빈 원 */
+#cheerDlg .ch-days .dy .ck{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:transparent;border:1.5px solid var(--ch-rail);color:transparent}
+#cheerDlg .ch-days .dy .ck svg{width:11px;height:11px;display:block}
 #cheerDlg .ch-days .dy.on{color:var(--ch-title-deep)}
-#cheerDlg .ch-days .dy.on i{background:var(--ch-title)}
+#cheerDlg .ch-days .dy.on .ck{background:var(--ch-title);border-color:var(--ch-title);color:#FFFFFF}
 #cheerDlg .ch-days .dy.today{color:var(--ch-title-deep)}
-#cheerDlg .ch-days .dy.today i{background:var(--ch-today);box-shadow:0 0 0 3px var(--ch-today-ring)}
+#cheerDlg .ch-days .dy.today .ck{background:var(--ch-today);border-color:var(--ch-today);color:#FFFFFF;box-shadow:0 0 0 3px var(--ch-today-ring)}
 
 #cheerDlg .ch-cta{margin-top:auto;padding-top:14px;flex:none}
 #cheerDlg .ch-btn-primary{width:100%;height:56px;border-radius:18px;background:var(--ch-main);color:#FFFFFF;font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 24px -14px rgba(22,68,235,.38);transition:background .2s,transform .15s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;padding:0 16px}
@@ -21205,11 +21213,10 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg .ch-daily .ch-head{margin-top:16px}
 #cheerDlg .ch-daily h2.ch-title{margin-top:9px;font-size:32px}
 #cheerDlg .ch-daily .ch-sub{margin-top:10px}
-#cheerDlg .ch-daily .ch-hero{margin-top:2px;height:230px}
-#cheerDlg .ch-daily .ch-hero .halo{width:216px;height:216px;top:6px}
-#cheerDlg .ch-daily .ch-hero .halo-dot{width:9px;height:9px;right:40px;top:14px}
-#cheerDlg .ch-daily .ch-hero img.ch-bunny{height:216px}
-#cheerDlg .ch-daily .ch-ground{width:132px;height:16px;bottom:2px}
+/* v257 (Q-090): 토끼 크게 확대(244px) — 헤드라인·스탯과 목표 박스 사이 중앙을 시원하게 채움 */
+#cheerDlg .ch-daily .ch-hero{margin-top:2px;height:258px}
+#cheerDlg .ch-daily .ch-hero img.ch-bunny{height:244px}
+#cheerDlg .ch-daily .ch-ground{width:152px;height:17px;bottom:2px}
 #cheerDlg .ch-daily .ch-stats{margin-top:8px}
 #cheerDlg .ch-daily .ch-week{margin-top:10px;padding:13px 18px 12px}
 #cheerDlg .ch-daily .ch-track2{height:5px;margin-top:12px}
@@ -21238,10 +21245,10 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg .ch-mile .row span strong{font-size:15px;font-weight:800;color:var(--ch-title);letter-spacing:-.02em}
 #cheerDlg .ch-mile .ch-track2{height:6px;margin-top:11px}
 #cheerDlg .ch-mile .cap{margin-top:9px;font-size:12px;font-weight:600;color:var(--ch-muted)}
-#cheerDlg .ch-streak .ch-hero{margin-top:0;height:204px}
-#cheerDlg .ch-streak .ch-hero .halo{width:190px;height:190px;top:4px}
-#cheerDlg .ch-streak .ch-hero img.ch-bunny{height:196px}
-#cheerDlg .ch-streak .ch-ground{width:122px;height:15px;bottom:0}
+/* v257 (Q-090): 토끼 크게 확대(228px) — 7일 체크·게이지 아래와 버튼 위를 당당하게 채움 */
+#cheerDlg .ch-streak .ch-hero{margin-top:0;height:242px}
+#cheerDlg .ch-streak .ch-hero img.ch-bunny{height:228px}
+#cheerDlg .ch-streak .ch-ground{width:146px;height:16px;bottom:2px}
 
 /* ---------- 3) 위클리 리포트 ---------- */
 #cheerDlg .ch-weekly .ch-head{margin-top:14px}
@@ -21249,9 +21256,10 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg .ch-weekly h2.ch-title em{font-style:normal;color:var(--ch-point)}
 #cheerDlg .ch-delta{display:inline-block;margin-top:10px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--ch-point-soft);color:var(--ch-point-text);font-size:12.5px;font-weight:800;letter-spacing:-.015em}
 #cheerDlg .ch-delta svg{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:3px}
-#cheerDlg .ch-fig{position:absolute;right:-6px;top:-20px;z-index:1;pointer-events:none}
+/* v257 (Q-090): ✕ 닫기 버튼과 겹침 0.0px — 아래·왼쪽으로 살짝 내림(right 0 · top 2px), 비율 그대로 · 잘림 0 */
+#cheerDlg .ch-fig{position:absolute;right:0;top:2px;z-index:1;pointer-events:none}
 #cheerDlg .ch-fig img.ch-bunny{height:150px;width:auto;filter:drop-shadow(0 12px 12px rgba(16,36,94,.13))}
-#cheerDlg .ch-fig .ground{position:absolute;left:8px;right:8px;bottom:-2px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(16,36,94,.17),rgba(16,36,94,0));filter:blur(2px)}
+#cheerDlg .ch-fig .ground{position:absolute;left:8px;right:8px;bottom:-1px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(16,36,94,.17),rgba(16,36,94,0));filter:blur(2px)}
 #cheerDlg .ch-chart{margin-top:12px;background:var(--ch-card);border:1px solid var(--ch-line);border-radius:24px;padding:13px 16px 10px;box-shadow:0 1px 2px rgba(16,36,94,.04),0 12px 30px -22px rgba(16,36,94,.30)}
 #cheerDlg .ch-chart .ch-h{display:flex;align-items:baseline;justify-content:space-between}
 #cheerDlg .ch-chart .ch-h b{font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--ch-title-deep)}
@@ -21301,24 +21309,29 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 /* ---------- 낮은 화면(360×740 등) — 한 화면에 들어오게 압축 ---------- */
 @media (max-height:780px){
  #cheerDlg .ch-screen{padding:calc(env(safe-area-inset-top,0px) + 12px) 20px calc(env(safe-area-inset-bottom,0px) + 12px)}
- #cheerDlg .ch-daily .ch-head{margin-top:12px}
- #cheerDlg .ch-daily h2.ch-title{font-size:28px}
- #cheerDlg .ch-daily .ch-hero{height:184px}
- #cheerDlg .ch-daily .ch-hero .halo{width:176px;height:176px}
- #cheerDlg .ch-daily .ch-hero img.ch-bunny{height:174px}
- #cheerDlg .ch-daily .ch-week{padding:11px 16px 10px}
+ /* v257 (Q-090): 360×740도 원 없이 크게(210px/194px) + 체크 원형 + 여백 압축으로 스크롤 0 */
+ #cheerDlg .ch-daily .ch-head{margin-top:10px}
+ #cheerDlg .ch-daily h2.ch-title{font-size:28px;margin-top:7px}
+ #cheerDlg .ch-daily .ch-sub{margin-top:8px}
+ #cheerDlg .ch-daily .ch-hero{height:224px}
+ #cheerDlg .ch-daily .ch-hero img.ch-bunny{height:210px}
+ #cheerDlg .ch-daily .ch-ground{width:134px;height:16px}
+ #cheerDlg .ch-daily .ch-stats{margin-top:6px}
+ #cheerDlg .ch-daily .ch-week{margin-top:8px;padding:11px 16px 10px}
+ #cheerDlg .ch-daily .ch-days{margin-top:9px}
+ #cheerDlg .ch-days .dy{gap:4px;line-height:1.1}
  #cheerDlg .ch-streak .ch-head{margin-top:10px}
  #cheerDlg .ch-streak .ch-big .num{font-size:92px}
  #cheerDlg .ch-streak h2.ch-title{font-size:23px}
- #cheerDlg .ch-streak .ch-hero{height:154px}
- #cheerDlg .ch-streak .ch-hero .halo{width:144px;height:144px}
- #cheerDlg .ch-streak .ch-hero img.ch-bunny{height:148px}
+ #cheerDlg .ch-streak .ch-hero{height:208px}
+ #cheerDlg .ch-streak .ch-hero img.ch-bunny{height:194px}
+ #cheerDlg .ch-streak .ch-ground{width:128px;height:15px}
  #cheerDlg .ch-mile{padding:11px 16px}
  #cheerDlg .ch-weekrow{margin-top:10px}
  #cheerDlg .ch-weekly .ch-head{margin-top:10px}
  #cheerDlg .ch-weekly h2.ch-title{font-size:26px}
  #cheerDlg .ch-delta{margin-top:8px}
- #cheerDlg .ch-fig{top:-16px}
+ #cheerDlg .ch-fig{top:2px;right:0}
  #cheerDlg .ch-fig img.ch-bunny{height:120px}
  #cheerDlg .ch-chart{margin-top:10px;padding:11px 14px 8px}
  #cheerDlg .ch-bars{height:50px;margin-top:13px}
@@ -21326,7 +21339,7 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
  #cheerDlg .ch-mbars .mbc{height:22px}
  #cheerDlg .ch-list{margin-top:10px}
  #cheerDlg .ch-list .row{height:34px}
- #cheerDlg .ch-cta{padding-top:10px}
+ #cheerDlg .ch-cta{padding-top:8px}
  #cheerDlg .ch-btn-primary{height:50px}
  #cheerDlg .ch-btn-ghost{height:44px}
 }
