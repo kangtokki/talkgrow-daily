@@ -1621,3 +1621,12 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `b9ec5bf`; GitHub Pages build `built`(`b9ec5bf`), 라이브 `sw.js` `tgdaily-v250`): 로컬과 동일 전 항목 통과.
 - **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v105-dict-ko-negotiate.png`(협상 검색 + negotiation 펼침) · `downloads/talkgrow-v105-dict-ko-fallback.png`(도서관 → library 무료 확장) · `downloads/talkgrow-v105-home-cal-compact.png`(홈 달력 아래 컴팩트 요약 카드만).
 - **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 삭제 없음.
+
+## v251 (2026-12-27) — Q-079(중복 번호 · Q-082로 구분) 1분 미달 인증 모달 남은 초 중복 제거 (Claude QA)
+
+- **원인**: v250 `certTitle()`이 1분 미달일 때 모달 제목에 `40초 남았어!`를 넣었는데, 시간 카드 아래 `#certNoteT`도 `${CERT_SEC-el}초 남았어`를 그대로 표시해 같은 문구가 한 화면에 두 번 나왔다(360·390 둘 다).
+- **수정 (`index.html`)**: 제목은 그대로 두고, 1분 미달일 때 `#certNoteT`를 `1분까지 N초 더`로 짧게 변경(`Math.max(1, CERT_SEC-el)` — 제목과 같은 남은 초). 1분 달성 시 `1분 달성 ✓` 유지, 단어 미달 안내 `N단어 남았어`는 제목과 겹치지 않아 그대로. 초기 마크업 기본값도 `1분까지 60초 더`. `sw.js` `VERSION = 'tgdaily-v251'`. 앱 커밋 **`0f026aa`** — 되돌리려면 `git revert 0f026aa` (파일: `index.html`, `sw.js`, 저장 데이터 마이그레이션 없음).
+- **검증 (로컬 + 라이브 Playwright Chromium 390×844 · 360×740 DSF3, `?debug=1`, 스크립트 `scratch/v251/verify.py`)**: 30단어·20초 → 제목 `40초 남았어! 1분까지 해야 당근 받아 🥕`(1회) · `1분까지 40초 더` · `25단어 이상 말했어 ✓` · 10단어·20초 → `40초 남았어! 1분 & 25단어 채워야 당근 받아 🥕` · `1분까지 40초 더` · `15단어 남았어` · 10단어·65초 → `거의 다 왔어! 25단어를 채워야 오늘 인증이 돼` · `1분 달성 ✓` · `15단어 남았어` · 0단어·10초 → `1분까지 50초 더` · `25단어 남았어` · 24단어·10초 → `1분까지 50초 더` · `1단어 남았어`. 중복 문구 0건(`N초 남았어` 1건=제목만), `[계속 말하기]` → 모달 닫힘·녹음 재개, 30단어·65초 인증 통과. 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · `WARM UP↔ON AIR` 10요소 0.0px · `tests/smoke.html` 콘솔 오류 0 · `tests/nocert-test.html` PASS 18/18.
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `0f026aa`; GitHub Pages build `built`(`0f026aa`), 라이브 `sw.js` `tgdaily-v251`): 로컬과 동일 전 항목 통과.
+- **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v106-wordcut-nodup.png` (30단어·20초 1분 미달 모달 — 제목 1회 + `1분까지 40초 더`).
+- **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 변경 0.
