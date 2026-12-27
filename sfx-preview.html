@@ -30,17 +30,21 @@
   .bunny{margin:0 0 10px;font-size:12px;color:var(--blue);font-weight:700}
   code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#EEF2FF;color:var(--blue-d);padding:1px 6px;border-radius:6px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row .play:last-child{grid-column:1 / -1}
   .play{position:relative;border:2px solid var(--ink);border-radius:14px;padding:12px 10px 10px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;text-align:left;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
   .play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
   .play small{display:block;font-size:11.5px;font-weight:700;opacity:.8;margin-top:2px}
-  .play.a{background:var(--blue);color:#fff}
-  .play.b{background:#fff;color:var(--ink)}
+  .play.vA{background:var(--blue);color:#fff}
+  .play.vB{background:#fff;color:var(--ink)}
+  .play.vC{background:var(--lime);color:var(--ink)}
+  .play.vD{background:#EEF2FF;color:var(--blue-d)}
+  .play.vE{background:#FFE8D9;color:#7A3410}
   .play.sel::after{content:"✓ 선택";position:absolute;top:-10px;right:8px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:11px;padding:1px 7px}
   .pick{margin-top:8px;display:flex;gap:6px;font-size:12px;color:var(--mute);align-items:center}
   .pick button{border:1.5px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:4px 10px;cursor:pointer}
   .pick button.on{border-color:var(--ink);background:var(--lime);color:var(--ink)}
-  .all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
-  .all button{border:2px solid var(--ink);border-radius:14px;background:var(--lime);font:inherit;font-weight:900;font-size:14px;padding:12px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+  .all{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+  .all button{border:2px solid var(--ink);border-radius:14px;background:var(--lime);font:inherit;font-weight:900;font-size:13px;padding:10px 6px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
   .all button.alt{background:#fff}
   .summary{background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6;margin:0 0 12px}
   .summary b{color:var(--lime)}
@@ -56,7 +60,7 @@
     <img src="assets/rabbit/eva-4.webp" alt="" onerror="this.style.display='none'">
     <div>
       <h1>토끼 효과음 미리듣기</h1>
-      <p>A 맑은 마림바·벨 + 코드·스윙 / B 로파이 팝·우드 + 착지 쿵<br>토끼처럼 통통, 짧고 은은하게.</p>
+      <p>5종 × 5가지 — 마림바·벨 · 로파이 팝 · 8비트 · 칼림바 · 시티팝 EP<br>토끼처럼 통통, 짧고 은은하게.</p>
     </div>
   </header>
 
@@ -67,19 +71,17 @@
     <button class="mute" id="mute" aria-pressed="false">음소거</button>
   </div>
   <div class="unlock" id="unlock">화면을 한 번 눌러 소리를 켜 줘</div>
-  <p class="hint">B의 낮은 "쿵"은 폰 스피커보다 이어폰에서 더 잘 들려요. 아이폰은 옆면 <b>무음 스위치</b>가 켜져 있으면 안 들릴 수 있어요. 앱 효과음은 무음 모드를 따르는 게 자연스러워서 일부러 그대로 뒀어요. 버튼 아래 <b>A·B 고르기</b>로 마음에 드는 쪽을 표시해 두면, 맨 아래에 선택이 모여요.</p>
+  <p class="hint">ON AIR는 토익·토플의 "비프 뒤에 말하기", 방송 정시 카운트다운(낮게 3번 → 높게 1번), 생방송 마이크 딸깍을 참고했어요. B의 낮은 "쿵"은 폰 스피커보다 이어폰에서 더 잘 들려요. 아이폰은 옆면 <b>무음 스위치</b>가 켜져 있으면 안 들릴 수 있어요. 앱 효과음은 무음 모드를 따르는 게 자연스러워서 일부러 그대로 뒀어요. 버튼 아래 <b>A~E 고르기</b>로 마음에 드는 쪽을 표시해 두면, 맨 아래에 선택이 모여요.</p>
 
-  <div class="all">
-    <button id="allA">A 전부 이어 듣기</button>
-    <button id="allB" class="alt">B 전부 이어 듣기</button>
-  </div>
+  <p class="hint" style="margin:0 4px 6px"><b>계열별 이어 듣기</b> (ON AIR는 신호 5가지)</p>
+  <div class="all" id="all"></div>
 
   <div id="list"></div>
 
   <div class="summary" id="summary"></div>
 
   <details>
-    <summary>앱에 옮길 코드 (SFX 모듈)</summary>
+    <summary>앱에 옮길 코드 (SFX 모듈 · 고른 것만 남겨서 넣을 예정)</summary>
     <p class="desc">앱에서는 <code>SFX.play('start' | 'ok' | 'fail' | 'plant' | 'win')</code> 한 줄로 부른다. 고른 버전은 <code>SFX.choose({ok:'B', …})</code>로 정한다.</p>
     <button class="copy" id="copy">코드 복사</button>
     <pre id="src"></pre>
@@ -88,7 +90,7 @@
 
 <script id="sfx-module">
 /* TalkyGrow SFX — Web Audio 합성 효과음 (외부 파일 없음)
-   SFX.play(name, variant?)  name: 'start' | 'ok' | 'fail' | 'plant' | 'win', variant: 'A' | 'B'
+   SFX.play(name, variant?)  name: 'start' | 'ok' | 'fail' | 'plant' | 'win', variant: 'A'~'E'
    SFX.choose({start:'A', ok:'B', ...})  기본 버전 정하기
    SFX.volume(0~1) · SFX.mute(true|false) · SFX.unlock()  (첫 터치에서 자동으로 언락)
    모든 소리는 피크 0.22 이하 + 지수 엔벨로프(클릭·클리핑 방지) + 마스터 컴프레서 */
@@ -195,47 +197,92 @@
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
   }
 
+  // ── C 8비트: 사각파 칩튠 (게임처럼 통통) ──
+  function chip(t, f, dur, peak, glideTo) {
+    const out = lp(4200);
+    osc('square', f, t, dur, peak * 0.45, 0.002, out, glideTo, dur * 0.7);
+  }
+  // ── D 칼림바: 맑은 금속 건반 (기음 + 높은 배음 + 아주 작은 톡) ──
+  function kalimba(t, f, dur, peak) {
+    const out = lp(6500);
+    osc('sine', f, t, dur, peak, 0.002, out);
+    osc('sine', f * 5.95, t, dur * 0.18, peak * 0.16, 0.001, out);
+    click(t, f * 4, 0.006, peak * 0.12);
+  }
+  // ── E 시티팝 일렉피아노: FM 합성 (캐리어 + 감기는 모듈레이터) ──
+  function epiano(t, f, dur, peak) {
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    car.type = 'sine'; mod.type = 'sine';
+    car.frequency.setValueAtTime(f, t); mod.frequency.setValueAtTime(f, t);
+    mg.gain.setValueAtTime(f * 1.4, t); mg.gain.exponentialRampToValueAtTime(f * 0.08, t + dur * 0.6);
+    mod.connect(mg); mg.connect(car.frequency);
+    env(g.gain, t, peak, 0.004, dur);
+    const out = lp(3800); car.connect(g); g.connect(out);
+    car.start(t); mod.start(t); car.stop(t + dur + 0.03); mod.stop(t + dur + 0.03);
+  }
+
   // 음 높이 (Hz)
   const N = { B3: 246.94, D4: 293.66, E4: 329.63, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99,
               A5: 880.0, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, B6: 1975.53, C7: 2093.0, D7: 2349.32 };
   const SW = 0.012; // SW: 살짝 늦게 들어오는 스윙(엇박 느낌)
 
   const SOUNDS = {
-    // ON AIR 시작 (~150ms): 귀 쫑긋 — 낮은 픽업 → 밝은 5도 딩
+    // ON AIR 시작: 시험·방송 신호에서 가져온 5가지
     start: {
-      A: (t, p) => { bell(t, N.B5, 0.045, p * 0.4); bell(t + 0.035 + SW, N.E6, 0.12, p * 0.8); bell(t + 0.035 + SW, N.B6, 0.09, p * 0.28); },
-      B: (t, p) => { sub(t, p * 0.55); boing(t + 0.01, N.E5 * 0.7, N.B5, 0.13, p * 0.8); },
+      A: (t, p) => { osc('sine', 1000, t, 0.15, p, 0.006, lp(5000)); },                                  // 시험식 비프 (토익·토플처럼 한 번)
+      B: (t, p) => { [0, 0.07, 0.14].forEach((d) => osc('sine', 660, t + d, 0.04, p * 0.6, 0.003, lp(5000)));
+                     osc('sine', 1320, t + 0.21, 0.12, p, 0.004, lp(5000)); },                            // 방송 정시 카운트다운 (낮게 3 → 높게 1)
+      C: (t, p) => { sub(t, p * 0.5); click(t, 1800, 0.01, p * 0.5); bell(t + 0.04, N.E6, 0.13, p * 0.8); }, // 마이크 ON 딸깍 + 온에어 딩
+      D: (t, p) => { bell(t, N.B5, 0.045, p * 0.4); bell(t + 0.035 + SW, N.E6, 0.12, p * 0.8); bell(t + 0.035 + SW, N.B6, 0.09, p * 0.28); }, // 토끼 귀 쫑긋
+      E: (t, p) => { sub(t, p * 0.55); boing(t + 0.01, N.E5 * 0.7, N.B5, 0.13, p * 0.8); },               // 로파이 점프 boing
     },
-    // 쉐도잉 성공 (~250ms): 깡총 2음 상승 + 메이저 반짝
+    // 쉐도잉 성공 (~250ms): 깡총 2음 상승
     ok: {
       A: (t, p) => { bell(t, N.C6, 0.13, p * 0.8); bell(t + 0.085 + SW, N.G6, 0.16, p * 0.85); bell(t + 0.085 + SW, N.E6, 0.12, p * 0.3); },
       B: (t, p) => { pluck(t, N.E5, 0.11, p * 0.8, 2600); pluck(t + 0.085 + SW, N.B5, 0.16, p * 0.85, 3600); sub(t + 0.085 + SW, p * 0.35); },
+      C: (t, p) => { chip(t, N.E5, 0.07, p); chip(t + 0.075, N.B5, 0.15, p); },
+      D: (t, p) => { kalimba(t, N.C6, 0.14, p * 0.8); kalimba(t + 0.085 + SW, N.G6, 0.17, p * 0.85); },
+      E: (t, p) => { epiano(t, N.C5, 0.13, p * 0.6); epiano(t, N.E5, 0.13, p * 0.45);
+                     epiano(t + 0.085 + SW, N.G5, 0.17, p * 0.6); epiano(t + 0.085 + SW, N.B5, 0.17, p * 0.45); },
     },
-    // 쉐도잉 실패 (~180ms): 토끼 발 콩콩 — 낮고 부드럽게, 베이스 슬라이드 다운 (혼내지 않게)
+    // 쉐도잉 실패 (~180ms): 토끼 발 콩콩, 혼내지 않게 낮고 부드럽게
     fail: {
       A: (t, p) => { mallet(t, N.D4, 0.08, p * 0.7); mallet(t + 0.075 + SW, N.B3, 0.1, p * 0.6); },
       B: (t, p) => { wood(t, N.E4, 0.06, p * 0.6); const out = lp(900); osc('triangle', N.D4, t + 0.075 + SW, 0.1, p * 0.7, 0.003, out, N.B3, 0.08); },
+      C: (t, p) => { const out = lp(1400); osc('square', N.D4, t, 0.07, p * 0.4, 0.002, out); osc('square', N.B3, t + 0.08, 0.09, p * 0.36, 0.002, out); },
+      D: (t, p) => { kalimba(t, N.A4, 0.08, p * 0.7); kalimba(t + 0.075 + SW, N.E4, 0.1, p * 0.6); },
+      E: (t, p) => { epiano(t, N.G4, 0.08, p * 0.7); epiano(t + 0.075 + SW, N.E4, 0.11, p * 0.6); },
     },
     // 당근 심기 (~120ms): 흙에 쏙 + 살짝 튕김
     plant: {
-      A: (t, p) => { const out = lp(4000); osc('sine', 1180, t, 0.07, p * 0.8, 0.003, out, 420, 0.055);
-                  mallet(t + 0.06 + SW * 0.5, N.E5, 0.055, p * 0.38); },
-      B: (t, p) => { sub(t, p * 0.5); pop(t, 720, 0.06, p * 0.85, 260); click(t + 0.004, 900, 0.01, p * 0.3);
-                  boing(t + 0.055, 380, 560, 0.06, p * 0.4); },
+      A: (t, p) => { const out = lp(4000); osc('sine', 1180, t, 0.07, p * 0.8, 0.003, out, 420, 0.055); mallet(t + 0.06 + SW * 0.5, N.E5, 0.055, p * 0.38); },
+      B: (t, p) => { sub(t, p * 0.5); pop(t, 720, 0.06, p * 0.85, 260); click(t + 0.004, 900, 0.01, p * 0.3); boing(t + 0.055, 380, 560, 0.06, p * 0.4); },
+      C: (t, p) => { chip(t, 1000, 0.06, p, 300); chip(t + 0.065, N.E5, 0.05, p * 0.6); },
+      D: (t, p) => { kalimba(t, N.E6, 0.06, p * 0.8); const out = lp(3000); osc('sine', 700, t + 0.04, 0.07, p * 0.5, 0.003, out, 330, 0.05); },
+      E: (t, p) => { epiano(t, N.G5, 0.06, p * 0.7); const out = lp(2500); osc('triangle', 600, t + 0.045, 0.07, p * 0.5, 0.003, out, 300, 0.05); },
     },
-    // 목표/퀘스트 달성 (~450ms): 깡총깡총 메이저9 아르페지오 → 마지막 코드
+    // 목표/퀘스트 달성 (~450ms): 깡총깡총 아르페지오
     win: {
       A: (t, p) => { mallet(t, N.C6, 0.11, p * 0.62); mallet(t + 0.075 + SW, N.E6, 0.11, p * 0.64);
-                  mallet(t + 0.15, N.G6, 0.11, p * 0.66); mallet(t + 0.225 + SW, N.B6, 0.11, p * 0.5);
-                  bell(t + 0.27, N.D7, 0.18, p * 0.5); bell(t + 0.27, N.G6, 0.18, p * 0.35); },
+                     mallet(t + 0.15, N.G6, 0.11, p * 0.66); mallet(t + 0.225 + SW, N.B6, 0.11, p * 0.5);
+                     bell(t + 0.27, N.D7, 0.18, p * 0.5); bell(t + 0.27, N.G6, 0.18, p * 0.35); },
       B: (t, p) => { sub(t, p * 0.5); pluck(t, N.C5, 0.1, p * 0.6); pluck(t + 0.075 + SW, N.E5, 0.1, p * 0.62);
-                  pluck(t + 0.15, N.G5, 0.1, p * 0.64); sub(t + 0.24, p * 0.45);
-                  pluck(t + 0.24, N.D6, 0.2, p * 0.55, 4200); pluck(t + 0.24, N.B5, 0.2, p * 0.4, 4200); boing(t + 0.24, N.G5, N.C6, 0.16, p * 0.35); },
+                     pluck(t + 0.15, N.G5, 0.1, p * 0.64); sub(t + 0.24, p * 0.45);
+                     pluck(t + 0.24, N.D6, 0.2, p * 0.55, 4200); pluck(t + 0.24, N.B5, 0.2, p * 0.4, 4200); boing(t + 0.24, N.G5, N.C6, 0.16, p * 0.35); },
+      C: (t, p) => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => chip(t + i * 0.07, f, i === 3 ? 0.22 : 0.07, p)); },
+      D: (t, p) => { [N.C6, N.E6, N.G6, N.B6].forEach((f, i) => kalimba(t + i * 0.075 + (i % 2 ? SW : 0), f, 0.12, p * 0.7));
+                     kalimba(t + 0.3, N.D7, 0.15, p * 0.6); },
+      E: (t, p) => { [N.C5, N.E5, N.G5, N.B5, N.D6].forEach((f, i) => epiano(t + i * 0.045, f, 0.4 - i * 0.045, p * 0.42)); },
     },
   };
 
-  const LEVEL = { start: { A: 0.58, B: 1.2 }, ok: { A: 0.46, B: 0.49 }, fail: { A: 0.95, B: 0.95 },
-                  plant: { A: 1.5, B: 1.4 }, win: { A: 0.59, B: 0.54 } };
+  const LEVEL = {
+    start: { A: 1.59, B: 0.56, C: 0.78, D: 0.58, E: 1.22 },
+    ok: { A: 0.46, B: 0.49, C: 0.81, D: 0.65, E: 0.58 },
+    fail: { A: 0.95, B: 0.96, C: 1.1, D: 0.91, E: 1.05 },
+    plant: { A: 1.59, B: 1.42, C: 1.49, D: 1.44, E: 1.53 },
+    win: { A: 0.59, B: 0.54, C: 0.78, D: 0.77, E: 0.93 },
+  };
 
   function play(name, variant) {
     const c = ensure(); if (!c || muted) return;
@@ -249,7 +296,7 @@
 
   root.SFX = {
     play, unlock,
-    choose(map) { Object.keys(map || {}).forEach((k) => { if (pick[k] && /^[AB]$/.test(map[k])) pick[k] = map[k]; }); },
+    choose(map) { Object.keys(map || {}).forEach((k) => { if (pick[k] && /^[A-E]$/.test(map[k])) pick[k] = map[k]; }); },
     picks: () => Object.assign({}, pick),
     volume(v) { vol = Math.max(0, Math.min(1, +v || 0)); if (master) master.gain.setTargetAtTime(muted ? 0 : vol, ctx.currentTime, 0.02); },
     mute(m) { muted = !!m; if (master) master.gain.setTargetAtTime(muted ? 0 : vol, ctx.currentTime, 0.02); },
@@ -260,17 +307,20 @@
 
 <script>
 (function () {
+  const FAM = { A: '마림바·벨', B: '로파이 팝', C: '8비트', D: '칼림바', E: '시티팝 EP' };
+  const V = ['A', 'B', 'C', 'D', 'E'];
   const ITEMS = [
-    { id: 'start', name: 'ON AIR 시작', ms: '150ms', bunny: '🐰 귀 쫑긋', desc: '생각 시간이 끝나고 녹음이 켜질 때. 짧게 올라가며 "준비됐어" 딩.',
-      A: '벨 B5 → E6 + 5도', B: '착지 쿵 + 점프 boing' },
-    { id: 'ok', name: '쉐도잉 ✓ 성공', ms: '250ms', bunny: '🐰 깡총', desc: '따라 말하기를 통과했을 때. 맑게 두 음 올라가는 차임.',
-      A: '벨 C6 → G6 + 반짝', B: '로파이 플럭 E5 → B5 + 쿵' },
+    { id: 'start', name: 'ON AIR 시작', ms: '120~310ms', bunny: '🎙 시험·방송 신호에서', desc: '생각 시간이 끝나고 녹음이 켜질 때. 토익·토플은 비프 한 번, 방송은 정시 카운트다운, 생방송은 마이크 딸깍.',
+      names: { A: '시험식 비프', B: '방송 카운트다운', C: '마이크 ON 딸깍', D: '토끼 귀 쫑긋', E: '로파이 boing' },
+      sub: { A: '1kHz 한 번 · 150ms', B: '낮게 3번 → 높게 1번 · 310ms', C: '딸깍 + 쿵 + 딩', D: '벨 B5 → E6 + 5도', E: '착지 쿵 + 점프' } },
+    { id: 'ok', name: '쉐도잉 ✓ 성공', ms: '250ms', bunny: '🐰 깡총', desc: '따라 말하기를 통과했을 때. 두 음이 위로 올라가는 차임.',
+      sub: { A: '벨 C6 → G6 + 반짝', B: '플럭 E5 → B5 + 쿵', C: '사각파 E5 → B5', D: '칼림바 C6 → G6', E: 'EP 코드 C → G maj7' } },
     { id: 'fail', name: '쉐도잉 X 실패', ms: '180ms', bunny: '🐰 발 콩콩', desc: '아깝게 못 맞췄을 때. 혼내지 않게 낮고 부드럽게 톡톡.',
-      A: '마림바 D4 · B3', B: '우드 톡 + 베이스 슬라이드' },
-    { id: 'plant', name: '당근 심기', ms: '120ms', bunny: '🥕 흙에 쏙', desc: '표현을 당근밭에 심을 때. 쏙 들어가며 살짝 튕기는 팝.',
-      A: '내려가는 쏙 + 마림바 톡', B: '쿵 + 버블 팝 + 작은 boing' },
-    { id: 'win', name: '목표 · 퀘스트 달성', ms: '450ms', bunny: '🐰 깡총깡총', desc: '인증·전원 퀘스트 달성. 과하지 않은 4음 아르페지오.',
-      A: '마림바 C E G B → 벨 코드(maj9)', B: '로파이 플럭 C E G → 코드 + 쿵' },
+      sub: { A: '마림바 D4 · B3', B: '우드 + 베이스 슬라이드', C: '사각파 D4 · B3', D: '칼림바 A4 · E4', E: 'EP G4 · E4' } },
+    { id: 'plant', name: '당근 심기', ms: '120ms', bunny: '🥕 흙에 쏙', desc: '표현을 당근밭에 심을 때. 쏙 들어가며 살짝 튕기는 소리.',
+      sub: { A: '쏙 + 마림바 톡', B: '쿵 + 버블 팝 + boing', C: '사각파 쏙 + 블립', D: '칼림바 톡 + 쏙', E: 'EP 톡 + 쏙' } },
+    { id: 'win', name: '목표 · 퀘스트 달성', ms: '450ms', bunny: '🐰 깡총깡총', desc: '인증·전원 퀘스트 달성. 과하지 않은 아르페지오.',
+      sub: { A: '마림바 → 벨 maj9', B: '로파이 플럭 → 코드 + 쿵', C: '레벨업 C E G C', D: '칼림바 C E G B → D', E: 'EP Cmaj9 스트럼' } },
   ];
   const chosen = {};
   try { Object.assign(chosen, JSON.parse(localStorage.getItem('sfx-picks') || '{}')); } catch (e) {}
@@ -285,15 +335,15 @@
     const d = el('p', 'desc', it.desc);
     const bn = el('p', 'bunny', it.bunny + ' · '); bn.append(code);
     const row = el('div', 'row');
-    ['A', 'B'].forEach((v) => {
-      const b = el('button', 'play ' + v.toLowerCase(), v + (v === 'A' ? ' 마림바·벨' : ' 로파이 팝'));
-      b.append(el('small', null, it[v]));
+    V.forEach((v, i) => {
+      const b = el('button', 'play v' + v, v + ' ' + ((it.names && it.names[v]) || FAM[v]));
+      b.append(el('small', null, it.sub[v]));
       b.dataset.id = it.id; b.dataset.v = v;
       b.addEventListener('click', () => SFX.play(it.id, v));
       row.append(b);
     });
     const pk = el('div', 'pick'); pk.append(el('span', null, '고르기'));
-    ['A', 'B'].forEach((v) => {
+    V.forEach((v) => {
       const p = el('button', null, v); p.dataset.id = it.id; p.dataset.v = v;
       p.addEventListener('click', () => { chosen[it.id] = v; save(); paint(); SFX.play(it.id, v); });
       pk.append(p);
@@ -318,8 +368,7 @@
   save(); paint();
 
   function runAll(v) { ITEMS.forEach((it, i) => setTimeout(() => SFX.play(it.id, v), i * 750)); }
-  $('#allA').addEventListener('click', () => runAll('A'));
-  $('#allB').addEventListener('click', () => runAll('B'));
+  V.forEach((v) => { const b = el('button', v === 'A' ? '' : 'alt', v + ' ' + FAM[v]); b.addEventListener('click', () => runAll(v)); $('#all').append(b); });
 
   const vol = $('#vol'), volv = $('#volv');
   vol.addEventListener('input', () => { SFX.volume(vol.value / 100); volv.textContent = vol.value + '%'; });
