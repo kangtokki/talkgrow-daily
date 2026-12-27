@@ -759,6 +759,8 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
       <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
      </div>
     </div>
+    <!-- v255 (Q-024): 투명 CSS 토키 스티커 — 배경 밭은 원본 그대로, 모서리 4곳 중 한 곳에 순환(뒤 42px · 앞 52px 고정 · pointer-events:none) -->
+    <div class="gexcorner" id="gexCorner" aria-hidden="true"></div>
    </div>
    <!-- v254 (Q-087): 작물 팝업은 밭 위에 띄우지 않고 밭 바로 아래 인라인 카드로 — 밭·누른 작물과 0px 겹침 -->
    <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
@@ -4373,11 +4375,12 @@ const ROUTES={'':['home'],top:['home'],home:['home'],today:['home'],records:['ho
  words:['words'],dex:['words','secDex'],secDex:['words','secDex'],feed:['feed'],my:['my'],shop:['shop'],'my/shop':['shop']};
 let tab='home';
 function showTab(t,anchor){
+ const prevTab=tab; // v255 (Q-024): 당근밭 진입 감지 — 들어올 때마다 4코너 토키 순환
  if(tab==='shop'&&t!=='shop')tryOn={}; // 꾸미기를 나가면 입어보기를 되돌린다
  tab=t;for(const v in VIEWS)$('#'+VIEWS[v]).hidden=v!==t;const nv=NAV_OF[t]||t;
  document.querySelectorAll('.topnav a,.tabbar a').forEach(a=>{if(a.dataset.go===nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(t==='shop'){tryOn={};renderShop()}
- if(t==='words'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));if(anchor==='secDex')wFilter='card';renderWords();renderChips()}
+ if(t==='words'){dexNew=[];const g=claimSets();if(g.length)toast(g.join(' / '));if(anchor==='secDex')wFilter='card';if(prevTab!=='words')gexCornerStep();renderWords();renderChips();renderGardenCorner()}
  if(t==='home')renderHome();
  if(t==='my')renderMy();
  if(t==='feed')renderFeed();
@@ -10047,6 +10050,40 @@ function renderExprGarden(){
  if($('#gPouchDlg')&&$('#gPouchDlg').open)gexRenderPouch();
  if($('#wAccDex')&&$('#wAccDex').classList.contains('open'))gexRenderDex();
  try{renderHomeMission()}catch(e){}
+ renderGardenCorner();
+}
+// v255 (Q-024): 당근밭 4코너 투명 CSS 토키 — 배경 밭은 원본 그대로 두고, 완벽 누끼 투명 WebP를 밭 모서리 4곳 중 한 곳에 순환 배치
+// 뒷쪽(왼쪽 뒤·오른쪽 뒤) 42px · 앞쪽(왼쪽 앞·오른쪽 앞) 52px — CSS px 고정(원근법) · pointer-events:none
+const GEX_CORNER_POSES=['assets/garden/corner-talky-carrot.webp','assets/garden/corner-talky-cheer.webp','assets/garden/corner-talky-trophy.webp'];
+const GEX_CORNER_DEFS=[{id:'bl',name:'왼쪽 뒤',w:42},{id:'br',name:'오른쪽 뒤',w:42},{id:'fl',name:'왼쪽 앞',w:52},{id:'fr',name:'오른쪽 앞',w:52}];
+let gexCornerForce=null; // null=진입 순환 · 'all'=4곳 모두 · 0..3=그 코너만 강제(검증용)
+function gexCornerParam(){
+ const m=/[?&]talkyCorner=([^&]*)/.exec(location.search);if(!m)return null;const v=decodeURIComponent(m[1]);
+ if(v==='all')return 'all';return /^[0-3]$/.test(v)?+v:null;
+}
+function gexCornerPoseParam(){const m=/[?&]talkyPose=([^&]*)/.exec(location.search);return m&&/^[0-2]$/.test(m[1])?+m[1]:null}
+function gexCornerVisit(){return Math.max(0,Math.floor(+((st.ui&&st.ui.gexCornerVisit)||0)||0))}
+function gexCornerPick(){const n=Math.max(0,gexCornerVisit()-1);const corner=n%4;return {corner,pose:(n+corner)%3}}
+function gexCornerStep(){st.ui=st.ui||{};st.ui.gexCornerVisit=gexCornerVisit()+1;saveSt()}
+function renderGardenCorner(){
+ const box=$('#gexCorner');if(!box)return;
+ if(!renderGardenCorner._pre){renderGardenCorner._pre=1;GEX_CORNER_POSES.forEach(s=>{const i=new Image();i.src=s})} // 3포즈 미리 받아 두어 순환 시 즉시 표시
+ const forced=gexCornerForce!=null?gexCornerForce:gexCornerParam();
+ const pick=gexCornerPick(),poseP=gexCornerPoseParam();
+ let items=[];
+ if(forced==='all')items=[0,1,2,3].map(i=>({corner:i,pose:poseP!=null?poseP:i%3}));
+ else if(forced!=null&&forced!==false&&/^[0-3]$/.test(String(forced)))items=[{corner:+forced,pose:poseP!=null?poseP:(+forced%3)}];
+ else items=[{corner:pick.corner,pose:poseP!=null?poseP:pick.pose}];
+ const sig=items.map(x=>x.corner+':'+x.pose).join('|');
+ if(box.dataset.sig===sig&&box.children.length===items.length)return; // 같은 코너·포즈면 그대로 둔다(호흡 애니메이션 끊김 0)
+ box.dataset.sig=sig;box.textContent='';
+ items.forEach(({corner,pose})=>{
+  const d=GEX_CORNER_DEFS[corner];if(!d)return;
+  const el=mk('span','gexcn cn-'+d.id);el.dataset.corner=String(corner);el.dataset.name=d.name;el.style.width=d.w+'px';
+  const im=new Image();im.src=GEX_CORNER_POSES[((pose%3)+3)%3];im.alt='';im.draggable=false;im.decoding='async';
+  el.append(im);box.append(el);
+ });
+ box.dataset.corner=forced==='all'?'all':String(items.length?items[0].corner:pick.corner);
 }
 // v230: 밭에 심은 표현 — 상태 뱃지(수확! / 입에 붙는 중 / 새싹) · 탭하면 팝오버 · 바로 써 보기 / 수확하기
 function renderPlanted(){
@@ -14432,6 +14469,24 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    return {doneOpen:!!D&&!D.hidden,cls:D?D.className:'',step2:$('#doneStep2')?!$('#doneStep2').hidden:null,moreOpen:!!($('#moreDet')&&$('#moreDet').open),confirm:R($('#confirmBtn')),shadow:R($('#shadowGo')),corrCard:R($('#corrCard')),fhead:vis($('#doneDate')),fq:vis(document.querySelector('#done .fq')),player:vis($('#myPlayer')),takes:vis(document.querySelector('#done .takesrow')),corrLen:vis($('#corrLen')),why:vis($('#corrWhy')),whyTxt:t($('#corrWhy')),rewards:t($('#doneRewards')),rewardVis:vis($('#doneRewards')),finish:R($('#doneFinish')),finishTxt:t($('#doneFinish')),shadowTxt:t($('#shadowBtn')),retryTxt:t($('#retryBtn')),scrollH:D?D.scrollHeight:0,clientH:D?D.clientHeight:0,overflow:document.documentElement.scrollWidth-innerWidth};
   },
   v247ReopenBrowse(){const s=[...sessions].filter(x=>x.date===todayKey()&&x.takes&&x.takes.length&&x.kind!=='seereal'&&x.kind!=='photo').sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(!s)return null;openDone(s,false,null,null,{browse:true});return {id:s.id,cls:$('#done').className}},
+  // v255 QA: Q-024 당근밭 4코너 투명 CSS 토키
+  v255State(){
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:+r.left.toFixed(2),t:+r.top.toFixed(2),r:+r.right.toFixed(2),b:+r.bottom.toFixed(2),w:+r.width.toFixed(2),h:+r.height.toFixed(2)}};
+   const ov=(a,b)=>{if(!a||!b)return 0;const w=Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l)),h=Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));return +(w*h).toFixed(2)};
+   const box=$('#gexCorner'), plot=$('#gexPlot'), pop=$('#gexPop');
+   const slotRects=[...document.querySelectorAll('#gexSlots .gexslot')].map(R);
+   const corners=[...document.querySelectorAll('#gexCorner .gexcn')].map(e=>{const im=e.querySelector('img');const cs=getComputedStyle(e),ci=im?getComputedStyle(im):null;const rr=R(e);
+    return {corner:+e.dataset.corner,name:e.dataset.name,cls:e.className,src:im?im.getAttribute('src'):null,loaded:!!(im&&im.complete&&im.naturalWidth>0),natural:im?im.naturalWidth+'x'+im.naturalHeight:null,
+     cssW:ci?ci.width:null,cssH:ci?ci.height:null,rectW:rr.w,rectH:rr.h,rect:rr,offW:e.offsetWidth,offH:e.offsetHeight,opacity:cs.opacity,pe:cs.pointerEvents,imgPe:ci?ci.pointerEvents:null,
+     anim:ci?ci.animationName:null,animDur:ci?ci.animationDuration:null,
+     slotOverlapMax:Math.max(0,...slotRects.map(sr=>ov(rr,sr))),slotOverlapSum:+slotRects.reduce((a,sr)=>a+ov(rr,sr),0).toFixed(2),
+     popOverlap:pop&&!pop.hidden?ov(rr,R(pop)):0};
+   });
+   return {visit:gexCornerVisit(),forced:gexCornerForce,param:gexCornerParam(),active:box?box.dataset.corner:null,corners,
+    plot:R(plot),popOpen:!!(pop&&!pop.hidden),pop:R(pop&&!pop.hidden?pop:null),spot:!!plot&&plot.classList.contains('is-spot'),overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v255Force(v){gexCornerForce=(v==null||v===''||v===false)?null:v;renderGardenCorner();return this.v255State()},
+  v255VisitReset(n=0){st.ui=st.ui||{};st.ui.gexCornerVisit=+n||0;saveSt();renderGardenCorner();return this.v255State()},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -20566,6 +20621,30 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #vWords .wlinks .wacc .gdexsub{margin:10px 2px}
 #vWords .wlinks .wacc .gdexlist{max-height:46vh;overflow-y:auto}
 #vWords .wlinks #wkBody{display:grid;gap:12px;padding:12px 14px 14px}
+</style>
+<style id="v255">
+/* ==========================================================================
+   v255 (2026-12-27) — Q-024 당근밭 4코너 투명 CSS 토키
+   배경 밭(plot-empty.webp)은 원본 그대로 두고, 완벽 누끼 토키(치어업 v4 당근·만세·트로피)를
+   CSS 스티커로 밭 모서리 4곳 중 한 곳에 순환 배치 — 뒷쪽 42px · 앞쪽 52px 정확히 고정
+   ========================================================================== */
+.gexcorner{position:absolute;inset:0;z-index:3;pointer-events:none}
+.gexcn{position:absolute;display:block;line-height:0;pointer-events:none;transition:opacity .18s ease}
+.gexcn img{display:block;width:100%;height:auto;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 2px rgba(17,24,39,.16));transform-origin:50% 100%;animation:gexcnBreathe 3.6s ease-in-out infinite;will-change:transform}
+/* 뒤 2코너 — 42px (작게, 위쪽 모서리) */
+.gexcn.cn-bl{left:2px;bottom:62%}
+.gexcn.cn-br{right:2px;bottom:62%}
+/* 앞 2코너 — 52px (크게, 앞쪽 아래 모서리) */
+.gexcn.cn-fl{left:0;bottom:18%}
+.gexcn.cn-fr{right:0;bottom:18%}
+.gexcn.cn-bl img{animation-duration:3.4s;animation-delay:-.1s}
+.gexcn.cn-br img{animation-duration:3.8s;animation-delay:-1.2s}
+.gexcn.cn-fl img{animation-duration:4.1s;animation-delay:-2.1s}
+.gexcn.cn-fr img{animation-duration:3.6s;animation-delay:-2.9s}
+@keyframes gexcnBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.2px) scaleY(1.02)}}
+/* Q-087 스포트라이트 호환 — 작물을 탭해 팝업이 열릴 때는 코너 토키도 살짝 흐려진다 */
+#gexPlot.is-spot .gexcn{opacity:.35}
+@media (prefers-reduced-motion:reduce){.gexcn img{animation:none!important}}
 </style>
 </body>
 </html>
