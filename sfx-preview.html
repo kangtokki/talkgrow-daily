@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TalkyGrow 효과음 미리듣기</title>
+<style>
+  :root{--blue:#1E4EE8;--blue-d:#163BB8;--lime:#D7F75B;--carrot:#FF7A2F;--ink:#111827;--cream:#FAF5E8;--mute:#6C6752;--line:#E6DFCE}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  .wrap{max-width:460px;margin:0 auto;padding:18px 16px 40px}
+  header{background:var(--blue);color:#fff;border-radius:24px;padding:18px 18px 16px;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;gap:14px;align-items:center}
+  header img{width:62px;height:62px;object-fit:contain;flex:none;background:#fff;border-radius:18px;border:2px solid var(--ink)}
+  header h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.01em}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9;line-height:1.45}
+  .bar{margin:14px 0 6px;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;gap:12px}
+  .bar label{font-size:13px;font-weight:800;white-space:nowrap}
+  .bar input[type=range]{flex:1;accent-color:var(--blue);height:28px}
+  .vol{font-size:13px;font-weight:800;width:38px;text-align:right;font-variant-numeric:tabular-nums}
+  .mute{border:2px solid var(--ink);border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:800;padding:7px 12px;cursor:pointer}
+  .mute[aria-pressed=true]{background:var(--ink);color:#fff}
+  .hint{font-size:12px;color:var(--mute);margin:8px 4px 14px;line-height:1.5}
+  .unlock{display:none;margin:0 0 12px;background:var(--lime);border:2px solid var(--ink);border-radius:14px;padding:12px;font-weight:800;font-size:14px;text-align:center;box-shadow:0 3px 0 var(--ink)}
+  .unlock.show{display:block}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 3px 0 var(--ink)}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .card h2{margin:0;font-size:16px;font-weight:900}
+  .ms{font-size:12px;font-weight:800;color:var(--mute);background:#F4EFE2;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .desc{margin:6px 0 2px;font-size:13px;line-height:1.5;color:#3a3a3a}
+  .bunny{margin:0 0 10px;font-size:12px;color:var(--blue);font-weight:700}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:#EEF2FF;color:var(--blue-d);padding:1px 6px;border-radius:6px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .play{position:relative;border:2px solid var(--ink);border-radius:14px;padding:12px 10px 10px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;text-align:left;box-shadow:0 3px 0 var(--ink);transition:transform .08s}
+  .play:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .play small{display:block;font-size:11.5px;font-weight:700;opacity:.8;margin-top:2px}
+  .play.a{background:var(--blue);color:#fff}
+  .play.b{background:#fff;color:var(--ink)}
+  .play.sel::after{content:"✓ 선택";position:absolute;top:-10px;right:8px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:11px;padding:1px 7px}
+  .pick{margin-top:8px;display:flex;gap:6px;font-size:12px;color:var(--mute);align-items:center}
+  .pick button{border:1.5px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:4px 10px;cursor:pointer}
+  .pick button.on{border-color:var(--ink);background:var(--lime);color:var(--ink)}
+  .all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+  .all button{border:2px solid var(--ink);border-radius:14px;background:var(--lime);font:inherit;font-weight:900;font-size:14px;padding:12px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+  .all button.alt{background:#fff}
+  .summary{background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.6;margin:0 0 12px}
+  .summary b{color:var(--lime)}
+  details{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 3px 0 var(--ink)}
+  summary{font-weight:900;font-size:14px;cursor:pointer}
+  pre{white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.5;background:#F7F7F8;border-radius:10px;padding:10px;max-height:360px;overflow:auto}
+  .copy{border:2px solid var(--ink);border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:7px 14px;cursor:pointer;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/rabbit/eva-4.webp" alt="" onerror="this.style.display='none'">
+    <div>
+      <h1>토끼 효과음 미리듣기</h1>
+      <p>A 맑은 마림바·벨 + 코드·스윙 / B 로파이 팝·우드 + 착지 쿵<br>토끼처럼 통통, 짧고 은은하게.</p>
+    </div>
+  </header>
+
+  <div class="bar">
+    <label for="vol">볼륨</label>
+    <input id="vol" type="range" min="0" max="100" value="80">
+    <span class="vol" id="volv">80%</span>
+    <button class="mute" id="mute" aria-pressed="false">음소거</button>
+  </div>
+  <div class="unlock" id="unlock">화면을 한 번 눌러 소리를 켜 줘</div>
+  <p class="hint">B의 낮은 "쿵"은 폰 스피커보다 이어폰에서 더 잘 들려요. 아이폰은 옆면 <b>무음 스위치</b>가 켜져 있으면 안 들릴 수 있어요. 앱 효과음은 무음 모드를 따르는 게 자연스러워서 일부러 그대로 뒀어요. 버튼 아래 <b>A·B 고르기</b>로 마음에 드는 쪽을 표시해 두면, 맨 아래에 선택이 모여요.</p>
+
+  <div class="all">
+    <button id="allA">A 전부 이어 듣기</button>
+    <button id="allB" class="alt">B 전부 이어 듣기</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="summary" id="summary"></div>
+
+  <details>
+    <summary>앱에 옮길 코드 (SFX 모듈)</summary>
+    <p class="desc">앱에서는 <code>SFX.play('start' | 'ok' | 'fail' | 'plant' | 'win')</code> 한 줄로 부른다. 고른 버전은 <code>SFX.choose({ok:'B', …})</code>로 정한다.</p>
+    <button class="copy" id="copy">코드 복사</button>
+    <pre id="src"></pre>
+  </details>
+</div>
+
+<script id="sfx-module">
+/* TalkyGrow SFX — Web Audio 합성 효과음 (외부 파일 없음)
+   SFX.play(name, variant?)  name: 'start' | 'ok' | 'fail' | 'plant' | 'win', variant: 'A' | 'B'
+   SFX.choose({start:'A', ok:'B', ...})  기본 버전 정하기
+   SFX.volume(0~1) · SFX.mute(true|false) · SFX.unlock()  (첫 터치에서 자동으로 언락)
+   모든 소리는 피크 0.22 이하 + 지수 엔벨로프(클릭·클리핑 방지) + 마스터 컴프레서 */
+(function (root) {
+  'use strict';
+  const PEAK = 0.22;
+  let ctx = null, master = null, comp = null, noiseBuf = null;
+  let vol = 0.8, muted = false;
+  const pick = { start: 'A', ok: 'A', fail: 'A', plant: 'A', win: 'A' };
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 4;
+    comp.attack.value = 0.002; comp.release.value = 0.12;
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : vol;
+    master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.2), ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  // iOS Safari: 사용자 터치 안에서 resume + 무음 버퍼 1번 재생해야 소리가 난다
+  function unlock() {
+    const c = ensure(); if (!c) return;
+    if (c.state === 'suspended') c.resume();
+    const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050);
+    b.connect(c.destination); b.start(0);
+  }
+  ['pointerdown', 'touchend', 'keydown'].forEach((ev) =>
+    root.addEventListener && root.addEventListener(ev, unlock, { passive: true }));
+
+  // 엔벨로프: 0에서 시작 → peak까지 빠르게 → 지수 감쇠 (exponential은 0을 못 쓰니 1e-4)
+  function env(g, t, peak, attack, dur) {
+    g.setValueAtTime(0.0001, t);
+    g.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack);
+    g.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function osc(type, f, t, dur, peak, attack, out, glideTo, glideTime) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + (glideTime || dur * 0.6));
+    env(g.gain, t, peak, attack, dur);
+    o.connect(g); g.connect(out || master);
+    o.start(t); o.stop(t + dur + 0.03);
+    return o;
+  }
+  function lp(freq) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.Q.value = 0.7; f.connect(master); return f; }
+
+  // ── A 계열: 맑은 마림바 / 벨 ──
+  function mallet(t, f, dur, peak) {          // 마림바: 기음 + 4배음(빨리 사라짐)
+    const out = lp(5200);
+    osc('sine', f, t, dur, peak, 0.004, out);
+    osc('sine', f * 3.93, t, dur * 0.35, peak * 0.22, 0.002, out);
+  }
+  function bell(t, f, dur, peak) {            // 벨: 기음 + 비화성 배음(반짝)
+    const out = lp(7000);
+    osc('sine', f, t, dur, peak, 0.003, out);
+    osc('sine', f * 2.756, t, dur * 0.55, peak * 0.28, 0.002, out);
+    osc('sine', f * 5.404, t, dur * 0.3, peak * 0.1, 0.002, out);
+  }
+  // ── B 계열: 부드러운 팝 / 우드 ──
+  function pop(t, f, dur, peak, from) {       // 팝: 아래에서 위로 살짝 튀는 삼각파
+    const out = lp(2600);
+    osc('triangle', from || f * 0.62, t, dur, peak, 0.006, out, f, Math.min(0.035, dur * 0.4));
+  }
+  function wood(t, f, dur, peak) {            // 우드블록: 짧은 사인 + 아주 작은 노이즈 딱
+    const out = lp(3200);
+    osc('sine', f, t, dur, peak, 0.002, out, f * 0.96, dur);
+    osc('triangle', f * 2.01, t, dur * 0.4, peak * 0.18, 0.001, out);
+    click(t, f * 3, 0.012, peak * 0.25);
+  }
+  function click(t, f, dur, peak) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.2;
+    const g = ctx.createGain(); env(g.gain, t, peak, 0.001, dur);
+    s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
+  }
+
+  // ── 힙 레이어: 로파이 신스 플럭 / 서브 쿵 / 토끼 점프 boing ──
+  function pluck(t, f, dur, peak, cutoff) {   // 디튠된 톱니 2개 + 닫히는 로우패스 (로파이 플럭)
+    const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 4;
+    flt.frequency.setValueAtTime(cutoff || 3200, t);
+    flt.frequency.exponentialRampToValueAtTime(380, t + dur * 0.85);
+    flt.connect(master);
+    [-8, 8].forEach((c) => { const o = osc('sawtooth', f, t, dur, peak * 0.5, 0.003, flt); o.detune.value = c; });
+  }
+  function sub(t, peak) {                     // 착지 쿵: 140Hz → 50Hz 짧은 사인 (이어폰에서 더 잘 들림)
+    osc('sine', 140, t, 0.12, peak, 0.002, master, 50, 0.08);
+  }
+  function boing(t, from, to, dur, peak) {    // 토끼 점프: 위로 튀었다 살짝 내려앉는 피치
+    const out = lp(2400);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to * 1.08, t + dur * 0.45);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    env(g.gain, t, peak, 0.004, dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  // 음 높이 (Hz)
+  const N = { B3: 246.94, D4: 293.66, E4: 329.63, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99,
+              A5: 880.0, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, B6: 1975.53, C7: 2093.0, D7: 2349.32 };
+  const SW = 0.012; // SW: 살짝 늦게 들어오는 스윙(엇박 느낌)
+
+  const SOUNDS = {
+    // ON AIR 시작 (~150ms): 귀 쫑긋 — 낮은 픽업 → 밝은 5도 딩
+    start: {
+      A: (t, p) => { bell(t, N.B5, 0.045, p * 0.4); bell(t + 0.035 + SW, N.E6, 0.12, p * 0.8); bell(t + 0.035 + SW, N.B6, 0.09, p * 0.28); },
+      B: (t, p) => { sub(t, p * 0.55); boing(t + 0.01, N.E5 * 0.7, N.B5, 0.13, p * 0.8); },
+    },
+    // 쉐도잉 성공 (~250ms): 깡총 2음 상승 + 메이저 반짝
+    ok: {
+      A: (t, p) => { bell(t, N.C6, 0.13, p * 0.8); bell(t + 0.085 + SW, N.G6, 0.16, p * 0.85); bell(t + 0.085 + SW, N.E6, 0.12, p * 0.3); },
+      B: (t, p) => { pluck(t, N.E5, 0.11, p * 0.8, 2600); pluck(t + 0.085 + SW, N.B5, 0.16, p * 0.85, 3600); sub(t + 0.085 + SW, p * 0.35); },
+    },
+    // 쉐도잉 실패 (~180ms): 토끼 발 콩콩 — 낮고 부드럽게, 베이스 슬라이드 다운 (혼내지 않게)
+    fail: {
+      A: (t, p) => { mallet(t, N.D4, 0.08, p * 0.7); mallet(t + 0.075 + SW, N.B3, 0.1, p * 0.6); },
+      B: (t, p) => { wood(t, N.E4, 0.06, p * 0.6); const out = lp(900); osc('triangle', N.D4, t + 0.075 + SW, 0.1, p * 0.7, 0.003, out, N.B3, 0.08); },
+    },
+    // 당근 심기 (~120ms): 흙에 쏙 + 살짝 튕김
+    plant: {
+      A: (t, p) => { const out = lp(4000); osc('sine', 1180, t, 0.07, p * 0.8, 0.003, out, 420, 0.055);
+                  mallet(t + 0.06 + SW * 0.5, N.E5, 0.055, p * 0.38); },
+      B: (t, p) => { sub(t, p * 0.5); pop(t, 720, 0.06, p * 0.85, 260); click(t + 0.004, 900, 0.01, p * 0.3);
+                  boing(t + 0.055, 380, 560, 0.06, p * 0.4); },
+    },
+    // 목표/퀘스트 달성 (~450ms): 깡총깡총 메이저9 아르페지오 → 마지막 코드
+    win: {
+      A: (t, p) => { mallet(t, N.C6, 0.11, p * 0.62); mallet(t + 0.075 + SW, N.E6, 0.11, p * 0.64);
+                  mallet(t + 0.15, N.G6, 0.11, p * 0.66); mallet(t + 0.225 + SW, N.B6, 0.11, p * 0.5);
+                  bell(t + 0.27, N.D7, 0.18, p * 0.5); bell(t + 0.27, N.G6, 0.18, p * 0.35); },
+      B: (t, p) => { sub(t, p * 0.5); pluck(t, N.C5, 0.1, p * 0.6); pluck(t + 0.075 + SW, N.E5, 0.1, p * 0.62);
+                  pluck(t + 0.15, N.G5, 0.1, p * 0.64); sub(t + 0.24, p * 0.45);
+                  pluck(t + 0.24, N.D6, 0.2, p * 0.55, 4200); pluck(t + 0.24, N.B5, 0.2, p * 0.4, 4200); boing(t + 0.24, N.G5, N.C6, 0.16, p * 0.35); },
+    },
+  };
+
+  const LEVEL = { start: { A: 0.58, B: 1.2 }, ok: { A: 0.46, B: 0.49 }, fail: { A: 0.95, B: 0.95 },
+                  plant: { A: 1.5, B: 1.4 }, win: { A: 0.59, B: 0.54 } };
+
+  function play(name, variant) {
+    const c = ensure(); if (!c || muted) return;
+    if (c.state === 'suspended') { try { const r = c.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+    const s = SOUNDS[name]; if (!s) return;
+    const v = s[variant || pick[name]] ? (variant || pick[name]) : 'A';
+    // 겹친 음까지 합친 실제 최고 음량이 약 0.2가 되도록 소리마다 맞춘 비율 (오프라인 렌더로 측정)
+    const p = PEAK * ((LEVEL[name] && LEVEL[name][v]) || 1);
+    try { s[v](c.currentTime + 0.012, p); } catch (e) { /* 소리 실패는 앱을 멈추지 않는다 */ }
+  }
+
+  root.SFX = {
+    play, unlock,
+    choose(map) { Object.keys(map || {}).forEach((k) => { if (pick[k] && /^[AB]$/.test(map[k])) pick[k] = map[k]; }); },
+    picks: () => Object.assign({}, pick),
+    volume(v) { vol = Math.max(0, Math.min(1, +v || 0)); if (master) master.gain.setTargetAtTime(muted ? 0 : vol, ctx.currentTime, 0.02); },
+    mute(m) { muted = !!m; if (master) master.gain.setTargetAtTime(muted ? 0 : vol, ctx.currentTime, 0.02); },
+    names: Object.keys(SOUNDS),
+  };
+})(window);
+</script>
+
+<script>
+(function () {
+  const ITEMS = [
+    { id: 'start', name: 'ON AIR 시작', ms: '150ms', bunny: '🐰 귀 쫑긋', desc: '생각 시간이 끝나고 녹음이 켜질 때. 짧게 올라가며 "준비됐어" 딩.',
+      A: '벨 B5 → E6 + 5도', B: '착지 쿵 + 점프 boing' },
+    { id: 'ok', name: '쉐도잉 ✓ 성공', ms: '250ms', bunny: '🐰 깡총', desc: '따라 말하기를 통과했을 때. 맑게 두 음 올라가는 차임.',
+      A: '벨 C6 → G6 + 반짝', B: '로파이 플럭 E5 → B5 + 쿵' },
+    { id: 'fail', name: '쉐도잉 X 실패', ms: '180ms', bunny: '🐰 발 콩콩', desc: '아깝게 못 맞췄을 때. 혼내지 않게 낮고 부드럽게 톡톡.',
+      A: '마림바 D4 · B3', B: '우드 톡 + 베이스 슬라이드' },
+    { id: 'plant', name: '당근 심기', ms: '120ms', bunny: '🥕 흙에 쏙', desc: '표현을 당근밭에 심을 때. 쏙 들어가며 살짝 튕기는 팝.',
+      A: '내려가는 쏙 + 마림바 톡', B: '쿵 + 버블 팝 + 작은 boing' },
+    { id: 'win', name: '목표 · 퀘스트 달성', ms: '450ms', bunny: '🐰 깡총깡총', desc: '인증·전원 퀘스트 달성. 과하지 않은 4음 아르페지오.',
+      A: '마림바 C E G B → 벨 코드(maj9)', B: '로파이 플럭 C E G → 코드 + 쿵' },
+  ];
+  const chosen = {};
+  try { Object.assign(chosen, JSON.parse(localStorage.getItem('sfx-picks') || '{}')); } catch (e) {}
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  const list = $('#list');
+  ITEMS.forEach((it) => {
+    const c = el('div', 'card');
+    const top = el('div', 'top'); top.append(el('h2', null, it.name), el('span', 'ms', it.ms));
+    const code = el('code', null, "SFX.play('" + it.id + "')");
+    const d = el('p', 'desc', it.desc);
+    const bn = el('p', 'bunny', it.bunny + ' · '); bn.append(code);
+    const row = el('div', 'row');
+    ['A', 'B'].forEach((v) => {
+      const b = el('button', 'play ' + v.toLowerCase(), v + (v === 'A' ? ' 마림바·벨' : ' 로파이 팝'));
+      b.append(el('small', null, it[v]));
+      b.dataset.id = it.id; b.dataset.v = v;
+      b.addEventListener('click', () => SFX.play(it.id, v));
+      row.append(b);
+    });
+    const pk = el('div', 'pick'); pk.append(el('span', null, '고르기'));
+    ['A', 'B'].forEach((v) => {
+      const p = el('button', null, v); p.dataset.id = it.id; p.dataset.v = v;
+      p.addEventListener('click', () => { chosen[it.id] = v; save(); paint(); SFX.play(it.id, v); });
+      pk.append(p);
+    });
+    c.append(top, d, bn, row, pk);
+    list.append(c);
+  });
+
+  function save() { try { localStorage.setItem('sfx-picks', JSON.stringify(chosen)); } catch (e) {} SFX.choose(chosen); }
+  function paint() {
+    document.querySelectorAll('.pick button').forEach((b) => b.classList.toggle('on', chosen[b.dataset.id] === b.dataset.v));
+    document.querySelectorAll('.play').forEach((b) => b.classList.toggle('sel', chosen[b.dataset.id] === b.dataset.v));
+    const s = $('#summary'); s.textContent = '';
+    s.append('내 선택: ');
+    ITEMS.forEach((it, i) => {
+      const b = el('b', null, it.name + ' ' + (chosen[it.id] || '–'));
+      s.append(b); if (i < ITEMS.length - 1) s.append(' · ');
+    });
+    const n = ITEMS.filter((it) => chosen[it.id]).length;
+    s.append(el('br'), n === ITEMS.length ? '다 골랐어요! 이 조합을 알려 주면 앱에 넣을게요.' : '아직 ' + (ITEMS.length - n) + '개 남았어요.');
+  }
+  save(); paint();
+
+  function runAll(v) { ITEMS.forEach((it, i) => setTimeout(() => SFX.play(it.id, v), i * 750)); }
+  $('#allA').addEventListener('click', () => runAll('A'));
+  $('#allB').addEventListener('click', () => runAll('B'));
+
+  const vol = $('#vol'), volv = $('#volv');
+  vol.addEventListener('input', () => { SFX.volume(vol.value / 100); volv.textContent = vol.value + '%'; });
+  SFX.volume(vol.value / 100);
+  const mu = $('#mute');
+  mu.addEventListener('click', () => { const on = mu.getAttribute('aria-pressed') !== 'true'; mu.setAttribute('aria-pressed', on); mu.textContent = on ? '음소거 중' : '음소거'; SFX.mute(on); });
+
+  // iOS: 첫 터치 전까지 안내 띄우기
+  const un = $('#unlock');
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || ('ontouchstart' in window)) un.classList.add('show');
+  ['pointerdown', 'touchend'].forEach((ev) => addEventListener(ev, () => un.classList.remove('show'), { once: true, passive: true }));
+
+  $('#src').textContent = document.getElementById('sfx-module').textContent.trim();
+  $('#copy').addEventListener('click', () => {
+    const t = $('#src').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+      () => { $('#copy').textContent = '복사했어요'; setTimeout(() => ($('#copy').textContent = '코드 복사'), 1500); },
+      () => { const r = document.createRange(); r.selectNodeContents($('#src')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  });
+})();
+</script>
+</body>
+</html>
