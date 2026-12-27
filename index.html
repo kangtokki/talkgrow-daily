@@ -1441,12 +1441,14 @@ body{padding-bottom:80px}
        <span class="ftones-k">바로 고르기</span>
        <button type="button" class="tonebtn" id="toneEasy" data-tone="easy" aria-pressed="false">더 쉽게</button>
        <button type="button" class="tonebtn" id="toneNative" data-tone="native" aria-pressed="false">더 원어민스럽게</button>
+       <span class="ftones-hint" id="toneHint">칩을 골라 두고 요청을 누르면 한 번에 반영돼</span>
       </div>
      </div>
     </details>
 
     <div class="confirmbar" id="confirmBar">
      <button class="confirmbtn" id="confirmBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>이 교정본으로 확정하기</button>
+     <button class="shadowgo" id="shadowGo" type="button"><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 14v-2a7.4 7.4 0 0 1 14.8 0v2"/><rect x="2.9" y="13" width="4.6" height="7" rx="2.2"/><rect x="16.5" y="13" width="4.6" height="7" rx="2.2"/></svg><span>이 교정본 쉐도잉하기</span></button>
     </div>
    </div>
 
@@ -1870,6 +1872,19 @@ body{padding-bottom:80px}
   <div class="cmod-acts min1-acts">
    <button type="button" class="cmbtn pri min1-more" id="min1More"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>+1분 더 말하기<span class="min1-cr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">2</span></button>
    <button type="button" class="cmbtn" id="min1Done">오늘은 여기까지</button>
+  </div>
+ </div>
+</div>
+<!-- v243 (Q-039): 더 깊게 말해 볼까? 이어 말하기는 딱 1번 — 2:00 전에 끝내려 하면 확인 -->
+<div class="cmod" id="appendEndDlg" hidden role="dialog" aria-modal="true" aria-labelledby="appendEndT">
+ <div class="cmod-bk"></div>
+ <div class="cmod-card appendend-card">
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-4-face.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <p class="cmod-t" id="appendEndT">2분 안 채우면 추가 당근이 없어!<br>그래도 끝낼래?</p>
+  <p class="cmod-s" id="appendEndSub">지금 1:12 · 이어 말하기는 딱 1번이야</p>
+  <div class="cmod-acts">
+   <button type="button" class="cmbtn pri" id="appendCont">계속 말하기</button>
+   <button type="button" class="cmbtn ghost" id="appendQuit">그냥 끝내기</button>
   </div>
  </div>
 </div>
@@ -5496,12 +5511,12 @@ function attCorrBlock(s,t,opts){
  // 내 원문 토글 (기본 접힘 · 받아쓰기 없을 때는 펼침)
  const od=mk('details','origdet');od.open=noCert;
  const sm=mk('summary');sm.innerHTML=TGI('pen');sm.append(mk('b',null,' 내 원문'));const th=mk('span','odh','펼쳐 보기 ▾');sm.append(th);
- od.append(sm,mk('p',null,orig||'받아쓰기 없음 · 녹음만 있어'));
+ od.append(sm,appendSentLines(mk('p'),orig||'받아쓰기 없음 · 녹음만 있어'));
  od.addEventListener('toggle',()=>{th.textContent=od.open?'접기 ▴':'펼쳐 보기 ▾'});
  out.push(od);
  const f=mk('div','blk fix');f.append(mk('small',null,ai?'AI 코치 교정':'교정 포인트'));
  if(noCert){f.append(mk('p',null,'인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 '+(opts.ask||'볼래?')));out.push(f);return out}
- if(fix){const p=mk('p','corrhl');hlPaint(p,fix,hl);f.append(p);
+ if(fix){const p=mk('p','corrhl');hlPaint(p,fix,hl,true);f.append(p);
   const kls=koTranslations(fix,ai).filter(Boolean);
   if(kls.length){const pk=mk('p','corrko',kls.join(' '));pk.lang='ko';f.append(pk)}
  }
@@ -5566,7 +5581,9 @@ function dayTodayCard(cur,sel,k){
  const acts=mk('div','at-acts');
  const go=mk('button','at-go');go.type='button';go.innerHTML=TGI('pen');go.append(' 내 답변 보러 가기');go.setAttribute('aria-label',`${sel+1}차 시도 내 답변 보러 가기`);go.onclick=()=>openDone(s,false,null,ti);
  const again=mk('button','at-again');again.type='button';again.innerHTML=TGI('mic');again.append(' 한 번 더 도전');again.setAttribute('aria-label','한 번 더 도전 · 다시 말하기');again.onclick=()=>startFlow(false);
- acts.append(go,again);card.append(acts);
+ // v243 (Q-032): 완료된 기록 상세에서 바로 쉐도잉 연습으로
+ const sh=mk('button','at-shad');sh.type='button';sh.innerHTML=TGI('headphones');sh.append(' 이 교정본 쉐도잉하기');sh.setAttribute('aria-label',`${sel+1}차 시도 이 교정본 쉐도잉하기`);sh.onclick=()=>{openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};
+ acts.append(go,again,sh);card.append(acts);
  return card;
 }
 function dayAttempts(grp){const a=[];grp.forEach(s=>(s.takes||[]).forEach((t,ti)=>a.push({s,t,ti})));return a}
@@ -5581,7 +5598,10 @@ function dayAttemptBody(s,t,ti,opts={}){
  attCorrBlock(s,t,{ask:'볼까?'}).forEach(n=>b.append(n));
  const goB=mk('button','att-go');goB.type='button';goB.innerHTML=TGI('pen');goB.append(' 내 답변 보러 가기 ›');
  goB.setAttribute('aria-label',`${opts.label||''} 내 답변 보러 가기`);goB.onclick=()=>openDone(s,false,null,ti);
- b.append(goB);
+ // v243 (Q-032): 기록 상세에서 홈을 거치지 않고 바로 쉐도잉 연습으로
+ const shB=mk('button','att-go att-shad');shB.type='button';shB.innerHTML=TGI('headphones');shB.append(' 이 교정본 쉐도잉하기');
+ shB.setAttribute('aria-label',`${opts.label||''} 이 교정본 쉐도잉하기`);shB.onclick=()=>{openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};
+ b.append(goB,shB);
  return b;
 }
 function dayDetail(el,k,nav,home){
@@ -6368,6 +6388,8 @@ function stopAll(){
 function finish(){
  if(phase!=='rec')return;
  if(!certGatePass())return; // v238: 데일리는 1분 AND 25단어 — 부족하면 2조건 모달 (녹음 일시정지)
+ // v243 (Q-039): 이어 말하기는 딱 1회 — 녹음을 마치는 순간 1회 소진 처리 (짧게 끊어도 포함)
+ if(cur&&cur.appendRun){cur.appendUsed=true;try{persist(cur)}catch(e){}}
  phase='saving';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;
  const secs=Math.min(dur,Math.round((performance.now()-t0)/1000));
  const mime=rec.mimeType||'audio/webm';
@@ -6416,7 +6438,7 @@ function finish(){
      openSrSaved(cur,before);renderHome();return;
    }
    // v172: 저장·피드백 전에 받아쓰기 확인 & 수정 게이트를 먼저 연다 (Step 1)
-   cur._pending={blob:outBlob,mime:outMime,secs,text,segments,ts:Date.now(),wave:outWave};
+   cur._pending={blob:outBlob,mime:outMime,secs,text,segments,ts:Date.now(),wave:outWave,append:!!ap};
    document.body.style.overflow='hidden';
    openTranscriptReview(cur);
  },700)};
@@ -6425,7 +6447,7 @@ function finish(){
 }
 function cancel(){
  if((phase==='rec'||phase==='pause')&&rec){rec.onstop=null;try{rec.stop()}catch(e){}}
- if(cur&&cur.appendRun)cur.appendRun=null; // v242 (Q-028): 이어 말하기를 중간에 그만두면 이어 말하기 상태만 해제
+ if(cur&&cur.appendRun){cur.appendUsed=true;cur.appendRun=null;try{persist(cur)}catch(e){}} // v243 (Q-039): 이어 말하기를 중간에 그만둬도 1회 소진 · v242: 상태만 해제
  phase='idle';$('#extBtn').hidden=true;$('#extBtn').classList.remove('extshow');extShown=false;stopAll();$('#session').hidden=true;document.body.style.overflow='';$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');
  closeSilModals();
 }
@@ -6798,7 +6820,7 @@ function openTranscriptReview(s){
  try{revAudio.currentTime=0}catch(e){}
  $('#revCur').textContent='0:00';$('#revDur').textContent=fmt(p.secs||0);
  waveMount($('#revBar'),p,WAVE_N); // v200: 실제 음량 음파 막대 (드래그 탐색)
- $('#revTx').value=p.text||'';revCount();
+ $('#revTx').value=nlSentences(p.text||'');revCount();
  revKoOpen=false;koTogglePaint('rev');const rkb=$('#revKo');if(rkb)rkb.hidden=true;renderRevKo();
  $('#review').hidden=false;$('#review').scrollTop=0;document.body.style.overflow='hidden';
  {const rm=$('#revMode');if(rm)rm.hidden=!(s&&s.topicType==='journal')}
@@ -6829,6 +6851,7 @@ function commitPending(text){
  const w=(t.match(/[A-Za-z']+/g)||[]).length;s.words=w;s.noCert=false;
  const take={blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:p.segments,ts:Date.now(),wave:p.wave};
  s.takes.push(take);s._pending=null;
+ if(p.append)s.appendUsed=true; // v243 (Q-039): 이어 말하기 완료 → 더 이상 이어 붙이지 못하게 잠금
  sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);
  before.card=cardsOnFinish(t);before.harvest=harvestCheck(s,t);
  const got=claimRewards();if(got.length)got.forEach(addNote);
@@ -7162,7 +7185,7 @@ function renderGroupBar(){
 }
 function takeWords(tk){return ((tk&&tk.text)||'').match(/[A-Za-z']+/g)?.length||0}
 function loadTake(){
- const tk=ds.takes[ti];toneLive=false;
+ const tk=ds.takes[ti];toneLive=false;tonePick='';
  // v215: 재피드백(더 쉽게/더 원어민스럽게/직접 수정) 결과는 저장돼 있어도 다시 열 때는 기본 피드백부터 보여 준다 — 버튼을 누른 뒤에만 diff를 연다
  if(tk&&(tk.tone||tk.toneFor||tk.toneFix||tk.toneItems||tk.toneHl)){clearToneFix(tk);persist(ds)}
  pausePlayer(audio);waReset(audio);audio._nativeBroken=false;
@@ -7173,7 +7196,7 @@ function loadTake(){
  if(curUrl){audio.src=curUrl;try{audio.load&&audio.load()}catch(e){}}else{try{audio.removeAttribute('src');audio.load&&audio.load()}catch(e){}}
  $('#tDur').textContent=fmt(tk.secs||0);$('#tCur').textContent='0:00';setIcon(false);
  waveMount($('#bar'),tk,WAVE_N); // v200: 내 녹음 음파 막대
- $('#tx').value=tk.text||'';stats();
+ $('#tx').value=nlSentences(tk.text||'');stats();
 }
 function fitTx(){const t=$('#tx');if($('#done').hidden)return;t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'}
 function stats(){fitTx();const tk=ds.takes[ti];const t=$('#tx').value;const w=(t.match(/[A-Za-z']+/g)||[]).length;
@@ -7190,7 +7213,7 @@ $('#play').onclick=async()=>{
  if(st==='failed')toast('재생할 수 없어요');
 };
 waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];const d=playerDur(audio);return d>0?d:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
-let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=$('#tx').value;persist(ds)},600)};
+let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=flatText($('#tx').value);persist(ds)},600)};
 function copyAiPrompt(){
  const text=$('#tx').value.trim();
  const p=`나는 영어 스피킹을 연습하는 한국인 직장인이야. 일상회화와 오픽을 준비하고 있어.
@@ -7236,6 +7259,8 @@ let shFromHome=false; // v232: 홈 완료 바 [쉐도잉]으로 바로 열었으
 function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;try{cakeStop()}catch(e){}try{shadowStop(false)}catch(e){}sh.hidden=true;
  if(shFromHome){shFromHome=false;closeDone();renderHome()}}
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
+// v243 (Q-032): 교정 화면에서 홈으로 나가지 않고 바로 쉐도잉으로 — 확정 버튼 바로 아래 보조 진입점
+{const sg=$('#shadowGo');if(sg)sg.onclick=()=>{if(ds)openShadowSheet()}}
 function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;dsGroup=null;if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
 $('#confirmBtn').onclick=confirmCorrection;
@@ -7400,7 +7425,7 @@ const SHADOW_PASS=0.85;
 const SHADOW_FULL=0.70;
 const SHADOW_FULL_STOP=0.75;
 const SHADOW_LOOK=3;
-const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),cursor:0,passed:new Set(),timer:null};
+const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),cursor:0,passed:new Set(),counts:{},timer:null};
 function shadowNorm(w){return String(w||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[^a-z']/g,'').replace(/'/g,'')}
 function shadowStem(w){w=shadowNorm(w);if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';if(w.length>4&&/(es|ed)$/.test(w))return w.replace(/(es|ed)$/,'');if(w.length>3&&/s$/.test(w))return w.slice(0,-1);if(w.length>4&&/ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/d$/.test(w))return w.slice(0,-1);if(w.length>4&&/e$/.test(w))return w.slice(0,-1);return w}
 function shadowEq(a,b){const x=shadowNorm(a),y=shadowNorm(b);if(!x||!y)return false;if(x===y)return true;const sx=shadowStem(x),sy=shadowStem(y);return sx===sy&&sx.length>=3}
@@ -7411,6 +7436,16 @@ function shadowChip(){
  if(!chip)return;
  if(p<1||!n){chip.hidden=true;chip.textContent='';return}
  chip.hidden=false;chip.innerHTML=`따라 말하기 <b>${p}</b>/${n}`;
+}
+// v243 (Q-030): 문장별 반복 완주 횟수 배지 — ✓ 옆(마이크 버튼 모서리)에 ×2·×3… / ×100도 줄바꿈 없이 tabular-nums
+function shadowCountPaint(i){
+ const r=shadowRow(i);if(!r)return;
+ const mb=r.querySelector('.ckmic');if(!mb)return;
+ const n=shadowState.counts[i]||0,pass=shadowState.passed.has(i);
+ let b=mb.querySelector('.ckcnt');
+ if(n>=2){if(!b){b=mk('span','ckcnt');b.setAttribute('aria-hidden','true');mb.append(b)}b.textContent='×'+n}
+ else if(b)b.remove();
+ mb.setAttribute('aria-label',pass?(n>=2?`${i+1}번 문장 다시 따라 말하기 · ${n}회 완주`:`${i+1}번 문장 다시 따라 말하기 · 1회 완주`):`${i+1}번 문장 1초 따라 말하기`);
 }
 function shadowPaint(i){
  const r=shadowRow(i);if(!r)return;
@@ -7423,13 +7458,17 @@ function shadowPaint(i){
 function shadowRatio(){return shadowState.content.length?shadowState.content.filter(k=>shadowState.matched.has(k)).length/shadowState.content.length:0}
 function shadowTotal(){const n=shadowState.tok.length;if(!n)return 0;let c=0;shadowState.matched.forEach(k=>{if(k>=0&&k<n)c++});return c/n}
 function shadowLastHit(){const tok=shadowState.tok;if(!tok.length)return false;const last=tok.length-1;const lc=shadowState.content.length?shadowState.content[shadowState.content.length-1]:last;return shadowState.matched.has(last)||shadowState.matched.has(lc)}
-function shadowCanPass(){return shadowLastHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL}
+// v243 (Q-029): 문장 맨 끝(마지막 단어 100%)까지 실제로 도달했을 때만 완료 — 조기 ✓ 방지
+function shadowEndHit(){const tok=shadowState.tok;return !!tok.length&&shadowState.matched.has(tok.length-1)}
+function shadowCanPass(){return shadowEndHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL}
 function shadowPass(i){
  i=+i;const r=shadowRow(i);if(!r)return false;
  if(shadowState.i===i)shadowStop(false);
  shadowState.passed.add(i);
+ shadowState.counts[i]=(shadowState.counts[i]||0)+1; // v243 (Q-030): 완주할 때마다 횟수 누적 · ✓는 유지
  r.classList.remove('listening');r.classList.add('passed');
- const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.classList.add('passed');mb.setAttribute('aria-pressed','true');mb.setAttribute('aria-label',`${i+1}번 문장 따라 말하기 완료`)}
+ const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.classList.add('passed');mb.setAttribute('aria-pressed','true')}
+ shadowCountPaint(i);
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
  shadowChip();return true;
 }
@@ -7457,9 +7496,10 @@ function shadowHeard(i,heard,reset){
 function shadowStart(i,sim){
  const r=shadowRow(i);if(!r)return;
  shadowStop(false);cakeStop();
- // 이미 통과한 문장을 다시 누르면 새로 따라 말한다
- shadowState.passed.delete(i);shadowChip();
- r.classList.remove('passed');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('passed');mb.setAttribute('aria-pressed','false');mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`)}
+ // v243 (Q-030): 이미 완주한 문장을 다시 눌러도 ✓·횟수 배지는 그대로 두고, 이번 회차 하이라이트만 처음→끝 다시 진행한다
+ const wasPassed=shadowState.passed.has(i);
+ const mb=r.querySelector('.ckmic');
+ r.classList.remove('listening');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed',String(wasPassed))}
  const text=cakeState.rows[i]||'';shadowState.tok=shadowTokens(text);
  let content=shadowState.tok.map((t,k)=>k).filter(k=>!SHADOW_STOP.has(shadowState.tok[k].n)&&shadowState.tok[k].n.length>1);
  if(!content.length)content=shadowState.tok.map((t,k)=>k);
@@ -7496,8 +7536,8 @@ function shadowStop(finalize){
  if(shadowState.rec){const rec=shadowState.rec;shadowState.rec=null;try{rec.onend=null;rec.abort()}catch(e){}try{rec.onresult=null;rec.onerror=null}catch(e){}}
  const sim=shadowState.sim;shadowState.sim=false;shadowState.i=null;
  const r=shadowRow(i);if(!r)return;
- r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed','false')}
- if(finalize&&(sim||(shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL_STOP))){shadowPass(i);return}
+ r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed',String(shadowState.passed.has(i)))}
+ if(finalize&&(sim||(shadowEndHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL_STOP))){shadowPass(i);return}
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
 }
 function shadowTap(i){
@@ -7506,7 +7546,7 @@ function shadowTap(i){
  shadowStart(i,false);
 }
 function shadowReset(){
- shadowState.passed.clear();
+ shadowState.passed.clear();shadowState.counts={};
  try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;shadowState.cursor=0;clearTimeout(shadowState.timer);
  const chip=$('#corrShad');if(chip){chip.hidden=true;chip.textContent=''}
 }
@@ -7693,10 +7733,11 @@ function coach(text,secs,mode,q,segs){
  if(early)r.tips.push(`${modeLabel(mode)} 중 ${fmt(secs)}만 말했어. 끝까지 채우면 말하는 근육이 더 빨리 붙어`);
 
  // 2) 군말
- const fl=fpm<=2?'good':fpm<=5?'ok':'work';
+ // v243 (Q-031): 원어민도 가끔 um/uh를 쓴다 — 과하게 반복돼 흐름이 끊길 때만 가볍게 안내한다
+ const fl=fpm<=3?'good':fpm<=7?'ok':'work';
  r.rows.push(['군말',fill?(spdOk?`um/uh ${fill}번 (분당 ${fpm.toFixed(1)}번)`:`um/uh ${fill}번`):'um/uh 없음',fl]);
- if(fl==='good')r.good.push(fill?`군말이 ${fill}번뿐이라 깔끔하게 들려`:'um/uh 없이 깔끔하게 말했어');
- if(fl==='work')r.tips.push('um/uh가 나오려 할 때 1초 쉬거나 "Let me think", "Well,"으로 바꿔 봐');
+ if(fl==='good')r.good.push(fill?`군말이 ${fill}번 정도로 흐름이 자연스러워`:'흐름이 자연스러워');
+ if(fl==='work')r.tips.push('um/uh가 꽤 자주 들려. 나오려 할 때 1초 쉬거나 "Let me think", "Well,"로 바꿔 봐');
  const rep=low.match(/\b(\w+)(?: \1\b)+/g)||[];
  if(rep.length>=2)r.tips.push(`같은 단어를 바로 반복한 곳이 ${rep.length}군데 있어 (예: "${rep[0]}"). 문장 시작 전에 한 박자 쉬어 봐`);
 
@@ -8494,11 +8535,47 @@ function hlRanges(sent,phrases){
 }
 function hlMark(text){const m=mk('mark','dhl');m.textContent=String(text||'');return m}
 // 컨테이너에 교정본을 인라인 하이라이트와 함께 그린다
-function hlPaint(el,text,phrases){
+// v243 (Q-040): lines=true면 문장 종결부호(. ! ?) 기준으로 한 줄씩 나눠 표시한다 — 데이터는 그대로, 렌더링만
+function sentSpansSmart(text){
+ const s=String(text||'');const out=[];const n=s.length;let start=0;
+ const re=/[.!?]+["'”’)\]]*(?=\s|$)/g;let m;
+ while((m=re.exec(s))){
+  const end=m.index+m[0].length;if(end>=n)break;
+  let k=end;while(k<n&&/\s/.test(s[k]))k++;
+  const before=s.slice(start,m.index);
+  const punct=m[0].replace(/["'”’)\]]+$/,'');
+  const rest=s.slice(k);
+  if(punct==='.'){
+   // Dr. Mr. e.g. i.e. 등 약어 · 소수점(3.5) · 이니셜(J. K.) · 소문자 이어짐은 문장 경계가 아니다
+   if(/(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|vs|etc|Fig|No|Inc|Ltd|Co|approx|e\.g|i\.e|a\.m|p\.m|U\.S|U\.K)$/.test(before))continue;
+   if(/\d$/.test(before)&&/^\d/.test(rest))continue;
+   if(/(?:^|[\s(])[A-Z]$/.test(before))continue;
+   if(/^[a-z]/.test(rest))continue;
+  }
+  const raw=s.slice(start,end),txt=raw.trim();
+  if(txt){const st=start+(raw.length-raw.trimStart().length);out.push({s:st,e:st+txt.length,text:txt})}
+  start=k;re.lastIndex=k;
+ }
+ const raw=s.slice(start),txt=raw.trim();
+ if(txt){const st=start+(raw.length-raw.trimStart().length);out.push({s:st,e:st+txt.length,text:txt})}
+ return out;
+}
+// textarea 표시용: 문장마다 줄바꿈 (저장할 땐 flatText로 다시 공백 한 줄)
+function nlSentences(text){const s=hlFlat(text);if(!s)return '';const sp=sentSpansSmart(s);return sp.length>1?sp.map(x=>x.text).join('\n'):s}
+function flatText(t){return String(t||'').replace(/\s+/g,' ').trim()}
+function appendSentLines(el,text){
+ const s=hlFlat(text);el.textContent='';if(!s)return el;
+ const sp=sentSpansSmart(s);
+ if(sp.length>1){sp.forEach((q,i)=>{const ln=mk('span','tline',q.text);if(i<sp.length-1)ln.append(' ');el.append(ln)})}
+ else el.textContent=s;
+ return el;
+}
+function hlPaint(el,text,phrases,lines){
  const s=hlFlat(text);el.textContent='';if(!s)return 0;
- const rs=hlRanges(s,phrases);let at=0;
- rs.forEach(r=>{if(r.s>at)el.append(document.createTextNode(s.slice(at,r.s)));el.append(hlMark(s.slice(r.s,r.e)));at=r.e});
- if(at<s.length)el.append(document.createTextNode(s.slice(at)));
+ const rs=hlRanges(s,phrases);
+ const paint=(host,from,to)=>{let at=from;rs.forEach(r=>{const a=Math.max(r.s,from),b=Math.min(r.e,to);if(b<=a)return;if(a>at)host.append(document.createTextNode(s.slice(at,a)));host.append(hlMark(s.slice(a,b)));at=b});if(at<to)host.append(document.createTextNode(s.slice(at,to)))};
+ if(lines){const sp=sentSpansSmart(s);if(sp.length>1){sp.forEach((q,i)=>{const ln=mk('span','tline');paint(ln,q.s,q.e);if(i<sp.length-1)ln.append(' ');el.append(ln)});return rs.length}}
+ paint(el,0,s.length);
  return rs.length;
 }
 // ================= v196: 교정본 문장별 잔잔한 한국어 번역 =================
@@ -8949,14 +9026,23 @@ function toneBaseFor(tk,text){
  return correctText(text,tk.segments).plain||'';
 }
 function toneLabel(t){return t==='easy'?'더 쉽게':t==='native'?'더 원어민스럽게':t==='request'?'한줄 요청':'직접 수정'}
+// v243 (Q-035): 바로 고르기 칩은 선택/해제 토글만 하고, '요청'을 눌렀을 때만 고른 칩 + 한줄 입력을 한 번에 1회 요청으로 보낸다
+let tonePick='';
+function tonePickTap(t){tonePick=tonePick===t?'':t;syncTonePick()}
+function syncTonePick(){
+ document.querySelectorAll('#toneRow .tonebtn[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===tonePick)));
+ const hint=$('#toneHint');if(hint)hint.textContent=tonePick?`'${toneLabel(tonePick)}' 골랐어 · 요청을 누르면 한 번에 반영돼`:'칩을 골라 두고 요청을 누르면 한 번에 반영돼';
+ const go=$('#oneReqGo'),inp=$('#oneReq');if(go)go.classList.toggle('armed',!!(tonePick||(inp&&inp.value.trim())));
+}
 // v215: toneLive는 이 화면에서 사용자가 재피드백 버튼을 실제로 눌렀을 때만 true (저장하지 않는 실행 중 상태)
 function clearToneFix(tk){if(!tk)return;delete tk.tone;delete tk.toneFor;delete tk.toneFix;delete tk.toneItems;delete tk.toneHl;delete tk.toneReq;delete tk.toneTr}
 function renderToneRow(tk){
  const row=$('#toneRow');if(!row)return;
  const t=(toneLive&&tk&&tk.tone)||'';
- row.querySelectorAll('.tonebtn[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===t)));
+ row.querySelectorAll('.tonebtn[data-tone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===tonePick)));
  const ed=$('#toneEdit');if(ed)ed.classList.toggle('on',t==='custom');
  const sub=$('#toneEditSub');if(sub)sub.textContent=t==='custom'?'내가 고친 문장을 교정본으로 저장했어 · 눌러서 다시 바꾸기':'외부 문장이나 직접 고친 문장 붙여넣기';
+ syncTonePick();
 }
 // v219: '원본과 달라진 곳 확인' 아코디언을 빼고, 다시 피드백 결과는 교정본 카드 안 한 줄 메모로 보여 준다
 function setCorrNote(text){const n=$('#corrNote');if(!n)return;n.textContent=text||'';n.hidden=!text}
@@ -8966,36 +9052,38 @@ function renderToneFix(tk,text){
  const its=(tk.toneItems||[]).map(x=>({me:x.from,fix:x.to,ko:x.why}));
  const hl=[...new Set((tk.tone==='custom'?(tk.toneHl||[]):its.map(i=>i.fix)).filter(Boolean))];
  if(tk.toneTr)koSrvCache.corr={key:koTrFlat(T),ko:tk.toneTr}; // v224: 한 줄 요청(revise) 응답의 translation을 번역 상자에 바로 반영
- hlPaint(box,T,hl);
+ hlPaint(box,T,hl,true);
  $('#corrLen').textContent=T?`${(T.match(/[A-Za-z']+/g)||[]).length}단어 · ${T.length}자`:'';
  renderCake(T,hl,koTranslations(T,null));
  renderCorrKo(T,null);
- const msg=tk.tone==='custom'?'내가 고친 문장을 교정본으로 저장했어요':tk.tone==='request'?`"${tk.toneReq||'요청'}" 한줄 요청을 반영했어요`:`${toneLabel(tk.tone)}로 다시 말해 봤어요`;
+ const msg=tk.tone==='custom'?'내가 고친 문장을 교정본으로 저장했어':tk.tone==='request'?`"${tk.toneReq||'요청'}" 요청 반영했어`:tk.tone==='easy'?'더 쉽게 바꿔 봤어':tk.tone==='native'?'더 원어민스럽게 바꿔 봤어':`${toneLabel(tk.tone)}로 바꿔 봤어`;
  if(!T){setCorrNote(msg+' · 받아쓰기가 없어서 바꿀 문장이 없어');return}
  if(!its.length){setCorrNote(msg+' · '+(tk.tone==='custom'?'직접 다듬은 그대로가 좋은 문장이야!':'이미 좋은 문장이라 바꿀 곳이 없어'));return}
  setCorrNote(msg+' · '+its.length+'곳');
 }
-function setTone(tone){
+function applyTone(tone){
  if(!ds)return;const tk=ds.takes[ti]||{},text=$('#tx').value;
  const base=toneBaseFor(tk,text);
  if(!base){toast('교정할 문장이 없어');return}
+ tonePick='';
  if(toneLive&&tk.tone===tone){
   clearToneFix(tk);toneLive=false;persist(ds);stats();
   toast('기본 교정본으로 돌아왔어');return;
  }
  const res=tone==='easy'?toneEasy(base):tone==='native'?toneNative(base):null;
  if(!res)return;
- if(aiNorm(res.text)===aiNorm(base)){toast(tone==='easy'?'이미 쉬운 문장이야':'이미 자연스러운 문장이야');return}
+ if(aiNorm(res.text)===aiNorm(base)){toast(tone==='easy'?'이미 쉬운 문장이야':'이미 자연스러운 문장이야');syncTonePick();return}
  clearToneFix(tk);tk.tone=tone;tk.toneFor=text;tk.toneFix=res.text;tk.toneItems=res.changes;
  toneLive=true;persist(ds);stats();
- toast(tone==='easy'?'더 쉽게 다시 말해 봤어':'더 원어민스럽게 다시 말해 봤어');
+ toast(tone==='easy'?'더 쉽게 바꿔 봤어':'더 원어민스럽게 바꿔 봤어');
 }
+const setTone=tone=>applyTone(tone); // 예전 디버그 헬퍼 호환
 function currentFixText(){
  if(!ds)return '';const tk=ds.takes[ti]||{},text=$('#tx').value;
  return (toneLive&&tk.tone&&tk.toneFix)||toneBaseFor(tk,text)||'';
 }
 function openFixEdit(){
- if(!ds)return;const tx=$('#fixEditTx');if(!tx)return;tx.value=currentFixText();
+ if(!ds)return;const tx=$('#fixEditTx');if(!tx)return;tx.value=nlSentences(currentFixText());
  const d=$('#fixEditDlg');if(d&&d.showModal)d.showModal();else if(d)d.setAttribute('open','');
  setTimeout(()=>{try{tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)}catch(e){}},50);
 }
@@ -9015,8 +9103,8 @@ function applyFixEdit(){
  toast('교정본으로 저장했어');
  requestAnimationFrame(()=>{try{$('#fCorr').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
 }
-$('#toneEasy').onclick=()=>setTone('easy');
-$('#toneNative').onclick=()=>setTone('native');
+$('#toneEasy').onclick=()=>tonePickTap('easy');
+$('#toneNative').onclick=()=>tonePickTap('native');
 $('#toneEdit').onclick=openFixEdit;
 // v217: 한줄 요청으로 다시 피드백 — 로컬 코치가 알아듣는 요청은 바로 반영한다
 const ONE_REQ_TOPICS=[
@@ -9039,13 +9127,18 @@ const ONE_REQ_TOPICS=[
 ];
 function oneReqTransform(base,memo){
  const m=String(memo||'').replace(/\s+/g,' ').trim(),low=m.toLowerCase();
- if(/쉽게|쉬운|간단|짧게|초보|simple|easy/.test(low))return toneEasy(base);
- if(/원어민|자연스|친근|캐주얼|말하듯|구어|다정|부드럽|natural|casual|friendly/.test(low))return toneNative(base);
- if(/추가|넣어|더해|언급|add|include/.test(low)){
+ // v243 (Q-035): 칩과 한줄 요청을 묶어 한 번에 보내도 반영되게 조합을 지원한다 (예: '더 원어민스럽게 · 출근 얘기 추가')
+ const easy=/쉽게|쉬운|간단|짧게|초보|simple|easy/.test(low);
+ const native=/원어민|자연스|친근|캐주얼|말하듯|구어|다정|부드럽|natural|casual|friendly/.test(low);
+ let text=base,changes=[];
+ if(easy||native){const r=easy?toneEasy(base):toneNative(base);text=r.text;changes=(r.changes||[]).slice()}
+ const wantsAdd=/추가|넣어|더해|언급|add|include/.test(low);
+ if(wantsAdd){
   const hit=ONE_REQ_TOPICS.find(([re])=>re.test(m));
-  if(hit){const sent=hit[1];return {text:(((base||'').replace(/\s+/g,' ').trim())+' '+sent).trim(),changes:[{from:'요청',to:sent,why:`'${m}' 요청으로 한 문장 더했어`}]}}
-  return null;
+  if(hit){const sent=hit[1];return {text:(((text||'').replace(/\s+/g,' ').trim())+' '+sent).trim(),changes:[...changes,{from:'요청',to:sent,why:`'${m}' 요청으로 한 문장 더했어`}]}}
+  if(!easy&&!native)return null;
  }
+ if(easy||native)return changes.length?{text,changes}:null;
  if(/^[\x00-\x7F]+$/.test(m)&&(m.match(/[A-Za-z']+/g)||[]).length>=2&&!/^(more|less|please|make|can you|could you)\b/i.test(m)){
   const sent=/[.!?]$/.test(m)?m:m+'.';
   return {text:(((base||'').trim())+' '+sent).trim(),changes:[{from:'요청',to:sent,why:`'${m}' 요청으로 한 문장 더했어`}]};
@@ -9055,8 +9148,11 @@ function oneReqTransform(base,memo){
 let oneReqBusy=false;
 async function applyOneReq(){
  if(!ds)return;
- const inp=$('#oneReq');const memo=(inp&&inp.value||'').replace(/\s+/g,' ').trim();
- if(!memo){toast('한줄로 요청을 적어 줘 · 예: 좀 더 친근하게');if(inp)inp.focus();return}
+ const inp=$('#oneReq');const typed=(inp&&inp.value||'').replace(/\s+/g,' ').trim();
+ const pick=tonePick;
+ if(!typed&&!pick){toast('한줄로 요청을 적거나 바로 고르기에서 칩을 골라 줘 · 예: 좀 더 친근하게',3000);if(inp)inp.focus();return}
+ if(!typed&&pick){applyTone(pick);return} // 칩만 골랐으면 그 칩으로 바로 반영
+ const memo=(pick?toneLabel(pick)+' · ':'')+typed; // v243 (Q-035): 고른 칩 + 한줄 요청을 묶어 1회 요청
  const tk=ds.takes[ti]||{},text=$('#tx').value;
  const base=toneBaseFor(tk,text);
  if(!base){toast('교정할 문장이 없어');return}
@@ -9066,7 +9162,7 @@ async function applyOneReq(){
   if(goBtn){goBtn.disabled=true;goBtn.textContent='반영 중'}
   let applied=false;
   try{
-   const tone=/^(easy|native|friendly|polite|default)$/.test(tk.tone||'')?tk.tone:undefined;
+   const tone=(pick==='easy'||pick==='native')?pick:(/^(easy|native|friendly|polite|default)$/.test(tk.tone||'')?tk.tone:undefined);
    const r=await TGAI.coach('revise',{originalText:text,correctedText:base,userRequest:memo,tone});
    const nw=r&&r.corrected?String(r.corrected).trim():'';
    if(nw&&aiNorm(nw)!==aiNorm(base)){
@@ -9077,13 +9173,14 @@ async function applyOneReq(){
     toneLive=true;persist(ds);stats();
     const det=$('#altMore');if(det)det.open=false;
     if(inp)inp.value='';
+    tonePick='';
     toast(`'${memo}' 요청을 반영했어`);
     requestAnimationFrame(()=>{try{$('#fCorr').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
     applied=true;
    }
   }catch(e){}
   oneReqBusy=false;if(goBtn){goBtn.disabled=false;goBtn.textContent=prevTxt||'요청'}
-  if(applied)return;
+  if(applied){syncTonePick();return}
   setCorrNote('');
  }
  const res=oneReqTransform(base,memo);
@@ -9094,11 +9191,13 @@ async function applyOneReq(){
  toneLive=true;persist(ds);stats();
  const det=$('#altMore');if(det)det.open=false;
  if(inp)inp.value='';
+ tonePick='';syncTonePick();
  toast(`'${memo}' 요청을 반영했어`);
  requestAnimationFrame(()=>{try{$('#fCorr').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}});
 }
 $('#oneReqGo').onclick=applyOneReq;
 $('#oneReq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyOneReq()}});
+$('#oneReq').addEventListener('input',()=>syncTonePick());
 $('#fixEditCancel').onclick=()=>closeDlg('fixEditDlg');
 $('#fixEditGo').onclick=applyFixEdit;
 $('#fixEditDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('fixEditDlg')});
@@ -9117,7 +9216,7 @@ function renderFixCore(text){
  const km=koMixParts(text);
  const c=correctText(text,tk.segments);box.textContent='';
  const hl=[];
- c.sents.forEach((z,k)=>{if(k)box.append(' ');z.forEach(y=>{if(y.mark){hl.push(y.t);box.append(hlMark(y.t))}else box.append(document.createTextNode(y.t))})});
+ c.sents.forEach((z,k)=>{const ln=mk('span','tline');z.forEach(y=>{if(y.mark){hl.push(y.t);ln.append(hlMark(y.t))}else ln.append(document.createTextNode(y.t))});if(k<c.sents.length-1)ln.append(' ');box.append(ln)});
  km.forEach(p=>{if(p.en)hl.push(p.en)});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어요. 원본에서 내가 한 말을 적으면 교정본이 나와요.'));
  $('#corrLen').textContent=c.plain?`${(c.plain.match(/[A-Za-z']+/g)||[]).length}단어 · ${c.plain.length}자`:'';
@@ -9128,7 +9227,8 @@ function renderFixCore(text){
  if(!total){
   if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');corHintPaint();return}
   const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);
-  setCorrNote('좋아! 고칠 곳이 없어 · '+((r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이야'));corHintPaint();return}
+  // v243 (Q-031): um/uh 유무로 칭찬하던 문구를 "흐름이 자연스러워"로 완화
+  setCorrNote('좋아! 고칠 곳이 없어 · 흐름이 자연스러워');corHintPaint();return}
  if(km.length&&km.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix($('#tx').value)});
  corHintPaint();
 }
@@ -9139,7 +9239,7 @@ function renderFixAI(A){
  const rest=(A.items||[]).filter(it=>!/[가-힣]/.test(it.me||''));
  const parts=aiKo.length?aiKo.map(it=>({ko:it.me,en:it.fix,ex:'',why:it.ko||KO_MIX_WHY,src:'ai'})):koMixParts(text);
  const hl=[...parts.map(p=>p.en),...rest.map(it=>it.fix)].filter(Boolean);
- hlPaint(box,A.corrected||'',hl);
+ hlPaint(box,A.corrected||'',hl,true);
  $('#corrLen').textContent=`${(A.corrected.match(/[A-Za-z']+/g)||[]).length}단어 · ${A.corrected.length}자`;
  renderCake(A.corrected||'',hl,koTranslations(A.corrected||'',A));
  renderCorrKo(A.corrected||'',A);
@@ -10096,10 +10196,21 @@ const LEVELUP_RULES={
  ]
 };
 // Q-014: 매칭된 자리만 바꿔 넣은 '내 문장' 예문 (문법·문맥이 그대로 맞는다)
-function levelUpSwapExample(text,m,r){
+// v243 (Q-033): 전체 답변 복붙 대신 — 표현이 바뀐 그 1문장만 돌려준다
+function spliceOneSentence(src,full,at,asParts){
+ const spans=sentSpansSmart(src);
+ const sp=spans.find(q=>at>=q.s&&at<q.e)||spans.find(q=>q.e>at)||{s:0,e:src.length};
+ const delta=full.length-src.length;
+ const text=cap1(full.slice(sp.s,sp.e+delta).replace(/\s+/g,' ').replace(/\s+([.,!?])/g,'$1').trim());
+ const relAt=Math.max(0,at-sp.s);
+ return asParts?{text,relAt}:text;
+}
+function levelUpSwapExample(text,m,r,asParts){
+ const src=String(text||'');
  const rep=typeof r.rep==='function'?r.rep(m):(r.rep||r.to);
- const out=(text.slice(0,m.index)+rep+text.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/\s+([.,!?])/g,'$1').trim();
- return cap1(out);
+ const full=src.slice(0,m.index)+rep+src.slice(m.index+m[0].length);
+ const pre=(m[1]&&!/[A-Za-z0-9']/.test(m[1]))?m[1].length:0;
+ return spliceOneSentence(src,full,m.index+pre,asParts);
 }
 function levelUpTips(corr){
  const lp=levelProfile(),tier=lvTier(lp),rules=LEVELUP_RULES[tier]||LEVELUP_RULES.mid,text=String(corr||'');
@@ -10114,7 +10225,8 @@ function levelUpTips(corr){
   const from=r.from||m[0];
   if(taken(from)||taken(r.to))continue;
   used.push([s,e]);
-  out.push({from:from,to:r.to,ko:r.ko,ex:levelUpSwapExample(text,m,r),why:r.why});
+  const exP=levelUpSwapExample(text,m,r,true);
+  out.push({from:from,to:r.to,ko:r.ko,ex:(exP&&exP.text)||'',exAt:(exP&&exP.relAt)||0,why:r.why});
  }
  return out;
 }
@@ -10124,26 +10236,44 @@ function renderLevelUp(text){
  const tk=ds.takes[ti]||{},A=aiOf(tk,text);
  const corr=(A&&A.corrected)?A.corrected:(toneLive&&tk.toneFix?tk.toneFix:((()=>{try{return correctText(text,tk.segments).plain}catch(e){return ''}})()||text));
  const aiUps=A&&Array.isArray(A.upgrades)?A.upgrades:null; // 서버 AI가 업그레이드 표현을 주면 그걸 먼저
- let tips=aiUps&&aiUps.length?aiUps.slice(0,2).map(u=>{const f=u.from||u.me||'',t=u.to||u.fix||u.text||'';let ex=u.ex||'';if(!ex&&f&&t&&corr.toLowerCase().includes(f.toLowerCase())){try{ex=cap1(corr.replace(new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),t))}catch(e){}}return {from:f,to:t,ko:u.ko||'',ex,why:u.why||''}}).filter(x=>x.to):levelUpTips(corr);
+ let tips=aiUps&&aiUps.length?aiUps.slice(0,2).map(u=>{const f=u.from||u.me||'',t=u.to||u.fix||u.text||'';let ex=u.ex||'',exAt=0;if(!ex&&f&&t){try{const at=corr.toLowerCase().indexOf(f.toLowerCase());if(at>=0){const p=spliceOneSentence(corr,corr.slice(0,at)+t+corr.slice(at+f.length),at+1,true);ex=p.text;exAt=p.relAt}}catch(e){}}return {from:f,to:t,ko:u.ko||'',ex,exAt,why:u.why||''}}).filter(x=>x.to):levelUpTips(corr);
  box.textContent='';box.hidden=!tips.length;if(!tips.length)return;
  const lp=levelProfile();
+ // v243 (Q-033): 기본 접힘 — ▸ 한 단계 올려 말하기 · N개 표현, 탭하면 펼치기
+ const det=mk('details','lu-det');
+ const sm=mk('summary','lu-sum');
+ const chev=mk('span','lu-chev');chev.setAttribute('aria-hidden','true');chev.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  const hd=mk('div','lu-head');
- const t=mk('b','lu-t');t.innerHTML='한 단계 올려 말하기 <span class="lu-sub">· 구어체</span>';
- hd.append(t,mk('span','lu-badge',lvTierLabel(lp)));
- box.append(hd,mk('p','lu-lead','방금 말한 문장에 이런 구어체 표현을 써 보면 더 원어민처럼 들려'));
+ const ttl=mk('span','lu-ttl');
+ const t=mk('b','lu-t');t.append('한 단계 올려 말하기',mk('span','lu-cnt',' · '+tips.length+'개 표현'));
+ ttl.append(chev,t);
+ hd.append(ttl,mk('span','lu-badge',lvTierLabel(lp)));
+ sm.append(hd);det.append(sm);
+ const body=mk('div','lu-body');
+ body.append(mk('p','lu-lead','방금 말한 문장에 이런 구어체 표현을 써 보면 더 원어민처럼 들려'));
  tips.forEach(tip=>{
   const row=mk('div','lu-row'),main=mk('div','lu-main');
   const l1=mk('div','lu-swap');l1.append(mk('span','lu-from',tip.from),mk('span','lu-arrow','→'),mk('b','lu-to',tip.to));
   main.append(l1);
   if(tip.ko)main.append(mk('span','lu-ko',tip.ko));
-  if(tip.ex)main.append(mk('p','lu-ex','예 · '+tip.ex));
+  if(tip.ex){
+   // v243 (Q-033 보강): 예문 1문장 안에서 바뀐 구어체 표현을 형광펜으로 강조
+   const p=mk('p','lu-ex');p.append('예 · ');
+   const ex=String(tip.ex),hit=String(tip.to||'').trim();
+   let at=-1;
+   if(hit){const low=ex.toLowerCase(),h=hit.toLowerCase(),guess=+tip.exAt||0;let from=0,idx;while((idx=low.indexOf(h,from))>=0){if(at<0||Math.abs(idx-guess)<Math.abs(at-guess))at=idx;from=idx+h.length}}
+   if(at>=0)p.append(ex.slice(0,at),mk('mark','lu-hl',ex.slice(at,at+hit.length)),ex.slice(at+hit.length));
+   else p.append(ex);
+   main.append(p);
+  }
   if(tip.why)main.append(mk('p','lu-why',tip.why));
   const add=mk('button','lu-add');add.type='button';add.dataset.en=tip.to;
   const paint=()=>{const has=gexBookmarked(tip.to);add.textContent=has?'✓ 당근밭에 심었어':'+ 당근밭에 심기';add.disabled=has;add.classList.toggle('on',has);add.setAttribute('aria-label',tip.to+' 당근밭에 심기')};
   paint();
   add.onclick=()=>{add.disabled=true;gexThen(tryAddExpression({text:tip.to,ko:tip.ko,source:'topic',pos:'',kind:'표현',ex:tip.ex,src:'phrase'}),r=>{paint();if(r&&r.ok)try{renderExprGarden()}catch(e){}})};
-  row.append(main,add);box.append(row);
+  row.append(main,add);body.append(row);
  });
+ det.append(body);box.append(det);
 }
 
 // ================= v241 (Q-011 · Q-016): 더 깊게 말해 볼까? — 4단계(starter/low_mid/mid/high) follow-up 질문 =================
@@ -10173,8 +10303,18 @@ function renderFollowUp(text){
  const box=$('#followUpCard');if(!box)return;
  if(!ds){box.hidden=true;box.textContent='';return}
  const tk=ds.takes[ti]||{},secs=+tk.secs||0;
- const info=followUpQuestion(ds,text,secs);
- box.textContent='';box.hidden=!info;if(!info)return;
+ const used=!!ds.appendUsed; // v243 (Q-039): 이어 말하기는 딱 1번 — 쓴 뒤엔 잠그고 새 답변만 가능
+ const w=(String(text||'').match(/[A-Za-z']+/g)||[]).length;
+ const eligible=ds.kind!=='seereal'&&ds.kind!=='photo'&&w>=WORD_TARGET&&secs>=CERT_SEC;
+ const info=used?null:followUpQuestion(ds,text,secs);
+ box.textContent='';box.hidden=!(info||(used&&eligible));if(!info&&!(used&&eligible))return;
+ if(used){
+  const hd=mk('div','fu-head');hd.append(mk('b','fu-k','더 깊게 말해 볼까?'),mk('span','fu-badge fu-done','이어 말하기 완료 ✓'));
+  box.append(hd,mk('p','fu-sub','이어 말하기는 딱 1번이야 · 새 답변으로 다시 도전해 봐!'));
+  const again=mk('button','fu-go fu-again');again.type='button';again.innerHTML=TGI('mic')+' 다시 말하기';
+  again.setAttribute('aria-label','처음부터 다시 말하기');again.onclick=()=>startRetry();
+  box.append(again);return;
+ }
  // v242 (Q-028): '지금 1:05 · 2분까지' + '다시 도전'이 새 녹음(0:00)으로 시작해 헷갈리던 것을 실제 이어 말하기(Append)로 바꾸고 문구를 동작에 맞게 통일
  const left=Math.max(0,REWARD_2MIN-secs);
  const hd=mk('div','fu-head');hd.append(mk('b','fu-k','더 깊게 말해 볼까?'),mk('span','fu-badge','지난 답 '+fmt(secs)+' · '+fmt(left)+' 더 말하면 2분'));
@@ -10186,6 +10326,7 @@ function renderFollowUp(text){
 }
 function startFollowUpRetry(q){
  if(!ds)return;
+ if(ds.appendUsed){toast('이어 말하기는 딱 1번까지야 · 새 답변으로 다시 도전해 봐!');return} // v243 (Q-039)
  const tk=ds.takes[ti]||{},secs=Math.max(1,Math.min(REWARD_2MIN-1,Math.round(+tk.secs||CERT_SEC)));
  const baseText=String(($('#tx')&&$('#tx').value)||tk.text||'').replace(/\s+/g,' ').trim();
  const hints=retryHints();fx=null;const s=ds;closeDone();
@@ -10683,7 +10824,7 @@ $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
  const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent=`힌트 · ${catEn(cur.c)}: `+h.join('  ·  ')};
 document.querySelectorAll('#shopTabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;renderShop()});
-$('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')finish()};
+$('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')appendEndGate()};
 $('#cancel').onclick=cancel;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&&st.today.date!==todayKey())renderHome()});
 
@@ -12849,6 +12990,36 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v202ShadowSay(text){if(shadowState.rec&&shadowState.rec.onresult)shadowState.rec.onresult({results:[[{transcript:String(text||'')}]]});return this.v202ShadowState()},
   v202ShadowPass(i=0){shadowPass(i);return this.v202ShadowState()},
+  v243ShadowCount(i=0,n=2){i=+i;n=+n;if(n>0){shadowState.passed.add(i);shadowState.counts[i]=n}const r=shadowRow(i);if(r){r.classList.add('passed');const mb=r.querySelector('.ckmic');if(mb){mb.classList.add('passed');mb.setAttribute('aria-pressed','true')}shadowCountPaint(i);shadowChip()}return this.v202ShadowState()},
+  v243ShadowCounts(){return {...shadowState.counts}},
+  // v243 (Q-029·Q-030·Q-032·Q-035) QA 보조
+  v243ShadowSay(i,text,reset){shadowHeard(+i,String(text||''),reset!==false);return this.v243Shadow()},
+  v243ShadowStop(){shadowState.sim=false;if(shadowState.i!=null)shadowStop(true);return this.v243Shadow()},
+  v243ShadowClearTimer(){clearTimeout(shadowState.timer);return true},
+  v243Shadow(){const tok=shadowState.tok;return {i:shadowState.i,sim:shadowState.sim,passed:[...shadowState.passed],counts:{...shadowState.counts},cursor:shadowState.cursor,matched:[...shadowState.matched].sort((a,b)=>a-b),ratio:shadowState.i!=null?Math.round(shadowRatio()*100)/100:null,total:shadowState.i!=null?Math.round(shadowTotal()*100)/100:null,endHit:shadowState.i!=null?shadowEndHit():null,tokN:tok.length,tokLast:tok.length?tok[tok.length-1].w:null,chip:{hidden:$('#corrShad').hidden,txt:$('#corrShad').textContent}}},
+  v243LoopStart(i,rate){const row=shadowRow(i);if(!row)return null;if(rate)cakeState.rate=+rate;const lb=row.querySelector('.ckloop');if(lb.getAttribute('aria-pressed')!=='true')lb.click();
+   if(!this.__loopSpy){this.__loopSpy={calls:0,words:[]};const o=cakeStep;cakeStep=function(k,all,tok){window.tgDebug.__loopSpy.calls++;return o.apply(this,arguments)};const ow=cakeWord;cakeWord=function(el,ci){window.tgDebug.__loopSpy.words.push(ci);return ow.apply(this,arguments)}}
+   this.__loopSpy.calls=0;this.__loopSpy.words=[];row.querySelector('.ckplay').click();return this.__loopSpy},
+  v243LoopStop(i){try{cakeStop()}catch(e){}cakeState.rate=1;if(i!=null){const row=shadowRow(i);const lb=row&&row.querySelector('.ckloop');if(lb&&lb.getAttribute('aria-pressed')==='true')lb.click()}return true},
+  v243LoopSpy(){return this.__loopSpy||null},
+  v243Tone(){return {pick:tonePick,toneLive,corr:$('#corrText').textContent,note:$('#corrNote').textContent,hint:$('#toneHint')?$('#toneHint').textContent:null,armed:$('#oneReqGo')?$('#oneReqGo').classList.contains('armed'):null,toast:$('#toast')&&!$('#toast').hidden?$('#toast').textContent:null,tone:(ds&&ds.takes[ti]&&toneLive)?{tone:ds.takes[ti].tone||null,req:ds.takes[ti].toneReq||null,items:(ds.takes[ti].toneItems||[]).length}:{tone:null,req:null,items:0}}},
+  v243SpyReq(){window.__v243req={coach:0,transform:0,memo:[]};if(window.TGAI&&TGAI.coach&&!TGAI.coach.__v243spy){const oc=TGAI.coach;TGAI.coach=function(){window.__v243req.coach++;return oc.apply(this,arguments)};TGAI.coach.__v243spy=1}const ot=oneReqTransform;oneReqTransform=function(b,m){window.__v243req.transform++;window.__v243req.memo.push(m);return ot.apply(this,arguments)};return true},
+  v243ReqSpy(){return window.__v243req||null},
+  v243PickDay(k){try{pickDay(k,true)}catch(e){}return typeof recSel!=='undefined'?recSel:null},
+  v243DropSession(id){sessions=sessions.filter(x=>x.id!==id);try{renderHome()}catch(e){}return sessions.length},
+  v243AlterOpen(on){const d=$('#altMore');if(d)d.open=on!==false;return !!(d&&d.open)},
+  v243FollowState(){const fu=$('#followUpCard');const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   return {appendUsed:ds?!!ds.appendUsed:null,phase,appendEndOpen,appendDlgHidden:$('#appendEndDlg')?$('#appendEndDlg').hidden:null,appendDlgTxt:$('#appendEndDlg')?t($('#appendEndDlg')):null,
+    follow:fu?{hidden:fu.hidden,txt:t(fu),badge:fu.querySelector('.fu-badge')?t(fu.querySelector('.fu-badge')):null,sub:fu.querySelector('.fu-sub')?t(fu.querySelector('.fu-sub')):null,go:fu.querySelector('.fu-go')?t(fu.querySelector('.fu-go')):null,again:!!fu.querySelector('.fu-again')}:null,
+    cur:cur?{appendRun:!!cur.appendRun,appendUsed:!!cur.appendUsed,base:cur.appendRun?cur.appendRun.baseSecs:null}:null,el:(cur&&cur.appendRun)?appendElapsedNow():null,tEl:Math.round((performance.now()-t0)/1000),clock:$('#tClock')?$('#tClock').textContent:null,overflow:document.documentElement.scrollWidth-innerWidth}},
+  v243ReopenLast(){const s=[...sessions].filter(x=>x.date===todayKey()&&x.takes&&x.takes.length&&x.kind!=='seereal'&&x.kind!=='photo').sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(!s)return null;openDone(s,false);return this.v243FollowState()},
+  v243StartFollow(){try{startFollowUpRetry('Why did that moment stay with you?');return {ok:true,phase,appendRun:!!(cur&&cur.appendRun),appendUsed:!!(cur&&cur.appendUsed)}}catch(e){return {ok:false,err:String(e)}}},
+  v243SetEl(addSec){if(!cur||!cur.appendRun)return null;t0=performance.now()-(((cur.appendRun.baseSecs||0)+Math.max(0,+addSec||0))*1000);return this.v243FollowState()},
+  v243LastMeta(){const s=[...sessions].filter(x=>x.date===todayKey()&&x.takes&&x.takes.length&&x.kind!=='seereal'&&x.kind!=='photo').sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(!s)return null;const tk=s.takes[s.takes.length-1];return {id:s.id,takes:s.takes.length,secs:tk.secs,appendUsed:!!s.appendUsed,base:baseOfSess(s),xp:econ().xp,txt:(tk.text||'').slice(0,90),hasNl:/[\r\n]/.test(tk.text||'')}},
+  v243SentTest(t){return sentSpansSmart(t).map(x=>x.text)},
+  v243Coach(text,secs,mode,q){const r=coach(String(text||''),+secs||65,+mode||60,q||'',[]);return {good:r.good.slice(0,4),fill:r.fill,row:(r.rows||[]).find(x=>x[0]==='군말')||null,tips:(r.tips||[]).filter(x=>/um\/uh/.test(x))}},
+  v243Prep(v){st.ui=st.ui||{};st.ui.prepSec=+v||0;saveSt();return st.ui.prepSec},
+  v243Xp(){return econ().xp},
   v202ShadowStop(i){if(i==null)i=shadowState.i;if(i!=null&&shadowState.i===i)shadowStop(true);return this.v202ShadowState()},
   v202ShadowReset(){shadowReset();document.querySelectorAll('#cakeRows .ckrow.passed').forEach(r=>{r.classList.remove('passed','listening');const m=r.querySelector('.ckmic');if(m){m.classList.remove('passed','listening');m.setAttribute('aria-pressed','false')}});return this.v202ShadowState()},
   v202ShadowState(){
@@ -14175,8 +14346,53 @@ function closeSilModals(){
  const b=$('#wordCutDlg');if(b)b.hidden=true;
  certOpen=false;
  closeMin1();
+ closeAppendEnd();
  hideSilHint();silPause=false;
  const S=$('#session');if(S)S.classList.remove('silpause');
+}
+// v243 (Q-039): 이어 말하기 중 2:00 전에 끝내려 하면 확인 모달 — [계속 말하기](추천) / [그냥 끝내기]
+let appendEndOpen=false,appendPausedEl=0;
+function appendElapsedNow(){return cur&&cur.appendRun?Math.min(REWARD_2MIN,Math.round((performance.now()-t0)/1000)):0}
+function appendEndGate(){
+ if(phase!=='rec')return;
+ if(!cur||!cur.appendRun){finish();return}
+ if(appendElapsedNow()>=REWARD_2MIN-0.5){finish();return}
+ openAppendEndDlg();
+}
+function openAppendEndDlg(){
+ if(phase!=='rec'||appendEndOpen||!cur||!cur.appendRun)return;
+ appendEndOpen=true;appendPausedEl=Math.min(REWARD_2MIN-1,(performance.now()-t0)/1000);
+ hideSilHint();stopTick();
+ phase='pause';
+ try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}
+ silCloseAudio();
+ const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
+ const sub=$('#appendEndSub');if(sub)sub.textContent=`지금 ${fmt(Math.round(appendPausedEl))} · 이어 말하기는 딱 1번이야`;
+ const d=$('#appendEndDlg');if(d)d.hidden=false;
+ const b=$('#appendCont');if(b&&b.blur)b.blur();
+}
+function closeAppendEnd(){
+ const d=$('#appendEndDlg');if(d)d.hidden=true;appendEndOpen=false;
+ const S=$('#session');if(S)S.classList.remove('min1pause');
+}
+function appendResume(){
+ if(!appendEndOpen)return;
+ closeAppendEnd();
+ const S=$('#session');if(S){S.classList.remove('min1pause','silpause');S.classList.add('recording')}
+ phase='rec';
+ try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}
+ try{startSR()}catch(e){}
+ try{if(micLive())stream=mic;startMeter()}catch(e){}
+ silLastWordT=performance.now();hideSilHint();
+ tick(REWARD_2MIN,finish,true,appendPausedEl);
+ toast('2분까지 이어서 말해 보자!',2200);
+}
+function appendQuitNow(){
+ if(!appendEndOpen)return;
+ closeAppendEnd();
+ try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}
+ phase='rec';
+ finish();
 }
 // v200: 1:00 도달 선택 모달 — 자동 종료 대신 [＋1분 더 말하기 🥕1] / [오늘은 여기까지]
 let min1Open=false,min1El=60;
@@ -14276,7 +14492,9 @@ function wordCutQuit(){certFresh=false;closeCertGate();cancel();try{renderHome()
  const c=$('#wordCutRetry');if(c)c.onclick=()=>wordCutRetry();
  const d=$('#wordCutQuit');if(d)d.onclick=()=>wordCutQuit();
  const m1=$('#min1More');if(m1)m1.onclick=()=>min1ResumeMore();
- const m2=$('#min1Done');if(m2)m2.onclick=()=>min1Finish();}
+ const m2=$('#min1Done');if(m2)m2.onclick=()=>min1Finish();
+ const ac=$('#appendCont');if(ac)ac.onclick=()=>appendResume();
+ const aq=$('#appendQuit');if(aq)aq.onclick=()=>appendQuitNow();}
 }
 </script>
 <style>
@@ -17476,10 +17694,10 @@ body:has(#session:not([hidden])) #toast{top:62%;bottom:auto;transform:translate(
 .tonebtn.edit.on{background:#C4F075;color:#111827}
 #done.fb-locked #toneRow{display:none!important}
 @media (max-width:360px){.tonebtn{font-size:11px;padding:0 8px;min-height:34px}}
-.fixedit{width:min(390px,calc(100vw - 24px));background:#F6F6F4}
+.fixedit{width:min(430px,calc(100vw - 12px));background:#F6F6F4}
 .fixedit .vdh b{display:inline-flex;align-items:center;gap:6px}
 .fixedit .vdh .tgi{width:17px;height:17px}
-#fixEditTx{display:block;width:100%;min-height:132px;margin:10px 0 6px;padding:12px 13px;border-radius:14px;border:1px solid #E6E6E2;background:#fff;color:#111827;font:700 16px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.01em;resize:vertical;box-sizing:border-box}
+#fixEditTx{display:block;width:100%;min-height:clamp(240px,42vh,380px);margin:10px 0 6px;padding:14px 14px;border-radius:14px;border:1px solid #E6E6E2;background:#fff;color:#111827;font:500 15px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.005em;resize:vertical;box-sizing:border-box}
 #fixEditTx:focus{outline:none;border-color:#1E54FF;box-shadow:0 0 0 3px rgba(30,78,232,.18)}
 .fixedit-note{margin:0 2px 10px;font-size:11.5px;font-weight:700;color:#6B6456}
 .fixedit .rvbtns{margin-top:6px}
@@ -19051,6 +19269,63 @@ button.gexchip:active{transform:scale(.96)}
 #session .fu-go{font-size:13.5px;padding:0 8px;line-height:1.2;text-align:center}
 @media (max-width:360px){#session .sq.sqmiss{font-size:15.5px;padding:8px 11px 9px}#session .fu-go{font-size:13px}}
 @media (max-height:700px){#session .sq.sqmiss{font-size:15.5px;line-height:1.34;padding:7px 11px 8px}}
+</style>
+<style>
+/* ==========================================================================
+   v243 (2026-12-27, 은진님 IMG_1224~1229 · Q-029 ~ Q-035)
+   Q-029 문장 끝 100% 도달 후에만 ✓ · Q-030 반복 완주 횟수 배지(×2·×3… ×100) ·
+   Q-031 칭찬 문구 완화 · Q-032 쉐도잉 직행 버튼 · Q-033 한 단계 올려 말하기 기본 접힘 + 1문장 ·
+   Q-034 직접 수정·붙여넣기 입력 박스 확장 · Q-035 바로 고르기 칩 토글 + 요청 시 일괄 전송
+   ========================================================================== */
+
+/* ---- Q-029·Q-030: 쉐도잉 ✓ 유지 + 반복 완주 횟수 배지 ---- */
+.ckcnt{position:absolute;top:-6px;right:-4px;display:inline-flex;align-items:center;justify-content:center;height:13px;padding:0 4px;border-radius:999px;background:#111827;color:#C4F075;font:900 8px/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(17,24,39,.18)}
+.ckmic.passed.listening{background:#C4F075;color:#111827;animation:ckmicPulseLime 1.05s ease-in-out infinite}
+@keyframes ckmicPulseLime{0%,100%{box-shadow:0 2px 8px rgba(17,24,39,.08),0 0 0 0 rgba(196,240,117,.75)}50%{box-shadow:0 2px 8px rgba(17,24,39,.08),0 0 0 7px rgba(196,240,117,0)}}
+
+/* ---- Q-032: 교정 화면·기록 상세에서 바로 쉐도잉으로 ---- */
+#done .confirmbar{display:flex;flex-direction:column;gap:8px}
+#done #shadowGo{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;color:#111827;font-size:14.5px;font-weight:900;letter-spacing:-.02em;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+#done #shadowGo .hp{width:19px;height:19px;fill:none;stroke:#1E54FF;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#done #shadowGo:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(17,24,39,.06)}
+.att-shad{color:#1E54FF;border-color:#C9D4FF}
+.att-today .at-shad{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:999px;border:1px solid #C9D4FF;background:#fff;color:#1E54FF;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+.att-today .at-shad .tgi{font-size:15px;color:currentColor}
+.att-today .at-shad:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(17,24,39,.06)}
+
+/* ---- Q-033: 한 단계 올려 말하기 기본 접힘 ---- */
+.card.lvlup{padding:0;overflow:hidden}
+.lvlup .lu-det{display:block}
+.lvlup .lu-sum{display:block;padding:14px 14px 12px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.lvlup .lu-sum::-webkit-details-marker{display:none}
+.lvlup .lu-head{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+.lvlup .lu-ttl{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.lvlup .lu-chev{flex:none;display:inline-flex;width:16px;height:16px;color:#1E54FF;transition:transform .15s}
+.lvlup .lu-chev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lvlup .lu-det[open] .lu-chev{transform:rotate(90deg)}
+.lvlup .lu-t{font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap}
+.lvlup .lu-cnt{color:#1E54FF;font-weight:900}
+.lvlup .lu-body{padding:0 14px 12px}
+
+/* ---- Q-035: 바로 고르기 칩은 토글만, 요청 버튼으로 한 번에 전송 ---- */
+.ftones-hint{flex-basis:100%;margin:1px 2px 0;font-size:11px;font-weight:700;line-height:1.4;color:#6A6A66}
+#oneReqGo.armed{box-shadow:0 0 0 3px rgba(30,84,255,.22),0 2px 8px rgba(17,24,39,.08)}
+
+/* ---- Q-033 보강(IMG_1239): 예문 1문장 안 바뀐 구어체 표현 형광펜 ---- */
+mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* ---- Q-039(IMG_1240): 이어 말하기는 딱 1번 — 완료 잠금 카드 ---- */
+.fu-badge.fu-done{background:#EAF9D2;color:#2f5a12}
+.fu-go.fu-again{background:#fff;color:#1E54FF;border:1px solid #C9D4FF;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+.appendend-card .cmod-t{line-height:1.42}
+
+/* ---- Q-040: 원본·교정본 문장별 한 줄 (데이터는 그대로, 렌더링만) ---- */
+.tline{display:block;margin-bottom:8px}
+.tline:last-child{margin-bottom:0}
+#done #corrText .tline,#done .recap .fix p.corrhl .tline{margin-bottom:8px}
+#done .orig .txwrap .txbg,
+#done .orig textarea#tx{line-height:1.58}
+#revTx{line-height:1.58}
 </style>
 </body>
 </html>
