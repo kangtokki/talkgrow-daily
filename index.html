@@ -995,11 +995,12 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="teq r"><i style="--k:.4"></i><i style="--k:.7"></i><i style="--k:1"></i><i style="--k:.8"></i><i style="--k:.45"></i></div>
   <img class="rstg-bun eva-bun" id="evaBun" src="assets/rabbit/eva-1.webp" alt="" draggable="false">
   <i class="bang l">!</i><i class="bang r">!</i>
-  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><span class="tcap" id="tCap">준비 · 곧 시작해요</span><div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div><b id="tClock">0:10</b></div>
+  <div class="tpill" id="tPill"><span class="tfill" id="tFill" aria-hidden="true"></span><span class="tfill tfill2" id="tFill2" aria-hidden="true"></span><b id="tClock">0:10</b></div>
+  <div class="tcapwrap" id="tCapWrap"><span class="tcap" id="tCap">준비 · 곧 시작해</span><div class="nudge" id="sNudge" hidden role="status">귀 쫑긋! 아직 안 들려, 한 마디만 먼저</div></div>
   <div class="wring" id="wChip" role="img" aria-label="지금 0단어 · 목표 25단어">
    <svg class="wring-svg" viewBox="0 0 48 48" aria-hidden="true"><circle class="wring-trk" cx="24" cy="24" r="18"/><circle class="wring-arc" id="wArc" cx="24" cy="24" r="18"/></svg>
    <b class="wring-num" id="wCur">0</b>
-   <span class="wring-goal" id="wTot">/25</span>
+   <span class="wring-goal" id="wTot">/25단어</span>
    <svg class="wring-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6 9.8 17.8 19.4 7.2"/></svg>
    <span class="wring-plus" id="wPlus"><svg class="wring-dchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 12.6 9.8 17.8 19.4 7.2"/></svg><b class="wring-cnt" id="wCnt">25</b></span>
   </div>
@@ -6320,7 +6321,7 @@ function tick(sec,done,isRec,el0=0){
   if(fl2){const pct2=bonus?Math.max(0,Math.min(1,(el-GOAL)/GOAL)):0;fl2.style.width=(pct2*100).toFixed(2)+'%'}
   const st=(achieved?(bonus?'done bonus':'done'):urgent?'urgent':isRec?'rec':'prep');
   if(st!==lastState){lastState=st;if(pill){pill.classList.toggle('done',achieved);pill.classList.toggle('bonus',bonus);pill.classList.toggle('urgent',urgent)}}
-  const c=!isRec?'준비 · 곧 시작해요':see?'사진 한 장, 최대 30초':achieved?(cur&&cur.appendRun?'지난 답에 이어 말하는 중 · 2분까지':'1분 달성! 최대 2분까지 가능'):'최소 1분 · 최대 2분';
+  const c=!isRec?'준비 · 곧 시작해':see?'사진 한 장, 최대 30초':achieved?(cur&&cur.appendRun?'지난 답에 이어 말하는 중 · 2분까지':'1분 달성! 최대 2분까지 가능'):'최소 1분 · 최대 2분';
   if(c!==lastCap){lastCap=c;if(cap)cap.textContent=c}
   // v222: +1분 더 🥕2 — 1분 종료 10초 전(0:50)에 부드럽게 등장, 2분 연장 후엔 숨김 (질문·자유 주제 동일)
   {const exb=$('#extBtn');if(exb){const want=!!(isRec&&!see&&cur&&cur.kind!=='photo'&&cur.mode===60&&!cur.extended&&!cur.appendRun&&!min1Open&&el>=50);
@@ -7338,7 +7339,7 @@ function renderCake(plain,phrases,kos){
   lb.onclick=()=>{if(cakeState.loop.has(i))cakeState.loop.delete(i);else cakeState.loop.add(i);syncLb()};
   // v202: 1초 쉐도잉 마이크 — 탭하면 이 문장만 기기 안 음성 인식으로 따라 말하기
   const mb=mk('button','ckmic');mb.type='button';mb.dataset.i=i;mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`);mb.setAttribute('aria-pressed','false');mb.title='1초 따라 말하기';
-  mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
+  mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg><svg class="ic-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/></svg>';
   mb.onclick=()=>shadowTap(i);
   // v214: 어려운 문장 당근밭 담기 토글 (문장 텍스트 기준 중복 방지)
   const cb=mk('button','ckcar');cb.type='button';cb.dataset.sent=s;
@@ -7415,7 +7416,7 @@ const SHADOW_PASS=0.85;
 const SHADOW_FULL=0.70;
 const SHADOW_FULL_STOP=0.75;
 const SHADOW_LOOK=3;
-const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),cursor:0,passed:new Set(),counts:{},timer:null};
+const shadowState={i:null,rec:null,sim:false,tok:[],content:[],matched:new Set(),cursor:0,passed:new Set(),counts:{},timer:null,flash:{},heardAny:false};
 function shadowNorm(w){return String(w||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[^a-z']/g,'').replace(/'/g,'')}
 function shadowStem(w){w=shadowNorm(w);if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';if(w.length>4&&/(es|ed)$/.test(w))return w.replace(/(es|ed)$/,'');if(w.length>3&&/s$/.test(w))return w.slice(0,-1);if(w.length>4&&/ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/d$/.test(w))return w.slice(0,-1);if(w.length>4&&/e$/.test(w))return w.slice(0,-1);return w}
 function shadowEq(a,b){const x=shadowNorm(a),y=shadowNorm(b);if(!x||!y)return false;if(x===y)return true;const sx=shadowStem(x),sy=shadowStem(y);return sx===sy&&sx.length>=3}
@@ -7436,6 +7437,22 @@ function shadowCountPaint(i){
  if(pass&&n>0){if(!b){b=mk('span','cknum');b.setAttribute('aria-hidden','true');mb.append(b)}b.textContent=String(n);b.classList.toggle('d1',n<10);b.classList.toggle('d2',n>=10&&n<100);b.classList.toggle('d3',n>=100)}
  else if(b)b.remove();
  mb.setAttribute('aria-label',pass?(n>0?`${i+1}번 문장 다시 따라 말하기 · ${n}회 완주`:`${i+1}번 문장 다시 따라 말하기 · 1회 완주`):`${i+1}번 문장 1초 따라 말하기`);
+}
+// v245 (Q-046): 완주 직후 라임 동그라미 안 ✓ 팝(750ms) → 누적 숫자 / 미완주면 빨간 동그라미 안 X(1000ms) → 이전 상태(마이크·숫자) 복귀
+const SHADOW_OK_MS=750, SHADOW_FAIL_MS=1000;
+function shadowFlashClear(i){
+ const f=shadowState.flash[i];if(f){clearTimeout(f);delete shadowState.flash[i]}
+ const r=shadowRow(i);const mb=r?r.querySelector('.ckmic'):null;
+ if(mb){mb.classList.remove('flashOk','flashFail');mb.removeAttribute('data-flash')}
+}
+function shadowFlashClearAll(){Object.keys(shadowState.flash).forEach(k=>shadowFlashClear(+k))}
+function shadowFlash(i,kind){
+ i=+i;const r=shadowRow(i);if(!r)return;
+ const mb=r.querySelector('.ckmic');if(!mb)return;
+ const prev=shadowState.flash[i];if(prev)clearTimeout(prev);
+ mb.classList.remove('flashOk','flashFail');void mb.offsetWidth; // 같은 행을 빠르게 다시 시도해도 애니메이션이 새로 시작되게
+ mb.classList.add(kind==='ok'?'flashOk':'flashFail');mb.dataset.flash=kind;
+ shadowState.flash[i]=setTimeout(()=>{delete shadowState.flash[i];const rr=shadowRow(i);const mm=rr?rr.querySelector('.ckmic'):null;if(mm){mm.classList.remove('flashOk','flashFail');mm.removeAttribute('data-flash')}},kind==='ok'?SHADOW_OK_MS:SHADOW_FAIL_MS);
 }
 function shadowPaint(i){
  const r=shadowRow(i);if(!r)return;
@@ -7459,6 +7476,7 @@ function shadowPass(i){
  r.classList.remove('listening');r.classList.add('passed');
  const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.classList.add('passed');mb.setAttribute('aria-pressed','true')}
  shadowCountPaint(i);
+ shadowFlash(i,'ok'); // v245 (Q-046): 잠깐 ✓ 팝 → 750ms 뒤 누적 숫자로 전환
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
  shadowChip();return true;
 }
@@ -7469,7 +7487,7 @@ function shadowArmSilence(i){
 function shadowHeard(i,heard,reset){
  if(shadowState.i!==i)return;
  const sp=String(heard||'').split(/[^A-Za-z0-9']+/).filter(Boolean);if(!sp.length)return;
- shadowArmSilence(i);let added=false;
+ shadowState.heardAny=true;shadowArmSilence(i);let added=false;
  // v213: 순서대로 매칭 — 현재 커서에서 앞으로 SHADOW_LOOK(3)토큰 안의 처음 일치하는 하나만 켜고 커서를 전진한다.
  // reset=true(누적 transcript를 처음부터 다시 읽는 SR 콜백)면 커서·매칭을 0부터 다시 계산한다.
  if(reset){shadowState.matched=new Set();shadowState.cursor=0}
@@ -7486,6 +7504,7 @@ function shadowHeard(i,heard,reset){
 function shadowStart(i,sim){
  const r=shadowRow(i);if(!r)return;
  shadowStop(false);cakeStop();
+ shadowFlashClear(i);shadowState.heardAny=false; // v245 (Q-046): 새로 시작하면 이전 ✓/X 표시는 바로 정리
  // v243 (Q-030): 이미 완주한 문장을 다시 눌러도 ✓·횟수 배지는 그대로 두고, 이번 회차 하이라이트만 처음→끝 다시 진행한다
  const wasPassed=shadowState.passed.has(i);
  const mb=r.querySelector('.ckmic');
@@ -7524,10 +7543,12 @@ function shadowStop(finalize){
  const i=shadowState.i;if(i==null)return;
  clearTimeout(shadowState.timer);shadowState.timer=null;
  if(shadowState.rec){const rec=shadowState.rec;shadowState.rec=null;try{rec.onend=null;rec.abort()}catch(e){}try{rec.onresult=null;rec.onerror=null}catch(e){}}
- const sim=shadowState.sim;shadowState.sim=false;shadowState.i=null;
+ const sim=shadowState.sim;shadowState.sim=false;shadowState.i=null;const heardAny=shadowState.heardAny;shadowState.heardAny=false;
  const r=shadowRow(i);if(!r)return;
  r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed',String(shadowState.passed.has(i)))}
  if(finalize&&(sim||(shadowEndHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL_STOP))){shadowPass(i);return}
+ // v245 (Q-046): 말은 시도했으나 끝까지 매칭되지 못해 통과하지 못하면 잠깐 빨간 X (아무 말 없이 바로 취소한 경우는 조용히 원래 상태로)
+ if(finalize&&(heardAny||shadowState.matched.size>0))shadowFlash(i,'fail');
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
 }
 function shadowTap(i){
@@ -7537,7 +7558,7 @@ function shadowTap(i){
 }
 function shadowReset(){
  shadowState.passed.clear();shadowState.counts={};
- try{shadowStop(false)}catch(e){}shadowState.i=null;shadowState.rec=null;shadowState.sim=false;shadowState.cursor=0;clearTimeout(shadowState.timer);
+ try{shadowStop(false)}catch(e){}shadowFlashClearAll();shadowState.heardAny=false;shadowState.i=null;shadowState.rec=null;shadowState.sim=false;shadowState.cursor=0;clearTimeout(shadowState.timer);
  const chip=$('#corrShad');if(chip){chip.hidden=true;chip.textContent=''}
 }
 
@@ -12986,6 +13007,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   v243ShadowSay(i,text,reset){shadowHeard(+i,String(text||''),reset!==false);return this.v243Shadow()},
   v243ShadowStop(){shadowState.sim=false;if(shadowState.i!=null)shadowStop(true);return this.v243Shadow()},
   v243ShadowClearTimer(){clearTimeout(shadowState.timer);return true},
+  v245ShadowFlash(){return {flash:Object.keys(shadowState.flash).map(Number),heardAny:shadowState.heardAny}}, // v245 (Q-046) QA 보조
   v243Shadow(){const tok=shadowState.tok;return {i:shadowState.i,sim:shadowState.sim,passed:[...shadowState.passed],counts:{...shadowState.counts},cursor:shadowState.cursor,matched:[...shadowState.matched].sort((a,b)=>a-b),ratio:shadowState.i!=null?Math.round(shadowRatio()*100)/100:null,total:shadowState.i!=null?Math.round(shadowTotal()*100)/100:null,endHit:shadowState.i!=null?shadowEndHit():null,tokN:tok.length,tokLast:tok.length?tok[tok.length-1].w:null,chip:{hidden:$('#corrShad').hidden,txt:$('#corrShad').textContent}}},
   v243LoopStart(i,rate){const row=shadowRow(i);if(!row)return null;if(rate)cakeState.rate=+rate;const lb=row.querySelector('.ckloop');if(lb.getAttribute('aria-pressed')!=='true')lb.click();
    if(!this.__loopSpy){this.__loopSpy={calls:0,words:[]};const o=cakeStep;cakeStep=function(k,all,tok){window.tgDebug.__loopSpy.calls++;return o.apply(this,arguments)};const ow=cakeWord;cakeWord=function(el,ci){window.tgDebug.__loopSpy.words.push(ci);return ow.apply(this,arguments)}}
@@ -14213,7 +14235,7 @@ function evaSync(el){
  return st;
 }
 // v207: 안내 문구도 WORD_TARGET 하나만 바꾸면 따라오게 — 25단어 인증 컷 문구 초기화 (v208: 링의 "/25"·"25+" 도 같이)
-{const wg=$('#wTot'),wc=$('#wCnt');if(wg)wg.textContent='/'+WORD_TARGET;if(wc)wc.textContent=String(WORD_TARGET);wordChipSync(0)}
+{const wg=$('#wTot'),wc=$('#wCnt');if(wg)wg.textContent='/'+WORD_TARGET+'단어';if(wc)wc.textContent=String(WORD_TARGET);wordChipSync(0)}
 // v238: 2조건(말한 시간 ≥ 1:00 · 말한 단어 ≥ 25) 인증 게이트 — 모달을 열고 있으면 일시정지된 녹음을 이어 말한다
 let certOpen=false,certPausedEl=0,certSnap=null;
 function certTitle(okT,okW){return okW&&!okT?'25단어는 넘었어!<br>1분까지만 더 말해 보자':(okT&&!okW?'거의 다 왔어!<br>'+WORD_TARGET+'단어를 채워야 오늘 인증이 돼':'조금만 더!<br>최소 1분 &amp; '+WORD_TARGET+'단어 채워야 오늘 인증이 돼')}
@@ -19372,6 +19394,68 @@ mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;bord
  #session .sq{font-size:19px;padding:0 6px}
 }
 @media (prefers-reduced-motion:reduce){#session.recording .phase.live,#session .sact .sAbove #silHint.pop{animation:none!important}}
+
+/* ==========================================================================
+   v245 (2026-12-27, 은진님 IMG_1243 · IMG_1244 · 피드백)
+   Q-046 쉐도잉 완주 ✓ 팝(750ms) → 누적 숫자 · 미완주 빨간 X(1000ms) → 이전 상태 복귀
+   Q-047 WARM UP 캡션 '준비 · 곧 시작해' 반말 통일
+   Q-048 Plan your talk.(아이스 블루→화이트) / Talk it out.(라임→민트/화이트) 그라데이션 텍스트 (박스 없음)
+   Q-049 단어 링 안 '/25' → '/25단어'
+   Q-050 타이머 알약에는 시간만 · 캡션·넛지는 알약 바로 아래로
+   ========================================================================== */
+
+/* ---- Q-046: 쉐도잉 완주 ✓ 팝 → 숫자 / 미완주 빨간 X → 이전 상태 복귀 ---- */
+.ckmic .ic-x{display:none;width:15px;height:15px;stroke-width:3.4}
+.ckmic .cknum{animation:cknumIn .26s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes cknumIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.ckmic.flashOk{background:#D9FF6E!important;color:#0F172A!important;border-color:#D9FF6E!important;box-shadow:0 2px 8px rgba(17,24,39,.08),0 0 0 4px rgba(217,255,110,.28)}
+.ckmic.flashOk .ic-mic,.ckmic.flashOk .cknum{display:none!important}
+.ckmic.flashOk .ic-chk{display:block!important;width:18px;height:18px;stroke-width:3.2;animation:ckOkPop .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes ckOkPop{0%{opacity:0;transform:scale(.3) rotate(-14deg)}55%{opacity:1;transform:scale(1.18) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.ckmic.flashFail{background:#EF4444!important;color:#fff!important;border-color:#EF4444!important;animation:ckFailShake .4s ease-out both}
+.ckmic.flashFail .ic-mic,.ckmic.flashFail .ic-chk,.ckmic.flashFail .cknum{display:none!important}
+.ckmic.flashFail .ic-x{display:block!important;width:15px;height:15px;stroke-width:3.4;animation:ckFailX .34s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ckFailShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2.5px)}40%{transform:translateX(2.5px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1.5px)}}
+@keyframes ckFailX{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* ---- Q-048: 키커 그라데이션 텍스트 (알약·박스 없음 · ON AIR 라임 알약은 #phase만) ---- */
+#session .shl,#session.recording .shl{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 4px;border-radius:0;background:linear-gradient(90deg,#A5D8FF 0%,#E7F5FF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;font:800 15px/1 "Unbounded",Pretendard,sans-serif;letter-spacing:-.01em;box-shadow:none;text-shadow:none;white-space:nowrap}
+#session .shl em,#session.recording .shl em{display:inline;font-style:normal;color:transparent!important;-webkit-text-fill-color:transparent;margin-left:5px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+#session.recording .shl{background:linear-gradient(90deg,#D9FF6E 0%,#F4FFE0 100%);-webkit-background-clip:text;background-clip:text}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+ #session .shl,#session .shl em{color:#BFDBFE!important;-webkit-text-fill-color:#BFDBFE!important;background:none!important}
+ #session.recording .shl,#session.recording .shl em{color:#D9FF6E!important;-webkit-text-fill-color:#D9FF6E!important}
+}
+
+/* ---- Q-049: 단어 링 안 '/25' → '/25단어' (링 밖 라벨 없음) ---- */
+#session .wring{gap:0;padding-bottom:2px}
+#session .wring-num{font-size:15px}
+#session .wring-goal{font:800 6.5px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.04em;color:rgba(255,255,255,.84)}
+
+/* ---- Q-050: 타이머 알약 안에는 시간만 · 캡션·넛지는 알약 바로 아래 ---- */
+#session .tpill,#session.thinking .tpill{top:calc(var(--rh) * .879 - 4px);height:54px;padding:0;gap:0;display:flex;align-items:center;justify-content:center}
+#session .tcapwrap{position:absolute;left:50%;top:calc(var(--rh) * .879 - 4px + 54px + 6px);transform:translateX(-50%);width:min(100%,340px);height:16px;display:flex;align-items:center;justify-content:center;gap:6px;z-index:4;pointer-events:none}
+#session .tcapwrap .tcap{position:static;display:flex;align-items:center;justify-content:center;height:16px;line-height:16px;max-width:100%;font:700 12px/16px Pretendard,sans-serif;letter-spacing:-.01em;color:rgba(255,255,255,.88);text-align:center;white-space:nowrap;text-shadow:0 1px 2px rgba(8,22,68,.22)}
+#session .tcapwrap #sNudge{display:inline-flex;align-items:center;justify-content:center;position:static;width:auto!important;max-width:100%;height:18px;min-height:0;margin:0!important;padding:0 8px!important;border:0!important;border-radius:999px!important;background:#111827!important;color:#fff!important;font:800 11px/18px Pretendard,sans-serif!important;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;animation:none!important;text-align:center}
+#session .tcapwrap #sNudge[hidden]{display:none!important}
+#session .tcapwrap:has(#sNudge:not([hidden])) .tcap{display:none}
+#session:has(#sph:not([hidden])) .tcapwrap{top:calc(8px + 60px + 4px)}
+
+/* ---- 반응형: v244 좁은/낮은 화면 값 유지 + v245 보정 ---- */
+@media (max-width:360px){
+ #session .shl,#session.recording .shl{height:26px;font-size:15px;padding:0 2px}
+ #session .sq{font-size:21px;padding:0 6px}
+ #session .wring-num{font-size:13.5px}
+ #session .wring-goal{font-size:6px}
+}
+@media (max-height:700px){
+ #session .shl,#session.recording .shl{height:24px;font-size:15px;padding:0 2px}
+ #session .sq{font-size:19px;padding:0 6px}
+}
+@media (prefers-reduced-motion:reduce){
+ .ckmic .cknum,.ckmic.flashOk .ic-chk,.ckmic.flashFail,.ckmic.flashFail .ic-x{animation:none!important}
+ #session.recording .phase.live,#session .sact .sAbove #silHint.pop{animation:none!important}
+}
 </style>
 </body>
 </html>
