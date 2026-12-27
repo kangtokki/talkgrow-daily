@@ -3734,7 +3734,7 @@ const EVENT_DAYS=15,EVENT_COS={winter:null,spring:null,summer:null,autumn:null};
 function eventNow(k=todayKey()){const m=+k.slice(5,7);for(const ev in EVENTS)if(EVENTS[ev].month===m)return{key:ev,...EVENTS[ev],id:k.slice(0,7)+'-'+ev};return null}
 const eventDays=ev=>[...doneDays()].filter(d=>d.startsWith(ev.id.slice(0,7))).length;
 // 당근 장부. 저장하지 않고 기록에서 매번 계산한다 (기록과 어긋나지 않게)
-// - 하루 기본 1분 +1 / 2분 +2 (옛 3분 180 기록도 2개로 호환), 연속 보너스, 재도전 보너스 +1: 그날 한 번만
+// - 하루 기본 1분 +1 / 2분 +2 (옛 3분 180 기록도 2개로 호환), 연속 보너스: 그날 한 번만 (v250 Q-081: 재도전 보너스 +1 제거)
 // - 방패로 지킨 날은 연속에는 들어가지만 당근은 없다
 function econ(){
  const rec={},dcat={},dtg={},srN={},srArchN={};const liveSr=new Set();
@@ -3742,9 +3742,9 @@ function econ(){
   const cat=s.kind==='seereal'?'seereal':(s.target?'opic':'topic');
   (dcat[s.date]||(dcat[s.date]=[])).push(cat);if(s.target)dtg[s.date]=1;
   if(s.kind==='seereal'){srN[s.date]=(srN[s.date]||0)+1;liveSr.add(s.id)}
-  const r=rec[s.date]||(rec[s.date]={base:1,mode:60,retry:false,q:{},photo:false,ask:false,sr:false});
+  const r=rec[s.date]||(rec[s.date]={base:1,mode:60,q:{},photo:false,ask:false,sr:false});
   if(s.kind!=='seereal'&&s.mode){const bm=baseOfSess(s);if(bm>r.base)r.base=bm;if(s.mode>r.mode)r.mode=s.mode}const ph=s.kind==='photo',sr=s.kind==='seereal';if(sr)r.sr=true;else if(ph)r.photo=true;else r.ask=true;
-  if(s.takes.length>1||(!ph&&!sr&&r.q[s.q]))r.retry=true;if(!ph&&!sr)r.q[s.q]=1});
+  if(!ph&&!sr)r.q[s.q]=1});
  // v162: 만료돼서 지워진 시리얼로그의 당근은 st.srArchive에 남아 영구히 유지된다 — 아직 남아 있는 세션과 겹치지 않게 id로 거른다
  const archSeen=new Set();
  (st.srArchive||[]).forEach(a=>{if(!a)return;const k=a.id||('sr-'+a.date+'-'+a.ts);if(archSeen.has(k)||liveSr.has(a.id))return;archSeen.add(k);
@@ -3759,7 +3759,7 @@ function econ(){
  const parts={},mile={},runAt={},bd={topic:0,seereal:0,opic:0,bonus:0,bl:{}};let xp=0,run=0,prev=null,best=0;
  const add=(d,l,a,cat='bonus')=>{(parts[d]||(parts[d]=[])).push([l,a]);xp+=a;bd[cat]=(bd[cat]||0)+a;if(cat==='bonus')bd.bl[l]=(bd.bl[l]||0)+a}; // v239 (Q-005): 보너스 출처(연속·주간·전원 퀘스트…)별 합계
  days.forEach(d=>{const n=dnum(d);run=prev!==null&&n-prev===1?run+1:1;prev=n;best=Math.max(best,run);runAt[d]=run;
-  if(rec[d]){const c=catOf(d);const rl=rec[d].base>=2?modeAnsLabel(rec[d].mode>=180?180:120):'1분 답변';add(d,(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':rl,rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].retry)add(d,'재도전 보너스',1,c);if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
+  if(rec[d]){const c=catOf(d);const rl=rec[d].base>=2?modeAnsLabel(rec[d].mode>=180?180:120):'1분 답변';add(d,(rec[d].sr&&!rec[d].ask&&!rec[d].photo)?'SeeReal 30초':rl,rec[d].base,c);const b=streakBonus(run);if(b)add(d,'연속 보너스',b,'bonus');if(rec[d].photo&&rec[d].ask)add(d,'질문 + 사진 일기',1,c)}
   if(dtg[d])add(d,'OPIc 표현 미션',1,'opic'); // v209: bd.opic 통 = 추가 콘텐츠(표현 미션 등) — OPIc 외 추가 콘텐츠 보상도 여기에 합산한다
   if(!(run in mile)){mile[run]=d;if(MILE_CARROT[run])add(d,run+'일 연속 달성',MILE_CARROT[run],'bonus')}});
  // v146: SR_FROM부터 SeeReal은 한 장마다 🥕+1 (하루 최대 SR_MAX장). 인증과는 상관없다
@@ -4937,6 +4937,7 @@ function feedCard(x,noSay){
 function mineCard(x,noSay){
  const at=feedAttOf(x)||{s:x.s,tk:x.tk,ti:x.ti||0};
  const s=at.s||x.s,ti=at.ti||0,t=at.tk||feedTkOf(x)||{},card=mk('article','fcard mine');
+ card.dataset.recDate=s.date||''; card.dataset.recKey=x.key||''; // v250 (Q-080): 홈 요약 카드 → 피드에서 내 글로 포커스
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label','내 영어 페이지');av.onclick=()=>openMember('me');
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
  const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
@@ -5487,7 +5488,9 @@ function renderRec(){
  if(tdB)tdB.hidden=!tdone;if(srN)srN.hidden=!tdone;if(srE)srE.hidden=tdone;
  if(tdone)renderTodayDone();
  syncQHead();
- const det=$('#recDay');det.hidden=isT&&!done;if(!det.hidden)dayDetail(det,recSel,false,true);
+ // v250 (Q-080): 홈 달력 아래 컴팩트 요약 카드(#gcalDay)만 남긴다 — 거대한 중복 상세(#recDay)는 홈에서 제거, 완료한 날 #secDay도 숨김
+ const det=$('#recDay');if(det){det.hidden=true;det.textContent=''}
+ const daySec=$('#secDay');if(daySec)daySec.hidden=tdone;
  homeOrder();
  tickLeft();
  renderShqChip();
@@ -5893,6 +5896,24 @@ function openRecGroup(g){
  const a=g.rep||g.latest;
  openDone(a.s,false,null,a.ti,{browse:true,group:g.attempts.length>=2?g:null});
 }
+// v250 (Q-080): 홈 달력 컴팩트 요약 카드 → 피드 탭으로 이동해 그 기록의 내 글 상세(원본|교정본)를 연다. 닫으면 피드 탭으로 복귀
+function openRecFromGarden(g){
+ const a=g.rep||g.latest,s=a&&a.s;if(!s)return;
+ const sr=isSeeReal(s);
+ feedTab=sr?'sr':'quest';feedQ=null;if(sr)st.ui.srPeek=false;
+ feedDay=(!sr&&g.date&&g.date!==todayKey())?g.date:null;
+ feedFocus={date:g.date||s.date||'',ts:Date.now()};
+ doneFromFeed=true;
+ go('feed');
+ // 해시 이동으로 피드 탭이 그려진 뒤, 그 위에 상세 모달을 연다
+ setTimeout(()=>{if(doneFromFeed)openDone(s,false,null,a.ti,{browse:true,group:g.attempts.length>=2?g:null})},70);
+}
+function feedFocusMine(ff){
+ const el=ff&&ff.date?document.querySelector('#feedList .fcard.mine[data-rec-date="'+ff.date+'"]'):null;
+ if(!el)return;
+ try{el.scrollIntoView({behavior:smooth(),block:'center'})}catch(e){}
+ el.classList.add('fhit');setTimeout(()=>el.classList.remove('fhit'),1800);
+}
 function gardenRow(g,plain){
  const s=g.rep.s,k=recKindOf(s),n=g.attempts.length,b=mk('button','grow');b.type='button';
  b.setAttribute('aria-label',`${recDateLabel(g.date)} ${k.t}${k.sub?' · '+k.sub:''} · ${g.question}${n>=2?' · '+n+'회 시도':''} 기록 보기`);
@@ -5905,7 +5926,7 @@ function gardenRow(g,plain){
  main.append(meta,mk('span','gq',g.question),mk('span','gp',g.preview||'녹음만 있어'));
  const ar=mk('span','gar');ar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
  b.append(main,ar);
- b.onclick=()=>openRecGroup(g);
+ b.onclick=()=>openRecFromGarden(g);
  return b;
 }
 function gardenPick(k){if(k>todayKey())return;gsel=k;renderGardenCal();renderGardenDay()}
@@ -7057,7 +7078,7 @@ function renderCorrKo(text,ai){
  el.classList.toggle('empty',!ko);el.classList.remove('loading');
 }
 // ================= v219: #done 날짜 이동(< >) · 기록 둘러보기 모드 =================
-let doneBrowse=false;
+let doneBrowse=false,doneFromFeed=false,feedFocus=null; // v250 (Q-080): doneFromFeed = 피드 탭에서 연 내 글 상세
 let doneRecent=false,doneBefore=null; // v247 (Q-068): 방금 말한 직후의 핵심 흐름 · 완료 보상 계산용
 let dsGroup=null; // v237: 같은 날짜·같은 주제의 시도 묶음 — 상세 화면 상단 회차 전환 칩(#doneGrp)
 const recDatesAsc=()=>[...new Set(sessions.filter(s=>s&&s.date&&(s.takes||[]).length).map(s=>s.date))].sort();
@@ -7075,7 +7096,7 @@ function paintConfirmBtn(){
  const home=doneBrowse&&conf;
  b.classList.toggle('confirmed',conf&&!doneBrowse);
  b.classList.toggle('tohome',home);
- b.innerHTML=home?'홈으로':`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본':'확정하고 저장'}`;
+ b.innerHTML=home?(doneFromFeed?'피드로':'홈으로'):`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본':'확정하고 저장'}`; // v250 (Q-080): 피드에서 연 상세는 '피드로'
 }
 function doneStepTo(k){const s=k&&recMainOn(k);if(!s)return;openDone(s,false,null,null,{browse:true})}
 function setDoneStep(step){
@@ -7386,10 +7407,12 @@ function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
 // v243 (Q-032): 교정 화면에서 홈으로 나가지 않고 바로 쉐도잉으로 — 확정 버튼 바로 아래 보조 진입점
 {const sg=$('#shadowGo');if(sg)sg.onclick=()=>{if(ds)openShadowSheet()}}
-function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig','is-complete');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig','is-complete');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}
+ // v250 (Q-080): 피드에서 연 상세면 닫을 때 피드 탭의 내 글로 스크롤·포커스
+ if(doneFromFeed){doneFromFeed=false;const ff=feedFocus;feedFocus=null;if(tab==='feed'&&ff)setTimeout(()=>feedFocusMine(ff),90)}}
 $('#doneClose').onclick=closeDone;
 // v249 (Q-077): 상세(둘러보기)에서 확정된 기록은 [홈으로]로 닫기 · 그 밖에는 확정하고 저장
-$('#confirmBtn').onclick=()=>{if(doneBrowse&&ds&&ds.confirmedAt){closeDone();renderHome();return}confirmCorrection()};
+$('#confirmBtn').onclick=()=>{if(doneBrowse&&ds&&ds.confirmedAt){const ff=doneFromFeed;closeDone();if(!ff)renderHome();return}confirmCorrection()};
 // v249 (Q-077): 완료 화면의 '교정본 다시 보기' → 날짜·질문·재생기·탭이 있는 지난 기록 상세로 자연스럽게 전환
 $('#doneAgainEdit').onclick=()=>{if(!ds)return;doneBrowse=true;doneRecent=false;$('#done').classList.remove('is-recent');setDoneStep('confirm')};
 $('#doneFinish').onclick=()=>{closeDone();renderHome()};
@@ -10788,12 +10811,16 @@ function dictFind(q){
  q=q.toLowerCase().trim();if(!q)return[];
  const sc=w=>{const en=w.en.toLowerCase(),ko=w.ko.toLowerCase();if(en===q)return 0;if(en.startsWith(q))return 1;if(new RegExp('\\b'+esc(q)).test(en))return 2;if(ko.includes(q))return 3;if(en.includes(q)||(w.ex||'').toLowerCase().includes(q))return 4;return 9};
  return dictAll().map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}
-const webDict={},koDict={};
+const webDict={},koDict={},mmCache={},koExtMem={};let koExtLSok=false;
+// v250 (Q-079): 무료 한→영·영→한 번역(MyMemory) + 영영사전(dictionaryapi.dev) — AI 토큰 0원 · 3초 타임아웃 · 캐시
+const DICT_TMO=3000,DICT_KO_KEY='tgdaily-dict-ko-v1';
+const DICT_POS_KO={noun:'명사',verb:'동사',adjective:'형용사',adverb:'부사',interjection:'감탄사',preposition:'전치사',pronoun:'대명사',conjunction:'접속사',determiner:'한정사'};
+const fetchT=(url,ms)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||DICT_TMO);return fetch(url,{signal:ac.signal}).finally(()=>clearTimeout(tm))};
 // v185 한국어 뜻: 한국어 위키낱말사전(ko.wiktionary, 무료·키 없음). 없으면 원형(-ed/-ing/-s)으로 한 번 더
 const wikiClean=t=>String(t).replace(/<ref[\s\S]*?(<\/ref>|\/>)/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/'{2,3}/g,'').replace(/〔[^〕]*〕/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 const lemmas=w=>{const a=[w];if(/ies$/.test(w))a.push(w.replace(/ies$/,'y'));if(/ied$/.test(w))a.push(w.replace(/ied$/,'y'));if(/ed$/.test(w)){a.push(w.slice(0,-2),w.slice(0,-1));if(/(.)\1ed$/.test(w))a.push(w.slice(0,-3))}if(/ing$/.test(w)){a.push(w.slice(0,-3),w.slice(0,-3)+'e')}if(/es$/.test(w))a.push(w.slice(0,-2));if(/s$/.test(w)&&!/ss$/.test(w))a.push(w.slice(0,-1));return[...new Set(a)].filter(x=>x.length>1)};
 async function koWiki1(w){
- const r=await fetch('https://ko.wiktionary.org/w/api.php?action=parse&format=json&origin=*&redirects=1&prop=wikitext&page='+encodeURIComponent(w));
+ const r=await fetchT('https://ko.wiktionary.org/w/api.php?action=parse&format=json&origin=*&redirects=1&prop=wikitext&page='+encodeURIComponent(w));
  const j=await r.json();const tx=j&&j.parse&&j.parse.wikitext&&j.parse.wikitext['*'];if(!tx)return null;
  const i=tx.search(/==\s*영어\s*==/);if(i<0)return null;
  let sec=tx.slice(i).split('\n').slice(1);const end=sec.findIndex(l=>/^==[^=].*[^=]==\s*$/.test(l.trim()));if(end>=0)sec=sec.slice(0,end);
@@ -10806,40 +10833,95 @@ async function koLookup(word){
  if(koDict[word]!==undefined)return koDict[word];
  try{for(const w of lemmas(word)){const r=await koWiki1(w);if(r)return koDict[word]=r}return koDict[word]=null}catch(e){return koDict[word]=undefined}}
 
+// v250 (Q-079): 영영사전 예문이 없는 단어는 영어 위키낱말사전 사용례({{ux|en|…}}) 한 줄로 보완
+async function enWikiEx(w){
+ try{const r=await fetchT('https://en.wiktionary.org/w/api.php?action=parse&format=json&origin=*&redirects=1&prop=wikitext&page='+encodeURIComponent(w));
+  if(!r.ok)return '';const j=await r.json(),tx=(j&&j.parse&&j.parse.wikitext&&j.parse.wikitext['*'])||'';
+  const re=/\{\{ux\|en\|([^}|]+)/g;let m;
+  while((m=re.exec(tx))){const c=m[1].replace(/'''|''/g,'').replace(/\{\{[^}]*\}\}/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/\s+/g,' ').trim();
+   if(c.split(' ').length>=3&&c.length<=140)return c}
+  return '';
+ }catch(e){return ''}
+}
 async function webLookup(word){
  if(webDict[word]!==undefined)return webDict[word];
- try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
+ try{const r=await fetchT('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
   if(!r.ok){return webDict[word]=null}
   const j=await r.json(),e=j&&j[0];if(!e)return webDict[word]=null;
   const audio=((e.phonetics||[]).find(p=>p.audio&&/-us\./.test(p.audio))||(e.phonetics||[]).find(p=>p.audio)||{}).audio||'';
   const m=(e.meanings||[])[0]||{},d=(m.definitions||[])[0]||{};
   const ex=((e.meanings||[]).flatMap(x=>x.definitions||[]).find(x=>x.example)||{}).example||'';
-  return webDict[word]={en:e.word||word,phon:e.phonetic||((e.phonetics||[]).find(p=>p.text)||{}).text||'',audio:audio&&audio.startsWith('//')?'https:'+audio:audio,pos:m.partOfSpeech||'',def:d.definition||'',ex}
+  const out={en:e.word||word,phon:e.phonetic||((e.phonetics||[]).find(p=>p.text)||{}).text||'',audio:audio&&audio.startsWith('//')?'https:'+audio:audio,pos:m.partOfSpeech||'',def:d.definition||'',ex};
+  if(!out.ex&&out.en&&!/\s/.test(out.en))out.ex=await enWikiEx(out.en);
+  return webDict[word]=out
  }catch(err){return webDict[word]=undefined}}
 let dictTok=0;
+async function mmTrans(text,from,to){
+ const k=from+'>'+to+'|'+text;if(mmCache[k])return mmCache[k];
+ try{const r=await fetchT('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(from+'|'+to));
+  if(!r.ok)return null;const j=await r.json();
+  const tx=j&&j.responseData?String(j.responseData.translatedText||'').trim():'';
+  if(!tx||+j.responseStatus!==200||j.quotaFinished)return null;
+  return mmCache[k]={text:tx,alts:(j.matches||[]).map(m=>String(m.translation||'').trim()).filter(Boolean)};
+ }catch(e){return null}
+}
+const koExtLoad=()=>{if(!koExtLSok){koExtLSok=true;try{const o=JSON.parse(localStorage.getItem(DICT_KO_KEY)||'{}')||{};Object.keys(o).forEach(k=>{if(!koExtMem[k])koExtMem[k]=o[k]})}catch(e){}}return koExtMem};
+function koExtSave(){try{const out={};Object.keys(koExtMem).sort((a,b)=>(koExtMem[b].ts||0)-(koExtMem[a].ts||0)).slice(0,60).forEach(k=>out[k]=koExtMem[k]);localStorage.setItem(DICT_KO_KEY,JSON.stringify(out))}catch(e){}}
+const mmWord=t=>String(t||'').toLowerCase().replace(/[“”‘’"'.,!?()[\]{}]/g,' ').replace(/\s+/g,' ').trim();
+// v250 (Q-079): 한글 일반 단어 → 무료 한→영 → 영영사전(발음·품사·뜻·예문). 같은 단어는 캐시로 즉시 응답
+async function koExtLookup(q,skip){
+ const ca=koExtLoad();if(ca[q]&&!skip.has(String(ca[q].en||'').toLowerCase()))return ca[q];
+ const mm=await mmTrans(q,'ko','en');if(!mm)return null;
+ const seen=[];[mm.text,...(mm.alts||[])].forEach(t=>{const w=mmWord(t);if(/^[a-z][a-z' -]{1,28}$/.test(w)&&!seen.includes(w))seen.push(w)});
+ seen.sort((a,b)=>(a.includes(' ')-b.includes(' '))||(a.length-b.length));
+ const tried=[];
+ for(const cand of seen.slice(0,5)){
+  const forms=cand.includes(' ')?[cand]:[cand,...lemmas(cand)];
+  for(const f of forms){
+   if(tried.includes(f)||skip.has(f))continue;tried.push(f);if(tried.length>8)break;
+   const r=await webLookup(f);
+   if(r&&r.def){const out={en:r.en||f,ko:q,ex:r.ex||'',pos:r.pos||'',def:r.def||'',phon:r.phon||'',ts:Date.now()};koExtMem[q]=out;koExtSave();return out}
+  }
+ }
+ return null;
+}
 function renderDict(q){
  const box=$('#wDict');box.textContent='';box.hidden=!q;if(!q)return;
  if(!dictReady){box.append(mk('p','cfnone','사전 펼치는 중…'));dictLoad().then(()=>{if($('#wSearch').value.trim()===q)renderDict(q)});return}
+ const tok=++dictTok;
  const hits=dictFind(q);
- box.append(mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#111827" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b><small>'+(hits.length?hits.length+'개 찾았어':'')+'</small>'));
+ const hd=mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#111827" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b>');
+ const cnt=mk('small',null,hits.length?hits.length+'개 찾았어':'');hd.append(cnt);box.append(hd);
  hits.forEach(w=>box.append(dictRow(w,{after:()=>renderWords(true)}))); // v249 (Q-072): 슬림 리스트 + 아코디언
  const ql=q.toLowerCase().trim().replace(/\s+/g,' ');
+ const failMsg='"'+q+'"는 사전에서 못 찾았어. 다른 표현으로 다시 찾아봐';
+ // v250 (Q-079): 2순위 — 한글 일반 단어(내장 결과 2개 미만)는 무료 한→영 + 영영사전으로 확장
+ if(/[가-힣]/.test(ql)){
+  if(hits.length>=2)return;
+  const wb=mk('div','koext');wb.append(mk('p','cfnone','무료 사전에서 "'+q+'" 더 찾는 중…'));box.append(wb);
+  koExtLookup(ql,new Set(hits.map(h=>h.en.toLowerCase()))).then(r=>{
+   if(tok!==dictTok)return;wb.textContent='';
+   if(!r){if(!hits.length)wb.append(mk('p','cfnone',failMsg));else wb.remove();return}
+   const w={id:phId({en:r.en}),en:r.en,ko:r.ko||q,ex:r.ex||'',pos:r.pos||'',kind:'영영',src:'web',phon:r.phon||'',def:r.def||''};
+   wb.append(dictRow(w,{after:()=>renderWords(true)}));cnt.textContent=(hits.length+1)+'개 찾았어';
+  }).catch(()=>{if(tok!==dictTok)return;wb.textContent='';if(!hits.length)wb.append(mk('p','cfnone',failMsg))});
+  return;
+ }
  const one=/^[a-z][a-z' -]{1,40}$/i.test(ql)&&ql.split(' ').length<=3&&!hits.some(h=>h.en.toLowerCase()===ql);
- if(!one){if(!hits.length)box.append(mk('p','cfnone',/[가-힣]/.test(q)?'한국어로는 앱 사전에서만 찾아. 영어로 치면 큰 사전에서 더 찾아 줘':'사전에 없는 표현이야. 철자를 확인해 봐'));return}
- const wb=mk('div','card pcard cfweb');wb.append(mk('p','cfnone','큰 사전에서 "'+q+'" 찾는 중…'));box.append(wb);
- const tok=++dictTok;
- Promise.all([koLookup(ql),ql.includes(' ')?Promise.resolve(null):webLookup(ql)]).then(([k,r])=>{
+ if(!one){if(!hits.length)box.append(mk('p','cfnone','사전에 없는 표현이야. 철자를 확인해 봐'));return}
+ const wb=mk('div','koext');wb.append(mk('p','cfnone','큰 사전에서 "'+q+'" 찾는 중…'));box.append(wb);
+ Promise.all([koLookup(ql),ql.includes(' ')?Promise.resolve(null):webLookup(ql),ql.includes(' ')?Promise.resolve(null):mmTrans(ql,'en','ko')]).then(([k,r,mm])=>{
   if(tok!==dictTok)return;wb.textContent='';
   if(k===undefined&&r===undefined){wb.append(mk('p','cfnone','인터넷 연결을 확인해 줘'));return}
   if(!k&&!r){wb.append(mk('p','cfnone','"'+q+'"는 큰 사전에도 없어. 철자를 확인해 봐'));return}
-  const en=(r&&r.en)||ql,ko=k?k.ko.join(' · '):(r?r.def.slice(0,90):'');
+  const en=(r&&r.en)||ql;
+  const mmKo=(mm&&mm.text&&/[가-힣]/.test(mm.text)&&mm.text.length<=24)?mm.text.replace(/\s+/g,' ').trim():'';
+  const ko=mmKo||(k&&k.ko&&k.ko.length?k.ko.join(' · '):'')||(r?r.def.slice(0,90):'');
   const ex=(r&&r.ex)||(k&&k.ex?k.ex.replace(/\s[가-힣].*$/,''):'');
-  const w={id:phId({en}),en,ko,ex,pos:'',kind:k?'':'영영',src:'web'};
-  const card=wordCard(w,{dict:true,web:Object.assign({},r||{},{pos:(k&&k.pos)||(r&&r.pos)||''}),after:()=>renderWords(true)});
-  if(k&&r&&r.def)card.querySelector('.pko').after(mk('p','cfendef',r.def));
-  card.append(mk('p','cfsrc',(k?'한국어 위키낱말사전':'')+(k&&r?' · ':'')+(r?'Free Dictionary':'')));
-  wb.replaceWith(card);
- })}
+  const w={id:phId({en}),en,ko,ex,pos:(r&&r.pos)||(k&&k.pos)||'',kind:k?'':'영영',src:'web',phon:(r&&r.phon)||'',def:(r&&r.def)||''};
+  wb.append(dictRow(w,{after:()=>renderWords(true)}));cnt.textContent=(hits.length+1)+'개 찾았어';
+ }).catch(()=>{if(tok!==dictTok)return;wb.textContent='';wb.append(mk('p','cfnone','인터넷 연결을 확인해 줘'))});
+}
 // v249 (Q-072): 말하기 사전 검색 결과 — 기본은 한 줄 슬림 리스트(표현 · 뜻 + 듣기 · ▾), 행을 탭하면 예문 + 써보기·저장·메모 아코디언
 function dictRow(w,opts={}){
  const id=w.id||phId(w),row=mk('div','dacc');row.dataset.id=id;
@@ -10851,6 +10933,8 @@ function dictRow(w,opts={}){
  const cv=mk('span','drowcv','▾');cv.setAttribute('aria-hidden','true');
  r.append(sp,cv);hd.append(tx,r);
  const body=mk('div','drowb');body.hidden=true;
+ if(w.src==='web'&&(w.def||w.phon||w.pos)){const meta=mk('p','dmeta'),bits=[];if(w.pos)bits.push(DICT_POS_KO[w.pos]||w.pos);if(w.phon)bits.push(w.phon);
+  if(bits.length)meta.append(mk('span','dmetah',bits.join(' · ')));if(w.def)meta.append(mk('span','ddef',w.def));body.append(meta)}
  if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.type='button';say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));body.append(ex)}
  const acts=mk('div','dract');
  const spk=mk('button','dact spk');spk.type='button';spk.innerHTML=TGI('mic')+' 써보기';spk.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');spk.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');
@@ -20369,6 +20453,14 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #wDict .dacc-memo{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#F6F6F4;font-size:12.5px;font-weight:600;line-height:1.45;color:#3F3A31;word-break:keep-all}
 #wDict .dacc-memo[hidden]{display:none!important}
 #wDict .drowb .wmedit{margin-top:8px}
+/* v250 (Q-079): 무료 한→영 확장 결과 — 뜻·발음 메타 + 구분 여백 */
+#wDict .koext .cfnone{margin:8px 4px}
+#wDict .dmeta{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F6F6F4;display:flex;flex-direction:column;gap:3px}
+#wDict .dmetah{font-size:11.5px;font-weight:800;color:#1E54FF;letter-spacing:-.01em}
+#wDict .ddef{font-size:12.5px;font-weight:600;line-height:1.45;color:#3F3A31;word-break:keep-all}
+#wDict .dmeta+.pex{margin-top:8px}
+/* ---- v250 Q-080: 홈 달력 요약 카드 → 피드 내 글 상세 (닫으면 내 카드로 포커스) ---- */
+#feedList .fcard.fhit{box-shadow:0 0 0 2px #1E54FF,0 8px 22px rgba(30,84,255,.16)}
 </style>
 </body>
 </html>

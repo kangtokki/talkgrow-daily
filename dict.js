@@ -1,5 +1,6 @@
 // 당근밭 말하기 사전 (v184) — 직장인 회화·오픽에서 실제로 말하는 단어와 표현.
 // 한 줄: 영어|한국어 뜻|예문. 검색은 영어·한국어 둘 다. 여기에 없는 영어 단어는 앱이 무료 영영사전(dictionaryapi.dev)에서 찾는다.
+// v250 (Q-079): 직장·일상 한글 키워드 24개를 끝에 보강(칭찬·조율·집중·일정·면접 등) — API 장애 때도 바로 나오게.
 // 새 표현은 끝에 붙인다(순서는 상관없지만 중복은 피한다).
 window.TG_DICT = `
 look forward to|~을 기대하다|I'm really looking forward to the weekend.
@@ -303,4 +304,28 @@ speak up|크게 말하다; 의견을 말하다|Don't be shy. Just speak up.
 in English|영어로|It's hard to explain in English.
 it's on the tip of my tongue|혀끝에서 맴돌아|The word is on the tip of my tongue.
 how do you say|~를 어떻게 말해요|How do you say this in English?
+schedule|일정|My schedule is pretty tight this week.
+reschedule|일정을 바꾸다|Can we reschedule the meeting to Thursday?
+report|보고하다|I need to report the results to my manager.
+interview|면접|I have a job interview tomorrow.
+decline|정중히 거절하다|I had to decline the invitation.
+favor|부탁|Can I ask you a favor?
+compliment|칭찬(하다)|She gave me a nice compliment on my presentation.
+praise|칭찬하다|My boss rarely praises anyone.
+apologize|사과하다|I want to apologize for being late.
+apology|사과|He accepted my apology.
+coordinate|조율하다|I had to coordinate the schedule with the design team.
+align|조율하다, 맞추다|Let's align on the details before the meeting.
+focus on|~에 집중하다|I need to focus on my presentation today.
+concentrate|집중하다|I can't concentrate when it's noisy.
+approve|승인하다|My manager approved the plan.
+request|요청(하다)|I sent a request to the IT team.
+notice|공지, 안내|Did you see the notice about the new schedule?
+teamwork|팀워크|Teamwork makes everything easier.
+leave early|일찍 퇴근하다|Can I leave early today?
+hand over|인수인계하다|I'll hand over the project to you next week.
+first impression|첫인상|First impressions matter.
+suggestion|제안|Do you have any suggestions for the new menu?
+recommend|추천하다|Can you recommend a good restaurant nearby?
+encourage|격려하다|My coworkers always encourage me.
 `;

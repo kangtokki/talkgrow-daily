@@ -23,8 +23,8 @@ self.addEventListener('fetch', e => {
   if (/huggingface\.co$|hf\.co$/.test(u.hostname) || /\.onnx$/.test(u.pathname)) return;
   // AI 교정 서버(Supabase) 요청은 캐시하지 않는다 (수정 요청 06 3.4)
   if (/\.supabase\.(co|in)$/.test(u.hostname)) return;
-  // v185 사전 조회(위키낱말사전·영영사전)는 캐시하지 않는다
-  if (/wiktionary\.org$|dictionaryapi\.dev$/.test(u.hostname)) return;
+  // v185 사전 조회(위키낱말사전·영영사전)는 캐시하지 않는다 · v250 (Q-079) 무료 번역(MyMemory)도 제외
+  if (/wiktionary\.org$|dictionaryapi\.dev$|mymemory\.translated\.net$/.test(u.hostname)) return;
   if (u.origin === location.origin && u.pathname.includes('/assets/voice/') && u.pathname.endsWith('.mp3')) { e.respondWith(voiceResp(e.request)); return; }
   // v138: HTML 문서는 브라우저 HTTP 캐시를 건너뛰고 항상 네트워크에서 새 버전을 받아요. 오프라인이면 캐시로 폴백
   const nav = u.origin === location.origin && (e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html'));
