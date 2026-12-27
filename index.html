@@ -759,8 +759,9 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
       <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
      </div>
     </div>
-    <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
    </div>
+   <!-- v254 (Q-087): 작물 팝업은 밭 위에 띄우지 않고 밭 바로 아래 인라인 카드로 — 밭·누른 작물과 0px 겹침 -->
+   <div class="gexpop" id="gexPop" role="dialog" aria-label="표현 정보" hidden></div>
 
    <button class="gexpouchrow" id="gexPouchRow" type="button" hidden><span class="gexpouchic" aria-hidden="true">🌱</span><span class="gexpouchTx" id="gexPouchRowTx">씨앗 주머니 0개 · 빈 칸이 생기면 자동으로 심어</span><em aria-hidden="true">›</em></button>
   </section>
@@ -785,8 +786,17 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div id="savedSentList"></div>
   </section>
   <div class="wlinks">
-   <button class="gexdexbtn" id="gexDexBtn" type="button"><span>내 마스터 도감</span><b class="gdexn"><i id="gexDexN">0</i></b><em aria-hidden="true">›</em></button>
-   <button class="gexdexbtn" id="wReport" type="button"><span>주간 내 문장 리포트</span><b></b><em aria-hidden="true">›</em></button>
+   <div class="wacc" id="wAccDex">
+    <button class="gexdexbtn" id="gexDexBtn" type="button" aria-expanded="false" aria-controls="wAccDexBody"><span>내 마스터 도감</span><b class="gdexn"><i id="gexDexN">0</i></b><em aria-hidden="true">›</em></button>
+    <div class="waccbody" id="wAccDexBody" hidden>
+     <p class="gdexsub" id="gDexSub"></p>
+     <div class="gdexlist" id="gDexList"></div>
+    </div>
+   </div>
+   <div class="wacc" id="wAccWk">
+    <button class="gexdexbtn" id="wReport" type="button" aria-expanded="false" aria-controls="wkBody"><span>주간 내 문장 리포트</span><b></b><em aria-hidden="true">›</em></button>
+    <div class="waccbody" id="wkBody" hidden></div>
+   </div>
   </div>
   <div class="cfstatw" hidden><div class="cfstat" id="cfStat"></div></div>
  </div>
@@ -1590,11 +1600,6 @@ body{padding-bottom:80px}
  <p class="gdexsub" id="gPouchSub"></p>
  <div class="gdexlist" id="gPouchList"></div>
 </dialog>
-<dialog class="vdlg gdexdlg" id="gDexDlg" aria-labelledby="gDexT" tabindex="-1">
- <div class="vdh"><b id="gDexT">내 마스터 도감</b><button class="minibtn" data-x="gDexDlg" type="button">닫기</button></div>
- <p class="gdexsub" id="gDexSub"></p>
- <div class="gdexlist" id="gDexList"></div>
-</dialog>
 <!-- v241 (Q-013·Q-016): 내 스피킹 레벨(4단계) · 목표(원하는 모습) 설정 시트 (온보딩 실력 체크 · 마이 > 설정에서 열기) -->
 <dialog class="vdlg leveldlg" id="levelDlg" aria-labelledby="levelT">
  <div class="vdh"><b id="levelT">내 스피킹 레벨 · 목표</b><button class="minibtn" data-x="levelDlg" type="button" id="levelX">닫기</button></div>
@@ -1779,10 +1784,6 @@ body{padding-bottom:80px}
   <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문 보기 ›</a>
  </div>
  <p class="small">Plus는 아직 출시 전이에요. 출시하면 이 화면에서 바로 신청할 수 있어요</p>
-</dialog>
-<dialog class="vdlg wkdlg" id="wkDlg" aria-labelledby="wkT">
- <div class="vdh"><b id="wkT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-chart"/></svg> 주간 내 문장 리포트</b><button class="minibtn" data-x="wkDlg">닫기</button></div>
- <div id="wkBody"></div>
 </dialog>
 <dialog class="vdlg guilddlg" id="guildDlg" aria-labelledby="guildT">
  <div class="vdh"><b id="guildT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> OPIc 길드 만들기</b><button class="minibtn" data-x="guildDlg">닫기</button></div>
@@ -10028,7 +10029,7 @@ function renderExprGarden(){
  for(let i=0;i<GEX_SLOTS.length;i++){
   const cx=GEX_SLOTS[i][0],cy=GEX_SLOTS[i][1],it=bySlot.get(i);
   if(it&&plants){
-   const w=mk('span','gexplant gex-'+it.status);w.style.left=cx+'%';w.style.top=(cy+1.4)+'%';w.style.zIndex=String(40-zOrder.indexOf(i));
+   const w=mk('span','gexplant gex-'+it.status);w.dataset.slot=String(i);w.style.left=cx+'%';w.style.top=(cy+1.4)+'%';w.style.zIndex=String(40-zOrder.indexOf(i));
    const im=new Image();im.src=GEX_PART[it.status]||GEX_PART.saved;im.alt='';im.draggable=false;w.append(im);
    if(it.status==='used'){const sp=mk('i','gexspark','✦');sp.setAttribute('aria-hidden','true');const sp2=mk('i','gexspark s2','✧');sp2.setAttribute('aria-hidden','true');const sp3=mk('i','gexspark s3','✦');sp3.setAttribute('aria-hidden','true');const hb=mk('i','gexhb','수확!');hb.setAttribute('aria-hidden','true');w.append(sp,sp2,sp3,hb)}
    plants.append(w);
@@ -10044,7 +10045,7 @@ function renderExprGarden(){
  closeExprPop();
  renderPlanted();
  if($('#gPouchDlg')&&$('#gPouchDlg').open)gexRenderPouch();
- if($('#gDexDlg')&&$('#gDexDlg').open)gexRenderDex();
+ if($('#wAccDex')&&$('#wAccDex').classList.contains('open'))gexRenderDex();
  try{renderHomeMission()}catch(e){}
 }
 // v230: 밭에 심은 표현 — 상태 뱃지(수확! / 입에 붙는 중 / 새싹) · 탭하면 팝오버 · 바로 써 보기 / 수확하기
@@ -10080,18 +10081,40 @@ function renderPlanted(){
   box.append(row);
  });
 }
-function gexMarkSlot(slot){document.querySelectorAll('#gexSlots .gexslot').forEach(el=>el.classList.toggle('is-sel',+el.dataset.slot===+slot))}
-function closeExprPop(){const p=$('#gexPop');if(p){p.hidden=true;p.textContent=''}document.querySelectorAll('#gexSlots .gexslot.is-sel').forEach(el=>el.classList.remove('is-sel'));gexPopSlot=null}
+// v254 (Q-087): 선택 작물 스포트라이트 — 선택한 식물은 opacity 1 + scale·링·글로우, 나머지 식물은 opacity .22로 물러난다
+function gexMarkSlot(slot){
+ const on=slot!=null;
+ const hasPlant=on&&!!document.querySelector('#gexPlants .gexplant[data-slot="'+slot+'"]');
+ document.querySelectorAll('#gexSlots .gexslot').forEach(el=>el.classList.toggle('is-sel',on&&+el.dataset.slot===+slot));
+ document.querySelectorAll('#gexPlants .gexplant').forEach(el=>el.classList.toggle('is-sel',on&&+el.dataset.slot===+slot));
+ const plot=$('#gexPlot');if(plot)plot.classList.toggle('is-spot',!!hasPlant);
+}
+function closeExprPop(){
+ const p=$('#gexPop');if(p){p.hidden=true;p.textContent=''}
+ document.querySelectorAll('#gexSlots .gexslot.is-sel').forEach(el=>el.classList.remove('is-sel'));
+ document.querySelectorAll('#gexPlants .gexplant.is-sel').forEach(el=>el.classList.remove('is-sel'));
+ const plot=$('#gexPlot');if(plot)plot.classList.remove('is-spot');
+ gexPopSlot=null;
+}
 function placeExprPop(slot){
  const plot=$('#gexPlot'),pop=$('#gexPop');if(!plot||!pop)return;
- const W=plot.clientWidth,H=plot.clientHeight,P0=GEX_SLOTS[slot]||[50,50];
- const [px,py]=gexPlotXY(P0[0],P0[1],W,H);
- const w=pop.offsetWidth,h=pop.offsetHeight;
- const left=Math.max(w/2+4,Math.min(W-w/2-4,px));
- let top=py-h-18;
- if(top< -64)top=Math.min(H-h-4,py+16);
- top=Math.max(-64,Math.min(H-h-4,top));
- pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(top)+'px';pop.style.transform='translateX(-50%)';
+ // v254 (Q-087): 팝업은 밭 바로 아래 인라인 카드 — 옛 absolute 좌표는 지운다(밭·누른 작물과 항상 0px 겹침)
+ pop.style.left='';pop.style.top='';pop.style.transform='';
+ // 선택 작물과 팝업이 하단 탭바/화면 밖에 잘리지 않게 살짝 스크롤 보정(누른 작물은 위로 밀리지 않게)
+ try{
+  const tabbar=document.querySelector('.tabbar');
+  const tb=tabbar&&getComputedStyle(tabbar).display!=='none'?tabbar.getBoundingClientRect().top:innerHeight;
+  const viewBottom=Math.min(innerHeight,tb)-10;
+  const pr=pop.getBoundingClientRect();
+  const sel=plot.querySelector('.gexplant.is-sel')||plot.querySelector('.gexslot.is-sel');
+  const sr=sel?sel.getBoundingClientRect():plot.getBoundingClientRect();
+  let dy=pr.bottom-viewBottom;
+  if(dy>1){
+   const room=Math.max(0,sr.top-10);
+   dy=Math.min(dy,room);
+   if(dy>1)window.scrollBy({top:Math.round(dy),behavior:smooth()});
+  }
+ }catch(e){}
 }
 function openExprPop(slot){
  const pop=$('#gexPop');if(!pop)return;
@@ -10212,10 +10235,19 @@ function gexHarvestFx(slot){
 // ── 시트: 내 마스터 도감 · 씨앗 주머니 ──
 function gexOpenDlg(id){const d=$('#'+id);if(!d)return;if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');try{if(d.focus)d.focus()}catch(e){}}
 function gexCloseDlg(id){const d=$('#'+id);if(!d)return;if(d.close&&d.open)d.close();else d.removeAttribute('open')}
-function openMasterDex(){gexRenderDex();gexOpenDlg('gDexDlg')}
+// v254 (Q-089): 내 마스터 도감 · 주간 내 문장 리포트 — 팝업 대신 행 바로 아래 인라인 아코디언 토글
+function wAccSet(id,open){
+ const wrap=$('#'+id);if(!wrap)return;
+ const btn=wrap.querySelector('.gexdexbtn'),body=wrap.querySelector('.waccbody');
+ wrap.classList.toggle('open',!!open);
+ if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+ if(body)body.hidden=!open;
+}
+function wAccToggle(id){const wrap=$('#'+id);if(!wrap)return false;const open=!wrap.classList.contains('open');wAccSet(id,open);return open}
+function wAccScroll(id){const wrap=$('#'+id);if(!wrap)return;try{wrap.scrollIntoView({behavior:smooth(),block:'nearest'})}catch(e){try{wrap.scrollIntoView()}catch(_){}}}
+function openMasterDex(scroll){gexRenderDex();wAccSet('wAccDex',true);if(scroll!==false)setTimeout(()=>wAccScroll('wAccDex'),60)}
 function gexRenderDex(){
- const list=$('#gDexList'),sub=$('#gDexSub'),ttl=$('#gDexT'),m=(GX.mastered||[]).slice();
- if(ttl)ttl.textContent='내 마스터 도감'+(m.length?' · '+m.length:'');
+ const list=$('#gDexList'),sub=$('#gDexSub'),m=(GX.mastered||[]).slice();
  if(sub)sub.textContent=m.length?'수확한 표현 '+m.length+'개 · 개수 제한 없이 평생 보관':'';
  if(!list)return;list.textContent='';
  if(!m.length){const e=mk('div','gdexempty');e.append(mk('b',null,'아직 수확한 표현이 없어'),mk('p',null,'밭에서 다 자란 당근(수확 가능)을 수확하면 개수 제한 없이 여기에 평생 남아.'));list.append(e);return}
@@ -10308,11 +10340,13 @@ function toggleWord(w,btn){
  const on=(id,fn)=>{const el=$('#'+id);if(el)el.onclick=fn};
  on('gexChipPouch',openSeedPouch);
  on('gexPouchRow',openSeedPouch);
- on('gexChipMaster',openMasterDex);
- on('gexDexBtn',openMasterDex);
+ on('gexChipMaster',()=>openMasterDex(true));
+ on('gexDexBtn',()=>{ if(wAccToggle('wAccDex'))openMasterDex(true); });
  on('gPouchFullClose',()=>gexCloseDlg('gPouchFullDlg'));
  on('gPouchFullGo',()=>{gexCloseDlg('gPouchFullDlg');try{if($('#done')&&!$('#done').hidden)closeDone()}catch(e){}document.body.style.overflow='';go('words');renderExprGarden()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gexPopSlot!=null)closeExprPop()});
+ // v254 (Q-087): 팝업 바깥 탭 → 닫기 (다른 칸·심은 표현 행 탭은 그 칸으로 전환하도록 열기 핸들러에 맡긴다)
+ document.addEventListener('click',e=>{ if(gexPopSlot==null)return; const t=e.target; if(t&&t.closest&&(t.closest('#gexPop')||t.closest('#gexSlots .gexslot')||t.closest('#secPlanted')))return; closeExprPop(); });
 })();
 
 const BM_SVG='<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
@@ -12927,10 +12961,10 @@ function openRoom(){}
 
 // ---------- 주간 "내가 말하고 싶었던 문장들" ----------
 const SAMPLE_SENTENCES=[
- { me:"I very like to walk along the river after work.", fix:"I really like walking along the river after work.", why:"very는 형용사를 꾸며요. 동사는 really로 꾸며요", target:"really like walking" },
+ { me:"I very like to walk along the river after work.", fix:"I really like walking along the river after work.", why:"very는 형용사를 꾸며. 동사는 really로 꾸며", target:"really like walking" },
  { me:"Yesterday I go to the market and buy some fruit.", fix:"Yesterday I went to the market and bought some fruit.", why:"과거 이야기라서 go → went, buy → bought", target:"went to the market" },
  { me:"I want to speak English more confident.", fix:"I want to speak English more confidently.", why:"동사를 꾸미는 말은 부사형으로 (confident → confidently)", target:"more confidently" },
- { me:"It was so fun and I really enjoy it.", fix:"It was so much fun, and I really enjoyed it.", why:"과거 이야기에서는 시제를 끝까지 과거로 맞춰요", target:"really enjoyed it" }
+ { me:"It was so fun and I really enjoy it.", fix:"It was so much fun, and I really enjoyed it.", why:"과거 이야기에서는 시제를 끝까지 과거로 맞춰", target:"really enjoyed it" }
 ];
 const CAUSE_RULES=[
  ['시제(과거/현재)',/시제|과거|현재|과거형|will|be ?동사|동사/],
@@ -12975,7 +13009,7 @@ function weeklyReport(){
  if(sents.length===0&&fallback)sents.push(...SAMPLE_SENTENCES);
  return {n:c.n,mins:c.mins,words:c.words,causes:list,sents,fallback};
 }
-function openWeekly(){
+function openWeekly(scroll){
  const r=weeklyReport(), b=$('#wkBody'); if(!b)return; b.textContent='';
  const wk=weekKey(todayKey()), mon=kd(wk), sun=kd(kOf(dnum(wk)+6));
  b.append(mk('p','small',(mon.getMonth()+1)+'/'+mon.getDate()+' ~ '+(sun.getMonth()+1)+'/'+sun.getDate()+' · 이번 주'));
@@ -12992,12 +13026,12 @@ function openWeekly(){
   const bar=mk('div','wkbar'), i=mk('i'); i.style.width=Math.round(c.n/max*100)+'%'; bar.append(i);
   d.append(cl,bar); cw.append(d);
  });
- if(!r.causes.length)cw.append(mk('p','small','이번 주에는 크게 막힌 곳이 없었어요. 지금처럼만 말해요!'));
+ if(!r.causes.length)cw.append(mk('p','small','이번 주에는 크게 막힌 곳이 없었어. 지금처럼만 말해!'));
  b.append(cw);
- if(r.fallback)b.append(mk('p','wkn','아직 이번 주 기록이 적어서 아래는 예시로 보여 드려요. 1분만 말하면 내 문장으로 바뀌어요.'));
+ if(r.fallback)b.append(mk('p','wkn','아직 이번 주 기록이 적어서 아래는 예시로 보여 줄게. 1분만 말하면 내 문장으로 바뀌어.'));
  const h2=mk('div','wkh'); h2.append(mk('b',null,'이번 주 내가 진짜 말하고 싶었던 문장들'),mk('small',null,r.sents.length+'문장'));
  b.append(h2);
- b.append(mk('p','small','내가 한 말과, 의도를 살린 문장을 나란히 봐요. 듣고, 내 것으로 다시 말해 보세요'));
+ b.append(mk('p','small','내가 한 말과, 의도를 살린 문장을 나란히 보고 듣고, 내 것으로 다시 말해 봐!'));
  r.sents.forEach(s=>{
   const c=mk('div','wscard');
   const m1=mk('div','wsm'); m1.append(mk('small',null,'내가 말한 표현'),mk('p',null,s.me));
@@ -13007,12 +13041,13 @@ function openWeekly(){
   const acts=mk('div','wsacts');
   const li=mkH('button','li',TGI('volume')+' 듣기'); li.onclick=()=>sayUS(s.fix);
   const sp=mkH('button','sp',TGI('mic')+' 내 것으로 다시 말하기');
-  sp.onclick=()=>{ const d=$('#wkDlg'); if(d.close)d.close(); else d.removeAttribute('open'); speakExpr(s.target||s.fix,'',null,'주간 리포트') };
+  sp.onclick=()=>{ speakExpr(s.target||s.fix,'',null,'주간 리포트') };
   acts.append(li,sp); c.append(acts); b.append(c);
  });
- const d=$('#wkDlg'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+ wAccSet('wAccWk',true);
+ if(scroll!==false)setTimeout(()=>wAccScroll('wAccWk'),60);
 }
-$('#wReport').onclick=openWeekly;
+$('#wReport').onclick=()=>{ if(wAccToggle('wAccWk'))openWeekly(true) };
 // v81: Plus 멤버십 & 개인정보 안내 (Readwell·GenTeam 참고)
 function openPlus(){const d=$('#plusDlg');if(!d)return;if(d.showModal)d.showModal();else d.setAttribute('open','')}
 if($('#plusRow'))$('#plusRow').onclick=openPlus;
@@ -13036,7 +13071,7 @@ function renderExamRows(){
  const t3=mk('span','rt'); t3.append(mk('b',null,'주간 내 문장 리포트'),
   mk('small',null,'이번 주 '+c.n+'회 · '+c.mins+'분 · 말한 단어 '+c.words));
  r3.append(t3,mk('span','rxv','열기'),mk('span','chev','›'));
- r3.onclick=openWeekly;
+ r3.onclick=()=>{ go('words'); setTimeout(()=>openWeekly(true),140); };
  box.append(r1,r2,r3);
  renderCohortList($('#cohortMy'),st.cohorts||[],st.profile.name||'나');
 }
@@ -20493,6 +20528,44 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #wDict .dmeta,#wDict .ddef,#wDict .drowb .pex,#wDict .drowb .pex>span,#wDict .dmeta .dmetah{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',Pretendard,system-ui,sans-serif;letter-spacing:.012em;word-spacing:.06em;line-height:1.55}
 /* ---- v250 Q-080: 홈 달력 요약 카드 → 피드 내 글 상세 (닫으면 내 카드로 포커스) ---- */
 #feedList .fcard.fhit{box-shadow:0 0 0 2px #1E54FF,0 8px 22px rgba(30,84,255,.16)}
+</style>
+<style id="v254">
+/* ==========================================================================
+   v254 (2026-12-27) — Q-087 당근밭 팝업 → 밭 바로 아래 인라인 카드 + 선택 작물 스포트라이트
+                       Q-089 내 마스터 도감 · 주간 내 문장 리포트 → 인라인 아코디언 토글
+   ========================================================================== */
+/* ---- Q-087 ①: 팝업은 밭 밖(바로 아래) 인라인 카드 — 밭 12칸·누른 작물과 0px 겹침 ---- */
+#vWords #gexPop{position:relative;left:auto!important;top:auto!important;transform:none!important;z-index:2;width:100%;margin:12px 0 2px;padding:14px 14px 12px;border-radius:18px;background:#fff;border:1px solid #E6E6E2;box-shadow:0 4px 14px rgba(17,24,39,.07)}
+#vWords #gexPop[hidden]{display:none!important}
+#vWords #gexPop .gexpopx{width:30px;height:30px}
+#vWords #gexPop .gexpopen{font-size:17px}
+#vWords #gexPop .gexpopko{font-size:13px}
+#vWords #gexPop .gexpopex{font-size:12px}
+#vWords #gexPop .gexpopd{font-size:13px;margin:6px 0 4px}
+
+/* ---- Q-087 ②: 선택 작물 스포트라이트(opacity 1 · scale 1.14 · 링·글로우) + 비선택 작물 페이드(.22) ---- */
+.gexplant{opacity:1;transition:opacity .18s ease}
+.gexplant img{transform-origin:50% 100%;transition:transform .18s ease}
+#gexPlot.is-spot .gexplant{opacity:.22}
+#gexPlot.is-spot .gexplant.is-sel{opacity:1}
+#gexPlot.is-spot .gexplant.is-sel img{transform:scale(1.14)}
+.gexplant.is-sel::after{content:'';position:absolute;left:-26%;right:-26%;top:-13%;bottom:-6%;border-radius:50%;border:2.5px solid rgba(196,240,117,.96);background:radial-gradient(closest-side,rgba(255,246,200,.62),rgba(255,246,200,0) 74%);box-shadow:0 0 0 4px rgba(196,240,117,.22),0 0 20px 4px rgba(255,214,110,.55);pointer-events:none;z-index:-1;animation:gexSelPulse 1.4s ease-in-out infinite}
+@keyframes gexSelPulse{0%,100%{box-shadow:0 0 0 4px rgba(196,240,117,.20),0 0 18px 3px rgba(255,214,110,.45)}50%{box-shadow:0 0 0 7px rgba(196,240,117,.30),0 0 26px 6px rgba(255,214,110,.8)}}
+@media (prefers-reduced-motion:reduce){.gexplant.is-sel::after{animation:none!important}}
+
+/* ---- Q-089: 내 마스터 도감 · 주간 내 문장 리포트 — '모든 표현'(details.wall)과 같은 인라인 아코디언 카드 ---- */
+#vWords .wlinks{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+#vWords .wlinks .wacc{border-radius:20px;background:#fff;border:1px solid var(--w-line);box-shadow:var(--card-sh,0 1px 2px rgba(17,24,39,.04),0 8px 22px rgba(17,24,39,.05));overflow:hidden}
+#vWords .wlinks .gexdexbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;margin:0;padding:0 16px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--w-ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vWords .wlinks .gexdexbtn b{font-size:12px;font-weight:700;color:var(--w-mute);background:#F1EEE6;border-radius:999px;padding:3px 8px;line-height:1.2}
+#vWords .wlinks .gexdexbtn b:empty{display:none}
+#vWords .wlinks .gexdexbtn em{margin-left:auto;font-style:normal;color:var(--w-mute);font-size:16px;font-weight:700;line-height:1;transform:rotate(90deg);transition:transform .2s}
+#vWords .wlinks .wacc.open .gexdexbtn em{transform:rotate(-90deg)}
+#vWords .wlinks .wacc .waccbody{padding:2px 14px 14px;border-top:1px solid #F0EFEA}
+#vWords .wlinks .wacc .waccbody[hidden]{display:none!important}
+#vWords .wlinks .wacc .gdexsub{margin:10px 2px}
+#vWords .wlinks .wacc .gdexlist{max-height:46vh;overflow-y:auto}
+#vWords .wlinks #wkBody{display:grid;gap:12px;padding:12px 14px 14px}
 </style>
 </body>
 </html>
