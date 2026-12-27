@@ -1641,3 +1641,14 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `8b910d6`; GitHub Pages build `built`(`8b910d6`), 라이브 `sw.js` `tgdaily-v252`): 로컬과 동일 전 항목 통과.
 - **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v107-wordcut-chin-fix.png` (30단어·20초 1분 미달 모달 — 턱선 이음새 0 + `40초만 더 해보자`) · `downloads/talkgrow-v107-dict-readability.png` (`도서관` → `library` 펼침 — 영영 뜻 2줄+`더 보기` · 예문 14.5px + `library` 코발트 강조).
 - **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 변경 0.
+
+
+## v253 (2026-12-27) — Q-086 말하기 사전 영어 자간·단어 간격 보정 (은진님)
+
+- **요청**: 은진님 `"아직도. 말하기 사전 설명 명령 설명에 자간이 별로야. 조금 더 수정해 줘."` — v252 스크린샷의 `books and/or other`, `for use`가 붙어 보임.
+- **원인**: v252에서 `letter-spacing:normal`으로 바꿨지만 폰트가 `var(--font)`(Plus Jakarta Sans→Pretendard) 그대로라 13px 영영 뜻의 단어 사이 빈칸이 2.0px, 14.5px 예문이 3.0px로 좁았다.
+- **수정 (`index.html`, `#wDict` 스코프)**: `.dmeta`·`.ddef`·`.drowb .pex`·`.pex>span`·`.dmeta .dmetah`에 `font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',Pretendard,system-ui,sans-serif` + **`letter-spacing:.012em` · `word-spacing:.06em` · `line-height:1.55`**. 한글 `명사`는 Pretendard 폴백, 검색어 볼드(`.dkw`)·2줄 접기·`더 보기`·라디오 아이콘(36px, opacity 1)은 유지. `sw.js` `VERSION = 'tgdaily-v253'`. 앱 커밋 **`ef98fed`** — 되돌리려면 `git revert ef98fed` · 저장 데이터 마이그레이션 없음.
+- **검증 (로컬 + 라이브 Playwright Chromium 390×844 · 360×740 DSF3, `?debug=1`, 스크립트 `scratch/v253/verify.py`·`probe_compare.py`)**: `도서관` → `library` 펼침 — `.ddef` 13px/500 · 자간 0.156px(0.012em) · 단어 간격 0.78px(0.06em) · 줄간격 20.15px(1.55) · 단어 빈칸 **2.0 → 3.92px**(`books and/or`·`and/or other`·`for use`·`public or`) · `.pex` 14.5px/500 · 자간 0.174px · 단어 간격 0.87px · 줄간격 22.475px · 빈칸 **3.0 → 5.03px** · `.dmetah` 11.5px 자간 0.138px·단어 간격 0.69px — 실제 렌더링 폰트 영문 설명·예문·IPA = Inter(SF Pro 폴백), 한글 `명사` 2글자 = Pretendard. 2줄 접기 40.3px · `더 보기` 전체 80.6px(390)/100.7px(360) · `접기` 40.3px 복귀 · 예문 라디오 탭 즉시 TTS(0ms) · 닫았다 열어도 자간 유지 · `협상` 검색 정상 · 가로 넘침 0. 공통: 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0(home·feed·words·my) · `WARM UP↔ON AIR` 0.0px · `tests/smoke.html` 콘솔 오류 0 · `tests/nocert-test.html` PASS 18/18(라이브 390 첫 실행 `빈 받아쓰기 10초 → 저장 안 함` 1건 타이밍성 실패 → 재실행 18/18).
+- **라이브 검증** (`https://kangtokki.github.io/talkgrow-daily/?debug=1`, 390×844 · 360×740 DSF3, 2026-12-27, 앱 커밋 `ef98fed`; GitHub Pages build `built`(`ef98fed`), 라이브 `sw.js` `tgdaily-v253`): 로컬과 동일 전 항목 통과.
+- **스크린샷 (라이브 390×844 DSF3)**: `downloads/talkgrow-v108-dict-spacing-fix.png` (`도서관` → `library` 펼침 — 영영 뜻 `books and/or other`·`for use` 단어 경계 명확, 예문 14.5px 시원한 간격).
+- **건드리지 않음**: Q-024(당근밭 토끼)·Q-038(치어업)·토키(Talky) v4 리깅·BACKLOG(Q-036·Q-037·Q-055) · 과금/DB/유저 데이터 변경 0.
