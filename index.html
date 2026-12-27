@@ -1879,7 +1879,7 @@ body{padding-bottom:80px}
    <div class="cert-row" id="certRowT">
     <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">⏱</span>말한 시간</span><b class="cert-val" id="certTxtT">0:00 / 1:00</b><span class="cert-chk" aria-hidden="true">✓</span></div>
     <div class="cert-bar" aria-hidden="true"><i id="certFillT"></i></div>
-    <span class="cert-note" id="certNoteT">1분까지 60초 더</span>
+    <span class="cert-note" id="certNoteT">60초만 더 해보자</span>
    </div>
    <div class="cert-row" id="certRowW">
     <div class="cert-rh"><span class="cert-lb"><span class="cert-emo" aria-hidden="true">💬</span>말한 단어</span><b class="cert-val" id="certTxtW">0 / 25단어</b><span class="cert-chk" aria-hidden="true">✓</span></div>
@@ -10933,9 +10933,25 @@ function dictRow(w,opts={}){
  const cv=mk('span','drowcv','▾');cv.setAttribute('aria-hidden','true');
  r.append(sp,cv);hd.append(tx,r);
  const body=mk('div','drowb');body.hidden=true;
+ // v252 (Q-085): 영영 뜻은 보조 톤(13px·#475569·자간 0)으로 낮추고 2줄 접기 + '더 보기' / 예문은 진한 잉크 14.5px + 검색어 코발트 강조
+ let defEl=null,moreBtn=null;
+ const fitDef=()=>{if(!defEl||!moreBtn)return;
+  if(defEl.classList.contains('full')){moreBtn.hidden=false;moreBtn.textContent='접기';moreBtn.setAttribute('aria-expanded','true');return}
+  moreBtn.hidden=false;moreBtn.textContent='더 보기';moreBtn.setAttribute('aria-expanded','false');
+  if(defEl.scrollHeight<=defEl.clientHeight+1)moreBtn.hidden=true};
  if(w.src==='web'&&(w.def||w.phon||w.pos)){const meta=mk('p','dmeta'),bits=[];if(w.pos)bits.push(DICT_POS_KO[w.pos]||w.pos);if(w.phon)bits.push(w.phon);
-  if(bits.length)meta.append(mk('span','dmetah',bits.join(' · ')));if(w.def)meta.append(mk('span','ddef',w.def));body.append(meta)}
- if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.type='button';say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));body.append(ex)}
+  if(bits.length)meta.append(mk('span','dmetah',bits.join(' · ')));
+  if(w.def){defEl=mk('span','ddef',w.def);meta.append(defEl);
+   if(String(w.def).length>80){moreBtn=mk('button','dmore','더 보기');moreBtn.type='button';moreBtn.setAttribute('aria-expanded','false');moreBtn.hidden=true;
+    moreBtn.onclick=e=>{e.stopPropagation();defEl.classList.toggle('full');fitDef()};
+    defEl.onclick=()=>{if(moreBtn&&!moreBtn.hidden){defEl.classList.toggle('full');fitDef()}};
+    meta.append(moreBtn)}}
+  body.append(meta)}
+ if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.type='button';say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);
+  const exTx=mk('span',null);const k=String(w.en||'').trim();const rx=k?new RegExp('\\b('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b','ig'):null;
+  if(rx){String(w.ex).split(rx).forEach((p,i)=>{if(!p)return;exTx.append(i%2===1?mk('b','dkw',p):document.createTextNode(p))})}else exTx.textContent=w.ex;
+  if(!exTx.childNodes.length)exTx.textContent=w.ex;
+  ex.append(say,exTx);body.append(ex)}
  const acts=mk('div','dract');
  const spk=mk('button','dact spk');spk.type='button';spk.innerHTML=TGI('mic')+' 써보기';spk.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');spk.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');
  const sv=mk('button','dact sv');sv.type='button';
@@ -10958,7 +10974,7 @@ function dictRow(w,opts={}){
   ed.hidden=false;setTimeout(()=>ta.focus(),30);
  };
  paintSv();paintMemo();
- const toggle=()=>{const open=body.hidden;body.hidden=!open;row.classList.toggle('open',open);hd.setAttribute('aria-expanded',String(open))};
+ const toggle=()=>{const open=body.hidden;body.hidden=!open;row.classList.toggle('open',open);hd.setAttribute('aria-expanded',String(open));if(open)fitDef()};
  hd.onclick=e=>{if(e.target.closest&&e.target.closest('.drowspk'))return;toggle()};
  hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
  row.append(hd,body);
@@ -14758,7 +14774,7 @@ function showCertGate(elSec,certW,okT,okW,forceRestart){
  if(tw)tw.textContent=w+' / '+WORD_TARGET+'단어';
  if(ft)ft.style.width=Math.max(3,Math.min(100,Math.round(el/CERT_SEC*100)))+'%';
  if(fw)fw.style.width=Math.max(3,Math.min(100,Math.round(w/WORD_TARGET*100)))+'%';
- if(nt)nt.textContent=certSnap.okT?'1분 달성 ✓':'1분까지 '+Math.max(1,CERT_SEC-el)+'초 더'; // v251 (Q-079 중복 제거): 제목의 'N초 남았어!'와 같은 말이 두 번 나오지 않게 짧게
+ if(nt)nt.textContent=certSnap.okT?'1분 달성 ✓':Math.max(1,CERT_SEC-el)+'초만 더 해보자'; // v251 (Q-079 중복 제거) → v252 (Q-084 은진님): 'N초만 더 해보자' 톤
  if(nw)nw.textContent=certSnap.okW?WORD_TARGET+'단어 이상 말했어 ✓':(WORD_TARGET-w)+'단어 남았어';
  const rt=$('#certRowT'),rw=$('#certRowW');if(rt)rt.classList.toggle('ok',certSnap.okT);if(rw)rw.classList.toggle('ok',certSnap.okW);
  const d=$('#wordCutDlg');if(d)d.hidden=false;
@@ -20459,6 +20475,20 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #wDict .dmetah{font-size:11.5px;font-weight:800;color:#1E54FF;letter-spacing:-.01em}
 #wDict .ddef{font-size:12.5px;font-weight:600;line-height:1.45;color:#3F3A31;word-break:keep-all}
 #wDict .dmeta+.pex{margin-top:8px}
+/* v252 (Q-085): 말하기 사전 펼침 카드 가시성 — 영영 뜻은 연한 보조 톤 13px·자간 0·2줄 접기(더 보기), 예문은 진한 잉크 14.5px·검색어 코발트 강조·라디오 아이콘 선명하게 */
+#wDict .drowb{letter-spacing:normal}
+#wDict .drowb .dmeta{letter-spacing:normal;gap:4px}
+#wDict .dmeta .dmetah{letter-spacing:normal}
+#wDict .ddef{display:block;font-size:13px;font-weight:500;line-height:1.5;letter-spacing:0;color:#475569;word-break:normal;overflow-wrap:anywhere}
+#wDict .ddef:not(.full){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#wDict .dmore{align-self:flex-start;margin:0;padding:2px 0;border:0;background:none;font:800 11.5px/1.4 Pretendard,sans-serif;letter-spacing:normal;color:#1E54FF;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wDict .dmore[hidden]{display:none}
+#wDict .drowb .pex{background:#FBF4E4;border:1px solid #F1E3C2;border-radius:14px;padding:9px 11px;gap:9px;font-size:14.5px;font-weight:500;line-height:1.5;letter-spacing:0;color:#111827}
+#wDict .drowb .pex>span{flex:1 1 auto;min-width:0;letter-spacing:0;word-break:normal;overflow-wrap:anywhere}
+#wDict .drowb .pex .dkw{font-weight:800;color:#1644EB}
+#wDict .drowb .pex .ib{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #E6E6E2;box-shadow:0 2px 8px rgba(17,24,39,.08);color:#111827}
+#wDict .drowb .pex .ib .radio{opacity:1;width:24px;height:20px}
+#wDict .drowb .pex .ib:active{transform:scale(.96)}
 /* ---- v250 Q-080: 홈 달력 요약 카드 → 피드 내 글 상세 (닫으면 내 카드로 포커스) ---- */
 #feedList .fcard.fhit{box-shadow:0 0 0 2px #1E54FF,0 8px 22px rgba(30,84,255,.16)}
 </style>
