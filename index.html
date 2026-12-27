@@ -676,7 +676,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="qside">
    <button class="btn cta" id="start"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="startLabel">말하기 시작</span></button>
    <p class="note" id="startNote">10초 생각한 뒤 자동으로 녹음돼</p>
-   <button class="mission-chip" id="homeMission" type="button" hidden></button>
+   <div class="mission-chip" id="homeMission" hidden></div>
   </div>
   <button class="shq" id="shqChip" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span><b>같은 질문 멤버 답변 3개 보기</b><span class="arw" aria-hidden="true">›</span></button>
   </div>
@@ -865,7 +865,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
   <div class="card myset" id="mySet">
    <h3>설정</h3>
-   <button class="srow acctrow lvrow" id="lvRow" type="button"><div class="st"><b>내 스피킹 레벨 · 목표</b><span id="lvRowTxt">중급 → 중상급 · 구어체 표현 추천</span></div><span class="chev" aria-hidden="true">›</span></button>
+   <button class="srow acctrow lvrow" id="lvRow" type="button"><div class="st"><b>내 스피킹 레벨 · 목표</b><span id="lvRowTxt">중급 · 구어체·뉘앙스</span></div><span class="chev" aria-hidden="true">›</span></button>
    <div class="srow nickrow"><div class="st"><b>닉네임</b><span>홈 머리와 스터디 방에 보이는 이름 · 20자</span></div><form class="nickf" id="nickForm" autocomplete="off"><input id="nickIn" maxlength="20" placeholder="나" aria-label="닉네임 (20자까지)" enterkeyhint="done"><button class="minibtn" type="submit">저장</button></form></div>
    <div class="srow preprow"><div class="st"><b>준비 시간</b><span>말하기 전 생각하는 시간 · 기본 10초</span></div>
       <div class="prepsec" id="prepSec" role="group" aria-label="준비 시간">
@@ -889,7 +889,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    </div>
    <div class="srow"><div class="st"><b>알림</b><span>오늘 아직 안 했으면 앱 아이콘에 배지</span></div><label class="sw"><input type="checkbox" id="nfOn" role="switch"><i aria-hidden="true"></i><span class="sr">알림 켜기</span></label></div>
    <div class="srow sub" id="nfTimeRow"><span>알림 시간</span><input type="time" id="nfTime" value="20:30" aria-label="알림 시간"></div>
-   <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 드려요. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아요.</p>
+   <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 줄게. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아 둘게.</p>
    <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내요</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
    <button class="srow acctrow" id="acctRow" type="button" hidden><div class="st"><b>로그인·계정</b><span id="acctTxt">기기를 바꿔도 기록이 이어져요</span></div><span class="chev" aria-hidden="true">›</span></button>
    <div class="srow"><div class="st"><b>데이터 백업</b><span>기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
@@ -1570,27 +1570,39 @@ body{padding-bottom:80px}
  <p class="gdexsub" id="gDexSub"></p>
  <div class="gdexlist" id="gDexList"></div>
 </dialog>
-<!-- v240: 내 스피킹 레벨 · 목표 설정 시트 (온보딩 실력 체크 · 마이 > 설정에서 열기) -->
+<!-- v241 (Q-013·Q-016): 내 스피킹 레벨(4단계) · 목표(원하는 모습) 설정 시트 (온보딩 실력 체크 · 마이 > 설정에서 열기) -->
 <dialog class="vdlg leveldlg" id="levelDlg" aria-labelledby="levelT">
  <div class="vdh"><b id="levelT">내 스피킹 레벨 · 목표</b><button class="minibtn" data-x="levelDlg" type="button" id="levelX">닫기</button></div>
  <p class="lvlead" id="levelLead">나에게 맞는 구어체 표현을 추천해 줄게. 나중에 설정에서 바꿀 수 있어.</p>
  <div class="lvsec">
   <b class="lvq">지금 내 영어 말하기 실력은?</b>
-  <div class="lvopts" id="lvCur" role="group" aria-label="현재 말하기 실력"></div>
+  <div class="lvopts lvcur" id="lvCur" role="group" aria-label="현재 말하기 실력"></div>
  </div>
  <div class="lvsec">
-  <b class="lvq">스피킹 점수가 있다면? <small>선택 · 비워도 돼</small></b>
-  <div class="lvchips" id="lvScoreChips"></div>
-  <input id="lvScore" type="text" maxlength="24" placeholder="예: OPIc IH · 토스 140 · IELTS 6.5" aria-label="스피킹 점수 (선택)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <b class="lvq">어떻게 말하고 싶어? <small>목표</small></b>
+  <div class="lvopts lvtgt" id="lvTgt" role="group" aria-label="목표 말하기"></div>
  </div>
  <div class="lvsec">
-  <b class="lvq">목표 말하기 레벨은?</b>
-  <div class="lvopts" id="lvTgt" role="group" aria-label="목표 말하기 레벨"></div>
+  <details class="lvscore" id="lvScoreFold">
+   <summary id="lvScoreSum">시험 점수 있다면 입력 <small>선택</small></summary>
+   <div class="lvchips" id="lvScoreChips"></div>
+   <input id="lvScore" type="text" maxlength="24" placeholder="예: OPIc IH · 토스 140 · IELTS 6.5" aria-label="시험 점수 (선택)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  </details>
  </div>
  <div class="lvacts">
   <button type="button" class="btn pri" id="lvSave">저장하고 시작</button>
   <button type="button" class="lvskip" id="lvSkip">나중에 설정할게</button>
  </div>
+</dialog>
+<!-- v241 (Q-020): 다음 주 챌린지 예약 규칙 ⓘ 시트 -->
+<dialog class="vdlg chruledlg" id="chRuleDlg" aria-labelledby="chRuleT" tabindex="-1">
+ <div class="vdh"><b id="chRuleT">다음 주 챌린지 규칙</b><button class="minibtn" data-x="chRuleDlg" type="button">닫기</button></div>
+ <ul class="chrulelist">
+  <li><b>월요일 시작</b><span>최소 주 5회 인증 · 최대 쉬기 2회</span></li>
+  <li><b>매주 월~일 밤 8시까지 예약</b><span>밤 10시에 랜덤 매칭 · 2~5명</span></li>
+  <li><b>취소는 일요일 밤 8시 전까지</b><span>예약을 취소할 수 있어</span></li>
+  <li><b>예약 안 하면 혼자 하기</b><span>혼자서도 매일 말하기는 계속돼</span></li>
+ </ul>
 </dialog>
 <!-- v230: 표현 써먹기 모드 선택 시트 — Today's Topic / 자유 주제 / 시리얼로그 -->
 <dialog class="vdlg gxusedlg" id="gxUseDlg" aria-labelledby="gxUseT" tabindex="-1">
@@ -1796,7 +1808,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="micDeniedDlg" hidden role="dialog" aria-modal="true" aria-labelledby="micDeniedT">
  <div class="cmod-bk"></div>
  <div class="cmod-card micdeny-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-1-face.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="micDeniedT">마이크 권한이 꺼져 있어</p>
   <p class="cmod-s micdeny-steps" id="micDeniedSteps">iPhone 설정 › Safari › 마이크 › 허용</p>
   <p class="cmod-s micdeny-sub" id="micDeniedSub">설정을 바꾼 뒤 다시 시도해 줘</p>
@@ -1812,7 +1824,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="silPauseDlg" hidden role="dialog" aria-modal="true" aria-labelledby="silPauseT">
  <div class="cmod-bk"></div>
  <div class="cmod-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-1-face.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="silPauseT">15초 동안 말이 멈췄어!<br>숨 고르고 다시 시작할까?</p>
   <div class="cmod-acts">
    <button type="button" class="cmbtn" id="silAgain">다시 시작하기</button>
@@ -1823,7 +1835,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="wordCutDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wordCutT">
  <div class="cmod-bk"></div>
  <div class="cmod-card cert-card">
-  <div class="cmod-ico"><img class="cmod-bun" id="wordCutBun" src="assets/rabbit/eva-2.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" id="wordCutBun" src="assets/rabbit/eva-2-face.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="wordCutT">조금만 더!<br>최소 1분 &amp; 25단어 채워야 오늘 인증이 돼</p>
   <div class="cert-rows">
    <div class="cert-row" id="certRowT">
@@ -1848,7 +1860,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="min1Dlg" hidden role="dialog" aria-modal="true" aria-labelledby="min1T">
  <div class="cmod-bk"></div>
  <div class="cmod-card min1-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-4.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/rabbit/eva-4-face.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-kick">1:00 달성!</p>
   <p class="cmod-t" id="min1T">1분 채웠어!<br>계속 말할래?</p>
   <p class="cmod-s" id="min1Sub">지금 0단어 · 여기서 마쳐도 오늘 인증 돼</p>
@@ -3249,23 +3261,27 @@ const REWARD_2MIN=120;
 const sessSecs=s=>{let m=0;for(const t of (s&&s.takes)||[]){const x=+t.secs||0;if(x>m)m=x}return m};
 const baseOfSess=s=>{const x=sessSecs(s);return x>0?(x>=REWARD_2MIN?2:1):baseOfMode((s&&s.mode)||60)};
 const modeAnsLabel=m=>modeLabel(m)+' 답변';
-// ================= v240 (Q-011): 내 스피킹 레벨 · 목표 프로필 (st.levelProfile) =================
-const LV_CUR=[['beginner','초급','입문 · 짧은 문장'],['intermediate','중급','일상 대화 · 내 생각'],['advanced','고급','비즈니스 · 토론']];
-const LV_TGT=[['intermediate','중급'],['upper_intermediate','중상급'],['advanced','고급']];
-const LV_CUR_ORDER=['beginner','intermediate','advanced'],LV_TGT_ORDER=['intermediate','upper_intermediate','advanced'];
-const LV_SCORE_CHIPS=['OPIc IH','OPIc AL','토스 140','토스 160','IELTS 6.5','IELTS 7.0'];
-const lvCurLabel=v=>(LV_CUR.find(x=>x[0]===v)||LV_CUR[1])[1];
-const lvTgtLabel=v=>(LV_TGT.find(x=>x[0]===v)||LV_TGT[1])[1];
-const lvDefaultTarget=cur=>cur==='beginner'?'intermediate':cur==='intermediate'?'upper_intermediate':'advanced';
+// ================= v241 (Q-016): 내 스피킹 레벨(4단계) · 목표(원하는 모습 1줄) 프로필 (st.levelProfile) =================
+// v240 저장값 호환: beginner→starter · intermediate→mid · advanced→high (targetLevel 도 목표 1줄 키로 매핑)
+const LV_CUR=[['starter','입문','단어·짧은 문장으로 간신히 말해'],['low_mid','초중급','일상 이야긴 되지만 자주 막혀 · IM1~2'],['mid','중급','1분 이상 이어 말하지만 표현이 뻔해 · IM3~IH'],['high','중상·고급','뉘앙스·자연스러운 구어체를 챙기고 싶어 · AL+']];
+const LV_TGT=[['speak1min','막힘없이 1분 이어 말하기'],['daily_travel','일상·여행 자연스럽게'],['native_nuance','원어민 같은 구어체·뉘앙스'],['exam_score','면접·오픽 점수']];
+const LV_CUR_ORDER=LV_CUR.map(x=>x[0]),LV_TGT_ORDER=LV_TGT.map(x=>x[0]);
+const LV_CUR_ALIAS={beginner:'starter',intermediate:'mid',advanced:'high'};
+const LV_TGT_ALIAS={intermediate:'speak1min',upper_intermediate:'native_nuance',advanced:'native_nuance'};
+const LV_SCORE_CHIPS=['IM1~2','IM3','IH','AL','토스 110~130','토스 140~160','IELTS 5.5~6.5','IELTS 7.0~7.5'];
+const lvCurLabel=v=>(LV_CUR.find(x=>x[0]===v)||LV_CUR[2])[1];
+const lvTgtLabel=v=>(LV_TGT.find(x=>x[0]===v)||LV_TGT[0])[1];
+const lvTgtShort=v=>({speak1min:'1분 이어 말하기',daily_travel:'일상·여행 회화',native_nuance:'구어체·뉘앙스',exam_score:'면접·오픽 점수'})[v]||lvTgtLabel(v);
+const lvDefaultTarget=cur=>cur==='starter'?'speak1min':cur==='low_mid'?'daily_travel':'native_nuance';
 function levelProfile(){
  const L=(st&&st.levelProfile&&typeof st.levelProfile==='object')?st.levelProfile:{};
- const cur=LV_CUR_ORDER.includes(L.currentLevel)?L.currentLevel:'intermediate';
- const tgt=LV_TGT_ORDER.includes(L.targetLevel)?L.targetLevel:lvDefaultTarget(cur);
+ let cur=LV_CUR_ALIAS[L.currentLevel]||L.currentLevel;if(!LV_CUR_ORDER.includes(cur))cur='mid';
+ let tgt=LV_TGT_ALIAS[L.targetLevel]||L.targetLevel;if(!LV_TGT_ORDER.includes(tgt))tgt=lvDefaultTarget(cur);
  return {currentLevel:cur,targetLevel:tgt,score:String(L.score||'').replace(/\s+/g,' ').trim().slice(0,24),profileSet:!!L.profileSet};
 }
-const lvTier=lp=>(lp.currentLevel==='beginner'?'easy':lp.currentLevel==='advanced'?'high':'mid'); // 초급→중급 / 중급→중상급·고급 / 고급 유지·심화
-const lvSummary=lp=>{const c=lvCurLabel(lp.currentLevel),t=lvTgtLabel(lp.targetLevel);return `${c===t?(lp.currentLevel==='advanced'?'고급 심화':c+' 다지기'):c+' → '+t}${lp.score?' · '+lp.score:''}`};
-const lvTierLabel=lp=>{const c=lvCurLabel(lp.currentLevel),t=lvTgtLabel(lp.targetLevel);return c===t?(lp.currentLevel==='advanced'?'고급 심화 기준':t+' 다지기 기준'):`${c} → ${t} 기준`};
+const lvTier=lp=>LV_CUR_ORDER.includes(lp.currentLevel)?lp.currentLevel:'mid'; // starter / low_mid / mid / high 4단계
+const lvSummary=lp=>`${lvCurLabel(lp.currentLevel)} · ${lvTgtShort(lp.targetLevel)}${lp.score?' · '+lp.score:''}`;
+const lvTierLabel=lp=>`${lvCurLabel(lp.currentLevel)} → ${lvTgtShort(lp.targetLevel)}`;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mkH=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 // v127: 시스템 이모지 대신 앱 톤(코발트·당근 오렌지·크림)의 자체 SVG 아이콘 (#tgi-* 심볼)
@@ -3391,9 +3407,9 @@ function normSt(){
  st.profile=Object.assign({name:'나',motto:'Speak first, perfect later.'},st.profile);
  if(typeof st.profile.motto!=='string')st.profile.motto='Speak first, perfect later.';
  st.profile.motto=st.profile.motto.replace(/\s+/g,' ').trim().slice(0,48);
- // v240: 내 스피킹 레벨 · 목표 — 기존 사용자는 기본값(중급 → 중상급), 온보딩/설정에서 바꾼다
- st.levelProfile=Object.assign({currentLevel:'intermediate',score:'',targetLevel:'',profileSet:false},(st.levelProfile&&typeof st.levelProfile==='object'&&!Array.isArray(st.levelProfile))?st.levelProfile:{});
- {const lp=st.levelProfile;if(!LV_CUR_ORDER.includes(lp.currentLevel))lp.currentLevel='intermediate';if(!LV_TGT_ORDER.includes(lp.targetLevel))lp.targetLevel=lvDefaultTarget(lp.currentLevel);lp.score=String(lp.score||'').replace(/\s+/g,' ').trim().slice(0,24);lp.profileSet=!!lp.profileSet}
+ // v241 (Q-016): 내 스피킹 레벨(4단계) · 목표(원하는 모습) — 기존 저장값(v240 beginner/intermediate/advanced · targetLevel) 자동 매핑, 기본은 중급
+ st.levelProfile=Object.assign({currentLevel:'mid',score:'',targetLevel:'',profileSet:false},(st.levelProfile&&typeof st.levelProfile==='object'&&!Array.isArray(st.levelProfile))?st.levelProfile:{});
+ {const lp=st.levelProfile;let c=LV_CUR_ALIAS[lp.currentLevel]||lp.currentLevel;if(!LV_CUR_ORDER.includes(c))c='mid';lp.currentLevel=c;let t=LV_TGT_ALIAS[lp.targetLevel]||lp.targetLevel;if(!LV_TGT_ORDER.includes(t))t=lvDefaultTarget(c);lp.targetLevel=t;lp.score=String(lp.score||'').replace(/\s+/g,' ').trim().slice(0,24);lp.profileSet=!!lp.profileSet}
  // v97: 배너 테마 {owned:[id], on:id}. 기본은 무료 클린 스튜디오
  st.banner=Object.assign({owned:['studio'],on:'studio'},st.banner);
  if(!Array.isArray(st.banner.owned))st.banner.owned=['studio'];
@@ -4351,36 +4367,45 @@ function toggleChallengeReserve(){
   toast('다음 주 챌린지 예약 완료! 일요일 밤 10시에 랜덤 매칭돼');
  });
 }
+// v241 (Q-020): 다음 주 챌린지 예약 규칙 ⓘ 시트
+function openChRule(btn){
+ const d=$('#chRuleDlg');if(!d)return;
+ if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');
+ if(btn)btn.setAttribute('aria-expanded','true');
+}
 function challengeReserveRow(){
  const on=challengeReserved(),ph=chPhase();
  const box=mk('div','chres');
- const rule=mk('p','chrule','월요일 시작 · 최소 주 5회 인증 · 최대 쉬기 2번 가능');
- const sub=mk('small','chsub','매주 월요일~일요일 밤 8시 다음 주 챌린지 예약 → 밤 10시 랜덤 매칭 · 2~5명 · 취소는 일요일 밤 8시 전까지 · 예약 안 하면 혼자 하기');
+ // v241 (Q-020): 제목 + 원형 ⓘ + 핵심 요약 칩 1줄 + 강조 CTA만 (전체 규칙은 ⓘ 시트)
+ const top=mk('div','chrtop');
+ top.append(mk('b','chrt','다음 주 챌린지 예약'));
+ const info=mk('button','chri');info.type='button';info.textContent='i';info.setAttribute('aria-label','다음 주 챌린지 규칙 보기');info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls','chRuleDlg');
+ info.onclick=ev=>{ev.stopPropagation();openChRule(info)};
+ top.append(info);
+ box.append(top,mk('span','chrsum','주 5회 · 일 20:00 마감'));
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
   b.setAttribute('aria-pressed',String(on));
-  b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 다음 주 챌린지 예약 완료':' 다음 주 챌린지 참가 예약'));
-  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소 (일요일 밤 8시 전까지)':'다음 주 챌린지 참가 예약');
+  b.innerHTML=TGI(on?'check':'flag');b.append(document.createTextNode(on?' 예약 완료':' 예약하기'));
+  b.setAttribute('aria-label',on?'다음 주 챌린지 예약 완료 · 누르면 취소 (일요일 밤 8시 전까지)':'다음 주 챌린지 예약하기');
   b.onclick=toggleChallengeReserve;
- }else{
-  b.classList.add('state');b.disabled=true;
-  const mt=ph==='matched'&&on?ensureMatch():null;
-  if(mt){const names=mt.members.map(id=>(memberById(id)||{}).name).filter(Boolean);
-   b.classList.add('on');b.innerHTML=TGI('check');b.append(document.createTextNode(' 매칭 완료 · 월요일 시작'));
-   box.append(b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'),rule,sub);return box}
-  b.innerHTML=TGI('clock');
-  b.append(document.createTextNode(ph==='closed'?(on?' 예약 완료 · 밤 10시 매칭':' 이번 주 예약 마감 · 밤 10시 매칭'):' 이번 주 예약 마감 · 다음 주에 만나'));
+  box.append(b);
+  return box;
  }
- // v231: 버튼을 맨 위로, 규칙 설명은 아래로 (마감 안내는 버튼 바로 밑)
+ b.classList.add('state');b.disabled=true;
+ const mt=ph==='matched'&&on?ensureMatch():null;
+ if(mt){const names=mt.members.map(id=>(memberById(id)||{}).name).filter(Boolean);
+  b.classList.add('on');b.innerHTML=TGI('check');b.append(document.createTextNode(' 매칭 완료 · 월요일 시작'));
+  box.append(b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'));
+  return box;
+ }
+ b.innerHTML=TGI('clock');
+ b.append(document.createTextNode(ph==='closed'?(on?' 예약 완료 · 밤 10시 매칭':' 이번 주 예약 마감 · 밤 10시 매칭'):' 이번 주 예약 마감 · 다음 주에 만나'));
  box.append(b);
- // v181: 마감 중에는 언제 매칭되고 언제 다시 누르면 되는지 알려 준다
- if(ph!=='open'){
-  const t=ph==='closed'
-   ?(on?'오늘 밤 10시에 매칭 결과가 여기에 떠 · 월요일부터 시작':'지금은 예약 마감 · 월요일부터 다음 주 챌린지 예약을 받아! 일요일 밤 8시 전까지 눌러 줘')
-   :'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘';
-  box.append(mk('p','chwhen',t));
- }
- box.append(rule,sub);
+ const t=ph==='closed'
+  ?(on?'오늘 밤 10시에 매칭 결과가 여기에 떠 · 월요일부터 시작':'지금은 예약 마감 · 월요일부터 다음 주 챌린지 예약을 받아! 일요일 밤 8시 전까지 눌러 줘')
+  :'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘';
+ box.append(mk('p','chwhen',t));
  return box;
 }
 const idleOf=m=>+((m&&m.idle)||0);
@@ -4531,8 +4556,10 @@ function squadNodes(q,closeBtn){
  const tt=mk('div','sqttl'),ic=mk('span','sqico');ic.innerHTML=TGI('sqtarget');
  tt.append(ic,mk('b',null,n>1?'전원 퀘스트':'혼자 완주 모드'));
  const cnt=mk('span','sqcnt',q.done.length+'/'+q.total+' 완료');cnt.setAttribute('aria-label','오늘 '+q.total+'명 중 '+q.done.length+'명 완료');
- const cr=mk('span','sqcarrot'+(q.win?' win':''));cr.innerHTML=HV_CARROT;cr.append(mk('b',null,'+'+QUEST_BONUS));
- cr.title='전원 퀘스트 달성 시 인증한 사람 모두 당근 +2';cr.setAttribute('aria-label','전원 퀘스트 달성 보상 당근 +2');
+ // v241 (Q-019): 쉬기 상태면 당근 보상을 회색 당근 + 사선으로 직관적으로 표시
+ const cr=mk('span','sqcarrot'+(q.win?' win':'')+(rest?' rest':''));cr.innerHTML=rest?('<span class="crx">'+HV_CARROT+'</span>'):HV_CARROT;cr.append(mk('b',null,'+'+QUEST_BONUS));
+ if(rest){cr.title='오늘은 쉬는 중 · 전원 퀘스트 보너스 🥕 +'+QUEST_BONUS+' 없음';cr.setAttribute('aria-label','오늘은 쉬는 중 · 당근 보상 없음')}
+ else{cr.title='전원 퀘스트 달성 시 인증한 사람 모두 당근 +2';cr.setAttribute('aria-label','전원 퀘스트 달성 보상 당근 +2')}
  head.append(tt,cnt,cr);if(closeBtn)head.append(closeBtn);
  frag.push(head);
  const bar=mk('div','sqprog');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','오늘 스쿼드 인증 진행');
@@ -4572,6 +4599,12 @@ function squadDebugBar(){
  return bar;
 }
 // v146: 잠수 줄 (예전 쉬어가기 티켓, 피드·홈 보드 공용) — 매주 월요일 2번 충전
+// v241 (Q-019): 쉬기(당근 보상 없음) 안내 — 회색 당근 + 얇은 사선
+function restOffHint(txt){
+ const p=mk('p','tkhint rest'),w=mk('span','crx');w.setAttribute('aria-hidden','true');w.innerHTML=HV_CARROT;
+ p.append(w,document.createTextNode(txt||'오늘은 쉬는 중 · 보상 없음'));
+ return p;
+}
 function ticketEl(){
  const t=restTickets(),rest=isResting(),box=mk('div','ticket');
  const row=mk('div','tkrow');
@@ -4593,7 +4626,7 @@ function ticketEl(){
  };
  row.append(rb);box.append(row);
  // v231: 쉬면 추가 당근(전원 퀘스트 보너스)이 없다는 걸 누르기 전에 알 수 있게
- if(rest)box.append(mk('p','tkhint rest','오늘은 쉬는 중이라 전원 퀘스트 보너스 🥕+'+QUEST_BONUS+'는 없어'));
+ if(rest)box.append(restOffHint('오늘은 쉬는 중 · 전원 퀘스트 보너스 +'+QUEST_BONUS+' 없음'));
  else if(t.left)box.append(mk('p','tkhint','쉬면 오늘 인원에서 빠지고, 전원 퀘스트 보너스 🥕+'+QUEST_BONUS+'는 못 받아'));
  return box;
 }
@@ -4748,7 +4781,7 @@ function scriptToggle(text,fix){
 }
 // 🎧 바로 듣기 (원음/교정음 한 버튼 토글) — 피드·SeeReal 공용
 function listenRow(x){
- const mine=!!x.mine,tk=mine?((x.s.takes&&x.s.takes[0])||{}):null;
+ const mine=!!x.mine,tk=mine?feedTkOf(x):null;
  const oTxt=()=>mine?(tk.text||''):(x.e.text||'');
  const cTxt=()=>mine?((tk.ai&&tk.ai.corrected)||tk.text||''):(x.e.fix||x.e.text||'');
  const secs0=()=>mine?(tk.secs||0):(x.e.secs||0);
@@ -4783,48 +4816,61 @@ function listenRow(x){
 }
 // ✨ 핵심 표현 1개 줍기 + 🎙️ 그 표현으로 나도 말하기
 function pickExprOne(x){
- const list=x.mine?(((x.s.takes&&x.s.takes[0]||{}).ai&&(x.s.takes[0].ai.phrases))||[]).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구',ex:''})):(x.e.ex||[]);
+ const tk0=x.mine?feedTkOf(x):null;
+ const list=x.mine?((((tk0||{}).ai&&tk0.ai.phrases)||[]).map(p=>({en:p.en,ko:p.ko,pos:'',kind:'구',ex:''}))):(x.e.ex||[]);
  const e0=list[0];if(!e0)return null;
  const id=phId(e0);
  const b=mk('button','act pick');const pickTxt=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?(TGI('check')+' 당근밭에 심음'):(TGI('spark')+' + 당근밭에 심기')};pickTxt();
  b.onclick=()=>{gexThen(toggleWord({id,en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'}),r=>{
   pickTxt();if(r==='added')toast('당근밭에 심었어 · '+e0.en+' ('+e0.ko+')');else if(r==='removed')toast('당근밭에서 뺐어')})};
  const sp=mk('button','act say');sp.innerHTML=TGI('mic')+' 이 표현으로 말하기';
- sp.onclick=()=>speakExpr(e0.en,e0.ko,x.mine?x.s.q:(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
+ sp.onclick=()=>speakExpr(e0.en,e0.ko,x.mine?(x.q||(x.s&&x.s.q)):(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
  return {b,sp};
 }
 function feedCard(x,noSay){
- const m=x.m,e=x.e,card=mk('article','fcard');
+ const at=feedAttOf(x)||{m:x.m,e:x.e};
+ const m=at.m||x.m,e=at.e||x.e,card=mk('article','fcard');
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label',m.name+' 영어 페이지');av.onclick=()=>openMember(m.id);
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',m.name));
  if(m.badge){const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd)}
  if(m.streak){const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(m.streak));nm.append(fs)}
+ const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
  who.append(nm,mk('small',null,koWhen(e.when)+' · '+e.tag));
  const go2=mk('button','go');go2.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
  h.append(av,who,go2);
  // v99: Today's Topic·추가 콘텐츠 카드는 사진 없이 (사진은 SeeReal 카드에만)
  card.append(h);
+ // v241 (Q-022): 같은 사람·날짜·질문의 여러 시도 — 1차/2차/… 회차 전환 칩
+ const chips=feedRoundChips(x,i=>{x.sel=i;card.replaceWith(feedCard(x,noSay))});
+ if(chips)card.append(chips);
  // v176 (#5720): 같은 질문 멤버 답변 보기에서는 질문이 위에 크게 있어서 카드 안 질문 줄을 뺀다
  if(!noSay){const qmin=mk('div','fqmin');qmin.append(mk('span','mtag',"Today's Topic"),mk('b',null,e.q));card.append(qmin)}
+ const y=Object.assign({},x,{m,e});
  const mainTx=(e.fix&&e.fix!==e.text)?e.fix:(e.text||'');
  const sent=hlSentence(mainTx,(e.ex||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||''));
  card.append(hl);
  card.append(scriptToggle(e.text,e.fix));
- card.append(listenRow(x));
- const pe=pickExprOne(x);
+ card.append(listenRow(y));
+ const pe=pickExprOne(y);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
- card.append(footEl(x,noSay));
+ card.append(footEl(y,noSay));
  return card;
 }
 function mineCard(x,noSay){
- const s=x.s,t=(s.takes&&s.takes[0])||{},card=mk('article','fcard mine');
+ const at=feedAttOf(x)||{s:x.s,tk:x.tk,ti:x.ti||0};
+ const s=at.s||x.s,ti=at.ti||0,t=at.tk||feedTkOf(x)||{},card=mk('article','fcard mine');
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label','내 영어 페이지');av.onclick=()=>openMember('me');
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
- who.append(nm,mk('small',null,'방금 · 내가 피드에 공유한 말하기'));
+ const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
+ const whenTxt=(x.n>=2&&s.ts)?whenOf(s.ts):'방금';
+ who.append(nm,mk('small',null,whenTxt+' · 내가 피드에 공유한 말하기'));
  const go3=mk('button','go');go3.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go3.setAttribute('aria-label','내 영어 페이지');go3.onclick=()=>openMember('me');
  h.append(av,who,go3);
  card.append(h);
+ // v241 (Q-022): 1차/2차/… 회차 전환 칩
+ const chips=feedRoundChips(x,i=>{x.sel=i;card.replaceWith(mineCard(x,noSay))});
+ if(chips)card.append(chips);
  // v176 (#5720): 같은 질문 멤버 답변 보기에서는 카드 안 질문 줄을 뺀다
  const isSr=isSeeReal(s);
  if(!noSay){const kick=isSr?'시리얼로그':modeOf(s);
@@ -4837,11 +4883,12 @@ function mineCard(x,noSay){
  const sent=hlSentence(mainTx,((t.ai&&t.ai.phrases)||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||'녹음만 저장했어요'));
  card.append(hl);
+ const y=Object.assign({},x,{s,ti,tk:t});
  card.append(scriptToggle(otxt,ftxt));
- card.append(listenRow(x));
- const pe=pickExprOne(x);
+ card.append(listenRow(y));
+ const pe=pickExprOne(y);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
- card.append(footEl(x,noSay));
+ card.append(footEl(y,noSay));
  return card;
 }
 // 2모드 음성 플레이어: 🎧 멤버 음성(내 카드는 내 녹음) / ✨ 교정 음성(기기 TTS)
@@ -6094,7 +6141,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라');return}
-   const srt=gxSrTarget||null;gxSrTarget=null;cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,takes:[],target:srt}; // v230: 선택 시트에서 고른 targetExpr
+   const srt=gxSrTarget||tg0;gxSrTarget=null;cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'live',srVoice:srVoiceMode||'ai',srHow:'talk',draftId:srDraftId||undefined,prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:30,takes:[],target:srt}; // v230: 선택 시트에서 고른 targetExpr
   }else if(pmode==='p')cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,kind:'photo',photo:pj.blob,prompts:pj.prompts,c:'시리얼로그',q:'시리얼로그',mode:st.mode,takes:[],target:tg};
   else if(isFreeTalk()){cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:null,c:'자유 주제',q:'오늘 하루를 자유롭게',topicType:'journal',mode:st.mode,takes:[],target:tg}}
   else{const tp=feedTopic;feedTopic=null;const it=QS[st.today.qid];cur={mission:'',id:'s'+Date.now(),date:todayKey(),ts:Date.now(),qid:tp?null:st.today.qid,c:tp?tp.c:it.c,q:tp?tp.q:it.q,mode:st.mode,takes:[],target:tg}}}
@@ -7460,8 +7507,8 @@ function renderSavedSent(){
 const FIXES=(window.COACH_RULES||[]).map(r=>[r.re,r.fix,r.ko,r.skip]); // coach-rules.js (수정 요청 05 4.1)
 // 문법은 맞지만 말로 하기엔 딱딱하거나 한국식인 표현 → 원어민 일상 회화체
 const CASUAL=[
- [/\bin my case\b/gi,'for me','"In my case"는 딱딱해요. 말할 땐 "For me,"'],
- [/\bmy hobby is\b/gi,"I'm really into",'"My hobby is"는 교과서 말투. "I\'m really into..."가 자연스러워요'],
+ [/\bin my case\b/gi,'for me','"In my case"는 딱딱해. 말할 땐 "For me,"'],
+ [/\bmy hobby is\b/gi,"I'm really into",'"My hobby is"는 교과서 말투. "I\'m really into..."가 자연스러워'],
  [/\bi have an appointment with (my )?(friends?|boyfriend|girlfriend|family)\b/gi,m=>`I'm meeting ${m[1]||'my '}${m[2]}`,'appointment는 병원·업무 약속. 친구 약속은 "I\'m meeting..." 또는 "I have plans with..."'],
  [/\b(?:i )?(?:have|had) (?:a )?promises?\b/gi,m=>/had/i.test(m[0])?'I had plans':'I have plans','promise는 "맹세". 약속(일정)은 plans'],
  [/\b(get|got|receive|received) (?:a lot of |much |so much |many )?stress(?:es)?\b/gi,m=>(/^(got|received)$/i.test(m[1])?'got':'get')+' really stressed out','"스트레스 받다"는 get stressed (out)'],
@@ -7471,20 +7518,20 @@ const CASUAL=[
  [/\beye ?shopping\b/gi,'window shopping','eye shopping은 콩글리시. window shopping'],
  [/\bskinship\b/gi,'physical affection','skinship은 콩글리시'],
  [/\bself ?camera\b/gi,'selfie','셀카는 selfie'],
- [/\bSNS\b/g,'social media','SNS보다 social media라고 말해요'],
+ [/\bSNS\b/g,'social media','SNS보다 social media라고 말해'],
  [/\bplay(ed|ing|s)? with (my )?(friends?|coworkers|colleagues)\b/gi,m=>'hang'+({ed:'ed',ing:'ing',s:'s'}[(m[1]||'').toLowerCase()]||'')+' out with '+(m[2]||'')+m[3],'어른이 친구랑 "논다"는 hang out'],
  [/\bgo to the hospital\b/gi,'go see a doctor','go to the hospital은 입원·응급 느낌. 가벼운 진료는 see a doctor'],
- [/\bit was very fun\b/gi,'it was so much fun','"very fun"보다 "so much fun", "a blast"가 자연스러워요'],
+ [/\bit was very fun\b/gi,'it was so much fun','"very fun"보다 "so much fun", "a blast"가 자연스러워'],
  [/\bvery fun\b/gi,'really fun','"very fun"보다 "really fun"'],
  [/\b(furthermore|moreover|in addition)\b/gi,'plus','글에서 쓰는 말. 대화에선 "Plus," "Also,"'],
  [/\bhowever\b/gi,'but','However는 글 느낌. 말할 땐 "But"'],
  [/\btherefore\b/gi,'so','Therefore는 글 느낌. 말할 땐 "So"'],
- [/\bin conclusion\b/gi,'so yeah, overall','발표 말투예요. 대화에선 "So yeah, overall..."'],
+ [/\bin conclusion\b/gi,'so yeah, overall','발표 말투야. 대화에선 "So yeah, overall..."'],
  [/\bfirstly\b/gi,'first of all','"Firstly"보다 "First of all"'],
  [/\bnevertheless\b/gi,'still','대화에선 "still" 또는 "but anyway"'],
- [/\butili[sz]e[sd]?\b/gi,'use','utilize는 딱딱해요. use'],
- [/\bpurchased\b/gi,'bought','purchase는 딱딱해요. buy/bought'],
- [/\bpurchase\b/gi,'buy','purchase는 딱딱해요. buy'],
+ [/\butili[sz]e[sd]?\b/gi,'use','utilize는 딱딱해. use'],
+ [/\bpurchased\b/gi,'bought','purchase는 딱딱해. buy/bought'],
+ [/\bpurchase\b/gi,'buy','purchase는 딱딱해. buy'],
  [/\bnumerous\b/gi,'a lot of','numerous는 글 느낌. a lot of, tons of'],
  [/\bapproximately\b/gi,'about','approximately는 글 느낌. about, around'],
  [/\bi would like to\b/gi,"I'd love to",'"I would like to"는 공손한 글 말투. "I\'d love to", "I want to"'],
@@ -7559,18 +7606,18 @@ function checkSentences(list){
   if(!w||SHORT_OK.test(s.trim()))return;
   const add=(kind,why,ex)=>out.push({...x,kind,why,ex});
   for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)){
-   if(k==='fill'){const base=s.replace(/(\s+(um+|uh+|uhm))+$/i,'');add('unf',`${last}로 끝나서 문장이 끝나지 않았어요`,`${cap1(base)}${UNF_TAIL[(base.match(/(\w+)$/)||[])[1]?.toLowerCase()]||''}.`);return}
-   add('unf',k==='conj'?`${last} 뒤에 ${last==='because'?'이유가':'이어질 말이'} 빠졌어요`:k==='prep'?`${last} 뒤에 올 말이 빠졌어요`:`${last} 뒤에 명사가 빠졌어요`,`${cap1(s)}${UNF_TAIL[last]||' ___'}.`);return}
-  if(w>=2&&/^(i|we|they|he|she)$/.test(last)){add('unf',`${last==='i'?'I':last} 뒤에 할 말이 빠졌어요`,`${cap1(s)} ${last==='i'?'loved it':'had a great time'}.`);return}
+   if(k==='fill'){const base=s.replace(/(\s+(um+|uh+|uhm))+$/i,'');add('unf',`${last}로 끝나서 문장이 끝나지 않았어`,`${cap1(base)}${UNF_TAIL[(base.match(/(\w+)$/)||[])[1]?.toLowerCase()]||''}.`);return}
+   add('unf',k==='conj'?`${last} 뒤에 ${last==='because'?'이유가':'이어질 말이'} 빠졌어`:k==='prep'?`${last} 뒤에 올 말이 빠졌어`:`${last} 뒤에 명사가 빠졌어`,`${cap1(s)}${UNF_TAIL[last]||' ___'}.`);return}
+  if(w>=2&&/^(i|we|they|he|she)$/.test(last)){add('unf',`${last==='i'?'I':last} 뒤에 할 말이 빠졌어`,`${cap1(s)} ${last==='i'?'loved it':'had a great time'}.`);return}
   if(SUB_START.test(first)){const c=s.lastIndexOf(','),after=c>=0?(s.slice(c+1).match(/[A-Za-z']+/g)||[]).length:0;
    const verbs=nlp?nlp(s).verbs().length:(s.match(VERBISH)||[]).length;
-   if(c>=0?after<2:verbs<2){add('unf',`${cap1(first)}로 시작했는데 뒷말(주절)이 없어요`,`${cap1(s)}${SUB_MAIN[first]||', I ___'}.`);return}}
+   if(c>=0?after<2:verbs<2){add('unf',`${cap1(first)}로 시작했는데 뒷말(주절)이 없어`,`${cap1(s)}${SUB_MAIN[first]||', I ___'}.`);return}}
   if(!nlp||w<=3)return;
   const d=nlp(s);
-  if(!d.verbs().length&&!d.has('#Copula')&&!/\b\w+'(s|re|m)\b/i.test(s)){add('nov','동사(is, was, have 같은)가 없어요',`It was ${s.replace(/^[A-Z](?![A-Z'])/,c=>c.toLowerCase())}${/\b(the|my|a|an)\s+\w+$/i.test(s)?' was nice':''}.`);return}
+  if(!d.verbs().length&&!d.has('#Copula')&&!/\b\w+'(s|re|m)\b/i.test(s)){add('nov','동사(is, was, have 같은)가 없어',`It was ${s.replace(/^[A-Z](?![A-Z'])/,c=>c.toLowerCase())}${/\b(the|my|a|an)\s+\w+$/i.test(s)?' was nice':''}.`);return}
   const t0=d.terms().first();
   if(!/^(let's|lets|please)$/.test(first)&&t0.has('#Verb')&&(t0.has('#PastTense')||t0.has('#Copula')||(t0.has('#PresentTense')&&/s$/.test(first)))&&!t0.has('#Infinitive'))
-   add('nosub','주어(I, we 같은)가 없어요',`I ${s.replace(/^\w/,c=>c.toLowerCase())}.`)});
+   add('nosub','주어(I, we 같은)가 없어',`I ${s.replace(/^\w/,c=>c.toLowerCase())}.`)});
  return out}
 // v239 (Q-004): 녹음 길이(secs)와 받아쓰기 길이가 어긋나면(예: 5초 녹음에 30단어) 분당 단어가 말이 안 되게 커진다 — 220단어를 넘으면 속도 문구를 숨긴다
 const WPM_MAX=220;
@@ -7584,23 +7631,23 @@ function coach(text,secs,mode,q,segs){
  r.unf=checkSentences(sentencesOf(t,segs));
  if(real.length<15){
   r.short=true;
-  r.mission=r.unf.length?`끊긴 문장을 끝까지 말해 보세요: "${r.unf[0].ex}"`:real.length?'질문의 키워드 3개를 먼저 말하고, 키워드마다 한 문장씩 덧붙여 보세요':'질문을 듣고 "I think..."로 시작해서 떠오르는 대로 한 문장만 말해 보세요';
+  r.mission=r.unf.length?`끊긴 문장을 끝까지 말해 봐: "${r.unf[0].ex}"`:real.length?'질문의 키워드 3개를 먼저 말하고, 키워드마다 한 문장씩 덧붙여 봐':'질문을 듣고 "I think..."로 시작해서 떠오르는 대로 한 문장만 말해 봐';
   return r}
 
  // 1) 말한 양
  const amt=wpm>=100?'good':wpm>=70?'ok':'work';
  r.rows.push(['말한 양',`${spdOk?`분당 ${wpm}단어 · `:''}총 ${real.length}단어 (군말 제외)`,amt]);
- if(amt==='good')r.good.push(spdOk?`분당 ${wpm}단어로 끊기지 않고 충분히 말했어요`:`총 ${real.length}단어로 끊기지 않고 충분히 말했어요`);
+ if(amt==='good')r.good.push(spdOk?`분당 ${wpm}단어로 끊기지 않고 충분히 말했어`:`총 ${real.length}단어로 끊기지 않고 충분히 말했어`);
  const early=secs<mode*.7;
- if(early)r.tips.push(`${modeLabel(mode)} 중 ${fmt(secs)}만 말했어요. 끝까지 채우면 말하는 근육이 더 빨리 붙어요`);
+ if(early)r.tips.push(`${modeLabel(mode)} 중 ${fmt(secs)}만 말했어. 끝까지 채우면 말하는 근육이 더 빨리 붙어`);
 
  // 2) 군말
  const fl=fpm<=2?'good':fpm<=5?'ok':'work';
  r.rows.push(['군말',fill?(spdOk?`um/uh ${fill}번 (분당 ${fpm.toFixed(1)}번)`:`um/uh ${fill}번`):'um/uh 없음',fl]);
- if(fl==='good')r.good.push(fill?`군말이 ${fill}번뿐이라 깔끔하게 들려요`:'um/uh 없이 깔끔하게 말했어요');
- if(fl==='work')r.tips.push('um/uh가 나오려 할 때 1초 쉬거나 "Let me think", "Well,"으로 바꿔 보세요');
+ if(fl==='good')r.good.push(fill?`군말이 ${fill}번뿐이라 깔끔하게 들려`:'um/uh 없이 깔끔하게 말했어');
+ if(fl==='work')r.tips.push('um/uh가 나오려 할 때 1초 쉬거나 "Let me think", "Well,"으로 바꿔 봐');
  const rep=low.match(/\b(\w+)(?: \1\b)+/g)||[];
- if(rep.length>=2)r.tips.push(`같은 단어를 바로 반복한 곳이 ${rep.length}군데 있어요 (예: "${rep[0]}"). 문장 시작 전에 한 박자 쉬어 보세요`);
+ if(rep.length>=2)r.tips.push(`같은 단어를 바로 반복한 곳이 ${rep.length}군데 있어 (예: "${rep[0]}"). 문장 시작 전에 한 박자 쉬어 봐`);
 
  // 3) 표현 다양성: 앞쪽 80단어 안의 서로 다른 단어 비율 + 자주 쓴 단어
  const win=real.slice(0,80),ttr=new Set(win).size/win.length;
@@ -7609,7 +7656,7 @@ function coach(text,secs,mode,q,segs){
  const over=Object.entries(cnt).filter(([k,n])=>n>=lim&&!(k==='like'&&n<lim+2)).sort((a,b)=>b[1]-a[1]).slice(0,3);
  const dv=ttr>=.6&&!over.length?'good':ttr>=.48?'ok':'work';
  r.rows.push(['표현 다양성',over.length?`'${over[0][0]}' ${over[0][1]}번 반복`:`서로 다른 단어 ${Math.round(ttr*100)}%`,dv]);
- if(dv==='good')r.good.push('같은 단어를 반복하지 않고 다양한 단어를 썼어요');
+ if(dv==='good')r.good.push('같은 단어를 반복하지 않고 다양한 단어를 썼어');
  over.forEach(([k,n])=>r.swaps.push({word:k,n,alt:OVER[k]}));
 
  // 4) 연결과 구성
@@ -7619,47 +7666,47 @@ function coach(text,secs,mode,q,segs){
  const st=distinct.length>=3&&(hasEx||hasWrap)?'good':distinct.length>=2||hasEx?'ok':'work';
  const parts=[distinct.length?`연결어 ${distinct.length}종`:'연결어 거의 없음'];if(hasEx)parts.push('예시 있음');if(hasWrap)parts.push('마무리 있음');
  r.rows.push(['연결과 구성',parts.join(' · '),st]);
- if(distinct.length>=3)r.good.push(`${distinct.slice(0,3).map(x=>`'${x}'`).join(', ')}로 문장을 자연스럽게 이었어요`);
- if(hasEx)r.good.push('구체적인 예시나 경험을 넣어서 답이 생생해요');
- if(!hasEx)r.tips.push('"For example, last week I..."처럼 구체적인 경험을 하나 넣으면 답이 훨씬 살아나요');
- if(!hasWrap)r.tips.push('끝을 "That\'s why I..." 또는 "So overall, ..."로 정리하면 답이 깔끔하게 끝나요');
+ if(distinct.length>=3)r.good.push(`${distinct.slice(0,3).map(x=>`'${x}'`).join(', ')}로 문장을 자연스럽게 이었어`);
+ if(hasEx)r.good.push('구체적인 예시나 경험을 넣어서 답이 생생해');
+ if(!hasEx)r.tips.push('"For example, last week I..."처럼 구체적인 경험을 하나 넣으면 답이 훨씬 살아나');
+ if(!hasWrap)r.tips.push('끝을 "That\'s why I..." 또는 "So overall, ..."로 정리하면 답이 깔끔하게 끝나');
 
  // 5) 시제: 과거를 묻는 질문인데 과거형이 거의 없을 때
- let tense=false;if(PASTQ.test(q)&&real.length>=30){const past=(low.match(PASTW)||[]).length;if(past<3){tense=true;r.tips.unshift('과거 이야기를 묻는 질문이에요. went, was, had처럼 과거형으로 말해 보세요')}}
+ let tense=false;if(PASTQ.test(q)&&real.length>=30){const past=(low.match(PASTW)||[]).length;if(past<3){tense=true;r.tips.unshift('과거 이야기를 묻는 질문이야. went, was, had처럼 과거형으로 말해 봐')}}
 
  // 6) 자주 틀리는 문법
  // 6-0) 문장 완성: 끝나지 않은 문장, 동사·주어가 빠진 문장
- const nu=r.unf.length;r.rows.push(['문장 완성',nu?`끝나지 않은 문장 ${nu}개`:'모든 문장을 끝까지 말했어요',nu?nu<=1?'ok':'work':'good']);
- if(!nu&&real.length>=40)r.good.push('문장을 끝까지 맺어서 말했어요');
+ const nu=r.unf.length;r.rows.push(['문장 완성',nu?`끝나지 않은 문장 ${nu}개`:'모든 문장을 끝까지 말했어',nu?nu<=1?'ok':'work':'good']);
+ if(!nu&&real.length>=40)r.good.push('문장을 끝까지 맺어서 말했어');
  const fx=scan(t,FIXES);r.fixes=fx.out;
  const gm=r.fixes.length?r.fixes.length<=2?'ok':'work':'good';
  r.rows.push(['문법 포인트',r.fixes.length?`고칠 곳 ${r.fixes.length}군데`:'자주 틀리는 실수 없음',gm]);
- if(gm==='good')r.good.push('한국인이 자주 하는 문법 실수가 보이지 않아요');
+ if(gm==='good')r.good.push('한국인이 자주 하는 문법 실수가 보이지 않아');
 
  // 7) 구어체: 딱딱한 글말, 콩글리시, 안 줄인 말
  const cs=scan(t,CASUAL),ct=scan(t,CONTR);r.casual=cs.out;r.contr=ct.all;
  const nContr=(low.match(/\b(i'm|don't|doesn't|didn't|it's|that's|there's|i'll|i'd|i've|can't|isn't|wasn't|we're|they're|you're|what's|let's)\b/g)||[]).length;
  const cv=r.casual.length?r.casual.length<=1?'ok':'work':ct.all.length>2&&ct.all.length>nContr?'ok':'good';
  r.rows.push(['구어체',r.casual.length?`딱딱한 표현 ${r.casual.length}개`:ct.all.length?`안 줄인 말 ${ct.all.length}곳`:'자연스러운 말투',cv]);
- if(!r.casual.length&&nContr>=2)r.good.push("I'm, don't 같은 줄임말을 써서 원어민처럼 들려요");
+ if(!r.casual.length&&nContr>=2)r.good.push("I'm, don't 같은 줄임말을 써서 원어민처럼 들려");
  const rp=[];{const re=/\b(\w+)(?:\s+\1\b)+/gi;let m;while((m=re.exec(t)))if(!/^very$/i.test(m[1]))rp.push({i:m.index,len:m[0].length,to:m[1],quiet:true})}
  const fl2=[];{const re=/\b(?:um+|uh+|uhm|er+|hmm+|ah+)\b[,.]?\s*/gi;let m;while((m=re.exec(t)))fl2.push({i:m.index,len:m[0].length,to:''})}
  r.polished=polish(t,[fx.all,cs.all,rp,ct.all,fl2]);
 
  // 재도전 미션: 가장 급한 것 하나
  r.mission=
-  nu?`끊긴 문장을 끝까지 말해 보세요: "${r.unf[0].ex}"`:
-  early?`타이머가 끝날 때까지 멈추지 말고 ${modeLabel(mode)}을 꽉 채워 보세요`:
-  r.fixes.length?`이번엔 "${r.fixes[0].to}"를 정확하게 넣어서 말해 보세요`:
-  tense?'처음부터 끝까지 과거형(was, went, wanted)으로만 말해 보세요':
-  r.casual.length?`"${r.casual[0].to}"처럼 말해 보세요. 다듬은 버전을 한 번 소리 내어 읽고 다시 답하면 효과가 좋아요`:
-  fl==='work'?`군말을 ${Math.max(1,Math.floor(fill/2))}번 이하로 줄여 보세요. 막히면 um 대신 1초 쉬기`:
-  st==='work'?'"For example"과 "That\'s why"를 한 번씩 꼭 넣어서 말해 보세요':
-  over.length?`'${over[0][0]}' 대신 ${OVER[over[0][0]].split(', ').slice(0,2).map(x=>`'${x}'`).join(' 또는 ')}를 써 보세요`:
-  !hasEx?'구체적인 경험 하나를 "For example, ..."로 넣어서 다시 말해 보세요':
-  amt!=='good'?`분당 ${wpm+15}단어를 목표로 조금 더 많이 말해 보세요`:
-  '같은 질문에 새로운 예시를 하나 더 넣어 더 길게 말해 보세요';
- if(!r.good.length)r.good.push('끝까지 영어로 말해 본 것 자체가 오늘의 가장 큰 한 걸음이에요');
+  nu?`끊긴 문장을 끝까지 말해 봐: "${r.unf[0].ex}"`:
+  early?`타이머가 끝날 때까지 멈추지 말고 ${modeLabel(mode)}을 꽉 채워 봐`:
+  r.fixes.length?`이번엔 "${r.fixes[0].to}"를 정확하게 넣어서 말해 봐`:
+  tense?'처음부터 끝까지 과거형(was, went, wanted)으로만 말해 봐':
+  r.casual.length?`"${r.casual[0].to}"처럼 말해 봐. 다듬은 버전을 한 번 소리 내어 읽고 다시 답하면 효과가 좋아`:
+  fl==='work'?`군말을 ${Math.max(1,Math.floor(fill/2))}번 이하로 줄여 봐. 막히면 um 대신 1초 쉬기`:
+  st==='work'?'"For example"과 "That\'s why"를 한 번씩 꼭 넣어서 말해 봐':
+  over.length?`'${over[0][0]}' 대신 ${OVER[over[0][0]].split(', ').slice(0,2).map(x=>`'${x}'`).join(' 또는 ')}를 써 봐`:
+  !hasEx?'구체적인 경험 하나를 "For example, ..."로 넣어서 다시 말해 봐':
+  amt!=='good'?`분당 ${wpm+15}단어를 목표로 조금 더 많이 말해 봐`:
+  '같은 질문에 새로운 예시를 하나 더 넣어 더 길게 말해 봐';
+ if(!r.good.length)r.good.push('끝까지 영어로 말해 본 것 자체가 오늘의 가장 큰 한 걸음이야');
  return r;
 }
 
@@ -7668,9 +7715,9 @@ function coach(text,secs,mode,q,segs){
 const FILL_RE=/\b(?:um+|uh+|uhm|er+|hmm+|ah+)\b[,.]?\s*/gi;
 // ===== v81: 단어 위주/끊긴 말, 비속어, 한국어 섞인 말 다듬기 =====
 // 은진님 피드백: API 키 없이도 "단어 단어", 욕설, "I, E" 같은 입력이 똑똑하게 문장으로 이어져야 한다
-const RUDE_WHY='비속어/거친 표현이 들어가 있어 자연스러운 회화 표현으로 다듬었어요';
-const KO_WHY='한국어로 말한 단어는 영어 단어로 바꿔 드렸어요';
-const FRAG_WHY='단어 위주로 말씀하셔서 자연스러운 문장으로 이어 드렸어요';
+const RUDE_WHY='비속어/거친 표현이 들어가 있어 자연스러운 회화 표현으로 다듬었어';
+const KO_WHY='한국어로 말한 단어는 영어 단어로 바꿔 줬어';
+const FRAG_WHY='단어 위주로 말해서 자연스러운 문장으로 이어 줬어';
 const RUDE_MAP=[
  [/\bwhat the (?:f+u+c+k+|hell|heck)\b/gi,'what on earth'],
  [/\bf+u+c+k+ (?:you|off|this|that)\b/gi,'forget it'],
@@ -7695,7 +7742,7 @@ function softRude(t){let n=0,out=t;RUDE_MAP.forEach(([re,to])=>{out=out.replace(
 const KO_EN={커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
 function koToEn(t){let n=0;const out=t.replace(/[가-힣]+/g,w=>{const e=KO_EN[w];if(!e)return w;n++;return e});return{out,n}}
 // ===== v193: 한·영 혼용 받아쓰기 — 막힌 한국어를 자연스러운 영어로 바꾸고 당근밭에 심기 =====
-const KO_MIX_WHY="영어로 막혀 한국어로 적은 부분을 자연스러운 영어로 바꿨어요";
+const KO_MIX_WHY="영어로 막혀 한국어로 적은 부분을 자연스러운 영어로 바꿨어";
 // [막힌 한국어, 자연스러운 영어, 예문, 짧은 풀이]
 const KO_MIX_LIST=[
 ["연차가 많이 남았어","I have a lot of vacation days left","I'm taking a week off because I still have a lot of vacation days left.","연차 = vacation days · 많이 남았어 = have a lot left"],
@@ -9030,7 +9077,7 @@ function renderFixCore(text){
  if(!total){
   if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');corHintPaint();return}
   const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);
-  setCorrNote('좋아요! 고칠 곳이 없어요 · '+((r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이에요'));corHintPaint();return}
+  setCorrNote('좋아! 고칠 곳이 없어 · '+((r.good&&r.good[0])||'끝까지 영어로 말한 것 자체가 오늘의 큰 한 걸음이야'));corHintPaint();return}
  if(km.length&&km.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix($('#tx').value)});
  corHintPaint();
 }
@@ -9048,7 +9095,7 @@ function renderFixAI(A){
  const total=rest.length+parts.length;
  if(!total){
   if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
-  setCorrNote('좋아요! AI 코치가 고칠 곳을 못 찾았어요'+(A.praise?' · '+A.praise:''));return}
+  setCorrNote('좋아! AI 코치가 고칠 곳을 못 찾았어'+(A.praise?' · '+A.praise:''));return}
  setCorrNote('');
  if(!aiKo.length&&parts.length&&parts.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix(text)});
 }
@@ -9066,7 +9113,7 @@ function blankPractice(rows){
  const n=Math.min(5,use.length);
  const box=mk('div','card bklaunch');
  const h=mk('div','bl-h');h.append(mk('b',null,'빈칸 복습'),mk('small',null,n+'문장'));
- box.append(h,mk('p','small','방금 고친 부분을 빈칸으로 되짚어 말해요'));
+ box.append(h,mk('p','small','방금 고친 부분을 빈칸으로 되짚어 말해 봐'));
  const b=mk('button','bl-go','표현 연습 스튜디오 · 시작하기');
  b.onclick=()=>openStudioQuiz(use);
  box.append(b);
@@ -9085,34 +9132,34 @@ function renderCoach(text,secs){
   const tk0=ds.takes[ti]||{},r0=coach(text,secs,ds.mode,ds.kind==='photo'?(ds.prompts||[]).join(' '):ds.q,tk0.segments);paintTx(text,r0.unf);return;
  }
  box.textContent='';loadNlp();
- if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어요. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와요.'));return}
+ if(!text.trim()){paintTx('',[]);box.append(mk('p','small','받아쓰기가 없어서 피드백을 만들 수 없어. 위 스크립트 칸에 내가 한 말을 적으면 바로 피드백이 나와.'));return}
  const used=cardsUsed(text);if(used.length){const b=mk('div','cardbadge');b.append(mk('b',null,'카드 표현 사용!'),document.createTextNode(' '+used.map(x=>x.en).join(', ')));box.append(b)}
  const tk=ds.takes[ti]||{},r=coach(text,secs,ds.mode,ds.kind==='photo'?(ds.prompts||[]).join(' '):ds.q,tk.segments);paintTx(text,r.unf);
  const sec=(title)=>{const d=mk('div','cs');d.append(mk('h4',null,title));const ul=mk('ul');d.append(ul);box.append(d);return ul};
  const unfSec=()=>{if(!r.unf.length)return;const u=sec(`끝나지 않은 문장 ${r.unf.length}개`);u.parentNode.classList.add('unf');
   r.unf.slice(0,5).forEach(x=>{const li=mk('li');li.append(mk('q',null,x.s),mk('small',null,x.why),document.createTextNode('→ '),mk('span','ex',x.ex));li.title='스크립트에서 이 문장 보기';li.onclick=()=>flashSentence(x.i);u.append(li)});
-  u.parentNode.append(mk('small',null,'받아쓰기에는 마침표가 없어서, 말이 잠깐 멈춘 곳을 문장 끝으로 봤어요. 누르면 스크립트에서 보여 줘요.'))};
- if(r.short){box.append(mk('p','small',`${r.w}단어만 인식됐어요. 15단어 이상 말하면 자세한 피드백이 나와요.`));unfSec()}
+  u.parentNode.append(mk('small',null,'받아쓰기에는 마침표가 없어서, 말이 잠깐 멈춘 곳을 문장 끝으로 봤어. 누르면 스크립트에서 보여 줘.'))};
+ if(r.short){box.append(mk('p','small',`${r.w}단어만 인식됐어. 15단어 이상 말하면 자세한 피드백이 나와.`));unfSec()}
  else{
-  const rows=mk('div','crows');const LB={good:'좋아요',ok:'보통',work:'연습 필요'};
+  const rows=mk('div','crows');const LB={good:'좋아',ok:'보통',work:'연습 필요'};
   r.rows.forEach(([a,b,c])=>{const d=mk('div','cr');d.append(mk('b',null,a),mk('span',null,b),mk('span','pill '+c,LB[c]));rows.append(d)});box.append(rows);
   const g=sec('잘한 점');r.good.slice(0,3).forEach(x=>g.append(mk('li',null,x)));
   unfSec();
   if(r.fixes.length){const f=sec('고쳐 볼 표현');r.fixes.slice(0,4).forEach(x=>{const li=mk('li','fx');
    li.append(document.createTextNode(x.pre),mk('span','from',x.hit),document.createTextNode(x.post+' → '),mk('span','to',x.to),mk('small',null,x.why));f.append(li)});
-   const n=mk('p','small','자동 받아쓰기라 내가 실제로 말한 것과 다르게 적혔을 수도 있어요.');n.style.margin='6px 0 0';box.lastChild.append(n)}
+   const n=mk('p','small','자동 받아쓰기라 내가 실제로 말한 것과 다르게 적혔을 수도 있어.');n.style.margin='6px 0 0';box.lastChild.append(n)}
   if(r.casual.length){const c=sec('원어민처럼 말하기');r.casual.slice(0,5).forEach(x=>{const li=mk('li','fx');
    li.append(document.createTextNode(x.pre),mk('span','from',x.hit),document.createTextNode(x.post+' → '),mk('span','to',x.to),mk('small',null,x.why));c.append(li)})}
   if(r.contr.length){const c=r.casual.length?box.lastChild.querySelector('ul'):sec('원어민처럼 말하기');const li=mk('li','fx');
    const ex=[...new Map(r.contr.map(x=>[x.hit.toLowerCase(),x])).values()].slice(0,3);
    li.append(document.createTextNode('말할 땐 줄여서: '));ex.forEach((x,k)=>{if(k)li.append(document.createTextNode(', '));li.append(mk('span','from',x.hit),document.createTextNode(' → '),mk('span','to',x.to))});
-   li.append(mk('small',null,`안 줄인 곳 ${r.contr.length}군데. 줄여 말하면 훨씬 부드럽게 들려요`));c.append(li)}
+   li.append(mk('small',null,`안 줄인 곳 ${r.contr.length}군데. 줄여 말하면 훨씬 부드럽게 들려`));c.append(li)}
   if(r.polished&&r.polished.some(x=>x.mark)){const d=mk('div','cs');const hd=mk('div','hrow2');hd.append(mk('h4',null,'다듬은 버전'));
    const say=mk('button','minibtn');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.append(document.createTextNode('듣기'));
    const plain=r.polished.map(x=>x.t).join('');say.onclick=()=>sayUS(plain,undefined,say);hd.append(say);d.append(hd);
    const pb=mk('div','polish');r.polished.forEach(x=>pb.append(x.mark?mk('span','to',x.t):document.createTextNode(x.t)));d.append(pb);
-   d.append(mk('small',null,'고친 곳은 초록색이에요. um/uh와 반복한 단어는 뺐어요. 소리 내어 따라 읽어 보세요.'));box.append(d)}
-  if(r.swaps.length){const s=sec('이렇게 바꿔 말해 보세요');r.swaps.forEach(x=>{const li=mk('li');li.append(mk('b',null,`'${x.word}' ${x.n}번`),document.createTextNode(' → '+x.alt));s.append(li)})}
+   d.append(mk('small',null,'고친 곳은 초록색이야. um/uh와 반복한 단어는 뺐어. 소리 내어 따라 읽어 봐.'));box.append(d)}
+  if(r.swaps.length){const s=sec('이렇게 바꿔 말해 봐');r.swaps.forEach(x=>{const li=mk('li');li.append(mk('b',null,`'${x.word}' ${x.n}번`),document.createTextNode(' → '+x.alt));s.append(li)})}
   if(r.tips.length){const p=sec('다음엔 이렇게');r.tips.slice(0,3).forEach(x=>p.append(mk('li',null,x)))}
  }
  const m=mk('div','mission');m.append(mk('b',null,'재도전 미션'),mk('p',null,r.mission));
@@ -9803,17 +9850,83 @@ function harvestCheck(s,text){
  if(changed)try{renderExprGarden()}catch(e){}
  return got}
 
-// ================= v240 (Q-011): 오늘의 심은 표현 써먹기 미션 =================
-// 당근밭에 심어 둔(saved·practiced) 표현 중 하루 하나를 '오늘 써 볼 표현'으로 골라 WARM UP·ON AIR 배지로 보여 준다
+// ================= v241 (Q-011 · Q-017): 오늘의 심은 표현 써먹기 미션 — 주제에 어울리는 표현 우선 · 다른 표현 · 오늘은 패스 =================
+// Q-017: 오늘 질문 키워드/맥락에 어울리는 표현을 먼저, 없으면 범용 구어체 표현 순으로 고른다
+const MISSION_CTX=[
+ {re:/phone|smartphone|screen|app\b|text|call|online|internet|device/i,keys:['phone','screen','text','call','app','scroll','online','internet','device','social media','charge']},
+ {re:/weekend|sunday|saturday|day off|holiday|free time|rest|spend/i,keys:['weekend','sunday','saturday','relax','chill','hang out','sleep in','free time','day off','brunch','slow','lazy','spend']},
+ {re:/weather|rain|snow|sunny|hot|cold|wind|season/i,keys:['weather','rain','snow','sunny','hot','cold','umbrella','warm','freezing','sun']},
+ {re:/food|cook|eat|meal|restaurant|breakfast|lunch|dinner|coffee|snack/i,keys:['food','eat','cook','meal','restaurant','breakfast','lunch','dinner','coffee','dish','delicious','hungry','order']},
+ {re:/friend|friends|talk about|together|hang/i,keys:['friend','talk','chat','hang out','together','catch up','company']},
+ {re:/work|office|job|company|boss|meeting|commute/i,keys:['work','office','job','boss','meeting','colleague','commute','overtime','deadline','busy']},
+ {re:/travel|trip|vacation|visit|place|city|abroad/i,keys:['travel','trip','vacation','place','visit','flight','hotel','city','abroad','pack','tour']},
+ {re:/hobby|hobbies|exercise|sport|music|movie|book|game/i,keys:['hobby','exercise','sport','music','movie','book','read','gym','run','game','workout']},
+ {re:/stress|relax|tired|sleep|rest|breathe/i,keys:['stress','relax','tired','rest','sleep','calm','breathe','walk','break']},
+ {re:/morning|routine|wake up/i,keys:['morning','routine','wake up','coffee','breakfast','alarm','commute']},
+ {re:/smile|happy|today|laugh|fun/i,keys:['smile','happy','laugh','fun','today','good day','mood']},
+ {re:/memory|remember|childhood|past|used to/i,keys:['remember','memory','childhood','past','used to','when I was','miss']},
+ {re:/learn|study|english|practice|goal|plan/i,keys:['learn','study','practice','goal','plan','habit','try','keep']}
+];
+function missionQuestionText(){
+ try{const it=st.today&&QS[st.today.qid];return it?String(it.q||''):''}catch(e){return ''}
+}
+function missionContextKeys(q){
+ const qs=String(q||'').toLowerCase(),out=new Set();
+ const stop=new Set('the a an to of in on at for and or but if is are was were be been do does did you your yours i my me we our they them he she his her it its this that these those what when where who whom which why how would could should will can may might have has had not no yes so very much many some any about from with as by into over after before today day week does do did'.split(' '));
+ (qs.match(/[a-z']+/g)||[]).forEach(w=>{if(w.length>=3&&!stop.has(w))out.add(w)});
+ MISSION_CTX.forEach(c=>{if(c.re.test(qs))c.keys.forEach(k=>out.add(k))});
+ return out;
+}
+function missionScoreExpr(e,keys){
+ const hay=' '+gexKey(e.en)+' ',ko=String(e.ko||'').toLowerCase();
+ let sc=0;keys.forEach(k=>{const kk=gexKey(k).trim();if(kk.length<2)return;if(hay.includes(kk))sc+=2;else if(ko&&ko.includes(k))sc+=1});
+ return sc;
+}
+// 오늘 표현 후보 순서: 어울리는 표현(점수 높은 순) → 범용 구어체 표현, 동점이면 practiced 먼저 → 심은 지 오래된 순
+function missionOrder(){
+ if(!GX.loaded)gexApplyLocal();
+ const pool=(GX.active||[]).filter(e=>e&&e.text&&(e.status==='saved'||e.status==='practiced'));
+ const keys=missionContextKeys(missionQuestionText());
+ const scored=pool.map(e=>({e,sc:missionScoreExpr(e,keys)})).sort((a,b)=>b.sc-a.sc||(a.e.status==='practiced'?0:1)-(b.e.status==='practiced'?0:1)||(a.e.createdAt||0)-(b.e.createdAt||0));
+ const ordered=scored.map(x=>x.e),tk=todayKey();
+ let start=0;
+ if(ordered.length){
+  if(scored[0].sc>0){const top=scored.filter(x=>x.sc===scored[0].sc).map(x=>x.e);start=ordered.indexOf(top[Math.abs(dnum(tk))%top.length]);}
+  else start=Math.abs(dnum(tk))%ordered.length;
+ }
+ return {ordered,start,tk,topScore:ordered.length?scored[0].sc:0};
+}
 function todayMissionExpr(){
  try{
   if(!GX.loaded)gexApplyLocal();
-  const pool=(GX.active||[]).filter(e=>e&&e.text&&(e.status==='saved'||e.status==='practiced'));
-  if(!pool.length)return null;
-  const ordered=[...pool].sort((a,b)=>(a.status==='practiced'?0:1)-(b.status==='practiced'?0:1)||(a.createdAt||0)-(b.createdAt||0));
-  const it=ordered[Math.abs(dnum(todayKey()))%ordered.length];
+  const ms=st.missionState=st.missionState||{},tk=todayKey();
+  if(ms.pass===tk)return null;
+  const {ordered,start}=missionOrder();if(!ordered.length)return null;
+  if(ms.date!==tk){ms.date=tk;ms.offset=0}
+  const it=ordered[(start+(ms.offset||0))%ordered.length];
   return {en:it.text,ko:it.ko||'',mission:true};
  }catch(e){return null}
+}
+// Q-017: '다른 표현' — 오늘 미션 표현을 다음 후보로 교체
+function missionSwap(){
+ try{
+  const {ordered,start,tk}=missionOrder();
+  if(ordered.length<2){toast('바꿀 다른 표현이 아직 없어 · 당근밭에 표현을 더 심어 봐',2600);return null}
+  const ms=st.missionState=st.missionState||{};
+  if(ms.date!==tk||ms.pass===tk){ms.date=tk;ms.pass=null;ms.offset=0}
+  ms.offset=(ms.offset||0)+1;saveSt();renderHomeMission();
+  const m=todayMissionExpr();
+  if(m)toast('다른 표현으로 바꿨어 · "'+m.en+'"',2200);
+  return m;
+ }catch(e){return null}
+}
+// Q-017: '오늘은 패스' — 오늘 하루만 미션 칩 숨김
+function missionPass(){
+ try{
+  const ms=st.missionState=st.missionState||{};ms.pass=todayKey();ms.date=todayKey();ms.offset=0;saveSt();renderHomeMission();
+  toast('오늘은 이 표현을 건너뛸게 · 내일 다시 골라 줄게',2400);
+ }catch(e){}
+ return true;
 }
 function missionHit(s,text){
  const en=s&&s.target&&s.target.en;if(!en||!text)return false;
@@ -9840,56 +9953,84 @@ function renderHomeMission(){
  const on=!!m&&!!tb&&!tb.hidden&&pmode!=='p'&&!isFreeTalk();
  el.hidden=!on;el.textContent='';
  if(!on)return;
- el.append(mk('span','mc-lb','오늘 써 볼 표현'),mk('b','mc-en','"'+m.en+'"'),mk('span','mc-go','1분 말하기에서 써먹기 ›'));
- if(m.ko)el.title=m.ko;
- el.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' · 말하기 시작하기');
+ const go=mk('button','mc-main');go.type='button';
+ go.append(mk('span','mc-lb','오늘 써 볼 표현'),mk('b','mc-en','"'+m.en+'"'),mk('span','mc-go','어울리면 오늘 말해 보기 ›'));
+ if(m.ko)go.title=m.ko;
+ go.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' · 말하기 시작하기');
+ go.onclick=()=>startFlow(false);
+ const sw=mk('button','mc-opt','다른 표현');sw.type='button';sw.setAttribute('aria-label','다른 표현 보기');sw.onclick=ev=>{ev.stopPropagation();missionSwap()};
+ const ps=mk('button','mc-opt','오늘은 패스');ps.type='button';ps.setAttribute('aria-label','오늘은 패스');ps.onclick=ev=>{ev.stopPropagation();missionPass()};
+ el.append(go,sw,ps);
+ el.setAttribute('aria-label','오늘 써 볼 표현 '+m.en+' · 다른 표현 · 오늘은 패스');
 }
 
-// ================= v240 (Q-011): 한 단계 올려 말하기 — 구어체(Speaking) 전용 규칙 =================
+// ================= v241 (Q-011 · Q-014 · Q-016): 한 단계 올려 말하기 — 구어체(Speaking) 전용 규칙 (4단계 분기) =================
 // 문어체(essay·IELTS writing) 표현은 넣지 않는다. 실제 네이티브가 입으로 쓰는 말만.
-// 레벨 티어: easy = 초급→중급 · mid = 중급→중상급/고급 · high = 고급 유지/심화
+// Q-014: 문장 중간 자리(from)에 그대로 끼워 넣어도 문법이 맞는 표현만 매칭한다(예: because → since/'cause/seeing as).
+//        예문(ex)은 사용자의 실제 문장에서 그 부분만 바꿔 쓴 버전으로 보여 준다.
+// 레벨 4단계: starter(입문) / low_mid(초중급) / mid(중급) / high(중상·고급)
 const LEVELUP_RULES={
- easy:[
-  {re:/\bI think\b/i,from:'I think',to:'I feel like',ko:'~인 것 같아',ex:'I feel like this place is a hidden gem.',why:'내 생각을 부드럽게 꺼낼 때 회화에서 제일 많이 쓰는 말이야 · For me, ~도 자주 써'},
-  {re:/\bvery good\b/i,from:'very good',to:'really nice',ko:'정말 좋아',ex:'The coffee was really nice.',why:'good 앞에는 very보다 really가 훨씬 자연스러워'},
-  {re:/\bvery\b/i,from:'very',to:'really',ko:'정말',ex:'It was really fun.',why:'말할 때 very는 딱딱하게 들려. 회화에선 really를 써'},
-  {re:/\bbecause\b/i,from:'because',to:'since',ko:'~라서',ex:'I stayed home since it was raining.',why:'이유를 붙일 땐 since가 편하게 들려 · it\'s just that ~도 많이 써'},
-  {re:/\band then\b/i,from:'and then',to:'so then',ko:'그래서 그다음에',ex:'So then we grabbed some coffee.',why:'이야기를 이어 갈 때 so then이 훨씬 리듬감 있어'},
-  {re:/\ba lot of\b/i,from:'a lot of',to:'tons of',ko:'엄청 많은',ex:'There were tons of people.',why:'많음을 강조할 때 회화에서는 tons of를 자주 써'},
-  {re:/\ba lot\b/i,from:'a lot',to:'so much',ko:'엄청',ex:'I learned so much from that trip.',why:'동사 뒤에는 so much가 더 구어체처럼 들려'},
-  {re:/\bhard\b/i,from:'hard',to:'tough',ko:'힘든',ex:'It was tough at first, but I got used to it.',why:'힘들다고 할 때 tough가 더 가볍고 자연스러워'},
-  {re:/\bI like\b/i,from:'I like',to:'I really enjoy',ko:'정말 좋아해',ex:'I really enjoy cooking on weekends.',why:'좋아한다는 말은 enjoy · be really into로 바꿔 봐'},
-  {re:/\bmaybe\b/i,from:'maybe',to:'probably',ko:'아마',ex:"I'll probably just stay home tonight.",why:'추측할 때 probably가 자연스러워 · 문장 앞엔 I guess도 많이 써'}
+ starter:[
+  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:'I feel like',ko:'~인 것 같아',why:'내 생각을 말할 때 회화에선 I feel like를 제일 많이 써'},
+  {re:/\bvery good\b/i,from:'very good',to:'really nice',ko:'정말 좋아',why:'good 앞엔 very보다 really가 자연스러워'},
+  {re:/\bvery\b(?!\s+much\b)/i,from:'very',to:'really',ko:'정말',why:'말할 때 very는 딱딱하게 들려. 회화에선 really를 써'},
+  {re:/\bbecause\b(?!\s+of\b)/i,from:'because',to:'since',ko:'~라서',why:'이유를 붙일 땐 because 자리에 since를 그대로 바꿔 써도 돼'},
+  {re:/\band then\b/i,from:'and then',to:'so then',ko:'그래서 그다음에',why:'이야기를 이어 갈 때 so then이 훨씬 리듬감 있어'},
+  {re:/\ba lot of\b/i,from:'a lot of',to:'tons of',ko:'엄청 많은',why:'많음을 강조할 때 회화에선 tons of를 자주 써'},
+  {re:/\ba lot\b/i,from:'a lot',to:'so much',ko:'엄청',why:'동사 뒤엔 so much가 더 구어체처럼 들려'},
+  {re:/\b(was|is|are|were|it's|too|really|so|very)\s+hard\b/i,from:'hard',to:'tough',rep:m=>m[1]+' tough',ko:'힘든',why:'힘들다고 할 땐 tough가 더 가볍고 자연스러워'},
+  {re:/\bI like\b/i,from:'I like',to:'I really like',ko:'정말 좋아해',why:'좋아한다는 말은 really를 넣거나 enjoy · be into로 바꿔 봐'},
+  {re:/(^|[.!?]\s+)maybe\b/i,from:'maybe',to:'probably',rep:m=>m[1]+'probably',ko:'아마',why:'추측할 땐 probably가 자연스러워 · 문장 앞엔 I guess도 많이 써'}
+ ],
+ low_mid:[
+  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:"I'd say",ko:'~인 것 같아',why:"I think보다 I'd say가 말할 때 훨씬 자연스러워 · I feel like도 자주 써"},
+  {re:/\bvery good\b/i,from:'very good',to:'pretty good',ko:'꽤 좋아',why:'good 앞엔 pretty · really를 써'},
+  {re:/\bvery\b(?!\s+much\b)/i,from:'very',to:'pretty',ko:'꽤',why:'회화에선 very 대신 pretty · really를 써'},
+  {re:/\bgood\b(?!\s+(?:morning|night|evening|afternoon|bye|luck|job|point|at|for)\b)/i,from:'good',to:'pretty good',ko:'꽤 괜찮은',why:'칭찬할 때 good 대신 pretty good · really nice를 써'},
+  {re:/\bbut\b/i,from:'but',to:'though',ko:'~지만',why:'but 자리에 though를 그대로 이어 붙여도 자연스러워'},
+  {re:/\bbecause\b(?!\s+of\b)/i,from:'because',to:"'cause",ko:'~라서',why:"입으로 말할 땐 'cause · since가 편하게 들려"},
+  {re:/\band then\b/i,from:'and then',to:'and after that',ko:'그리고 그다음에',why:'이어 말할 때 and after that이 리듬감 있어'},
+  {re:/\b(was|is|are|were|it's|too|really|so|very|pretty)\s+hard\b/i,from:'hard',to:'tricky',rep:m=>m[1]+' tricky',ko:'까다로운',why:'어렵다고 할 땐 tricky가 자연스러워'},
+  {re:/\ba lot of\b/i,from:'a lot of',to:'a bunch of',ko:'엄청 많은',why:'많음을 강조할 땐 a bunch of를 써'},
+  {re:/\ba lot\b/i,from:'a lot',to:'quite a bit',ko:'꽤 많이',why:'많이 한다는 말은 quite a bit이 자연스러워'},
+  {re:/\bI like\b(?!\s+to\b)/i,from:'I like',to:"I'm really into",ko:'정말 좋아해',why:'요즘 빠져 있다고 할 땐 be really into를 써'},
+  {re:/(^|[.!?]\s+)maybe\b/i,from:'maybe',to:'I guess',rep:m=>m[1]+'I guess',ko:'아마',why:'문장 앞 maybe는 I guess로 바꿔 말해도 자연스러워'}
  ],
  mid:[
-  {re:/\bI think\b/i,from:'I think',to:"Honestly, I'd say",ko:'솔직히 말하면 ~인 것 같아',ex:"Honestly, I'd say it's worth a try.",why:"입으로 말할 땐 Honestly, I'd say · The way I see it · I'm kinda leaning toward가 자연스러워"},
-  {re:/\bvery good\b/i,from:'very good',to:'really solid',ko:'꽤 괜찮은',ex:'The food there is really solid.',why:'칭찬할 때는 solid · awesome이 구어체에서 자주 나와'},
-  {re:/\bvery\b/i,from:'very',to:'pretty',ko:'꽤',ex:'It was pretty crowded, but still fun.',why:'회화에선 very 대신 pretty · super · really를 써'},
-  {re:/\bgood\b/i,from:'good',to:'solid',ko:'탄탄한 · 괜찮은',ex:'The coffee there is pretty solid.',why:'좋다고 할 때 solid, 훨씬 세게 말할 땐 awesome · such a game-changer'},
-  {re:/\bbut\b/i,from:'but',to:'still, though',ko:'그렇긴 한데',ex:"It's a bit pricey. Still, though, I'd go again.",why:'but 대신 말끝이나 문장 앞에 still, though · then again을 붙여 봐'},
-  {re:/\bbecause\b/i,from:'because',to:'the thing is,',ko:'사실 그게…',ex:"The thing is, I don't really have time these days.",why:'이유를 꺼낼 땐 The thing is, · given that이 원어민 구어체야'},
-  {re:/\band then\b/i,from:'and then',to:'plus',ko:'게다가',ex:'It was close to the station. Plus, the staff were super nice.',why:'내용을 더할 땐 plus · oh, and also가 리듬감 있어'},
-  {re:/\bhard\b/i,from:'hard',to:'tricky',ko:'까다로운',ex:'The pronunciation is a bit tricky at first.',why:'어렵다고 할 땐 tricky · challenging이 자연스러워'},
-  {re:/\ba lot of\b/i,from:'a lot of',to:'a whole bunch of',ko:'엄청 많은',ex:'We tried a whole bunch of street food.',why:'많음을 강조할 땐 a whole bunch of를 써'},
-  {re:/\ba lot\b/i,from:'a lot',to:'quite a bit',ko:'꽤 많이',ex:'I travel quite a bit for work.',why:'많이 한다는 말은 quite a bit이 자연스러워'},
-  {re:/\bmaybe\b/i,from:'maybe',to:"I'd probably say",ko:'아마 ~라고 말할 것 같아',ex:"I'd probably say the sauce is the best part.",why:"maybe 대신 I'd probably say · it could just be that을 써 봐"},
-  {re:/\bI like\b/i,from:'I like',to:"I'm really into",ko:'정말 좋아해',ex:"I'm really into old movies these days.",why:'요즘 빠져 있다고 할 땐 be really into를 써'}
+  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:"Honestly, I'd say",ko:'솔직히 말하면 ~인 것 같아',why:"입으로 말할 땐 Honestly, I'd say · The way I see it이 자연스러워"},
+  {re:/\bvery good\b/i,from:'very good',to:'really solid',ko:'꽤 괜찮은',why:'칭찬할 때는 solid · awesome이 구어체에서 자주 나와'},
+  {re:/\bvery\b(?!\s+much\b)/i,from:'very',to:'pretty',ko:'꽤',why:'회화에선 very 대신 pretty · super · really를 써'},
+  {re:/\bgood\b(?!\s+(?:morning|night|evening|afternoon|bye|luck|job|point|at|for)\b)/i,from:'good',to:'solid',ko:'탄탄한 · 괜찮은',why:'좋다고 할 때 solid, 훨씬 세게 말할 땐 awesome'},
+  {re:/\bbut\b/i,from:'but',to:'though',ko:'그렇긴 한데',why:'but 자리에 though를 이어 붙여 말해 봐 · 문장 끝에 though만 붙여도 돼'},
+  {re:/\bbecause\b(?!\s+of\b)/i,from:'because',to:"'cause",ko:'~라서',why:"이유를 말할 때 'cause · since · seeing as가 다 같은 자리에 들어가"},
+  {re:/\band then\b/i,from:'and then',to:'and right after that',ko:'그리고 바로 그다음',why:'이야기를 이어 갈 때 and right after that이 리듬감 있어'},
+  {re:/\b(was|is|are|were|it's|too|really|so|very|pretty)\s+hard\b/i,from:'hard',to:'tricky',rep:m=>m[1]+' tricky',ko:'까다로운',why:'어렵다고 할 땐 tricky · challenging이 자연스러워'},
+  {re:/\ba lot of\b/i,from:'a lot of',to:'a whole bunch of',ko:'엄청 많은',why:'많음을 강조할 땐 a whole bunch of를 써'},
+  {re:/\ba lot\b/i,from:'a lot',to:'quite a bit',ko:'꽤 많이',why:'많이 한다는 말은 quite a bit이 자연스러워'},
+  {re:/\bI like\b(?!\s+to\b)/i,from:'I like',to:"I'm really into",ko:'정말 좋아해',why:'요즘 빠져 있다고 할 땐 be really into를 써'},
+  {re:/(^|[.!?]\s+)maybe\b/i,from:'maybe',to:'I guess',rep:m=>m[1]+'I guess',ko:'아마',why:'문장 앞 maybe는 I guess로 바꿔 말해도 자연스러워'}
  ],
  high:[
-  {re:/\bI think\b/i,from:'I think',to:'If you ask me',ko:'내 생각엔',ex:"If you ask me, the location matters more than the price.",why:"고급 회화에선 If you ask me · What I've noticed is · My take on it is가 자연스러워"},
-  {re:/\bvery good\b/i,from:'very good',to:'seriously good',ko:'진짜 좋은',ex:'The broth is seriously good.',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
-  {re:/\bbut\b/i,from:'but',to:'that said,',ko:'그렇긴 한데',ex:"It's convenient. That said, it's not cheap.",why:"반전을 줄 땐 that said · even so · don't get me wrong, though —"},
-  {re:/\bbecause\b/i,from:'because',to:'it mostly comes down to',ko:'결국 ~ 때문이야',ex:'It mostly comes down to how much time you have.',why:'이유를 짚을 땐 When you think about it · it mostly comes down to가 세련돼'},
-  {re:/\band then\b/i,from:'and then',to:'to top it off,',ko:'게다가 마지막으로',ex:'To top it off, they gave us free dessert.',why:'마지막에 힘을 줄 땐 to top it off · and from there를 써'},
-  {re:/\bhard\b/i,from:'hard',to:'a tall order',ko:'쉽지 않은 일',ex:'Finishing it by Friday is a tall order.',why:'어려운 부탁·목표엔 a tall order · easier said than done'},
-  {re:/\bgood\b/i,from:'good',to:'spot-on',ko:'딱 맞는',ex:'Her guess was spot-on.',why:'정확하게 맞을 땐 spot-on · 잘된다는 뜻이면 pays off · well worth it'},
-  {re:/\bvery\b/i,from:'very',to:'seriously',ko:'진짜로',ex:'It was seriously fun.',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
-  {re:/\ba lot of\b/i,from:'a lot of',to:'a ton of',ko:'엄청 많은',ex:'We had a ton of leftovers.',why:'구어체에서 many 대신 a ton of를 자주 써'},
-  {re:/\ba lot\b/i,from:'a lot',to:'more than I expected',ko:'생각보다 많이',ex:'I enjoyed it more than I expected.',why:'많이 했다는 말을 좀 더 구체적으로 풀어 보자'}
+  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:'If you ask me',ko:'내 생각엔',why:"If you ask me · What I've noticed is · My take on it is가 자연스러워"},
+  {re:/\bvery good\b/i,from:'very good',to:'seriously good',ko:'진짜 좋은',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
+  {re:/\bvery\b(?!\s+much\b)/i,from:'very',to:'seriously',ko:'진짜로',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
+  {re:/\bbut\b/i,from:'but',to:'even though',ko:'그렇긴 한데',why:"반전을 줄 땐 even though · that said · don't get me wrong"},
+  {re:/\bbecause\b(?!\s+of\b)/i,from:'because',to:'seeing as',ko:'~라서',why:'이유를 짚을 땐 seeing as · given that이 세련돼'},
+  {re:/\band then\b/i,from:'and then',to:'and on top of that',ko:'게다가 그다음에',why:'힘을 더할 땐 and on top of that · to top it off'},
+  {re:/\b(was|is|are|were|it's|too|really|so|very|pretty)\s+hard\b/i,from:'hard',to:'a tall order',rep:m=>m[1]+' a tall order',ko:'쉽지 않은 일',why:'어려운 목표엔 a tall order · easier said than done'},
+  {re:/\bgood\b(?!\s+(?:morning|night|evening|afternoon|bye|luck|job|point|at|for)\b)/i,from:'good',to:'spot-on',ko:'딱 맞는',why:'정확하게 맞을 땐 spot-on · 잘된다는 뜻이면 pays off'},
+  {re:/\ba lot of\b/i,from:'a lot of',to:'a ton of',ko:'엄청 많은',why:'구어체에선 many 대신 a ton of를 자주 써'},
+  {re:/\ba lot\b/i,from:'a lot',to:'more than I expected',ko:'생각보다 많이',why:'많이 했다는 말을 더 구체적으로 풀어 보자'}
  ]
 };
+// Q-014: 매칭된 자리만 바꿔 넣은 '내 문장' 예문 (문법·문맥이 그대로 맞는다)
+function levelUpSwapExample(text,m,r){
+ const rep=typeof r.rep==='function'?r.rep(m):(r.rep||r.to);
+ const out=(text.slice(0,m.index)+rep+text.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/\s+([.,!?])/g,'$1').trim();
+ return cap1(out);
+}
 function levelUpTips(corr){
- const tier=lvTier(levelProfile()),rules=LEVELUP_RULES[tier]||LEVELUP_RULES.mid,text=String(corr||'');
+ const lp=levelProfile(),tier=lvTier(lp),rules=LEVELUP_RULES[tier]||LEVELUP_RULES.mid,text=String(corr||'');
  const low=text.toLowerCase(),out=[],used=[];
  const taken=t=>out.some(x=>x.from.toLowerCase()===t.toLowerCase()||x.to.toLowerCase()===t.toLowerCase());
  for(const r of rules){
@@ -9898,8 +10039,10 @@ function levelUpTips(corr){
   const s=m.index,e=s+m[0].length;
   if(used.some(([a,b])=>s<b&&e>a))continue; // 겹치는 표현은 한 번만
   if(low.includes(r.to.toLowerCase()))continue; // 이미 쓰고 있으면 건너뜀
-  if(taken(r.from)||taken(r.to))continue;
-  used.push([s,e]);out.push({from:r.from,to:r.to,ko:r.ko,ex:r.ex,why:r.why});
+  const from=r.from||m[0];
+  if(taken(from)||taken(r.to))continue;
+  used.push([s,e]);
+  out.push({from:from,to:r.to,ko:r.ko,ex:levelUpSwapExample(text,m,r),why:r.why});
  }
  return out;
 }
@@ -9909,7 +10052,7 @@ function renderLevelUp(text){
  const tk=ds.takes[ti]||{},A=aiOf(tk,text);
  const corr=(A&&A.corrected)?A.corrected:(toneLive&&tk.toneFix?tk.toneFix:((()=>{try{return correctText(text,tk.segments).plain}catch(e){return ''}})()||text));
  const aiUps=A&&Array.isArray(A.upgrades)?A.upgrades:null; // 서버 AI가 업그레이드 표현을 주면 그걸 먼저
- let tips=aiUps&&aiUps.length?aiUps.slice(0,2).map(u=>({from:u.from||u.me||'',to:u.to||u.fix||u.text||'',ko:u.ko||'',ex:u.ex||'',why:u.why||''})).filter(x=>x.to):levelUpTips(corr);
+ let tips=aiUps&&aiUps.length?aiUps.slice(0,2).map(u=>{const f=u.from||u.me||'',t=u.to||u.fix||u.text||'';let ex=u.ex||'';if(!ex&&f&&t&&corr.toLowerCase().includes(f.toLowerCase())){try{ex=cap1(corr.replace(new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),t))}catch(e){}}return {from:f,to:t,ko:u.ko||'',ex,why:u.why||''}}).filter(x=>x.to):levelUpTips(corr);
  box.textContent='';box.hidden=!tips.length;if(!tips.length)return;
  const lp=levelProfile();
  const hd=mk('div','lu-head');
@@ -9931,15 +10074,15 @@ function renderLevelUp(text){
  });
 }
 
-// ================= v240 (Q-011): 더 깊게 말해 볼까? — 25단어·1분은 넘겼지만 2분 미만인 답의 follow-up 질문 =================
+// ================= v241 (Q-011 · Q-016): 더 깊게 말해 볼까? — 4단계(starter/low_mid/mid/high) follow-up 질문 =================
 const FOLLOWUP_TOPICS=[
- {re:/hobb|취미|free time|여가/i,easy:'그 취미를 왜 좋아하는지 한 문장만 더 붙여서 말해 볼래?',mid:'그 취미를 시작하게 된 계기나, 최근에 제일 재밌었던 순간을 하나 더 말해 볼래?',high:'그 취미가 예전이랑 비교해서 요즘 왜 더 좋아졌는지도 말해 볼래?'},
- {re:/weekend|주말|holiday|휴일|day off/i,easy:'주말에 제일 좋아하는 걸 한 문장만 더 말해 볼래?',mid:'주말에 있었던 일 중에 제일 기억에 남는 순간을 하나 더 말해 볼래?',high:'그 주말이 평일과 어떻게 다른지, 이유를 하나 들어 말해 볼래?'},
- {re:/food|cook|eat|breakfast|lunch|dinner|요리|음식|먹/i,easy:'그 음식이 왜 좋은지 한 문장만 더 붙여서 말해 볼래?',mid:'그 음식을 처음 먹었을 때 어땠는지, 누구랑 먹으면 좋을지도 말해 볼래?',high:'그 음식이 다른 것보다 왜 더 나은지, 한번 비교해서 말해 볼래?'},
- {re:/friend|친구|함께|같이/i,easy:'그 친구랑 뭘 같이 했는지 한 문장만 더 말해 볼래?',mid:'그 친구랑 가장 기억에 남는 에피소드를 하나 붙여서 말해 볼래?',high:'그 친구가 없다면 내 일상이 어떻게 달라질지도 말해 볼래?'},
- {re:/work|office|job|회사|일하|직장/i,easy:'그 일이 어땠는지 한 문장만 더 붙여서 말해 볼래?',mid:'그 일에서 가장 보람 있었던 순간이나 배운 점을 하나 더 말해 볼래?',high:'그 경험이 일하는 방식까지 바꿨는지, 전후를 비교해서 말해 볼래?'},
- {re:/trip|travel|여행|가본|갔/i,easy:'그 여행에서 제일 좋았던 걸 한 문장만 더 말해 볼래?',mid:'그 여행에서 가장 좋았던 순간과 아쉬웠던 점을 하나씩 말해 볼래?',high:'그 여행이 다른 여행과 왜 달랐는지, 기준을 하나 들어 말해 볼래?'},
- {re:/stress|relax|rest|tired|힘들|쉬|휴식|스트레스/i,easy:'그럴 때 마음을 가라앉히는 방법을 한 문장만 더 말해 볼래?',mid:'최근에 그랬던 날을 하나 떠올려서, 그때 어떻게 풀었는지 말해 볼래?',high:'그 방법이 정말 효과가 있는지, 안 맞는 사람 입장에서도 말해 볼래?'}
+ {re:/hobb|취미|free time|여가/i,starter:'그 취미를 왜 좋아하는지 한 문장만 더 붙여서 말해 볼래?',low_mid:'그 취미를 언제부터 시작했는지, 왜 좋아하는지 하나씩 더 말해 볼래?',mid:'그 취미를 시작하게 된 계기나, 최근에 제일 재밌었던 순간을 하나 더 말해 볼래?',high:'그 취미가 예전이랑 비교해서 요즘 왜 더 좋아졌는지도 말해 볼래?'},
+ {re:/weekend|주말|holiday|휴일|day off/i,starter:'주말에 제일 좋아하는 걸 한 문장만 더 말해 볼래?',low_mid:'주말에 어디에 갔는지, 누구랑 있었는지 하나만 더 붙여서 말해 볼래?',mid:'주말에 있었던 일 중에 제일 기억에 남는 순간을 하나 더 말해 볼래?',high:'그 주말이 평일과 어떻게 다른지, 이유를 하나 들어 말해 볼래?'},
+ {re:/food|cook|eat|breakfast|lunch|dinner|요리|음식|먹/i,starter:'그 음식이 왜 좋은지 한 문장만 더 붙여서 말해 볼래?',low_mid:'그 음식을 언제 먹었는지, 어디서 먹었는지 하나만 더 붙여서 말해 볼래?',mid:'그 음식을 처음 먹었을 때 어땠는지, 누구랑 먹으면 좋을지도 말해 볼래?',high:'그 음식이 다른 것보다 왜 더 나은지, 한번 비교해서 말해 볼래?'},
+ {re:/friend|친구|함께|같이/i,starter:'그 친구랑 뭘 같이 했는지 한 문장만 더 말해 볼래?',low_mid:'그 친구랑 최근에 뭘 했는지 한 가지 더 붙여서 말해 볼래?',mid:'그 친구랑 가장 기억에 남는 에피소드를 하나 붙여서 말해 볼래?',high:'그 친구가 없다면 내 일상이 어떻게 달라질지도 말해 볼래?'},
+ {re:/work|office|job|회사|일하|직장/i,starter:'그 일이 어땠는지 한 문장만 더 붙여서 말해 볼래?',low_mid:'그 일에서 어떤 점이 좋았는지 하나만 더 붙여서 말해 볼래?',mid:'그 일에서 가장 보람 있었던 순간이나 배운 점을 하나 더 말해 볼래?',high:'그 경험이 일하는 방식까지 바꿨는지, 전후를 비교해서 말해 볼래?'},
+ {re:/trip|travel|여행|가본|갔/i,starter:'그 여행에서 제일 좋았던 걸 한 문장만 더 말해 볼래?',low_mid:'그 여행에서 어디에 갔는지, 뭘 먹었는지 하나만 더 붙여서 말해 볼래?',mid:'그 여행에서 가장 좋았던 순간과 아쉬웠던 점을 하나씩 말해 볼래?',high:'그 여행이 다른 여행과 왜 달랐는지, 기준을 하나 들어 말해 볼래?'},
+ {re:/stress|relax|rest|tired|힘들|쉬|휴식|스트레스/i,starter:'그럴 때 마음을 가라앉히는 방법을 한 문장만 더 말해 볼래?',low_mid:'그럴 때 주로 뭘 하면서 쉬는지 한 가지 더 붙여서 말해 볼래?',mid:'최근에 그랬던 날을 하나 떠올려서, 그때 어떻게 풀었는지 말해 볼래?',high:'그 방법이 정말 효과가 있는지, 안 맞는 사람 입장에서도 말해 볼래?'}
 ];
 function followUpQuestion(s,text,secs){
  if(!s||s.kind==='seereal'||s.kind==='photo')return null;
@@ -9950,7 +10093,7 @@ function followUpQuestion(s,text,secs){
  const q0=String(s.q||'').toLowerCase(),body=String(text||'').toLowerCase();
  const topic=FOLLOWUP_TOPICS.find(x=>x.re.test(q0))||FOLLOWUP_TOPICS.find(x=>x.re.test(body));
  let q=topic?topic[tier]:null;
- if(!q)q=tier==='easy'?'왜 그렇게 생각하는지 한 문장만 더 붙여서 말해 볼래?':tier==='high'?'다른 관점에서 보면 어떨지도 한 번 짚어서 말해 볼래?':'그때 어땠는지, 구체적인 예를 하나 넣어서 30초만 더 말해 볼래?';
+ if(!q)q=tier==='starter'?'왜 그렇게 생각하는지 한 문장만 더 붙여서 말해 볼래?':tier==='low_mid'?'그때 어땠는지, 한 가지 예를 들어서 말해 볼래?':tier==='mid'?'그때 어땠는지, 구체적인 예를 하나 넣어서 30초만 더 말해 볼래?':'다른 관점에서 보면 어떨지도 한 번 짚어서 말해 볼래?';
  if(w<45&&tier==='mid')q='최근에 있었던 구체적인 예를 하나 넣어서 — '+q;
  return {q,tier,label:lvTierLabel(lp),secs,w};
 }
@@ -9973,7 +10116,7 @@ function startFollowUpRetry(q){
  startFlow(true);
 }
 
-// ================= v240: 내 스피킹 레벨 · 목표 설정 시트 (#levelDlg — 온보딩 실력 체크 · 마이 > 설정) =================
+// ================= v241 (Q-013·Q-016): 내 스피킹 레벨(4단계) · 목표(원하는 모습) 설정 시트 (#levelDlg) =================
 let lvDlgCtx=null,lvDraft=null;
 function lvPaintDlg(){
  if(!lvDraft)return;
@@ -9985,9 +10128,9 @@ function lvPaintDlg(){
    box.append(b);
   });
  };
- paintOpts($('#lvCur'),LV_CUR,'currentLevel',v=>{lvDraft.currentLevel=v;lvDraft.targetLevel=lvDefaultTarget(v)});
+ paintOpts($('#lvCur'),LV_CUR,'currentLevel',v=>{lvDraft.currentLevel=v});
  paintOpts($('#lvTgt'),LV_TGT.map(([v,l])=>[v,l,'']),'targetLevel',v=>{lvDraft.targetLevel=v});
- const cb=$('#lvScoreChips');if(cb){cb.textContent='';LV_SCORE_CHIPS.forEach(t=>{const b=mk('button','lvchip'+(String(lvDraft.score||'').trim()===t?' on':''),t);b.type='button';b.onclick=()=>{lvDraft.score=String(lvDraft.score||'').trim()===t?'':t;const inp=$('#lvScore');if(inp)inp.value=lvDraft.score;lvPaintDlg()};cb.append(b)})}
+ const cb=$('#lvScoreChips');if(cb){cb.textContent='';LV_SCORE_CHIPS.forEach(t=>{const on=String(lvDraft.score||'').trim()===t;const b=mk('button','lvchip'+(on?' on':''),t);b.type='button';b.setAttribute('aria-pressed',String(on));b.onclick=()=>{lvDraft.score=String(lvDraft.score||'').trim()===t?'':t;const inp=$('#lvScore');if(inp)inp.value=lvDraft.score;lvPaintDlg()};cb.append(b)})}
  const inp=$('#lvScore');if(inp&&document.activeElement!==inp)inp.value=lvDraft.score||'';
 }
 function openLevelDlg(opts){
@@ -9996,8 +10139,8 @@ function openLevelDlg(opts){
  lvDlgCtx=opts;
  const d=$('#levelDlg');if(!d)return;
  const onboarding=opts.mode==='onboarding';
- const t=$('#levelT');if(t)t.textContent=onboarding?'내 스피킹 레벨 · 목표':'내 스피킹 레벨 · 목표';
- const lead=$('#levelLead');if(lead)lead.textContent=onboarding?'나에게 맞는 구어체 표현을 추천해 줄게. 나중에 설정에서 바꿀 수 있어.':'내 레벨에 맞춰 한 단계 올려 말하기 · 더 깊게 말해 볼 질문이 달라져.';
+ const lead=$('#levelLead');if(lead)lead.textContent=onboarding?'나에게 맞는 구어체 표현을 추천해 줄게. 지금 실력과 원하는 모습을 골라 둬. 나중에 설정에서 바꿀 수 있어.':'내 레벨과 목표에 맞춰 한 단계 올려 말하기 · 더 깊게 말해 볼 질문이 달라져.';
+ const fold=$('#lvScoreFold');if(fold)fold.open=!!lp.score;
  const sv=$('#lvSave');if(sv)sv.textContent=onboarding?'저장하고 시작':'저장';
  const sk=$('#lvSkip');if(sk)sk.textContent=onboarding?'나중에 설정할게':'취소';
  lvPaintDlg();
@@ -10005,7 +10148,7 @@ function openLevelDlg(opts){
  try{if(d.focus)d.focus()}catch(e){}
 }
 function saveLevelProfile(draft,skipped){
- const cur=LV_CUR_ORDER.includes(draft.currentLevel)?draft.currentLevel:'intermediate';
+ const cur=LV_CUR_ORDER.includes(draft.currentLevel)?draft.currentLevel:'mid';
  const tgt=LV_TGT_ORDER.includes(draft.targetLevel)?draft.targetLevel:lvDefaultTarget(cur);
  st.levelProfile={currentLevel:cur,targetLevel:tgt,score:String(draft.score||'').replace(/\s+/g,' ').trim().slice(0,24),profileSet:true};
  saveSt();
@@ -10016,7 +10159,7 @@ function saveLevelProfile(draft,skipped){
 function closeLevelDlg(){const d=$('#levelDlg');if(!d)return;if(d.close&&d.open)d.close();else d.removeAttribute('open')}
 {
  const sv=$('#lvSave'),sk=$('#lvSkip'),inp=$('#lvScore'),dlg=$('#levelDlg');
- if(inp)inp.oninput=()=>{if(lvDraft)lvDraft.score=inp.value;const cb=$('#lvScoreChips');if(cb&&lvDraft)[...cb.children].forEach(b=>b.classList.toggle('on',b.textContent.trim()===String(lvDraft.score||'').trim()))};
+ if(inp)inp.oninput=()=>{if(lvDraft)lvDraft.score=inp.value;const cb=$('#lvScoreChips');if(cb&&lvDraft)[...cb.children].forEach(b=>b.classList.toggle('on',b.textContent.trim()===String(lvDraft.score||'').trim()));};
  if(sv)sv.onclick=()=>{if(!lvDraft)return;const was=lvDlgCtx&&lvDlgCtx.mode==='onboarding';const lp=saveLevelProfile(lvDraft,false);closeLevelDlg();
   if(was){finishOnboardingStart()}
   else{toast('스피킹 레벨 · 목표를 저장했어 · '+lvSummary(lp),2600);try{renderMy();if(ds&&!$('#done').hidden)renderFix($('#tx').value)}catch(e){}}
@@ -10024,7 +10167,6 @@ function closeLevelDlg(){const d=$('#levelDlg');if(!d)return;if(d.close&&d.open)
  if(sk)sk.onclick=()=>{if(!lvDraft)return;const was=lvDlgCtx&&lvDlgCtx.mode==='onboarding';if(was){saveLevelProfile(lvDraft,true)}closeLevelDlg();if(was)finishOnboardingStart()};
  if(dlg)dlg.addEventListener('close',()=>{lvDlgCtx=null});
  const row=$('#lvRow');if(row)row.onclick=()=>openLevelDlg({mode:'settings'});
- const hm=$('#homeMission');if(hm)hm.onclick=()=>startFlow(false);
 }
 // 마이 > 설정의 '내 스피킹 레벨 · 목표' 줄 요약
 function renderLevelRow(){
@@ -10335,7 +10477,7 @@ const aiOk=()=>!!(window.TGAI&&TGAI.ready());
 const aiNorm=t=>(t||'').replace(/\s+/g,' ').trim();
 function aiOf(tk,text){const a=tk&&tk.ai;return a&&aiNorm(a.text)===aiNorm(text!==undefined?text:tk.text)?a:null}
 let aiState={busy:false,err:'',left:null,leftFor:''};
-const AI_ERR={busy:'지금은 AI 코치가 쉬는 중이에요. 기본 코치 피드백을 보여 드려요',ai:'지금은 AI 코치가 쉬는 중이에요. 기본 코치 피드백을 보여 드려요',offline:'인터넷 연결이 없어서 AI 코치를 부를 수 없어요. 기본 코치 피드백을 보여 드려요',timeout:'AI 코치가 너무 오래 걸려요. 기본 코치 피드백을 보여 드려요',auth:'지금은 AI 코치에 연결할 수 없어요. 기본 코치 피드백을 보여 드려요',off:'',too_long:'답변이 너무 길어서 AI 교정을 받을 수 없어요'};
+const AI_ERR={busy:'지금은 AI 코치가 쉬는 중이야. 기본 코치 피드백을 보여 줄게',ai:'지금은 AI 코치가 쉬는 중이야. 기본 코치 피드백을 보여 줄게',offline:'인터넷 연결이 없어서 AI 코치를 부를 수 없어. 기본 코치 피드백을 보여 줄게',timeout:'AI 코치가 너무 오래 걸려. 기본 코치 피드백을 보여 줄게',auth:'지금은 AI 코치에 연결할 수 없어. 기본 코치 피드백을 보여 줄게',off:'',too_long:'답변이 너무 길어서 AI 교정을 받을 수 없어'};
 function aiLeft(){const k=TGAI.day();if(aiState.leftFor===k&&aiState.left!==null)return;aiState.leftFor=k;aiState.left=null;
  TGAI.remaining().then(r=>{aiState.left=r?r.left:null;if(r&&r.left===0)aiState.left=0;renderAI();if(tab==='my')renderAiRow()})}
 function renderAI(){
@@ -11222,7 +11364,7 @@ function renderSeeRealFeed(){
  const cl=mk('span','srclock');cl.id='srClockF';cl.textContent=srLeftTxt();h.append(cl);
  box.append(h);
  // 2) 처음 보는 사람도 왜 시리얼인지 바로 알게 — 안내 한 줄 (v176: (See) 붙여 쓰기)
- const gd=mk('p','srlogguide');gd.innerHTML='<b>시리얼로그</b>는 <mark>진짜(Real)</mark> 내 일상을 보고(<mark class="tight">See</mark>) <b>사진 한 장, 최대 30초</b>로 남기는 기록';
+ const gd=mk('p','srlogguide');gd.innerHTML='<b>시리얼로그</b>는 내 일상을 보고(<mark>See</mark>) <mark>진짜(Real)</mark> 이야기를 <b>사진 한 장, 최대 30초</b>로 남기는 기록';
  box.append(gd);
  // 3) 전체 공개 통계 + 안 읽은 개수
  const sub=mk('p','srlogsub');
@@ -11715,6 +11857,63 @@ function sameQuestion(q,qid,cur){
  if(qid!=null&&cur.qid!=null&&+qid===+cur.qid&&(!q||qKey(q)===qKey(cur.q)))return true;
  return !!q&&qKey(q)===qKey(cur.q);
 }
+// ================= v241 (Q-022): 피드 Daily Quest — 같은 사람·같은 날짜·같은 질문(qKey) 시도 1장 묶기 =================
+function feedAttOf(x){return (x&&x.attempts&&x.attempts[x.sel||0])||null}
+function feedTkOf(x){
+ const a=feedAttOf(x),ti=((a?a.ti:(x.ti||0))||0);
+ const ss=(x.s&&x.s.takes)||[];
+ return (a&&a.tk)||x.tk||ss[ti]||ss[0]||{};
+}
+const feedWhenDay=w=>String(w||'').replace(/\s*\d{1,2}:\d{2}.*$/,'').trim()||'오늘';
+const feedAttWhen=w=>{const m=/(\d{1,2}):(\d{2})/.exec(String(w||''));return m?pad(+m[1])+':'+m[2]:''};
+const feedRoundLabel=(x,a,i)=>{if(x.mine)return recAttemptLabel(a,i,x.n-1);return i===x.n-1?'최신':feedAttWhen(a.e&&a.e.when)};
+function feedRoundBadge(n){
+ if(!(n>=2))return null;
+ const at=mk('span','fgatt');at.append(mk('b',null,`${n}회`),document.createTextNode(' 시도'));
+ at.setAttribute('aria-label',`${n}회 시도`);
+ return at;
+}
+function feedRoundChips(x,onPick){
+ if(!x.attempts||x.n<2)return null;
+ const row=mk('div','fgchips');row.setAttribute('role','tablist');row.setAttribute('aria-label',`${x.n}회 시도 · 회차 선택`);
+ x.attempts.forEach((a,i)=>{
+  const on=i===(x.sel||0),b=mk('button','fgchip'+(on?' on':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(on));
+  const lb=feedRoundLabel(x,a,i);
+  b.setAttribute('aria-label',`${i+1}차 시도${lb?' · '+lb:''}`);
+  b.append(mk('b',null,`${i+1}차`));if(lb)b.append(mk('small',null,lb));
+  b.onclick=()=>onPick(i);
+  row.append(b);
+ });
+ return row;
+}
+function feedGroupMine(ss){
+ const map=new Map();
+ ss.forEach(s=>{const k='me|'+(s.date||'')+'|'+recKindKeyOf(s)+'|'+qKey(s.q||'');if(!map.has(k))map.set(k,[]);map.get(k).push(s)});
+ const out=[];
+ map.forEach((list,k)=>{
+  const sessionsAsc=list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const attempts=recGroupAttempts(sessionsAsc);
+  if(!attempts.length)return;
+  const latest=attempts[attempts.length-1];
+  const rep=attempts.slice().reverse().find(recAttemptHasText)||latest;
+  const latestTs=attempts.reduce((m,a)=>Math.max(m,(a.s&&a.s.ts)||0,(a.tk&&a.tk.ts)||0),0);
+  out.push({mine:true,key:k,id:attempts[0].s.id,date:rep.s.date,q:(sessionsAsc[0]&&sessionsAsc[0].q)||'',attempts,latest,rep,
+   s:rep.s,ti:rep.ti,tk:rep.tk,sessions:sessionsAsc,n:attempts.length,sel:attempts.indexOf(rep),latestTs});
+ });
+ out.sort((a,b)=>(b.latestTs||0)-(a.latestTs||0));
+ return out;
+}
+function feedGroupMembers(list){
+ const map=new Map();
+ list.forEach(it=>{const k='m:'+it.m.id+'|'+feedWhenDay(it.e.when)+'|'+qKey(it.e.q||'');if(!map.has(k))map.set(k,[]);map.get(k).push(it)});
+ const out=[];
+ map.forEach((items,k)=>{
+  const attempts=items.map(it=>({m:it.m,e:it.e,id:it.id}));
+  const rep=attempts.slice().reverse().find(a=>!!(a.e.text||a.e.fix))||attempts[attempts.length-1];
+  out.push({id:attempts[0].id,key:k,m:rep.m,e:rep.e,attempts,n:attempts.length,sel:attempts.indexOf(rep)});
+ });
+ return out;
+}
 function sameQuestionData(target){
  const cur=target||currentQuestion();
  const list=[],seen={};
@@ -11730,9 +11929,12 @@ function sameQuestionData(target){
   if(seen[m.id])return;
   (m.entries||[]).forEach(e=>{ if(sameQuestion(e.q,null,cur)){ seen[m.id]=1; list.push({id:e.id,m,e:Object.assign({},e,{q:cur.q})}) } });
  });
- const mine=sessions.filter(s=>s.takes&&s.takes.length&&sameQuestion(s.q,s.qid,cur)).sort((a,b)=>b.ts-a.ts).slice(0,2).map(s=>({id:s.id,mine:true,s}));
+ // v241 (Q-022): 내 기록도 같은 날짜·같은 질문 시도는 한 카드로 묶는다 (최대 10회든 한 장 · 대표는 텍스트/교정 있는 최신)
+ const mineSessions=sessions.filter(s=>s.takes&&s.takes.length&&sameQuestion(s.q,s.qid,cur)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const mine=feedGroupMine(mineSessions);
+ const listG=feedGroupMembers(list);
  const src=SHARED().find(sq=>sameQuestion(sq.q,sq.qid,cur));
- return {sq:{id:src?src.id:'',q:cur.q,tag:(src&&src.tag)||''},list,mine,total:list.length+mine.length};
+ return {sq:{id:src?src.id:'',q:cur.q,tag:(src&&src.tag)||''},list:listG,mine,total:listG.length+mine.length};
 }
 // v154: 날짜별 질문 — 오늘은 오늘의 질문, 지난 날은 그날 내가 말한 질문(그래서 내가 한 날만 넘겨 볼 수 있다)
 let feedDay=null;
@@ -13341,21 +13543,50 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v240PlantAdd(i=0){const b=document.querySelectorAll('#levelUpCard .lu-add')[i];if(b&&!b.disabled)b.click();return new Promise(r=>setTimeout(()=>r(this.v240State()),250))},
   v240FollowGo(){const b=$('#followUpCard .fu-go');if(!b)return null;const real=startFlow;let n=0,call={};startFlow=function(same){n++;call={same,mission:cur&&cur.mission,hint:(cur&&cur.hintMemo||[]).length}};b.click();startFlow=real;const out={startCalls:n,call,doneOpen:!$('#done').hidden,sessionHidden:$('#session').hidden};try{stopTick();stopAll();phase='idle';$('#session').hidden=true;$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');closeSilModals()}catch(e){}return out;},
-  v240LevelReset(){st.levelProfile={currentLevel:'intermediate',score:'',targetLevel:'',profileSet:false};saveSt();try{renderMy()}catch(e){}return levelProfile()},
+  v240LevelReset(){st.levelProfile={currentLevel:'mid',score:'',targetLevel:'',profileSet:false};saveSt();try{renderMy()}catch(e){}return levelProfile()},
   v240LevelOnb(){showOnboarding();const b=$('#onbStart');if(b)b.click();return this.v240LevelState()},
   v240LevelOpen(mode){openLevelDlg({mode:mode||'settings'});return this.v240LevelState()},
   v240LevelState(){
    const d=$('#levelDlg'),t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
-   return {open:!!(d&&d.open),onboardingOpen:!$('#onboarding').hidden,title:t($('#levelT')),lead:t($('#levelLead')),cur:[...document.querySelectorAll('#lvCur .lvopt')].map(b=>({v:b.dataset.v,t:t(b),on:b.classList.contains('on'),p:b.getAttribute('aria-pressed')})),tgt:[...document.querySelectorAll('#lvTgt .lvopt')].map(b=>({v:b.dataset.v,t:t(b),on:b.classList.contains('on'),p:b.getAttribute('aria-pressed')})),chips:[...document.querySelectorAll('#lvScoreChips .lvchip')].map(b=>({t:b.textContent,on:b.classList.contains('on')})),score:($('#lvScore')||{}).value||'',save:t($('#lvSave')),skip:t($('#lvSkip')),profile:levelProfile(),rowTxt:t($('#lvRowTxt')),overflow:document.documentElement.scrollWidth-innerWidth};
+   const fold=$('#lvScoreFold');
+   return {open:!!(d&&d.open),onboardingOpen:!$('#onboarding').hidden,title:t($('#levelT')),lead:t($('#levelLead')),cur:[...document.querySelectorAll('#lvCur .lvopt')].map(b=>({v:b.dataset.v,t:t(b),on:b.classList.contains('on'),p:b.getAttribute('aria-pressed')})),tgt:[...document.querySelectorAll('#lvTgt .lvopt')].map(b=>({v:b.dataset.v,t:t(b),on:b.classList.contains('on'),p:b.getAttribute('aria-pressed')})),chips:[...document.querySelectorAll('#lvScoreChips .lvchip')].map(b=>({t:b.textContent,on:b.classList.contains('on'),h:Math.round(b.getBoundingClientRect().height),lh:getComputedStyle(b).lineHeight,disp:getComputedStyle(b).display,ai:getComputedStyle(b).alignItems})),scoreOpen:fold?fold.open:null,scoreSum:fold?t(fold.querySelector('summary')):null,score:($('#lvScore')||{}).value||'',save:t($('#lvSave')),skip:t($('#lvSkip')),profile:levelProfile(),rowTxt:t($('#lvRowTxt')),overflow:document.documentElement.scrollWidth-innerWidth};
   },
-  v240LevelPick(key,val){if(!lvDraft)return this.v240LevelState();if(key==='cur'){lvDraft.currentLevel=val;lvDraft.targetLevel=lvDefaultTarget(val)}else if(key==='tgt')lvDraft.targetLevel=val;else if(key==='score')lvDraft.score=val;lvPaintDlg();return this.v240LevelState()},
+  v240LevelPick(key,val){if(!lvDraft)return this.v240LevelState();if(key==='cur'){lvDraft.currentLevel=val}else if(key==='tgt')lvDraft.targetLevel=val;else if(key==='score')lvDraft.score=val;else if(key==='open'){const f=$('#lvScoreFold');if(f)f.open=!!val;return this.v240LevelState()}lvPaintDlg();return this.v240LevelState()},
   v240LevelSave(){const b=$('#lvSave');if(b)b.click();return this.v240LevelState()},
   v240LevelSkip(){const b=$('#lvSkip');if(b)b.click();return this.v240LevelState()},
   v240Mission(){const m=todayMissionExpr();return {m,homeHidden:$('#homeMission')?$('#homeMission').hidden:null,homeTxt:$('#homeMission')?$('#homeMission').innerText.replace(/\s+/g,' ').trim():null,sTargetTxt:$('#sTarget')?$('#sTarget').innerText.replace(/\s+/g,' ').trim():null,sTargetHidden:$('#sTarget')?$('#sTarget').hidden:null,curTarget:cur&&cur.target?{en:cur.target.en,ko:cur.target.ko}:null}},
   v240Garden(){return {active:(GX.active||[]).map(e=>({slot:e.slot,text:e.text,ko:e.ko,status:e.status})),queued:(GX.queued||[]).length,words:Object.keys(st.words||{}).length,srv:!!GX.srv}},
-  v240SetProfile(cur,tgt,score,set=true){st.levelProfile={currentLevel:cur||'intermediate',targetLevel:tgt||lvDefaultTarget(cur||'intermediate'),score:score||'',profileSet:!!set};saveSt();try{renderMy()}catch(e){};try{if(ds&&!$('#done').hidden)renderFix($('#tx').value)}catch(e){};return levelProfile()},
+  v240SetProfile(cur,tgt,score,set=true){st.levelProfile={currentLevel:cur||'mid',targetLevel:tgt||lvDefaultTarget(cur||'mid'),score:score||'',profileSet:!!set};saveSt();try{renderMy()}catch(e){};try{if(ds&&!$('#done').hidden)renderFix($('#tx').value)}catch(e){};return levelProfile()},
   v240Exhaust(sec=185){t0=performance.now()-Math.max(0,+sec||0)*1000;finish();return this.v199WordCutState()},
   v240Cur(){return cur?{id:cur.id,mode:cur.mode,extended:!!cur.extended,certExt:!!cur.certExt,certTotal:cur.certTotal||null,target:cur.target?cur.target.en:null,mission:cur.mission||null,hint:(cur.hintMemo||[]).slice()}:null},
+  // v241 (Q-018): ?debug=1 테스트 패널 — 1분+30단어 예시 답변으로 바로 완료 (녹음 대기 없이 피드백·구어체 업그레이드·미션 배지·follow-up 확인)
+  dbgQuickDone(withMission){
+   try{
+    const m=withMission?todayMissionExpr():null;
+    if(withMission&&!m){toast('오늘 써 볼 표현이 없어 · 당근밭에 표현을 먼저 심어 봐',2600);return {ok:false,reason:'no-mission'}}
+    const it=(window.QS&&QS[st.today.qid])||{q:"What's your favorite way to spend a weekend?",c:'Daily Life'};
+    const base="I think this is a really interesting question because my daily life is pretty simple. For example, last weekend I spent time with my friends, and we talked a lot about work, travel, and our plans. I'd say small things matter most, and it was really fun because the weather was perfect.";
+    const text=base+(m?' Plus, I always say "'+m.en+'" when I talk about my week.':'');
+    const now=Date.now();
+    const sec={id:'dbg-quick-'+now,date:todayKey(),ts:now,qid:st.today.qid,c:it.c,q:it.q,mode:60,noCert:false,takes:[{blob:null,mime:'audio/webm',secs:65,text,segments:[],ts:now}],target:m?{en:m.en,ko:m.ko||''}:null};
+    sessions=[sec,...sessions.filter(x=>x.id!==sec.id)];persist(sec);
+    st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[sec.id]=now;saveSt();
+    try{renderHome()}catch(e){}
+    openDone(sec,false);
+    return {ok:true,id:sec.id,words:(text.match(/[A-Za-z']+/g)||[]).length,secs:65,mission:m?m.en:null};
+   }catch(e){return {ok:false,err:String(e)}}
+  },
+  v241QuickState(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const lu=$('#levelUpCard'),fu=$('#followUpCard'),mw=$('#missionWin');
+   return {doneOpen:!!$('#done')&&!$('#done').hidden,words:(($('#tx')&&$('#tx').value.match(/[A-Za-z']+/g))||[]).length,secs:$('#tDur')?$('#tDur').textContent:null,
+    corr:t($('#corrText')),corrNote:t($('#corrNote')),
+    levelUp:{hidden:!lu||lu.hidden,txt:t(lu),badge:lu?t(lu.querySelector('.lu-badge')):null,froms:[...document.querySelectorAll('#levelUpCard .lu-from')].map(x=>x.textContent),tos:[...document.querySelectorAll('#levelUpCard .lu-to')].map(x=>x.textContent),exs:[...document.querySelectorAll('#levelUpCard .lu-ex')].map(x=>x.textContent),whys:[...document.querySelectorAll('#levelUpCard .lu-why')].map(x=>x.textContent)},
+    followUp:{hidden:!fu||fu.hidden,txt:t(fu),q:fu?t(fu.querySelector('.fu-q')):null,badge:fu?t(fu.querySelector('.fu-badge')):null},
+    missionWin:{hidden:!mw||mw.hidden,txt:t(mw)},
+    doneToday:(function(){try{return streakInfo().doneToday}catch(e){return null}})(),
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -13363,7 +13594,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
  const pnl=mk('div','dbg');pnl.hidden=true;
  const dh=mk('div','dbgh');dh.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
  const dcl=mk('button','dbgx','접기 ✕');dcl.type='button';dcl.setAttribute('aria-label','테스트 패널 접기');dh.append(dcl);pnl.append(dh);
- [['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['이번 주 챌린지 중',()=>tgDebug.weekMatch(true)],['이번 주 혼자',()=>tgDebug.weekMatch(false)],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['1분+30단어 바로 완료 (예시)',()=>tgDebug.dbgQuickDone(false)],['오늘 표현 포함 1분 완료',()=>tgDebug.dbgQuickDone(true)],['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['이번 주 챌린지 중',()=>tgDebug.weekMatch(true)],['이번 주 혼자',()=>tgDebug.weekMatch(false)],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  const openDbg=()=>{pnl.hidden=false;pill.hidden=true;pill.setAttribute('aria-expanded','true')};
  const closeDbg=()=>{pnl.hidden=true;pill.hidden=false;pill.setAttribute('aria-expanded','false')};
@@ -13726,7 +13957,7 @@ function showCertGate(elSec,certW,okT,okW,forceRestart){
  const mode=forceRestart?'restart':certExtState(el,!!okT,!!okW);
  certSnap={el,w,okT:!!okT,okW:!!okW,mode};certOpen=true;certPausedEl=Math.max(0,+elSec||0);
  const t=$('#wordCutT');if(t)t.innerHTML=certTitle(certSnap.okT,certSnap.okW);
- const bun=$('#wordCutBun');if(bun)bun.setAttribute('src',certSnap.okW?'assets/rabbit/eva-3.webp':'assets/rabbit/eva-2.webp');
+ const bun=$('#wordCutBun');if(bun)bun.setAttribute('src',certSnap.okW?'assets/rabbit/eva-3-face.webp':'assets/rabbit/eva-2-face.webp');
  const tt=$('#certTxtT'),tw=$('#certTxtW'),ft=$('#certFillT'),fw=$('#certFillW'),nt=$('#certNoteT'),nw=$('#certNoteW');
  if(tt)tt.textContent=fmt(el)+' / '+fmt(CERT_SEC);
  if(tw)tw.textContent=w+' / '+WORD_TARGET+'단어';
@@ -18364,7 +18595,15 @@ button.gexchip:active{transform:scale(.96)}
 .chres .chrule{margin-top:6px}
 .chres .chwhen{margin-top:0}
 .ticket .tkhint{margin:2px 2px 0;font-size:11.5px;font-weight:700;line-height:1.45;color:#8A8170;word-break:keep-all}
-.ticket .tkhint.rest{color:#1E54FF}
+.ticket .tkhint.rest{color:#6A6A66;display:inline-flex;align-items:center;gap:4px}
+/* v241 (Q-019): 쉬기 상태 회색 당근 + 사선 오버레이 */
+.crx{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.crx .hvcarrot{width:14px;height:14px;filter:grayscale(1);opacity:.42}
+.crx::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.6px;border-radius:2px;background:#8C8576;transform:rotate(-40deg);box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+.sqcarrot.rest{background:#F0F0EE;border-color:#E6E6E2;color:#9A958A}
+.sqcarrot.rest .hvcarrot{filter:grayscale(1);opacity:.42}
+.sqcarrot.rest b{text-decoration:line-through}
+.sqcarrot.rest .crx .hvcarrot{width:17px;height:17px}
 </style>
 <style>
 /* ==========================================================================
@@ -18577,11 +18816,14 @@ button.gexchip:active{transform:scale(.96)}
 .fu-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:10px;border-radius:14px;border:0;background:#1E54FF;color:#fff;font:900 14px/1.2 Pretendard,sans-serif;letter-spacing:-.02em;cursor:pointer}
 .fu-go .tgi{width:18px;height:18px}
 .fu-go:active{transform:translateY(1px)}
-#homeMission{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;margin:8px auto 0;padding:8px 12px;border-radius:999px;border:1px solid #C9D4FF;background:#F5F7FF;color:#111827;font:700 12px/1.3 Pretendard,sans-serif;max-width:100%;cursor:pointer}
+#homeMission{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 5px;margin:8px auto 0;padding:4px 6px 4px 4px;border-radius:22px;border:1px solid #C9D4FF;background:#F5F7FF;color:#111827;font:700 12px/1.3 Pretendard,sans-serif;max-width:100%}
 #homeMission[hidden]{display:none}
+#homeMission .mc-main{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;min-width:0;min-height:32px;padding:4px 8px;border:0;border-radius:999px;background:transparent;color:#111827;font:inherit;cursor:pointer;text-align:center}
 #homeMission .mc-lb{color:#1E54FF;font-weight:900}
 #homeMission .mc-en{font-weight:900;overflow-wrap:anywhere}
 #homeMission .mc-go{color:#1E54FF;font-weight:800}
+#homeMission .mc-opt{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 9px;border-radius:999px;border:1px solid #C9D4FF;background:#fff;color:#4257A8;font:800 11px/1 Pretendard,sans-serif;cursor:pointer}
+#homeMission .mc-opt:active{background:#EEF2FF}
 
 /* v240: 내 스피킹 레벨 · 목표 설정 시트 (#levelDlg) */
 .leveldlg{width:min(430px,calc(100vw - 22px));padding:18px 16px 16px;max-height:min(88vh,740px);overflow:auto}
@@ -18591,19 +18833,59 @@ button.gexchip:active{transform:scale(.96)}
 .lvq{display:block;margin:0 2px 7px;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#111827}
 .lvq small{font-size:11px;font-weight:700;color:#8C8576;margin-left:4px}
 .lvopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lvopts.lvcur{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lvopts.lvtgt{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lvopt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:9px 6px;border-radius:14px;border:1.5px solid #E6E6E2;background:#fff;color:#111827;font-family:inherit;cursor:pointer}
 .lvopt b{font-size:14px;font-weight:900;letter-spacing:-.02em}
 .lvopt small{font-size:10px;font-weight:600;color:#8C8576;text-align:center;line-height:1.25;word-break:keep-all}
+.lvopts.lvcur .lvopt{min-height:66px;padding:9px 8px}
+.lvopts.lvcur .lvopt b{font-size:15px}
+.lvopts.lvcur .lvopt small{font-size:10.5px;line-height:1.3}
+.lvopts.lvtgt .lvopt{min-height:46px;padding:8px 8px}
+.lvopts.lvtgt .lvopt b{font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere;word-break:keep-all}
 .lvopt.on{border-color:#1E54FF;background:#F2F4FF;box-shadow:0 0 0 1px #1E54FF inset}
 .lvopt.on small{color:#1E54FF;font-weight:800}
+.lvscore{border:1px solid #E6E6E2;border-radius:14px;background:#FAFAF8;padding:0 12px}
+.lvscore summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:46px;font-size:13px;font-weight:800;letter-spacing:-.01em;color:#111827;cursor:pointer}
+.lvscore summary::-webkit-details-marker{display:none}
+.lvscore summary::after{content:"▾";margin-left:auto;font-size:12px;color:#8C8576;transition:transform .15s}
+.lvscore[open] summary::after{transform:rotate(180deg)}
+.lvscore summary small{font-size:11px;font-weight:700;color:#8C8576}
+.lvscore .lvchips{margin-top:2px}
+.lvscore #lvScore{margin-bottom:12px}
 .lvchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
-.lvchip{min-height:32px;padding:0 11px;border-radius:999px;border:1px solid #E6E6E2;background:#FAFAF8;color:#111827;font:700 12px/1 Pretendard,sans-serif;cursor:pointer}
+.lvchip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid #E6E6E2;background:#FAFAF8;color:#111827;font:700 12px/1 Pretendard,sans-serif;line-height:1;cursor:pointer}
 .lvchip.on{border-color:#1E54FF;background:#F2F4FF;color:#1E54FF;font-weight:900}
 #lvScore{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #E6E6E2;background:#fff;font:600 14px/1.3 Pretendard,sans-serif;color:#111827;box-sizing:border-box}
 .lvacts{display:grid;gap:8px;margin-top:16px}
 .lvacts .btn{min-height:50px;border-radius:14px;font-size:15px}
 .lvskip{min-height:40px;border:0;background:transparent;color:#8C8576;font:700 12.5px/1.2 Pretendard,sans-serif;text-decoration:underline;cursor:pointer}
 .myset .srow.lvrow .st span{color:#6A6A66}
+/* v241 (Q-022): 피드 Daily Quest — N회 시도 배지 · 1차/2차 회차 전환 칩 */
+.fgatt{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;margin-left:5px;border-radius:999px;background:#111827;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap;vertical-align:middle}
+.fgatt b,#vFeed .fcard .fh .who .fgatt b{color:#C4F075;font-size:10.5px;font-weight:900}
+.fgchips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:-2px 0 0;padding:1px 0}
+.fgchips::-webkit-scrollbar{display:none}
+.fgchip{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:38px;padding:4px 11px;border-radius:12px;border:1px solid #E6E6E2;background:#F6F6F4;color:#6A6A66;font-family:inherit;cursor:pointer}
+.fgchip b{font-size:12px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.fgchip small{font-size:9.5px;font-weight:700;line-height:1.15;white-space:nowrap}
+.fgchip.on{border-color:#1E54FF;background:#1E54FF;color:#fff;box-shadow:0 2px 8px rgba(30,84,255,.22)}
+.fgchip.on small{color:rgba(255,255,255,.92)}
+/* v241 (Q-020): 다음 주 챌린지 예약 카드 — 제목 + ⓘ + 요약 칩 + CTA · 규칙 시트 */
+.chres .chrtop{display:flex;align-items:center;gap:6px}
+.chres .chrt{font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#111827}
+.chres .chri{flex:none;width:24px;height:24px;min-height:0;padding:0;margin-left:auto;border-radius:50%;border:1.5px solid #C9C3B2;background:#fff;color:#6A6150;font:800 13px/1 Georgia,"Times New Roman",serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chres .chri:active{background:#F1EDE2}
+.chres .chrsum{justify-self:start;display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:#fff;border:1px solid #E3D5B4;color:#6A5B3A;font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.chres .chresbtn{margin-top:3px;width:100%}
+.chres .chresbtn:not(.on):not(.state),#vFeed .chres .chresbtn:not(.on):not(.state){background:#1E54FF;border-color:#1E54FF;color:#fff;box-shadow:0 4px 12px rgba(30,84,255,.25);font-weight:900}
+.chres .chresbtn:not(.on):not(.state) .tgi,#vFeed .chres .chresbtn:not(.on):not(.state) .tgi{color:#fff}
+.chruledlg{width:min(420px,calc(100vw - 24px));padding:18px 16px 16px}
+.chruledlg:focus{outline:none}
+.chrulelist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.chrulelist li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid #E6E6E2;background:#FAFAF8}
+.chrulelist li b{font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#111827;word-break:keep-all}
+.chrulelist li span{font-size:12px;font-weight:600;color:#6A6A66;line-height:1.4;word-break:keep-all}
 </style>
 </body>
 </html>
