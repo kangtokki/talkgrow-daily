@@ -4288,7 +4288,7 @@ function notifRow(n,unread){
  body.append(ic,tx);el.append(body);
  if(unread)el.append(mk('span','nb-udot'));
  const markRow=()=>{if(unread){unread=false;el.classList.remove('unread');el.classList.add('read');const dt=el.querySelector('.nb-udot');if(dt)dt.remove()}markNotifRead(n.id)};
- body.onclick=markRow; // 행 본문 탭 = 읽음 처리만 (화면 강제 이동 금지)
+ el.onclick=markRow; // 행 본문 탭 = 읽음 처리만 (화면 강제 이동 금지)
  if(n.go){
   const gob=mk('button','nb-gobtn','보러가기');gob.type='button';gob.setAttribute('aria-label',n.t+' 보러가기');
   gob.onclick=ev=>{ev.stopPropagation();markRow();n.go()};
