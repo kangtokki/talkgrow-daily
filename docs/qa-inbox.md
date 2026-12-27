@@ -12,7 +12,7 @@
 6. **하루 상한**: `[qa-auto] fix:` 커밋은 **하루(KST) 최대 10회**. 10회가 차면 그날은 수정을 멈추고, 바꾼 내용 요약을 은진님께 보내 확인받는다. 기록(`qa:`)은 계속해도 된다.
 7. 앱 파일(`index.html` 등)을 고치면 `sw.js` VERSION을 올리고 `docs/changelog.md`에 남긴다.
 
-마지막 점검 커밋: `9a37614` (2026-12-27, v245)
+마지막 점검 커밋: `0990727` (2026-12-27, v245)
 
 ## 열린 항목
 
@@ -33,6 +33,7 @@
 점검 메모 (2026-12-27, v240, 390×844·360×740, 은진님 요청 재점검): 20단계 콘솔 오류 0 · 가로 넘침 0. 온보딩·홈·WARM UP/ON AIR·2조건 모달·내 말 확인·피드백·확정·홈 완료 카드·마이 설정(`내 스피킹 레벨 · 목표`) 정상. 새 항목 Q-014(구어체 제안 매칭)·Q-015(해요체 잔여).
 
 점검 메모 (2026-12-27, v245, 390×844·360×740, 은진님 요청 재점검 · 새 커밋 `9a37614`는 sfx-preview.html만 — 앱 변경 없음): 20단계 콘솔 오류 0 · 가로 넘침 0. WARM UP 캡션 `준비 · 곧 시작해`·키커 그라데이션·타이머 알약 시간만+캡션 아래·교정본 저장 완료 화면 정상. 새 항목 Q-051(링 라벨 6px).
+점검 메모 (2026-12-27, v245, 390×844·360×740 · 새 커밋 `0990727`은 sfx-preview.html만 — 앱 변경 없음): 20단계 콘솔 오류 0 · 가로 넘침 0. sfx-preview.html 390·360 버튼 40개 눌러 봄 — 콘솔 오류 0 · 넘침 0. 새 항목 없음(Q-051 그대로 열림).
 ## 닫힌 항목
 
 - [FIXED] (3607df4) Q-046 · 2026-12-27 · 쉐도잉 완주 피드백 — 완주하면 라임 동그라미 안 **`✓`가 잠깐 떴다가 누적 숫자(`1`·`2`…`100`)로 바뀌고**, 끝까지 못 들으면 **빨간 동그라미 안 `X`가 잠깐** 떴다가 원래 상태로 돌아오길 원함(은진님 `IMG_1243`: `"색깔 표시 했다가 1, 이렇게 바뀌게 해 줘 … 마냥 다 말렸으면 빨간색으로 X"`) — 처리: `shadowState.flash`(행별 타이머) + `shadowFlash(i,kind)`·`shadowFlashClear(i)`·`shadowFlashClearAll()`로 중복 탭·빠른 재시도에도 `clearTimeout`으로 꼬임 없음. **성공**: `shadowPass()` → `shadowCountPaint()` 뒤 `flashOk` 0~**750ms** 라임 원(`#D9FF6E`) 안 `✓`(기존 `.ic-chk` 팝 `ckOkPop` + 은은한 글로우) → 클래스 제거 시 `.cknum`이 `cknumIn`(fade+scale 0.26s)으로 나타남(1자리 15px·2자리 13px·3자리 11px 유지). **실패**: `shadowStop(true)`에서 문장 끝 미도달·미통과 + 말 시도(`heardAny` 또는 `matched>0`)가 있으면 0~**1000ms** 빨간 원(`#EF4444`) 안 흰 `X`(`.ic-x`·가벼운 `ckFailShake` ±2.5px) → 1000ms 후 이전 상태(0회=마이크 아이콘, 1회+=기존 숫자 그대로) 복귀. 아무 말 없이 바로 취소한 경우는 X 없이 조용히 복귀. `shadowStart`는 같은 행의 이전 ✓/X 표시를 바로 정리, `shadowReset`은 전체 정리. `prefers-reduced-motion: reduce`에서 애니메이션 제거(상태 전환은 유지). 실측 390×844·360×740 로컬+라이브: 도달 직후 t≈200ms `ckmic passed flashOk`·`ic-chk block`·`.cknum none` → t≈950ms `ckmic passed`·`.cknum flex "1"`(중심 0.0px), 2회째 `✓` → `"2"`; 미완주 종료 t≈200ms `ckmic flashFail`·bg `rgb(239,68,68)`·`ic-x block` → t≈1200ms `ckmic`·마이크 아이콘 복귀; 이미 완주한 행(2회) 실패 시 X 표시 중 `.cknum none` → 1200ms 뒤 `"2"` 복귀; 즉시 취소 X 0회; ✓ 표시 중 재탭 시 즉시 정리(타이머 잔여 0). 스크린샷 `downloads/talkgrow-v100-shadow-flash-check.png` · `downloads/talkgrow-v100-shadow-flash-failx.png` · `downloads/talkgrow-v100-shadow-after-num.png` (3607df4)
