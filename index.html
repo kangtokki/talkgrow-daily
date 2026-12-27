@@ -9878,7 +9878,7 @@ function missionContextKeys(q){
  return out;
 }
 function missionScoreExpr(e,keys){
- const hay=' '+gexKey(e.en)+' ',ko=String(e.ko||'').toLowerCase();
+ const hay=' '+gexKey(e.text||e.en||'')+' ',ko=String(e.ko||'').toLowerCase();
  let sc=0;keys.forEach(k=>{const kk=gexKey(k).trim();if(kk.length<2)return;if(hay.includes(kk))sc+=2;else if(ko&&ko.includes(k))sc+=1});
  return sc;
 }
