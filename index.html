@@ -683,7 +683,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  </section>
  <!-- v232: 완료 후 2층 구조 — 1층 오늘의 토픽 슬림 완료 바 · 2층 시리얼로그 다음 액션 카드 -->
  <section class="tdone" id="todayDone" hidden aria-label="Today's Topic 완료">
-  <div class="tdh"><span class="tdchk" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span><b class="tdttl">Today's Topic 완료</b></div>
+  <div class="tdh"><span class="tdchk" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg></span><b class="tdttl">Today's Topic</b><span class="tdbdg">✓ 완료</span></div>
   <p class="tdq" id="tdQ" hidden></p>
   <div class="tdbtns">
    <button class="tdb corr" id="tdCorr" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg><span>교정본</span></button>
@@ -1414,6 +1414,10 @@ body{padding-bottom:80px}
    <div class="card fbg" id="fbGate" hidden></div>
 
    <div class="fpane" id="fCorr">
+    <div class="fv fvtabs" id="fvTabs" role="tablist" aria-label="본문 보기">
+     <button type="button" id="fvOrig" data-fv="orig" role="tab" aria-selected="false" aria-pressed="false">원본</button>
+     <button type="button" id="fvCorr" data-fv="corr" role="tab" aria-selected="true" aria-pressed="true">교정본</button>
+    </div>
     <div class="mission-win" id="missionWin" hidden></div>
     <div class="card corr" id="corrCard">
      <div class="corhead">
@@ -1425,20 +1429,33 @@ body{padding-bottom:80px}
      <p class="corrwhy" id="corrWhy" hidden aria-live="polite"></p>
      <p class="corfoot"><span id="corrLen"></span><span class="corhint">파란색 표시한 곳을 누르면 바뀐 이유가 보여</span></p>
     </div>
-
+    <div class="kokwrap" id="corrKoWrap">
+      <button type="button" class="kotrans" id="corrKoToggle" aria-expanded="false" aria-controls="corrKo">번역</button>
+      <div class="kobox" id="corrKo" hidden><p class="kokop" id="corrKoText" lang="ko"></p></div>
+     </div>
+    <div class="fpane" id="dpanes" hidden>
+     <div class="card orig" id="origCard">
+      <div class="corhead">
+       <b class="corh">원본</b>
+       <button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
+      </div>
+      <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
+      <div class="stats ostatic">
+       <div><b id="sw">0</b><span>단어</span></div>
+       <div><b id="sm">0</b><span>분당 단어</span></div>
+       <div><b id="sf">0</b><span>군말 um/uh</span></div>
+      </div>
+      <p class="corfoot"><span class="corhint">녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 봐</span></p>
+     </div>
+     <div class="kokwrap" id="origKoWrap">
+      <button type="button" class="kotrans" id="origKoToggle" aria-expanded="false" aria-controls="origKo">번역</button>
+      <div class="kobox" id="origKo" hidden aria-label="내 말 전체 해석"><div class="okrows" id="origKoRows"></div></div>
+     </div>
+    </div>
     <details class="card moredet" id="moreDet">
      <summary>더 보기</summary>
      <div class="morebody">
-      <div class="fv fvtabs" role="group" aria-label="본문 보기">
-       <button type="button" id="fvOrig" data-fv="orig" aria-pressed="false">원본</button>
-       <button type="button" id="fvCorr" data-fv="corr" aria-pressed="true">교정본</button>
-      </div>
       <div class="mextras" id="mCorr">
-       <div class="kokwrap" id="corrKoWrap">
-        <button type="button" class="kotrans" id="corrKoToggle" aria-expanded="false" aria-controls="corrKo">번역</button>
-        <div class="kobox" id="corrKo" hidden><p class="kokop" id="corrKoText" lang="ko"></p></div>
-       </div>
-
        <!-- v240 (Q-011): 한 단계 올려 말하기(구어체) · 더 깊게 말해 볼까?(2분까지) -->
        <div class="card lvlup" id="levelUpCard" hidden></div>
        <div class="card followup" id="followUpCard" hidden></div>
@@ -1462,25 +1479,6 @@ body{padding-bottom:80px}
          </div>
         </div>
        </details>
-      </div>
-      <div class="fpane" id="dpanes" hidden>
-       <div class="card orig" id="origCard">
-        <div class="corhead">
-         <b class="corh">원본</b>
-         <button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
-        </div>
-        <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
-        <div class="stats ostatic">
-         <div><b id="sw">0</b><span>단어</span></div>
-         <div><b id="sm">0</b><span>분당 단어</span></div>
-         <div><b id="sf">0</b><span>군말 um/uh</span></div>
-        </div>
-        <p class="corfoot"><span class="corhint">녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 봐</span></p>
-       </div>
-       <div class="kokwrap" id="origKoWrap">
-        <button type="button" class="kotrans" id="origKoToggle" aria-expanded="false" aria-controls="origKo">번역</button>
-        <div class="kobox" id="origKo" hidden aria-label="내 말 전체 해석"><div class="okrows" id="origKoRows"></div></div>
-       </div>
       </div>
      </div>
     </details>
@@ -1508,7 +1506,7 @@ body{padding-bottom:80px}
     </div>
     <button class="dfinish" id="doneFinish" type="button">홈으로</button>
     <div class="subrow">
-     <button class="dlink" id="doneAgainEdit" type="button">교정본 다시 수정하기</button>
+     <button class="dlink" id="doneAgainEdit" type="button">교정본 다시 보기</button>
      <button class="dlink" id="cardSave" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-3M8 8h4"/></svg>말하기 카드로 저장</button>
     </div>
    </div>
@@ -1810,11 +1808,11 @@ body{padding-bottom:80px}
 <dialog class="vdlg cfinfo" id="cfInfoDlg" aria-labelledby="cfInfoT">
  <div class="certtop"><b id="cfInfoT">당근밭은 이렇게 자라</b><button class="minibtn" data-x="cfInfoDlg" type="button">닫기</button></div>
  <ul class="cfsteps">
-  <li class="seed"><span class="cfic"></span><div><b>새싹 · 심었어</b><p>피드·피드백·사전에서 마음에 드는 표현을 담으면 밭에 새싹으로 심어져. 밭이 꽉 차면 씨앗 주머니에서 기다려.</p></div></li>
-  <li class="sprout"><span class="cfic"></span><div><b>성장 · 연습했어</b><p>소리 내 연습하기나 <b>써 보기</b>로 한 번이라도 입으로 말해 보면 쑥 자라.</p></div></li>
-  <li class="harvest"><span class="cfic"></span><div><b>수확 · 실제로 써먹었어</b><p>1분 말하기에서 그 표현을 진짜로 쓰면 당근으로 수확! 처음 수확하면 당근 +1 (하루 3개까지)</p></div></li>
+  <li class="seed"><span class="cfic"></span><div><b>새싹 · 심기</b><p>피드·교정본·사전에서 마음에 드는 표현을 담으면 밭에 싹이 터. 12칸이 다 차면 수확해서 칸을 비워야 새 표현을 심을 수 있어!</p></div></li>
+  <li class="sprout"><span class="cfic"></span><div><b>성장 · 연습하기</b><p>소리 내어 따라 읽거나 <b>써 보기</b>로 입에 한 번 붙여 보면 쑥쑥 자라.</p></div></li>
+  <li class="harvest"><span class="cfic"></span><div><b>수확 · 실제로 써먹기</b><p>1분 말하기에서 그 표현을 진짜로 써먹으면 수확! 첫 수확엔 당근 +1 (하루 최대 3개) · 수확한 자리에 새 표현을 또 심을 수 있어.</p></div></li>
  </ul>
- <p class="cfnote">연습을 건너뛰어도 괜찮아. 실제로 말에서 쓰면 새싹에서 바로 수확돼. 진짜로 말한 게 제일 중요하니까!</p>
+ <p class="cfnote">심기만 하면 밭이 금방 차! 연습 안 거쳐도 바로 써먹으면 수확되고, 빈 칸에 다음 표현을 계속 심을 수 있어.</p>
 </dialog>
 <dialog class="vdlg dpdlg" id="dayPickDlg" aria-labelledby="dayPickT">
  <div class="certtop"><b id="dayPickT">날짜 고르기</b><button class="minibtn" data-x="dayPickDlg" type="button">닫기</button></div>
@@ -3700,8 +3698,11 @@ function pruneExpiredSr(now=Date.now()){
  return fresh;
 }
 // v145: 오늘의 퀘스트 = 영어로 1분 이상 말하기. 질문·OPIc·앞으로 생길 리그전 등 어떤 모드든 60초 이상이면 인증, SeeReal·사진(30초)은 덤
-const certSess=s=>s.takes&&s.takes.length&&!s.noCert&&(s.date<QUEST_FROM||(s.kind!=='seereal'&&s.kind!=='photo'&&(s.mode||60)>=60));
-const doneDays=()=>{const ok=new Set(sessions.filter(certSess).map(s=>s.date));return new Set(sessions.filter(s=>s.takes&&s.takes.length&&!s.noCert).map(s=>s.date).filter(d=>ok.has(d)))};
+// v249 (Q-074): 저장된 답변 내용이 2조건(1분·25단어)을 채웠으면 noCert 플래그가 잘못 남아 있어도 인증으로 본다 · 잘못된 플래그는 한 번만 고쳐 저장한다
+const takeCertOk=t=>!!t&&((+t.secs||0)>=CERT_SEC-0.5)&&certWordCount(t.text||'')>=WORD_TARGET;
+const certSess=s=>{if(!s||!s.takes||!s.takes.length)return false;if(s.date<QUEST_FROM)return true;if(s.kind==='seereal'||s.kind==='photo')return false;if((s.mode||60)<60)return false;return !s.noCert||s.takes.some(takeCertOk)};
+const doneDays=()=>{const ok=new Set(sessions.filter(certSess).map(s=>s.date));return new Set(sessions.filter(s=>s.takes&&s.takes.length&&(!s.noCert||(s.kind!=='seereal'&&s.kind!=='photo'&&s.date>=QUEST_FROM&&(s.mode||60)>=60&&s.takes.some(takeCertOk)))).map(s=>s.date).filter(d=>ok.has(d)))};
+function healCertFlags(){let ch=false;for(const s of sessions){if(s&&s.noCert&&s.kind!=='seereal'&&s.kind!=='photo'&&s.date>=QUEST_FROM&&(s.takes||[]).some(takeCertOk)){s.noCert=false;delete s._gateShort;try{persist(s)}catch(e){}ch=true}}return ch}
 // 날짜 계산용: 'YYYY-MM-DD' ↔ 날짜 번호 (시간대 영향 없이)
 const dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const kOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
@@ -3932,7 +3933,7 @@ function renderShop(){
   const r=mk('button','minibtn','원래 옷으로');r.onclick=()=>{tryOn={};renderShop()};info.append(r)}
  else{const E=st.shop.equipped,o=partOf(E.outfit),ws=o&&!o.ready?o.set:null;
   const on=[...(o?[ws?ws.name:nm(o)]:[]),...(ws?[]:['hat','hand'].map(sl=>partOf(E[sl])).filter(x=>x&&x.ready).map(nm)),...ITEMS().filter(isOn).map(nm)];
-  info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어요'))}
+  info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어'))}
  const locked=lv<SHOP_LV&&!ownedOnly;
  // v248 (Q-064): 상단 칩 한 줄
  const ch=$('#shopChips');ch.textContent='';ch.hidden=false;
@@ -5582,7 +5583,8 @@ function miniPlayer(tk){
 function attCorrBlock(s,t,opts){
  opts=opts||{};
  const out=[],orig=(t.text||'').trim();
- const minW=s.kind==='seereal'?8:15,wc=((orig.match(/[A-Za-z']+/g)||[]).length),noCert=!!s.noCert||wc<minW;
+ // v249 (Q-076): 영어 문장이 있으면 '인식된 문장이 없어서' 경고를 띄우지 않는다 (내용 기준)
+ const minW=s.kind==='seereal'?8:15,wc=((orig.match(/[A-Za-z']+/g)||[]).length),noCert=wc<minW;
  const ai=t.ai||null;
  let fix=ai&&ai.corrected?ai.corrected:'',items=[],praise=ai&&ai.praise?ai.praise:'',hl=[];
  if(ai&&Array.isArray(ai.items)){
@@ -5622,7 +5624,7 @@ function recapPanel(s,open){
  const h=mk('div','rh');
  const rico=mk('span','rico');rico.innerHTML=TGI('headphones');
  h.append(rico,mk('b',null,'내 녹음 · 교정 피드백'));
- if(s.noCert)h.append(mk('small',null,((t.text||'').match(/[A-Za-z']+/g)||[]).length?'15단어 미만 · 인증 아님':'인식된 말 없음 · 인증 아님'));
+ if(s.noCert&&((t.text||'').match(/[A-Za-z']+/g)||[]).length<15)h.append(mk('small',null,((t.text||'').match(/[A-Za-z']+/g)||[]).length?'15단어 미만 · 인증 아님':'인식된 말 없음 · 인증 아님'));
  else if(takes.length>1)h.append(mk('small',null,takes.length+'개 중 1개'));
  const body=mk('div','blk');
  const chev=mk('button','rcmore chev',open?'▴':'▾');
@@ -5681,7 +5683,7 @@ function dayAttempts(grp){const a=[];grp.forEach(s=>(s.takes||[]).forEach((t,ti)
 function dayAttemptBody(s,t,ti,opts={}){
  const b=mk('div','recap att-body');
  b.append(miniPlayer(t));
- const orig=(t.text||'').trim(),wc=attWords(t),minW=s.kind==='seereal'?8:15,noCert=!!s.noCert||wc<minW;
+ const orig=(t.text||'').trim(),wc=attWords(t),minW=s.kind==='seereal'?8:15,noCert=wc<minW;
  let statLine=`단어 ${wc} · ${fmt(t.secs||0)}`;
  try{if(orig&&!noCert){const r=coach(orig,t.secs||1,s.mode,s.q,(t.segments||[]));statLine=(r.wpm>WPM_MAX?`단어 ${r.w} · 군말 ${r.fill}`:`단어 ${r.w} · 분당 ${r.wpm} · 군말 ${r.fill}`)}}catch(e){}
  const meta=mk('div','att-meta');if(opts.label)meta.append(mk('b',null,opts.label));meta.append(mk('span','csum',statLine));if(opts.onDelete)meta.append(attDelBtn(opts.label||'시도',opts.onDelete));b.append(meta);
@@ -6504,14 +6506,19 @@ function finish(){
    const daily=!(cur.kind==='seereal'||cur.kind==='photo');
    const certW=daily?certWordCount(text):words;
    // v222: 시리얼로그는 최소 시간·최소 단어 컷 없음(한 줄만 말해도 제출 OK) — 음성이 0초·무음이면 제출 차단하고 안내
-   if(cur.kind==='seereal'){cur.minW=0;cur.words=words;cur.certWords=words;cur.noCert=!(heardVoice||words>0)}
-   else{cur.minW=daily?WORD_TARGET:15;cur.words=words;cur.certWords=certW;cur.noCert=daily?certW<WORD_TARGET:words<cur.minW}
+   // v249 (Q-074): 이미 저장된 세션에 다시 도전·이어 말하기를 하다가 실패해도 그 세션의 noCert·words를 건드리지 않는다 (홈 '완료'가 '미완료'로 뒤집히던 원인)
+   const reused=!!(cur.takes&&cur.takes.length);
+   let noCert;
+   if(cur.kind==='seereal'){noCert=!(heardVoice||words>0);if(reused)cur._gateShort=noCert?{words,certWords:words,minW:0}:null;else{cur.minW=0;cur.words=words;cur.certWords=words;cur.noCert=noCert}}
+   else{const mw=daily?WORD_TARGET:15;noCert=daily?certW<WORD_TARGET:words<mw;
+    if(reused)cur._gateShort=noCert?{minW:mw,words,certWords:certW}:null;
+    else{cur.minW=mw;cur.words=words;cur.certWords=certW;cur.noCert=noCert}}
    heardVoice=false;
    hideSilHint();
    stopAll();phase='idle';$('#session').classList.remove('thinking','recording','silent','talking','silpause','min1pause');
-   if(cur.noCert){
+   if(noCert){
      if(daily){showWordCut(cur,certW);return}
-     $('#session').hidden=true;document.body.style.overflow='';openNoSpeech(cur,words);return
+     $('#session').hidden=true;document.body.style.overflow='';openNoSpeech(cur,words);return;
    }
    $('#session').hidden=true;
    const segments=[...finals,interim].map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -6935,7 +6942,7 @@ function commitPending(text){
  const s=cur,p=s&&s._pending;if(!p)return null;
  const t=String(text==null?p.text:text).replace(/\s+/g,' ').trim()||p.text;
  const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
- const w=(t.match(/[A-Za-z']+/g)||[]).length;s.words=w;s.noCert=false;
+ const w=(t.match(/[A-Za-z']+/g)||[]).length;s.words=w;s.noCert=false;delete s._gateShort;
  const take={blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:p.segments,ts:Date.now(),wave:p.wave};
  s.takes.push(take);s._pending=null;
  if(p.append)s.appendUsed=true; // v243 (Q-039): 이어 말하기 완료 → 더 이상 이어 붙이지 못하게 잠금
@@ -7064,8 +7071,11 @@ function paintDoneNav(){
 function paintConfirmBtn(){
  const b=$('#confirmBtn');if(!b)return;
  const conf=!!(ds&&ds.confirmedAt);
- b.classList.toggle('confirmed',conf);
- b.innerHTML=`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본 · 완료 화면':'확정하고 저장'}`;
+ // v249 (Q-077): 지난/확정 기록 상세(둘러보기)에서는 어색한 '확정된 교정본 · 완료 화면' 대신 [홈으로] · 확정 전이면 [확정하고 저장]
+ const home=doneBrowse&&conf;
+ b.classList.toggle('confirmed',conf&&!doneBrowse);
+ b.classList.toggle('tohome',home);
+ b.innerHTML=home?'홈으로':`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본':'확정하고 저장'}`;
 }
 function doneStepTo(k){const s=k&&recMainOn(k);if(!s)return;openDone(s,false,null,null,{browse:true})}
 function setDoneStep(step){
@@ -7114,7 +7124,7 @@ function openDone(s,fresh,before,takeIdx,opts){
  corrWhyHide();
  corrKoOpen=false;origKoOpen=false;koTogglePaint('corr');koTogglePaint('orig');
  const ckb=$('#corrKo');if(ckb)ckb.hidden=true;const okb=$('#origKo');if(okb)okb.hidden=true;
- setFv(doneRecent?'corr':fbView());
+ setFv('corr'); // v249 (Q-075): 기본 선택은 교정본
  $('#done').hidden=false;$('#done').scrollTop=0;document.body.style.overflow='hidden';
  setDoneStep(s.confirmedAt?'complete':'confirm');
  fitTx();
@@ -7348,16 +7358,18 @@ function corHintPaint(){
  const ch=document.querySelector('#corrCard .corhint');if(ch)ch.hidden=!(n>0);
  const fh=$('#fvHint');if(fh)fh.hidden=fbView()!=='orig';
 }
-function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}document.querySelectorAll('.fv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fv===v)));
- // v247 (Q-068): 원본은 '더 보기' 안에서 교정본과 전환하므로 #fCorr 전체를 숨기지 않고 교정본 카드·확장 내용만 토글한다
- const dp=$('#dpanes');if(dp)dp.hidden=v!=='orig';
- const mc=$('#mCorr');if(mc)mc.hidden=v!=='corr';
- const D=$('#done');if(D)D.classList.toggle('done-orig',v==='orig');
+// v249 (Q-075): 원본 | 교정본 세그먼트 탭을 맨 위(질문·재생기 아래, 텍스트 카드 바로 위)에 항상 보이게 복원 — 기본 교정본, 원본 탭이면 받아쓰기 원본 + 단어수·군말·번역
+function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v){st.ui.fbView=v;saveSt()}
+ const orig=v==='orig';
+ document.querySelectorAll('.fv button').forEach(b=>{const on=b.dataset.fv===v;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-selected',String(on))});
+ const dp=$('#dpanes');if(dp)dp.hidden=!orig;
+ const cc=$('#corrCard');if(cc)cc.hidden=orig;
+ const ck=$('#corrKoWrap');if(ck)ck.hidden=orig;
+ const md=$('#moreDet');if(md)md.hidden=orig;
+ const D=$('#done');if(D)D.classList.toggle('done-orig',orig);
  corrWhyHide();
- const h=$('#fvHint');if(h)h.textContent=v==='corr'?'파란색 = 바뀐 부분':'녹음 듣고 고쳐';corHintPaint();if(v==='orig')requestAnimationFrame(fitTx)}
+ const h=$('#fvHint');if(h)h.textContent=v==='corr'?'파란색 = 바뀐 부분':'녹음 듣고 고쳐';corHintPaint();if(orig)requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
-// v247 (Q-068): '더 보기'를 접으면 원본 보기 상태였다면 교정본으로 돌아오게 한다
-{const md=$('#moreDet');if(md)md.addEventListener('toggle',()=>{if(!md.open&&fbView()==='orig')setFv('corr')})}
 $('#corrSay').onclick=cakePlayAll;
 // v214: 교정본 · 원본 복사 (navigator.clipboard + 실패 시 폴백)
 function copyDoneText(t,okMsg){const txt=String(t||'').trim();if(!txt){toast('복사할 내용이 없어');return}
@@ -7374,10 +7386,12 @@ function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
 // v243 (Q-032): 교정 화면에서 홈으로 나가지 않고 바로 쉐도잉으로 — 확정 버튼 바로 아래 보조 진입점
 {const sg=$('#shadowGo');if(sg)sg.onclick=()=>{if(ds)openShadowSheet()}}
-function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
+function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig','is-complete');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}}
 $('#doneClose').onclick=closeDone;
-$('#confirmBtn').onclick=confirmCorrection;
-$('#doneAgainEdit').onclick=()=>{setDoneStep('confirm');toast('교정본을 다시 고쳐도 돼')};
+// v249 (Q-077): 상세(둘러보기)에서 확정된 기록은 [홈으로]로 닫기 · 그 밖에는 확정하고 저장
+$('#confirmBtn').onclick=()=>{if(doneBrowse&&ds&&ds.confirmedAt){closeDone();renderHome();return}confirmCorrection()};
+// v249 (Q-077): 완료 화면의 '교정본 다시 보기' → 날짜·질문·재생기·탭이 있는 지난 기록 상세로 자연스럽게 전환
+$('#doneAgainEdit').onclick=()=>{if(!ds)return;doneBrowse=true;doneRecent=false;$('#done').classList.remove('is-recent');setDoneStep('confirm')};
 $('#doneFinish').onclick=()=>{closeDone();renderHome()};
 $('#corrKoToggle').onclick=()=>setDoneKo('corr',!corrKoOpen);
 $('#origKoToggle').onclick=()=>setDoneKo('orig',!origKoOpen);
@@ -9563,7 +9577,9 @@ function renderFixCore(text){
  if(!c.plain){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');corHintPaint();return}
  const total=c.items.length+km.length;
  if(!total){
-  if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');corHintPaint();return}
+  // v249 (Q-076): 영어 문장이 있으면(인식된 글자가 기준 이상이면) noCert 플래그와 무관하게 '인식된 문장이 없어서' 거짓 경고를 띄우지 않는다
+  const tw=(text.match(/[A-Za-z']+/g)||[]).length,thin=tw<(ds.kind==='seereal'?8:15);
+  if(ds.noCert&&thin){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');corHintPaint();return}
   const r=coach(text,tk.secs||1,ds.mode,ds.q||'',tk.segments);
   // v243 (Q-031): um/uh 유무로 칭찬하던 문구를 "흐름이 자연스러워"로 완화
   setCorrNote('좋아! 고칠 곳이 없어 · 흐름이 자연스러워');corHintPaint();return}
@@ -9584,7 +9600,9 @@ function renderFixAI(A){
  renderCorrKo(A.corrected||'',A);
  const total=rest.length+parts.length;
  if(!total){
-  if(ds.noCert){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
+  // v249 (Q-076): 교정본에 영어가 있으면 거짓 '인식된 문장이 없어서' 경고 대신 칭찬/안내만
+  const tw=(String(A.corrected||text||'').match(/[A-Za-z']+/g)||[]).length;
+  if(ds.noCert&&tw<(ds.kind==='seereal'?8:15)){setCorrNote('인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?');return}
   setCorrNote('좋아! AI 코치가 고칠 곳을 못 찾았어'+(A.praise?' · '+A.praise:''));return}
  setCorrNote('');
  if(!aiKo.length&&parts.length&&parts.some(p=>p.src!=='mix')&&!dictReady)dictLoad().then(()=>{if(ds&&!$('#done').hidden&&aiNorm($('#tx').value)===aiNorm(text))renderFix(text)});
@@ -10804,7 +10822,7 @@ function renderDict(q){
  if(!dictReady){box.append(mk('p','cfnone','사전 펼치는 중…'));dictLoad().then(()=>{if($('#wSearch').value.trim()===q)renderDict(q)});return}
  const hits=dictFind(q);
  box.append(mkH('div','cfdh','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#111827" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/></svg>'+'<b>말하기 사전</b><small>'+(hits.length?hits.length+'개 찾았어':'')+'</small>'));
- hits.forEach(w=>box.append(wordCard(w,{dict:true,after:()=>renderWords(true)})));
+ hits.forEach(w=>box.append(dictRow(w,{after:()=>renderWords(true)}))); // v249 (Q-072): 슬림 리스트 + 아코디언
  const ql=q.toLowerCase().trim().replace(/\s+/g,' ');
  const one=/^[a-z][a-z' -]{1,40}$/i.test(ql)&&ql.split(' ').length<=3&&!hits.some(h=>h.en.toLowerCase()===ql);
  if(!one){if(!hits.length)box.append(mk('p','cfnone',/[가-힣]/.test(q)?'한국어로는 앱 사전에서만 찾아. 영어로 치면 큰 사전에서 더 찾아 줘':'사전에 없는 표현이야. 철자를 확인해 봐'));return}
@@ -10822,6 +10840,46 @@ function renderDict(q){
   card.append(mk('p','cfsrc',(k?'한국어 위키낱말사전':'')+(k&&r?' · ':'')+(r?'Free Dictionary':'')));
   wb.replaceWith(card);
  })}
+// v249 (Q-072): 말하기 사전 검색 결과 — 기본은 한 줄 슬림 리스트(표현 · 뜻 + 듣기 · ▾), 행을 탭하면 예문 + 써보기·저장·메모 아코디언
+function dictRow(w,opts={}){
+ const id=w.id||phId(w),row=mk('div','dacc');row.dataset.id=id;
+ const hd=mk('div','drowh');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded','false');
+ const tx=mk('span','drowtx');tx.append(mk('b','drowen',w.en),mk('span','drowko',w.ko||''));
+ const r=mk('span','drowr');
+ const sp=mk('button','drowspk');sp.type='button';sp.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';sp.setAttribute('aria-label',w.en+' 발음 듣기');
+ sp.onclick=e=>{e.stopPropagation();sayUS(w.en,undefined,sp)};
+ const cv=mk('span','drowcv','▾');cv.setAttribute('aria-hidden','true');
+ r.append(sp,cv);hd.append(tx,r);
+ const body=mk('div','drowb');body.hidden=true;
+ if(w.ex){const ex=mk('p','pex'),say=mk('button','ib');say.type='button';say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','예문 듣기');say.onclick=()=>sayUS(w.ex,undefined,say);ex.append(say,mk('span',null,w.ex));body.append(ex)}
+ const acts=mk('div','dract');
+ const spk=mk('button','dact spk');spk.type='button';spk.innerHTML=TGI('mic')+' 써보기';spk.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');spk.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');
+ const sv=mk('button','dact sv');sv.type='button';
+ const paintSv=()=>{const on=!!st.words[w.id];sv.classList.toggle('on',on);sv.setAttribute('aria-pressed',String(on));sv.innerHTML=(on?TGI('check'):TGI('bookmark'))+(on?' 저장됨':' 저장');sv.setAttribute('aria-label',w.en+(on?' 저장됨':' 저장'));};
+ sv.onclick=()=>{gexThen(toggleWord(w,sv),()=>{paintSv();opts.after&&opts.after()})};
+ const mm=mk('button','dact mm');mm.type='button';mm.innerHTML=TGI('pen')+' 메모';mm.setAttribute('aria-label',w.en+' 메모 추가/수정');
+ acts.append(spk,sv,mm);body.append(acts);
+ const memoView=mk('p','dacc-memo');memoView.hidden=true;body.append(memoView);
+ let ed=null;
+ const paintMemo=()=>{const m=(st.words[w.id]&&st.words[w.id].memo)||'';memoView.textContent=m;memoView.hidden=!m;mm.classList.toggle('on',!!m);mm.setAttribute('aria-pressed',String(!!m))};
+ mm.onclick=()=>{
+  if(ed){ed.hidden=false;const t=ed.querySelector('textarea');t&&t.focus();return}
+  ed=mk('div','wmedit');ed.hidden=true;
+  const ta=mk('textarea');ta.rows=2;ta.value=(st.words[w.id]&&st.words[w.id].memo)||'';ta.placeholder='이 표현을 내 상황에 붙여 메모 (예: 면접 자기소개에서)';
+  const ac=mk('div','wmact');const s2=mk('button','btn pri','저장'),c2=mk('button','btn ghost','닫기');s2.type='button';c2.type='button';
+  s2.onclick=()=>{const save=()=>{if(!st.words[w.id])return;st.words[w.id].memo=ta.value.trim();saveSt();toast(ta.value.trim()?'메모를 저장했어':'메모를 비웠어');paintMemo();ed.hidden=true;opts.after&&opts.after()};
+   if(!st.words[w.id])gexThen(toggleWord(w,sv),()=>{paintSv();save()});else save();};
+  c2.onclick=()=>{ed.hidden=true};
+  ac.append(s2,c2);ed.append(ta,ac);body.append(ed);
+  ed.hidden=false;setTimeout(()=>ta.focus(),30);
+ };
+ paintSv();paintMemo();
+ const toggle=()=>{const open=body.hidden;body.hidden=!open;row.classList.toggle('open',open);hd.setAttribute('aria-expanded',String(open))};
+ hd.onclick=e=>{if(e.target.closest&&e.target.closest('.drowspk'))return;toggle()};
+ hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
+ row.append(hd,body);
+ return row;
+}
 function wordsAll(){
  const m=new Map(Object.entries(st.words).map(([id,w])=>[id,{id,...w}]));
  Object.keys(st.cards.owned||{}).forEach(cid=>{const c=CARDS.find(x=>x.id===cid);if(!c)return;const w=cardWord(c);if(!m.has(w.id))m.set(w.id,{...w,ts:0,auto:true})});
@@ -11055,7 +11113,7 @@ function renderAI(){
  const tk=ds&&ds.takes[ti],text=$('#tx').value;
  if(!aiOk()||!tk||(!aiOf(tk,text)&&(text.match(/[A-Za-z']+/g)||[]).length<5)){box.hidden=true;return}
  box.hidden=false;const a=aiOf(tk,text);
- if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(ds.noCert||tw3<(ds.kind==='seereal'?8:15))?mk('p','small','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
+ if(a){box.className='card aibox done';const h=mk('p','aih');h.append(mk('span','tag ai','AI 코치'),document.createTextNode(' 교정을 받았어요'));const tw3=(text.match(/[A-Za-z']+/g)||[]).length;box.append(h,(tw3<(ds.kind==='seereal'?8:15))?mk('p','small','인식된 문장이 없어서 교정할 수 없어. 영어로 한 번 더 말해 볼래?'):mk('p','aipr',a.praise));return}
  box.className='card aibox';
  if(aiState.busy){const r=mk('div','aiwait');r.innerHTML=myRabbit(stageOf(econ().xp),{still:true});r.append(mkH('span',null,TGI('think')));box.append(r,mk('p','aih','AI 코치가 답변을 읽고 있어요…'),koSkelSpan(),mk('p','small','최대 15초쯤 걸려요'));return} // v224: 대기 중 스켈레톤 쉬머
  if(tk.ai&&!a)box.append(mk('p','small','원본을 고쳐서 AI 교정 대신 기본 코치로 보여 드려요. 이 답변은 이미 AI 교정을 받았어요.'));
@@ -12189,7 +12247,7 @@ $('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target
 document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더':'AI 음성으로 올려 (기본)')});
 $('#srEntry')&&($('#srEntry').onclick=()=>openFeedTab('sr'));
 // v232: 홈 완료 후 1층 슬림 완료 바 — [교정본] 오늘 교정본(#done) · [쉐도잉] 쉐도잉 연습 시트 · [다시 도전] 2차 도전(힌트만 보고 말하기)
-function tdOpenDone(){const s=todayTopicDoneSess();if(!s){toast('오늘 기록을 찾을 수 없어');return null}openDone(s,false,null,(s.takes||[]).length-1);return s}
+function tdOpenDone(){const s=todayTopicDoneSess();if(!s){toast('오늘 기록을 찾을 수 없어');return null}openDone(s,false,null,(s.takes||[]).length-1,{browse:true});return s} // v249 (Q-077): 홈 완료 바 [교정본]은 지난 기록 상세로 바로
 $('#tdCorr')&&($('#tdCorr').onclick=()=>{tdOpenDone()});
 $('#tdShad')&&($('#tdShad').onclick=()=>{if(!tdOpenDone())return;shFromHome=true;openShadowSheet()});
 $('#tdRetry')&&($('#tdRetry').onclick=()=>{if(!tdOpenDone())return;startRetry()});
@@ -14340,7 +14398,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();healCertFlags();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan()}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -14632,7 +14690,10 @@ function certGatePass(){
  const w=certWordCount(text);
  const okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET;
  if(okT&&okW)return true;
- if(cur){cur.minW=WORD_TARGET;cur.words=(text.match(/[A-Za-z']+/g)||[]).length;cur.certWords=w;cur.noCert=true} // v238: 미달 상태를 세션에도 남긴다
+ // v238: 미달 상태를 세션에도 남긴다 — v249 (Q-074): 다시 도전·이어 말하기처럼 이미 저장된 세션(cur=ds)을 재사용할 때는 원본 세션의 인증 상태를 덮어쓰지 않는다
+ if(cur){const gw=(text.match(/[A-Za-z']+/g)||[]).length;
+  if(cur.takes&&cur.takes.length)cur._gateShort={words:gw,certWords:w,minW:WORD_TARGET};
+  else{cur.minW=WORD_TARGET;cur.words=gw;cur.certWords=w;cur.noCert=true}}
  hideSilHint();stopTick();
  phase='pause';
  try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}
@@ -20264,6 +20325,49 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #vWords .wlinks .gexdexbtn .gdexn{margin-left:0;font-size:12px;font-weight:700;color:var(--w-mute);background:#F1EEE6;border-radius:999px;padding:3px 8px;line-height:1.2}
 #vWords .wlinks .gexdexbtn .gdexn i{font-style:normal}
 </style>
+<style id="v249">
+/* ==========================================================================
+   v249 (2026-12-27) — Q-074 홈 완료 상태 · Q-075 원본|교정본 탭 복원 · Q-076 거짓 경고 ·
+   Q-077 완료/상세 시퀀스 · Q-072 말하기 사전 슬림 아코디언 · Q-078 자라는 법 문구
+   ========================================================================== */
+/* ---- Q-074: 홈 1층 완료 바 — Today's Topic + ✓ 완료 배지 + 교정본·쉐도잉·다시 도전 ---- */
+#todayDone .tdbdg{flex:none;margin-left:auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:#C4F075;color:#111827;font-size:12px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 
+/* ---- Q-075: 원본 | 교정본 세그먼트 탭을 맨 위(질문·재생기 아래, 텍스트 카드 바로 위)에 항상 ---- */
+#done #fCorr .fv.fvtabs{margin:0}
+#done.done-orig #corrKoWrap,#done.done-orig #moreDet{display:none!important}
+#done #corrCard[hidden],#done #corrKoWrap[hidden],#done #moreDet[hidden]{display:none!important}
+#done .kokwrap[hidden]{display:none!important}
+#done #fvTabs button[aria-selected=true]{pointer-events:none}
+
+/* ---- Q-077: 완료 화면은 날짜 ‹ ›·회차 칩 없이 깔끔하게 (날짜 화살표는 상세에서만) ---- */
+#done.is-complete .fhead,#done.is-complete #doneGrp{display:none!important}
+#done.is-complete .dtop{margin-bottom:4px}
+
+/* ---- Q-072: 말하기 사전 검색 결과 — 한 줄 슬림 리스트(약 60px) + 행 탭 아코디언 ---- */
+#wDict .dacc{background:#fff;border:1px solid #E6E6E2;border-radius:16px;box-shadow:0 2px 8px rgba(17,24,39,.05);overflow:hidden}
+#wDict .dacc+.dacc{margin-top:8px}
+#wDict .drowh{display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 8px 8px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wDict .drowtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#wDict .drowen{font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wDict .drowko{font-size:12.5px;font-weight:600;line-height:1.3;color:#6A6A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wDict .drowr{flex:none;display:flex;align-items:center;gap:2px}
+#wDict .drowspk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#F6F6F4;border:1px solid #E6E6E2;color:#111827;padding:0}
+#wDict .drowspk .radio{width:22px;height:22px}
+#wDict .drowcv{width:22px;text-align:center;font-size:14px;font-weight:800;color:#6A6A66;line-height:1;transition:transform .16s ease}
+#wDict .dacc.open .drowcv{transform:rotate(180deg)}
+#wDict .drowb{padding:0 12px 12px;border-top:1px solid #F0EFEA;margin:0 0}
+#wDict .drowb[hidden]{display:none!important}
+#wDict .drowb .pex{margin:10px 0 0}
+#wDict .dract{display:flex;gap:6px;margin-top:8px}
+#wDict .dact{flex:1 1 0;min-width:0;height:38px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;color:#111827;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 6px;-webkit-tap-highlight-color:transparent}
+#wDict .dact .tgi{font-size:14px;width:14px;height:14px}
+#wDict .dact.sv.on{background:#C4F075;border-color:rgba(17,24,39,.12)}
+#wDict .dact.mm.on{border-color:#111827}
+#wDict .dact:active{transform:scale(.98)}
+#wDict .dacc-memo{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#F6F6F4;font-size:12.5px;font-weight:600;line-height:1.45;color:#3F3A31;word-break:keep-all}
+#wDict .dacc-memo[hidden]{display:none!important}
+#wDict .drowb .wmedit{margin-top:8px}
+</style>
 </body>
 </html>
