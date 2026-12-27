@@ -876,6 +876,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
        <button type="button" data-sec="0" aria-pressed="false">0초</button><button type="button" data-sec="10" aria-pressed="true">10초</button><button type="button" data-sec="30" aria-pressed="false">30초</button><button type="button" data-sec="45" aria-pressed="false">45초</button>
       </div>
      </div>
+   <div class="srow" id="sfxRow"><div class="st"><b>효과음</b><span>시작·통과·심기·달성 소리 · 아이폰은 무음 모드면 안 들려</span></div><label class="sw"><input type="checkbox" id="sfxOn" role="switch" checked><i aria-hidden="true"></i><span class="sr">효과음 켜기</span></label></div>
    <div class="srow vrowm"><div class="st"><b>읽어주기 목소리</b><span>질문과 예문을 읽어 주는 목소리</span></div>
       <div class="voice" role="group" aria-label="읽어주기 목소리">
        <button data-v="f" aria-pressed="true">여자</button><button data-v="m" aria-pressed="false">남자</button><button class="vgear" id="vpick" aria-label="목소리 직접 고르기" title="목소리 직접 고르기"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-gear"/></svg></button>
@@ -1612,6 +1613,20 @@ body{padding-bottom:80px}
  <div class="vdh"><b id="gxUseT">어디에서 써 볼까?</b><button class="minibtn" data-x="gxUseDlg" type="button">닫기</button></div>
  <p class="gxuseex" id="gxUseExpr"></p>
  <div class="gxuseopts" id="gxUseOpts"></div>
+</dialog>
+<!-- v246 (Q-052): 쉐도잉 🥕 심기 — 핵심 청크 추천 칩 + 직접 선택/편집 시트 -->
+<dialog class="vdlg chunkdlg" id="shChunkDlg" aria-labelledby="shChunkT" tabindex="-1">
+ <div class="vdh"><b id="shChunkT"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"> 핵심 청크 심기</b><button class="minibtn" data-x="shChunkDlg" type="button">닫기</button></div>
+ <p class="chunkex"><span>원문 · 예문으로 같이 저장돼</span><b id="shChunkSent"></b></p>
+ <p class="chunklead">자주 쓰는 핵심 청크를 골라 심어 봐</p>
+ <div class="chunkchips" id="shChunkChips" role="group" aria-label="추천 핵심 청크"></div>
+ <label class="chunkinlb" for="shChunkIn">직접 고치거나 입력해도 돼</label>
+ <input id="shChunkIn" type="text" maxlength="80" placeholder="예: spend time with" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+ <div class="chunkacts">
+  <button type="button" class="btn pri" id="shChunkGo">🥕 밭에 심기</button>
+  <button type="button" class="btn ghost" id="shChunkCancel">닫기</button>
+ </div>
+ <div class="chunkplanted" id="shChunkPlanted" hidden></div>
 </dialog>
 <dialog class="vdlg rvdlg" id="rvDlg" aria-labelledby="rvT">
  <div class="vdh"><b id="rvT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cards"/></svg> 카드 복습</b><button class="minibtn" id="rvX">닫기</button></div>
@@ -3238,6 +3253,7 @@ button.pressure:active{transform:translateY(1px)}
 <script src="dict.js"></script>
 <script src="banners.js"></script>
 <script src="social.js"></script>
+<script src="sfx.js"></script>
 <script src="config.js"></script>
 <script src="auth.js" defer></script>
 <script src="ai.js" defer></script>
@@ -3431,6 +3447,9 @@ function normSt(){
  if(!st.banner.owned.includes('studio'))st.banner.owned.unshift('studio');
  {const ids=(window.BANNERS||[]).map(b=>b.id);if(!ids.includes(st.banner.on))st.banner.on='studio'}
  st.notify=Object.assign({on:false,time:'20:30'},st.notify);
+ // v246: 효과음 설정 — 새 필드 st.sfx({on:true})만 채우고 기존 저장 데이터는 그대로 (기본 켜짐)
+ st.sfx=Object.assign({on:true},(st.sfx&&typeof st.sfx==='object'&&!Array.isArray(st.sfx))?st.sfx:{});
+ if(typeof st.sfx.on!=='boolean')st.sfx.on=st.sfx.on!==false;
  if(!Array.isArray(st.notes))st.notes=[];
  // v218: 자유 주제 무료 사용 횟수 — v222부터 ISO 주차(월요일 시작) 기준 주 1회 무료
  if(typeof st.freeJournalUsed!=='number'||!isFinite(st.freeJournalUsed)||st.freeJournalUsed<0)st.freeJournalUsed=0;
@@ -3495,6 +3514,7 @@ function normSt(){
  migrateExprGarden(); // v229: 표현 당근밭 12칸 — 기존 단어장(st.words)을 자동 이관
 }
 normSt();
+try{sfxMuteApply()}catch(e){} // v246: 저장된 효과음 설정을 sfx.js에 적용
 // v135: '오늘 스터디' 드로어는 앱을 열 때 항상 닫힌 상태로 시작한다 (예전에 열어 둔 상태가 저장돼 있으면 지운다)
 if(st.ui&&st.ui.homeChk){st.ui.homeChk=false;saveSt()}
 // 수정 요청 03 2.3: 새 토끼에 맞지 않는 예전 SVG 옷은 산 가격만큼 당근으로 돌려준다 (한 번만)
@@ -4487,7 +4507,7 @@ const QUEST_BONUS=2; // 전원 퀘스트 달성 보너스 당근 (쉬는 사람�
 function grantQuest(){
  const k=todayKey();st.social.quest=st.social.quest||{};
  if(st.social.quest[k]||!questState().meWin)return false;
- st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:QUEST_BONUS,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();return true
+ st.social.quest[k]=1;st.wallet.bonus.push({date:k,amount:QUEST_BONUS,reason:'전원 퀘스트 달성 (인증한 사람)'});saveSt();sfxWinOnce('quest:'+k);return true
 }
 const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n;if(ms<6e4)return '곧 자정';return Math.floor(ms/36e5)+'시간 '+Math.floor(ms%36e5/6e4)+'분'};
 // v160: 3단계 상태를 한눈에 — ①미인증(회색 점선+흑백) ②1분 인증 완료(라임 링+라임 ✓) ③시리얼로그까지 완료(당근 오렌지 링+✓+시리얼 배지)
@@ -5128,6 +5148,15 @@ let nameEdit=false;
 // v146: 마이 → 설정의 닉네임 칸. 바꾸면 홈 머리(#brandName)·스터디 방 이름이 바로 바뀐다
 function saveNick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,20);st.profile.name=v||'나';saveSt();nameEdit=false;renderMy();renderHome();if(homeChkOpen)renderHomeChk();toast('닉네임을 '+st.profile.name+'(으)로 바꿨어!')}
 $('#nickForm')&&($('#nickForm').onsubmit=ev=>{ev.preventDefault();const i=$('#nickIn');saveNick(i.value);i.blur()});
+// ================= v246: 효과음(SFX) — sfx.js(Web Audio 합성)을 앱에 연결 =================
+// sfx.js는 은진님이 고른 조합 그대로 고정(start A 시험식 비프 · ok·fail·plant·win D 칼림바), SFX.play('start'|'ok'|'fail'|'plant'|'win')
+function sfxPlay(name){try{if(window.SFX&&SFX.play&&st.sfx&&st.sfx.on!==false)SFX.play(name)}catch(e){}}
+function sfxMuteApply(){try{if(window.SFX&&SFX.mute)SFX.mute(!(st.sfx&&st.sfx.on!==false))}catch(e){}}
+let sfxWinLast=0;
+// 같은 순간 두 번 겹치지 않게 — 인증 달성과 전원 퀘스트가 겹쳐도 0.8초 창 안에는 한 번만, 키별로도 한 번만
+function sfxWinOnce(key){const now=Date.now(),seen=sfxWinOnce._seen||(sfxWinOnce._seen={});if(key&&seen[key])return false;if(now-sfxWinLast<800)return false;if(key)seen[key]=now;sfxWinLast=now;sfxPlay('win');return true}
+function certWinSfx(c){if(!c||c._sfxCertWin)return false;c._sfxCertWin=true;return sfxWinOnce('cert:'+(c.id||''))}
+const sfxChkEl=$('#sfxOn');if(sfxChkEl)sfxChkEl.onchange=ev=>{st.sfx=Object.assign({on:true},st.sfx);st.sfx.on=!!ev.target.checked;saveSt();sfxMuteApply();if(st.sfx.on)sfxPlay('plant');toast(st.sfx.on?'효과음 켜짐':'효과음 꺼짐')};
 function renderMy(){
  const el=$('#myTop');el.textContent='';const e=econ(),k=streakInfo();
  const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true,eva:true});
@@ -5151,6 +5180,7 @@ function renderMy(){
  const lk=mk('div','mlinks'),a1=mk('button','minibtn','도장 책 ↓'),a2=mk('button','minibtn','수집 도감 ↓');a1.onclick=()=>$('#secStamp').scrollIntoView({behavior:smooth()});a2.onclick=()=>$('#secBook').scrollIntoView({behavior:smooth()});lk.append(a1,a2);
  sm.append(g,lk);el.append(pc,sm);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
+ {const sc=$('#sfxOn');if(sc)sc.checked=!!(st.sfx&&st.sfx.on!==false)}
  renderBook();renderVoice();renderAiRow();renderAcctRow();renderExamRows();syncPrepSec();
  renderLevelRow();
  // v222: 마이 > 설정 — 준비 시간 (0 · 10 · 30 · 45초)
@@ -6266,6 +6296,7 @@ function prep(){
 function record(){
  stopTick();closeSilModals();evaReset();phase='rec';$('#hintBtn').hidden=true;
  recAmp=[];recAmpT=0;window.__tgMute=false;
+ sfxPlay('start'); // v246: WARM UP 끝나고 ON AIR 녹음이 시작되는 순간 (한 번)
  showTrig("Let's",'Start!','start');kwOpen(false);
  const S=$('#session');S.classList.remove('thinking','silent','talking','silpause');S.classList.add('recording');
  const mb=$('#miniBunny');if(mb)mb.innerHTML=myRabbit(stageOf(carrotsTotal()),{ears:'listen'});
@@ -6300,7 +6331,7 @@ function trackBun(p,instant){
 function stopTick(){if(tmr){cancelAnimationFrame(tmr);clearInterval(tmr);tmr=null}tickExtend=null}
 let tickExtend=null,extShown=false; // v222: +1분 더 알약 노출 상태(0:50 등장)
 function tick(sec,done,isRec,el0=0){
- stopTick();t0=performance.now()-el0*1000;dur=sec;let buzz=false,lastShown='',lastCap='',lastState='';
+ stopTick();t0=performance.now()-el0*1000;dur=sec;let buzz=false,lastShown='',lastCap='',lastState='',achSfx=false;
  tickExtend=add=>{sec+=add;dur=sec};
  trackBun(0,true);
  const see=!!(cur&&cur.kind==='seereal'); // v197: SeeReal(15초)은 카운트다운 그대로
@@ -6310,6 +6341,8 @@ function tick(sec,done,isRec,el0=0){
   const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog=Math.min(1,el/sec);
   // v197 (#6417): 생각=0:10→0:00 줄어드는 10초 리밋 / 말하기=0:00부터 1:00 목표까지 차오르는 경과 시간(1:00 넘으면 달성+)
   const up=!!isRec&&!see,achieved=up&&el>=GOAL,urgent=!isRec&&left<=3;
+  // v246: 1분·25단어 인증 달성 순간 — 1분 달성 + 25단어 이상이면 win 효과음 한 번 (min1Dlg 모달 경로와 중복 재생 없음)
+  if(achieved&&!achSfx&&up){achSfx=true;if(cur&&cur.kind!=='seereal'&&cur.kind!=='photo'&&evaWords()>=WORD_TARGET)certWinSfx(cur)}
   const shown=up?fmt(Math.floor(el)):fmt(Math.ceil(left));
   if(shown!==lastShown){lastShown=shown;$('#clock').textContent=shown;$('#tClock').textContent=shown}
   // v199: 에바식 행복 토끼(인식 단어 수·1분 달성) + 8.5초/15초 무음 감지
@@ -7341,11 +7374,11 @@ function renderCake(plain,phrases,kos){
   const mb=mk('button','ckmic');mb.type='button';mb.dataset.i=i;mb.setAttribute('aria-label',`${i+1}번 문장 1초 따라 말하기`);mb.setAttribute('aria-pressed','false');mb.title='1초 따라 말하기';
   mb.innerHTML='<svg class="ic-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"/></svg><svg class="ic-chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg><svg class="ic-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/></svg>';
   mb.onclick=()=>shadowTap(i);
-  // v214: 어려운 문장 당근밭 담기 토글 (문장 텍스트 기준 중복 방지)
+  // v214: 어려운 문장 당근밭 담기 토글 → v246 (Q-052): 🥕 심기 — 핵심 청크 시트에서 골라 심는다 (원문은 예문으로 같이 저장)
   const cb=mk('button','ckcar');cb.type='button';cb.dataset.sent=s;
-  const paintCar=()=>{const on=isSavedSent(s);cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',String(on));cb.setAttribute('aria-label',on?`${i+1}번 문장 당근밭에서 빼기`:`${i+1}번 문장 당근밭에 담기`);cb.title=on?'당근밭에서 빼기':'당근밭에 담기';cb.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'담음':'담기'}</span>`};
+  const paintCar=()=>{const on=isShadowPlanted(s);cb.classList.toggle('on',on);cb.setAttribute('aria-pressed',String(on));cb.setAttribute('aria-label',on?`${i+1}번 문장 심은 핵심 청크 보기`:`${i+1}번 문장 핵심 청크 당근밭에 심기`);cb.title=on?'심은 핵심 청크 보기':'핵심 청크 심기';cb.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'✓ 심음':'심기'}</span>`};
   paintCar();
-  cb.onclick=()=>{toggleSavedSentence(s,klines[i]||'');syncCarrotRows();renderSavedSent()};
+  cb.onclick=()=>{openChunkSheet(i,s,klines[i]||'')};
   r.append(pb,tx);
   if(klines[i]){const kk=mk('span','ckko',klines[i]);kk.lang='ko';r.append(kk)}
   r.append(mb,lb,cb);box.append(r);
@@ -7471,6 +7504,7 @@ function shadowCanPass(){return shadowEndHit()&&shadowRatio()>=SHADOW_PASS&&shad
 function shadowPass(i){
  i=+i;const r=shadowRow(i);if(!r)return false;
  if(shadowState.i===i)shadowStop(false);
+ sfxPlay('ok'); // v246: 쉐도잉 🎤 통과 ✓
  shadowState.passed.add(i);
  shadowState.counts[i]=(shadowState.counts[i]||0)+1; // v243 (Q-030): 완주할 때마다 횟수 누적 · ✓는 유지
  r.classList.remove('listening');r.classList.add('passed');
@@ -7548,7 +7582,7 @@ function shadowStop(finalize){
  r.classList.remove('listening');const mb=r.querySelector('.ckmic');if(mb){mb.classList.remove('listening');mb.setAttribute('aria-pressed',String(shadowState.passed.has(i)))}
  if(finalize&&(sim||(shadowEndHit()&&shadowRatio()>=SHADOW_PASS&&shadowTotal()>=SHADOW_FULL_STOP))){shadowPass(i);return}
  // v245 (Q-046): 말은 시도했으나 끝까지 매칭되지 못해 통과하지 못하면 잠깐 빨간 X (아무 말 없이 바로 취소한 경우는 조용히 원래 상태로)
- if(finalize&&(heardAny||shadowState.matched.size>0))shadowFlash(i,'fail');
+ if(finalize&&(heardAny||shadowState.matched.size>0)){shadowFlash(i,'fail');sfxPlay('fail')} // v246: 미통과 빨간 X + 실패 소리
  r.querySelectorAll('.cksent .w.sm').forEach(w=>w.classList.remove('sm'));
 }
 function shadowTap(i){
@@ -7579,11 +7613,11 @@ function toggleSavedSentence(en,ko){
 function syncCarrotRows(){
  document.querySelectorAll('#cakeRows .ckrow').forEach(r=>{
   const b=r.querySelector('.ckcar');if(!b)return;
-  const s=b.dataset.sent||'',on=isSavedSent(s),i=+r.dataset.i||0;
+  const s=b.dataset.sent||'',on=isShadowPlanted(s),i=+r.dataset.i||0;
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
-  b.setAttribute('aria-label',on?`${i+1}번 문장 당근밭에서 빼기`:`${i+1}번 문장 당근밭에 담기`);
-  b.title=on?'당근밭에서 빼기':'당근밭에 담기';
-  b.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'담음':'담기'}</span>`;
+  b.setAttribute('aria-label',on?`${i+1}번 문장 심은 핵심 청크 보기`:`${i+1}번 문장 핵심 청크 당근밭에 심기`);
+  b.title=on?'심은 핵심 청크 보기':'핵심 청크 심기';
+  b.innerHTML=`<img class="ckcarim" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true"><span>${on?'✓ 심음':'심기'}</span>`;
  });
 }
 function renderSavedSent(){
@@ -7602,6 +7636,174 @@ function renderSavedSent(){
   row.append(pb,tx,del);box.append(row);
  });
 }
+
+// ================= v246 (Q-052): 쉐도잉 🥕 심기 — 핵심 청크 하이브리드 (AI 토큰 0원 로컬 추출) =================
+// 문장 전체 대신 '나중에 써먹을 핵심 청크'를 당근밭에 심고(text/phrase), 원문 전체는 example(예문)으로 같이 보관한다.
+const SHADOW_CHUNK_MARKERS=[
+ // 실용 구어체 패턴·담화 표지
+ {out:"I'd say",re:/\bI(?:'d|\s+would)\s+say\b/gi,w:5},
+ {out:'for example',re:/\bfor example\b/gi,w:5},
+ {out:'for instance',re:/\bfor instance\b/gi,w:5},
+ {out:'to be honest',re:/\bto be honest\b/gi,w:5},
+ {out:'the thing is',re:/\bthe thing is\b/gi,w:5},
+ {out:'I mean',re:/\bI mean\b/g,w:5},
+ {out:'by the way',re:/\bby the way\b/gi,w:5},
+ {out:'in my opinion',re:/\bin my opinion\b/gi,w:5},
+ {out:"that's why",re:/\bthat(?:'s|\s+is)\s+why\b/gi,w:5},
+ {out:'so yeah',re:/\bso yeah\b/gi,w:4},
+ {out:'at least',re:/\bat least\b/gi,w:4},
+ {out:'pretty much',re:/\bpretty much\b/gi,w:4},
+ {out:'a lot of',re:/\ba lot of\b/gi,w:3},
+ {out:'lots of',re:/\blots of\b/gi,w:3},
+ {out:'kind of',re:/\bkind of\b/gi,w:3},
+ {out:'sort of',re:/\bsort of\b/gi,w:3},
+ // 구동사·콜로케이션 (활용형은 기본형 청크로)
+ {out:'spend time with',re:/\b(?:spend|spent|spends|spending)\s+time\s+with\b/gi,w:4},
+ {out:'spend time on',re:/\b(?:spend|spent|spends|spending)\s+time\s+on\b/gi,w:4},
+ {out:'talk about',re:/\b(?:talk|talks|talked|talking)\s+(?:a lot\s+|more\s+|a little\s+|so much\s+)?about\b/gi,w:4},
+ {out:'matter most',re:/\bmatter(?:s|ed|ing)?\s+most\b/gi,w:4},
+ {out:'matter a lot',re:/\bmatter(?:s|ed|ing)?\s+a lot\b/gi,w:3},
+ {out:'think about',re:/\b(?:think|thinks|thought|thinking)\s+about\b/gi,w:4},
+ {out:'look forward to',re:/\blook(?:s|ed|ing)?\s+forward to\b/gi,w:4},
+ {out:'hang out with',re:/\bhang(?:s|ing)?\s+out with\b|\bhung out with\b/gi,w:4},
+ {out:'catch up with',re:/\bcatch(?:es|ing)?\s+up with\b|\bcaught up with\b/gi,w:4},
+ {out:'deal with',re:/\bdeal(?:s|ing)?\s+with\b|\bdealt with\b/gi,w:4},
+ {out:'get used to',re:/\bget(?:s|ting)?\s+used to\b|\bgot used to\b/gi,w:4},
+ {out:'get along with',re:/\bget(?:s|ting)?\s+along with\b|\bgot along with\b/gi,w:4},
+ {out:'take care of',re:/\btake(?:s|ing)?\s+care of\b|\btook care of\b/gi,w:4},
+ {out:'figure out',re:/\bfigur(?:e|es|ed|ing)\s+out\b/gi,w:4},
+ {out:'find out',re:/\bfind(?:s|ing)?\s+out\b|\bfound out\b/gi,w:4},
+ {out:'come up with',re:/\bcome(?:s|ing)?\s+up with\b|\bcame up with\b/gi,w:4},
+ {out:'end up',re:/\bend(?:s|ed|ing)?\s+up\b/gi,w:3},
+ {out:'give up',re:/\bgive(?:s|ing)?\s+up\b|\bgave up\b/gi,w:3},
+ {out:'pick up',re:/\bpick(?:s|ed|ing)?\s+up\b/gi,w:3},
+ {out:'run out of',re:/\brun(?:s|ning)?\s+out of\b|\bran out of\b/gi,w:4},
+ {out:'make sure',re:/\bmake(?:s|ing)?\s+sure\b|\bmade sure\b/gi,w:4},
+ {out:'make sense',re:/\bmake(?:s|ing)?\s+sense\b|\bmade sense\b/gi,w:3},
+ {out:'it depends on',re:/\bit depends on\b/gi,w:4},
+ {out:'have a good time',re:/\b(?:have|had|having)\s+a\s+good\s+time\b/gi,w:4},
+ {out:'wake up',re:/\b(?:wake|wakes|woke|waking)\s+up\b/gi,w:3},
+ {out:'go for a walk',re:/\b(?:go|goes|went|going)\s+for\s+a\s+walk\b/gi,w:4},
+ {out:'take a walk',re:/\b(?:take|takes|took|taking)\s+a\s+walk\b/gi,w:4},
+ {out:'go to bed',re:/\b(?:go|goes|went|going)\s+to\s+bed\b/gi,w:3},
+ {out:'stay up',re:/\bstay(?:s|ed|ing)?\s+up\b/gi,w:3},
+ {out:'work out',re:/\bwork(?:s|ed|ing)?\s+out\b/gi,w:3},
+ {out:'go out',re:/\b(?:go|goes|went|going)\s+out\b/gi,w:3},
+ {out:'eat out',re:/\beat(?:s|ing)?\s+out\b|\bate out\b/gi,w:3},
+ {out:'come over',re:/\bcome(?:s|ing)?\s+over\b|\bcame over\b/gi,w:3},
+ {out:'in the end',re:/\bin the end\b/gi,w:4},
+ {out:'at first',re:/\bat first\b/gi,w:4},
+ {out:'these days',re:/\bthese days\b/gi,w:3},
+ {out:'right now',re:/\bright now\b/gi,w:3}
+];
+const SHADOW_CHUNK_STOP=new Set([...SHADOW_STOP,'there','here','what','when','where','which','while','because','before','after','who','whose','whom','why','how','does','doing','done','get','got','really','still','even','ever','never','always','often','sometimes','maybe','well','back','down','around','through','during','without','within','between','under','above','against','toward','towards','upon','once','twice']);
+// 추천 핵심 청크 2~4개 — ①패턴·표현 마커 ② pretty+형용사 ③ 부족하면 내용어 2~4단어 n-gram
+function shadowCoreChunks(sentence){
+ const text=gexNorm(sentence);if(!text)return [];
+ const hits=[];
+ for(const mk0 of SHADOW_CHUNK_MARKERS){mk0.re.lastIndex=0;let m;while((m=mk0.re.exec(text))){hits.push({s:m.index,e:m.index+m[0].length,out:mk0.out,w:mk0.w+(mk0.out.split(' ').length-1)*0.6})}}
+ {const re=/\bpretty\s+([a-z]+)\b/gi;let m;while((m=re.exec(text))){const a=m[1].toLowerCase();if(SHADOW_CHUNK_STOP.has(a)||a==='much')continue;hits.push({s:m.index,e:m.index+m[0].length,out:'pretty '+a,w:3.5})}}
+ {const re=/\breally\s+(fun|good|nice|great|hard|easy|happy|tired|busy|sorry|excited|boring|cool|big|small|hungry)\b/gi;let m;while((m=re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,out:'really '+m[1].toLowerCase(),w:3.5})}
+ hits.sort((a,b)=>b.w-a.w||(b.e-b.s)-(a.e-a.s));
+ const picked=[];
+ hits.forEach(h=>{if(picked.length>=4)return;if(picked.some(p=>h.s<p.e&&p.s<h.e))return;if(picked.some(p=>p.out.toLowerCase()===h.out.toLowerCase()))return;picked.push(h)});
+ if(picked.length<4){
+  const toks=[];const re=/[A-Za-z']+/g;let m;while((m=re.exec(text)))toks.push({w:m[0],a:m.index,b:m.index+m[0].length,n:m[0].toLowerCase()});
+  const isStop=t=>SHADOW_CHUNK_STOP.has(t.n)||t.n.length<=1;
+  // n-gram은 앞뒤가 내용어이고, 가운데에는 연결어(관사·전치사·be동사·접속사·소유격)만 올 수 있다 (예: weather was perfect)
+  const GLUE=new Set(['a','an','the','of','to','in','on','for','with','about','at','and','or','my','your','his','her','our','their','its','is','are','was','were','be','been']);
+  const cands=[];
+  for(let i=0;i<toks.length;i++)for(let n=2;n<=4&&i+n<=toks.length;n++){
+   const a=toks[i],b=toks[i+n-1];if(isStop(a)||isStop(b))continue;
+   let cc=0,ok=true;for(let k=i;k<i+n;k++){const tk=toks[k];if(isStop(tk)){if(k>i&&k<i+n-1&&!GLUE.has(tk.n)){ok=false;break}}else cc++}
+   if(!ok||cc<2)continue;
+   const raw=text.slice(a.a,b.b);if(/,/.test(raw))continue; // 쉼표로 이어 붙은 나열은 청크가 아니야 (예: work, travel)
+   cands.push({s:a.a,e:b.b,out:raw.replace(/\s+/g,' '),w:1+cc*0.5+(n<=3?0.4:0.15)});
+  }
+  cands.sort((x,y)=>y.w-x.w||(y.e-y.s)-(x.e-x.s));
+  cands.forEach(c=>{if(picked.length>=4)return;if(picked.some(p=>c.s<p.e&&p.s<c.e))return;if(picked.some(p=>p.out.toLowerCase()===c.out.toLowerCase()))return;picked.push(c)});
+ }
+ picked.sort((a,b)=>a.s-b.s);
+ return picked.map(h=>h.out);
+}
+function shadowItemExample(e){if(!e)return '';if(e.example)return e.example;const w=st.words[gexPhId(e.text)];return (w&&w.ex)||''}
+// 이 문장에서 이미 심은 것들 — 새 당근밭(example=원문)과 예전 담기(st.savedSentences 문장 전체) 모두
+function shadowPlantedItems(sentence){
+ const k=ssKey(sentence);if(!k)return [];
+ if(!GX.loaded)try{gexApplyLocal()}catch(e){}
+ const out=[];
+ (GX.active||[]).concat(GX.queued||[]).forEach(e=>{if(ssKey(shadowItemExample(e))===k)out.push({kind:'garden',id:e.id,text:e.text,status:e.status,slot:e.slot})});
+ savedSentences().forEach(x=>{if(ssKey(x.en)===k)out.push({kind:'legacy',text:x.en})});
+ return out;
+}
+function isShadowPlanted(sentence){return shadowPlantedItems(sentence).length>0}
+let chunkCur=null;
+function openChunkSheet(i,s,ko){
+ const d=$('#shChunkDlg');if(!d)return;
+ const sent=gexNorm(s);if(!sent)return;
+ chunkCur={i:+i||0,sent,ko:ko||''};
+ const chips=shadowCoreChunks(sent);
+ const planted=shadowPlantedItems(sent);
+ const g=planted.find(x=>x.kind==='garden'),legacy=planted.find(x=>x.kind==='legacy');
+ const sEl=$('#shChunkSent');if(sEl)sEl.textContent=sent;
+ const box=$('#shChunkChips');box.textContent='';
+ chips.forEach(c=>{const b=mk('button','chunkchip');b.type='button';b.dataset.chunk=c;b.textContent=c;b.setAttribute('aria-pressed','false');b.onclick=()=>{const inp=$('#shChunkIn');if(inp)inp.value=c;shChunkPaint()};box.append(b)});
+ const inp=$('#shChunkIn');inp.value=g?g.text:(legacy?legacy.text:'');inp.placeholder=chips[0]?('예: '+chips[0]):'예: spend time with';
+ shChunkPaint();shChunkPaintPlanted();
+ if(d.showModal&&!d.open)d.showModal();else d.setAttribute('open','');
+}
+function closeChunkSheet(){const d=$('#shChunkDlg');if(!d)return;if(d.close&&d.open)d.close();else d.removeAttribute('open')}
+function shChunkPaint(){
+ const v=gexNorm(($('#shChunkIn')||{}).value||'');
+ document.querySelectorAll('#shChunkChips .chunkchip').forEach(b=>b.setAttribute('aria-pressed',String(!!v&&ssKey(b.dataset.chunk)===ssKey(v))));
+}
+function shChunkPaintPlanted(){
+ const box=$('#shChunkPlanted');if(!box)return;
+ const list=chunkCur?shadowPlantedItems(chunkCur.sent):[];
+ box.textContent='';box.hidden=!list.length;if(!list.length)return;
+ box.append(mk('b',null,'이미 심은 청크'));
+ const LB={saved:'새싹',practiced:'성장',used:'수확 가능',queued:'씨앗 주머니'};
+ list.forEach(it=>{
+  const row=mk('div','chunkprow');
+  row.append(mk('span',null,it.text),mk('small',null,it.kind==='legacy'?'문장 전체':(LB[it.status]||'새싹')));
+  const b=mk('button',null,'빼기');b.type='button';b.setAttribute('aria-label',it.text+' 당근밭에서 빼기');b.onclick=()=>shChunkRemove(it);
+  row.append(b);box.append(row);
+ });
+}
+function shChunkRemove(it){
+ if(!chunkCur)return;
+ if(it.kind==='legacy'){toggleSavedSentence(it.text,'');syncCarrotRows();shChunkPaintPlanted();const inp=$('#shChunkIn');if(inp&&!shadowPlantedItems(chunkCur.sent).some(x=>x.kind==='garden')){inp.value='';shChunkPaint()}return}
+ const target=gexById(it.id);if(!target){shChunkPaintPlanted();return}
+ closeExprPop();
+ gexThen(gxRemoveExpr(target.id),r=>{
+  if(r&&r.ok){
+   delete st.words[gexPhId(target.text)];saveSt();renderExprGarden();
+   if(r.promotedExpression)gexPromoteToast(r.promotedExpression);else toast((target.status==='queued'?'씨앗 주머니에서 뺐어':'밭에서 뺐어')+' · '+target.text);
+  }else if(r&&r.reason==='bad_status')toast('이미 써먹은 표현이야 · 수확하면 마스터 도감에 평생 남아');
+  syncCarrotRows();shChunkPaintPlanted();
+  const inp=$('#shChunkIn');if(inp&&!shadowPlantedItems(chunkCur.sent).some(x=>x.kind==='garden')){inp.value='';shChunkPaint()}
+ });
+}
+function shChunkPlant(){
+ if(!chunkCur)return;
+ const inp=$('#shChunkIn'),chunk=gexNorm(inp&&inp.value);
+ if(!chunk){toast('심을 핵심 청크를 골라 줘');if(inp)inp.focus();return}
+ if(chunk.length>80){toast('조금 더 짧게 골라 줘 · 80자까지');return}
+ if(chunk.split(/\s+/).length>10){toast('청크는 짧게 골라 줘 · 10단어까지');return}
+ const btn=$('#shChunkGo');if(btn&&btn.disabled)return;if(btn)btn.disabled=true;
+ const sent=chunkCur.sent;
+ // text/phrase = 핵심 청크 · example = 원래 쉐도잉 문장 전체 (단어장 ex에도 예문으로 남는다)
+ gexThen(tryAddExpression({text:chunk,ko:'',source:'topic',pos:'',kind:'핵심 청크',ex:sent,example:sent,src:'shadow'}),r=>{
+  if(btn)btn.disabled=false;
+  if(r&&r.ok){closeChunkSheet();syncCarrotRows();return}
+  if(r&&r.reason==='duplicate'){toast('이미 밭에 있어 · '+chunk);syncCarrotRows();shChunkPaintPlanted();return}
+ });
+}
+{const cg=$('#shChunkGo');if(cg)cg.onclick=shChunkPlant;
+ const cc=$('#shChunkCancel');if(cc)cc.onclick=closeChunkSheet;
+ const ci=$('#shChunkIn');if(ci){ci.addEventListener('input',shChunkPaint);ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();shChunkPlant()}})}
+ const cd=$('#shChunkDlg');if(cd)cd.addEventListener('close',()=>{chunkCur=null});
+ const cbd=$('#shChunkDlg');if(cbd)cbd.addEventListener('click',e=>{if(e.target===cbd)closeChunkSheet()})}
 
 // ================= coach =================
 // 받아쓰기 글자만 보고 기기 안에서 바로 만드는 규칙 기반 피드백 (서버, API 키 없음)
@@ -9389,7 +9591,8 @@ function gardenItems(){
 function gexNormItem(e){
  const stt=['saved','practiced','used','harvested','queued'].includes(e.status)?e.status:'saved';
  return {id:e.id,text:String(e.text||e.en||''),ko:e.ko||'',source:(['topic','free','seereal'].includes(e.source)?e.source:'topic'),status:stt,
-  slot:(stt==='harvested'||stt==='queued'||e.slot==null||e.slot==='')?null:+e.slot,createdAt:e.createdAt||e.ts||null,practicedAt:e.practicedAt||null,usedAt:e.usedAt||null,harvestedAt:e.harvestedAt||null};
+  slot:(stt==='harvested'||stt==='queued'||e.slot==null||e.slot==='')?null:+e.slot,createdAt:e.createdAt||e.ts||null,practicedAt:e.practicedAt||null,usedAt:e.usedAt||null,harvestedAt:e.harvestedAt||null,
+  example:gexNorm(e.example||e.ex||'')} // v246 (Q-052): 원문 예문 — 쉐도잉에서 심은 핵심 청크의 원래 문장 (없으면 '') · 기존 데이터 호환
 }
 // v228 단어장(st.words) → 표현 당근밭 12칸으로 자동 이관 (최근 것부터 칸 배정 · 12개 넘으면 씨앗 주머니/수확 도감으로)
 function migrateExprGarden(){
@@ -9431,13 +9634,18 @@ function gexLocalState(){
 }
 function gexApplyLocal(){GX=gexLocalState();return GX}
 function gexServerReady(){try{return !!(window.TGAPI&&window.TGAPI.expr&&window.TGAPI.ready&&window.TGAPI.ready())}catch(e){return false}}
+function gexExampleOf(text){ // v246 (Q-052): 서버 응답에 example이 없으면 로컬 당근밭·단어장 예문으로 보충
+ const k=gexKey(text);const loc=gardenItems().find(e=>gexKey(e.text)===k);if(loc&&loc.example)return gexNorm(loc.example);
+ const w=st.words[gexPhId(text)];return (w&&w.ex)||'';
+}
+function gexFillExample(list){(list||[]).forEach(e=>{if(!e.example)e.example=gexExampleOf(e.text)});return list}
 function gexRefresh(){
  if(gexServerReady()){
   return Promise.resolve().then(()=>gexImportLocal()).then(()=>TGAPI.expr.list()).then(d=>{
    if(d&&Array.isArray(d.active)){
-    GX={max:+d.max||MAX_GARDEN_SLOTS,active:d.active.map(gexNormItem),queued:(d.queued||[]).map(gexNormItem),
+    GX={max:+d.max||MAX_GARDEN_SLOTS,active:gexFillExample(d.active.map(gexNormItem)),queued:gexFillExample((d.queued||[]).map(gexNormItem)),
      pouchUsed:+d.pouchUsed||(d.queued||[]).length,pouchCap:+d.pouchCap||gexPouchCap(),
-     mastered:(d.mastered||[]).map(gexNormItem),harvestCarrotsToday:+d.harvestCarrotsToday||0,harvestCarrotCap:+d.harvestCarrotCap||GEX_HARVEST_CAP,srv:true,loaded:true};
+     mastered:gexFillExample((d.mastered||[]).map(gexNormItem)),harvestCarrotsToday:+d.harvestCarrotsToday||0,harvestCarrotCap:+d.harvestCarrotCap||GEX_HARVEST_CAP,srv:true,loaded:true};
     renderExprGarden();
    }
   }).catch(()=>{});
@@ -9469,32 +9677,32 @@ function gexSourceOf(w){
  return 'free';
 }
 // ── 로컬 쓰기 (서버 off / 연결 실패 시) — 서버 응답과 같은 모양으로 돌려준다 ──
-function gxAddLocalItem(text,ko,source,status,slot){
+function gxAddLocalItem(text,ko,source,status,slot,example){
  const now=Date.now();
  let id=gexPhId(text); if(gardenItems().some(e=>e.id===id))id=id+'-'+now.toString(36);
- const item={id,text,ko:ko||'',source:source||'topic',status:status||'saved',slot:(status==='queued')?null:(slot==null?gexNextSlot():slot),createdAt:now,practicedAt:null,usedAt:null,harvestedAt:null};
+ const item={id,text,ko:ko||'',source:source||'topic',status:status||'saved',slot:(status==='queued')?null:(slot==null?gexNextSlot():slot),createdAt:now,practicedAt:null,usedAt:null,harvestedAt:null,example:gexNorm(example||'')};
  gardenItems().push(item); saveSt(); gexApplyLocal();
  return item;
 }
-function gxQueueLocal(text,ko,source){
+function gxQueueLocal(text,ko,source,example){
  const items=gardenItems(),cap=gexPouchCap();
  const used=items.filter(e=>e.status==='queued').length;
  if(used>=cap)return {ok:false,reason:'pouch_full',pouchUsed:used,pouchCap:cap};
- const item=gxAddLocalItem(text,ko,source,'queued',null);
+ const item=gxAddLocalItem(text,ko,source,'queued',null,example);
  return {ok:true,queued:true,item,pouchUsed:used+1,pouchCap:cap};
 }
 // 표현 하나 심기 — active<12면 saved로 밭에, 12/12면 씨앗 주머니(queued)에 FIFO 대기 · 주머니까지 차면 pouch_full
 // 성공 {ok:true,queued,item,pouchUsed,pouchCap} · 실패 {ok:false,reason:'bad_input'|'duplicate'|'pouch_full'}
 async function gxAddExpr(p){
  if(!GX.loaded)gexApplyLocal();
- const text=gexNorm(p&&(p.text||p.en)),ko=gexNorm(p&&p.ko).slice(0,120);
+ const text=gexNorm(p&&(p.text||p.en)),ko=gexNorm(p&&p.ko).slice(0,120),example=gexNorm(p&&p.example).slice(0,240); // v246 (Q-052): example = 원문 예문
  const source=['topic','free','seereal'].includes(p&&p.source)?p.source:'topic';
  const k=gexKey(text);
  if(!k||text.length>120)return {ok:false,reason:'bad_input'};
  if(gexActiveByKey(k)||gexQueuedByKey(k))return {ok:false,reason:'duplicate'};
  if(gexServerReady()){
   try{
-   const e=await TGAPI.expr.add({text,ko:ko||null,source});
+   const e=await TGAPI.expr.add({text,ko:ko||null,source,example:example||null});
    await gexRefresh();
    return {ok:true,queued:!!e.queued,item:gexNormItem(e),pouchUsed:+e.pouchUsed||0,pouchCap:+e.pouchCap||gexPouchCap()};
   }catch(err){
@@ -9503,8 +9711,8 @@ async function gxAddExpr(p){
    // 연결 실패 → 로컬로 이어 간다
   }
  }
- if((GX.active||[]).length>=MAX_GARDEN_SLOTS)return gxQueueLocal(text,ko,source);
- const item=gxAddLocalItem(text,ko,source,'saved',null);
+ if((GX.active||[]).length>=MAX_GARDEN_SLOTS)return gxQueueLocal(text,ko,source,example);
+ const item=gxAddLocalItem(text,ko,source,'saved',null,example);
  return {ok:true,queued:false,item,pouchUsed:(GX.queued||[]).length,pouchCap:gexPouchCap()};
 }
 function gxRemoveExpr(id){
@@ -9587,12 +9795,14 @@ function tryAddExpression(expr,opts){
  if(!text)return {ok:false,reason:'bad_input'};
  if(!GX.loaded)gexApplyLocal();
  const ko=gexNorm(expr&&expr.ko),wid=gexPhId(text);
+ const example=gexNorm((expr&&(expr.example||expr.ex))||''); // v246 (Q-052): 원문 예문을 같이 보관
  const source=['topic','free','seereal'].includes(expr&&expr.source)?expr.source:gexSourceOf(expr||{});
- const res=gxAddExpr({text,ko,source});
+ const res=gxAddExpr({text,ko,source,example});
  return gexThen(res,r=>{
   if(r&&r.ok){
-   if(!st.words[wid])st.words[wid]={en:text,ko,pos:(expr&&expr.pos)||'',kind:(expr&&expr.kind)||'',ex:(expr&&expr.ex)||'',src:(expr&&expr.src)||'phrase',ts:Date.now(),seen:0,known:0};
+   if(!st.words[wid])st.words[wid]={en:text,ko,pos:(expr&&expr.pos)||'',kind:(expr&&expr.kind)||'',ex:(expr&&expr.ex)||example,src:(expr&&expr.src)||'phrase',ts:Date.now(),seen:0,known:0};
    saveSt();
+   sfxPlay('plant'); // v246: 표현을 당근밭에 심을 때 (모든 심기 버튼 공통)
    if(!opts.quiet){
     if(r.queued){const cap=r.pouchCap||GX.pouchCap||gexPouchCap(),q=r.pouchUsed||(GX.queued||[]).length;toast('밭이 꽉 차서 씨앗 주머니에 넣어 뒀어 ('+q+'/'+cap+') · 수확하면 바로 심어져!',3400)}
     else toast('당근밭에 심었어 · '+text+' · 1분 말하기에서 써먹으면 자라');
@@ -9731,6 +9941,7 @@ function openExprPop(slot){
  hd.append(mk('span','gexpst '+it.status,stt.l),close);
  pop.append(hd,mk('b','gexpopen',it.text));
  if(it.ko)pop.append(mk('span','gexpopko',it.ko));
+ {const ex=it.example||gexExampleOf(it.text);if(ex)pop.append(mk('p','gexpopex','“'+ex+'”'))} // v246 (Q-052): 원문 예문으로 복습
  pop.append(mk('p','gexpopd',stt.d));
  if(it.status==='saved'||it.status==='practiced'){
   const say=mk('button','gexpbtn pri','오늘 말하기에 써 보기');say.type='button';say.onclick=()=>gexOpenUseSheet(it);
@@ -13882,6 +14093,15 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
    const ab=await m.arrayBuffer();const dec=await new Promise((res,rej)=>{let pr;try{pr=ac.decodeAudioData(ab,res,rej)}catch(e){rej(e)}if(pr&&pr.then)pr.then(res,rej)});
    return {ok:true,size:m.size,type:m.type,dur:+dec.duration.toFixed(2),expect:1.5};
   }catch(e){return {ok:false,err:String(e)}}},
+  // v246 QA: 핵심 청크 추출 · 효과음 토글 · 심은 청크 확인
+  v246Chunks(t){return shadowCoreChunks(t)},
+  v246SfxSet(on){st.sfx=Object.assign({on:true},st.sfx);st.sfx.on=!!on;saveSt();sfxMuteApply();const c=$('#sfxOn');if(c)c.checked=!!on;return {on:st.sfx.on,muted:window.SFX?SFX.isMuted():null}},
+  v246Planted(i=0){const r=document.querySelector(`#cakeRows .ckrow[data-i="${i}"] .ckcar`);return r?shadowPlantedItems(r.dataset.sent||''):[]},
+  v246State(){return {sfx:st.sfx?{...st.sfx}:null,muted:window.SFX?SFX.isMuted():null,hasSFX:!!window.SFX,names:window.SFX?SFX.names:null,garden:gardenItems().map(e=>({id:e.id,text:e.text,example:e.example||'',status:e.status,slot:e.slot,ko:e.ko||''})),words:Object.entries(st.words).map(([k,w])=>({id:k,en:w.en,ex:w.ex||'',kind:w.kind||'',src:w.src||''})),savedSent:(st.savedSentences||[]).length}},
+  v246Feed(t){finals=[String(t||'')];interim='';try{evaSync(0)}catch(e){}return evaWords()},
+  v246Min1(){try{min1Reached()}catch(e){return {err:String(e)}}return {open:!$('#min1Dlg').hidden,sub:($('#min1Sub')||{}).textContent,kick:($('#min1Dlg .cmod-kick')||{}).textContent}},
+  v246WinOnce(k){return sfxWinOnce(k)},
+  v246QuestReset(){st.social.quest={};saveSt();return true},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -14424,6 +14644,7 @@ function min1Reached(){
  const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}
  const ck=$('#tClock'),cl=$('#clock');if(ck)ck.textContent='1:00';if(cl)cl.textContent='1:00';
  const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
+ if(w>=WORD_TARGET)certWinSfx(cur); // v246: 1분·25단어 인증 달성(win) — 같은 순간 두 번 겹치지 않게 dedupe
  const sub=$('#min1Sub');if(sub)sub.textContent=w>=WORD_TARGET?`지금 ${w}단어 · 여기서 마치면 🥕1 · 2분 완주하면 🥕2`:`지금 ${w}단어 · ${WORD_TARGET}단어부터 오늘 인증`;
  const d=$('#min1Dlg');if(d)d.hidden=false;
  const b=$('#min1More');if(b&&b.blur)b.blur();
@@ -19456,6 +19677,50 @@ mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;bord
  .ckmic .cknum,.ckmic.flashOk .ic-chk,.ckmic.flashFail,.ckmic.flashFail .ic-x{animation:none!important}
  #session.recording .phase.live,#session .sact .sAbove #silHint.pop{animation:none!important}
 }
+
+/* ==========================================================================
+   v246 (2026-12-27)
+   Q-051 ON AIR 단어 링 키우기 — 링 안 '/25단어' 8~8.5px 선명하게 (390 60px · 360 56px)
+   Q-052 쉐도잉 🥕 심기 — 핵심 청크 하이브리드 시트 (+ 당근밭 팝오버 예문)
+   ========================================================================== */
+
+/* ---- Q-051: 단어 링 48→60(360 56) · 숫자와 여백 유지 · 에바 오른쪽 여유 3px 이상 · 알약과 8px(360 7px) ---- */
+#session .wring{width:60px;height:60px;right:calc(50% - var(--rw)/2 - 63px);top:calc(var(--rh) * .879 - 72px);gap:1px;padding-bottom:2px}
+#session .wring-num{font-size:15px}
+#session .wring-goal{font:800 8.5px/1 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.035em;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(8,22,68,.35)}
+@media (max-width:360px){
+ #session .wring{width:56px;height:56px;right:calc(50% - var(--rw)/2 - 60px);top:calc(var(--rh) * .879 - 67px)}
+ #session .wring-num{font-size:14px}
+ #session .wring-goal{font-size:8px}
+}
+
+/* ---- Q-052: 쉐도잉 🥕 심기 — 핵심 청크 시트 ---- */
+#shChunkDlg{background:#F6F6F4;max-height:calc(100dvh - 28px);overflow-y:auto}
+#shChunkDlg .vdh b{display:inline-flex;align-items:center;gap:5px}
+#shChunkDlg .vdh .hvcarrot{width:19px;height:19px;flex:none}
+.chunkex{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #E6E6E2}
+.chunkex span{display:block;margin-bottom:3px;font:800 10px/1.1 Pretendard,sans-serif;letter-spacing:.02em;color:#6B6456}
+.chunkex b{display:block;font:700 13.5px/1.5 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.01em;color:#111827;word-break:keep-all;overflow-wrap:anywhere}
+.chunklead{margin:10px 2px 8px;font:600 12px/1.45 Pretendard,sans-serif;color:#6B6456;word-break:keep-all}
+.chunkchips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.chunkchip{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:999px;border:1.5px solid #E6E6E2;background:#fff;color:#111827;font:800 13.5px/1.2 "Plus Jakarta Sans",Pretendard,sans-serif;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+.chunkchip[aria-pressed="true"]{background:#D9FF6E;border-color:#111827;box-shadow:0 2px 8px rgba(17,24,39,.10)}
+.chunkinlb{display:block;margin:0 2px 5px;font:800 11px/1.2 Pretendard,sans-serif;color:#6B6456}
+#shChunkIn{width:100%;height:46px;padding:0 13px;border-radius:14px;border:1.5px solid #E6E6E2;background:#fff;color:#111827;font:700 15px/1.2 "Plus Jakarta Sans",Pretendard,sans-serif;box-sizing:border-box}
+#shChunkIn::placeholder{color:#8A91A0;font-weight:600}
+#shChunkIn:focus{outline:none;border-color:#1E54FF;box-shadow:0 0 0 3px rgba(30,84,255,.16)}
+.chunkacts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.chunkacts .btn{min-height:48px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:800;box-shadow:none}
+.chunkacts .btn.pri{box-shadow:0 8px 20px rgba(30,84,255,.22)}
+.chunkplanted{margin-top:12px;padding-top:10px;border-top:1px dashed #E6E6E2}
+.chunkplanted[hidden]{display:none!important}
+.chunkplanted>b{display:block;margin:0 2px 6px;font:800 11px/1.1 Pretendard,sans-serif;color:#6B6456}
+.chunkprow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.chunkprow span{flex:1;min-width:0;font:800 13px/1.3 "Plus Jakarta Sans",Pretendard,sans-serif;color:#111827;overflow-wrap:anywhere}
+.chunkprow small{flex:none;font:700 11px/1 Pretendard,sans-serif;color:#6B6456}
+.chunkprow button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;font:800 11.5px/1 Pretendard,sans-serif;color:#111827}
+/* 당근밭 식물 팝오버에 원문 예문 한 줄 (Q-052) */
+#gexPop .gexpopex{margin:4px 0 0;font:600 11px/1.45 "Plus Jakarta Sans",Pretendard,sans-serif;color:#5F5A4E;word-break:keep-all;overflow-wrap:anywhere}
 </style>
 </body>
 </html>
