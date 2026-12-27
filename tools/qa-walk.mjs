@@ -29,11 +29,11 @@ await sleep(10500);await shot('05-onair');
 const fin=['Last weekend I went hiking with my friends near the city and it was really fun because the weather was perfect and we ate kimbap on top of the mountain'];
 const r1=await p.evaluate(f=>tgDebug.finishQa({fin:f,mode:60,sec:65}),fin).catch(e=>String(e));
 await sleep(800);await shot('06-review',{finishQa:typeof r1==='object'?{reviewVisible:r1.reviewVisible,revWords:r1.revWords,doneToday:r1.doneToday}:r1});
-const fb=p.getByRole('button',{name:/피드백 받기/}).first();
+const fb=p.getByRole('button',{name:/교정 받기|피드백 받기/}).first();
 if(await fb.count()){await fb.click();await sleep(4500);}
 await shot('07-saved-or-done');
 await p.evaluate(()=>scrollTo(0,0));
-const cf=p.getByRole('button',{name:/확정하기/}).first();
+const cf=p.getByRole('button',{name:/확정하고 저장|확정하기/}).first();
 if(await cf.count()){await cf.click();await sleep(2500);await shot('08-after-confirm');}
 const go=p.locator('#savedGo:visible');if(await go.count()){await go.click();await sleep(1500);await shot('08b-done');}
 await p.evaluate(()=>{const d=document.querySelector('#done');if(d)d.scrollTo?.(0,600)});await sleep(400);await shot('09-done-scroll');
