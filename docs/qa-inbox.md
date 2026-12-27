@@ -13,7 +13,7 @@
    - **상한 초기화**: 은진님이 초기화를 요청하면 아래 `상한 초기화 커밋`을 그 시점 HEAD로 바꾼다. 그날 수는 **그 커밋 이후** `[qa-auto] fix:`만 센다: `TZ=Asia/Seoul git log --since=midnight --grep='^\[qa-auto\] fix:' --oneline <초기화 커밋>..HEAD | wc -l` (초기화 커밋이 오늘 것이 아니면 무시하고 자정부터 센다).
 7. 앱 파일(`index.html` 등)을 고치면 `sw.js` VERSION을 올리고 `docs/changelog.md`에 남긴다.
 
-마지막 점검 커밋: `9dc1482` (2026-12-27, v250)
+마지막 점검 커밋: `ca17d04` (2026-12-27, v251)
 상한 초기화 커밋: `e70fc76` (2026-12-27 KST, 은진님 요청 · 그 전 fix 11회는 세지 않음)
 
 ## 열린 항목
@@ -148,3 +148,4 @@
 점검 메모 (2026-12-27, v249, 390×844·360×740, 로컬+라이브 · 앱 커밋 `c606d0e`): Q-072~Q-078 수정·검증 — 홈 완료 바 `Today's Topic ✓ 완료` + `[교정본][쉐도잉][다시 도전]`, 다시 도전 중단 후에도 `✓ 완료` 유지(`doneToday true`), 완료 화면 날짜 화살표 0, 상세 `원본|교정본` 탭 복원(탭 y 282.8~337.3 → 카드 y 349.3)·하단 `홈으로`+`쉐도잉`, 거짓 `인식된 문장이 없어서` 경고 0, `다시` 사전 6개 62px 슬림 아코디언, `자라는 법` 새 문구, 샵 반말. 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · `WARM UP↔ON AIR` 10요소 0.0px · `tests/smoke.html` 콘솔 오류 0 · `tests/nocert-test.html` PASS 18/18. 스크린샷: `downloads/talkgrow-v104-home-done-retry.png` · `downloads/talkgrow-v104-detail-orig-corr-tabs.png` · `downloads/talkgrow-v104-done-clean-header.png` · `downloads/talkgrow-v104-dict-slim-accordion.png` · `downloads/talkgrow-v104-grow-guide.png`
 점검 메모 (2026-12-27, v250, 390×844·360×740 · QA 루프 · 새 커밋 `9dc1482`): 20단계 콘솔 오류 0 · 가로 넘침 0. 1분 미달 모달 제목 `40초 남았어! 1분까지 해야 당근 받아 🥕`(0:20 / 1:00 · 30 / 25단어 ✓) 정상. 새 항목 Q-079(남은 초 두 번 표시).
 점검 메모 (2026-12-27, v250, 390×844·360×740, 로컬+라이브 · 앱 커밋 `b9ec5bf`): Q-079 말하기 사전 한글 일반 단어 확장 — `협상` 2개(negotiate+negotiation 무료 한→영 확장, 펼침 명사·발음·뜻·예문+써보기·저장·메모) · `일정` 6개(schedule 첫 행) · `다시` 6개 62px 유지 · `도서관`→library 확장 · 영문 `library`→도서관 라벨 · `집중` 2개 · 재검색 요청 0 · 실패 폴백 `"우산"는 사전에서 못 찾았어. 다른 표현으로 다시 찾아봐` · 3초 타임아웃 조용히 내장만; Q-080 홈 달력 아래 `#recDay` 상세 제거·`#secDay` 숨김 → `todayDone → srNext → secGarden`(컴팩트 요약 카드만) · 카드 탭 → `#feed` + `#done`(`원본|교정본` 탭·회차·재생기·`피드로`) · 닫으면 피드 내 카드 포커스; Q-081 재도전 보너스 +1 제거(1분 재도전 delta 0, 2분 차액 +1). 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · `WARM UP↔ON AIR` 10요소 0.0px · `tests/smoke.html` 콘솔 오류 0 · `tests/nocert-test.html` PASS 18/18. 스크린샷: `downloads/talkgrow-v105-dict-ko-negotiate.png` · `downloads/talkgrow-v105-dict-ko-fallback.png` · `downloads/talkgrow-v105-home-cal-compact.png`
+점검 메모 (2026-12-27, v251, 390×844·360×740 · QA 루프 · 새 커밋 `c00c26b`·`ca17d04`는 qa-inbox Q-038 사양만 — 앱 변경 없음): 20단계 콘솔 오류 0 · 가로 넘침 0. v251 1분 미달 모달(제목 `40초 남았어!…` · 시간 카드 `1분까지 40초 더` 한 번만) · 홈 완료 카드·캘린더 정상. 새 항목 없음.
