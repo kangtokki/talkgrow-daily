@@ -4749,7 +4749,7 @@ function renderChkMode(){
  ct.append(b);
  const wd=Math.min(5,weekDone()),t=restTickets();
  if(on){const n=q.all.filter(x=>!isSleeper(x)).length;
-  ct.append(mk('small','cmsub',`${n}명 · 이번 주 ${wd}/5 · 쉬기 ${t.left}/${t.max}`))}
+  const sub=mk('small','cmsub');sub.append(document.createTextNode(`${n}명 · 이번 주 ${wd}/5 · `),mk('span','nw',`쉬기 ${t.left}/${t.max}`));ct.append(sub)}
  else ct.append(mk('small','cmsub',`압박 없이 내 기록만 · 이번 주 ${wd}일 말했어`));
  head.append(ic,ct);
  if(on){const sw=mk('button','sw lock');sw.type='button';sw.innerHTML=TGI('lock');sw.append(' 이번 주 고정');
@@ -15309,10 +15309,10 @@ function cheerBuildDaily(scr){
  const stats=mk('div','ch-stats ch-in');cheerSetI(stats,5);
  const s1=mk('div','st'),b1=mk('b','ch-tn','0');b1.dataset.count=String(day.words);s1.append(b1,mk('span','lb','오늘 말한 단어'));
  const s2=mk('div','st');s2.append(mk('b','ch-tn',fmt(day.secs)),mk('span','lb','말하기 시간'));
- const s3=mk('div','st pt'),b3=mk('b','ch-tn');b3.append(document.createTextNode('+'));const c3=mk('span',null,'0');c3.dataset.count=String(todayCarrot);b3.append(c3);s3.append(b3,mk('span','lb','오늘 당근'));
+ const s3=mk('div','st pt'),b3=mk('b','ch-tn');b3.append(document.createTextNode('🥕 '));const c3=mk('span',null,'0');c3.dataset.count=String(todayCarrot);b3.append(c3);s3.append(b3,mk('span','lb','오늘 당근'));
  stats.append(s1,s2,s3);
  const week=mk('div','ch-week ch-in');cheerSetI(week,6);
- const wh=mk('div','wk-h');const ws=mk('span');ws.append(mk('strong','ch-tn',String(doneN)),document.createTextNode('/7일'));wh.append(mk('b',null,'이번 주 목표'),ws);
+ const wh=mk('div','wk-h');const ws=mk('span');ws.append(mk('strong','ch-tn',String(doneN)),document.createTextNode('/7일'));wh.append(mk('b',null,'이번 주 말한 날'),ws);
  const track=mk('div','ch-track2');const fill=mk('span','ch-fill');fill.style.setProperty('--w',pct+'%');track.append(fill);
  const days=mk('div','ch-days');
  // v257 (Q-090): 작은 점 대신 체크 원형 — 완료 #1644EB · 오늘 #F2542D · 미완료 옅은 회파랑 빈 원
@@ -17400,6 +17400,8 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .cmode.off .cmlive{background:#9BE7B3}
 @keyframes cmlive{50%{box-shadow:0 0 0 5px rgba(200,255,61,.35)}}
 #vFeed .cmode .cmsub{display:block;font-size:12.5px;font-weight:800;color:#1E54FF;letter-spacing:-.01em}
+#vFeed .cmode .cmsub .nw{white-space:nowrap}
+@media (max-width:375px){#vFeed .cmode .cmsub{font-size:11.5px;letter-spacing:-.02em}}
 #vFeed .cmode.off .cmsub{color:#565048}
 .cmode .cmweek{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cmode .cmweek i{height:26px;border-radius:999px;border:1.5px dashed #CBD3E2;background:#EFEFEC;display:grid;place-items:center}
