@@ -1457,7 +1457,7 @@ body{padding-bottom:80px}
        <div><b id="sm">0</b><span>분당 단어</span></div>
        <div><b id="sf">0</b><span>군말 um/uh</span></div>
       </div>
-      <p class="corfoot"><span class="corhint">녹음을 들으며 잘못 들은 부분을 고친 뒤, 올리거나 AI 피드백을 받아 봐</span></p>
+      <p class="corfoot"><span class="corhint">녹음을 들으며 잘못 들은 부분을 고친 뒤, 확정하고 저장해</span></p>
      </div>
      <div class="kokwrap" id="origKoWrap">
       <button type="button" class="kotrans" id="origKoToggle" aria-expanded="false" aria-controls="origKo">번역</button>
@@ -5819,7 +5819,7 @@ if($('#cvBtn'))$('#cvBtn').onclick=()=>cvMenu($('#cvMenu').hidden);
 function histCard(s,rec){
  const d=new Date(s.ts),w=mk('div','card hi'+(rec&&s.date===recSel?' sel':'')),b=mk('button','hmain');
  if(!rec){const dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));b.append(dt)}
- const tx=mk('div','tx');tx.append(mk('b',null,isSeeReal(s)?('시리얼로그'+(s.memo?' · '+s.memo:' '+lenLabel(s))):(isFreeTopic(s)?'오늘 하루를 자유롭게':s.q)),mk('span',null,`${!(isSeeReal(s)||isFreeTopic(s))&&s.c?catEn(s.c)+' · ':''}${lenLabel(s)} 답변 · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
+ const tx=mk('div','tx');tx.append(mk('b',null,isSeeReal(s)?('시리얼로그'+(s.memo?' · '+s.memo:'')):(isFreeTopic(s)?'오늘 하루를 자유롭게':s.q)),mk('span',null,`${!(isSeeReal(s)||isFreeTopic(s))&&s.c?catEn(s.c)+' · ':''}${isSeeReal(s)?'사진 한 장':lenLabel(s)+' 답변'} · ${s.takes.length}회 · ${fmt(s.takes.reduce((a,t)=>a+(t.secs||0),0))}`));
  b.append(tx);b.onclick=rec?()=>pickDay(s.date,true):()=>openDone(s,false);
  const del=mk('button','hdel');del.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 기록 삭제`);
  del.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';del.onclick=()=>delSession(s);

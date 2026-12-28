@@ -35,6 +35,7 @@ await shot('07-saved-or-done');
 await p.evaluate(()=>scrollTo(0,0));
 const cf=p.getByRole('button',{name:/확정하고 저장|확정하기/}).first();
 if(await cf.count()){await cf.click();await sleep(2500);await shot('08-after-confirm');}
+const cheer=p.locator('#cheerPrimary:visible');if(await cheer.count()){await cheer.click();await sleep(1500);}
 const go=p.locator('#savedGo:visible');if(await go.count()){await go.click();await sleep(1500);await shot('08b-done');}
 await p.evaluate(()=>{const d=document.querySelector('#done');if(d)d.scrollTo?.(0,600)});await sleep(400);await shot('09-done-scroll');
 // 원본 보기·한국어 해석
