@@ -6111,15 +6111,15 @@ function tgConfirm(o){
 }
 function delSession(s){
  const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까요?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(other?'':'\n그날 연습 기록(당근, 연속 일수)에서도 빠져.'),ok:'삭제',danger:true}).then(ok=>{
+ tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(other?'':'\n그날 연습 기록(당근, 연속 일수)에서도 빠져.'),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어요'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();toast('기록을 삭제했어요');
+  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();toast('기록을 삭제했어');
  });
 }
 // v140: 날짜 상세 · 오늘 답변의 시도(1차/2차…) 하나 삭제 — 남은 시도는 자동으로 다시 번호가 붙는다
 function delAttempt(s,ti,key,label){
  const n=(s.takes||[]).length,lastOther=!sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'시도 삭제',msg:`${label||(ti+1)+'차 시도'}를 삭제할까요?\n녹음과 받아쓰기, 교정이 지워져.`+(n<=1&&lastOther?'\n그날 기록이 없어지면 연속·당근도 함께 빠져.':''),ok:'삭제',danger:true}).then(ok=>{
+ tgConfirm({title:'시도 삭제',msg:`${label||(ti+1)+'차 시도'}를 삭제할까?\n녹음과 받아쓰기, 교정이 지워져.`+(n<=1&&lastOther?'\n그날 기록이 없어지면 연속·당근도 함께 빠져.':''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   if(n>1){s.takes.splice(ti,1);persist(s)}
   else{sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'))}
@@ -6133,7 +6133,7 @@ function delAttempt(s,ti,key,label){
 // v140: 내가 올린 SeeReal 삭제 (날짜 상세 · 피드 · 내 SeeReal 뷰어)
 function delSeereal(s){
  const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까요?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(other?'':'\n그날 다른 기록이 없으면 연속·당근도 함께 빠져.'),ok:'삭제',danger:true}).then(ok=>{
+ tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(other?'':'\n그날 다른 기록이 없으면 연속·당근도 함께 빠져.'),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));
   const u=photoUrls.get(s.id);if(u){URL.revokeObjectURL(u);photoUrls.delete(s.id)}
