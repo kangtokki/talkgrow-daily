@@ -1750,3 +1750,14 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 ## v261 (2026-12-31) — QA 루프 용어 통일 (Q-098)
 - **Q-098 `오늘 질문` → `Today's Topic`**: 홈 캘린더 빈 상태 `Today's Topic에 1분만 말해 보면 여기에 모여` · 목록 빈 상태·지난 날 상세·자유 주제 한도 창 버튼 `Today's Topic 말하기` · 알림함 `멤버 N명이 Today's Topic에 답변을 올렸어`(v209 통일에서 빠진 5곳).
 - 검증: 390×844·360×740 19단계 콘솔 오류 0 · 가로 넘침 0 · `node --test tests/*.test.mjs` 19/19. `sw.js` `tgdaily-v261`.
+
+## v262 (2026-12-31 01:00) — 새벽 릴레이 1회차: Q-097 · Q-099 · Q-101~Q-105 통합 수정
+
+- **Q-097 WARM UP 360×740 캡션(`#tCap`)이 `내 키워드` 카드에 가리던 것**: `index.html` 끝 `<style id="v262">` — 토끼 슬롯 `--rh`/`--rw`를 화면 높이(`100dvh`)에 맞춰 `min(기존값, (100dvh − 예약)/.879)`로 제한(예약: 기본 541/596 · ≤360px 490/545 · ≤700px 464/519 — 표현 배지 2줄 53.7px 포함) · `--rw = --rh×.609`로 비율 유지 · 390×844 배지 없을 때는 기존 345/210 그대로. 실측 캡션↔키워드 카드 여유: 390×844 27.1(배지 없음 9.0) · 360×740 11.3(10.0) · 375×667 11.3(10.0) · 375×812 10.3(9.0) · 긴 표현 배지 2줄에서도 10.3/11.3px · `elementFromPoint` = session(가림 0) · WARM UP↔ON AIR ydiff 0.0px.
+- **Q-099 치어업 daily `첫 날` 문구**: `cheerPickComment` — `s1` 풀에서 `첫 날` 문구는 총 연습일(`streakInfo().total`) 1일 때만, 총 연습일 ≥2·연속 1일이면 `다시 시작한 거, 그게 제일 어려워.`로 치환. 실측: 12/17 기록 + 오늘(총 2일·연속 1) 풀 6개 전부 `첫 날` 0 · 복귀 문구 1개 · 첫날 사용자(총 1일)는 `첫 날인데 벌써 감이 좋은데?` 그대로.
+- **Q-101 `#done` 확정 저장 바 스크롤 이탈**: `#done{left:0;right:0;margin:0 auto;transform:none}` (2339 뒤) → `#confirmBar{position:fixed}`가 뷰포트 기준. 실측 scrollTop 0/300/600/896에서 barBottom 844/740 고정 · 데스크톱 800×900 `#done`·바 모두 left 185 width 430 중앙.
+- **Q-102 마이 수집 도감 빈 상태 3줄 깨짐**: `#vMy .bkempty .hvcarrot{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin:0 1px}` + `#vMy .dexhelp{word-break:keep-all}`. 실측 390·360 `.bkempty` 1줄(19.5px) · 아이콘 14px inline-block.
+- **Q-103 `I think → If you ask me` 예문 쉼표**: `rep:m=>'If you ask me, '` + 예문 형광펜에 바로 뒤 구두점 포함(`mark.lu-hl`). 실측 예문 `예 · If you ask me, this is a really interesting question…`.
+- **Q-104 `eva-1..3-face.webp` 알파 조각 제거**: 원본에서 가장 큰 연결요소만 남기고 나머지 알파 0(1,497/1,707/1,562px) · v254와 같은 WebP 설정(q88, alpha 95)으로 재저장(40,100/39,830/37,682 bytes) · 컴포넌트 1/1/1.
+- **Q-105 오늘 표현 성공 배지 조사**: `"<en>" (<ko>) 표현을 말하기에서 썼어`.
+- 검증: 390×844·360×740 35단계 콘솔·페이지 오류 0 · 가로 넘침 0 · WARM UP↔ON AIR 0.0px · `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18. 스크린샷 `scratch/v262/shots/`. `sw.js` `tgdaily-v262`.

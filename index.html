@@ -2337,6 +2337,8 @@ p.sleft{font-size:12.5px;font-weight:700;color:var(--suntx);margin:4px 0 0}
 
 /* ---------- 피드백(일기장) ---------- */
 #done,#saved{left:50%;right:auto;width:min(100%,430px);transform:translateX(-50%);background:var(--bg);box-shadow:0 0 0 1px rgba(17,17,20,.05),0 24px 80px rgba(17,17,20,.1)}
+/* v262 (Q-101): #done 의 translateX(-50%) 를 없애 position:fixed 자식(#confirmBar)이 스크롤 컨테이너가 아니라 뷰포트 기준으로 하단 고정되게 한다 (가로 중앙은 margin auto 로) */
+#done{left:0;right:0;margin:0 auto;transform:none}
 #done .app,#saved .app{max-width:100%;padding:calc(env(safe-area-inset-top) + 6px) 18px 18px}
 .dtop{padding:6px 0 4px;align-items:center}
 .close{width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
@@ -10578,7 +10580,7 @@ function paintMission(text){
  if(!s||!en){box.hidden=true;box.textContent='';return}
  const said=missionHit(s,text)||missionHit(s,($('#corrText')||{}).textContent||'');
  box.textContent='';box.hidden=!said;if(!said)return;
- box.append(mk('b',null,'🎉 오늘 표현 써먹기 성공!'),mk('span',null,'"'+en+'"'+(s.target.ko?' · '+s.target.ko:'')+' 를 말하기에서 썼어'));
+ box.append(mk('b',null,'🎉 오늘 표현 써먹기 성공!'),mk('span',null,'"'+en+'"'+(s.target.ko?' ('+s.target.ko+')':'')+' 표현을 말하기에서 썼어'));
  const goB=mk('button','mw-go','당근밭에서 수확하기');goB.type='button';
  goB.onclick=()=>{try{closeDone()}catch(e){};go('words')};
  box.append(goB);
@@ -10663,7 +10665,7 @@ const LEVELUP_RULES={
   {re:/(^|[.!?]\s+)maybe\b/i,from:'maybe',to:'I guess',rep:m=>m[1]+'I guess',ko:'아마',why:'문장 앞 maybe는 I guess로 바꿔 말해도 자연스러워'}
  ],
  high:[
-  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:'If you ask me',ko:'내 생각엔',why:"If you ask me · What I've noticed is · My take on it is가 자연스러워"},
+  {re:/\bI think\b(?!\s+so\b)/i,from:'I think',to:'If you ask me',rep:m=>'If you ask me, ',ko:'내 생각엔',why:"If you ask me · What I've noticed is · My take on it is가 자연스러워"},
   {re:/\bvery good\b/i,from:'very good',to:'seriously good',ko:'진짜 좋은',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
   {re:/\bvery\b(?!\s+much\b)/i,from:'very',to:'seriously',ko:'진짜로',why:'강조할 땐 seriously · ridiculously를 회화에서 많이 써'},
   {re:/\bbut\b/i,from:'but',to:'even though',ko:'그렇긴 한데',why:"반전을 줄 땐 even though · that said · don't get me wrong"},
@@ -10742,7 +10744,7 @@ function renderLevelUp(text){
    const ex=String(tip.ex),hit=String(tip.to||'').trim();
    let at=-1;
    if(hit){const low=ex.toLowerCase(),h=hit.toLowerCase(),guess=+tip.exAt||0;let from=0,idx;while((idx=low.indexOf(h,from))>=0){if(at<0||Math.abs(idx-guess)<Math.abs(at-guess))at=idx;from=idx+h.length}}
-   if(at>=0)p.append(ex.slice(0,at),mk('mark','lu-hl',ex.slice(at,at+hit.length)),ex.slice(at+hit.length));
+   if(at>=0){const tail=ex.slice(at+hit.length),punc=/^[,.;!?]/.test(tail)?tail[0]:'';p.append(ex.slice(0,at),mk('mark','lu-hl',ex.slice(at,at+hit.length)+punc),ex.slice(at+hit.length+punc.length));}
    else p.append(ex);
    main.append(p);
   }
@@ -15247,7 +15249,9 @@ function cheerPickComment(streak){
  const startKey=kOf(dnum(todayKey())-(s-1));
  if(c.streakStart!==startKey){c.streakStart=startKey;c.usedComments=[]}
  const pool=cheerPoolFor(s);
- const all=pool.lines.map((t,i)=>({id:pool.id+'-'+i,text:t}));
+ // v262 (Q-099): '첫 날' 문구는 진짜 첫 연습일 때만 — 다시 시작한 사람(총 연습일 ≥2 · 연속 1일)에겐 복귀 문구로 바꾼다
+ const restarting=pool.id==='s1'&&streakInfo().total>=2;
+ const all=pool.lines.map((t,i)=>({id:pool.id+'-'+i,text:(restarting&&/첫 날/.test(t))?'다시 시작한 거, 그게 제일 어려워.':t}));
  let cand=all.filter(x=>!c.usedComments.includes(x.id));
  if(!cand.length){c.usedComments=c.usedComments.filter(id=>!id.startsWith(pool.id+'-'));cand=all.slice()}
  const pick=cand[Math.floor(Math.random()*cand.length)];
@@ -21340,6 +21344,20 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
  #cheerDlg .ch-btn-primary{height:50px}
  #cheerDlg .ch-btn-ghost{height:44px}
 }
+</style>
+<style id="v262">
+/* v262 (Q-102): 마이 > 수집 도감 빈 상태 문구 — 블록 당근 아이콘(26px)이 문장을 3줄로 깨던 것 → 인라인 14px, '때마다' 어절 유지 */
+#vMy .bkempty .hvcarrot{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin:0 1px}
+#vMy .dexhelp{word-break:keep-all}
+
+/* v262 (Q-097): WARM UP 캡션(#tCap)이 '내 키워드' 카드(#sAbove)에 가리지 않게 — 화면 높이에 맞춰 토끼 슬롯(--rh/--rw)을 줄인다.
+   390×844(기본)는 기존 값 그대로: --slot-rh 345(표현 배지 300) → min() 결과 345/300. 낮은 화면(≤700px)·좁은 화면(≤360px)에서만 더 줄어든다.
+   예약 상수 = 하단 버튼·키워드 카드·캡션 높이 + 표현 배지 최대 2줄(53.7px)을 뺀 값. */
+#session{--tfig-reserve:541px;--tfig-reserve-tgt:596px;--slot-rh-tgt:300px}
+@media (max-width:360px){#session{--tfig-reserve:490px;--tfig-reserve-tgt:545px;--slot-rh-tgt:246px}}
+@media (max-height:700px){#session{--tfig-reserve:464px;--tfig-reserve-tgt:519px;--slot-rh-tgt:200px}}
+#session .tfig{--rh:min(var(--slot-rh),calc((100dvh - var(--tfig-reserve))/.879));--rw:calc(var(--rh)*.609)}
+#session:has(.tgt:not([hidden])) .tfig{--rh:min(var(--slot-rh-tgt),calc((100dvh - var(--tfig-reserve-tgt))/.879));--rw:calc(var(--rh)*.609)}
 </style>
 </body>
 </html>
