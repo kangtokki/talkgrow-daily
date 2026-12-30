@@ -1727,7 +1727,7 @@ body{padding-bottom:80px}
 <dialog class="vdlg cfmdlg" id="freeLimitDlg" aria-labelledby="freeLimitT">
  <div class="vdh"><b id="freeLimitT">이번 주 무료 1회를 다 썼어!</b></div>
  <p class="rrbody" id="freeLimitBody">자유 주제는 매주 1번 무료로 말할 수 있어.<br><b>PRO(월 1,990원)</b>에서 무제한으로 말할 수 있어.<br><span class="fllater">결제는 곧 열려</span></p>
- <div class="rvbtns"><button class="btn ghost" id="freeLimitClose" type="button">닫기</button><button class="btn pri" id="freeLimitGo" type="button">오늘 질문으로 말하기</button></div>
+ <div class="rvbtns"><button class="btn ghost" id="freeLimitClose" type="button">닫기</button><button class="btn pri" id="freeLimitGo" type="button">Today's Topic 말하기</button></div>
 </dialog>
 <!-- v222: 시리얼로그 무료 하루 3장 한도 — PRO 안내 모달 -->
 <dialog class="vdlg cfmdlg" id="srLimitDlg" aria-labelledby="srLimitT">
@@ -4284,7 +4284,7 @@ function liveNotifs(){
  }
  // 2) 같은 질문 멤버 답변
  let ansN=0;try{ansN=sameQuestionData(currentQuestion()).list.length}catch(e){}
- if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 오늘 질문에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
+ if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 Today's Topic에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
  // 3) 오늘 스터디 현황
  if(q.total>0){
   const left=q.total-q.done.length;
@@ -5719,7 +5719,7 @@ function dayDetail(el,k,nav,home){
   pv.setAttribute('aria-label','전날');nx.setAttribute('aria-label','다음 날');nx.disabled=k>=tk;pv.onclick=()=>pickDay(kOf(dnum(k)-1));nx.onclick=()=>pickDay(kOf(dnum(k)+1));n.append(pv,nx);h.append(n)}
  if(home){h.firstChild.remove();if(h.childNodes.length)el.append(h)}else el.append(h);
  if(!ss.length){const preK=k<userStartDay(),r=mk('div','rest');r.innerHTML=rabbitView({level:stageOf(e.xp),mood:(k===tk||preK)?null:'sleepy',still:true});
-  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어'));const b=mk('button','btn pri','오늘 질문 말하기');b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
+  if(k===tk){r.append(mk('span',null,'오늘은 아직 말하지 않았어'));const b=mk('button','btn pri',"Today's Topic 말하기");b.onclick=()=>{go('home');requestAnimationFrame(()=>$('#ask').scrollIntoView({behavior:smooth(),block:'start'}))};r.append(b)}
   else if(preK){r.append(mk('span',null,'이날은 아직 TalkyGrow를 시작하기 전이야'))}
   else if(st.shop.shieldDays.includes(k)){const sp=mk('span');sp.innerHTML=TGI('shield');sp.append(' 이날은 쉬었지만 방패로 연속을 지켰어');r.append(sp)}
   else r.append(mk('span',null,'이날은 쉬었어'));
@@ -5974,7 +5974,7 @@ function renderGardenDay(){
  const h=mk('div','gdayh');h.append(mk('b',null,recDateLabel(gsel)));
  if(gs.length){const total=gs.reduce((a,g)=>a+g.attempts.length,0);h.append(mk('small',null,total>gs.length?`주제 ${gs.length}개 · ${total}회 기록`:`기록 ${total}개`))}
  box.append(h);
- if(!gs.length){box.append(mk('p','gnote',gsel===todayKey()?'오늘은 아직 기록이 없어. 오늘 질문에 1분만 말해 보면 여기에 모여.':'이날은 기록이 없어.'));return}
+ if(!gs.length){box.append(mk('p','gnote',gsel===todayKey()?"오늘은 아직 기록이 없어. Today's Topic에 1분만 말해 보면 여기에 모여.":'이날은 기록이 없어.'));return}
  const list=mk('div','glist');gs.forEach(g=>list.append(gardenRow(g,true)));box.append(list);
 }
 function renderGardenList(){
@@ -5983,7 +5983,7 @@ function renderGardenList(){
  if(!all.length){
   const e=mk('div','gempty');
   e.append(mk('b',null,'아직 기록이 없어'),mk('p',null,'오늘 1분만 말해 보면 날짜별 질문과 답이 여기에 쌓여.'));
-  const gob=mk('button','gempty-go','오늘 질문으로 말하기');gob.type='button';gob.onclick=()=>go('home');e.append(gob);
+  const gob=mk('button','gempty-go',"Today's Topic 말하기");gob.type='button';gob.onclick=()=>go('home');e.append(gob);
   box.append(e);return;
  }
  const byDate=new Map();
