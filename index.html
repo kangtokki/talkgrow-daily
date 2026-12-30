@@ -3563,7 +3563,7 @@ function migrate03(){
   if(it.price){n++;m+=it.price;st.shop.owned=st.shop.owned.filter(x=>x!==id)}}
  if(st.shop.owned.includes('hand-goldmic')&&!st.shop.owned.includes('cos-astronaut'))st.shop.owned.push('cos-astronaut');
  for(const sl in st.shop.equipped){const it=all.find(x=>x.id===st.shop.equipped[sl]);if(it&&it.retired)st.shop.equipped[sl]=null}
- if(m){st.wallet.bonus.push({date:todayKey(),amount:m,reason:'아이템 교체 환불'});migrateMsg=`예전 옷 ${n}개를 당근 ${m}개로 돌려드렸어요`}
+ if(m){st.wallet.bonus.push({date:todayKey(),amount:m,reason:'아이템 교체 환불'});migrateMsg=`예전 옷 ${n}개를 당근 ${m}개로 돌려줬어`}
  st.migrated03=true;saveSt()}
 migrate03();
 // 수정 요청 04 2.5: 통째로 산 코스튬은 그 세트의 모자·옷·소품 단품을 모두 가진 것으로 옮긴다 (한 번만). 입고 있던 코스튬은 세 단품을 입은 상태로
@@ -3576,7 +3576,7 @@ function migrate04(){
 migrate04();
 // 수정 요청 04 6.2: 입고 있던 이모지 모자·목도리 등은 그림이 나올 때까지 안 보인다. 한 번만 알린다 (산 것은 그대로, 그림이 생기면 다시 보인다)
 if(!st.wearSoonNoted){const off=WEAR_SLOTS.map(sl=>itemOf(st.shop.equipped[sl])).filter(x=>x&&!x.retired&&!wearReady(x));
- if(off.length)migrateMsg=(migrateMsg?migrateMsg+' · ':'')+`${off.map(x=>x.emoji+' '+x.name).join(', ')}는 곧 새 그림으로 돌아와요`;st.wearSoonNoted=true;saveSt()}
+ if(off.length)migrateMsg=(migrateMsg?migrateMsg+' · ':'')+`${off.map(x=>x.emoji+' '+x.name).join(', ')}는 곧 새 그림으로 돌아와`;st.wearSoonNoted=true;saveSt()}
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open(DEBUG?'tgdaily-debug':'tgdaily',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
  const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('sessions',mode);const q=fn(t.objectStore('sessions'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
  return{put:v=>run('readwrite',s=>s.put(v)),del:id=>run('readwrite',s=>s.delete(id)),all:()=>run('readonly',s=>s.getAll())}})();
@@ -3827,7 +3827,7 @@ function guardStreak(){
  if(gap<=st.shop.shields){
   for(let i=1;i<=gap;i++)st.shop.shieldDays.push(kOf(L+i));
   st.shop.shields-=gap;saveSt();
-  setTimeout(()=>toast(`방패 ${gap}개로 ${run+gap}일 연속을 지켰어요`),300);return}
+  setTimeout(()=>toast(`방패 ${gap}개로 ${run+gap}일 연속을 지켰어`),300);return}
 }
 function buyShield(){
  if(st.shop.shields>=SHIELD_MAX||!spend(SHIELD_PRICE,'연속 방패 구매'))return;
@@ -3877,7 +3877,7 @@ function renderDex(){
  const sm=mk('div','dsum');sm.append(mk('b',null,`수집 ${have} / ${CARDS.length}`),mkH('span',null,st.claimed.sets.length?'칭호 · '+st.claimed.sets.map(t=>CSETS[t]+' 마스터').join(', '):`테마 세트를 모으면 ${TGI('carrot')} +${SET_BONUS}과 칭호`));top.append(sm);
  const act=mk('div','dact');
  if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()};act.append(b)}
- if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어요`);renderDex();renderChips()};act.append(b)}
+ if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어`);renderDex();renderChips()};act.append(b)}
  if(act.childNodes.length)top.append(act);
  if(dexNew.length){const w=mk('div','dnew');w.append(mk('h3',null,'방금 받은 카드'));const g=mk('div','xgrid');dexNew.forEach(c=>g.append(cardEl(c,'NEW')));w.append(g);top.append(w)}
  const sets=$('#dexSets');sets.textContent='';
@@ -3913,7 +3913,7 @@ function openShop(t){t=t==='deco'?'costume':t;if(t)shopTab=t;go('shop')}
 function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;logCarrot(-n,label);saveSt();toast(`${label} · 당근 -${n}`);renderChips();return true}
 function wear(it,on){if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
 function buyItem(it){if(owns(it)||!spend(it.price,'아이템 구매 · '+it.name))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
-function tryItem(it){if(!wearReady(it)){toast('새 종이공예 그림을 준비 중이에요');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
+function tryItem(it){if(!wearReady(it)){toast('새 종이공예 그림을 준비 중이야');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
 // 아이템 상태: [버튼 글자, 누르면 할 일, 카드 상태, 버튼 아래 한 줄 캡션]
 function itemAct(it,lv,wallet){
  if(!wearReady(it))return[owns(it)?'곧 새 그림':'준비 중',null,'soon'];
@@ -3964,7 +3964,7 @@ function renderShop(){
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mkH('button','iact',x.done?'보유 중':e.wallet<x.price?`당근 ${x.price-e.wallet}개 더 필요`:`사기 ${TGI('carrot')} ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{const lb=x.id&&x.id.indexOf('pack:')===0?'질문팩 구매 · '+x.name:x.id==='hint'?'힌트 구매':x.id==='reroll'?'다른 질문권 구매':x.id==='cardpack'?'표현 카드팩 구매':x.name;if(!spend(x.price,lb))return;
-    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('기록 탭의 카드 도감에서 열어 보세요')}else st.shop.packs.push(x.id.slice(5));
+    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('기록 탭의 카드 도감에서 열어 봐')}else st.shop.packs.push(x.id.slice(5));
     saveSt();renderShop()};
    r.append(t,b);if(e.wallet<x.price&&!x.done)r.append(mkH('p','shortcap',`${TGI('carrot')} ${x.price-e.wallet}개 더 모으면 살 수 있어`));box.append(r)});
   return}
@@ -4217,9 +4217,9 @@ function useBanner(id){
  const e=econ();
  if(!st.banner.owned.includes(id)){
   if(!b.price){st.banner.owned.push(id);st.banner.on=id;saveSt()}
-  else if(e.wallet<b.price){toast('당근 '+(b.price-e.wallet)+'개 더 모으면 열 수 있어요');return}
+  else if(e.wallet<b.price){toast('당근 '+(b.price-e.wallet)+'개 더 모으면 열 수 있어');return}
   else{st.wallet.spent+=b.price;logCarrot(-b.price,'배너 구매 · '+b.name);st.banner.owned.push(id);st.banner.on=id;addNote(b.name+' 배너를 열었어 · 당근 -'+b.price);saveSt();toast(b.name+' 배너를 열었어!')}
- }else{st.banner.on=id;saveSt();toast('배너를 바꿨어요 · '+b.name)}
+ }else{st.banner.on=id;saveSt();toast('배너를 바꿨어 · '+b.name)}
  renderHomeBanner();renderChips();renderMy();if(memId)renderMember();
 }
 function renderCarrotBd(){
@@ -4996,10 +4996,10 @@ function socVoice(g){
  return want[0]||ok[0]||null;
 }
 function sayTxt(text,g,done){
- if(!text||!text.trim()){toast('읽을 내용이 없어요');done&&done();return}
+ if(!text||!text.trim()){toast('읽을 내용이 없어');done&&done();return}
  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';const v=socVoice(g);if(v)u.voice=v;u.rate=1;u.pitch=g==='m'?.92:1.04;
   u.onend=()=>done&&done();u.onerror=()=>done&&done();speechSynthesis.cancel();speechSynthesis.speak(u)}
- catch(e){toast('이 기기에서는 음성을 재생할 수 없어요');done&&done()}
+ catch(e){toast('이 기기에서는 음성을 재생할 수 없어');done&&done()}
 }
 const socGender=x=>x.mine?st.voice:((x.m&&x.m.g)||(['jun','tei'].includes(x.m.id)?'m':'f'));
 function playerEl(x){
@@ -5114,10 +5114,10 @@ function renderMember(){
  if(!d.me){const acts=mk('div','memacts');
   if(!d.done){const nd=socNudged(d.id);const nb=mk('button','memfollow nudgeb'+(nd?' on':''));nb.innerHTML=TGI(nd?'check':'poke');nb.append(document.createTextNode(nd?' 찌름':' 콕 찌르기'));
    nb.type='button';nb.setAttribute('aria-label',d.name+'에게 영어 1분 말하기 콕 찌르기');
-   nb.onclick=()=>{const v=!socNudged(d.id);setNudge(d.id,v);renderMember();renderCheckin();renderHomeChk();toast(v?d.name+'에게 영어 1분 말하기 콕 찌르기를 보냈어요!':d.name+'에게 콕 찌르기를 취소했어요')};
+   nb.onclick=()=>{const v=!socNudged(d.id);setNudge(d.id,v);renderMember();renderCheckin();renderHomeChk();toast(v?d.name+'에게 영어 1분 말하기 콕 찌르기를 보냈어!':d.name+'에게 콕 찌르기를 취소했어')};
    acts.append(nb)}
   const f=mk('button','memfollow'+(isFollowed(d.id)?' on':''),isFollowed(d.id)?'✓ 친구':'+ 팔로우');
-  f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+josaGwaWa(d.name)+' 친구가 됐어요':d.name+' 팔로우를 그만뒀어요')};
+  f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+josaGwaWa(d.name)+' 친구가 됐어':d.name+' 팔로우를 그만뒀어')};
   acts.append(f);h.append(acts)}
  b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));
  b.append(h);
@@ -5200,7 +5200,7 @@ function renderFriendPill(){const t=$('#fpillTxt');if(!t)return;const q=questSta
  const dot=$('#fpillDot');if(dot)dot.hidden=!!(me&&(me.done||me.rest));}
 $('#mottoForm').onsubmit=ev=>{ev.preventDefault();const v=($('#mottoIn').value||'').replace(/\s+/g,' ').trim().slice(0,48);
  st.profile.motto=v;saveSt();renderHomeBanner();renderHome();if(memId)renderMember();renderBannerSec();
- toast(v?'영어 좌우명을 저장했어요':'좌우명을 비웠어요')};
+ toast(v?'영어 좌우명을 저장했어':'좌우명을 비웠어')};
 document.querySelectorAll('.feedtabs button').forEach(b=>b.onclick=()=>{if(feedTab===b.dataset.fd&&!feedQ)return;if(b.dataset.fd==='sr')st.ui.srPeek=false;feedTab=b.dataset.fd;feedQ=null;renderFeed();window.scrollTo({top:0,behavior:'auto'})});
 document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(st.ui&&st.ui.folds&&st.ui.folds[k]===false)d.open=false;d.addEventListener('toggle',()=>{st.ui=st.ui||{};st.ui.folds=Object.assign({},st.ui.folds,{[k]:d.open});saveSt()})});
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
@@ -5251,8 +5251,8 @@ function renderMy(){
 function appBadge(k){if(!('setAppBadge' in navigator))return;try{const t=(st.notify.time||'20:30').split(':').map(Number),n=new Date(),late=n.getHours()*60+n.getMinutes()>=t[0]*60+t[1];
  if(st.notify.on&&!k.doneToday&&late)navigator.setAppBadge(1).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}catch(e){}}
 $('#nfOn').onchange=async e=>{const on=e.target.checked;
- if(on&&'Notification' in window&&Notification.permission!=='granted'){let r='denied';try{r=await Notification.requestPermission()}catch(x){}if(r!=='granted'){e.target.checked=false;toast('브라우저 설정에서 알림을 허용해야 켤 수 있어요');return}}
- st.notify.on=on;saveSt();$('#nfTimeRow').hidden=!on;appBadge(streakInfo());toast(on?'알림을 켰어요':'알림을 껐어요')};
+ if(on&&'Notification' in window&&Notification.permission!=='granted'){let r='denied';try{r=await Notification.requestPermission()}catch(x){}if(r!=='granted'){e.target.checked=false;toast('브라우저 설정에서 알림을 허용해야 켤 수 있어');return}}
+ st.notify.on=on;saveSt();$('#nfTimeRow').hidden=!on;appBadge(streakInfo());toast(on?'알림을 켰어':'알림을 껐어')};
 $('#nfTime').onchange=e=>{st.notify.time=e.target.value||'20:30';saveSt();appBadge(streakInfo())};
 // v222: 마이 > 설정 > 준비 시간 알약 (0 · 10 · 30 · 45초, 기본 10초 · st.ui.prepSec)
 function syncPrepSec(){const v=prepSec();document.querySelectorAll('#prepSec button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sec===v)))}
@@ -5272,7 +5272,7 @@ function makeZip(files){ // files: [{name, data:Uint8Array}]
 function readZip(buf){ // 이 앱이 만든 zip(압축 없음)만 읽는다
  const v=new DataView(buf),dec=new TextDecoder(),out={};let i=0;
  while(i+30<=buf.byteLength&&v.getUint32(i,true)===0x04034b50){const m=v.getUint16(i+8,true),sz=v.getUint32(i+18,true),nl=v.getUint16(i+26,true),xl=v.getUint16(i+28,true);
-  if(m!==0)throw new Error('압축된 zip은 읽을 수 없어요');const name=dec.decode(new Uint8Array(buf,i+30,nl)),st0=i+30+nl+xl;out[name]=new Uint8Array(buf.slice(st0,st0+sz));i=st0+sz}
+  if(m!==0)throw new Error('압축된 zip은 읽을 수 없어');const name=dec.decode(new Uint8Array(buf,i+30,nl)),st0=i+30+nl+xl;out[name]=new Uint8Array(buf.slice(st0,st0+sz));i=st0+sz}
  return out}
 const extOf=mime=>/mp4|m4a|aac/.test(mime||'')?'m4a':/ogg/.test(mime||'')?'ogg':/jpe?g/.test(mime||'')?'jpg':/png/.test(mime||'')?'png':/webp/.test(mime||'')?'webp':'webm';
 async function exportBackup(){
@@ -5286,16 +5286,16 @@ async function exportBackup(){
  const z=makeZip(files),name=`talkygrow-backup-${todayKey()}.zip`,file=new File([z],name,{type:'application/zip'});
  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- toast(`백업 파일을 저장했어요 · 기록 ${meta.length}개`)}
+ toast(`백업 파일을 저장했어 · 기록 ${meta.length}개`)}
 async function importBackup(f){
- try{const z=readZip(await f.arrayBuffer()),dj=z['data.json'];if(!dj)throw new Error('TalkyGrow 백업 파일이 아니에요');
-  const data=JSON.parse(new TextDecoder().decode(dj));if(data.app!=='TalkyGrow Daily'||!data.state)throw new Error('TalkyGrow 백업 파일이 아니에요');
+ try{const z=readZip(await f.arrayBuffer()),dj=z['data.json'];if(!dj)throw new Error('TalkyGrow 백업 파일이 아니야');
+  const data=JSON.parse(new TextDecoder().decode(dj));if(data.app!=='TalkyGrow Daily'||!data.state)throw new Error('TalkyGrow 백업 파일이 아니야');
   if(!confirm(`백업(${(data.sessions||[]).length}개 기록)을 가져올까요?\n기록은 지금 기록에 합쳐지고, 토끼·당근·설정은 백업 파일 내용으로 바뀌어요.`))return;
   for(const m of data.sessions||[]){const x={...m,takes:(m.takes||[]).map(t=>({...t,blob:t.blob&&z[t.blob]?new Blob([z[t.blob]],{type:t.mime||'audio/webm'}):null}))};
    if(m.photo&&z[m.photo])x.photo=new Blob([z[m.photo]],{type:m.photoType||'image/webp'});else delete x.photo;delete x.photoType;await idb.put(x)}
-  localStorage.setItem(LS,JSON.stringify(data.state));toast('가져왔어요. 다시 여는 중…');setTimeout(()=>location.reload(),700)}
- catch(e){toast(e.message||'백업 파일을 읽지 못했어요',4000)}}
-$('#bkOut').onclick=()=>exportBackup().catch(()=>toast('내보내지 못했어요'));
+  localStorage.setItem(LS,JSON.stringify(data.state));toast('가져왔어. 다시 여는 중…');setTimeout(()=>location.reload(),700)}
+ catch(e){toast(e.message||'백업 파일을 읽지 못했어',4000)}}
+$('#bkOut').onclick=()=>exportBackup().catch(()=>toast('내보내지 못했어'));
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importBackup(f)};
 addEventListener('hashchange',route);
@@ -6109,31 +6109,86 @@ function tgConfirm(o){
   try{if(d.focus)d.focus()}catch(e){} // v225: 닫기 버튼 자동 포커스로 생기던 연두 포커스 링 제거
  });
 }
+// ================= v266 (Q-108): 기록 삭제 영향 미리보기 + 5초 [되돌리기] =================
+function statSnap(){const e=econ(),k=streakInfo();return{cur:k.cur,best:k.best,wallet:e.wallet}}
+// 기록을 지우면 연속·최고 연속·보유 당근이 어떻게 바뀌는지 계산만 해 본다(저장 안 함 · renderHome의 guardStreak 방패 자동 사용도 미리 반영)
+function delPreview(mut){
+ const oS=sessions,sh0=st.shop.shields,days0=st.shop.shieldDays,b=statSnap();
+ try{
+  sessions=mut(oS.slice());
+  const e0=econ(),t=dnum(todayKey()),has=n=>!!e0.rec[kOf(n)]||e0.shield.has(kOf(n));
+  if(!has(t-1)){
+   const past=[...Object.keys(e0.rec),...e0.shield].map(dnum).filter(n=>n<t);
+   if(past.length){const L=Math.max(...past),gap=t-1-L,run=e0.runAt[kOf(L)]||0;
+    if(gap>=1&&run>=1&&gap<=sh0){const add=[];for(let i=1;i<=gap;i++)add.push(kOf(L+i));st.shop.shieldDays=days0.concat(add);st.shop.shields=sh0-gap}}
+  }
+  return{before:b,after:statSnap()}
+ }catch(err){return{before:b,after:b}}
+ finally{sessions=oS;st.shop.shields=sh0;st.shop.shieldDays=days0}
+}
+// 확인 창에 넣을 한 줄 — 숫자가 바뀌면 그 변화를, 안 바뀌면 같은 날 다른 기록이 남을 때만 '그대로야'
+function delImpactLine(p,remains){
+ const a=p.before,b=p.after,out=[];
+ if(b.cur!==a.cur)out.push(`연속 ${a.cur}일 → ${b.cur}일`);
+ if(b.wallet!==a.wallet)out.push(b.wallet<a.wallet?`당근 🥕 ${a.wallet-b.wallet} 줄어`:`당근 🥕 ${b.wallet-a.wallet} 늘어`);
+ const main=out.length?out.join(' · '):''; // 주 줄: 연속·당근 (360에서도 한 줄)
+ const best=b.best!==a.best?`최고 연속 ${a.best}일 → ${b.best}일`:''; // 최고 연속은 바뀔 때만 둘째 줄
+ if(main&&best)return main+'\n'+best;
+ if(main)return main;
+ if(best)return best;
+ return remains?'연속·당근은 그대로야':'';
+}
+// 5초 동안 [되돌리기]가 달린 토스트 — 누르면 지운 기록(녹음 Blob 포함)을 기기(IDB)·화면에 되돌리고 숫자도 원래대로
+// (방패로 연속을 지킨 날을 지우면 guardStreak가 300ms 뒤 안내 토스트를 띄우므로, 그 뒤에 [되돌리기]가 뜨도록 딜레이)
+function delToast(msg,undo,delay){const show=()=>toast(msg,5000,{label:'되돌리기',fn:undo});if(delay)setTimeout(show,delay);else show()}
+// 되돌리기 전에 방어막(연속 방패) 상태도 기억해 둔다 — 지우는 순간 guardStreak가 방패를 쓰면 되돌릴 때도 함께 복구
+const shopSnap=()=>({shields:st.shop.shields,days:(st.shop.shieldDays||[]).slice()});
+function shopRestore(sp){if(!sp)return;st.shop.shields=sp.shields;st.shop.shieldDays=sp.days.slice();saveSt()}
 function delSession(s){
- const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(other?'':'\n그날 연습 기록(당근, 연속 일수)에서도 빠져.'),ok:'삭제',danger:true}).then(ok=>{
+ const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date),sp0=shopSnap();
+ const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
+ tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();toast('기록을 삭제했어');
+  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();
+  delToast('기록을 삭제했어',()=>{
+   shopRestore(sp0);
+   if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];
+   idb.put(s).catch(()=>toast('되돌리지 못했어'));
+   if(s.kind==='seereal')loadPlan(true);
+   renderHome();if(tab==='feed')renderFeed();
+   toast('기록을 되돌렸어');
+  },st.shop.shields<sp0.shields?420:0);
  });
 }
 // v140: 날짜 상세 · 오늘 답변의 시도(1차/2차…) 하나 삭제 — 남은 시도는 자동으로 다시 번호가 붙는다
 function delAttempt(s,ti,key,label){
- const n=(s.takes||[]).length,lastOther=!sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'시도 삭제',msg:`${label||(ti+1)+'차 시도'}를 삭제할까?\n녹음과 받아쓰기, 교정이 지워져.`+(n<=1&&lastOther?'\n그날 기록이 없어지면 연속·당근도 함께 빠져.':''),ok:'삭제',danger:true}).then(ok=>{
+ const n=(s.takes||[]).length,lastOther=!sessions.some(x=>x.id!==s.id&&x.date===s.date),whole=n<=1,tk=(s.takes||[])[ti],sp0=shopSnap();
+ const sim=list=>whole?list.filter(x=>x.id!==s.id):list.map(x=>x.id===s.id?{...x,takes:x.takes.filter((_,i)=>i!==ti)}:x);
+ const imp=delImpactLine(delPreview(sim),whole?lastOther:true);
+ tgConfirm({title:'시도 삭제',msg:`${label||(ti+1)+'차 시도'}를 삭제할까?\n녹음과 받아쓰기, 교정이 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
+  const prevPick=key?dqPick[key]:undefined;
   if(n>1){s.takes.splice(ti,1);persist(s)}
   else{sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'))}
   if(key)delete dqPick[key];
   if(s.date===todayKey())againOpen=false;
   if(ds===s&&!$('#done').hidden)closeDone();
   renderHome();if(tab==='feed')renderFeed();
-  toast('시도를 삭제했어');
+  delToast('시도를 삭제했어',()=>{
+   shopRestore(sp0);
+   if(whole){if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];idb.put(s).catch(()=>toast('되돌리지 못했어'))}
+   else{if(tk&&!s.takes.includes(tk))s.takes.splice(Math.min(ti,s.takes.length),0,tk);persist(s)}
+   if(key&&prevPick!==undefined)dqPick[key]=prevPick;
+   renderHome();if(tab==='feed')renderFeed();
+   toast(whole?'기록을 되돌렸어':'시도를 되돌렸어');
+  },st.shop.shields<sp0.shields?420:0);
  });
 }
 // v140: 내가 올린 SeeReal 삭제 (날짜 상세 · 피드 · 내 SeeReal 뷰어)
 function delSeereal(s){
- const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date);
- tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(other?'':'\n그날 다른 기록이 없으면 연속·당근도 함께 빠져.'),ok:'삭제',danger:true}).then(ok=>{
+ const d=new Date(s.ts),other=sessions.some(x=>x.id!==s.id&&x.date===s.date),sp0=shopSnap();
+ const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
+ tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));
   const u=photoUrls.get(s.id);if(u){URL.revokeObjectURL(u);photoUrls.delete(s.id)}
@@ -6141,7 +6196,14 @@ function delSeereal(s){
   closeSrView();
   renderHome();if(tab==='feed')renderFeed();
   loadPlan(true); // v224: 오늘 시리얼로그를 지우면 그날 남은 장수 자리가 바로 복구되고, 서버 사용량도 조용히 새로고침한다
-  toast('SeeReal을 삭제했어');
+  delToast('SeeReal을 삭제했어',()=>{
+   shopRestore(sp0);
+   if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];
+   idb.put(s).catch(()=>toast('되돌리지 못했어'));
+   renderHome();if(tab==='feed')renderFeed();
+   loadPlan(true);
+   toast('SeeReal을 되돌렸어');
+  },st.shop.shields<sp0.shields?420:0);
  });
 }
 
@@ -6201,7 +6263,7 @@ function sayUS(text,voice,btn){
  saySys(text,voice)}
 // 피드·SeeReal·주간 리포트 읽어주기: social MP3 → 기기 목소리 (v81)
 function socSay(text,g,done){
- if(!text||!text.trim()){toast('읽을 내용이 없어요');done&&done();return}
+ if(!text||!text.trim()){toast('읽을 내용이 없어');done&&done();return}
  const h=vhash(text);
  if(SVIDX[h]){
   const t=++sayTok;
@@ -6225,7 +6287,7 @@ function kokLoad(){if(kok.p)return kok.p;kok.state='loading';kok.pct=0;renderKok
 async function kokSay(text,btn){const t=sayTok;btn&&btn.classList.add('busy');
  try{const tts=await kokLoad();if(t!==sayTok)return;const a=await tts.generate(text,{voice:KVOICE[st.voice==='m'?'m':'f']});if(t!==sayTok)return;
   playUrl(URL.createObjectURL(a.toBlob()),()=>saySys(text))}
- catch(e){if(t===sayTok){saySys(text);toast('자연스러운 목소리를 쓰지 못해서 기기 목소리로 읽어요')}}
+ catch(e){if(t===sayTok){saySys(text);toast('자연스러운 목소리를 쓰지 못해서 기기 목소리로 읽어')}}
  finally{btn&&btn.classList.remove('busy')}}
 function renderKok(){const b=$('#kokGet'),m=$('#kokMsg');if(!b)return;
  b.disabled=kok.state==='loading'||kok.state==='ready';
@@ -6233,9 +6295,9 @@ function renderKok(){const b=$('#kokGet'),m=$('#kokMsg');if(!b)return;
  if(kok.state==='fail')m.textContent='받지 못했어요. 와이파이에서 다시 해 보세요. 그동안은 기기 목소리로 읽어요.'}
 function saySys(text,voice){try{speechSynthesis.cancel();const r=voice?{v:voice,found:true,pitch:1}:voiceFor(st.voice);
  if(!voice&&!r.found&&voices.length){
-  if(st.voice==='m'){if(!st.lowVoiceNoted){st.lowVoiceNoted=true;saveSt();toast('이 기기에는 남자 목소리가 없어서 낮은 목소리로 읽어요. 설정에서 남자 목소리를 내려받으면 더 자연스러워요',5000)}}
-  else toast('이 기기에 여자 목소리가 없어서 다른 목소리로 읽어요')}
- const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(r.v)u.voice=r.v;u.rate=1;u.pitch=r.pitch;speechSynthesis.speak(u)}catch(e){toast('음성을 재생할 수 없어요')}}
+  if(st.voice==='m'){if(!st.lowVoiceNoted){st.lowVoiceNoted=true;saveSt();toast('이 기기에는 남자 목소리가 없어서 낮은 목소리로 읽어. 설정에서 남자 목소리를 내려받으면 더 자연스러워',5000)}}
+  else toast('이 기기에 여자 목소리가 없어서 다른 목소리로 읽어')}
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(r.v)u.voice=r.v;u.rate=1;u.pitch=r.pitch;speechSynthesis.speak(u)}catch(e){toast('음성을 재생할 수 없어')}}
 function renderVoice(){document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.voice)));
  const el=$('#vname');if(!el)return;const {v,found,q,picked}=voiceFor(st.voice);el.textContent='';
  const rec=Object.keys(VIDX).length,sx=st.voice==='m'?'남자':'여자',src=$('#vsrc');
@@ -6256,7 +6318,7 @@ function openVoicePicker(){loadVoices();const d=$('#vdlg'),box=$('#vlist');box.t
  list.forEach(v=>row(v,v.name.replace(/\s*\(.*\)\s*$/,''),sexOf(v)));
  const h=$('#vhow2');h.textContent='';$('.vhow').querySelectorAll('li').forEach(li=>h.append(li.cloneNode(true)));
  renderVoice();renderKok();if(d.showModal)d.showModal();else d.setAttribute('open','')}
-$('#kokGet').onclick=()=>kokLoad().then(()=>{toast('자연스러운 목소리를 받았어요');sayUS("Hi! I'll read your questions.")}).catch(()=>{});
+$('#kokGet').onclick=()=>kokLoad().then(()=>{toast('자연스러운 목소리를 받았어');sayUS("Hi! I'll read your questions.")}).catch(()=>{});
 $('#vtest').onclick=e=>sayUS("Hi! I'll read your questions.",undefined,e.currentTarget);
 $('#vname').addEventListener('click',e=>{if(Object.keys(VIDX).length){e.preventDefault();openVoicePicker()}});
 $('#micHelp2').onclick=()=>{$('#vdlg').close();openMicGuide(false)};
@@ -6284,7 +6346,7 @@ async function getMic(){clearTimeout(micT);
 function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}showMic()}
 addEventListener('pagehide',releaseMic);
 document.addEventListener('visibilitychange',()=>{clearTimeout(micT);if(document.hidden&&phase==='idle')micT=setTimeout(releaseMic,60*1000)});
-$('#micOn').onclick=()=>{if(phase!=='idle')return;releaseMic();toast('마이크를 껐어요. 다음 녹음 때 다시 켜요')};
+$('#micOn').onclick=()=>{if(phase!=='idle')return;releaseMic();toast('마이크를 껐어. 다음 녹음 때 다시 켤게')};
 // 첫 녹음 전 브라우저별 안내 (한 번만, st.micGuideSeen). 이미 허용된 브라우저면 띄우지 않는다
 const BROWSER=(()=>{const u=navigator.userAgent,ios=/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
  return ios?'ios':/Firefox|FxiOS/.test(u)?'firefox':/Safari/.test(u)&&!/Chrome|Chromium|Edg|OPR|CriOS/.test(u)?'safari':'chrome'})();
@@ -6373,7 +6435,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same&&!kind&&pmode!=='p'&&isFreeTalk()&&freeLeft()<=0){openFreeLimit();return}
  const tg0=srTarget||todayMissionExpr(); srTarget=null; // v240: 직접 고른 표현이 없으면 당근밭에 심은 표현으로 오늘 써 볼 표현 미션 (한 번만 쓰고 비운다)
  if(!same&&!kind&&pmode==='p'&&!pj){$('#pjFile').click();return}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
  catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}
@@ -7055,7 +7117,7 @@ $('#revPlay').onclick=async()=>{
  warmPlayAC();
  if(!playerPaused(revAudio)){pausePlayer(revAudio);setRevIcon(false);return}
  const st=await startPlayer(revAudio);
- if(st==='failed')toast('재생할 수 없어요');
+ if(st==='failed')toast('재생할 수 없어');
 };
 waveSeek($('#revBar'),revAudio,()=>{const p=revTk&&revTk._pending;const d=playerDur(revAudio);return d>0?d:(p?p.secs:0)},(r,d)=>{$('#revCur').textContent=fmt(r*d)});
 revSpeedCtl=initSpeedStepper($('#revSpeed'),rate=>{revRate=rate;setPlayerRate(revAudio,rate)});
@@ -7472,7 +7534,7 @@ $('#play').onclick=async()=>{
  warmPlayAC();
  if(!playerPaused(audio)){pausePlayer(audio);setIcon(false);return}
  const st=await startPlayer(audio);
- if(st==='failed')toast('재생할 수 없어요');
+ if(st==='failed')toast('재생할 수 없어');
 };
 waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];const d=playerDur(audio);return d>0?d:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
 let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=flatText($('#tx').value);persist(ds)},600)};
@@ -7493,7 +7555,7 @@ ${ds.kind==='photo'?`시리얼로그 사진: 오늘 찍은 사진에 대해 말�
 6. 다음 재도전 미션 1개
 
 특히 끝나지 않은 문장, 주어나 동사가 빠진 문장을 빠짐없이 찾아서, 원문 → 완성된 자연스러운 문장으로 고쳐줘. 받아쓰기라 마침표가 없으니 문맥으로 문장을 나눠서 봐줘.`;
- navigator.clipboard.writeText(p).then(()=>toast('복사했어요. AI 채팅에 붙여 넣으세요')).catch(()=>{setFv('orig');$('#tx').select();toast('복사가 안 돼서 직접 복사해 주세요')});
+ navigator.clipboard.writeText(p).then(()=>toast('복사했어. AI 채팅에 붙여 넣어 줘')).catch(()=>{setFv('orig');$('#tx').select();toast('복사가 안 돼서 직접 복사해 줘')});
 }
 // v172: 다시 말하기·음성 저장 버튼은 없앴다 — 재도전은 아래 방금 고친 문장으로 2차 도전하기(힌트 메모), 녹음은 앱에 저장됨
 // 피드백 화면 (수정 요청 05 4장): 탭 문법·표현 | 추천 표현, 본문 교정본 | 원본
@@ -10539,7 +10601,7 @@ function wordCard(w,opts={}){
    ta.value=memo;ta.rows=2;ta.placeholder='이 표현을 내 상황에 붙여 메모 (예: 면접 자기소개에서)';
    const row=mk('div','wmact');
    const sv=mk('button','btn pri','저장'),cl=mk('button','btn ghost','닫기');
-   sv.onclick=()=>{gexThen(!st.words[w.id]?toggleWord(w):null,()=>{if(!st.words[w.id])return;st.words[w.id].memo=ta.value.trim();saveSt();toast(ta.value.trim()?'메모를 저장했어요':'메모를 비웠어요');(opts.after||renderWords)()})};
+   sv.onclick=()=>{gexThen(!st.words[w.id]?toggleWord(w):null,()=>{if(!st.words[w.id])return;st.words[w.id].memo=ta.value.trim();saveSt();toast(ta.value.trim()?'메모를 저장했어':'메모를 비웠어');(opts.after||renderWords)()})};
    cl.onclick=()=>ed.classList.add('hide');
    row.append(sv,cl);ed.append(ta,row);d.append(ed);
    setTimeout(()=>ta.focus(),30);
@@ -11366,7 +11428,7 @@ let lastStory=null,lastStoryUrl=null,lastStoryFile=null;
 function storyDownload(){
  if(!lastStory||!lastStoryUrl)return;
  const a=document.createElement('a');a.href=lastStoryUrl;a.download=lastStory.name;document.body.append(a);a.click();a.remove();
- toast('인스타 스토리 카드를 저장했어요');
+ toast('인스타 스토리 카드를 저장했어');
 }
 function openStoryPreview(blob,name,autoSave){
  if(lastStoryUrl)URL.revokeObjectURL(lastStoryUrl);
@@ -11382,7 +11444,7 @@ function openStoryPreview(blob,name,autoSave){
 $('#storySave').onclick=storyDownload;
 $('#storyShare').onclick=async()=>{
  if(!lastStoryFile)return;
- if(navigator.canShare&&navigator.canShare({files:[lastStoryFile]})){try{await navigator.share({files:[lastStoryFile],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어요 · PNG 저장을 눌러 줘')}}
+ if(navigator.canShare&&navigator.canShare({files:[lastStoryFile]})){try{await navigator.share({files:[lastStoryFile],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어 · PNG 저장을 눌러 줘')}}
  else storyDownload();
 };
 $('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.contains('busy'))return;b.classList.add('busy');
@@ -11391,8 +11453,8 @@ $('#cardSave').onclick=async e=>{const b=e.currentTarget;if(!ds||b.classList.con
   const file=new File([blob],name,{type:'image/png'});
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches);
   openStoryPreview(blob,name,!canShare);
-  if(canShare){try{await navigator.share({files:[file],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어요 · PNG 저장을 눌러 줘')}}
- }catch(er){toast('카드를 만들지 못했어요')}finally{b.classList.remove('busy')}};
+  if(canShare){try{await navigator.share({files:[file],title:'TalkyGrow Daily'})}catch(er){if(er.name!=='AbortError')toast('공유하지 못했어 · PNG 저장을 눌러 줘')}}
+ }catch(er){toast('카드를 만들지 못했어')}finally{b.classList.remove('busy')}};
 
 
 // ================= 서버 AI 교정 (수정 요청 06 3장) =================
@@ -11422,7 +11484,7 @@ function renderAI(){
  if(aiState.err&&!(tk.ai&&!a))box.append(mk('p','aierr',aiState.err));
  aiLeft()}
 // 광고 (수정 요청 06 3.2): 앱에서만 보이는 자리. AdMob 보상형 광고 + 서버 grant-bonus(SSV)는 다음 단계
-function watchAdForAI(){toast('광고 보기는 곧 열려요. 내일 다시 무료로 받을 수 있어요',3500)}
+function watchAdForAI(){toast('광고 보기는 곧 열려. 내일 다시 무료로 받을 수 있어',3500)}
 function aiConsent(){return new Promise(res=>{if(st.aiConsent)return res(true);const d=$('#aiDlg');
  const done=v=>{d.close?d.close():d.removeAttribute('open');if(v){st.aiConsent=true;saveSt()}res(v)};
  $('#aiYes').onclick=()=>done(true);$('#aiNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
@@ -11434,7 +11496,7 @@ async function askAIClick(){
  try{const r=await TGAI.ask({text,question:s.kind==='photo'?'Photo journal: '+(s.prompts||[]).join(' / '):s.q,category:s.kind==='photo'?'사진 일기':s.c,mode:s.mode});
   tk.text=text;tk.ai={text,corrected:r.corrected,items:r.items,phrases:r.phrases,praise:r.praise,translations:Array.isArray(r.translations)?r.translations:[],ts:Date.now()};persist(s);aiState.left=Math.max(0,(aiState.left||1)-1);
   try{if(Array.isArray(r.usedExpressions)&&r.usedExpressions.length)gexApplyUsed(r.usedExpressions)}catch(e){}
-  if(ds===s&&ti===i){aiState.busy=false;stats();toast('AI 코치 교정을 받았어요')}}
+  if(ds===s&&ti===i){aiState.busy=false;stats();toast('AI 코치 교정을 받았어')}}
  catch(e){const why=e&&e.reason||'ai';if(why==='limit')aiState.left=0;aiState.err=why==='limit'?'':(why==='offline'&&navigator.onLine?AI_ERR.ai:(AI_ERR[why]??AI_ERR.ai))}
  finally{aiState.busy=false;if(ds===s)renderAI()}}
 // 마이 → 설정의 AI 코치 칸 (3.3)
@@ -11450,7 +11512,10 @@ function renderAiRow(){const r=$('#aiRow');if(!r)return;r.hidden=!aiOk();if(r.hi
  $('#aiLeftTxt').textContent=aiState.left===null?'확인 중':aiState.left?`오늘 ${aiState.left}회 남음`:'오늘은 다 썼어요 · 내일 다시';if(aiState.leftFor!==TGAI.day()||aiState.left===null)aiLeft()}
 
 // ================= misc =================
-let toT=null;function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms||2200)}
+let toT=null;function toast(m,ms,act){const t=$('#toast');clearTimeout(toT);t.textContent='';t.className='toast';
+ if(act&&act.label){const sp=mk('span','tmsg',m),b=mk('button','tundo',act.label);b.type='button';b.onclick=()=>{clearTimeout(toT);t.hidden=true;t.textContent='';t.className='toast';try{act.fn&&act.fn()}catch(e){}};t.append(sp,document.createTextNode(' '),b);t.classList.add('hasact')} // v266 (Q-108): [되돌리기] 같은 동작 버튼이 달린 토스트
+ else t.textContent=m;
+ t.hidden=false;toT=setTimeout(()=>{t.hidden=true;t.textContent='';t.className='toast'},(act&&act.ms)||ms||2200)}
 document.querySelectorAll('.voice button[data-v],.vsex button[data-v]').forEach(b=>b.onclick=()=>{st.voice=b.dataset.v;
  // 직접 고른 목소리가 다른 성별이면 풀고 버튼에 맞춘다
  const p=st.voiceName&&voices.find(v=>v.name===st.voiceName);if(p&&sexOf(p)!==st.voice)st.voiceName=null;
@@ -12555,7 +12620,7 @@ $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
 $('#srBegin').onclick=()=>{
  if(srHow==='text'){srBeginText();return}
  if(srUploadedToday()>=srDayMax()){openSrLimit();return}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아요');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아');return}
  closeDlg('srPre');
  srTarget=null; srRecord();
 };
@@ -13055,14 +13120,14 @@ $('#gSave').onclick=()=>{
   intro:($('#gIntro').value||'').replace(/\s+/g,' ').trim().slice(0,40),joined:true,ts:Date.now()};
  saveSt();closeDlg('guildDlg');
  if(tab==='feed'&&feedTab==='guild')renderGuild();
- toast(was?'길드 설정을 저장했어요 · 정원 '+cap+'명':name+' 길드를 만들었어요 · 정원 '+cap+'명');
+ toast(was?'길드 설정을 저장했어 · 정원 '+cap+'명':name+' 길드를 만들었어 · 정원 '+cap+'명');
 };
 $('#gDel').onclick=()=>{
  if(!st.guild)return;
  if(!confirm('길드를 삭제할까요? 정한 규칙과 정원이 사라져요.'))return;
  st.guild=null;saveSt();closeDlg('guildDlg');
  if(tab==='feed'&&feedTab==='guild')renderGuild();
- toast('길드를 삭제했어요');
+ toast('길드를 삭제했어');
 };
 // v168 (2026-12-20 은진님): 길드 탭은 길드 2종(원서읽기 3기 · 오픽 챌린지)만 보여 준다.
 // 길드 개설(#guildDlg·openGuild·guildEmpty·guildMine)은 "나중에 오픈"이라 화면에서 뺐다 — 코드는 다시 열 때를 위해 남겨 둔다.
@@ -13070,8 +13135,8 @@ function guildJoined(id){ return !!(st.guilds&&st.guilds[id]&&st.guilds[id].join
 function toggleGuildJoin(id){
  const g=(window.SOCIAL_GUILDS||[]).find(x=>x.id===id); if(!g)return;
  if(!st.guilds||typeof st.guilds!=='object')st.guilds={};
- if(guildJoined(id)){ delete st.guilds[id]; saveSt(); renderGuild(); toast(g.name+'에서 나왔어요 · 언제든 다시 참여할 수 있어요'); return }
- st.guilds[id]={joined:true,ts:Date.now()}; saveSt(); renderGuild(); toast(g.name+'에 참여했어요');
+ if(guildJoined(id)){ delete st.guilds[id]; saveSt(); renderGuild(); toast(g.name+'에서 나왔어 · 언제든 다시 참여할 수 있어'); return }
+ st.guilds[id]={joined:true,ts:Date.now()}; saveSt(); renderGuild(); toast(g.name+'에 참여했어');
 }
 function guildCard(g){
  const joined=guildJoined(g.id);
@@ -14618,6 +14683,16 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v255Force(v){gexCornerForce=(v==null||v===''||v===false)?null:v;renderGardenCorner();return this.v255State()},
   v255VisitReset(n=0){st.ui=st.ui||{};st.ui.gexCornerVisit=+n||0;saveSt();renderGardenCorner();return this.v255State()},
+  // v266 QA (Q-108): 삭제 영향 미리보기·5초 되돌리기 상태 확인용 (디버그 전용 보조 훅)
+  v266(){const t=$('#toast'),b=t.querySelector('.tundo'),k=streakInfo(),e=econ();const tr=t.getBoundingClientRect(),br=b?b.getBoundingClientRect():null,cs=b?getComputedStyle(b):null,ts=getComputedStyle(t);
+   return {cur:k.cur,best:k.best,total:k.total,wallet:e.wallet,xp:e.xp,shields:st.shop.shields,shieldDays:st.shop.shieldDays.slice(),spent:st.wallet.spent,nSess:sessions.length,dates:[...new Set(sessions.map(s=>s.date))].sort(),
+    sess:sessions.map(s=>({id:s.id,date:s.date,takes:(s.takes||[]).length,hasBlob:!!((s.takes||[])[0]||{}).blob,blobSize:((s.takes||[])[0]||{}).blob?s.takes[0].blob.size:0})),
+    toast:{hidden:t.hidden,text:t.textContent,cls:t.className,btn:b?b.textContent:null,btnBox:br?{x:+br.x.toFixed(1),y:+br.y.toFixed(1),w:+br.width.toFixed(1),h:+br.height.toFixed(1),bottom:+br.bottom.toFixed(1)}:null,box:{x:+tr.x.toFixed(1),y:+tr.y.toFixed(1),w:+tr.width.toFixed(1),h:+tr.height.toFixed(1),right:+tr.right.toFixed(1),bottom:+tr.bottom.toFixed(1)},color:cs?cs.color:null,bg:ts.backgroundColor,deco:cs?cs.textDecorationLine:null}}},
+  async v266Idb(){const a=await idb.all();return a.map(x=>({id:x.id,date:x.date,takes:(x.takes||[]).length,hasBlob:!!((x.takes||[])[0]||{}).blob,blobSize:((x.takes||[])[0]||{}).blob?x.takes[0].blob.size:0,hasPhoto:!!x.photo}))},
+  v266SetSpent(n){st.wallet.spent=Math.max(0,+n||0);saveSt();renderHome();return econ().wallet},
+  v266SetShields(n){st.shop.shields=Math.max(0,Math.min(SHIELD_MAX,+n||0));saveSt();renderHome();return st.shop.shields},
+  v266DelAttempt(id,ti,key,label){const s=sessions.find(x=>x.id===id);if(!s)return null;delAttempt(s,ti,key,label);return {id:s.id,takes:s.takes.length}},
+  v266AddTake(id,text){const s=sessions.find(x=>x.id===id);if(!s)return null;s.takes.push({blob:null,mime:'audio/webm',secs:60,text:text||'Another attempt for testing the undo flow.',segments:[],ts:Date.now()});persist(s);renderHome();return s.takes.length},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -14625,7 +14700,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
  const pnl=mk('div','dbg');pnl.hidden=true;
  const dh=mk('div','dbgh');dh.append(mk('b',null,'테스트 모드 (실제 기록과 별개)'));
  const dcl=mk('button','dbgx','접기 ✕');dcl.type='button';dcl.setAttribute('aria-label','테스트 패널 접기');dh.append(dcl);pnl.append(dh);
- [['1분+30단어 바로 완료 (예시)',()=>tgDebug.dbgQuickDone(false)],['오늘 표현 포함 1분 완료',()=>tgDebug.dbgQuickDone(true)],['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어요 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['이번 주 챌린지 중',()=>tgDebug.weekMatch(true)],['이번 주 혼자',()=>tgDebug.weekMatch(false)],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
+ [['1분+30단어 바로 완료 (예시)',()=>tgDebug.dbgQuickDone(false)],['오늘 표현 포함 1분 완료',()=>tgDebug.dbgQuickDone(true)],['방패 +1',()=>{st.shop.shields=Math.min(SHIELD_MAX,st.shop.shields+1);saveSt();renderHome()}],['당근 +100',()=>{st.wallet.bonus.push({date:todayKey(),amount:100,reason:'테스트 당근'});saveSt();renderHome()}],['연속 N일 만들기',()=>{const n=+prompt('며칠 연속? (어제까지)','6');if(n>0)tgDebug.streak(n)}],['오늘 인증 만들기',()=>{tgDebug.streak(1,true);renderHome();toast('오늘 인증을 만들었어 (테스트)')}],['생각 화면',()=>tgDebug.speaking('prep')],['말하기 화면',()=>tgDebug.speaking('rec')],['짧은 녹음 화면',()=>tgDebug.shortDemo(6)],['쉬기 0/2',()=>tgDebug.restUsed(2)],['쉬기 1/2',()=>tgDebug.restUsed(1)],['쉬기 2/2',()=>tgDebug.restUsed(0)],['예약 마감(일 20시)',()=>tgDebug.chPhase('closed')],['매칭(일 22시)',()=>tgDebug.chPhase('matched')],['이번 주 챌린지 중',()=>tgDebug.weekMatch(true)],['이번 주 혼자',()=>tgDebug.weekMatch(false)],['어제 놓침 처리',()=>tgDebug.autoDive()],['어제 건너뛰기',()=>tgDebug.skipYesterday()],['오늘 기록 지우기',()=>tgDebug.clearToday()],['17일 예시 5차+SeeReal 5장',()=>tgDebug.demo17()],['전체 초기화',()=>confirm('테스트 데이터를 모두 지울까요?')&&tgDebug.reset()]]
   .forEach(([l,f])=>{const b=mk('button',null,l);b.onclick=f;pnl.append(b)});
  const openDbg=()=>{pnl.hidden=false;pill.hidden=true;pill.setAttribute('aria-expanded','true')};
  const closeDbg=()=>{pnl.hidden=true;pill.hidden=false;pill.setAttribute('aria-expanded','false')};
@@ -14719,7 +14794,7 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();healCertFlags();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan();setTimeout(()=>{try{cheerMondayAuto()}catch(e){}},900)}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어요'));
+idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();healCertFlags();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan();setTimeout(()=>{try{cheerMondayAuto()}catch(e){}},900)}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -14759,7 +14834,7 @@ function openStudioWords(ids){
  openStudio(items,'표현 연습');
 }
 function openStudio(items,title){
- if(!items||!items.length){toast('연습할 표현을 먼저 담아 주세요');return}
+ if(!items||!items.length){toast('연습할 표현을 먼저 담아 줘');return}
  stu={items,title,i:0,ok:0,checked:false,pick:null,summary:false};
  stuPrevOverflow=document.body.style.overflow||'';
  const box=$('#studio');if(!box)return;
@@ -15543,13 +15618,13 @@ function cheerSwitchWeek(wk){
 async function cheerShareWeekly(a){
  const text=`${a.isCur?'이번 주':'지난주'} TalkyGrow Daily에서 ${a.tot.words}단어 말했어! ${a.daysN}일 연습 · ${a.mins}분`;
  try{if(navigator.share){await navigator.share({title:'TalkyGrow Daily',text});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text);toast('주간 리포트 문구를 복사했어요')}catch(e){toast(text,3200)}
+ try{await navigator.clipboard.writeText(text);toast('주간 리포트 문구를 복사했어')}catch(e){toast(text,3200)}
 }
 async function cheerStory(){
  const tk=todayKey();let s=null;try{s=typeof todayTopicDoneSess==='function'?todayTopicDoneSess():null}catch(e){}
  if(!s)s=recMainOn(tk);
- if(!s){toast('만들 카드가 없어요');return}
- try{const blob=await makeTalkCard(s),name=`talkygrow-story-${s.date}.png`;openStoryPreview(blob,name,false);toast('인스타 스토리 카드를 만들었어요')}catch(e){toast('카드를 만들지 못했어요')}
+ if(!s){toast('만들 카드가 없어');return}
+ try{const blob=await makeTalkCard(s),name=`talkygrow-story-${s.date}.png`;openStoryPreview(blob,name,false);toast('인스타 스토리 카드를 만들었어')}catch(e){toast('카드를 만들지 못했어')}
 }
 
 /* ---------- 열기 · 닫기 · 트리거 ---------- */
@@ -15601,7 +15676,7 @@ function cheerOpenPromise(type,opts){
 function cheerOpenToday(){
  const tk=todayKey();let s=null;try{s=typeof todayTopicDoneSess==='function'?todayTopicDoneSess():null}catch(e){}
  if(!s)s=recMainOn(tk);
- if(!s){toast('오늘 기록이 없어요');return}
+ if(!s){toast('오늘 기록이 없어');return}
  openDone(s,false,null,(s.takes||[]).length-1,{browse:true});
 }
 // 하루 첫 인증 완료 직후 1번 — 연속 마일스톤(3·7·14·30·50·100) 날은 연속 카드로 승격, 일요일은 위클리
@@ -21495,6 +21570,14 @@ mark.rhit{background:#C4F075;color:#111827;font-weight:800;border-radius:4px;pad
 #wDict .drowb .gexprec{display:inline-flex;align-items:center;height:34px;margin-top:8px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#F6F6F4;color:#1E54FF;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 #wDict .drowb .gexprec:active{transform:scale(.98)}
 #wDict .drowb .gexprecnone{margin:8px 0 0;font-size:12px;font-weight:600;color:#5F5A4E;line-height:1.4;word-break:keep-all}
+</style>
+<style id="v266">
+/* v266 (Q-108): 토스트 [되돌리기] — 44px 탭 영역, 토스트 글자색과 같은 대비(밝은 테마 라임 #D9FF6E / 어두운 테마 코발트 #1E54FF) */
+#toast.hasact{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+#toast .tmsg{display:inline-block}
+#toast .tundo{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--bg);font:inherit;font-weight:900;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-12px -10px -12px -2px;line-height:inherit}
+#toast .tundo:active{opacity:.7}
+body:has(#session:not([hidden])) #toast .tundo{color:#1E54FF}
 </style>
 </body>
 </html>
