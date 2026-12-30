@@ -711,6 +711,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <div class="gday" id="gcalDay"></div>
  </div>
  <div class="gview" id="glistView" hidden>
+  <div class="hsearch"><svg class="hsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" id="listSearch" placeholder="내 기록 검색 · 질문·내 답·교정본" aria-label="내 기록 검색" autocomplete="off" enterkeyhint="search"></div>
   <div class="glist" id="glist"></div>
  </div>
  </section>
@@ -885,6 +886,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
   <section class="mysec" id="secHist">
    <div class="sech"><h3>지난 기록</h3><small id="histCount"></small></div>
+   <div class="hsearch"><svg class="hsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input type="search" id="histSearch" placeholder="내 기록 검색 · 질문·내 답·교정본" aria-label="내 기록 검색" autocomplete="off" enterkeyhint="search"></div>
    <div class="hist grouped" id="hist"></div>
   </section>
 
@@ -5408,13 +5410,91 @@ function renderPacks(){
  Object.keys(PACKS).forEach(pk=>{const own=st.shop.packs.includes(pk),nm=PACK_EN[pk]||PACKS[pk].name;
   p.append(row(nm,`${PACKS[pk].qs.length}문항`,own?'보유 중':`${TGI('carrot')} 60`,own?'own':'buy',()=>{ownedOnly=false;openShop('learn')},`${nm} 질문팩 · ${own?'보유 중':'당근 60개로 열기'}`))});
 }
+// ================= v264 (Q-106): 내 기록 검색 — 질문·원본·교정본·한국어 해석을 기기 안에서만 찾는다(서버 호출 0) =================
+let recQ='';
+const recQNorm=v=>String(v==null?'':v).toLowerCase().replace(/\s+/g,' ').trim();
+function recSearchParts(s){
+ const Q=[],A=[],push=(arr,v)=>{const t=String(v==null?'':v).replace(/\s+/g,' ').trim();if(t)arr.push(t)};
+ push(Q,recQuestionOf(s));(s&&s.prompts||[]).forEach(p=>push(Q,p));if(s&&s.memo)push(Q,s.memo);
+ ((s&&s.takes)||[]).forEach(tk=>{if(!tk)return;push(A,tk.text);
+  const corr=(tk.ai&&tk.ai.corrected)||'';if(corr)push(A,corr);push(A,tk.toneFix);
+  ((tk.ai&&tk.ai.translations)||[]).forEach(tr=>{if(tr){push(A,tr.en);push(A,tr.ko)}})});
+ return {Q,A};
+}
+function recSearchHit(s,q){
+ const toks=recQNorm(q).split(' ').filter(Boolean);if(!toks.length)return null;
+ const {Q,A}=recSearchParts(s),blob=Q.concat(A).join('\n').toLowerCase();
+ if(!toks.every(t=>blob.includes(t)))return null;
+ const qn=Q.join(' ').toLowerCase(),qHit=toks.some(t=>qn.includes(t));
+ const snip=A.find(x=>{const lx=x.toLowerCase();return toks.some(t=>lx.includes(t))})||A[0]||'';
+ return {s,toks,qHit,snip};
+}
+function recSearchSessions(list,q){const out=[];(list||[]).forEach(s=>{const h=recSearchHit(s,q);if(h)out.push(h)});return out}
+function recMark(el,text,toks){
+ const t=String(text==null?'':text);if(!t||!toks||!toks.length){el.textContent=t;return el}
+ const low=t.toLowerCase(),marks=[];
+ toks.forEach(k=>{if(!k)return;let i=0;while((i=low.indexOf(k,i))>=0){marks.push([i,i+k.length]);i+=k.length||1}});
+ if(!marks.length){el.textContent=t;return el}
+ marks.sort((a,b)=>a[0]-b[0]);const mg=[];marks.forEach(m=>{const l=mg[mg.length-1];if(l&&m[0]<=l[1])l[1]=Math.max(l[1],m[1]);else mg.push([m[0],m[1]])});
+ let p=0;mg.forEach(([a,b])=>{if(a>p)el.append(document.createTextNode(t.slice(p,a)));el.append(mk('mark','rhit',t.slice(a,b)));p=b});if(p<t.length)el.append(document.createTextNode(t.slice(p)));
+ return el;
+}
+function recSnip(text,toks,max){
+ const t=String(text||''),M=max||88;if(t.length<=M)return t;
+ const low=t.toLowerCase();let at=-1;toks.forEach(k=>{const i=low.indexOf(k);if(i>=0&&(at<0||i<at))at=i});
+ let st=at<0?0:Math.max(0,at-30),en=Math.min(t.length,st+M);
+ if(st>0){const sp=t.indexOf(' ',st);if(sp>=0&&sp<at)st=sp+1} // 앞 단어를 잘라 먹지 않게 다음 띄어쓰기부터
+ if(en<t.length){const sp=t.lastIndexOf(' ',en);if(sp>at+2)en=sp} // 뒤 단어도 온전하게
+ return (st>0?'… ':'')+t.slice(st,en).trim()+(en<t.length?' …':'');
+}
+function recHitRow(h){
+ const s=h.s,k=recKindOf(s);
+ const b=mk('button','grow hhit');b.type='button';
+ b.setAttribute('aria-label',recDateLabel(s.date)+' '+k.t+' · '+recQuestionOf(s)+' · 기록 상세 보기');
+ const main=mk('span','gmain'),meta=mk('span','gmeta');
+ meta.append(mk('span','gdate',recDateLabel(s.date)),mk('span','gtag '+k.c,k.t));
+ if(k.sub)meta.append(mk('span','gsub',k.sub));
+ if(s.photo){const cam=mk('span','gcam');cam.innerHTML='<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-cam"/></svg>';cam.setAttribute('aria-label','사진 첨부');meta.append(cam)}
+ main.append(meta);
+ const qe=mk('span','gq');recMark(qe,recQuestionOf(s),h.qHit?h.toks:[]);main.append(qe);
+ const pe=mk('span','gp ghit');recMark(pe,recSnip(h.snip,h.toks),h.toks);main.append(pe);
+ const ar=mk('span','gar');ar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+ b.append(main,ar);
+ b.onclick=()=>openDone(s,false,null,undefined,{browse:true});
+ return b;
+}
+function recSearchEmpty(q){
+ const e=mk('div','gempty rhitz');
+ e.append(mk('b',null,'"'+q+'"로 찾은 기록이 없어'),mk('p',null,'아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기'));
+ const gob=mk('button','gempty-go',"Today's Topic 말하기");gob.type='button';gob.onclick=()=>go('home');e.append(gob);
+ return e;
+}
+function recExprLink(text){
+ const q=String(text||'').trim();if(!q)return null;
+ const n=recSearchSessions(sessions,q).length;
+ if(n>0){const b=mk('button','gexprec','내가 쓴 기록 '+n+'개 ›');b.type='button';b.setAttribute('aria-label',q+' 쓴 내 기록 '+n+'개 검색');b.onclick=()=>openRecSearch(q);return b}
+ return mk('p','gexprecnone','아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기');
+}
+function recSyncInputs(from){['#histSearch','#listSearch'].forEach(sel=>{const el=$(sel);if(el&&el!==from&&el.value!==recQ)el.value=recQ})}
+function recSetQuery(q,from){recQ=String(q==null?'':q);recSyncInputs(from);renderHist();if(gardenView()==='list')renderGardenList()}
+function openRecSearch(q){
+ recQ=String(q||'').trim();recSyncInputs();
+ if(tab==='my'){renderHist();const el=$('#secHist');if(el)try{el.scrollIntoView({behavior:smooth(),block:'start'})}catch(e){};return}
+ go('my','secHist');
+ setTimeout(()=>{try{renderHist()}catch(e){}},90);
+}
+['#histSearch','#listSearch'].forEach(sel=>{const el=$(sel);if(!el)return;el.addEventListener('input',()=>recSetQuery(el.value,el));el.addEventListener('search',()=>recSetQuery(el.value,el))});
 function renderHist(){
  const all=[...sessions].sort((a,b)=>b.ts-a.ts);
- $('#histCount').textContent=all.length?`${all.length}개`:'';
- // v248 (Q-062): 지난 기록 5개 + 더 보기/접기 토글
- histInto($('#hist'),histAll?all:all.slice(0,5),true);
- const mo=$('#hist').nextElementSibling;if(mo&&mo.classList.contains('more'))mo.remove();
- if(all.length>5){const b=mk('button','more',histAll?'접기':'더 보기');b.type='button';b.setAttribute('aria-expanded',String(histAll));b.onclick=()=>{histAll=!histAll;renderHist()};$('#hist').after(b)}
+ const q=recQNorm(recQ),hits=q?recSearchSessions(all,q):null;
+ $('#histCount').textContent=q?(hits.length+'개 찾았어'):(all.length?`${all.length}개`:'');
+ const H=$('#hist');
+ if(q){H.classList.add('hits');H.textContent='';if(hits.length)hits.forEach(h=>H.append(recHitRow(h)));else H.append(recSearchEmpty(recQ.trim()))}
+ else{H.classList.remove('hits');
+  // v248 (Q-062): 지난 기록 5개 + 더 보기/접기 토글
+  histInto(H,histAll?all:all.slice(0,5),true)}
+ const mo=H.nextElementSibling;if(mo&&mo.classList.contains('more'))mo.remove();
+ if(!q&&all.length>5){const b=mk('button','more',histAll?'접기':'더 보기');b.type='button';b.setAttribute('aria-expanded',String(histAll));b.onclick=()=>{histAll=!histAll;renderHist()};H.after(b)}
  // 사진 일기 모아보기: 인스타처럼 3열, 누르면 그날 녹음과 스크립트
  const ph=all.filter(s=>s.photo),g=$('#pgrid');g.textContent='';$('#secPhoto').hidden=!ph.length;$('#photoCount').textContent=ph.length?`${ph.length}장`:'';
  ph.forEach(s=>{const b=mk('button'),im=new Image(),d=new Date(s.ts);im.src=photoUrl(s);im.alt='';im.loading='lazy';b.append(im,mk('span',null,`${d.getMonth()+1}/${d.getDate()}`));b.setAttribute('aria-label',`${d.getMonth()+1}월 ${d.getDate()}일 시리얼로그 사진 보기`);b.onclick=()=>openDone(s,false);g.append(b)});
@@ -5983,6 +6063,14 @@ function renderGardenDay(){
 function renderGardenList(){
  const box=$('#glist');if(!box)return;box.textContent='';
  const all=sessions.filter(s=>s&&(s.takes||[]).length);
+ // v264 (Q-106): 검색어가 있으면 목록 대신 내 기록 검색 결과
+ const q=recQNorm(recQ);
+ if(q){
+  const hits=recSearchSessions(all.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)),q);
+  if(hits.length){box.append(mk('p','hsum','"'+recQ.trim()+'"로 찾은 내 기록 '+hits.length+'개'));hits.forEach(h=>box.append(recHitRow(h)))}
+  else box.append(recSearchEmpty(recQ.trim()));
+  return;
+ }
  if(!all.length){
   const e=mk('div','gempty');
   e.append(mk('b',null,'아직 기록이 없어'),mk('p',null,'오늘 1분만 말해 보면 날짜별 질문과 답이 여기에 쌓여.'));
@@ -10207,6 +10295,7 @@ function openExprPop(slot){
  if(it.ko)pop.append(mk('span','gexpopko',it.ko));
  {const ex=it.example||gexExampleOf(it.text);if(ex)pop.append(mk('p','gexpopex','“'+ex+'”'))} // v246 (Q-052): 원문 예문으로 복습
  pop.append(mk('p','gexpopd',stt.d));
+ {const rl=recExprLink(it.text);if(rl)pop.append(rl)} // v264 (Q-106): 이 표현을 쓴 내 기록 검색
  if(it.status==='saved'||it.status==='practiced'){
   const say=mk('button','gexpbtn pri','오늘 말하기에 써 보기');say.type='button';say.onclick=()=>gexOpenUseSheet(it);
   const del=mk('button','gexpbtn ghost gexdel','밭에서 빼기');del.type='button';del.onclick=()=>gexRemoveFromGarden(it);
@@ -11066,6 +11155,7 @@ function dictRow(w,opts={}){
  sv.onclick=()=>{gexThen(toggleWord(w,sv),()=>{paintSv();opts.after&&opts.after()})};
  const mm=mk('button','dact mm');mm.type='button';mm.innerHTML=TGI('pen')+' 메모';mm.setAttribute('aria-label',w.en+' 메모 추가/수정');
  acts.append(spk,sv,mm);body.append(acts);
+ {const rl=recExprLink(w.en);if(rl)body.append(rl)} // v264 (Q-106): 이 표현을 쓴 내 기록 검색
  const memoView=mk('p','dacc-memo');memoView.hidden=true;body.append(memoView);
  let ed=null;
  const paintMemo=()=>{const m=(st.words[w.id]&&st.words[w.id].memo)||'';memoView.textContent=m;memoView.hidden=!m;mm.classList.toggle('on',!!m);mm.setAttribute('aria-pressed',String(!!m))};
@@ -21383,6 +21473,28 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #done #doneStep2 .donet1[hidden],#done #doneStep2 .d2sub[hidden]{display:none!important}
 #done.is-past-complete #doneStep2 .d2row.single{grid-template-columns:1fr}
 @media (max-width:360px){#done .confirmbar #pastConfirmBtn{font-size:11px}}
+</style>
+<style id="v264">
+/* v264 (Q-107): 마이 지난 기록 날짜 칩 — 월 라벨이 라임 #C4F075 on #EFEFEC 1.13:1 → 뮤트 #5F5A4E 5.96:1 */
+#vMy .hgrp .dt small,#vMy .hi .dt small{color:#5F5A4E}
+/* v264 (Q-106): 내 기록 검색 — 마이 지난 기록 · 홈 당근밭 목록 공통 */
+.hsearch{position:relative;margin:2px 2px 10px}
+.hsearch .hsi{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:#6B6456;pointer-events:none}
+.hsearch input{display:block;width:100%;height:46px;border-radius:16px;border:1px solid #E6E6E2;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.08);padding:0 34px 0 38px;font:inherit;font-size:14.5px;font-weight:700;color:#111827;-webkit-appearance:none;appearance:none;letter-spacing:-.01em}
+.hsearch input::placeholder{color:#6B6456;font-weight:600;opacity:1}
+.hsearch input:focus{outline:0;border-color:#1E54FF;box-shadow:0 0 0 2px rgba(30,84,255,.18)}
+#vMy #hist.hits{gap:9px;display:grid}
+.hsum{margin:2px 2px 0;font-size:12.5px;font-weight:800;color:#6B6456;letter-spacing:-.01em}
+.grow .ghit{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark.rhit{background:#C4F075;color:#111827;font-weight:800;border-radius:4px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gempty.rhitz{padding:20px 16px}
+/* 당근밭 표현 카드 — 내가 쓴 기록 N개 */
+#gexPop .gexprec{align-self:flex-start;margin:2px 0 4px;padding:6px 11px;border-radius:999px;border:1px solid #E6E6E2;background:#F6F6F4;color:#1E54FF;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+#gexPop .gexprec:active{transform:scale(.98)}
+#gexPop .gexprecnone{margin:2px 0 4px;font-size:11.5px;font-weight:600;color:#5F5A4E;line-height:1.4;word-break:keep-all}
+#wDict .drowb .gexprec{display:inline-flex;align-items:center;height:34px;margin-top:8px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#F6F6F4;color:#1E54FF;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+#wDict .drowb .gexprec:active{transform:scale(.98)}
+#wDict .drowb .gexprecnone{margin:8px 0 0;font-size:12px;font-weight:600;color:#5F5A4E;line-height:1.4;word-break:keep-all}
 </style>
 </body>
 </html>
