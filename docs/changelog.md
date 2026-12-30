@@ -1871,3 +1871,21 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - Q-120: `#micOn` aria/title · `#chipStreak` `오늘 말하면 1일 연속이 시작돼` · 키워드 칩 `누르면 빼` · `#streakMsg` HTML `오늘 말하면 4일 연속! <img hvcarrot> 2`(텍스트에 `당근 +` 0).
   - 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · 19단계 워크 35스테이지 390·360 넘침 0(하네스 `/tests/` 404만) · `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18. 스크린샷 `scratch/v271/shots/`.
 
+
+## v273 (2026-12-31 08:55 KST · QA 루프 · 은진님 #23461 기본 토키 A + #23494 Archivo 타이포)
+
+- **은진님 #23461 기본 토끼 → 토키 A(당근팬티) 교체 + 눈 깜빡임·눈 굴림 (`assets/rabbit/talky-anim.css`)**:
+  - `IMG_1409`의 종이 배경을 외곽 flood-fill 로 투명하게 따고(가장자리 anti-alias), 흰 몸·팬티·귀 안쪽은 그대로 둔 `talky-a.webp`(1024² RGBA) — `RABBIT_IMG`·`AV_IMG`(친구·멤버·피드 아바타) 기본값을 토키 A 로.
+  - 기본 토키 A 레이어: `talky-a-base.webp`(눈 비운 몸) + `talky-a-ring.webp`(고정 눈 테두리) + `talky-a-pupil-l/r.webp`(동공) + CSS 윗눈꺼풀(털색 + 먹선). 좌표는 1024 원본 픽셀 실측(왼눈 36.914%·42.637%·지름 0.08906em, 오른눈 54.033%·42.578%·0.08945em, 눈꺼풀 45.9%, 동공 80px 크롭).
+  - `assets/rabbit/talky-anim.css` (`<head>`에서 `?v=273`): `@keyframes talky-blink`(7.2초 주기 — 2.9초쯤 한 번 + 3.9초쯤 더블, 윗눈꺼풀이 내려오며 아래로 볼록한 선), `talky-eye-roll`(9.5초 주기 — 중앙→왼쪽→오른쪽→위→중앙), `talky-lid-roll`(위 구간에서 눈꺼풀 살짝 올림), `talky-breathe`, `talky-boop`, `talky-blink-once`(탭·디버그 1회). `prefers-reduced-motion: reduce` 면 정지(뜬 눈 그대로).
+  - `rabbitView(eva)` 가 `.eva-pair.tky-pair` 레이어를 그리고, 토키 A 에는 JS 랜덤 깜빡임 타이머(`evaSchedule`)를 붙이지 않는다(모두 CSS). `v230Blink` → `talky-blink-once`, `v230Boop` → `talky-boop`+✦. 마이 프로필 타일(`.pav.big.tkybig`)은 토키 A 가 타일을 꽉 채운다.
+  - `sw.js` `tgdaily-v273` — 새 webp 5개 + `talky-anim.css` 를 캐시 목록에 추가.
+- **은진님 #23494 Today's Topic 폰트 최종 — Archivo 700 (wdth 78) + 이중 스트로크 라임 밑줄**:
+  - Google Fonts `Barlow Condensed` → `Archivo`(`wdth,wght@62.5..125,700..800`). `#qtext` `Archivo` 700 · `font-variation-settings:'wdth' 78` · `letter-spacing:-.02em` · `line-height:1.06` · `color:#070707` · `clamp(34px,10.2vw,42px)`(390 39.78px / 360 36.72px) → `What's something you do every day that you never skip?` 가 390·360 모두 3줄·가로 넘침 0. `.long` `clamp(27px,8vw,33px)`·1.1.
+  - `.mq-hl` — `IMG_1432` 처럼 이중 스트로크 `#C4F075` 손그림 밑줄(긴 윗획 + 짧은 아랫획 SVG, `background-size:100% .38em`, `box-decoration-break:clone`).
+  - `#topicLabel` — `Archivo` 700 · `wdth` 90 · 14px · 자간 .11em. 오늘 날짜 스탬프 없음 유지.
+- **디버그 훅**: `tgDebug.v273Talky(where,name,t)` — 눈 레이어 상자·애니메이션 시점 이동/읽기. `v230Eva()` 에 `tky` 정보 추가.
+- **검증 (로컬 Playwright Chromium 390×844 · 360×740 DSF3, iPhone UA, Asia/Seoul, `?debug=1`, `scratch/v273/probe.py`·`verify_tests.py`)**:
+  - Archivo 700 (`wdth` 78) 로드 ✓ · `#qtext` 390 39.78px 3줄 / 360 36.72px 3줄 · `.mq-hl` `never skip?` · `#topicLabel` Archivo 14px 700 wdth 90 · 넘침 0.
+  - 토키 A: `talky-blink 7.2s` · `talky-eye-roll 9.5s` · `talky-lid-roll 9.5s` · `talky-breathe 3.6s` · base/ring/pupil-l/pupil-r 로드 ✓ · 프레임 캡처 open/반쯤/감김/더블/왼쪽/오른쪽/위 ✓ · `v230Blink` → `talky-blink-once .34s` · `v230Boop` → `talky-boop`+✦2 · reduce 모드 `animation:none` ✓.
+  - `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18 · 19단계 워크 35스테이지 390·360 넘침 0(하네스 `/tests/` 404만) · 콘솔·페이지·HTTP 오류 0. 스크린샷 `scratch/v273/shots/`.

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,700..800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* TalkyGrow 브랜드: 로고(이미지) + 스피치 콘테스트 포스터. 글씨는 Pretendard 하나.
@@ -115,6 +115,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=273">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3384,7 +3385,7 @@ const FUR={white:'#ffffff',cream:'#f6e7cc',gray:'#d3d1ca',choco:'#a06f4c',gold:'
 const SKIN={cream:'sepia(.35) saturate(1.3)',gray:'grayscale(1) brightness(.86)',choco:'sepia(1) saturate(1.7) hue-rotate(-14deg) brightness(.62)',sakura:'sepia(.45) saturate(2.6) hue-rotate(-48deg) brightness(1.03)',night:'sepia(.55) saturate(2.4) hue-rotate(188deg) brightness(.86)'};
 const GOLD='sepia(.6) saturate(2.2) hue-rotate(-12deg) brightness(1.05)';
 const MOOD={carrot:TGI('carrot'),levelup:TGI('sparkle'),sleepy:TGI('zzz'),sad:TGI('drop')}; // v121: 녹음 중 🎧 헤드폰 아이콘 제거
-const RABBIT_IMG='assets/rabbit/default-pastel-sky.webp'; // v225: 기본 토끼 배경 '1. 파스텔 하늘·구름'(옷 미착용 기본 상태)
+const RABBIT_IMG='assets/rabbit/talky-a.webp'; // v273 (은진님 #23461): 기본 토키 A(당근팬티) — 배경 투명으로 딴 IMG_1409
 // v157: 귀 상태별 기본 토끼 (IMG_0832 3단) — 기본=한쪽 접힌 귀(base.webp) · 귀 편=base-open.webp(생각 중) · 귀 쫑긋=base-listen.webp(듣는 중)
 const RABBIT_EARS={open:'assets/rabbit/base-open.webp',listen:'assets/rabbit/base-listen.webp'};
 // 아이템이 붙는 자리: 토끼 이미지 상자 기준 % (x 왼쪽에서, y 위에서). size는 이미지 높이 대비 %
@@ -3434,7 +3435,9 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
  const name=label||('토끼'+(cos?` · ${cos.name}`:body?` · ${body.name}`:''));
  // v230: 에바 토끼 — 기본 파스텔 하늘·구름(옷·장식 없음)이면 open·blink 두 레이어로 그려 숨쉬기·눈깜빡임·탭 반응을 붙인다
  const evaOk=eva&&!cos&&!body&&!ears&&!wear&&!bg&&!seat&&!pet;
- const evaImg=evaOk?`<span class="eva-pair"><span class="eva-breathe"><img class="eva-open" src="assets/rabbit/eva-pastel-open.webp" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}><img class="eva-blink" src="assets/rabbit/eva-pastel-blink.webp" alt="" decoding="async" aria-hidden="true"${filter?` style="filter:${filter}"`:''}></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain?'assets/rabbit/base.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
+ // v273 (은진님 #23461): 기본 토키 A — talky-anim.css 로 눈 깜빡임·눈 굴림·숨쉬기·탭 반응. 레이어: 몸(base) + 흰자·동공·윗눈꺼풀(눈 클립 2개) + 고정 눈 테두리(ring)
+ const tkyEye=k=>`<span class="tky-eye tky-eye-${k}"><span class="tky-clip"><span class="tky-sclera"></span><span class="tky-pupil"><img src="assets/rabbit/talky-a-pupil-${k}.webp" alt="" decoding="async"></span><span class="tky-lidslot"><span class="tky-lid"></span></span></span></span>`;
+ const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain?'assets/rabbit/base.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
  return `<div class="rv${still?' still':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
   `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in">${evaImg}${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+`</div>`;
@@ -4433,7 +4436,7 @@ let feedTab='quest',feedMode='room',feedTopic=null,memId=null,feedFilter='new';
 function openFeedTab(t,scope){if(t==='sr'&&feedTab!=='sr')st.ui.srPeek=false;feedTab=t;if(scope)feedMode=scope;if(t!=='quest')feedQ=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}
 const SOC=()=>window.SOCIAL_MEMBERS||[];
 const memberById=id=>SOC().find(m=>m.id===id)||null;
-const AV_IMG='assets/rabbit/default-pastel-sky.webp'; // v225: 친구·멤버 기본 토끼도 '1. 파스텔 하늘·구름' 전신
+const AV_IMG='assets/rabbit/talky-a.webp'; // v273 (은진님 #23461): 친구·멤버 기본 토끼도 토키 A 전신(투명 배경)
 const PLAY_SVG='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE_SVG='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const avHTML=()=>`<img src="${AV_IMG}" alt="" loading="lazy">`;
@@ -5244,7 +5247,8 @@ function renderMy(){
  const el=$('#myTop');el.textContent='';const e=econ(),k=streakInfo();
  const pc=mk('div','card myprof'),av=mk('div','pav big');av.innerHTML=myRabbit(stageOf(e.xp),{still:true,eva:true});
  // v226: 기본 파스텔 하늘·구름 정사각 아트(장식 없음)면 크림 여백 없이 타일을 꽉 채우는 .sqart (v230: 에바 두 레이어 .eva-pair 포함)
- {const avIm=av.querySelector('.rv-in>img');if(((avIm&&/default-pastel-sky\.webp$/.test(avIm.getAttribute('src')||''))||av.querySelector('.eva-pair'))&&!av.querySelector('.rv-part,.rv-e'))av.classList.add('sqart')}
+ {const avIm=av.querySelector('.rv-in>img');if(((avIm&&/default-pastel-sky\.webp$/.test(avIm.getAttribute('src')||''))||av.querySelector('.eva-pair:not(.tky-pair)'))&&!av.querySelector('.rv-part,.rv-e'))av.classList.add('sqart')} // v273: 토키 A(투명 배경)는 타일 배경 그대로 두고 비율 유지에 맡긴다
+ if(av.querySelector('.tky-pair'))av.classList.add('tkybig'); // v273: 마이 프로필 타일은 토키 A가 타일을 꽉 채우게
  evaArm(av);av.onclick=()=>{const p=av.querySelector('.eva-pair');if(p)evaBoop(p)};
  const nm=mk('div','mpn');
  // v225: '나' 옆 연필 수정 버튼 제거 — 닉네임 변경은 마이 > 설정(#nickForm)에서만
@@ -11949,12 +11953,14 @@ function renderStoryRing(){
  const pav=document.getElementById('pAv');if(pav){pav.tabIndex=0;pav.addEventListener('click',()=>{if(srToday())openSrView('me');else srGo()})}
 })();
 // ================= v230: 에바 토끼 — 숨쉬기 · 자연 눈 깜빡임(3.0~5.2초 랜덤, 20% 더블) · 탭 반응(톡 튀어오르기) =================
-const EVA_BLINK_MIN=1600,EVA_BLINK_MAX=3000,EVA_BLINK_MS=140,EVA_DBL_P=0.2,EVA_BOOP_MS=460;
+const EVA_BLINK_MIN=1600,EVA_BLINK_MAX=3000,EVA_BLINK_MS=140,EVA_DBL_P=0.2,EVA_BOOP_MS=460,EVA_TKY_BLINK_MS=340;
 const evaTimers=new WeakMap();
 function evaArm(root){
  if(!root)return;
  const list=root.matches&&root.matches('.eva-pair')?[root]:[...root.querySelectorAll('.eva-pair')];
- list.forEach(el=>{if(el._evaArmed)return;el._evaArmed=true;evaSchedule(el)});
+ list.forEach(el=>{if(el._evaArmed)return;el._evaArmed=true;
+  if(el.classList.contains('tky-pair'))return; // v273: 토키 A 눈 깜빡임·눈 굴림은 talky-anim.css 키프레임이 직접 돈다 (JS 타이머 없음)
+  evaSchedule(el)});
 }
 function evaSchedule(el){
  const prev=evaTimers.get(el);if(prev)clearTimeout(prev);
@@ -11972,7 +11978,13 @@ function evaSchedule(el){
  arm();
 }
 function evaBlink(el,done){
- if(!el)return;el.classList.add('is-blink');
+ if(!el)return;
+ if(el.classList.contains('tky-pair')){ // v273: talky-blink-once 한 번 깜빡임(CSS)
+  el.classList.remove('is-blink');void el.offsetWidth;el.classList.add('is-blink');
+  clearTimeout(el._tkyBlink);el._tkyBlink=setTimeout(()=>{el.classList.remove('is-blink');if(done)done()},EVA_TKY_BLINK_MS);
+  return;
+ }
+ el.classList.add('is-blink');
  setTimeout(()=>{el.classList.remove('is-blink');if(done)done()},EVA_BLINK_MS);
 }
 function evaSpark(el){
@@ -14569,17 +14581,31 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   // v230 QA: 에바 토끼 숨쉬기·눈깜빡임·탭 반응 · 캘린더 홈 이동 · 당근밭 v2 · 밭에 심은 표현 · 써먹기 모드 시트 · WARM UP 칩 · 표현 카드 라디오
   v230Eva(){
    const read=sel=>{const rv=document.querySelector(sel);const pair=rv&&rv.querySelector('.eva-pair');if(!pair)return null;
-    const op=pair.querySelector('.eva-open'),bl=pair.querySelector('.eva-blink'),br=pair.querySelector('.eva-breathe');
+    const op=pair.querySelector('.eva-open'),br=pair.querySelector('.eva-breathe');
+    const tky=pair.classList.contains('tky-pair');
+    const bl=tky?pair.querySelector('.tky-ring'):pair.querySelector('.eva-blink');
     const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
     const cs=br?getComputedStyle(br):null,ocs=op?getComputedStyle(op):null;
+    const lid=pair.querySelector('.tky-lid'),pup=pair.querySelector('.tky-pupil'),slot=pair.querySelector('.tky-lidslot');
+    const tkyInfo=tky&&lid&&pup?{lidAnim:getComputedStyle(lid).animationName,lidDur:getComputedStyle(lid).animationDuration,lidTf:getComputedStyle(lid).transform,pupilAnim:getComputedStyle(pup).animationName,pupilDur:getComputedStyle(pup).animationDuration,pupilTf:getComputedStyle(pup).transform,slotAnim:slot?getComputedStyle(slot).animationName:null,slotTf:slot?getComputedStyle(slot).transform:null,baseOk:!!(pair.querySelector('.tky-base')&&pair.querySelector('.tky-base').complete&&pair.querySelector('.tky-base').naturalWidth>0),ringOk:!!(bl&&bl.complete&&bl.naturalWidth>0),pupils:[...pair.querySelectorAll('.tky-pupil img')].map(i=>({src:i.getAttribute('src'),ok:!!(i.complete&&i.naturalWidth>0)})),eyeL:R(pair.querySelector('.tky-eye-l')),eyeR:R(pair.querySelector('.tky-eye-r')),clipL:R(pair.querySelector('.tky-eye-l .tky-clip')),lidBox:R(pair.querySelector('.tky-eye-l .tky-lid')),pupBox:R(pup)}:null;
     return {pairCls:pair.className,rvCls:rv.className,openSrc:op?op.getAttribute('src'):null,blinkSrc:bl?bl.getAttribute('src'):null,openOk:!!(op&&op.complete&&op.naturalWidth>0),blinkOk:!!(bl&&bl.complete&&bl.naturalWidth>0),
      pairBox:R(pair),openBox:R(op),blinkBox:R(bl),openFit:ocs?ocs.objectFit:null,openPos:ocs?ocs.objectPosition:null,
-     blinkOpacity:bl?getComputedStyle(bl).opacity:null,anim:cs?cs.animationName:null,animDur:cs?cs.animationDuration:null,origin:cs?cs.transformOrigin:null,transform:cs?cs.transform:null,
+     blinkOpacity:tky?null:(bl?getComputedStyle(bl).opacity:null),anim:cs?cs.animationName:null,animDur:cs?cs.animationDuration:null,origin:cs?cs.transformOrigin:null,transform:cs?cs.transform:null,tky:tkyInfo,
      sparks:rv.querySelectorAll('.eva-sp').length,sparkSrc:(rv.querySelector('.eva-sp')||{textContent:''}).textContent}};
    return {home:read('#storyAv'),my:read('#vMy .pav.big'),mySqart:!!document.querySelector('#vMy .pav.big.sqart'),reduce:matchMedia('(prefers-reduced-motion:reduce)').matches,overflow:document.documentElement.scrollWidth-innerWidth};
   },
   v230Blink(where='home'){const pair=document.querySelector((where==='my'?'#vMy .pav.big':'#storyAv')+' .eva-pair');if(pair)evaBlink(pair);return this.v230Eva()},
   v230Boop(where='home'){const pair=document.querySelector((where==='my'?'#vMy .pav.big':'#storyAv')+' .eva-pair');if(pair)evaBoop(pair);return this.v230Eva()},
+  // v273 (은진님 #23461): 토키 A 눈 레이어 — 키프레임 시점을 옮겨 깜빡임·눈 굴림 프레임을 읽고 캡처한다
+  v273Talky(where='home',name=null,t=null){
+   const pair=document.querySelector((where==='my'?'#vMy .pav.big':'#storyAv')+' .eva-pair');
+   if(!pair)return null;
+   const clip=pair.querySelector('.tky-eye-l .tky-clip'),lid=pair.querySelector('.tky-eye-l .tky-lid'),pup=pair.querySelector('.tky-pupil'),slot=pair.querySelector('.tky-lidslot'),ring=pair.querySelector('.tky-ring');
+   if(name){const anims=pair.getAnimations({subtree:true}).concat(ring?ring.getAnimations():[]);anims.forEach(a=>{if(a.animationName===name||!name){a.pause();if(t!=null)a.currentTime=t}})}
+   const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}};
+   const c=getComputedStyle(lid);
+   return {pairBox:R(pair),clip:R(clip),lid:R(lid),lidH:c.height,lidRadius:c.borderBottomLeftRadius,pupilTf:pup?getComputedStyle(pup).transform:null,slotTf:slot?getComputedStyle(slot).transform:null,animNames:pair.getAnimations({subtree:true}).map(a=>a.animationName),reduce:matchMedia('(prefers-reduced-motion:reduce)').matches,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
   v230State(){
    const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
    const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1)}};
@@ -21852,14 +21878,14 @@ body:has(#session:not([hidden])) #toast .tundo{color:#1E54FF}
 .fixseed.on{background:#EDF7D6;color:#2F5A16}
 .fixseed:active{transform:scale(.98)}
 </style>
-<style id="v271">
-/* v271 (은진님 #23378): Today's Topic 질문 — 매거진 서체(Barlow Condensed 800) · 마지막 구절 라임 형광펜 밑줄 · 오늘 날짜 스탬프 없음 */
-:root{--mag:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif}
-#secDay .qcard #qtext{font-family:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-weight:800;font-style:normal;font-size:clamp(38px,11.6vw,46px);line-height:1.08;letter-spacing:-.01em!important;word-spacing:.02em!important;margin:14px 0 18px;color:#111827;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
-#secDay .qcard #qtext.long{font-size:clamp(29px,8.4vw,33px);line-height:1.13;letter-spacing:-.005em!important;word-spacing:.03em!important}
-#secDay .qcard #qtext .mq-hl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M4 10.5C36 6.2 74 4.6 112 6.6c31 1.7 58 2.9 84 1' fill='none' stroke='%23C4F075' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% .3em;background-position:0 94%;padding-bottom:.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-#secDay .sdh .qtag{font-family:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:800;letter-spacing:.11em}
-@media (min-width:720px){#secDay .qcard #qtext{font-size:46px}#secDay .qcard #qtext.long{font-size:33px}}
+<style id="v273font">
+/* v273 (은진님 #23494): Today's Topic 질문 — Archivo 700 (wdth 78) · 이중 스트로크 라임 밑줄(IMG_1432) · 오늘 날짜 스탬프 없음 */
+:root{--mag:'Archivo','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif}
+#secDay .qcard #qtext{font-family:'Archivo','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-weight:700;font-style:normal;font-variation-settings:'wdth' 78;font-size:clamp(34px,10.2vw,42px);line-height:1.06;letter-spacing:-.02em!important;word-spacing:0!important;margin:14px 0 18px;color:#070707;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
+#secDay .qcard #qtext.long{font-size:clamp(27px,8vw,33px);line-height:1.1;letter-spacing:-.015em!important}
+#secDay .qcard #qtext .mq-hl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M4 8.4C34 5.7 72 4.7 110 5.8c34 1 66 2.3 86 1.1' fill='none' stroke='%23C4F075' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M18 14.4c40-2.7 84-3 128-2.1 14 .3 26 .4 36-.2' fill='none' stroke='%23C4F075' stroke-width='4.8' stroke-linecap='round' stroke-opacity='.95'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% .38em;background-position:0 98%;padding-bottom:.02em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#secDay .sdh .qtag{font-family:'Archivo','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;font-variation-settings:'wdth' 90;letter-spacing:.11em}
+@media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
 </body>
 </html>

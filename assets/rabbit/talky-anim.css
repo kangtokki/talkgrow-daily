@@ -1,0 +1,108 @@
+/* ==========================================================================
+   v273 (2026-12-31 · 은진님 #23461): 기본 토키 A(당근팬티) — 눈 깜빡임 · 눈 굴림 · 숨쉬기 · 탭 반응
+   · IMG_1409를 투명 배경으로 따고, 눈을 [흰자+동공+윗눈꺼풀] 레이어로 나눠 CSS 키프레임만으로 움직인다.
+   · 1em = 토키 그림 한 변(.rv-fig font-size). 좌표는 1024×1024 원본 픽셀 실측값을 %·em 으로 옮겼다.
+   · 파일: talky-a-base.webp(눈 비운 몸) · talky-a-ring.webp(눈 테두리) · talky-a-pupil-l/r.webp(동공)
+   ========================================================================== */
+.rv-in .eva-pair.tky-pair{
+  position:absolute;left:50%;bottom:0;height:100%;aspect-ratio:1/1;width:auto;transform:translateX(-50%);
+  display:block;pointer-events:none;
+  --tky-fur:#F8F6EB;      /* 눈꺼풀 안쪽 털 색 */
+  --tky-sclera:#FAF7F2;   /* 흰자 */
+  --tky-ink:#151514;      /* 눈꺼풀 선 */
+}
+.rv-in .eva-pair.tky-pair .tky-breathe{position:absolute;inset:0;display:block;transform-origin:50% 92%;pointer-events:none}
+.rv-in .eva-pair.tky-pair img{position:absolute;max-width:none;display:block;object-fit:fill;transform:none;pointer-events:none;-webkit-user-drag:none;border:0}
+.rv-in .eva-pair.tky-pair .tky-base,
+.rv-in .eva-pair.tky-pair .tky-ring{left:0;top:0;width:100%;height:100%}
+.rv-in .eva-pair.tky-pair .tky-ring{z-index:5}
+
+/* 눈 하나 = 원형 클립(흰자·동공·눈꺼풀) + 고정 테두리(ring 은 쌍 전체 한 장) */
+.tky-eye{position:absolute;display:block;pointer-events:none}
+.tky-eye-l{left:36.914%;top:42.637%;width:0.08906em;height:0.08906em}
+.tky-eye-r{left:54.033%;top:42.578%;width:0.08945em;height:0.08945em}
+.tky-clip{position:absolute;inset:0;display:block;border-radius:50%;overflow:hidden;background:var(--tky-fur)}
+.tky-sclera{position:absolute;left:-6%;right:-6%;top:22%;bottom:-6%;display:block;background:var(--tky-sclera)}
+.tky-pupil{position:absolute;left:13.16%;top:11.40%;width:87.72%;height:87.72%;display:block;will-change:transform}
+.tky-eye-r .tky-pupil{left:0.76%;top:12.01%;width:87.34%;height:87.34%}
+.rv-in .eva-pair.tky-pair .tky-pupil img{position:absolute;left:0;top:0;width:100%;height:100%}
+.tky-lidslot{position:absolute;inset:0;display:block;will-change:transform}
+.tky-lid{position:absolute;left:0;top:0;width:100%;height:45.9%;display:block;background:var(--tky-fur);
+  border-bottom:0.00645em solid var(--tky-ink);border-radius:0 0 50% 50% / 0 0 0 0;will-change:transform;transform-origin:50% 0}
+
+
+/* ---------- 마이 프로필 타일: 토키 A가 타일을 꽉 채운다 ---------- */
+#vMy .myprof .pav.big.tkybig .rv-fig{left:0;top:0;bottom:0;height:100%;width:100%;aspect-ratio:auto;transform:none;font-size:100cqh}
+#vMy .myprof .pav.big.tkybig .rv-in .eva-pair.tky-pair{left:0;top:0;bottom:auto;width:100%;height:100%;aspect-ratio:auto;transform:none}
+
+/* ---------- 키프레임 ---------- */
+/* 숨쉬기: 아주 은은한 상하 */
+@keyframes talky-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022) translateY(-1px)}}
+/* 탭 반응: 톡 튀어오르기 */
+@keyframes talky-boop{0%{transform:scale(1.08,.92)}35%{transform:scale(.95,1.09) translateY(-6px)}70%{transform:scale(1.02,.98)}100%{transform:scale(1,1)}}
+/* 눈 깜빡임: 7.2초에 한 번 — 2.9초쯤 한 번(빠르게 감았다 뜨기), 3.9초쯤 한 번 더(더블 깜빡임) */
+@keyframes talky-blink{
+  0%,40%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0;animation-timing-function:cubic-bezier(.4,0,.7,.4)}
+  42%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em}
+  43.4%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em;animation-timing-function:cubic-bezier(.25,.5,.4,1)}
+  46%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0}
+  55.5%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0;animation-timing-function:cubic-bezier(.4,0,.7,.4)}
+  57.4%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em}
+  58.8%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em;animation-timing-function:cubic-bezier(.25,.5,.4,1)}
+  61.4%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0}
+  100%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0}
+}
+/* 깜빡임 한 번(디버그·탭) */
+@keyframes talky-blink-once{
+  0%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0;animation-timing-function:cubic-bezier(.4,0,.7,.4)}
+  32%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em}
+  44%{height:98%;border-bottom-left-radius:50% .0105em;border-bottom-right-radius:50% .0105em;animation-timing-function:cubic-bezier(.25,.5,.4,1)}
+  100%{height:45.9%;border-bottom-left-radius:50% 0;border-bottom-right-radius:50% 0}
+}
+/* 눈 굴림: 중앙 → 왼쪽 → 중앙 → 오른쪽 → 중앙 → 위(한숨/귀찮은) → 중앙 */
+@keyframes talky-eye-roll{
+  0%,6%{transform:translate(0,0)}
+  11%,17%{transform:translate(-13%,0)}
+  22%,32%{transform:translate(0,0)}
+  37%,43%{transform:translate(14%,0)}
+  48%,56%{transform:translate(0,0)}
+  61%,67%{transform:translate(0,-8%)}
+  73%,100%{transform:translate(0,0)}
+}
+/* 눈 굴림 '위' 구간에서 윗눈꺼풀이 살짝 올라가 답답한 표정 */
+@keyframes talky-lid-roll{
+  0%,57%{transform:translateY(0)}
+  61%,67%{transform:translateY(-6%)}
+  73%,100%{transform:translateY(0)}
+}
+
+/* ---------- 기본 실행 (홈 스토리 링 · 마이 프로필 타일) ---------- */
+.rv .eva-pair.tky-pair .tky-lid{animation:talky-blink 7.2s infinite}
+.rv .eva-pair.tky-pair .tky-pupil{animation:talky-eye-roll 9.5s ease-in-out infinite}
+.rv .eva-pair.tky-pair .tky-lidslot{animation:talky-lid-roll 9.5s ease-in-out infinite}
+.rv .eva-pair.tky-pair .tky-breathe{animation:talky-breathe 3.6s ease-in-out infinite}
+
+/* .rv.still * / .storyav .rv * {animation:none!important} 를 이기려면 !important + 더 높은 우선순위 */
+.storyav .rv .eva-pair.tky-pair .tky-lid,.rv.still .eva-pair.tky-pair .tky-lid{animation:talky-blink 7.2s infinite!important}
+.storyav .rv .eva-pair.tky-pair .tky-pupil,.rv.still .eva-pair.tky-pair .tky-pupil{animation:talky-eye-roll 9.5s ease-in-out infinite!important}
+.storyav .rv .eva-pair.tky-pair .tky-lidslot,.rv.still .eva-pair.tky-pair .tky-lidslot{animation:talky-lid-roll 9.5s ease-in-out infinite!important}
+.storyav .rv .eva-pair.tky-pair .tky-breathe,.rv.still .eva-pair.tky-pair .tky-breathe{animation:talky-breathe 3.6s ease-in-out infinite!important;will-change:transform}
+
+/* 한 번 깜빡임(디버그 v230Blink · 탭) */
+.storyav .rv .eva-pair.tky-pair.is-blink .tky-lid,.rv.still .eva-pair.tky-pair.is-blink .tky-lid,.pav .eva-pair.tky-pair.is-blink .tky-lid{animation:talky-blink-once .34s linear 1!important}
+/* 탭 반응(톡) */
+.storyav .rv .eva-pair.tky-pair.is-boop .tky-breathe,.rv.still .eva-pair.tky-pair.is-boop .tky-breathe{animation:talky-boop .46s cubic-bezier(.34,1.56,.64,1) both!important}
+
+/* ---------- 움직임 줄이기: 눈·숨쉬기 모두 정지(뜬 눈 그대로) ---------- */
+@media (prefers-reduced-motion:reduce){
+  .rv .eva-pair.tky-pair .tky-lid,.rv .eva-pair.tky-pair .tky-pupil,.rv .eva-pair.tky-pair .tky-lidslot,.rv .eva-pair.tky-pair .tky-breathe,
+  .storyav .rv .eva-pair.tky-pair .tky-lid,.rv.still .eva-pair.tky-pair .tky-lid,
+  .storyav .rv .eva-pair.tky-pair .tky-pupil,.rv.still .eva-pair.tky-pair .tky-pupil,
+  .storyav .rv .eva-pair.tky-pair .tky-lidslot,.rv.still .eva-pair.tky-pair .tky-lidslot,
+  .storyav .rv .eva-pair.tky-pair .tky-breathe,.rv.still .eva-pair.tky-pair .tky-breathe,
+  .storyav .rv .eva-pair.tky-pair.is-blink .tky-lid,.rv.still .eva-pair.tky-pair.is-blink .tky-lid,
+  .storyav .rv .eva-pair.tky-pair.is-boop .tky-breathe,.rv.still .eva-pair.tky-pair.is-boop .tky-breathe{
+    animation:none!important;transform:none!important
+  }
+  .rv .eva-pair.tky-pair .tky-lid,.storyav .rv .eva-pair.tky-pair .tky-lid,.rv.still .eva-pair.tky-pair .tky-lid{height:45.9%!important;border-radius:0 0 50% 50% / 0 0 0 0!important}
+}
