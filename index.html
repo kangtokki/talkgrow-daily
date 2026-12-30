@@ -1498,6 +1498,7 @@ body{padding-bottom:80px}
 
    <div class="confirmbar" id="confirmBar">
     <button class="confirmbtn" id="confirmBtn" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>확정하고 저장</button>
+    <button class="dlink confirmlink" id="pastConfirmBtn" type="button" hidden>교정본 확정</button>
     <button class="shadowgo" id="shadowGo" type="button" aria-label="이 교정본 쉐도잉하기"><svg class="hp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 14v-2a7.4 7.4 0 0 1 14.8 0v2"/><rect x="2.9" y="13" width="4.6" height="7" rx="2.2"/><rect x="16.5" y="13" width="4.6" height="7" rx="2.2"/></svg><span>쉐도잉</span></button>
    </div>
   </div>
@@ -7114,27 +7115,39 @@ function paintDoneNav(){
  if(p){p.disabled=!t.prev;p.setAttribute('aria-label',t.prev?`이전 기록 · ${recDateLabel(t.prev)}`:'이전 기록 없음')}
  if(n){n.disabled=!t.next;n.setAttribute('aria-label',t.next?`다음 기록 · ${recDateLabel(t.next)}`:'다음 기록 없음')}
 }
+function doneIsPast(){return !!(ds&&ds.date&&ds.date<todayKey())}
 function paintConfirmBtn(){
  const b=$('#confirmBtn');if(!b)return;
- const conf=!!(ds&&ds.confirmedAt);
- // v249 (Q-077): 지난/확정 기록 상세(둘러보기)에서는 어색한 '확정된 교정본 · 완료 화면' 대신 [홈으로] · 확정 전이면 [확정하고 저장]
- const home=doneBrowse&&conf;
- b.classList.toggle('confirmed',conf&&!doneBrowse);
+ const conf=!!(ds&&ds.confirmedAt),past=doneIsPast();
+ // v263 (Q-100): 지난 날 상세는 확정 여부와 상관없이 [홈으로/피드로] · 미확정이면 보조 글자 링크 [교정본 확정]
+ const home=past||(doneBrowse&&conf);
+ b.classList.toggle('confirmed',conf&&!doneBrowse&&!past);
  b.classList.toggle('tohome',home);
  b.innerHTML=home?(doneFromFeed?'피드로':'홈으로'):`<svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg>${conf?'확정된 교정본':'확정하고 저장'}`; // v250 (Q-080): 피드에서 연 상세는 '피드로'
+ const pl=$('#pastConfirmBtn');if(pl)pl.hidden=!(past&&!conf);
+ const och=document.querySelector('#origCard .corhint');
+ if(och)och.textContent=past?'녹음을 들으며 잘못 들은 부분을 고쳐 봐':'녹음을 들으며 잘못 들은 부분을 고친 뒤, 확정하고 저장해';
 }
 function doneStepTo(k){const s=k&&recMainOn(k);if(!s)return;openDone(s,false,null,null,{browse:true})}
 function setDoneStep(step){
- const D=$('#done');if(!D)return;const full=step==='complete'&&!doneBrowse;
+ const D=$('#done');if(!D)return;const past=doneIsPast(),full=step==='complete'&&!doneBrowse;
  D.classList.toggle('is-complete',full);
+ D.classList.toggle('is-past-complete',full&&past);
  const s1=$('#doneStep1'),s2=$('#doneStep2');if(s1)s1.hidden=full;if(s2)s2.hidden=!full;
+ // v263 (Q-100): 지난 날 확정 완료 화면 — '오늘 고생했어!'·'2차 도전' 숨김 · 제목 'M월 D일 교정본 저장 완료'
+ const t1=$('#doneStep2 .donet1'),t2=$('#doneStep2 .donet2'),lead=$('#doneStep2 .donelead'),rb=$('#retryBtn'),zone=$('#doneStep2 .d2row');
+ if(t1)t1.hidden=full&&past;
+ if(t2)t2.textContent=(full&&past&&ds&&ds.date)?`${kd(ds.date).getMonth()+1}월 ${kd(ds.date).getDate()}일 교정본 저장 완료`:'교정본 저장 완료';
+ if(lead)lead.textContent=(full&&past)?'지난 기록의 교정본을 저장했어.':'여기서 끝내도 괜찮아. 한 번 더 말해 보고 싶으면 아래에서 골라.';
+ if(rb)rb.hidden=full&&past;
+ if(zone)zone.classList.toggle('single',full&&past);
  fbUpdateGate();D.scrollTop=0;paintDoneNav();paintConfirmBtn();
  if(full)paintDoneReward();else{const rw=$('#doneRewards');if(rw)rw.hidden=true}
 }
 // v247 (Q-068): 완료 화면 보상 칩 — 연속 불꽃 + 당근 보상(방금 말한 직후에만)
 function paintDoneReward(){
  const box=$('#doneRewards');if(!box)return;box.textContent='';
- if(!doneBefore){box.hidden=true;return}
+ if(!doneBefore||doneIsPast()){box.hidden=true;return}
  const k=streakInfo(),gain=carrotsTotal()-(doneBefore.carrots||0);
  box.hidden=false;
  const sc=mk('span','drchip','');sc.innerHTML=flameSvg(k.cur);sc.append(document.createTextNode(k.cur+'일 연속'));box.append(sc);
@@ -7437,7 +7450,9 @@ function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeSto
  if(doneFromFeed){doneFromFeed=false;const ff=feedFocus;feedFocus=null;if(tab==='feed'&&ff)setTimeout(()=>feedFocusMine(ff),90)}}
 $('#doneClose').onclick=closeDone;
 // v249 (Q-077): 상세(둘러보기)에서 확정된 기록은 [홈으로]로 닫기 · 그 밖에는 확정하고 저장
-$('#confirmBtn').onclick=()=>{if(doneBrowse&&ds&&ds.confirmedAt){const ff=doneFromFeed;closeDone();if(!ff)renderHome();return}confirmCorrection()};
+// v263 (Q-100): 지난 날 상세(확정 전이든 확정 후든)는 [홈으로/피드로]로 닫기 · 미확정이면 보조 링크 [교정본 확정]
+$('#confirmBtn').onclick=()=>{if(ds&&(doneIsPast()||(doneBrowse&&ds.confirmedAt))){const ff=doneFromFeed;closeDone();if(!ff)renderHome();return}confirmCorrection()};
+$('#pastConfirmBtn').onclick=()=>{if(ds&&doneIsPast()&&!ds.confirmedAt)confirmCorrection()};
 // v249 (Q-077): 완료 화면의 '교정본 다시 보기' → 날짜·질문·재생기·탭이 있는 지난 기록 상세로 자연스럽게 전환
 $('#doneAgainEdit').onclick=()=>{if(!ds)return;doneBrowse=true;doneRecent=false;$('#done').classList.remove('is-recent');setDoneStep('confirm')};
 $('#doneFinish').onclick=()=>{closeDone();renderHome()};
@@ -21358,6 +21373,16 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 @media (max-height:700px){#session{--tfig-reserve:464px;--tfig-reserve-tgt:519px;--slot-rh-tgt:200px}}
 #session .tfig{--rh:min(var(--slot-rh),calc((100dvh - var(--tfig-reserve))/.879));--rw:calc(var(--rh)*.609)}
 #session:has(.tgt:not([hidden])) .tfig{--rh:min(var(--slot-rh-tgt),calc((100dvh - var(--tfig-reserve-tgt))/.879));--rw:calc(var(--rh)*.609)}
+</style>
+<style id="v263">
+/* v263 (Q-100): 지난 기록 상세 — 주 버튼은 [홈으로/피드로], 미확정 날만 보조 글자 링크 [교정본 확정] */
+#done .confirmbar #pastConfirmBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 2px;border:0;background:none;box-shadow:none;font-size:12px;font-weight:800;color:#6B6456;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#done .confirmbar #pastConfirmBtn[hidden]{display:none!important}
+#done .confirmbar #pastConfirmBtn:active{color:#111827}
+/* 지난 날 확정 완료 화면 — '오늘 고생했어!' 숨김 · '2차 도전' 숨김(쉐도잉 한 줄 전체폭) */
+#done #doneStep2 .donet1[hidden],#done #doneStep2 .d2sub[hidden]{display:none!important}
+#done.is-past-complete #doneStep2 .d2row.single{grid-template-columns:1fr}
+@media (max-width:360px){#done .confirmbar #pastConfirmBtn{font-size:11px}}
 </style>
 </body>
 </html>
