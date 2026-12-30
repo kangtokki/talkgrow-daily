@@ -1443,6 +1443,11 @@ body{padding-bottom:80px}
      <p class="corrwhy" id="corrWhy" hidden aria-live="polite"></p>
      <p class="corfoot"><span id="corrLen"></span><span class="corhint">파란색 표시한 곳을 누르면 바뀐 이유가 보여</span></p>
     </div>
+    <!-- v269 (Q-112): 고친 곳 — 내 말 → 코치 비교 카드마다 + 당근밭에 심기 -->
+    <div class="card corrfixb" id="corrFixBox" hidden aria-label="고친 곳">
+     <div class="cfbh"><b>고친 곳</b><span id="corrFixN"></span></div>
+     <div id="corrFixList"></div>
+    </div>
     <div class="kokwrap" id="corrKoWrap">
       <button type="button" class="kotrans" id="corrKoToggle" aria-expanded="false" aria-controls="corrKo">번역</button>
       <div class="kobox" id="corrKo" hidden><p class="kokop" id="corrKoText" lang="ko"></p></div>
@@ -9513,6 +9518,17 @@ function renderOrigKo(){
  box.hidden=!origKoOpen;
 }
 // 원문(취소선) → 교정(하이라이트) 카드 목록
+// v269 (Q-112): 카드마다 고친 표현을 당근밭에 심기(src:'fix') — 피드백 화면 '고친 곳' 목록과 같은 카드
+function fixSeedRow(it){
+ const fix=gexNorm(it&&it.fix),id=phId({en:fix});
+ const row=mk('div','bfxact');
+ const b=mk('button','fixseed');b.type='button';
+ const paint=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'✓ 당근밭에 심음':'+ 당근밭에 심기';b.setAttribute('aria-label',fix+(on?' 당근밭에 심음':' 당근밭에 심기'))};
+ paint();
+ b.onclick=()=>{gexThen(toggleWord({id,en:fix,ko:it.ko||'',pos:'',kind:'교정',ex:it.ex||'',src:'fix'},b),()=>{paint();try{if(tab==='words')renderWords(true)}catch(e){}})};
+ row.append(b);
+ return row;
+}
 function bfxList(items){
  const l=mk('div','fixlist bfxlist');
  (items||[]).forEach(it=>{
@@ -9523,6 +9539,7 @@ function bfxList(items){
   const af=mk('span','bff');af.append(hlMark(it.fix||''));pair.append(af);
   row.append(pair);c.append(row);
   if(it.ko)c.append(mk('p','bfxwhy',it.ko));
+  if(it.fix)c.append(fixSeedRow(it));
   l.append(c);
  });
  return l;
@@ -9815,6 +9832,24 @@ function renderFix(text){
  try{renderLevelUp(text)}catch(e){}
  try{renderFollowUp(text)}catch(e){}
  try{paintMission(text)}catch(e){}
+ try{renderCorrCompare(text)}catch(e){}
+}
+// v269 (Q-112): 피드백 화면 '고친 곳' — me → 코치 비교 카드 + 당근밭에 심기 (교정 0개면 숨김)
+function renderCorrCompare(text){
+ const box=$('#corrFixBox'),list=$('#corrFixList'),n=$('#corrFixN');
+ if(!box||!list)return;
+ list.textContent='';box.hidden=true;
+ if(!ds)return;
+ const tk=ds.takes[ti]||{};
+ const cur=String(text!=null?text:($('#tx')?$('#tx').value:'')).trim();
+ let items=[];
+ if(toneLive&&tk.tone&&tk.toneFix){items=(tk.toneItems||[]).map(x=>({me:x.from||'',fix:x.to||'',ko:x.why||''}))}
+ else{try{items=corrFixItemsOf(ds,tk,cur)}catch(e){}}
+ items=items.filter(x=>x&&x.fix&&(x.me||x.fix)).slice(0,4);
+ if(!items.length)return;
+ if(n)n.textContent=items.length+'곳 · 내 말 → 코치';
+ list.append(bfxList(items));
+ box.hidden=false;
 }
 function renderFixCore(text){
  const tk=ds.takes[ti]||{},box=$('#corrText');renderAI();
@@ -11307,7 +11342,7 @@ function renderWords(keepDict){
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
- const bm=mine.length;$('#wReview').disabled=!bm;$('#wReview').lastChild.textContent=bm?` 소리 내 연습하기 · ${Math.min(5,bm)}개`:' 소리 내 연습하기 (심은 표현이 없어)';
+ const rvN=reviewItems().length;$('#wReview').disabled=!rvN;$('#wReview').lastChild.textContent=rvN?` 소리 내 연습하기 · ${rvN}개`:' 소리 내 연습하기 (심은 표현이 없어)'; // v269 (Q-112): 최근 14일 교정 빈칸 카드도 함께 센다
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent();renderGarden();renderExprGarden();gexRefresh()}
 $('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
@@ -11315,9 +11350,9 @@ $('#wSearch').addEventListener('focus',()=>dictLoad(),{once:true});
 // 오늘 복습: 북마크 중 5개 (덜 맞힌 것 먼저). 앞 한국어 → 뒤집으면 영어
 let rv=null;
 function openReview(){
- const ids=Object.keys(st.words);if(!ids.length)return;
- const pick=ids.map(id=>[(st.words[id].known||0)*2+(st.words[id].seen||0)+Math.random()*2,id]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]);
- openStudioWords(pick)}
+ const items=reviewItems();
+ if(!items.length)return;
+ openStudio(items,'표현 연습')}
 function renderReview(){
  const b=$('#rvBody');b.textContent='';
  if(rv.i>=rv.ids.length){b.append(mk('p','rvend',`${rv.ids.length}개 중 ${rv.ok}개 알아요`),mk('p','small',rv.ok===rv.ids.length?'완벽해! 내일 또 복습하자':'몰라요를 누른 표현은 다음 복습에 먼저 나와'));const c=mk('button','btn pri block','닫기');c.onclick=closeReview;b.append(c);return}
@@ -14750,6 +14785,19 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v267Hist(){renderHist();return this.v267()},
   v267DelGroup(i){const gs=recGroupsOf(sessions.filter(s=>(s.takes||[]).length));if(!gs[i])return null;delGroup(gs[i]);return {key:gs[i].key,date:gs[i].date,n:gs[i].attempts.length,sessions:gs[i].sessions.length};},
+  // v269 QA (Q-112·Q-113): 지난 교정 → 소리 내 연습하기 빈칸 카드 · 고친 곳 당근밭 심기 확인용
+  v269(){
+   const box=$('#studio'),cv=$('#corrFixBox'),sb=$('#wReview');
+   const open=!!box&&!box.hidden;
+   const bxs=[...document.querySelectorAll('#corrFixList .bfx')].map(c=>{const b=c.querySelector('.fixseed');return {txt:(c.innerText||'').replace(/\n+/g,' | '),seed:b?b.innerText.trim():null,on:b?b.getAttribute('aria-pressed'):null,aria:b?b.getAttribute('aria-label'):null}});
+   return {wReviewTxt:sb&&sb.lastChild?sb.lastChild.textContent:'',wReviewDisabled:sb?sb.disabled:null,
+    studioOpen:open,studioCount:open?((box.querySelector('.st-count')||{}).textContent||''):'',studioKick:open?((box.querySelector('.st-kick')||{}).textContent||''):'',studioSrc:open?((box.querySelector('.st-src')||{}).textContent||''):'',studioQ:open?((box.querySelector('.st-q')||{}).textContent||''):'',studioNote:open?((box.querySelector('.st-note')||{}).textContent||''):'',studioActs:open?[...box.querySelectorAll('.st-act')].map(b=>b.innerText.trim()):[],studioChips:open?[...box.querySelectorAll('.st-chips button')].map(b=>b.innerText.trim()):[],studioCta:open?((box.querySelector('.st-cta')||{}).textContent||''):'',
+    fixWords:Object.entries(st.words).filter(([k,v])=>v&&v.src==='fix').map(([k,v])=>({id:k,en:v.en,ko:v.ko,kind:v.kind,src:v.src})),wordCount:Object.keys(st.words).length,fixWordCount:Object.keys(st.words).filter(k=>st.words[k]&&st.words[k].src==='fix').length,
+    corrBoxHidden:cv?cv.hidden:null,corrFixN:($('#corrFixN')||{}).textContent||'',corrFix:bxs,
+    overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v269Studio(){return {items:stu?stu.items.map(it=>it.type==='quiz'?{type:'quiz',sent:it.sent,ans:it.ans,at:it.at,choices:it.choices.slice(),srcLine:it.srcLine||'',alt:it.alt||''}:{type:it.type,id:it.id,en:it.en}):[],i:stu?stu.i:-1,title:stu?stu.title:'',ok:stu?stu.ok:0,checked:stu?!!stu.checked:false,pick:stu?stu.pick:null,summary:stu?!!stu.summary:false}},
+  v269FixPreview(){try{return recentFixItems(14,3)}catch(e){return String(e)}},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -14875,20 +14923,92 @@ const SV={'x':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  up:'<svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg>',
  spk:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>'};
+function studioQuizItem(r){
+ if(!r||!r.sent||!r.ans)return null;
+ const ans=String(r.ans).replace(/\s+/g,' ').trim(),sent=String(r.sent).replace(/\s+/g,' ').trim();
+ if(ans.length<2)return null;
+ const at=sent.toLowerCase().replace(/[’‘]/g,"'").indexOf(ans.toLowerCase().replace(/[’‘]/g,"'"));
+ if(at<0)return null;
+ const ch=[ans];
+ const add=x=>{x=String(x||'').replace(/\s+/g,' ').trim();if(x&&!ch.some(y=>y.toLowerCase()===x.toLowerCase()))ch.push(x)};
+ if(r.alt)add(r.alt); // v269 (Q-112): 내가 말한 틀린 표현을 보기로 함께
+ const need=ans.includes(' ')?(ch.length<2?3:0):3;
+ if(need){const pool=DISTRACT.filter(x=>!ch.some(y=>y.toLowerCase()===x.toLowerCase()));while(ch.length<need&&pool.length)ch.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+ ch.sort(()=>Math.random()-.5);
+ return{type:'quiz',sent,ans,at,choices:ch,srcLine:r.srcLine||'',alt:r.alt||'',ko:r.ko||''};
+}
 function openStudioQuiz(rows){
- const items=(rows||[]).slice(0,5).map(r=>{
-  const ans=String(r.ans).replace(/\s+/g,' ').trim();
-  const pool=DISTRACT.filter(x=>x.toLowerCase()!==ans.toLowerCase()).slice();
-  const ch=[ans];
-  while(ch.length<3&&pool.length)ch.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-  ch.sort(()=>Math.random()-.5);
-  return{type:'quiz',sent:r.sent,ans,at:r.at,choices:ch};
- });
+ const items=(rows||[]).slice(0,5).map(studioQuizItem).filter(Boolean);
  openStudio(items,'빈칸 복습');
 }
+function studioWordItem(id){const w=st.words[id];return w?{type:'word',id,en:w.en,ko:w.ko,ex:w.ex||''}:null}
 function openStudioWords(ids){
- const items=(ids||[]).map(id=>{const w=st.words[id];return w?{type:'word',id,en:w.en,ko:w.ko,ex:w.ex||''}:null}).filter(Boolean);
+ const items=(ids||[]).map(studioWordItem).filter(Boolean);
  openStudio(items,'표현 연습');
+}
+// v269 (Q-112): 지난 답에서 고친 곳(내 말 → 코치) — 피드백 비교 카드·복습 빈칸이 같은 규칙을 쓴다
+function fixDateLabel(dk){const p=String(dk||'').split('-');return p.length===3?`${+p[1]}월 ${+p[2]}일`:String(dk||'')}
+function corrFixItemsOf(s,t,text){
+ const orig=String(text!=null?text:(t&&t.text)||'').replace(/\s+/g,' ').trim();
+ if(!orig)return [];
+ const minW=s&&s.kind==='seereal'?8:15,wc=((orig.match(/[A-Za-z']+/g)||[]).length),noCert=wc<minW;
+ const ai=t&&t.ai&&aiNorm(t.ai.text)===aiNorm(orig)?t.ai:null;
+ const hasAiFix=!!(ai&&ai.corrected);
+ let items=[];
+ if(ai&&Array.isArray(ai.items)){items=ai.items.slice(0,3).map(x=>({me:x.me||'',fix:x.fix||'',ko:x.ko||''}))}
+ else if(!hasAiFix&&!noCert){
+  try{
+   const r=correctText(orig,(t&&t.segments)||[]);
+   items=(r.items||[]).slice(0,2).map(x=>{
+    const full=(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
+    const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+    return {me:x.me||'',fix:mkp||full,ko:(x.why||[]).join(' · ')};
+   });
+  }catch(e){}
+ }
+ if(!noCert){
+  try{
+   const have=new Set(items.map(x=>koMixNorm(x.me||'')));
+   koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'})}});
+   items=items.slice(0,4);
+  }catch(e){}
+ }
+ return items.filter(x=>x&&x.fix);
+}
+// v269 (Q-112): 최근 N일(기본 14일) 교정 항목 최대 max개 — 가장 최근 답부터, 고친 표현이 든 교정 문장을 빈칸 문장으로 쓴다
+function recentFixItems(days,max){
+ const lim=kOf(dnum(todayKey())-(Math.max(1,+days||14)-1)),out=[],seen=new Set();max=+max||3;
+ const ss=sessions.filter(s=>s&&s.date&&s.date>=lim&&(s.takes||[]).length).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,30);
+ for(const s of ss){
+  const takes=(s.takes||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  for(const t of takes){
+   let its=[];try{its=corrFixItemsOf(s,t)}catch(e){}
+   if(!its.length)continue;
+   const A=aiOf(t,t.text||'');
+   let fixed=A&&A.corrected?A.corrected:'';
+   if(!fixed){try{fixed=correctText(String(t.text||''),(t&&t.segments)||[]).plain||''}catch(e){}}
+   const sents=cakeSents(fixed);
+   for(const it of its){
+    const ans=gexNorm(it.fix);if(!ans||ans.length<2)continue;
+    const k=ans.toLowerCase();if(seen.has(k))continue;
+    const al=k.replace(/[’‘]/g,"'");
+    const sent=sents.find(x=>x.toLowerCase().replace(/[’‘]/g,"'").includes(al));
+    if(!sent)continue;
+    seen.add(k);
+    out.push({sent,ans,alt:it.me||'',ko:it.ko||'',srcLine:fixDateLabel(s.date)+' 내 답에서',date:s.date});
+    if(out.length>=max)return out;
+   }
+  }
+ }
+ return out;
+}
+// v269 (Q-112): 소리 내 연습하기 — 심은 표현 5장 + 최근 14일 교정 빈칸 카드 최대 3장을 섞는다
+function reviewItems(){
+ const ids=Object.keys(st.words);
+ const pick=ids.length?ids.map(id=>[(st.words[id].known||0)*2+(st.words[id].seen||0)+Math.random()*2,id]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]):[];
+ const items=pick.map(studioWordItem).filter(Boolean);
+ recentFixItems(14,3).map(studioQuizItem).filter(Boolean).forEach((q,i)=>{const pos=Math.min(items.length,1+i*2);items.splice(pos,0,q)});
+ return items;
 }
 function openStudio(items,title){
  if(!items||!items.length){toast('연습할 표현을 먼저 담아 줘');return}
@@ -14938,6 +15058,7 @@ function renderStudio(){
  const body=mk('div','st-body');box.append(body);
  if(it.type==='quiz'){
   const pre=it.sent.slice(0,it.at),post=it.sent.slice(it.at+it.ans.length);
+  if(it.srcLine)body.append(mk('span','st-src',it.srcLine)); // v269 (Q-112): 12월 29일 내 답에서
   body.append(mk('span','st-kick','빈칸을 골라 채워 봐'));
   const q=mk('p','st-q'+(it.sent.length>54?' long':''));
   q.append(document.createTextNode(pre));
@@ -14984,7 +15105,7 @@ function renderStudio(){
   const note=mk('p','st-note','마이크를 눌러 따라 말해 봐');
   body.append(wave,note);
   const foot=mk('div','st-foot');
-  const retry=mk('button','st-act retry');retry.type='button';retry.innerHTML='<i>'+SV.x+'</i><span>다시</span>';retry.onclick=()=>stuWordResult(false);
+  const retry=mk('button','st-act retry');retry.type='button';retry.setAttribute('aria-label','몰라요');retry.innerHTML='<i>'+SV.x+'</i><span>몰라요</span>';retry.onclick=()=>stuWordResult(false); // v269 (Q-113): 다시 → 몰라요 (누르면 몰라요로 세고 다음 카드)
   const rec=mk('button','st-act rec');rec.type='button';
   const recIn=mk('i');recIn.innerHTML=SV.mic;rec.append(recIn,mk('span',null,'따라 말하기'));
   rec.onclick=()=>stuRecord(rec,wave,note);
@@ -21636,6 +21757,29 @@ mark.rhit{background:#C4F075;color:#111827;font-weight:800;border-radius:4px;pad
 #toast .tundo{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--bg);font:inherit;font-weight:900;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-12px -10px -12px -2px;line-height:inherit}
 #toast .tundo:active{opacity:.7}
 body:has(#session:not([hidden])) #toast .tundo{color:#1E54FF}
+</style>
+<style id="v269">
+/* v269 (Q-112): 소리 내 연습하기 — 지난 답 교정 빈칸 카드 출처 한 줄 */
+.studio .st-src{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:-.01em;color:#4A4131;background:#F1F1EE;border-radius:999px;padding:5px 11px;margin:0 0 -8px}
+/* v269 (Q-112): 피드백 화면 '고친 곳' — 내 말 → 코치 비교 카드 + + 당근밭에 심기 */
+#done .corrfixb{padding:14px 13px 13px;border:1px solid #E6E6E2;border-radius:22px;background:#fff;box-shadow:0 2px 8px rgba(17,24,39,.08)}
+#done .corrfixb[hidden]{display:none!important}
+#done.done-orig #corrFixBox{display:none!important}
+#done .cfbh{display:flex;align-items:baseline;gap:8px;margin:0 0 2px}
+#done .cfbh b{font-size:14px;font-weight:900;letter-spacing:-.02em;color:#111827}
+#done .cfbh span{font-size:11.5px;font-weight:800;color:#6B6456}
+#done .bfxlist{display:grid;gap:6px;margin-top:8px}
+#done .bfx{border:1.5px solid #EADFC8;border-radius:12px;background:#FBF7EC;padding:8px 10px}
+#done .bfxrow{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px;line-height:1.5}
+#done .bfxrow .bfm{color:#6B6456;font-weight:600;text-decoration:line-through;text-decoration-color:#B7AE9B;text-decoration-thickness:1.5px}
+#done .bfxrow .bfpair{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}
+#done .bfxrow .bfar{flex:none;color:#1E54FF;font-weight:900}
+#done .bfxrow .bff{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere}
+#done .bfxwhy{margin:4px 0 0;font-size:11.5px;line-height:1.45;font-weight:600;color:#6B6456;word-break:keep-all}
+.bfxact{display:flex;justify-content:flex-start;margin-top:7px}
+.fixseed{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;color:#111827;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;box-shadow:0 1px 3px rgba(17,24,39,.06);cursor:pointer}
+.fixseed.on{background:#EDF7D6;color:#2F5A16}
+.fixseed:active{transform:scale(.98)}
 </style>
 </body>
 </html>
