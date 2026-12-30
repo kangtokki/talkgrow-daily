@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* TalkyGrow 브랜드: 로고(이미지) + 스피치 콘테스트 포스터. 글씨는 Pretendard 하나.
@@ -871,6 +872,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="sgoal" id="sgoal"></div>
     <div class="wkm" id="wkm"></div>
     <div class="shd cfoot" id="shd"></div>
+    <p class="shcap" id="shcap" hidden></p>
    </div>
   </section>
 
@@ -922,7 +924,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 줄게. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아 둘게.</p>
    <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
    <button class="srow acctrow" id="acctRow" type="button" hidden><div class="st"><b>로그인·계정</b><span id="acctTxt">기기를 바꿔도 기록이 이어져</span></div><span class="chev" aria-hidden="true">›</span></button>
-   <div class="srow"><div class="st"><b>데이터 백업</b><span>기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
+   <div class="srow" id="bkRow"><div class="st"><b>데이터 백업</b><span id="bkSub">기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
    <a class="srow" href="privacy.html" target="_blank" rel="noopener"><div class="st"><b>개인정보 처리방침</b></div><span class="chev" aria-hidden="true">›</span></a>
    <div class="srow"><div class="st"><b>버전 정보</b></div><span class="small" id="myVer"></span></div>
    </div>
@@ -1577,7 +1579,7 @@ body{padding-bottom:80px}
  <div class="mguide" id="mguide"></div>
  <button class="btn pri block" id="mdlgGo" hidden>확인했어요, 녹음 시작</button>
 </dialog>
-<button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼요" title="마이크 켜져 있음 · 누르면 꺼요"><span class="emo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg></span></button>
+<button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼" title="마이크 켜져 있음 · 누르면 꺼"><span class="emo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg></span></button>
 <dialog class="vdlg aidlg" id="aiDlg" aria-labelledby="aiDT">
  <div class="vdh"><b id="aiDT">AI 코치 교정</b></div>
  <p>AI 코치가 오늘 답변을 문장 단위로 고치고, 이 질문에 쓸 만한 표현을 골라 줘요.</p>
@@ -3488,6 +3490,9 @@ function normSt(){
  // v246: 효과음 설정 — 새 필드 st.sfx({on:true})만 채우고 기존 저장 데이터는 그대로 (기본 켜짐)
  st.sfx=Object.assign({on:true},(st.sfx&&typeof st.sfx==='object'&&!Array.isArray(st.sfx))?st.sfx:{});
  if(typeof st.sfx.on!=='boolean')st.sfx.on=st.sfx.on!==false;
+ // v271 (Q-115): 마지막 백업 시각·기록 수(내보내기 성공 시 기록) · 백업 알림 배너를 닫은 날(14일 숨김)
+ if(!st.lastBackup||typeof st.lastBackup!=='object'||!st.lastBackup.ts)st.lastBackup=null;
+ if(typeof st.backupSnooze!=='string')st.backupSnooze='';
  // v256 (Q-038): 치어업 카드 상태 — 코멘트 비중복 회전(usedComments) · 스트릭 시작일 · 트리거 1회 제한 키
  st.cheer=Object.assign({usedComments:[],streakStart:'',lastDailyKey:'',lastWeeklyCheerKey:''},(st.cheer&&typeof st.cheer==='object'&&!Array.isArray(st.cheer))?st.cheer:{});
  if(!Array.isArray(st.cheer.usedComments))st.cheer.usedComments=[];
@@ -3842,8 +3847,11 @@ function renderShield(e){
  for(let i=0;i<Math.max(SHIELD_MAX,st.shop.shields);i++){const x=mk('i',i<st.shop.shields?'on':null);x.innerHTML=SHIELD_SVG;ic.append(x)}
  const tx=mk('span','sht');tx.append(mk('b',null,`연속 방패 ${st.shop.shields}/${SHIELD_MAX}`),mk('small',null,'하루 빠져도 연속 유지'));
  const b=mkH('button',null,`사기 ${TGI('carrot')} ${SHIELD_PRICE}`);b.disabled=st.shop.shields>=SHIELD_MAX||e.wallet<SHIELD_PRICE;
- b.title=st.shop.shields>=SHIELD_MAX?'최대 2개까지 가질 수 있어요':e.wallet<SHIELD_PRICE?`당근 ${SHIELD_PRICE-e.wallet}개 더 필요해요`:'';b.onclick=buyShield;
+ // v271 (Q-119·Q-120): 비활성 이유를 버튼 아래 글자로 보여 주고(샵과 같은 문구 · 반말), title도 반말로
+ const maxed=st.shop.shields>=SHIELD_MAX,short=!maxed&&e.wallet<SHIELD_PRICE,whyTxt=maxed?`최대 ${SHIELD_MAX}개까지 가질 수 있어`:short?`${SHIELD_PRICE-e.wallet}개 더 모으면 살 수 있어`:'';
+ b.title=maxed?whyTxt:short?`🥕 ${whyTxt}`:'';b.onclick=buyShield;
  el.append(ic,tx,b);
+ const cap=$('#shcap');if(cap){cap.hidden=!(maxed||short);cap.innerHTML=maxed?whyTxt:`${TGI('carrot')} ${whyTxt}`}
 }
 // ================= 표현 카드 (기획서 2.8) =================
 // - 녹음을 끝낼 때마다 1장 (하루 3장까지). 상자·주간 미션·카드 팩으로 받은 카드는 도감에서 연다
@@ -4130,6 +4138,16 @@ function tomorrowMsg(n){
 const STREAK_MSG={1:'첫 당근을 먹었어요. 시작이 반이에요',2:'이틀 연속! 내일도 오면 습관이 시작돼요',3:'작심삼일을 넘겼어요',4:'말이 조금씩 편해지고 있어요',5:'5일 연속! 평일을 꽉 채웠어요',6:'내일이면 일주일이에요',7:'일주일 완주! 진짜 습관이 됐어요',10:'두 자릿수 진입!',14:'2주 연속, 대단해요',21:'3주 연속! 이제 몸이 기억해요',30:'한 달 연속! 이제 헤드라이너예요',50:'50일 연속, 상위권이에요',100:'100일 연속! 골든 마이크의 주인공'};
 const streakMsg=n=>STREAK_MSG[n]||(n>7?`${n}일째 매일 말하고 있어요`:'');
 
+// v271 (은진님 #23378): Today's Topic 질문 — 매거진 서체(Barlow Condensed 800) + 마지막 핵심 구절 라임 형광펜 밑줄
+const escQ=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function qMagHtml(q){
+ const words=String(q==null?'':q).trim().split(/\s+/).filter(Boolean);
+ if(words.length<2)return escQ(words.join(' '));
+ // 마지막 2단어 (둘을 붙여도 너무 짧으면 3단어) — 예: never skip? · at home? · your Sunday?
+ let n=2;if(words.length>=3&&words.slice(-2).join(' ').replace(/[^\w]/g,'').length<9)n=3;
+ const pre=words.slice(0,-n),hl=words.slice(-n);
+ return (pre.length?escQ(pre.join(' '))+' ':'')+'<span class="mq-hl">'+escQ(hl.join(' '))+'</span>';
+}
 // ================= render home =================
 let pastGot=null;
 function renderPastGot(){const el=$('#pastGot');el.hidden=!pastGot;if(!pastGot)return;el.textContent='';
@@ -4142,7 +4160,7 @@ function renderHome(){
  const now=new Date();
  $('#todayLabel').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;{const qd=$('#qdate');if(qd)qd.textContent=$('#todayLabel').textContent}
  const it=QS[st.today.qid];
- $('#cat').textContent=catEn(it.c);$('#qtext').textContent=it.q;$('#qtext').classList.toggle('long',it.q.length>64);
+ $('#cat').textContent=catEn(it.c);$('#qtext').innerHTML=qMagHtml(it.q);$('#qtext').classList.toggle('long',it.q.length>64);
  const canRestore=st.today.rerolled&&st.today.origQid!=null&&!st.today.restored;
  const rr=$('#reroll');if(rr){const spent=st.today.rerolled&&!canRestore&&!st.shop.rerolls;rr.disabled=false;rr.classList.toggle('spent',spent);const rl=canRestore?'원래 질문으로 되돌리기 (당근 1)':st.today.rerolled?(st.shop.rerolls?'다른 질문권으로 바꾸기':'오늘은 질문 교환을 다 썼어'):'질문 바꾸기';rr.setAttribute('aria-label','질문 메뉴 열기');rr.title=rl}
  renderVoice();
@@ -4168,7 +4186,7 @@ function renderHome(){
  const big=$('#streakBig');const oldS=big.dataset.v;big.dataset.v=String(k.cur);big.textContent='';
  const emS=mk('em',null,k.cur+'일');if(oldS!==undefined&&oldS!==String(k.cur))emS.className='pop';big.append(emS,document.createTextNode(' 연속'));
  $('#flame').innerHTML=flameSvg(k.doneToday?k.cur:Math.max(0,k.cur));
- $('#streakMsg').textContent=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! 당근 +${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
+ $('#streakMsg').innerHTML=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! ${TGI('carrot')} ${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderGoal(k);renderAlert(k);renderPacks();
  $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
  renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();renderSrEntry();renderStoryRing();
@@ -4360,7 +4378,7 @@ $('#bell').onclick=()=>{const b=$('#bellBox'),o=b.hidden;if(o){renderBell();b.hi
 function tgPop(el){if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function renderChips(e,k){e=e||econ();k=k||streakInfo();
  if(!fxOn){const tc=$('#topCarrot'),ts=$('#topStreak');if(tc.dataset.v!==undefined&&tc.dataset.v!==String(e.wallet))tgPop(tc);tc.dataset.v=String(e.wallet);if(ts.dataset.v!==undefined&&ts.dataset.v!==String(k.cur))tgPop(ts);ts.dataset.v=String(k.cur);tc.textContent=e.wallet;ts.textContent=k.cur;$('#chipFlame').className='fe emo f'+(k.cur>=100?100:k.cur>=30?30:k.cur>=7?7:k.cur>=3?3:k.cur?1:0)}
- $('#chipStreak').title=k.cur?`${k.cur}일 연속 말하는 중`:'오늘 말하면 1일 연속이 시작돼요';
+ $('#chipStreak').title=k.cur?`${k.cur}일 연속 말하는 중`:'오늘 말하면 1일 연속이 시작돼';
  $('#chipStreak').setAttribute('aria-label',k.cur?`연속 ${k.cur}일 · 마이 연속 기록 보기`:'연속 기록 없음');
  document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending})}
 // 당근이 늘면 "+N 🥕" 동전이 헤더 당근 칩으로 날아가고 칩이 짤랑, 연속이 늘면 불꽃이 커지며 숫자 카운트업
@@ -5243,11 +5261,13 @@ function renderMy(){
  const lk=mk('div','mlinks'),a1=mk('button','minibtn','도장 책'),a2=mk('button','minibtn','수집 도감');a1.type='button';a2.type='button';a1.onclick=()=>$('#secStamp').scrollIntoView({behavior:smooth()});a2.onclick=()=>$('#secBook').scrollIntoView({behavior:smooth()});lk.append(a1,a2);
  sm.append(g,lk);
  // v248 (Q-058): '내 기록' 제목을 카드 밖 섹션 머리 17/800으로
- const recSec=mk('section','mysec myrec'),recHead=mk('div','sech');recHead.append(mk('h3',null,'내 기록'));recSec.append(recHead,sm);el.append(pc,recSec);
+ const recSec=mk('section','mysec myrec'),recHead=mk('div','sech');recHead.append(mk('h3',null,'내 기록'));recSec.append(recHead,sm);
+ if(backupBannerOn())recSec.append(backupBannerEl()); // v271 (Q-115): 기록 10개 이상 · 오래 백업 안 했으면 한 줄 배너
+ el.append(pc,recSec);
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  {const sc=$('#sfxOn');if(sc)sc.checked=!!(st.sfx&&st.sfx.on!==false)}
  renderBook();renderVoice();renderAiRow();renderAcctRow();renderExamRows();syncPrepSec();
- renderLevelRow();
+ renderLevelRow();renderBackupRow();
  // v222: 마이 > 설정 — 준비 시간 (0 · 10 · 30 · 45초)
  const ni=$('#nickIn');if(ni&&document.activeElement!==ni)ni.value=st.profile.name||'';
  renderBannerSec();renderCarrotBd();
@@ -5289,8 +5309,11 @@ async function exportBackup(){
  const data={app:'TalkyGrow Daily',format:1,exported:new Date().toString(),state:st,sessions:meta};
  files.unshift({name:'data.json',data:new TextEncoder().encode(JSON.stringify(data))});
  const z=makeZip(files),name=`talkygrow-backup-${todayKey()}.zip`,file=new File([z],name,{type:'application/zip'});
- if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ let shared=false;
+ if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:name});shared=true}catch(e){if(e.name==='AbortError')return}}
+ if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ // v271 (Q-115): 마지막 백업 날짜·기록 수를 남긴다 — 설정 행 부제와 '내 기록' 아래 알림 배너가 이 값을 읽는다
+ st.lastBackup={ts:Date.now(),n:meta.length};saveSt();renderBackupRow();if(typeof tab!=='undefined'&&tab==='my')renderMy();
  toast(`백업 파일을 저장했어 · 기록 ${meta.length}개`)}
 async function importBackup(f){
  try{const z=readZip(await f.arrayBuffer()),dj=z['data.json'];if(!dj)throw new Error('TalkyGrow 백업 파일이 아니야');
@@ -5303,6 +5326,22 @@ async function importBackup(f){
 $('#bkOut').onclick=()=>exportBackup().catch(()=>toast('내보내지 못했어'));
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importBackup(f)};
+// v271 (Q-115): 데이터 백업 날짜·알림 — 마지막 백업 시각과 기록 수를 설정 행 부제에, 오래됐으면 '내 기록' 아래 한 줄 배너
+const bkRecs=()=>sessions.filter(s=>s&&(s.takes||[]).length).length;
+const bkDateTxt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+function backupRowTxt(){const b=st.lastBackup;if(b&&b.ts)return `마지막 백업 ${bkDateTxt(b.ts)} · 기록 ${b.n}개`;return '아직 백업 안 했어 · 기록은 이 폰에만 있어'}
+function renderBackupRow(){const s=$('#bkSub');if(s)s.textContent=backupRowTxt()}
+function backupBannerOn(){const n=bkRecs();if(n<10)return false;
+ if(window.TGSYNC&&TGSYNC.status){try{if(TGSYNC.status().uid)return false}catch(e){}} // 로그인 동기화가 켜지면 숨김
+ const b=st.lastBackup;if(b&&b.ts&&Date.now()-b.ts<14*864e5)return false;
+ if(st.backupSnooze&&dnum(todayKey())-dnum(st.backupSnooze)<14)return false;
+ return true}
+function backupBannerEl(){const n=bkRecs(),d=mk('div','bkbn'),g=mk('button','bkbn-go');g.type='button';
+ g.innerHTML=`기록 ${n}개가 이 폰에만 있어 · <em>백업하기 ›</em>`;g.setAttribute('aria-label',`기록 ${n}개 백업하러 가기`);
+ g.onclick=()=>{const r=$('#bkRow');if(!r)return;try{r.scrollIntoView({behavior:smooth(),block:'center'})}catch(e){}r.classList.add('bkh');setTimeout(()=>r.classList.remove('bkh'),1800);toast('데이터 백업에서 내보내기를 눌러')};
+ const x=mk('button','bkbn-x','✕');x.type='button';x.setAttribute('aria-label','백업 알림 닫기');
+ x.onclick=()=>{st.backupSnooze=todayKey();saveSt();d.remove()};
+ d.append(g,x);return d}
 addEventListener('hashchange',route);
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(!a)return;ev.preventDefault();
  const g=a.dataset.go;if(g==='dex')openDex();else if(g==='shop'){ownedOnly=!!a.dataset.wardrobe;openShop(a.dataset.wardrobe?'deco':a.dataset.shopTab||null)}else go(g,a.dataset.anchor||null);
@@ -5314,7 +5353,8 @@ function renderWeekly(e){wkInto($('#wkm'),e,weekKey(todayKey()),'이번 주 미�
  ee.append(`${ev.emoji} `,mk('b',null,ev.en),` 이벤트 · 이번 달 ${Math.min(n,EVENT_DAYS)}/${EVENT_DAYS}일 · `+(c?`15일 연습하면 ${c.name}`:'시즌 질문이 섞여 나와'))}
 function wkInto(el,e,w,title){
  const t=todayKey(),days=new Set(e.wk[w]||[]),n=days.size;el.textContent='';
- const h=mk('div','wh');h.append(mk('b',null,title),mkH('span',n>=5?'ok':null,n>=7?`개근 +5 ${TGI('carrot')} · 미션 완료!`:n>=5?`주간 미션 완료 · 개근까지 ${7-n}일`:`${n}/7 · 미션까지 ${5-n}일 · 개근까지 ${7-n}일`));
+ // v271 (Q-118): 주간 미션은 5일 — 한 번에 목표 하나만 보이게(미션 전 2/5일 → 미션 달성 → 개근)
+ const h=mk('div','wh');h.append(mk('b',null,title),mkH('span',n>=5?'ok':null,n>=7?`개근 +${TGI('carrot')} 5 · 미션 완료!`:n>=5?`주간 미션 완료 · 개근까지 ${7-n}일 (+${TGI('carrot')} 5)`:`${n}/5일 · ${5-n}일 더 하면 ${TGI('carrot')} 10`));
  const g=mk('div','wkd');['월','화','수','목','금','토','일'].forEach((x,i)=>{const d=kOf(dnum(w)+i),on=days.has(d),c=mk('span',[on?'on':'',d===t?'now':'',d>t?'fut':''].join(' ').trim()||null);c.append(mkH('i',null,on?TGI('carrot'):''),document.createTextNode(x));c.title=d+(on?' 연습함':'');g.append(c)});
  el.append(h,g)}
 // 다음 목표 한 줄 + 막대: "다음 목표: 7일 · 3일 남음" (수정 요청 04 10.1)
@@ -6499,7 +6539,7 @@ let trigT=null;
 // v143: 생각 15초에 키워드를 적고(영어·한국어), 녹음 중에는 위에 띄워 두고 말한 영어 키워드는 지운다
 let kwPause=null;
 function kwRender(){const L=(cur&&cur.kw)||[],c=$('#kwChips'),sp=$('#kwStrip');c.textContent='';sp.textContent='';
- L.forEach((w,i)=>{const ko=/[\uac00-\ud7a3]/.test(w),b=mk('button','kc'+(ko?' ko':''),w);b.type='button';b.title='누르면 빼요';b.onclick=()=>{cur.kw.splice(i,1);kwRender();renderRecallChip()};c.append(b);
+ L.forEach((w,i)=>{const ko=/[\uac00-\ud7a3]/.test(w),b=mk('button','kc'+(ko?' ko':''),w);b.type='button';b.title='누르면 빼';b.onclick=()=>{cur.kw.splice(i,1);kwRender();renderRecallChip()};c.append(b);
   const t=mk('span','k'+(ko?' ko':''),w);t.dataset.w=w.toLowerCase();sp.append(t)});
  if(L.length)sp.prepend(mk('span','lb','MY KEYWORDS'));
  // v176 (#5773): 녹음 중이 아니거나 키워드가 0개면 MY KEYWORDS 박스 자체를 숨긴다
@@ -14798,6 +14838,28 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   },
   v269Studio(){return {items:stu?stu.items.map(it=>it.type==='quiz'?{type:'quiz',sent:it.sent,ans:it.ans,at:it.at,choices:it.choices.slice(),srcLine:it.srcLine||'',alt:it.alt||''}:{type:it.type,id:it.id,en:it.en}):[],i:stu?stu.i:-1,title:stu?stu.title:'',ok:stu?stu.ok:0,checked:stu?!!stu.checked:false,pick:stu?stu.pick:null,summary:stu?!!stu.summary:false}},
   v269FixPreview(){try{return recentFixItems(14,3)}catch(e){return String(e)}},
+  // v271 QA (Q-115·Q-118·Q-119·Q-120): 백업 날짜·알림 · 주간 미션 문구 · 방패 비활성 이유 · 툴팁 반말 확인용
+  v271(){
+   const t=e=>e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():null;
+   const shb=$('#shd')?$('#shd').querySelector('button'):null,cap=$('#shcap'),bn=document.querySelector('#myTop .bkbn'),wk=$('#wkm .wh span'),ms=$('#streakMsg'),cs=$('#chipStreak'),mo=$('#micOn'),go=bn?bn.querySelector('.bkbn-go'):null;
+   const qe=$('#qtext'),qcs=qe?getComputedStyle(qe):null,qr=qe?qe.getBoundingClientRect():null,qhl=qe?qe.querySelector('.mq-hl'):null;
+   return {lastBackup:st.lastBackup,backupSnooze:st.backupSnooze,bkSub:t($('#bkSub')),bkSubInner:$('#bkSub')?$('#bkSub').innerHTML:null,
+    recN:bkRecs(),bannerOn:backupBannerOn(),bannerTxt:t(go),bannerBox:bn?bn.getBoundingClientRect().toJSON():null,
+    bannerFit:go?{cw:go.clientWidth,sw:go.scrollWidth}:null,
+    wkmTxt:t(wk),wkmHtml:wk?wk.innerHTML:null,wkmBox:wk?wk.getBoundingClientRect().toJSON():null,shdBox:$('#shd')?$('#shd').getBoundingClientRect().toJSON():null,
+    shdBtn:shb?{disabled:shb.disabled,title:shb.title,txt:t(shb)}:null,shCap:cap?{hidden:cap.hidden,txt:t(cap),html:cap.innerHTML,box:cap.getBoundingClientRect().toJSON()}:null,
+    streakMsg:t(ms),streakHtml:ms?ms.innerHTML:null,chipStreak:cs?cs.title:null,micOn:mo?{aria:mo.getAttribute('aria-label'),title:mo.title}:null,
+    qtext:qe?{txt:qe.textContent,html:qe.innerHTML,fs:qcs.fontSize,ff:qcs.fontFamily,fw:qcs.fontWeight,lh:qcs.lineHeight,ls:qcs.letterSpacing,lines:Math.round(qr.height/parseFloat(qcs.lineHeight)),w:+qr.width.toFixed(1),h:+qr.height.toFixed(1),hlTxt:qhl?qhl.textContent:null,hlBg:qhl?getComputedStyle(qhl).backgroundImage.slice(0,60):null,dateShown:!!(document.querySelector('#todayLabel')&&!document.querySelector('#todayLabel').hidden&&document.querySelector('#todayLabel').textContent)}:null,
+    tag:{txt:t($('#topicLabel')),ff:getComputedStyle($('#topicLabel')).fontFamily.split(',')[0],fs:getComputedStyle($('#topicLabel')).fontSize,fw:getComputedStyle($('#topicLabel')).fontWeight},
+    weekN:(econ().wk[weekKey(todayKey())]||[]).length,wallet:econ().wallet,shields:st.shop.shields,cur:streakInfo().cur,doneToday:streakInfo().doneToday,overflow:document.documentElement.scrollWidth-innerWidth};
+  },
+  v271Q(q){const el=$('#qtext');const old=el.innerHTML,oc=el.className;el.innerHTML=qMagHtml(q);const r=el.getBoundingClientRect(),cs=getComputedStyle(el);const out={html:el.innerHTML,txt:el.textContent,fs:cs.fontSize,fw:cs.fontWeight,lines:Math.round(r.height/parseFloat(cs.lineHeight)),w:+r.width.toFixed(1),h:+r.height.toFixed(1),hl:el.querySelector('.mq-hl')?el.querySelector('.mq-hl').textContent:null,overflow:document.documentElement.scrollWidth-innerWidth};el.innerHTML=old;el.className=oc;return out},
+  v271SetWallet(t){const w=econ().wallet;t=Math.max(0,+t||0);if(w<t)st.wallet.bonus.push({date:todayKey(),amount:t-w,reason:'v271 테스트'});else if(w>t)st.wallet.spent+=(w-t);saveSt();renderHome();return econ().wallet},
+  v271SetBackup(ts,n){st.lastBackup=ts?{ts:+ts,n:+n||0}:null;saveSt();renderBackupRow();if(tab==='my')renderMy();return st.lastBackup},
+  v271SetSnooze(k){st.backupSnooze=k||'';saveSt();if(tab==='my')renderMy();return st.backupSnooze},
+  async v271TrimSessions(keep){keep=Math.max(0,+keep||0);const drop=sessions.slice(keep);for(const s of drop)await idb.del(s.id);sessions=sessions.slice(0,keep);renderHome();return sessions.length},
+  v271Wk(n){const w=weekKey(todayKey()),d=kOf(dnum(w)),days=Array.from({length:Math.max(0,Math.min(7,+n||0))},(_,i)=>kOf(dnum(d)+i));const el=mk('div');wkInto(el,{wk:{[w]:days}},w,'이번 주 미션');const sp=el.querySelector('.wh span');return {txt:sp.textContent,html:sp.innerHTML}},
+  v271Kw(){const old=cur;cur={kw:['test']};kwRender();const b=document.querySelector('#kwChips .kc');const r=b?b.title:null;cur=old;kwRender();return r},
 };
  // v176 (#5751): ?debug=1 패널은 기본 접힘 — 작은 '🛠️ 테스트' pill 을 누르면 펼쳐지고, '접기 ✕' 로 다시 접는다
  const dbgw=mk('div','dbgw');
@@ -21186,6 +21248,9 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #vMy .shd button{background:#fff;border:1.5px solid #111827;color:#111827;font-size:12px;font-weight:700;padding:0 11px;min-height:32px;border-radius:999px}
 #vMy .shd b{font-size:13px;font-weight:700}
 #vMy .shd button:disabled{border-color:#E6E6E2;color:#8C8576;background:#fff;opacity:1}
+#vMy .shcap{margin:6px 0 0;font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:#6A6252;line-height:1.4;text-align:right}
+#vMy .shcap .hvcarrot{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin:0 1px}
+#vMy .shcap[hidden]{display:none}
 
 /* 성장 로드맵 */
 #vMy .road{gap:8px}
@@ -21222,6 +21287,12 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
 #vMy .nickf input{height:40px;font-size:15px;font-weight:500;border-radius:999px}
 #vMy .nickf .minibtn{height:40px;border-radius:999px;padding:0 14px;background:#fff;color:#111827;border:1.5px solid #111827;font-size:13px;font-weight:700;box-shadow:none}
 #vMy .sbtns .minibtn{font-size:13px;font-weight:700;padding:0 12px;min-height:36px}
+/* Q-115: 기록 10개 이상 · 오래 백업 안 했을 때 '내 기록' 아래 한 줄 배너 */
+#vMy .bkbn{display:flex;align-items:center;gap:2px;margin-top:10px;padding:4px 4px 4px 14px;border-radius:16px;background:#FFF0CC;border:1px solid #F2D692}
+#vMy .bkbn-go{flex:1;min-width:0;background:none;border:0;padding:8px 0;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.03em;color:#111827;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+#vMy .bkbn-go em{font-style:normal;color:#1644EB;font-weight:800}
+#vMy .bkbn-x{flex:none;width:32px;height:32px;padding:0;border:0;background:none;color:#8C8576;font-family:inherit;font-size:14px;font-weight:700;line-height:1;border-radius:999px}
+#vMy .srow.bkh{background:#FFF7E0;border-radius:14px;transition:background .25s}
 
 /* 질문팩 (Q-061): 가로 줄 목록 이름 · 문항 수 · 상태 */
 #vMy #secPlus .card.plus{background:#fff;color:#111827;border:1px solid #E6E6E2;box-shadow:0 2px 10px rgba(17,24,39,.04);border-radius:24px;padding:4px 14px}
@@ -21780,6 +21851,15 @@ body:has(#session:not([hidden])) #toast .tundo{color:#1E54FF}
 .fixseed{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E6E6E2;background:#fff;color:#111827;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;box-shadow:0 1px 3px rgba(17,24,39,.06);cursor:pointer}
 .fixseed.on{background:#EDF7D6;color:#2F5A16}
 .fixseed:active{transform:scale(.98)}
+</style>
+<style id="v271">
+/* v271 (은진님 #23378): Today's Topic 질문 — 매거진 서체(Barlow Condensed 800) · 마지막 구절 라임 형광펜 밑줄 · 오늘 날짜 스탬프 없음 */
+:root{--mag:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif}
+#secDay .qcard #qtext{font-family:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-weight:800;font-style:normal;font-size:clamp(38px,11.6vw,46px);line-height:1.08;letter-spacing:-.01em!important;word-spacing:.02em!important;margin:14px 0 18px;color:#111827;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
+#secDay .qcard #qtext.long{font-size:clamp(29px,8.4vw,33px);line-height:1.13;letter-spacing:-.005em!important;word-spacing:.03em!important}
+#secDay .qcard #qtext .mq-hl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M4 10.5C36 6.2 74 4.6 112 6.6c31 1.7 58 2.9 84 1' fill='none' stroke='%23C4F075' stroke-width='6.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% .3em;background-position:0 94%;padding-bottom:.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#secDay .sdh .qtag{font-family:'Barlow Condensed','Oswald','Anton','Plus Jakarta Sans',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:800;letter-spacing:.11em}
+@media (min-width:720px){#secDay .qcard #qtext{font-size:46px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
 </body>
 </html>

@@ -1853,3 +1853,21 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 ## v270 (2026-12-31 06:45 KST · QA 루프 · 저널 시나리오 7 · Q-116·Q-117)
 - 마이 → 설정 `버전 정보`: 오프라인이면 `오프라인`만 보이던 것을 캐시 이름에서 읽어 `v270 · 오프라인`으로(Q-116)
 - 남은 존댓말 반말 통일(Q-117): 백업 가져오기 확인 창 `…가져올까?` `…바뀌어.`, 길드 삭제 확인 `길드를 삭제할까? 정한 규칙과 정원이 사라져.`, 설정 `AI 코치` 부제 `…보내`, `로그인·계정` 부제 `…이어져`, AI 횟수 `오늘은 다 썼어 · 내일 다시`
+
+
+## v272 (2026-12-31 08:10 KST · QA 루프 · Q-115·Q-118·Q-119·Q-120 + 은진님 #23378 Today's Topic 매거진 타이포)
+
+- **은진님 #23378 Today's Topic 매거진 타이포**: ① `#qtext` 글씨를 Google Fonts `Barlow Condensed` 700·800(예비 `Oswald`·`Anton` → `Plus Jakarta Sans` → `Pretendard`) 800으로 교체 — 390 45.2px / 360 41.8px · `line-height:1.08` · `letter-spacing:-.01em` · `word-spacing:.02em` · `text-wrap:balance`, 긴 질문(`.long`, 64자 초과)은 390 32.8px / 360 30.2px·`1.13`. ② 질문 마지막 핵심 구절(마지막 2단어, 둘을 붙여 8자 미만이면 3단어 — `your Sunday?`·`often at home?`·`never skip?`)을 `span.mq-hl`로 감싸 손그림 느낌 라임 `#C4F075` 형광펜 밑줄(SVG 스트로크 `background-image`·`box-decoration-break:clone`으로 줄바꿈돼도 각 줄 아래에 그어짐). 질문 문자열은 `escQ`로 HTML 이스케이프 후 조립. ③ `TODAY'S TOPIC` 라벨 배지(`#topicLabel`)도 같은 콘덴스드 800·14px·`.11em`. ④ 오늘 날짜 스탬프는 넣지 않음(`#todayLabel` hidden 유지).
+- **Q-115 데이터 백업 날짜·알림**: `st.lastBackup={ts,n}`(내보내기 성공 시 기록 · `normSt` 기본 `null`), `st.backupSnooze`(배너 닫은 날). 마이 → 설정 `데이터 백업` 행 부제가 `마지막 백업 12월 31일 · 기록 16개` / 없으면 `아직 백업 안 했어 · 기록은 이 폰에만 있어`. 기록 10개 이상(`takes` 있는 세션)이고 마지막 백업이 14일 넘었거나 없으면 `내 기록` 카드 아래 한 줄 배너 `기록 16개가 이 폰에만 있어 · 백업하기 ›` — 탭하면 `#bkRow`로 이동·강조 + `데이터 백업에서 내보내기를 눌러`, `✕` 닫으면 14일 숨김, `TGSYNC.status().uid`가 있으면(로그인 동기화) 숨김. 내보내기 성공(공유 시트 포함) 뒤 부제 갱신·마이 다시 그려 배너가 바로 사라진다.
+- **Q-118 주간 미션 분모**: `wkInto()` 진행 표시를 한 번에 목표 하나만 보이게 — 미션 전 `2/5일 · 3일 더 하면 🥕 10`, 미션 달성 뒤 `주간 미션 완료 · 개근까지 2일 (+🥕 5)`, 7일 `개근 +🥕 5 · 미션 완료!` (마이 `#wkm`·홈 주간 보기 공통).
+- **Q-119 연속 방패 비활성 이유**: 마이 연속 카드 `#shcap` 한 줄 — 당근이 모자라면 `🥕 5개 더 모으면 살 수 있어`(샵과 같은 문구), 최대면 `최대 2개까지 가질 수 있어`; 버튼 title도 같은 반말. 11.5px · `#6A6252` on white 6.03:1 · 오른쪽 정렬.
+- **Q-120 툴팁 반말 · 🥕 표기**: `#micOn` aria/title `누르면 꺼`, `#chipStreak` title `…시작돼`, 키워드 칩 title `누르면 빼`, 방패 버튼 title 반말, 연속 카드 `오늘 말하면 4일 연속! 🥕 2`(텍스트 `당근 +2` → 당근 아이콘 `hvcarrot`).
+- **디버그 보조 훅**: `tgDebug.v271()` · `v271Wk(n)` · `v271Kw()` · `v271Q(q)` · `v271SetWallet(n)` · `v271SetBackup(ts,n)` · `v271SetSnooze(k)` · `v271TrimSessions(keep)`.
+- **검증 (로컬 Playwright Chromium 390×844 · 360×740 DSF3, iPhone UA, Asia/Seoul, `?debug=1`, `scratch/v271/verify_q115_120.py`)**:
+  - 타이포: `Barlow Condensed 800` 로드 · `#qtext` 800 · 390 45.24px 3줄(`How do you usually spend your Sunday?`) / 360 41.76px 4줄(`If you lost your phone for a week, how would your life change?`) · `.mq-hl` `your Sunday?`·`life change?`·`never skip?` · HTML 이스케이프 `&lt;b&gt;` 통과 · `#topicLabel` Barlow Condensed 14px 800 · 날짜 스탬프 0(오늘 날짜 글자 0) · 가로 넘침 0. 스크린샷 `scratch/v271/shots/v271-390-00-home-mag-top.png` · `v271-360-00-home-mag-top.png`.
+  - Q-115: 기록 0·6개 → 배너 없음 · 16개 → `기록 16개가 이 폰에만 있어 · 백업하기 ›`(390 316/316 · 360 286/286 말줄임 0 · `내 기록` 카드 아래 10px · 좌우 0) → 탭 → `#bkRow` 화면 안 · `bkh` 강조 · 토스트 → `내보내기` → `lastBackup {ts, n:16}` · 부제 `마지막 백업 12월 31일 · 기록 16개` · 배너 사라짐 → 새로고침 유지 → 15일 전 백업이면 배너 다시 → `✕` → `backupSnooze 2026-12-31` · 새로고침에도 숨김 → 15일 지난 snooze → 배너 다시 → `tgdaily-sync-debug` uid → 숨김(지우면 다시).
+  - Q-118: n=0/2/4/5/6/7 문구 단위 확인 · 실제 화면 3일 → `3/5일 · 2일 더 하면 🥕 10`, 4일 → `4/5일 · 1일 더 하면 🥕 10` · 2/4/5/6/7 모두 1줄(높이 18px · 넘침 0 · 최소 여유 360 63.7px).
+  - Q-119: 당근 10 → 비활성 · title `🥕 5개 더 모으면 살 수 있어` · 캡션 `5개 더 모으면 살 수 있어`(버튼 아래) / 당근 15 → 활성 · 캡션 숨김 / 방패 2 → `최대 2개까지 가질 수 있어`.
+  - Q-120: `#micOn` aria/title · `#chipStreak` `오늘 말하면 1일 연속이 시작돼` · 키워드 칩 `누르면 빼` · `#streakMsg` HTML `오늘 말하면 4일 연속! <img hvcarrot> 2`(텍스트에 `당근 +` 0).
+  - 콘솔·페이지·HTTP 오류 0 · 가로 넘침 0 · 19단계 워크 35스테이지 390·360 넘침 0(하네스 `/tests/` 404만) · `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18. 스크린샷 `scratch/v271/shots/`.
+
