@@ -3965,7 +3965,7 @@ const bunnyJump=el=>{const b=el&&el.querySelector('.rv');if(!b)return;b.classLis
 function renderShop(){
  const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');
  // v248 (Q-067): 보유 당근을 오렌지 동전 칩으로
- const wl=$('#shopWallet');wl.innerHTML=`${HV_CARROT}<b>${e.wallet}개</b>`;wl.setAttribute('aria-label',`보유 당근 ${e.wallet}개`);
+ const wl=$('#shopWallet');wl.innerHTML=`${HV_CARROT}<b>${e.wallet}</b>`;wl.setAttribute('aria-label',`보유 당근 ${e.wallet}개`);
  box.textContent='';
  const trySet=costumeOf(tryOn.set),tried=Object.keys(tryOn).filter(sl=>sl!=='set'&&!(trySet&&partOf(tryOn[sl])&&partOf(tryOn[sl]).set===trySet)).map(sl=>partOf(tryOn[sl])||itemOf(tryOn[sl])).filter(Boolean);
  const eq=eqWith(tryOn);
@@ -4320,6 +4320,8 @@ const NOTE_SKIP=/^Lv\.\d+ 해금/; // v176: 예전 레벨 해금 로그는 알�
 // v223: 멤버 이름 뒤 '님' 제거 — 받침 유무에 맞는 조사 (Jun이 / Mina가 · Jun을 / Mina를 · Jun과 / Mina와)
 function nameHasJong(name){const s=String(name||'').trim();if(!s)return false;const ch=s.slice(-1),c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return ((c-0xAC00)%28)>0;if(/[A-Za-z]/.test(ch))return !/[aeiouAEIOUyY]/.test(ch);return false}
 const josaIga=n=>nameHasJong(n)?'이':'가',josaEulReul=n=>nameHasJong(n)?'을':'를',josaGwaWa=n=>nameHasJong(n)?'과':'와';
+// v279 (Q-126): 받침 없음·ㄹ받침이면 '로', 그 밖의 받침이면 '으로' (은진으로 / Mina로 / 하늘로)
+const josaRo=n=>{const ch=String(n||'').trim().slice(-1),c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const j=(c-0xAC00)%28;return j===0||j===8?'로':'으로'}return nameHasJong(n)&&!/[lL]$/.test(ch)?'으로':'로'};
 function liveNotifs(){
  const out=[],q=questState(),me=q.me,tk=todayKey();
  // 1) 콕 찔림 — 오늘 아직 말하기 전인데 이미 인증한 멤버가 있으면 그 멤버가 콕 찌른 알림
@@ -5246,7 +5248,7 @@ document.querySelectorAll('details.fold').forEach(d=>{const k=d.dataset.fold;if(
 // 마이 (수정 요청 05 7장): 프로필(토끼, 이름, 꾸미기) → 내 기록 요약 → 설정 → 도장 책, 수집 도감
 let nameEdit=false;
 // v146: 마이 → 설정의 닉네임 칸. 바꾸면 홈 머리(#brandName)·스터디 방 이름이 바로 바뀐다
-function saveNick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,20);st.profile.name=v||'나';saveSt();nameEdit=false;renderMy();renderHome();if(homeChkOpen)renderHomeChk();toast('닉네임을 '+st.profile.name+'(으)로 바꿨어!')}
+function saveNick(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,20);st.profile.name=v||'나';saveSt();nameEdit=false;renderMy();renderHome();if(homeChkOpen)renderHomeChk();toast('닉네임을 '+st.profile.name+josaRo(st.profile.name)+' 바꿨어!')}
 $('#nickForm')&&($('#nickForm').onsubmit=ev=>{ev.preventDefault();const i=$('#nickIn');saveNick(i.value);i.blur()});
 // ================= v246: 효과음(SFX) — sfx.js(Web Audio 합성)을 앱에 연결 =================
 // sfx.js는 은진님이 고른 조합 그대로 고정(start A 시험식 비프 · ok·fail·plant·win D 칼림바), SFX.play('start'|'ok'|'fail'|'plant'|'win')
