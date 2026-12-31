@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v280-r23">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v280-r24">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1641,6 +1641,7 @@ body{padding-bottom:80px}
 <dialog class="vdlg srpredlg" id="srPre" aria-labelledby="srPreT">
  <div class="vdh"><b id="srPreT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bolt"/></svg> SeeReal · 오늘의 순간</b><button class="minibtn" data-x="srPre">닫기</button></div>
  <div class="srpre" id="srPreShow"></div>
+ <p class="v2srn">올리면 멤버 모두에게 24시간 동안 보여</p>
  <div class="srseg srhow" role="group" aria-label="올리는 방식">
   <button type="button" data-how="talk" aria-pressed="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 말로 하기</button>
   <button type="button" data-how="text" aria-pressed="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-pen"/></svg> 글로 쓰기</button>
@@ -3249,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v280-r23"></script>
-<script src="question-keys.js?v=v280-r23"></script>
-<script src="items.js?v=v280-r23"></script>
-<script src="costumes.js?v=v280-r23"></script>
-<script src="cards.js?v=v280-r23"></script>
-<script src="coach-rules.js?v=v280-r23"></script>
-<script src="phrases.js?v=v280-r23"></script>
-<script src="dict.js?v=v280-r23"></script>
-<script src="banners.js?v=v280-r23"></script>
-<script src="social.js?v=v280-r23"></script>
-<script src="sfx.js?v=v280-r23"></script>
-<script src="config.js?v=v280-r23"></script>
-<script src="auth.js?v=v280-r23" defer></script>
-<script src="ai.js?v=v280-r23" defer></script>
-<script src="tts.js?v=v280-r23" defer></script>
-<script src="api.js?v=v280-r23" defer></script>
-<script src="sync.js?v=v280-r23" defer></script>
+<script src="questions.js?v=v280-r24"></script>
+<script src="question-keys.js?v=v280-r24"></script>
+<script src="items.js?v=v280-r24"></script>
+<script src="costumes.js?v=v280-r24"></script>
+<script src="cards.js?v=v280-r24"></script>
+<script src="coach-rules.js?v=v280-r24"></script>
+<script src="phrases.js?v=v280-r24"></script>
+<script src="dict.js?v=v280-r24"></script>
+<script src="banners.js?v=v280-r24"></script>
+<script src="social.js?v=v280-r24"></script>
+<script src="sfx.js?v=v280-r24"></script>
+<script src="config.js?v=v280-r24"></script>
+<script src="auth.js?v=v280-r24" defer></script>
+<script src="ai.js?v=v280-r24" defer></script>
+<script src="tts.js?v=v280-r24" defer></script>
+<script src="api.js?v=v280-r24" defer></script>
+<script src="sync.js?v=v280-r24" defer></script>
 <script>
 {
 // ================= data =================
@@ -4961,10 +4962,11 @@ function mineCard(x,noSay){
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
  const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
  const whenTxt=(x.n>=2&&s.ts)?whenOf(s.ts):'방금';
- who.append(nm,mk('small',null,whenTxt+' · 내가 피드에 공유한 말하기'));
+ who.append(nm,mk('small',null,whenTxt+(isSeeReal(s)?' · 내가 올린 시리얼로그':st.social.shared[s.id]?' · 멤버들과 나눴어':' · 나만 보는 중')));
  const go3=mk('button','go');go3.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go3.setAttribute('aria-label','내 영어 페이지');go3.onclick=()=>openMember('me');
  h.append(av,who,go3);
  card.append(h);
+ if(window.TGV2.share.can(s)){const sw=mk('button','v2shsw',st.social.shared[s.id]?'나만 보기로 바꾸기':'멤버들과 나누기');sw.type='button';sw.onclick=()=>{const on=!st.social.shared[s.id];window.TGV2.share.set(s,on);toast(on?'멤버들과 나눴어':'이제 나만 볼 수 있어')};card.append(sw)}
  // v241 (Q-022): 1차/2차/… 회차 전환 칩
  const chips=feedRoundChips(x,i=>{x.sel=i;card.replaceWith(mineCard(x,noSay))});
  if(chips)card.append(chips);
@@ -7415,6 +7417,7 @@ function setDoneStep(step){
  if(rb)rb.hidden=full&&past;
  if(zone)zone.classList.toggle('single',full&&past);
  fbUpdateGate();D.scrollTop=0;paintDoneNav();paintConfirmBtn();
+ if(window.TGV2&&window.TGV2.shareRow)window.TGV2.shareRow(full?ds:null);
  if(full)paintDoneReward();else{const rw=$('#doneRewards');if(rw)rw.hidden=true}
 }
 // v247 (Q-068): 완료 화면 보상 칩 — 연속 불꽃 + 당근 보상(방금 말한 직후에만)
@@ -7480,7 +7483,7 @@ function fbUpdateGate(){
   const t=mk('b','fbg-t','AI 코치 피드백');
   const p=mk('p','fbg-s','원본에서 달라진 부분을 형광펜으로 한눈에 볼 수 있어');
   const ad=mk('button','btn cta fbg-ad'); ad.type='button'; ad.id='fbAdGo'; ad.append(document.createTextNode('피드백 받기')); const adb=mk('span','adbadge','광고'); ad.append(adb); ad.onclick=openFbAd;
-  const skip=mk('button','btn ghost fbg-plus'); skip.type='button'; skip.id='fbSkipGo'; skip.append(document.createTextNode('그냥 올리기 · 광고 없음')); skip.onclick=()=>justPost(ds);
+  const skip=mk('button','btn ghost fbg-plus'); skip.type='button'; skip.id='fbSkipGo'; skip.append(document.createTextNode('그냥 저장 · 광고 없음')); skip.onclick=()=>justPost(ds);
   const note=mk('p','fbg-note','한 번 열면 이 답변의 피드백이 계속 보여');
   gate.append(ic,t,p,ad,skip,note);
  }
@@ -7488,11 +7491,11 @@ function fbUpdateGate(){
 // v140: 피드백 없이 그대로 올리기(피드 공유 + 닫기)
 function justPost(s,msg){
  s=s||ds;
- if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}
+ // 자동으로 피드에 올리지 않는다
  $('#saved').hidden=true;
  if(!$('#done').hidden)closeDone();
  renderHome();if(tab==='feed')renderFeed();
- toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');
+ toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);
  if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}
 }
 function fbUnlockNow(msg){
@@ -7578,7 +7581,7 @@ function openSaved(s,before){
  $('#savedGo').textContent='피드백 보기';
  $('#savedGo').onclick=()=>{$('#saved').hidden=true;openDone(s,false);if(fbGateLocked())setTimeout(openFbAd,150)};
  const sh=$('#savedShare');
- if(sh){sh.hidden=false;sh.disabled=false;sh.textContent='그냥 올리기';
+ if(sh){sh.hidden=false;sh.disabled=false;sh.textContent='그냥 저장';
   sh.onclick=()=>{justPost(s)}}
  $('#saved').hidden=false;$('#saved').scrollTop=0;document.body.style.overflow='hidden';requestAnimationFrame(()=>$('#savedGo').focus({preventScroll:true}));
 }
@@ -13188,7 +13191,7 @@ function renderSharedList(box,inline){
   box.append(eb);return;
  }
  const dk=feedDayKey(),isToday=dk===todayKey();
- const locked=isToday&&!todayDailyDone();
+ const dDone=todayDailyDone(),mySay=sessions.filter(s=>s.date===todayKey()&&isDailySess(s)).sort((a,b)=>b.ts-a.ts),locked=isToday&&!(dDone&&mySay.some(s=>st.social.shared[s.id])); // 오늘 말하고 나누면 멤버 답변이 열린다
  const b=mk('div','card shban'+(inline?' inline':'')), top=mk('div','shbantop');
  top.append(dayNav());
  if(!inline){const x=mk('button','ib','✕'); x.setAttribute('aria-label','같은 질문 답변 닫기');
@@ -13206,10 +13209,11 @@ function renderSharedList(box,inline){
   for(let i=0;i<3;i++){const c=mk('div','shlb');c.append(mk('i'),mk('i'));bl.append(c)}
   lk.append(bl);
   const cap=mk('div','shlockcap'),ic=mk('span','shlockic');ic.innerHTML=TGI('lock');
-  cap.append(ic,mk('b',null,'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'));
+  cap.append(ic,mk('b',null,dDone?'내 답변을 나누면 멤버들 답변이 열려!':'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'));
   const goB=mk('button','btn pri');goB.type='button';goB.innerHTML=TGI('mic');goB.append(' 오늘 내 답변 먼저 말하기');
   goB.onclick=()=>{ feedQ=null; go('home'); setTimeout(()=>{ pmode='q'; againOpen=true; renderRec(); startFlow(false) },200) };
-  cap.append(goB);lk.append(cap);box.append(lk);
+  if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast('나눴어! 멤버 답변이 열렸어')}}
+  cap.append(goB);lk.append(cap);box.append(lk);if(dDone)mine.forEach(x2=>box.append(mineCard(x2,true)));
   if(inline)return;
   const end=mk('button','btn ghost block shclose','데일리 퀘스트 전체 보기');
   end.onclick=()=>{ feedQ=null; renderFeed() };
@@ -16090,7 +16094,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,share:{can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],set:(s,on)=>{if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];saveSt();if(tab==='feed')renderFeed()},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -21905,8 +21909,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v280-r23">
-<script src="redesign.js?v=v280-r23"></script>
-<link rel="stylesheet" href="redesign.css?v=v280-r23">
+<link rel="stylesheet" href="toki-live.css?v=v280-r24">
+<script src="redesign.js?v=v280-r24"></script>
+<link rel="stylesheet" href="redesign.css?v=v280-r24">
 </body>
 </html>

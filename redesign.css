@@ -1039,6 +1039,20 @@ html dialog.sqdlg .v2sub{border:1.4px solid var(--ink)!important;border-radius:1
 .sqtk.r.on{padding:6px 8px!important;gap:6px!important}
 .sqtk.r.on small{font-size:12px!important}
 @media (max-width:374px){.sqtks:has(.r.on){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:6px!important}.sqtks:has(.r.on) .sqtk{padding:6px 7px!important;gap:5px!important}.sqtks:has(.r.on) .sqtk b{font-size:13.5px!important;letter-spacing:-.04em!important}.sqtks:has(.r.on) .sqtk small{font-size:11.5px!important;letter-spacing:-.05em!important}}
+/* 투데이토픽 공유 고르기 */
+.v2shr{display:grid!important;justify-items:center!important;gap:8px!important;width:100%!important;margin-bottom:6px!important;text-align:center!important}
+.v2shr b{font:800 19px/1.3 var(--font)!important;color:var(--ink)!important}
+.v2shr p{margin:-4px 0 4px!important;font:600 14px/1.4 var(--font)!important;color:var(--ink)!important}
+.v2shb{width:100%!important;min-height:60px!important;border:0!important;border-radius:16px!important;background:var(--ink)!important;color:#fff!important;font:800 19px/1.2 var(--font)!important}
+.v2shb.go{background:var(--lime)!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important}
+.v2sh2{min-width:150px!important;min-height:46px!important;padding:0 22px!important;border:1.4px solid var(--ink)!important;border-radius:14px!important;background:#fff!important;color:var(--ink)!important;font:700 15px/1 var(--font)!important}
+.v2shl{min-height:44px!important;padding:0 10px!important;border:0!important;background:none!important;color:var(--ink)!important;font:700 14.5px/1 var(--font)!important;text-decoration:underline!important;text-underline-offset:4px!important}
+#done #doneStep2 .dfinish.sub{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important}
+.v2shsw{align-self:flex-start!important;min-height:38px!important;margin:2px 0 8px!important;padding:0 14px!important;border:1.3px solid var(--ink)!important;border-radius:99px!important;background:#fff!important;color:var(--ink)!important;font:700 13.5px/1 var(--font)!important}
+html dialog.v2ask .v2sub{border:1.4px solid var(--ink)!important;border-radius:15px!important;min-height:48px!important;margin-top:8px!important;background:#fff!important}
+.v2srn{margin:2px 0 8px!important;text-align:center!important;font:700 14px/1.4 var(--font)!important;color:var(--ink)!important}
+.fcard .v2shsw{width:auto!important;min-width:0!important;justify-self:start!important;display:inline-flex!important;align-items:center!important;border:0!important;background:none!important;padding:0 2px!important;min-height:40px!important;margin:0!important;text-decoration:underline!important;text-underline-offset:4px!important}
+.shlock~.fcard .v2shsw{display:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

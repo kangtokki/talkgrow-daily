@@ -296,6 +296,25 @@
   row.append(b);if(g.firstChild)info.append(g);info.append(row);
  }
 
+ /* 투데이토픽 공유: 저장할 때 고른다. 나누기는 큰 단추, 나만 보기는 작은 단추 */
+ var mineOnly={};
+ function shareRow(s){
+  var S=window.TGV2.share,box=$('#doneActions'),old=$('#v2Share'),fin=$('#doneFinish'),lead=$('#doneStep2 .donelead');if(old)old.remove();if(!box)return;
+  if(fin){fin.hidden=false;fin.classList.remove('sub')}if(lead)lead.hidden=false;
+  if(!s||!S.can(s))return;
+  if(lead)lead.hidden=true;
+  var on=S.on(s),w=el('div','v2shr'),b=function(c,t,f){var k=el('button',c,t);k.type='button';k.onclick=f;return k},re=function(){shareRow(s)};w.id='v2Share';
+  if(on){var n=S.count(s);w.append(b('v2shb go',n?'멤버 답변 '+n+'개 보기':'피드에서 보기',function(){S.open(s)}),b('v2shl','나만 보기로 바꾸기',function(){S.set(s,false);mineOnly[s.id]=1;re();window.TGV2.st.toast('이제 나만 볼 수 있어')}));if(fin)fin.classList.add('sub')}
+  else if(mineOnly[s.id]){w.append(el('p',null,'나만 보게 저장했어'),b('v2shl','멤버들과 나누기',function(){S.set(s,true);re()}))}
+  else{w.append(el('b',null,'이 답변, 멤버들과 나눌까?'),el('p',null,'글과 목소리가 멤버들에게 보여'),b('v2shb','멤버들과 나누기',function(){S.set(s,true);re();window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}),b('v2sh2','나만 보기',function(){mineOnly[s.id]=1;re()}));if(fin)fin.hidden=true}
+  box.prepend(w);
+ }
+ function shareAsk(s){
+  var S=window.TGV2.share,n=0;if(!S.can(s)||S.on(s))return;
+  (function go(){if(document.querySelector('dialog[open]')){if(n++<20)setTimeout(go,500);return}
+   sheet('멤버들과 나눌까?','글과 목소리가 멤버들에게 보여. 언제든 나만 보기로 바꿀 수 있어.',[['멤버들과 나누기',function(){S.set(s,true);S.open(s);window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}],['나만 보기',function(){window.TGV2.st.toast('나만 보게 저장했어')}]]).classList.add('v2ask')})();
+ }
+
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */
  function cert(){
   var r=$('#review'),a=$('#review .rvaudio');if(!r||!a)return;
@@ -449,5 +468,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.shareRow=shareRow;window.TGV2.shareAsk=shareAsk;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
 })();
