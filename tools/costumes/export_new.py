@@ -19,7 +19,7 @@ def satin(c):
     o,h=C_(c)
     if c=='화이트':o=o.replace('fill="#FFD23F"','fill="#DAD5C7"')
     return o,h
-import new5 as NW,snack as SN,glasses as GL
+import new5 as NW,snack as SN,snack2 as S2,glasses as GL
 def doc(g,base=False):
     b=f'<image href="data:image/webp;base64,{b64}" width="436" height="854"/>' if base else ''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB2[0]} {VB2[1]} {VB2[2]} {VB2[3]}">{b}{g}</svg>'
@@ -31,7 +31,10 @@ with sync_playwright() as p:
     def r(s):
         g.set_content('<style>@font-face{font-family:Lexend;font-weight:800;src:url(data:font/woff2;base64,'+base64.b64encode(open(GL.F,'rb').read()).decode()+')}@font-face{font-family:\'Black Han Sans\';src:url(data:font/woff2;base64,'+KO+')}*{margin:0}html,body{background:transparent}svg{display:block;width:730px;height:900px}</style>'+s);g.wait_for_timeout(60)
         return Image.open(io.BytesIO(g.screenshot(omit_background=True)))
-    J={'puffer':dict(hat=NW.muffs(),outfit=SN.outdoor()),'gloss':dict(outfit=SN.glossy()),'fish':dict(prop=NW.fish()),'hotteok':dict(prop=SN.hotteok()),'odeng':dict(prop=SN.odeng()),'goguma':dict(prop=SN.goguma()),'office':dict(outfit=NW.office(),badge=NW.lanyard(),prop=NW.ice())}
+    EC={'black':'블랙','navy':'네이비','red':'버건디','silver':'실버','white':'크림','pink':'핑크'}
+    for k,v in EC.items():r(doc(SN.glossy(v))).save(f'{OUT}gloss-outfit-{k}.webp',quality=90,method=6)
+    r(doc(NW.muffs())).save(f'{OUT}gloss-hat.webp',quality=90,method=6);r(doc(NW.muffs()+SN.glossy('블랙'),True)).save(f'{OUT}gloss.webp',quality=88,method=6)
+    J={'fish':dict(prop=S2.fish2()),'hotteok':dict(prop=S2.hotteok2()),'odeng':dict(prop=S2.odeng2()),'goguma':dict(prop=S2.goguma2())}
     for n,ps in J.items():
         for k,x in ps.items():r(doc(x)).save(f'{OUT}{n}-{k}.webp',quality=90,method=6)
         r(doc(''.join(ps.values()),True)).save(f'{OUT}{n}.webp',quality=88,method=6)

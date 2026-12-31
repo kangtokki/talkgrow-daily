@@ -35,9 +35,10 @@ def outdoor():
     x+=mir(f'<path d="M168,612 q-10,22 -4,44" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M168,612 q-10,22 -4,44" fill="none" stroke="#FF7A2F" stroke-width="5" stroke-linecap="round"/><circle cx="164" cy="660" r="8" fill="{INK}"/>')
     x+=f'<path d="M212,560V644" stroke="{INK}" stroke-width="9"/><rect x="202" y="630" width="20" height="30" rx="7" fill="#E3E7EE" {T}/>'
     return outfit(x)
-def glossy():
-    b,s,l='#33364A','#1D1F2C','#8C93B8'
-    x=slacks('#D9CBB2','#B9A98C',('#FFFDF6','#DDE1E8'))
+GC2={'네이비':('#33364A','#1D1F2C','#8C93B8',0),'블랙':('#26272D','#0F1014','#80838F',0),'버건디':('#8E2438','#5F1423','#D9798B',0),'실버':('#BCC3D0','#8D95A6','#EEF1F6',1),'크림':('#F3EAD6','#D3C6A8','#FFFFFF',1),'핑크':('#F08FA3','#C9607A','#FFD0DA',1)}
+def glossy(c='네이비'):
+    b,s,l,dk=GC2[c]
+    x=slacks('#4A4E5C','#363945',('#FFFDF6','#DDE1E8')) if dk else slacks('#D9CBB2','#B9A98C',('#FFFDF6','#DDE1E8'))
     body="M110,530 C92,548 86,566 86,574 C70,582 68,598 74,608 C58,616 56,634 64,644 C48,654 48,674 58,684 C44,696 46,716 58,724 Q212,760 366,724 C378,716 380,696 366,684 C376,674 376,654 360,644 C368,634 366,616 350,608 C356,598 354,582 338,574 C338,566 332,548 314,530Z"
     ys=(574,609,645,685)
     gl=''.join(f'<path d="M{a},{y+13} Q{a+36},{y+27} {a+74},{y+32}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".92"/><path d="M{a+176},{y+31} Q{a+214},{y+26} {a+246},{y+14}" fill="none" stroke="{l}" stroke-width="8" stroke-linecap="round"/>' for a,y in((96,574),(86,609),(78,645),(72,685)))
@@ -48,7 +49,7 @@ def glossy():
     x+=mir(shape(slv,b,s,'<path d="M66,574 Q84,592 104,598M30,604 Q56,630 88,638M-4,638 Q34,668 74,674" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".88"/>',out=slv[:-1])+f'<path d="M66,562 Q88,586 112,592M30,592 Q62,626 106,634M-6,626 Q36,664 96,672" fill="none" {T}/>')
     x+=shape("M88,516 C70,552 92,606 146,620 Q212,634 278,620 C332,606 354,552 336,516Z",b,s,f'<path d="M108,566 Q134,592 172,602" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".92"/><path d="M250,602 Q288,594 316,568" fill="none" stroke="{l}" stroke-width="9" stroke-linecap="round"/>')
     x+=f'<path d="M212,560V628" stroke="{INK}" stroke-width="9"/><rect x="202" y="616" width="20" height="30" rx="7" fill="#F2BE3E" {T}/>'
-    x+=f'<circle cx="292" cy="664" r="23" fill="#F7A9B3" {T}/>'+carrot(292,664,.42,10)
+    x+=f'<circle cx="292" cy="664" r="23" fill="{"#FFFDF6" if c in("핑크","버건디") else "#F7A9B3"}" {T}/>'+carrot(292,664,.42,10)
     return outfit(x)
 if __name__=='__main__':
     P=[('A','아웃도어 느낌','도톰한 칸, 투톤 배색, 주황 지퍼','#F4E04D',outdoor()),('B','유광 명품 느낌','얇고 촘촘한 칸, 번쩍이는 광택, 금색 지퍼','#A9CBEA',glossy())]
