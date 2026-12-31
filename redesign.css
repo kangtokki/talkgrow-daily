@@ -862,6 +862,16 @@ html dialog.v2sheet[id][id]{width:min(340px,calc(100vw - 40px))!important;paddin
 .v2cos :focus-visible{outline:3px solid #2453D6!important;outline-offset:2px!important}
 .v2cos :focus:not(:focus-visible){outline:none!important}
 .rv-in .rv-part.v2p{max-width:none!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
+/* 샵 맨 위 토키: 흰 박스에 꽉 차게, 글자 없이. 입어 보는 중일 때만 안내와 되돌리기 단추 */
+.v2ccr{background:none!important}
+.v2cs{background:#fff!important}
+#vShop .card.prev{display:block!important;background:#fff!important;padding:0!important;overflow:visible!important}
+#vShop .card.prev .pbun{width:100%!important;height:min(108vw,440px)!important;aspect-ratio:auto!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important}
+#vShop .pbun .rv-fig{height:93%!important;bottom:3.5%!important;font-size:93cqh!important}
+#vShop .pbun .rv{--rs:1}
+#vShop .pinfo:not(:has(button)){display:none!important}
+#vShop .pinfo{padding:0 16px 16px!important}
+#vShop .pbun .rv-fig{height:97%!important;bottom:1.5%!important;font-size:97cqh!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
