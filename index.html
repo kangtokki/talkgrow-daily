@@ -790,7 +790,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <button class="wrev rvlaunch" id="wReview"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg></span><span>소리 내 연습하기</span></button>
   </section>
   <details class="wall" id="wAll">
-   <summary><b>모든 표현</b><small id="wAllN"></small><em aria-hidden="true">›</em></summary>
+   <summary><b>모든 표현</b><small id="wAllN"></small><span class="wallnote" id="wAllNote" hidden></span><em aria-hidden="true">›</em></summary>
    <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
    <div class="wlist" id="wList"></div>
   </details>
@@ -11458,7 +11458,8 @@ function renderWords(keepDict){
  if(ql)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(ql));
  L.sort((a,b)=>(b.ts||0)-(a.ts||0));
  $('#wCount').textContent=`누적 ${mine.length}개 심음`;
- {const an=$('#wAllN');if(an)an.textContent=String(all.length);const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
+ const cardOnly=all.length-mine.length; // v282 (Q-130): wordsAll이 더하는 표현 카드 중 아직 안 심은 표현 수 — `모든 표현` 배지와 머리 `누적 N개 심음`의 차이
+ {const an=$('#wAllN');if(an)an.textContent=String(all.length);const nt=$('#wAllNote');if(nt){nt.textContent=cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(cardOnly>0)}const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
  const box=$('#wList');box.textContent='';
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
@@ -21188,6 +21189,10 @@ mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;bord
 #vWords details.wall>summary b{font-size:17px;font-weight:800}
 #vWords details.wall>summary small{font-size:12px;font-weight:700;color:var(--w-mute);background:#F1EEE6;border-radius:999px;padding:3px 8px}
 #vWords details.wall>summary em{margin-left:auto;font-style:normal;font-size:20px;color:var(--w-mute);transition:transform .2s}
+/* v282 (Q-130): `모든 표현` 배지 숫자 = 심은 표현 + 표현 카드 — 카드가 있을 때만 배지 옆 한 줄로 나눠 보여 준다 */
+#vWords details.wall>summary .wallnote{margin-left:auto;padding-left:8px;font-size:12px;font-weight:700;line-height:1.3;color:var(--w-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vWords details.wall>summary .wallnote[hidden]{display:none}
+#vWords details.wall>summary .wallnote:not([hidden])+em{margin-left:6px}
 #vWords details.wall[open]>summary em{transform:rotate(90deg)}
 #vWords details.wall .wchips{padding:0 16px 10px;margin:0}
 #vWords details.wall .wlist{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
