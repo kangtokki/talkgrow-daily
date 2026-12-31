@@ -296,7 +296,7 @@ window.SOCIAL_GUILDS = [
  {
   id: 'book-club-3', name: '원서읽기 3기', en: 'BOOK CLUB · 3RD', icon: 'book', theme: 'book',
   intro: '1월 4일 월요일 시작. Tuesdays with Morrie를 평일마다 조금씩 읽고 인증해.',
-  meta: ['매주 1챕터', '1분 인증', '정원 12명'],
+  meta: ['평일 20일', '하루 10쪽쯤', '정원 12명'],
   rules: [
    ['book', '오늘 분량', '평일마다 정한 쪽까지 읽어'],
    ['leaf', '표현 하나', '새 표현으로 내 예문을 만들어'],

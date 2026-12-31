@@ -34,7 +34,7 @@
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'
    +'<li><b>1</b><div><small>오늘의 질문을 받고</small><p lang="en">What made you smile today?</p></div></li>'
-   +'<li><b>2</b><div><small>영어로 1분 말하면</small><span class="obtm"><i></i><em>0:42</em></span></div><img src="assets/v2/toki2.webp" alt="" draggable="false"></li>'
+   +'<li><b>2</b><div><small>영어로 1분 말하면</small><span class="obtm"><i></i><em>0:42</em></span></div><img src="assets/v2/toki1.webp" alt="" draggable="false"></li>'
    +'<li><b>3</b><div><small>자연스럽게 고쳐 줘</small><p lang="en">My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
   var p3=pg('c','<h2>말한 날엔<br>당근이 꽂혀</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm"><img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
