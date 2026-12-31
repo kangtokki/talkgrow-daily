@@ -92,13 +92,13 @@
   i.autocapitalize='words';i.lang='en';i.spellcheck=false;i.addEventListener('input',function(e){if(!e.isComposing)run()});i.addEventListener('compositionend',function(){setTimeout(run,0)});i.addEventListener('blur',run)}
  function nameField(){
   var d=$('#levelDlg'),root=$('#onboarding');if(!d||!d.open)return;var first=!root.hidden,f=$('.v2name');
-  if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','네 영어 이름'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='예: Jamie';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
+  if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','토키의 영어 이름'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='예: Jamie';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
    ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(e){if(f.hidden)return;i.value=enName(i.value);if(!i.value.trim()){e.stopImmediatePropagation();say('영어 이름을 적어 줘');i.focus();return}window.TGV2.setName(i.value)},true)});
    var hint=el('p','v2nh');hint.setAttribute('role','status');f.append(hint);function say(t){hint.textContent=t}
    enOnly(i,function(bad){say(bad?'영어로만 적을 수 있어':'');var b=$('.v2hb');if(b)b.textContent="Hi, I'm "+(i.value.trim()||'...')})}
-  f.hidden=!first;$('#levelT').textContent=first?'얘가 이제 너야':'내 스피킹 레벨 · 목표';
+  f.hidden=!first;$('#levelT').textContent=first?'너의 토키야':'내 스피킹 레벨 · 목표';
   /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
-  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='말할 때마다 너랑 같이 자라. 네 영어 이름을 지어 줘';$('#lvSave').textContent='이 이름으로 시작하기';
+  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='너의 토키에게 영어 이름을 지어 줘';$('#lvSave').textContent='이 이름으로 시작하기';
    if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(el('span','v2hb',"Hi, I'm ..."),hi)}}
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
