@@ -1083,6 +1083,7 @@ html dialog.v2ask .v2sub{border:1.4px solid var(--ink)!important;border-radius:1
 .obp.t.on .obpk{animation:obpk .7s .35s cubic-bezier(.25,1.35,.45,1) both!important}
 @keyframes obpk{from{transform:translateY(105%) rotate(6deg)}to{transform:rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.obp.t.on .obpk{animation:none!important}}
+html.demo .dbgw,html.demo .dbgbar,html.demo .squaddbg{display:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

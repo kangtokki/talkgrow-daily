@@ -11,7 +11,7 @@
 //               상태는 다른 기기가 더 많은 기록으로 나중에 올렸으면 덮어쓰지 않는다(needPull → 다음 열 때 합침).
 // 당근·연속은 앱이 세션에서 계산하므로 세션이 합쳐지면 같이 맞춰진다(지갑·샵·단어장은 상태에 들어 있다).
 (() => {
-  const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  const DEBUG = typeof location !== 'undefined' && /[?&](debug|demo)\b/.test(location.search);
   const LS = DEBUG ? 'tgdaily-debug' : 'tgdaily-v1';
   const DB = DEBUG ? 'tgdaily-debug' : 'tgdaily';
   const META = DEBUG ? 'tgdaily-sync-debug' : 'tgdaily-sync';

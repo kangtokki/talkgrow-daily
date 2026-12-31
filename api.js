@@ -8,7 +8,7 @@
 (() => {
   const cfg = () => window.TG_CONFIG || {};
   const ready = () => { const c = cfg(); return !!(c.supabaseUrl && c.supabaseAnonKey && c.serverEnabled !== false); };
-  const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  const DEBUG = typeof location !== 'undefined' && /[?&](debug|demo)\b/.test(location.search);
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SIGN_TTL = 3600; // 서명 URL 1시간
   const MAX_AUDIO = 6 * 1024 * 1024; // 녹음 파일 상한 (버킷 제한과 같게)

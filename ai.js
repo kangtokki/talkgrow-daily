@@ -4,7 +4,7 @@
 (() => {
   const cfg = () => window.TG_CONFIG || {};
   const ready = () => { const c = cfg(); return !!(c.aiEnabled && c.supabaseUrl && c.supabaseAnonKey); };
-  const DEBUG = new URLSearchParams(location.search).has('debug');
+  const DEBUG = /[?&](debug|demo)\b/.test(location.search);
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const day = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});

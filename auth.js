@@ -14,7 +14,7 @@
 (() => {
   const cfg = () => window.TG_CONFIG || {};
   const ready = () => { const c = cfg(); return !!(c.supabaseUrl && c.supabaseAnonKey && c.authEnabled !== false); };
-  const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  const DEBUG = typeof location !== 'undefined' && /[?&](debug|demo)\b/.test(location.search);
   const SB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const STORAGE_KEY = DEBUG ? 'tgdaily-ai-debug' : 'tgdaily-ai'; // ai.js와 같은 키 = 같은 익명 계정
   const INTENT = 'tgdaily-auth-intent';

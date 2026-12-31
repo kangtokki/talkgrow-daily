@@ -71,6 +71,7 @@
   btns.forEach(function(x,i){var k=el('button',i?'v2sub':'btn pri',x[0]);k.type='button';k.onclick=function(){d.close();d.remove();if(x[1])x[1]()};d.append(k)});
   document.body.append(d);d.showModal();return d}
  function login(p){
+  if(window.TGV2.demo.on){$('#onbStart').click();return}
   var A=window.TGAUTH;
   if(!A||!A.ready()){sheet('로그인은 준비 중이야','아직 서버를 연결하지 않았어. 지금 시작하면 기록은 이 폰에만 저장돼. 나중에 로그인하면 그대로 이어져',[['로그인 없이 시작하기',function(){$('#onbStart').click()}],['닫기']]);return}
   var go=function(){A.signIn(p).catch(function(e){sheet('로그인을 시작하지 못했어',e&&e.reason==='offline'?'인터넷 연결을 확인하고 다시 눌러 줘':'잠시 뒤에 다시 눌러 줘',[['닫기']])})};
@@ -214,9 +215,11 @@
  }
 
  var t=0;
- function paint(){t=0;try{document.documentElement.style.setProperty('--tokibg',myBg());once();meta();week();mem()}catch(e){console.warn('v2',e)}}
+ function fitLogo(){var p=$('#prof'),l=p&&p.querySelector('.v2logo'),c=$('#chipStreak');if(!l||!c)return;l.style.removeProperty('width');var a=l.getBoundingClientRect(),b=c.getBoundingClientRect();if(!a.width||!b.width)return;var w=Math.floor(b.left-10-a.left);if(w<a.width)l.style.setProperty('width',Math.max(84,w)+'px','important')} /* 불꽃·당근이 세 자리가 되면 로고를 줄인다 */
+ function paint(){t=0;try{fitLogo();document.documentElement.style.setProperty('--tokibg',myBg());once();meta();week();mem()}catch(e){console.warn('v2',e)}}
  function soon(){if(!t)t=requestAnimationFrame(paint)}
  window.TGV2_INIT=function(){
+  demo();
   /* 시험 주소: ?debug=1&squad=1~5 */
   var sq=/[?&]debug=1\b/.test(location.search)&&/[?&]squad=([1-5])/.exec(location.search);if(sq&&window.tgDebug)setTimeout(function(){tgDebug.weekMatch(+sq[1]>1);tgDebug.setSquadSize(+sq[1]);study(true)},700);
   paint();cert();
@@ -296,6 +299,26 @@
   b.onclick=function(){if(own)pk?S.wearPart(pk,!on):S.wearSet(c,!on);else pk?S.buyPart(pk):S.buySet(c);if(!on)poof();soon();focusTo('.v2cb')};
   if(Object.keys(T).length){var r=el('button','v2cb gh','원래대로');r.type='button';r.onclick=function(){sel=null;S.tryOn({});soon()};row.append(r)}
   row.append(b);if(g.firstChild)info.append(g);info.append(row);
+ }
+
+ /* 체험 모드(?demo=1): 친구 넷과 지난 6일 기록을 예시로 채운다. 기록은 이 브라우저의 체험 저장소에만 */
+ function demo(){
+  var T=window.TGV2,D=T.demo,K='tgdaily-demo-seeded',n=0;if(!D||!D.on||!window.tgDebug)return;
+  document.documentElement.classList.add('demo');
+  (function go(){if(!D.ready()){if(n++<60)setTimeout(go,150);return}
+   var had=false;try{had=!!localStorage.getItem(K)}catch(e){}
+   tgDebug.weekMatch(true);tgDebug.setSquadSize(5);
+   if(!had){
+    D.seed([
+     {ago:6,secs:62,q:'What does a perfect ordinary day look like to you?',text:'I usually wake up late on Sunday and drink coffee slowly. Then I clean my room and call my mom. In the evening I plan next week because Monday is always busy for me.',fix:'I usually wake up late on Sundays and take my time with my coffee. Then I clean my room and call my mom. In the evening, I plan the next week because Mondays are always busy for me.',items:[{me:'drink coffee slowly',fix:'take my time with my coffee',ko:'여유롭게 즐긴다는 느낌은 take my time이 자연스러워'}]},
+     {ago:5,secs:66,q:"What's something that always makes you smile?",text:'My dog make me laugh yesterday. He saw himself in the mirror and he was so surprised. I took a video and sent it to my friends and everybody loved it.',fix:'My dog made me laugh yesterday. He saw himself in the mirror and got so surprised. I took a video and sent it to my friends, and everybody loved it.',items:[{me:'make me laugh yesterday',fix:'made me laugh yesterday',ko:'어제 일이니까 과거형 made'}]},
+     {ago:4,secs:121,q:'How do you relax after a stressful day?',text:'After work I like to walk along the river near my house. I listen to music and I do not look at my phone. It really helps me clear my head and I sleep better after that.',fix:'After work, I like to walk along the river near my house. I listen to music and stay off my phone. It really helps me clear my head, and I sleep better after that.',items:[{me:'do not look at my phone',fix:'stay off my phone',ko:'폰을 멀리한다는 말은 stay off my phone'}]},
+     {ago:3,secs:64,q:"What's the best trip you've ever taken?",text:'My best trip was Busan with my friends last summer. We ate a lot of seafood and talked until three in the morning on the beach. I want to go there again this year.',fix:'My best trip was to Busan with my friends last summer. We ate a lot of seafood and talked on the beach until three in the morning. I want to go back this year.',items:[{me:'My best trip was Busan',fix:'My best trip was to Busan',ko:'어디로 간 여행은 trip to'}]},
+     {ago:2,secs:61,q:"What do you usually talk about with your friends?",text:'We usually talk about food and weekend plans. When I have a hard time my best friend always listens to me first. Then we make a joke about it and I feel much better.',fix:"We usually talk about food and weekend plans. When I'm having a hard time, my best friend always hears me out first. Then we joke about it, and I feel much better.",items:[{me:'listens to me first',fix:'hears me out first',ko:'끝까지 들어 준다는 말은 hear me out'}]},
+     {ago:1,secs:68,q:"What's a small habit that says a lot about who you are?",text:'I make my bed every morning. It only takes one minute but I feel like I already did something good. These days I also drink water before coffee.',fix:"I make my bed every morning. It only takes a minute, but I feel like I've already done something good. These days, I also drink water before coffee.",items:[{me:'I already did something good',fix:"I've already done something good",ko:'already는 have done과 잘 어울려'}]}]);
+    try{localStorage.setItem(K,'1')}catch(e){}
+    setTimeout(function f(){if(!$('#onboarding').hidden||!$('#session').hidden||document.querySelector('dialog[open]')){setTimeout(f,1200);return}T.st.toast('체험 모드야. 친구들은 예시고, 기록은 이 폰에만 남아')},1500)}
+   study(true)})();
  }
 
  /* 투데이토픽 공유: 저장할 때 고른다. 나누기는 큰 단추, 나만 보기는 작은 단추 */
