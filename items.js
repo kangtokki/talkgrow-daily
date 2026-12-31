@@ -108,8 +108,8 @@
 
   // 학습 아이템 (기획서 2.7 B). 개수로 쌓이는 소모품과 한 번 사면 끝나는 해금
   window.LEARN = [
-    { id: 'hint', name: '힌트 키워드', desc: '생각하는 15초 동안 답변 키워드 3개를 보여줘요', price: 3 },
-    { id: 'reroll', name: '다른 질문 +1', desc: '하루 1번 제한 위에 한 번 더 뽑아요', price: 5 },
+    { id: 'hint', name: '힌트 키워드', desc: '생각하는 15초 동안 답변 키워드 3개를 보여줘', price: 3 },
+    { id: 'reroll', name: '다른 질문 +1', desc: '하루 1번 제한 위에 한 번 더 뽑아', price: 5 },
     { id: 'cardpack', name: '표현 카드 팩', desc: '표현 카드 3장', price: 15 },
   ];
 })();

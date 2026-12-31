@@ -295,22 +295,22 @@ window.SOCIAL_SHARED = [
 window.SOCIAL_GUILDS = [
  {
   id: 'book-club-3', name: '원서읽기 3기', en: 'BOOK CLUB · 3RD', icon: 'book', theme: 'book',
-  intro: '영어 원서를 한 챕터씩 같이 읽고, 마음에 남은 문장을 1분 영어로 말해요.',
+  intro: '영어 원서를 한 챕터씩 같이 읽고, 마음에 남은 문장을 1분 영어로 말해.',
   meta: ['매주 1챕터', '1분 인증', '정원 12명'],
   rules: [
-   ['book', '같이 읽기', '정한 챕터를 매주 함께 읽어요'],
-   ['mic', '1분 말하기', '읽은 문장을 소리 내어 1분 말해요'],
-   ['leaf', '표현 줍기', '마음에 남은 표현을 당근밭에 심어요']
+   ['book', '같이 읽기', '정한 챕터를 매주 함께 읽어'],
+   ['mic', '1분 말하기', '읽은 문장을 소리 내어 1분 말해'],
+   ['leaf', '표현 줍기', '마음에 남은 표현을 당근밭에 심어']
   ],
   cap: 12, members: ['jun', 'junini', 'tei']
  },
  {
   id: 'opic-challenge', name: '오픽 챌린지', en: 'OPIC CHALLENGE', icon: 'target', theme: 'opic',
-  intro: '오픽 질문에 매일 1분씩 답하면서 시험을 같이 준비해요.',
+  intro: '오픽 질문에 매일 1분씩 답하면서 시험을 같이 준비해.',
   meta: ['매일 1분', '오픽 질문', '정원 20명'],
   rules: [
-   ['target', '매일 1분 인증', '오픽 질문 하나에 1분씩 답해요'],
-   ['mic', '표현 줍기', '답변에 쓴 표현을 당근밭에 심어요']
+   ['target', '매일 1분 인증', '오픽 질문 하나에 1분씩 답해'],
+   ['mic', '표현 줍기', '답변에 쓴 표현을 당근밭에 심어']
   ],
   cap: 20, members: ['yujin', 'dohyun', 'seoyeon']
  }

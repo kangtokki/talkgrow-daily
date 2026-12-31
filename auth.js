@@ -266,7 +266,7 @@
     const tx = el('span'); tx.append('만 14세 이상이고 ');
     const a1 = el('a', null, '이용약관'); a1.href = 'terms.html'; a1.target = '_blank'; a1.rel = 'noopener';
     const a2 = el('a', null, '개인정보 처리방침'); a2.href = 'privacy.html'; a2.target = '_blank'; a2.rel = 'noopener';
-    tx.append(a1, '과 ', a2, '에 동의해요');
+    tx.append(a1, '과 ', a2, '에 동의해');
     cb.onchange = () => onChange(cb.checked);
     lab.append(cb, tx); lab._cb = cb;
     return lab;
@@ -290,7 +290,7 @@
       }
     }
     data.files = links;
-    data.note = '녹음·사진 링크(url)는 7일 동안 열려요. 다시 받으려면 앱에서 내 데이터 내려받기를 한 번 더 눌러 주세요.';
+    data.note = '녹음·사진 링크(url)는 7일 동안 열려. 다시 받으려면 앱에서 내 데이터 내려받기를 한 번 더 눌러 줘.';
     const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const name = `talkygrow-my-data-${day}.json`;
