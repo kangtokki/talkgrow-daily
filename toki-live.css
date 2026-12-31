@@ -26,15 +26,15 @@
 .rv .eva-pair.tky-pair.toki-fit .tky-lid{animation:toki-blink 7s infinite}
 .rv .eva-pair.tky-pair.toki-fit .tky-lidslot{animation:none}
 
-/* 펑: 구름이 토키를 덮었다가 흩어지고, 새 옷을 입은 토키가 통 튀어나온다 (0.65초) */
-.toki-poof{position:absolute;left:50%;top:56%;width:0;height:0;z-index:6;pointer-events:none;--u:min(1cqh,3.4px)}
-.toki-poof svg{position:absolute;width:calc(var(--u)*92);height:calc(var(--u)*92);left:calc(var(--u)*-46);top:calc(var(--u)*-46);animation:toki-cloud .42s ease-out both}
-.toki-poof i{position:absolute;left:0;top:0;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);box-sizing:border-box;border-radius:50%;background:#FFFDF6;border:2.5px solid #111827;animation:toki-puff .62s cubic-bezier(.15,.75,.3,1) both}
+/* 펑: 구름이 토키를 덮었다가 흩어지고, 새 옷을 입은 토키가 통 튀어나온다 (0.5초) */
+.toki-poof{position:absolute;left:50%;top:56%;width:0;height:0;z-index:6;pointer-events:none;--u:min(.78cqh,2.6px)}
+.toki-poof svg{position:absolute;width:calc(var(--u)*92);height:calc(var(--u)*92);left:calc(var(--u)*-46);top:calc(var(--u)*-46);animation:toki-cloud .34s ease-out both}
+.toki-poof i{position:absolute;left:0;top:0;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);box-sizing:border-box;border-radius:50%;background:#FFFDF6;border:2.5px solid #111827;animation:toki-puff .48s cubic-bezier(.15,.75,.3,1) both}
 .toki-poof i.st{border:0;border-radius:0;background:var(--c);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)}
-@keyframes toki-cloud{0%{transform:scale(.35) rotate(-12deg);opacity:1}38%{transform:scale(1.04)}62%{transform:scale(1.1) rotate(3deg);opacity:1}100%{transform:scale(1.22) rotate(6deg);opacity:0}}
+@keyframes toki-cloud{0%{transform:scale(.35) rotate(-12deg);opacity:1}38%{transform:scale(1.04)}55%{transform:scale(1.06);opacity:.95}100%{transform:scale(1.12);opacity:0}}
 @keyframes toki-puff{0%,18%{transform:rotate(var(--a)) translateX(calc(var(--u)*20)) scale(.5);opacity:0}26%{opacity:1}62%{transform:rotate(var(--a)) translateX(calc(var(--u)*var(--d))) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--u)*(var(--d) + 6))) scale(.1);opacity:1}}
-@keyframes toki-pop{0%,28%{transform:scale(.94,.9)}48%{transform:scale(1.07,1.06) translateY(-2%)}70%{transform:scale(.98,.985)}100%{transform:none}}
-.rv.toki-popped .rv-in{animation:toki-pop .65s ease-out}
+@keyframes toki-pop{0%,24%{transform:scale(.97,.96)}52%{transform:scale(1.025,1.03)}100%{transform:none}}
+.rv.toki-popped .rv-in{animation:toki-pop .5s ease-out}
 
 @media (prefers-reduced-motion:reduce){
   .rv .eva-pair.tky-pair.toki-fit .tky-pupil,.rv .eva-pair.tky-pair.toki-fit .tky-lid,.rv.toki-popped .rv-in{animation:none!important}
