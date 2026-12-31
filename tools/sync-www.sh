@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p www
 rsync -a --delete --delete-excluded --exclude='.DS_Store' \
-  --include='index.html' --include='privacy.html' --include='*.js' --include='manifest.webmanifest' --include='*.png' \
+  --include='index.html' --include='privacy.html' --include='*.js' --include='redesign.css' --include='manifest.webmanifest' --include='*.png' \
   --include='assets/' --exclude='assets/rabbit/raw/' --include='assets/***' \
   --exclude='*' ./ www/
 rm -f www/sw.js 2>/dev/null || true

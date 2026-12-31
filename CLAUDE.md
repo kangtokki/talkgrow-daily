@@ -7,6 +7,8 @@
 - 배포: GitHub Pages, https://kangtokki.github.io/talkgrow-daily/
 - 저장소: https://github.com/kangtokki/talkgrow-daily (main 브랜치 루트가 그대로 배포된다)
 
+> **`redesign-v2` 브랜치**: 색·글꼴·로고 규칙은 아래 예전 규칙(코발트, Pretendard 하나, 로고 이미지)보다 `docs/redesign-v2/HANDOFF.md`가 우선한다.
+
 ## 파일 구조
 
 | 파일 | 역할 |

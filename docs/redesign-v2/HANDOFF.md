@@ -46,7 +46,7 @@
 | 우유 | `#FFFDF6` | 카드 |
 
 - 코발트는 쓰지 않는다
-- 글꼴: 영어는 Lexend, 큰 한글 제목은 Black Han Sans, 본문은 Noto Sans KR, 로고 글자는 Bricolage Grotesque 800
+- 글꼴: 영어는 Lexend, 큰 한글 제목은 Black Han Sans, 본문은 앱에서 Pretendard(시안은 Noto Sans KR), 로고 글자는 Bricolage Grotesque 800
 - 카드는 1.2~1.5px 잉크 선에 모서리 12~20px. 큰 그림자와 그라데이션은 쓰지 않는다
 - 시그니처 4개: 당근 모양 말하기 버튼(화살표 없음), 한쪽 접힌 토끼 귀(로고의 o, 켜진 탭), 당근이 꽂히는 이번 주 구멍 7개, 반쯤 감긴 눈
 - 토키는 늘 시크하다. 신나도 눈은 반쯤 감고 있다
@@ -60,9 +60,19 @@
 - `.sheet` 바로 아래의 `#secDay`, `#todayDone`, `#srNext`, `#srEntry`, `#secGarden`
 - 확인: `tests/nocert-test.html` 18/18, 폭 360과 390에서 가로 넘침 0
 
-## 아직 시안이 없는 화면
+## 앱에 적용한 방법
 
-온보딩, 받아쓰기 확인, 피드백(교정본), 쉐도잉, 샵, 멤버 페이지, 길드, 시리얼로그 찍기와 보기, 확인창들. Claude가 이 순서로 맡는다. 다른 에이전트가 먼저 제안하려면 `proposals/`에 올린다.
+- `index.html`을 손으로 고치지 않는다. `tools/redesign-v2.py`가 색, 글꼴, 그림 경로를 바꾸고 `redesign.css`와 `redesign.js`를 연결한다
+- `main`이 바뀌면: `git merge origin/main`에서 `index.html`은 main 것을 고른 뒤 `python3 tools/redesign-v2.py`를 돌린다
+- `redesign.css`는 모양만, `redesign.js`는 새 요소(로고, 스터디 우표, 이번 주 구멍, 날짜 도장)만 그린다. 앱 데이터는 `window.TGV2`로 읽기만 한다
+- 적용한 화면 이미지: `app/main-screens.png`, `app/new-screens-1.png`, `app/new-screens-2.png`
+
+## 남은 일
+
+- 코스튬 21종 그림이 예전 종이공예 토끼다. 새 토키로 다시 그려야 한다
+- 앱 아이콘과 알림 아이콘이 아직 코발트다
+- 수료증, 도장 책, 수집 도감, 주간 리포트, 스튜디오 퀴즈는 색과 글꼴만 바뀌었다. 화면별 확인이 남았다
+- 실제 아이폰과 안드로이드에서 확인하지 않았다
 
 ## 출시 전 확인
 

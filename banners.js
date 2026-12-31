@@ -4,16 +4,16 @@
 window.BANNERS = [
  {
   id: 'studio', name: '클린 스튜디오', emoji: '🎙️', price: 0,
-  g1: '#EEF3FF', g2: '#DCE7FF', deep: false,
+  g1: '#FBE4E6', g2: '#F7CBD0', deep: false,
   art: '<svg viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true">'
    +'<circle cx="308" cy="18" r="52" fill="#FFFFFF" opacity=".55"/>'
-   +'<circle cx="48" cy="92" r="40" fill="#C9D8FF" opacity=".45"/>'
-   +'<g fill="#2453D6" opacity=".85">'
+   +'<circle cx="48" cy="92" r="40" fill="#C4F075" opacity=".45"/>'
+   +'<g fill="#111827" opacity=".85">'
    +'<rect x="176" y="22" width="9" height="22" rx="4.5"/>'
    +'<rect x="167" y="40" width="27" height="6" rx="3"/>'
    +'<rect x="178" y="46" width="5" height="14"/>'
    +'<rect x="166" y="60" width="29" height="4" rx="2"/></g>'
-   +'<g fill="#FF6B35" opacity=".9"><rect x="268" y="62" width="4" height="10" rx="2"/><rect x="276" y="56" width="4" height="16" rx="2"/><rect x="284" y="64" width="4" height="8" rx="2"/></g>'
+   +'<g fill="#FF7A2F" opacity=".9"><rect x="268" y="62" width="4" height="10" rx="2"/><rect x="276" y="56" width="4" height="16" rx="2"/><rect x="284" y="64" width="4" height="8" rx="2"/></g>'
    +'</svg>'
  },
  {

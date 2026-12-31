@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""리디자인 v2 적용 도구. main의 새 index.html에 다시 돌려도 결과가 같다.
+
+    git checkout main -- index.html && python3 tools/redesign-v2.py
+
+하는 일: 코발트 계열 색 → 잉크·핑크, 글꼴 이름 → Lexend, 그림 경로 → assets/v2, redesign.css·redesign.js 연결.
+화면 배치와 새 모양은 redesign.css, 새 요소는 redesign.js에 있다.
+"""
+import re, colorsys, pathlib
+P = pathlib.Path(__file__).resolve().parent.parent / 'index.html'
+s = P.read_text()
+KEEP = {'#A5D8FF', '#BFE6FF', '#BFDBFE', '#8FB6F0', '#6A9BE8', '#D9ECFB', '#DCEAF6', '#DDEBF6', '#E7F5FF', '#EAF3FA',
+        '#1D5A86', '#2C6187', '#113A5C', '#3F78DA', '#C4B2FF', '#3B2F7A', '#F0ECFF', '#F3EFFF', '#7A5AF8', '#4C33C7', '#9EA4E2'}
+
+def hexmap(m):
+    h = m.group(0); u = h.upper()
+    if u in KEEP: return h
+    r, g, b = [int(u[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    H, L, S = colorsys.rgb_to_hls(r, g, b); H *= 360
+    if not (214 <= H <= 252) or S < .35: return h
+    if L < .22: return h            # 이미 잉크에 가까운 색
+    if L < .7: return '#111827'     # 진한 파랑 → 잉크
+    if L < .93: return '#F0B3BC'    # 옅은 파랑 선 → 핑크 선
+    return '#FBE4E6'                # 아주 옅은 파랑 바탕 → 핑크 바탕
+
+s = re.sub(r'#[0-9a-fA-F]{6}\b', hexmap, s)
+s = re.sub(r'%23(1E54FF|1A39B8|1644EB|1440D8|3D6BFF|1E4EE8|2453D6)', '%23111827', s, flags=re.I)
+
+def rgba(m):
+    r, g, b = [int(x) for x in m.group(1, 2, 3)]
+    H, L, S = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    if 214 <= H * 360 <= 252 and S > .5 and .3 < L < .75: return 'rgba(17,24,39,'
+    return m.group(0)
+s = re.sub(r'rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,', rgba, s)
+
+s = re.sub(r'@font-face\s*\{[^}]*unbounded[^}]*\}', '', s, flags=re.I)
+# 글꼴: 라틴은 Lexend, 한글은 Pretendard
+for a in ('Plus Jakarta Sans', 'Unbounded', 'Archivo'):
+    s = s.replace(f'"{a}"', '"Lexend"').replace(f"'{a}'", "'Lexend'")
+s = s.replace("font-variation-settings:'wdth' 78;", '').replace("font-variation-settings:'wdth' 90;", '')
+s = re.sub(r'font-family:Unbounded,Plus Jakarta Sans', 'font-family:Lexend', s)
+s = re.sub(r'(font-family:|,\s*)Pretendard,system-ui', lambda m: m.group(1) + ('Lexend,' if m.group(1).startswith('font') else '') + 'Pretendard,system-ui', s)
+s = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?family=(Plus\+Jakarta|Inter|Archivo)[^>]*>\n', '', s)
+
+# 그림
+s = re.sub(r"const EVA_SRC=\[[^\]]*\]", "const EVA_SRC=['assets/v2/toki1.webp','assets/v2/toki2.webp','assets/v2/toki3.webp','assets/v2/toki4.webp']", s)
+s = s.replace('src="assets/rabbit/eva-1.webp"', 'src="assets/v2/toki1.webp"').replace('assets/rabbit/seereal.png', 'assets/v2/seereal.webp')
+
+s = s.replace('파란색으로 한눈에', '형광펜으로 한눈에').replace('파란색 = 바뀐 부분', '형광펜 = 바뀐 부분').replace('파란색 표시한 곳', '형광펜 칠한 곳').replace('파란색으로', '형광펜으로')
+
+s = re.sub(r'assets/rabbit/eva-([1-4])(-face)?\.webp', r'assets/v2/toki\1.webp', s)
+s = s.replace('TalkyGrow Daily</span>', 'TalkyGrow</span>')
+# 인스타 스토리 카드
+s = re.sub(r"BLUE='#111827',CREAM='#FAF5E8',LIME='#D7F75B',WHITE='#FFFFFF'", "BLUE='#F7CBD0',CREAM='#BFE0D3',LIME='#C4F075',WHITE='#FFFDF6'", s)
+s = s.replace("x.fillStyle=BLUE;spacedText(x,isSeeReal(s)", "x.fillStyle=INK;spacedText(x,isSeeReal(s)")
+s = s.replace("x.fillStyle='rgba(255,255,255,.86)';x.fillText(dateTxt", "x.fillStyle=INK;x.fillText(dateTxt")
+s = s.replace("const label='TalkyGrow Daily',tw=x.measureText(label)", "const label='TalkyGrow',tw=x.measureText(label)").replace("x.fillStyle=INK;x.fillText(' Daily',tx0+tkW+gw,ty);", "")
+
+s = s.replace("loadImg('assets/brand/icon-carrot-eq.png')", "loadImg('assets/v2/toki1.webp')")
+
+s = s.replace("createTextNode('TalkyGrow Daily')", "createTextNode('TalkyGrow')")
+
+HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Black+Han+Sans&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
+'''
+if 'family=Lexend' not in s:
+    s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
+if 'redesign.css' not in s:
+    i = s.rindex('</style>') + len('</style>')
+    s = s[:i] + '\n<link rel="stylesheet" href="redesign.css">' + s[i:]
+if 'redesign.js' not in s:
+    # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
+    j = s.rindex('</script>'); k = s.rindex('}', 0, j)
+    hook = '''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML};
+if(window.TGV2_INIT)window.TGV2_INIT();
+'''
+    s = s[:k] + hook + s[k:]
+    i = s.rindex('<link rel="stylesheet" href="redesign.css">')
+    s = s[:i] + '<script src="redesign.js"></script>\n' + s[i:]
+s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
+P.write_text(s)
+print('blue left:', len(re.findall('#1E54FF|#1644EB|#1440D8', s, re.I)))
