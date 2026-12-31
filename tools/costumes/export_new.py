@@ -37,7 +37,7 @@ with sync_playwright() as p:
         r(doc(WN.boots(k))).save(f'{OUT}boots-shoes-{k}.webp',quality=90,method=6)
     r(doc(NW.muffs())).save(f'{OUT}muffs-hat.webp',quality=90,method=6)
     for n,g_ in(('puffer',WN.shortp('orange')),('long',WN.longp('orange')),('boots',WN.boots()),('muffs',NW.muffs())):r(doc(g_,True)).save(f'{OUT}{n}.webp',quality=88,method=6)
-    EC={'orange':'주황','black':'블랙','beige':'베이지','sky':'하늘색'}
+    EC={'orange':'주황','black':'블랙','beige':'베이지','sky':'하늘색','pink':'핑크','yellow':'노랑'}
     for k,v in EC.items():r(doc(SN.glossy(v))).save(f'{OUT}gloss-outfit-{k}.webp',quality=90,method=6)
     r(doc(SN.glossy('블랙'),True)).save(f'{OUT}gloss.webp',quality=88,method=6)
     J={'fish':dict(prop=S2.fish2()),'hotteok':dict(prop=S2.hotteok2()),'odeng':dict(prop=S2.odeng2()),'goguma':dict(prop=S2.goguma2())}

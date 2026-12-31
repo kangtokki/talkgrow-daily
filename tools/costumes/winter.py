@@ -1,5 +1,5 @@
 from snack2 import *
-WP={'orange':('#FF7A2F','#D95C17','#FFA266'),'black':('#3A3D48','#24262F','#6C7183'),'beige':('#E6D3AE','#C4AC80','#FBF0D6'),'sky':('#A9D3EE','#7FB0D3','#DDF0FB')}
+WP={'orange':('#FF7A2F','#D95C17','#FFA266'),'black':('#3A3D48','#24262F','#6C7183'),'beige':('#E6D3AE','#C4AC80','#FBF0D6'),'sky':('#A9D3EE','#7FB0D3','#DDF0FB'),'pink':('#F7A9B3','#DD8290','#FFD9DE'),'yellow':('#F7D94C','#D9B224','#FFF2AE')}
 def mark(x,y,k=1):  # 가슴의 당근 자수 마크
     return f'<g transform="translate({x},{y}) scale({k})"><rect x="-23" y="-25" width="46" height="50" rx="13" fill="#FFFDF6" {T}/><rect x="-17" y="-19" width="34" height="38" rx="8" fill="none" stroke="#C9BFA8" stroke-width="2.500" stroke-dasharray="5 4"/></g>'+carrot(x,y+1,.46*k,8)
 def longp(c):
@@ -30,15 +30,17 @@ def slip(c='camel'):  # 발목이 없는 털 슬리퍼
     x=shape(d,b,s,dab(k,7,40,834,200,866,9,(4,9),.28)+'<path d="M52,840 C46,846 45,852 47,858" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>')
     x+=f'<path d="M34,860 Q36,876 60,876 H182 Q204,876 205,860 Q120,870 34,860Z" fill="#F3E7C9" {T}/>'
     return mir(x+fluff([(54+i*18,830+(2 if i%2 else 0)) for i in range(9)],14,f,'#CFC6B0'))
-KO_={'orange':'주황','black':'블랙','beige':'베이지','sky':'하늘색'}
+KO_={'orange':'주황','black':'블랙','beige':'베이지','sky':'하늘색','pink':'핑크','yellow':'노랑'}
 KB={'camel':'카멜','choco':'초코','black':'블랙','gray':'회색','pink':'핑크','sky':'하늘색'}
 if __name__=='__main__':
     BG=['#A9CBEA','#F4E04D','#F7A9B3','#C4F075'];B2=BG+['#BFE0D3','#F7CBD0']
     sec=lambda n,p,it:f'<section><h2>{n}<em>당근 {p}</em></h2><div class="r n{len(it)}">'+''.join(f'<div class="s" style="--c:{c}">{g}<b>{t}</b></div>' for t,g,c in it)+'</div></section>'
     foot=lambda g:fig(g)
-    h=sec('숏패딩',32,[(KO_[c],fig(shortp(c),slip('camel') if 0 else ''),BG[i]) for i,c in enumerate(WP)])+sec('롱패딩',36,[(KO_[c],fig(boots('camel'),longp(c)),['#BFE0D3','#F7CBD0','#A9CBEA','#F4E04D'][i]) for i,c in enumerate(WP)])
-    h+=sec('양털부츠',16,[(KB[c],foot(boots(c)),B2[i]) for i,c in enumerate(BC)])+sec('양털 슬리퍼',12,[(KB[c],foot(slip(c)),B2[5-i]) for i,c in enumerate(BC)])
-    css='@font-face{font-family:Lexend;font-weight:800;src:url(file://'+F+')}*{box-sizing:border-box;margin:0}body{width:1440px;padding:30px;background:#FFFDF6;color:#111827;font-family:"Noto Sans CJK KR";display:grid;gap:26px}h2{font-size:31px;font-weight:900;margin-bottom:12px;display:flex;gap:12px;align-items:center}h2 em{font-style:normal;font-size:17px;font-weight:800;border:2px solid #111827;border-radius:99px;padding:3px 12px;background:#F4E04D}.r{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.n6{grid-template-columns:repeat(6,1fr);gap:12px}.s{background:var(--c);border:3px solid #111827;border-radius:26px;padding:12px 4px 12px;text-align:center;font-size:20px}.s svg{width:100%;height:400px;display:block}.n6 svg{height:230px}'
+    from snack import glossy
+    P2=['#A9CBEA','#F4E04D','#F7A9B3','#C4F075','#BFE0D3','#A9CBEA']
+    row=lambda n,p,f:sec(n,p,[(KO_[c],fig(f(c)),P2[i]) for i,c in enumerate(WP)])
+    h=row('숏패딩',32,shortp)+row('롱패딩',36,lambda c:boots('camel')+longp(c))+row('유광 패딩',34,lambda c:glossy(KO_[c]))+sec('양털부츠',16,[(KB[c],foot(boots(c)),B2[i]) for i,c in enumerate(BC)])
+    css='@font-face{font-family:Lexend;font-weight:800;src:url(file://'+F+')}*{box-sizing:border-box;margin:0}body{width:1440px;padding:30px;background:#FFFDF6;color:#111827;font-family:"Noto Sans CJK KR";display:grid;gap:26px}h2{font-size:31px;font-weight:900;margin-bottom:12px;display:flex;gap:12px;align-items:center}h2 em{font-style:normal;font-size:17px;font-weight:800;border:2px solid #111827;border-radius:99px;padding:3px 12px;background:#F4E04D}.r{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.n6{grid-template-columns:repeat(6,1fr);gap:12px}.s{background:var(--c);border:3px solid #111827;border-radius:26px;padding:12px 4px 12px;text-align:center;font-size:20px}.s svg{width:100%;height:400px;display:block}.n6 svg{height:270px}'
     open('g.html','w').write(f'<meta charset=utf-8><style>{css}</style>{h}')
     with sync_playwright() as p:
         b=p.chromium.launch();g=b.new_page(viewport={'width':1440,'height':300},device_scale_factor=1.3);g.goto('file:///home/claude/cos/g.html');g.wait_for_timeout(700);g.screenshot(path='winter-padding.png',full_page=True);b.close()

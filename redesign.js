@@ -233,7 +233,7 @@
 
  /* 새 토키 옷: 카드를 누르면 맨 위 내 토키가 바로 입는다. 가진 옷이면 진짜로 입고, 없으면 입어 보기 + 사기 단추.
     토키 위 동그란 색을 누르면 옷 색이 바뀐다. sel = 지금 고른 세트(c)와 단품(p, 없으면 세트) */
- var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F'],gray:['회색','#B9BDC4'],navy:['남색','#364B78'],red:['레드','#CF4A4A'],beige:['베이지','#E6D3AE'],sky:['하늘색','#A9D3EE'],camel:['카멜','#CF9A62'],choco:['초코','#8A5A3A'],silver:['실버','#E3E7EE'],gold:['골드','#E2B23C'],clear:['투명','linear-gradient(135deg,#fff 0 40%,#BFDCE8 40% 60%,#fff 60%)']},sel=null;
+ var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F'],gray:['회색','#B9BDC4'],navy:['남색','#364B78'],red:['레드','#CF4A4A'],yellow:['노랑','#F7D94C'],beige:['베이지','#E6D3AE'],sky:['하늘색','#A9D3EE'],camel:['카멜','#CF9A62'],choco:['초코','#8A5A3A'],silver:['실버','#E3E7EE'],gold:['골드','#E2B23C'],clear:['투명','linear-gradient(135deg,#fff 0 40%,#BFDCE8 40% 60%,#fff 60%)']},sel=null;
  function setEq(ps){var o={};ps.forEach(function(p){o[p.slot]=p.id});return o}
  function rab(o,cls){var d=el('div',cls);d.innerHTML=window.TGV2.shop.view(o);d.firstChild.setAttribute('aria-hidden','true');return d}
  function has(o,p){return o[p.slot]===p.id}

@@ -35,7 +35,7 @@ def outdoor():
     x+=mir(f'<path d="M168,612 q-10,22 -4,44" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round"/><path d="M168,612 q-10,22 -4,44" fill="none" stroke="#FF7A2F" stroke-width="5" stroke-linecap="round"/><circle cx="164" cy="660" r="8" fill="{INK}"/>')
     x+=f'<path d="M212,560V644" stroke="{INK}" stroke-width="9"/><rect x="202" y="630" width="20" height="30" rx="7" fill="#E3E7EE" {T}/>'
     return outfit(x)
-GC2={'주황':('#F56A1E','#BF4A0C','#FFC09A',1),'블랙':('#26272D','#0F1014','#80838F',0),'베이지':('#E2CDA4','#B99E6E','#FFF6E0',1),'하늘색':('#8FC4E8','#5F98C2','#E4F4FD',1)}
+GC2={'주황':('#F56A1E','#BF4A0C','#FFC09A',1),'블랙':('#26272D','#0F1014','#80838F',0),'베이지':('#E2CDA4','#B99E6E','#FFF6E0',1),'하늘색':('#8FC4E8','#5F98C2','#E4F4FD',1),'핑크':('#F08FA3','#C9607A','#FFD0DA',1),'노랑':('#F4CF35','#CFA414','#FFF3B0',1)}
 def glossy(c='블랙'):
     b,s,l,dk=GC2[c]
     x=slacks('#4A4E5C','#363945',('#FFFDF6','#DDE1E8')) if dk else slacks('#D9CBB2','#B9A98C',('#FFFDF6','#DDE1E8'))
@@ -49,7 +49,7 @@ def glossy(c='블랙'):
     x+=mir(shape(slv,b,s,'<path d="M66,574 Q84,592 104,598M30,604 Q56,630 88,638M-4,638 Q34,668 74,674" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".88"/>',out=slv[:-1])+f'<path d="M66,562 Q88,586 112,592M30,592 Q62,626 106,634M-6,626 Q36,664 96,672" fill="none" {T}/>')
     x+=shape("M88,516 C70,552 92,606 146,620 Q212,634 278,620 C332,606 354,552 336,516Z",b,s,f'<path d="M108,566 Q134,592 172,602" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".92"/><path d="M250,602 Q288,594 316,568" fill="none" stroke="{l}" stroke-width="9" stroke-linecap="round"/>')
     x+=f'<path d="M212,560V628" stroke="{INK}" stroke-width="9"/><rect x="202" y="616" width="20" height="30" rx="7" fill="#F2BE3E" {T}/>'
-    x+=f'<circle cx="292" cy="664" r="23" fill="{"#FFFDF6" if c in("주황","베이지") else "#F7A9B3"}" {T}/>'+carrot(292,664,.42,10)
+    x+=f'<circle cx="292" cy="664" r="23" fill="{"#FFFDF6" if c in("주황","베이지","핑크") else "#F7A9B3"}" {T}/>'+carrot(292,664,.42,10)
     return outfit(x)
 if __name__=='__main__':
     P=[]
