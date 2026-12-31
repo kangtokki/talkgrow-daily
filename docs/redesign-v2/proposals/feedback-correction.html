@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피드백(교정본) — D안 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Black+Han+Sans&family=Caveat+Brush&family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<style>
+:root{
+  --pink:#F7CBD0; --pink-d:#F7A9B3; --carrot:#FF7A2F; --ink:#111827;
+  --mint:#BFE0D3; --lime:#C4F075; --milk:#FFFDF6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--mint)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.press:active{transform:translateY(2px)}
+
+.artboard{position:relative;width:100%;max-width:390px;margin:0 auto;background:var(--pink);color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;letter-spacing:-.02em;overflow:clip}
+.coil{position:absolute;left:0;top:-30px;display:block;width:100%;height:58px;pointer-events:none}
+.pad{padding:46px 20px 18px}
+
+/* 상단: 닫기 · Today's Topic · 날짜 이동 */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.iconbtn{justify-self:start;width:44px;height:44px;padding:0;border:1.2px solid var(--ink);border-radius:12px;background:var(--milk);display:grid;place-items:center}
+.tt{text-align:center}
+.tt b{display:block;font:800 17px/1.2 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.tt span{display:block;margin-top:3px;font-size:12px;line-height:1.2;font-weight:700;color:rgba(17,24,39,.72);white-space:nowrap}
+.dnav{justify-self:end;display:flex;height:44px;border:1.2px solid var(--ink);border-radius:12px;background:var(--milk);overflow:hidden}
+.dnav button{width:33px;height:100%;padding:0;border:0;background:none;display:grid;place-items:center}
+.dnav button+button{border-left:1.2px solid var(--ink)}
+.dnav svg{display:block}
+
+.q{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;margin:12px 0 0;font:600 14px/1.4 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+.qtag{flex:none;padding:4px 8px;border:1.2px solid var(--ink);border-radius:999px;background:var(--milk);font:800 11px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.qtxt{word-break:keep-all}
+
+/* 원본 | 교정본 탭 */
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;margin-top:14px}
+.tab{height:42px;padding:0;border:1.5px solid var(--ink);border-radius:14px 14px 0 0;background:var(--pink-d);
+  font:800 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.tab.on{position:relative;z-index:2;height:48px;margin-bottom:-1.5px;border-bottom:0;background:var(--milk)}
+
+/* 카드 공통 */
+.card{position:relative;z-index:1;border:1.5px solid var(--ink);border-radius:18px;background:var(--milk)}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kh{margin:0;font-synthesis:none;font:400 20px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+.cpbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 11px;border:1.2px solid var(--ink);border-radius:10px;background:var(--milk);font:800 12.5px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.cpbtn svg{display:block}
+
+/* 교정본 카드 */
+.corr{margin-top:0;border-radius:0 0 18px 18px;padding:14px 16px 14px}
+.ctext{margin:10px 0 0;font:500 18px/1.65 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
+.ctext .tline{display:block}
+.ctext .tline+.tline{margin-top:6px}
+mark.dhl{background:linear-gradient(transparent 55%,var(--lime) 55% 94%,transparent 94%);color:var(--ink);font-weight:700;padding:0 1px;border-radius:2px}
+.corfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;margin:12px 0 0;font:700 12px/1.4 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.corfoot .hint{font-weight:500;color:rgba(17,24,39,.72)}
+
+.ko{margin-top:12px}
+.kog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--pink);font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.sw{position:relative;display:block;width:30px;height:18px;border:1.3px solid var(--ink);border-radius:999px;background:var(--lime)}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.kobox{margin-top:8px;padding:11px 13px;border:1.2px solid var(--ink);border-radius:12px;background:var(--pink)}
+.kobox p{margin:0;font:500 14px/1.62 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+
+/* 고친 곳 (AI 코치 이유 카드) */
+.fixes{margin-top:14px;padding:14px 16px 8px}
+.fixhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fixn{flex:none;font:700 12px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.76);white-space:nowrap}
+.fixlist{margin:2px 0 0;padding:0;list-style:none}
+.fix{display:flex;flex-direction:column;padding:12px 0 13px}
+.fix+.fix{border-top:1.2px dashed var(--ink)}
+.cmp{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;font:500 15px/1.45 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.015em;overflow-wrap:anywhere}
+.cmp s{color:rgba(17,24,39,.64);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(17,24,39,.76)}
+.cmp .ar{flex:none;font-size:13px;color:rgba(17,24,39,.6)}
+.cmp mark.dhl{font-size:15.5px;font-weight:700}
+.why{margin:6px 0 0;font:500 13px/1.55 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.86);word-break:keep-all}
+.seed{align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;gap:3px;margin-top:8px;height:38px;padding:0 13px;border:1.2px solid var(--ink);border-radius:11px;background:var(--milk);
+  font:800 12.5px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.seed.on{background:var(--lime)}
+
+/* 오늘 써 볼 표현 · 한 단계 올려 말하기 */
+.lvlwrap{position:relative;margin-top:52px}
+.peek{position:absolute;right:14px;top:-46px;z-index:2;width:66px;height:auto;pointer-events:none}
+.lvl{padding:14px 15px 10px}
+.lvl .kh{padding-right:70px}
+.lvpill{display:inline-flex;margin-top:8px;padding:5px 10px;border:1.2px solid var(--ink);border-radius:999px;background:var(--lime);font:800 11.5px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.lvlead{margin:8px 0 0;font:500 12.5px/1.5 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.8);word-break:keep-all}
+.lu{margin-top:2px}
+.luitem{display:flex;flex-direction:column;padding:12px 0 13px}
+.luitem+.luitem{border-top:1.2px dashed var(--ink)}
+.lufrom{margin:0;font:500 13px/1.4 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.01em;color:rgba(17,24,39,.68);text-decoration:line-through;text-decoration-thickness:1.3px;overflow-wrap:anywhere}
+.lufrom .ar{display:inline-block;margin-left:5px;text-decoration:none;color:rgba(17,24,39,.55)}
+.chip{align-self:flex-start;display:inline-block;margin-top:6px;padding:5px 11px;border:1.2px solid var(--ink);border-radius:999px;background:var(--lime);
+  font:700 14.5px/1.35 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.02em;word-break:keep-all}
+.luko{margin:5px 0 0;font:500 13px/1.5 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.86);word-break:keep-all}
+.luitem .seed{margin-top:9px}
+
+/* 하단 고정 액션 (앱에서는 .confirmbar로 화면 아래에 고정) */
+.bar{display:flex;gap:8px;margin-top:18px;padding:10px 20px 14px;background:var(--milk);border-top:1.5px solid var(--ink)}
+.confirm{flex:1;height:56px;border:0;border-radius:15px;background:var(--ink);color:#fff;font-synthesis:none;font:400 22px/1 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.confirm svg{flex:none;display:block}
+.shadow{flex:none;min-width:112px;height:56px;padding:0 14px;border:1.4px solid var(--ink);border-radius:15px;background:var(--carrot);color:var(--ink);
+  font:900 17px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:6px}
+.shadow svg{flex:none;display:block}
+</style>
+</head>
+<body>
+<main class="artboard" aria-label="피드백(교정본) 화면 시안">
+
+<svg class="coil" aria-hidden="true"><defs><pattern id="coil" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coil)"></rect></svg>
+
+<div class="pad">
+
+<header class="top">
+  <button class="iconbtn press" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#111827" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"></path></svg></button>
+  <div class="tt"><b>Today's Topic</b><span>12월 31일 목요일</span></div>
+  <span class="dnav" role="group" aria-label="날짜 이동">
+    <button type="button" aria-label="이전 기록"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+    <button type="button" aria-label="다음 기록"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button>
+  </span>
+</header>
+
+<p class="q"><span class="qtag">이날의 질문</span><span class="qtxt">What did you do on your last day off?</span></p>
+
+<div class="tabs" role="tablist" aria-label="본문 보기">
+  <button class="tab" type="button" role="tab" aria-selected="false">원본</button>
+  <button class="tab on" type="button" role="tab" aria-selected="true">교정본</button>
+</div>
+
+<article class="card corr" aria-labelledby="corrH">
+  <div class="cardhead">
+    <h2 class="kh" id="corrH">교정본</h2>
+    <button class="cpbtn press" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>복사</button>
+  </div>
+  <p class="ctext">
+    <span class="tline">Last Monday I <mark class="dhl">took</mark> a day off.</span>
+    <span class="tline">I went to a hotel with my mom and we <mark class="dhl">had a buffet</mark>.</span>
+    <span class="tline">The room was so clean, and the bed was <mark class="dhl">so comfortable</mark>.</span>
+    <span class="tline">I think it was really good to rest before the new year.</span>
+    <span class="tline">I want to go again with my family.</span>
+  </p>
+  <p class="corfoot"><span>51단어 · 226자</span><span class="hint">형광펜 칠한 곳을 누르면 바뀐 이유가 보여</span></p>
+
+  <div class="ko">
+    <button class="kog press" type="button" aria-expanded="true" aria-controls="corrKo"><span class="sw" aria-hidden="true"></span>번역 보기</button>
+    <div class="kobox" id="corrKo"><p lang="ko">지난 월요일에 연차를 냈어. 엄마랑 호텔에 가서 뷔페를 먹었어. 방이 정말 깨끗했고, 침대도 너무 편안했어. 새해 전에 푹 쉬기 정말 좋았던 것 같아. 가족이랑 또 가고 싶어.</p></div>
+  </div>
+</article>
+
+<article class="card fixes" aria-labelledby="fixH">
+  <div class="fixhead">
+    <h2 class="kh" id="fixH">고친 곳</h2>
+    <span class="fixn">3곳 · 내 말 → 코치</span>
+  </div>
+  <ul class="fixlist">
+    <li class="fix">
+      <p class="cmp"><s>I take a day off</s><span class="ar" aria-hidden="true">→</span><mark class="dhl">I took a day off</mark></p>
+      <p class="why">지난 월요일 일이니까 take가 아니라 took. 말할 땐 시제부터 맞춰.</p>
+      <button class="seed press" type="button" aria-pressed="false" aria-label="I took a day off 당근밭에 심기">+ 당근밭에 심기</button>
+    </li>
+    <li class="fix">
+      <p class="cmp"><s>we eat buffet</s><span class="ar" aria-hidden="true">→</span><mark class="dhl">we had a buffet</mark></p>
+      <p class="why">‘먹다’는 말할 때 have가 더 자연스러워. buffet 앞엔 a도 붙여.</p>
+      <button class="seed press" type="button" aria-pressed="false" aria-label="we had a buffet 당근밭에 심기">+ 당근밭에 심기</button>
+    </li>
+    <li class="fix">
+      <p class="cmp"><s>very comfortable</s><span class="ar" aria-hidden="true">→</span><mark class="dhl">so comfortable</mark></p>
+      <p class="why">very는 글말 느낌이야. 말할 땐 so comfortable이 더 자연스러워.</p>
+      <button class="seed on press" type="button" aria-pressed="true" aria-label="so comfortable 당근밭에 심음">✓ 당근밭에 심음</button>
+    </li>
+  </ul>
+</article>
+
+<div class="lvlwrap">
+  <img class="peek" src="../assets/face1.png" alt="반쯤 감긴 눈으로 내 교정본을 보는 토키">
+  <section class="card lvl" aria-labelledby="lvlH">
+    <h2 class="kh" id="lvlH">오늘 써 볼 표현</h2>
+    <span class="lvpill">한 단계 올려 말하기 · 2개 표현</span>
+    <p class="lvlead">방금 말한 문장에 이런 구어체 표현을 써 보면 더 원어민처럼 들려</p>
+    <div class="lu">
+      <div class="luitem">
+        <p class="lufrom"><s>really good to rest</s><span class="ar" aria-hidden="true">→</span></p>
+        <span class="chip">a really nice way to recharge</span>
+        <p class="luko">재충전하기 정말 좋은 방법이야</p>
+        <button class="seed press" type="button" aria-pressed="false" aria-label="a really nice way to recharge 당근밭에 심기">+ 당근밭에 심기</button>
+      </div>
+      <div class="luitem">
+        <p class="lufrom"><s>I want to go again</s><span class="ar" aria-hidden="true">→</span></p>
+        <span class="chip">I'd love to go back</span>
+        <p class="luko">다시 가고 싶어</p>
+        <button class="seed press" type="button" aria-pressed="false" aria-label="I'd love to go back 당근밭에 심기">+ 당근밭에 심기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div>
+
+<footer class="bar">
+  <button class="confirm press" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4F075" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.2 12.6 4.4 4.4 9.2-10"></path></svg>교정본 확정</button>
+  <button class="shadow press" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 14v-2a7.4 7.4 0 0 1 14.8 0v2"></path><rect x="2.9" y="13" width="4.6" height="7" rx="2.2"></rect><rect x="16.5" y="13" width="4.6" height="7" rx="2.2"></rect></svg>쉐도잉</button>
+</footer>
+
+</main>
+</body>
+</html>
