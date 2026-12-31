@@ -26,6 +26,12 @@ def spl(c,n,sd):  # 워싱
     import random;q=random.Random(sd);return f'<g fill="{c}" opacity=".35">'+''.join(f'<ellipse cx="{q.randint(40,390)}" cy="{q.randint(560,730)}" rx="{q.randint(10,26)}" ry="{q.randint(5,12)}" transform="rotate({q.randint(-30,30)} 212 640)"/>' for _ in range(n))+'</g>'
 def look1():  # 워시드 차콜 박시 집업 + 연청 배기
     return outfit(jeans('#A9C3DD','#86A5C6','#E3EEF8','#F3C77A')+hoodie('#5B5E68','#454852','#4C4F59',spl('#8A8E99',16,2),'#E3E7EE')+f'<g transform="translate(270,676)"><rect x="-21" y="-10" width="44" height="20" rx="4" fill="#C4F075" {T}/>{tx("TALKY",1,5,11.5,INK)}</g>')
+WC={'블랙':('#5B5E68','#454852','#4C4F59','#8A8E99'),'회색':('#C2C6CD','#A1A6AF','#ADB2BB','#E6E9EE'),'남색':('#4A5F8C','#364871','#3D5079','#7E92BD')}
+def study(c):  # 앱에 넣는 A: 물 빠진 박시 집업 + 연청 배기
+    g,gs,r,w=WC[c]
+    return outfit(jeans('#A9C3DD','#86A5C6','#E3EEF8','#F3C77A')+hoodie(g,gs,r,spl(w,16,2),'#E3E7EE')+f'<g transform="translate(270,676)"><rect x="-21" y="-10" width="44" height="20" rx="4" fill="#C4F075" {T}/>{tx("TALKY",1,5,11.5,INK)}</g>')
+def strapl():
+    return f'<mask id="sm" maskUnits="userSpaceOnUse" x="-120" y="-60" width="720" height="960"><rect x="-120" y="-60" width="720" height="960" fill="#fff"/><path d="{HEADM}" fill="#000"/></mask><g mask="url(#sm)">{straps()}</g>'
 def look2():  # 크림 후드 + 큰 아치 글자 + 블랙 데님
     a=''
     for k,ch in enumerate('TALKY'):  # 가슴의 아치 글자

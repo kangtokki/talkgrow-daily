@@ -24,7 +24,9 @@ for c in EN:
     for n,f in(('pajama',stripe),('satin',satin)):
         o,h=f(c);jobs[f'{n}-outfit-{EN[c]}']=o;jobs[f'{n}-hat-{EN[c]}']=h
 import glasses as GL
-for k,v in {'gray':'회색','black':'검정','navy':'남색'}.items():jobs['study-outfit-'+k]=GL.ofit(v)
+import hip as HP
+for k,v in {'gray':'회색','black':'블랙','navy':'남색'}.items():jobs['study-outfit-'+k]=HP.study(v)
+jobs['study-bag']=HP.bagb();jobs['study-bag-strap']=HP.strapl()
 for k,v in {'black':'블랙','silver':'실버','gold':'골드','clear':'투명'}.items():jobs['study-glasses-'+k]=GL.glasses(v)
 jobs['study-prop']=GL.bk
 import salon as SL_
@@ -44,7 +46,7 @@ with sync_playwright() as p:
     for n,x in jobs.items():r(doc(x)).save(OUT+n+'.webp',quality=90,method=6);tot+=os.path.getsize(OUT+n+'.webp')
     o,h=stripe('파랑');r(doc(o+h+turtle,True)).save(OUT+'pajama.webp',quality=88,method=6)
     o,h=satin('블랙');r(doc(o+h,True)).save(OUT+'satin.webp',quality=88,method=6)
-    r(doc(GL.ofit('회색')+GL.glasses()+GL.bk,True)).save(OUT+'study.webp',quality=88,method=6)
+    r(doc(HP.bagb()+HP.study('블랙')+HP.strapl()+GL.glasses('실버')+GL.bk,True)).save(OUT+'study.webp',quality=88,method=6)
     r(SL_.fig(SL_.bath('화이트'),SL_.s2('화이트'),SL_.dk,cut=1,vb='-147 -20 730 900')).save(OUT+'robe.webp',quality=88,method=6)
     s=Image.new('RGB',(5*365,900),'#F7CBD0')
     for i,c in enumerate(EN):

@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r15">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r16">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3249,22 +3249,22 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v278-r15"></script>
-<script src="items.js?v=v278-r15"></script>
-<script src="costumes.js?v=v278-r15"></script>
-<script src="cards.js?v=v278-r15"></script>
-<script src="coach-rules.js?v=v278-r15"></script>
-<script src="phrases.js?v=v278-r15"></script>
-<script src="dict.js?v=v278-r15"></script>
-<script src="banners.js?v=v278-r15"></script>
-<script src="social.js?v=v278-r15"></script>
-<script src="sfx.js?v=v278-r15"></script>
-<script src="config.js?v=v278-r15"></script>
-<script src="auth.js?v=v278-r15" defer></script>
-<script src="ai.js?v=v278-r15" defer></script>
-<script src="tts.js?v=v278-r15" defer></script>
-<script src="api.js?v=v278-r15" defer></script>
-<script src="sync.js?v=v278-r15" defer></script>
+<script src="questions.js?v=v278-r16"></script>
+<script src="items.js?v=v278-r16"></script>
+<script src="costumes.js?v=v278-r16"></script>
+<script src="cards.js?v=v278-r16"></script>
+<script src="coach-rules.js?v=v278-r16"></script>
+<script src="phrases.js?v=v278-r16"></script>
+<script src="dict.js?v=v278-r16"></script>
+<script src="banners.js?v=v278-r16"></script>
+<script src="social.js?v=v278-r16"></script>
+<script src="sfx.js?v=v278-r16"></script>
+<script src="config.js?v=v278-r16"></script>
+<script src="auth.js?v=v278-r16" defer></script>
+<script src="ai.js?v=v278-r16" defer></script>
+<script src="tts.js?v=v278-r16" defer></script>
+<script src="api.js?v=v278-r16" defer></script>
+<script src="sync.js?v=v278-r16" defer></script>
 <script>
 {
 // ================= data =================
@@ -3370,8 +3370,8 @@ const wearReady=it=>!!it&&(!WEAR_SLOTS.includes(it.slot)||!!it.img);
 const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
 // 코스튬 단품 (수정 요청 04 2장): 세트 = 모자 + 옷 + 소품. 단품 id '<세트>:hat|outfit|prop'
 // 착용 칸: 옷은 equipped.outfit, 모자는 equipped.hat, 소품은 equipped.hand (이모지 모자·손 소품과 같은 칸이라 함께 쓰지 않는다)
-const PSLOT={hat:'hat',glasses:'glasses',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',glasses:'안경',outfit:'옷',prop:'소품'};
-const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','glasses','outfit','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
+const PSLOT={hat:'hat',glasses:'glasses',outfit:'outfit',bag:'bag',prop:'hand'},PART_NM={hat:'모자',glasses:'안경',outfit:'옷',bag:'가방',prop:'소품'};
+const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','glasses','outfit','bag','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
 const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};
 PARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.colors?p:p.set)}.webp`})});
 const V2FRAME={x:50,y:50.35,size:105.386};
@@ -3396,7 +3396,7 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
  // 입는 아이템: 그림이 있는 것만, 코스튬(전신 그림)을 입으면 겹치지 않게 안 입힌다
  const im=(a,x,cls)=>`<img class="rv-part${cls?' '+cls:''}" src="${x.img}" alt="" style="left:${a.x+(x.dx||0)}%;top:${a.y+(x.dy||0)}%;height:${a.size*(x.scale||1)/100}em${a.rotate||x.rotate?`;--r:${(a.rotate||0)+(x.rotate||0)}deg`:''}">`;
  let wear='';
- if(!cos){if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
+ if(!cos){const bg2=partOf(outfit.bag);if(bg2)wear+=im(V2FRAME,{img:bg2.file},'v2p');if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');if(bg2)wear+=im(V2FRAME,{img:bg2.file.replace('.webp','-strap.webp')},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
   if(n)wear+=im(A.neck,n);if(g)wear+=im(A.gloves,g,'mir')+im({...A.gloves,x:A.gloves.x2,y:A.gloves.y2},g);
   if(gl)wear+=im(gl.v2?V2FRAME:A.glasses,gl,gl.v2?'v2p':'');if(h)wear+=im(h.v2?V2FRAME:A.hat,h,h.v2?'v2p':'');if(hd)wear+=im(hd.v2?V2FRAME:A.hand,hd,hd.v2?'v2p':'')}
  const name=label||('토끼'+(cos?` · ${cos.name}`:body?` · ${body.name}`:''));
@@ -21892,8 +21892,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v278-r15">
-<script src="redesign.js?v=v278-r15"></script>
-<link rel="stylesheet" href="redesign.css?v=v278-r15">
+<link rel="stylesheet" href="toki-live.css?v=v278-r16">
+<script src="redesign.js?v=v278-r16"></script>
+<link rel="stylesheet" href="redesign.css?v=v278-r16">
 </body>
 </html>

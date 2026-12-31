@@ -1023,6 +1023,7 @@ dialog p,dialog h3,dialog .vdh b,.toast,.v2sheet p{text-wrap:balance!important;w
 .n4 .sqin{--h:96px}
 .n5 .sqin{--h:84px}
 .v2tg .sqin{--h:100px;height:var(--h)!important}
+.v2cd button[aria-checked=false]::before{box-shadow:0 0 0 2.5px var(--milk)!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

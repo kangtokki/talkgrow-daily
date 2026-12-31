@@ -65,8 +65,8 @@
     { id: 'cos-satin', v2: 'satin', colors: ['black', 'blue', 'pink', 'white', 'orange'], file: 'assets/v2/cos/satin.webp', name: '새틴 파자마', desc: '졸린 안대, 파자마', price: 40,
       parts: { hat: V('졸린 안대', 12), outfit: V('새틴 파자마', 32) } },
     // v278-r12: 안경은 모자와 다른 칸(glasses)이라 같이 쓸 수 있고, 테 색을 따로 고른다
-    { id: 'cos-study', v2: 'study', colors: ['gray', 'black', 'navy'], file: 'assets/v2/cos/study.webp', name: '공부하는 토키', desc: '오벌 안경, 후드집업과 청바지, 영어책', price: 50,
-      parts: { glasses: { ...V('오벌 안경', 14), colors: ['black', 'silver', 'gold', 'clear'] }, outfit: V('후드집업 + 청바지', 30), prop: V('영어책', 12, true) } },
+    { id: 'cos-study', v2: 'study', colors: ['black', 'gray', 'navy'], file: 'assets/v2/cos/study.webp', name: '공부하는 토키', desc: '오벌 안경, 워시드 후드집업과 배기진, 백팩, 영어책', price: 60,
+      parts: { glasses: { ...V('오벌 안경', 14), colors: ['silver', 'black', 'gold', 'clear'] }, outfit: V('후드집업 + 배기진', 30), bag: V('백팩', 12, true), prop: V('영어책', 11, true) } },
     // v278-r13: 수건은 귀를 안에 넣는다(noEars). 쓰면 토키 그림에서 귀를 가린다
     { id: 'cos-robe', v2: 'robe', colors: ['white', 'navy', 'black', 'red', 'orange', 'pink'], file: 'assets/v2/cos/robe.webp', name: '샤워가운', desc: '돌돌 감은 수건, 보들보들 가운, 오리', price: 50,
       parts: { hat: { ...V('돌돌 감은 수건', 14), noEars: true }, outfit: V('보들보들 가운', 30), prop: V('오리', 12, true) } },

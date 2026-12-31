@@ -285,7 +285,7 @@
   info.textContent='';
   var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
    var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));
-   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name.replace('돌돌 감은 ',''):'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
+   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name.replace('돌돌 감은 ','').replace('오벌 ',''):'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
    b.onclick=function(){pickCos(c,p);focusTo('[data-p="'+i+'"]')};g.append(b)});
   var tgt=pk?[pk]:ps,own=tgt.every(S.owns),on=tgt.every(function(p){return has(E,p)}),pr=pk?pk.price:S.payPrice(c),short=!own&&wal<pr,row=el('div','v2cw');
   var b=el('button','v2cb'+(own&&on?' gh':''));b.type='button';
