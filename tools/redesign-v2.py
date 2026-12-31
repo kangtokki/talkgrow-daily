@@ -414,6 +414,20 @@ one(" box.textContent='';\n if(sub)sub.textContent=order.length?", " box.textCon
 one("mk('b',null,'밭이 아직 비어 있어'),mk('p',null,'말하기 피드백·시리얼로그·피드에서 + 담기를 누르면 여기에 새싹이 돼.'));box.append(e);return;", "mk('p',null,'표현을 심고 말할 때 쓰면 쑥쑥 자라.'));box.append(e);\n  const q0=currentQuestion()||{},s0=sessions.find(s=>s.date===todayKey()&&isDailySess(s))||{id:'q'+q0.qid,c:q0.c,q:q0.q};let L=[];try{L=pickPhrases(s0,'').slice(0,3)}catch(x){}\n  if(L.length){const g=mk('section','gmiss');g.id='gpSugs';g.append(mk('b','gpsugt','하나 골라 심어 봐'),mk('p',null,'오늘 질문에 쓰기 좋은 표현이야'));\n   L.forEach(p=>{const r=mk('div','gpsug'),tx=mk('div');tx.append(mk('b',null,p.en),mk('span',null,p.ko||''));const b=mk('button',null,'심기');b.type='button';b.setAttribute('aria-label',p.en+' 심기');b.onclick=()=>gexThen(toggleWord(p),()=>{if(tab==='words')renderWords()});r.append(tx,b);g.append(r)});$('#secExprGarden').before(g)}\n  return;")
 one("'시리얼로그나 피드백에서 + 담기를 누르면 여기에 새싹이 돼!'", "'위에서 표현을 찾아 심으면 여기에 새싹이 돼.'")
 
+# R-019: 시리얼로그 사진을 고른 뒤 정할 것이 넷이라 멈칫했다. 말하기 시작만 크게 두고 목소리·교정은 '바꾸기' 안에 접는다. 고른 값과 당근은 그대로
+if 'id="srMore"' not in s:
+    i = s.index(' <div id="srTalkBox">'); j = s.index(' <div id="srTxtBox"'); k = s.index(' <div class="srseg srfbseg"'); m = s.index(' <div class="srprebtns">')
+    assert i < j < k < m
+    s = s[:i] + s[j:k] + ' <details class="v2srmore" id="srMore">\n  <summary><span id="srMoreNow"></span><b>바꾸기</b></summary>\n' + s[i:j] + s[k:m] + ' </details>\n' + s[m:]
+s = s.replace('</svg> AI 음성</b><small>기본</small>', '</svg> 앱 목소리</b><small>기본</small>')
+s = s.replace('AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더', '앱 목소리가 네 말을 읽어 줘 · 내 목소리는 하루 1번 당근 1개 더')
+s = s.replace("'AI 음성으로 올려 (기본)'", "'앱 목소리로 올려'").replace('AI 음성이 읽어 줘', '앱 목소리가 읽어 줘')
+s = s.replace('</svg> 그냥 올리기</button>', '</svg> 바로 올리기</button>').replace('</svg> 피드백 받고 올리기</button>', '</svg> 교정 보고 올리기</button>')
+one("function syncSrVoice(){\n", "function syncSrMore(){const e=$('#srMoreNow');if(e)e.textContent=(srHow==='text'?'':srVoiceMode==='mine'?'내 목소리 · ':'앱 목소리 · ')+(srFbMode==='fb'?'교정 보고 올리기':'바로 올리기')}\nfunction syncSrVoice(){syncSrMore();\n")
+one("function syncSrPre(){\n", "function syncSrPre(){syncSrMore();\n")
+one("function syncSrFb(){document", "function syncSrFb(){syncSrMore();document")
+one(" syncSrVoice(); syncSrPre();\n", " syncSrVoice(); syncSrPre(); $('#srMore').open=false;\n")
+
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''
 if 'family=Lexend' not in s:

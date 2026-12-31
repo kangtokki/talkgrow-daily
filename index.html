@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r56">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r57">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1649,21 +1649,24 @@ body{padding-bottom:80px}
  </div>
  <p class="srq" id="srPreQ">지금 이 순간을 영어로 말해 봐.<br>무엇이 보이고, 무슨 생각이 드나?</p>
  <button class="flink srhear" id="srPreHear" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-volume"/></svg> 질문 듣기</button>
- <div id="srTalkBox">
-  <div class="srvoice" role="group" aria-label="SeeReal 목소리 방식">
-   <button type="button" data-sv="ai" aria-pressed="true"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> AI 음성</b><small>기본</small></button>
-   <button type="button" data-sv="mine" aria-pressed="false"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 내 목소리</b><small><img class="hvcarrot cinl" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">1</small></button>
-  </div>
-  <p class="srvhint" id="srVoiceHint">AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더</p>
- </div>
  <div id="srTxtBox" class="srtxtbox" hidden>
   <textarea id="srTxt" rows="3" maxlength="280" placeholder="I'm on the bus and I can see…" aria-label="영어로 쓰기"></textarea>
-  <p class="srvhint" id="srTxtHint">일기처럼 쓰고 싶을 때만 · 영어로 5단어 이상 쓰면 AI 음성이 읽어 줘</p>
+  <p class="srvhint" id="srTxtHint">일기처럼 쓰고 싶을 때만 · 영어로 5단어 이상 쓰면 앱 목소리가 읽어 줘</p>
+ </div>
+ <details class="v2srmore" id="srMore">
+  <summary><span id="srMoreNow"></span><b>바꾸기</b></summary>
+ <div id="srTalkBox">
+  <div class="srvoice" role="group" aria-label="SeeReal 목소리 방식">
+   <button type="button" data-sv="ai" aria-pressed="true"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> 앱 목소리</b><small>기본</small></button>
+   <button type="button" data-sv="mine" aria-pressed="false"><b><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg> 내 목소리</b><small><img class="hvcarrot cinl" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">1</small></button>
+  </div>
+  <p class="srvhint" id="srVoiceHint">앱 목소리가 네 말을 읽어 줘 · 내 목소리는 하루 1번 당근 1개 더</p>
  </div>
  <div class="srseg srfbseg" role="group" aria-label="올리기 전 피드백">
-  <button type="button" data-fb="plain" aria-pressed="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg> 그냥 올리기</button>
-  <button type="button" data-fb="fb" aria-pressed="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> 피드백 받고 올리기</button>
+  <button type="button" data-fb="plain" aria-pressed="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-check"/></svg> 바로 올리기</button>
+  <button type="button" data-fb="fb" aria-pressed="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> 교정 보고 올리기</button>
  </div>
+ </details>
  <div class="srprebtns"><button class="btn ghost" id="srPreChange" type="button">다른 사진</button><button class="btn ghost" id="srDraftSave" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bookmark"/></svg> 임시저장</button><button class="btn pri" id="srBegin" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-micw"/></svg> 말하기 시작</button></div>
  <input type="file" id="srFile" accept="image/*" capture="environment" hidden>
  <input type="file" id="srFileGal" accept="image/*" hidden>
@@ -3251,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r56"></script>
-<script src="question-keys.js?v=v282-r56"></script>
-<script src="items.js?v=v282-r56"></script>
-<script src="costumes.js?v=v282-r56"></script>
-<script src="cards.js?v=v282-r56"></script>
-<script src="coach-rules.js?v=v282-r56"></script>
-<script src="phrases.js?v=v282-r56"></script>
-<script src="dict.js?v=v282-r56"></script>
-<script src="banners.js?v=v282-r56"></script>
-<script src="social.js?v=v282-r56"></script>
-<script src="sfx.js?v=v282-r56"></script>
-<script src="config.js?v=v282-r56"></script>
-<script src="auth.js?v=v282-r56" defer></script>
-<script src="ai.js?v=v282-r56" defer></script>
-<script src="tts.js?v=v282-r56" defer></script>
-<script src="api.js?v=v282-r56" defer></script>
-<script src="sync.js?v=v282-r56" defer></script>
+<script src="questions.js?v=v282-r57"></script>
+<script src="question-keys.js?v=v282-r57"></script>
+<script src="items.js?v=v282-r57"></script>
+<script src="costumes.js?v=v282-r57"></script>
+<script src="cards.js?v=v282-r57"></script>
+<script src="coach-rules.js?v=v282-r57"></script>
+<script src="phrases.js?v=v282-r57"></script>
+<script src="dict.js?v=v282-r57"></script>
+<script src="banners.js?v=v282-r57"></script>
+<script src="social.js?v=v282-r57"></script>
+<script src="sfx.js?v=v282-r57"></script>
+<script src="config.js?v=v282-r57"></script>
+<script src="auth.js?v=v282-r57" defer></script>
+<script src="ai.js?v=v282-r57" defer></script>
+<script src="tts.js?v=v282-r57" defer></script>
+<script src="api.js?v=v282-r57" defer></script>
+<script src="sync.js?v=v282-r57" defer></script>
 <script>
 {
 // ================= data =================
@@ -12049,9 +12052,10 @@ const srToday=()=>srTodayAll()[0]||null;
 const srCount=()=>srTodayAll().length;
 const srUploadedToday=()=>sessions.filter(s=>s.kind==='seereal'&&s.date===todayKey()&&s.takes&&s.takes.length).length;
 const srDayMax=()=>{const l=serverPlan&&serverPlan.seereal&&Number(serverPlan.seereal.limit);return Number.isFinite(l)&&l>0?l:SR_FREE_MAX}; // v222: 무료 하루 3장 · PRO 5장 (v224: 서버 plan 규칙이 있으면 그 한도, 없으면 기기 규칙)
-function syncSrVoice(){
+function syncSrMore(){const e=$('#srMoreNow');if(e)e.textContent=(srHow==='text'?'':srVoiceMode==='mine'?'내 목소리 · ':'앱 목소리 · ')+(srFbMode==='fb'?'교정 보고 올리기':'바로 올리기')}
+function syncSrVoice(){syncSrMore();
  document.querySelectorAll('.srvoice button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sv===srVoiceMode)));
- const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더 (하루 1번)':'AI 음성이 기본이야 · 내 목소리로 올리면 하루 1번 보너스 당근 1개 더';
+ const h=$('#srVoiceHint'); if(h)h.textContent=srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더 (하루 1번)':'앱 목소리가 네 말을 읽어 줘 · 내 목소리는 하루 1번 당근 1개 더';
 }
 // v140: 홈 상단 내 토끼 프로필 스토리 링 — 현재 코스튬/팬티 그대로, 탭·꾹 눌러서 SeeReal
 // v160: 홈 미니미 히어로 — 링을 크게 키우고 현재 레벨 칩을 붙였다. 탭 = 옷장(꾸미기) · 꾹 누르기/+ = 시리얼로그
@@ -12857,7 +12861,7 @@ function openSrPick(){
 }
 function showSrPre(){
  if(!srPhoto)return;
- syncSrVoice(); syncSrPre();
+ syncSrVoice(); syncSrPre(); $('#srMore').open=false;
  const show=$('#srPreShow'); show.textContent='';
  const mt=mk('div','matt'), im=new Image(); im.src=srPhoto.url; im.alt='오늘의 순간 사진'; mt.append(im);
  mt.append(mk('div','cap',new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()));
@@ -12878,7 +12882,7 @@ $('#srPickLive').onclick=()=>{closeDlg('srPick');$('#srFile').click()};
 $('#srPickGal').onclick=()=>{closeDlg('srPick');$('#srFileGal').click()};
 $('#srFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'live')};
 $('#srFileGal').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; srPickPhoto(f,'gallery')};
-document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더':'AI 음성으로 올려 (기본)')});
+document.querySelectorAll('.srvoice button').forEach(b=>b.onclick=()=>{srVoiceMode=b.dataset.sv;syncSrVoice();toast(srVoiceMode==='mine'?'내 목소리로 올려 · 오늘 처음이면 보너스 당근 1개 더':'앱 목소리로 올려')});
 $('#srEntry')&&($('#srEntry').onclick=()=>openFeedTab('sr'));
 // v232: 홈 완료 후 1층 슬림 완료 바 — [교정본] 오늘 교정본(#done) · [쉐도잉] 쉐도잉 연습 시트 · [다시 도전] 2차 도전(힌트만 보고 말하기)
 function tdOpenDone(){const s=todayTopicDoneSess();if(!s){toast('오늘 기록을 찾을 수 없어');return null}openDone(s,false,null,(s.takes||[]).length-1,{browse:true});return s} // v249 (Q-077): 홈 완료 바 [교정본]은 지난 기록 상세로 바로
@@ -12899,7 +12903,7 @@ $('#srBegin').onclick=()=>{
 async function srRecord(){ pmode='q'; await startFlow(false,true,'seereal') }
 // ---- v192: 15초/30초 · 글로 쓰기 · 임시저장 ----
 const enWords=t=>(String(t||'').match(/[A-Za-z']+/g)||[]).length;
-function syncSrPre(){
+function syncSrPre(){syncSrMore();
  document.querySelectorAll('.srhow button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.how===srHow)));
  const tx=srHow==='text';
  $('#srTalkBox').hidden=tx; $('#srTxtBox').hidden=!tx;
@@ -12909,13 +12913,13 @@ function syncSrPre(){
 }
 function syncSrTxt(){
  const h=$('#srTxtHint'),n=enWords($('#srTxt').value); if(!h)return;
- h.textContent=n?`영어 ${n}단어 · ${n<5?'5단어 이상 써 줘':'AI 음성이 읽어 줘'}`:'소리 내기 힘든 곳에서 · 영어로 5단어 이상 쓰면 AI 음성이 읽어 줘';
+ h.textContent=n?`영어 ${n}단어 · ${n<5?'5단어 이상 써 줘':'앱 목소리가 읽어 줘'}`:'소리 내기 힘든 곳에서 · 영어로 5단어 이상 쓰면 앱 목소리가 읽어 줘';
  h.classList.toggle('ok',n>=5);
 }
 document.querySelectorAll('.srhow button').forEach(b=>b.onclick=()=>{srHow=b.dataset.how;syncSrPre();if(srHow==='text')setTimeout(()=>$('#srTxt').focus(),50)});
 $('#srTxt').addEventListener('input',syncSrTxt);
 // ---- v198: 글로 쓰기·말로 하기 공통 피드백 미리보기 (#srFb) — v195 인라인 라임 하이라이트 + v196 잔잔한 한국어 번역 ----
-function syncSrFb(){document.querySelectorAll('.srfbseg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fb||'')===srFbMode)))}
+function syncSrFb(){syncSrMore();document.querySelectorAll('.srfbseg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fb||'')===srFbMode)))}
 document.querySelectorAll('.srfbseg button').forEach(b=>b.onclick=()=>{srFbMode=b.dataset.fb==='plain'?'plain':'fb';syncSrFb();toast(srFbMode==='fb'?'피드백을 고른 채로 올려 · 올리기 전에 교정본을 미리 보여 줘':'피드백 없이 그대로 올려')});
 function srFbCalc(text){
  const raw=String(text||'').replace(/\s+/g,' ').trim();
@@ -22050,10 +22054,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r56">
-<script src="redesign.js?v=v282-r56"></script>
-<script src="club.js?v=v282-r56"></script>
-<script src="unlock.js?v=v282-r56"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r56">
+<link rel="stylesheet" href="toki-live.css?v=v282-r57">
+<script src="redesign.js?v=v282-r57"></script>
+<script src="club.js?v=v282-r57"></script>
+<script src="unlock.js?v=v282-r57"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r57">
 </body>
 </html>

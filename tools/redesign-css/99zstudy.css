@@ -807,3 +807,13 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .gpsug b{display:block;font:700 16px/1.35 var(--font);color:var(--ink)}
 .gpsug span{display:block;margin-top:2px;font-size:13.5px;color:var(--ink)}
 .gpsug button{flex:none;min-width:64px;height:44px;border:1.4px solid var(--ink);border-radius:12px;background:var(--lime);color:var(--ink);font-size:15px;font-weight:700}
+/* R-019: 시리얼로그 올리기는 말하기 시작만 크게. 목소리와 교정은 접는다 */
+.v2srmore{margin:12px 0 2px;border:1.4px solid var(--ink);border-radius:14px;background:var(--milk)}
+.v2srmore summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 14px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+.v2srmore summary::-webkit-details-marker{display:none}
+.v2srmore summary b{flex:none;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.v2srmore[open] summary b{font-size:0}.v2srmore[open] summary b::after{content:"접기"!important;font-size:14px}
+.v2srmore>:not(summary){margin-left:10px!important;margin-right:10px!important}
+.v2srmore .srfbseg{margin-top:8px!important;margin-bottom:10px!important}
+.srpredlg .srprebtns #srBegin{order:-1}
+.srpredlg .srprebtns #srPreChange,.srpredlg .srprebtns #srDraftSave{background:none!important;border:0!important;min-height:44px!important;font-size:14px!important;font-weight:600!important;text-decoration:underline;text-underline-offset:3px}
