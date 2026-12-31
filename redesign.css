@@ -1310,6 +1310,7 @@ html dialog#levelDlg.hello[id][id][open]{display:flex!important;flex-direction:c
 #done #fCorr>*:not(.fvtabs):not(#corrCard):not(#dpanes):not([hidden]){margin-top:14px!important}
 #shadowSheet #corrSay svg{display:none!important}
 #shadowSheet #corrSay::before{content:""!important;width:25px!important;height:25px!important;background:url(assets/v2/listen.svg) center/contain no-repeat!important;margin-right:3px!important}
+#levelDlg.hello .lvlead span{display:block!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

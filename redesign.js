@@ -98,7 +98,7 @@
    enOnly(i,function(bad){say(bad?'영어로만 적을 수 있어':'');var b=$('.v2hb');if(b)b.textContent="Hi, I'm "+(i.value.trim()||'...')})}
   f.hidden=!first;$('#levelT').textContent=first?'너의 토키야':'내 스피킹 레벨 · 목표';
   /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
-  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='너의 토키에게 영어 이름을 지어 줘';$('#lvSave').textContent='이 이름으로 시작하기';
+  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='';$('#levelLead').append(el('span',null,'영어로 말하는 또 다른 너야.'),el('span',null,'영어 이름을 지어 줘'));$('#lvSave').textContent='이 이름으로 시작하기';
    if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(el('span','v2hb',"Hi, I'm ..."),hi)}}
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
