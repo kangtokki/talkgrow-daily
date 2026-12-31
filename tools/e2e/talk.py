@@ -63,5 +63,12 @@ with sync_playwright() as p:
     # 4. 이름이 없거나 한글이면 이름부터
     g=page('?debug=1&name=1',False);ok('이름 없으면 이름 짓기',vis('#v2Name'));shot('i-name')
     if vis('#v2Name'):g.locator('#v2Name').fill('Jamie');g.locator('#lvSave').click();g.wait_for_timeout(700);ok('이름만 짓고 홈으로',not vis('#onboarding') and not vis('#session') and g.evaluate("TGV2.getName()")=='Jamie')
+    # 5. 녹음하다 앱이 닫힘(R-030): 1분 전이면 지난 기록으로(인증 없음), 1분을 넘겼으면 이어서 확인하기. ✕로 버리면 남지 않는다
+    g=page('?debug=1&squad=5');g.on('dialog',lambda d:d.accept());acc.clear();dn=g.evaluate("TGV2.doneDays().size")
+    def again():g.reload(wait_until='domcontentloaded');g.wait_for_timeout(3800)
+    def talk(t,k):g.evaluate("location.hash='home';document.querySelectorAll('dialog[open]').forEach(d=>d.close())");g.wait_for_timeout(300);g.locator('#start').click();g.wait_for_timeout(500);g.locator('#sBtn').click();g.wait_for_timeout(500);g.evaluate("window.__tgMute=true");to(t,k)
+    talk(12,2);again();ok('12초에 닫히면 지난 기록에','지난 기록에 남겨 뒀어' in g.evaluate("[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent).join()") and not vis('#revDraft') and g.evaluate("TGV2.doneDays().size")==dn);shot('j-cut');g.evaluate("location.hash='my'");g.wait_for_timeout(700);ok('닫히기 전에 한 말이 보임','snowy day' in T('#hist'),T('#hist')[:80])
+    acc.clear();talk(10,2);g.locator('#cancel').click();g.wait_for_timeout(400);g.locator('dialog[open] button:has-text("그만두기")').click();g.wait_for_timeout(500);n1=g.evaluate("document.querySelectorAll('#hist .hmain').length");again();ok('✕로 버린 말은 안 남음',not vis('#revDraft') and '남겨 뒀어' not in g.evaluate("[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent).join()"))
+    acc.clear();talk(66,5);g.wait_for_timeout(500);again();ok('1분 넘게 말했으면 이어서 확인하기',vis('#revDraft'));g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");g.locator('#revDraftGo').click();g.wait_for_timeout(700);ok('글과 1분이 그대로','snowy day' in g.input_value('#revTx') and T('#revDur')>='1:00',T('#revDur'));shot('k-cutrev')
     ok('끝난 화면 오류 없음',not g.err,g.err);b.close()
 print('\n실패',len(bad),bad);sys.exit(1 if bad else 0)

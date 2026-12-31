@@ -34,6 +34,11 @@ with sync_playwright() as p:
     g.locator('#lvSave').click();g.wait_for_timeout(1500);ok('이름 저장 뒤 진행',g.evaluate("TGV2.getName()")=='EJ');ok('첫 방문 오류 없음',not g.err,g.err)
     # 2. 탭, 교정 화면, 명암비
     g=page('?debug=1&squad=5');ko=g.evaluate("['음 그냥','이제','잠깐만','갑자기 생각이 안 나','어제 야근해서','미루다','회사 가기 싫어'].map(x=>TGV2.correctText('I was '+x+' so tired',null).plain)");ok('막힌 한국어: 군말은 빼고 엉뚱한 숙어 없음',ko[:3]==['I was just so tired.','I was now so tired.','I was so tired.'] and "suddenly I can't remember" in ko[3] and 'worked late yesterday' in ko[4] and 'put off' in ko[5] and not any(x in ' '.join(ko) for x in('slide','court','stop by')),ko)
+    # 막힌 한국어 동사(R-031), 말한 토막대로 문장 나누기(R-032)
+    C=lambda a:g.evaluate("a=>TGV2.correctText(a.join(' '),a).plain",a)
+    k1=C(['Yesterday I went to 병원 because 머리가 아파서','I waited for one hour and 짜증났어','the doctor said I need to 쉬어야 해','so I 약속을 취소했어 and went home','그 드라마가 너무 웃겨서 we laughed a lot','today I feel better','I want to 일찍 자고 싶어 tonight','next week I will 운동을 다시 시작할 거야'])
+    ok('막힌 한국어 동사를 문장으로',k1=='Yesterday I went to the doctor because I had a headache. I waited for one hour and I was annoyed. The doctor said I need to rest so I canceled my plans and went home. Because the drama was so funny, we laughed a lot. Today I feel better. I want to go to bed early tonight. Next week I will start working out again.',k1)
+    k2=C(['I want to 이상한 걸 먹고 싶어','I usually 집에서 책을 읽어','솔직히 가기 싫었어']);ok('모르는 말은 한국어 그대로',k2=="I want to 이상한 걸 먹고 싶어. I usually read a book at home. Honestly I didn't want to go.",k2)
     ok('첫 화면에 말하기 단추',g.evaluate("(TGV2.study(false),document.querySelector('#start').getBoundingClientRect().bottom<document.querySelector('.tabbar').getBoundingClientRect().top)"));g.evaluate("TGV2.study(true)");g.evaluate("tgDebug.streak(34,true)");g.wait_for_timeout(700);g.evaluate(CL);low=[]
     for h in('home','words','feed','my','my/shop'):
         g.evaluate(f"location.hash='{h}'");g.wait_for_timeout(900);shot(g,'1-'+h.replace('/','_'));ok(h+' 가로 넘침 없음',g.evaluate(OV)<=0);low+=[h+' '+x for x in g.evaluate(JS).split('\n') if x]

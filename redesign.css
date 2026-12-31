@@ -1720,6 +1720,18 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .v2lvr{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
 .v2lvr button{min-height:46px!important;background:#FFFDF6!important;border:1.4px solid #111827!important;border-radius:12px!important;box-shadow:none!important;color:#111827!important;font-family:inherit!important;font-size:15px!important;font-weight:700!important}
 
+/* 연속 축하 카드의 이번 주: 말한 날은 당근 */
+#cheerDlg .ch-weekrow::before{display:none!important}
+#cheerDlg .ch-weekrow .wd .c{width:36px!important;height:36px!important;margin:0!important;border:1.4px dashed #A8747C!important;background:none!important;box-shadow:none!important;box-sizing:border-box!important}
+#cheerDlg .ch-weekrow .wd.today .c{background:none!important;border-color:#111827!important;box-shadow:none!important}
+#cheerDlg .ch-weekrow .wd.on .c,#cheerDlg .ch-weekrow .wd.on.today .c{border:0!important;background:none!important;box-shadow:none!important}
+#cheerDlg .ch-weekrow .wd .c img{width:36px!important;height:36px!important;object-fit:contain!important}
+/* 주간 리포트 아래 네 줄이 카드 선에 붙던 것 */
+#cheerDlg .ch-list{padding:0 16px!important}
+#cheerDlg .ch-list .row:last-child{border-bottom:0!important}
+/* 내 말 확인: 한국어 낱말이 줄 끝에서 잘리지 않게 */
+#revTx{word-break:keep-all!important;overflow-wrap:anywhere!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

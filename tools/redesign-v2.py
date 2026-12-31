@@ -310,14 +310,17 @@ one("(x.mine?'내 음성':x.m.name+' 음성')", "(x.mine?'내 녹음 · 나만':
 one("TGI('sparkle')+' 교정 음성'", "TGI('sparkle')+' 교정본 듣기'")
 # 20: 잠깐 쉰 곳에서 잘린 조각은 옆 문장에 붙이고, 쉐도잉은 온전한 문장 3~5개만
 one(" let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?segs:[text];", " let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?joinBits(segs.map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean)):[text];")
+# 한국어가 섞이면 말한 토막(segments)이 안 맞아 문장이 한 덩어리가 되던 것(R-032): 토막 사이를 \\u2028로 표시한 채 바꾼다
+one(" const rude=softRude(raw),km=koMixApply(rude.out),ko=koToEn(km.out),t=ko.out;", " const cut=(segs||[]).map(x=>String(x).replace(/\\s+/g,' ').trim()).filter(Boolean),same=cut.length>1&&cut.join(' ').toLowerCase()===raw.toLowerCase();\n const rude=softRude(same?cut.join('\\u2028'):raw),km=koMixApply(rude.out),ko=koToEn(km.out);let t=ko.out;\n if(same){segs=t.split('\\u2028').map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean);t=segs.join(' ')}")
+one("  if(!w||SHORT_OK.test(s.trim()))return;\n  const add=", "  if(!w||SHORT_OK.test(s.trim())||/[가-힣]$/.test(s))return; // 한국어로 끝난 말은 끝난 말이다(went to 병원 + the park 막기)\n  const add=")
 one("function sentencesOf(text,segs){", """const enW=x=>String(x||'').match(/[A-Za-z']+/g)||[];
 const clauseLike=x=>/\\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my|our|the|who|what)\\b/i.test(x)&&(x.match(VERBISH)||[]).length>0||/^(?:(?:and|but|so|then|also|well)\\s+)*(?:i|you|we|they|he|she|it)\\s+[a-z']+/i.test(x);
 function joinBits(p){
- const out=[],LINK=/^(?:and|but|so|or|because|which|who|that|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i;
- p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=enW(x),last=(a[a.length-1]||'').toLowerCase();
+ const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!')|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i,LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},/i;
+ p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
   const open=l&&(Object.values(UNF_END).some(r=>r.test(last))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
-  if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
+  if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)&&!LEADS.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
  return out}
 // 마침표 없이 길게 이어진 받아쓰기: 새 말이 시작되는 곳(then I, but it, and we …)에서 나눈다
 function splitRun(x){
@@ -343,7 +346,7 @@ one(" const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslati
 one("어려운 문장만 골라 따라 말해 봐", "이 문장만 따라 말해 봐")
 # 막혔을 때 나오는 한국어 마디(~해서, ~하고)는 통째로 바꾼다(R-027). 표와 찾는 법은 coach-rules.js의 KO_CLAUSES·KO_PIECE
 # 말이 막힐 때 나오는 한국어(R-009): 군말은 교정본에서 빼고, 이음말은 맞는 영어로. 사전이 한 낱말만 겹쳐 엉뚱한 숙어를 고르던 것도 막는다. 인증 단어 수(koMixCertWords)는 그대로 둔다
-one("function koMixApply(t){", """const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\\s?하지|뭐라고\\s?하지|영어로\\s?뭐지|영어로\\s?뭐더라|있잖아|잠깐만|잠시만|아니)$/;
+one("function koMixApply(t){", """const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\\s?하지|뭐라고\\s?하지|영어로\\s?뭐지|영어로\\s?뭐더라|뭐였더라|뭐라\\s?그러지|뭐라고\\s?해야\\s?하지|어떻게\\s?말하지|어떻게\\s?말해야\\s?하지|영어로\\s?뭐라고\\s?하지|있잖아|잠깐만|잠시만|아니)$/;
 const KO_LINK={그냥:'just',이제:'now',근데:'but',그런데:'but',하지만:'but',그래서:'so',그러니까:'so',그리고:'and',왜냐하면:'because',진짜:'really',정말:'really',약간:'kind of',솔직히:'honestly',아무튼:'anyway',갑자기:'suddenly',어제:'yesterday',오늘:'today'};
 function koMixSay(ko,pres){
  let w=String(ko||'').trim().split(/\\s+/).filter(Boolean),pre='';const src=w.join(' ');
@@ -355,24 +358,73 @@ function koMixSay(ko,pres){
  if(!w.length)return {ko:src,en:'',drop:true};
  const link=x=>Object.prototype.hasOwnProperty.call(KO_LINK,x)?KO_LINK[x]:'';
  if(w.every(link))return {ko:w.join(' '),en:w.map(link).join(' '),ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+ {const c=window.KO_SAY&&window.KO_SAY(w,pres);if(c&&c.verb){c.ko=w.join(' ');return c}}
  if(window.KO_PIECE){const j=link(w[0])&&w.length>1&&!/^(?:어제|오늘|진짜|정말)$/.test(w[0])?1:0,c=window.KO_PIECE(w.slice(j),pres,koMixSay);if(c){if(j)c.en=link(w[0])+' '+c.en;c.ko=w.join(' ');return c}}
  if(/^야근(?:했|해|하)/.test(w[w.length-1])&&w.slice(0,-1).every(link)){const t=w.slice(0,-1).filter(x=>/^(?:어제|오늘)$/.test(x)).map(link).join(' ');return {ko:w.join(' '),en:'I worked late'+(t?' '+t:''),ex:'',why:'야근하다 = work late',src:'mix'}}
  let r=koMixResolve(w.join(' '));
+ if((!r||r.src!=='mix')&&window.KO_SAY){const j=link(w[0])&&w.length>1&&!/^(?:어제|오늘|진짜|정말|그냥)$/.test(w[0])?1:0,c=window.KO_SAY(w.slice(j),pres);if(c){if(j)c.en=link(w[0])+' '+c.en;c.ko=w.join(' ');return c}}
  if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
  if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\\/·;()~]+/).map(x=>x.trim().split(/\\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
  if(r&&r.src==='word'&&/(?:서|고|면|지만|니까|는데|려고)$/.test(w[w.length-1])&&!koWord(w[w.length-1]))r=null; // 뜻이 반만 남는 것보다 한국어 그대로가 낫다
+ if(r&&r.src==='word'&&w.some(x=>!link(x)&&!KO_FILL.test(x)&&!koWord(x)))r=null; // 모르는 낱말이 섞였으면 한국어 그대로(약속을 취소했어 → Plans 막기, R-031)
  return r}
 function koMixApply(t){
  const pres=/\\b(?:usually|always|often|sometimes|these days|every (?:day|morning|night|week|weekend))\\b/i.test(t)&&!/\\b(?:yesterday|last|ago|did|was|were|went)\\b/i.test(t);""")
-one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/\\s+$/,' ');at=sg.i+sg.len;while(/\\s/.test(t[at]||''))at++;return}\n")
+one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/ +$/,' ');at=sg.i+sg.len;while(t[at]===' ')at++;return}\n")
 one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
+# 내 말 확인: 말한 토막마다 줄을 바꿔 보여 주고, 고친 뒤에는 그 줄을 문장으로 본다 (R-032)
+one(" $('#revTx').value=nlSentences(p.text||'');revCount();", " $('#revTx').value=revLines(p);revCount();")
+one("function openTranscriptReview(s){", """function revLines(p){const g=(p.segments||[]).map(x=>String(x).replace(/\\s+/g,' ').trim()).filter(Boolean),t=flatText(p.text);
+ if(g.length>1&&g.join(' ').toLowerCase()===t.toLowerCase()){const l=sentencesOf(t,g);if(l.length>1)return l.map(x=>x.s).join('\\n')}
+ return nlSentences(p.text||'')}
+function openTranscriptReview(s){""")
+one(" const take={blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:p.segments,", " const ln=String(text==null?'':text).split(/\\n+/).map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean),sg0=(p.segments||[]).join(' ').replace(/\\s+/g,' ').trim();\n const take={blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:ln.length>1&&sg0.toLowerCase()!==t.toLowerCase()?ln:p.segments,")
+# 녹음하다 앱이 닫혀도 그때까지 한 말을 남긴다 (R-030): 3초마다, 1분을 넘긴 순간, 화면을 떠날 때, 말이 멈췄을 때 임시본(revdraft)에 적어 둔다.
+# 다시 열면 1분·25단어를 넘긴 것은 홈의 `이어서 확인하기`, 못 넘긴 것은 인증 없이 지난 기록으로
+one("function record(){\n", """let recDraftT=0,recDraft1=false;
+function saveRecDraft(force){
+ if((phase!=='rec'&&phase!=='pause')||!cur||cur.kind==='seereal'||cur.kind==='photo'||cur.appendRun||cur._short||(cur.takes&&cur.takes.length)||!rec||!evaWords())return;
+ const now=Date.now();if(!force&&now-recDraftT<3000)return;recDraftT=now;
+ const mime=rec.mimeType||'audio/webm',el=phase==='pause'?(certOpen?certPausedEl:silPausedEl):(performance.now()-t0)/1000,seg=[...finals,interim].map(x=>String(x).replace(/\\s+/g,' ').trim()).filter(Boolean);
+ const r=revDraftRec(Object.assign({},cur,{_pending:{blob:chunks.length?new Blob(chunks,{type:mime}):null,mime,secs:Math.max(1,Math.min(dur||TALK_MAX,Math.round(el||0))),text:seg.join(' '),segments:seg,ts:now,wave:waveBuckets(recAmp)}}));
+ if(r){r.cut=true;idb.put(r).catch(()=>{})}
+}
+function dropRecDraft(){recDraftT=0;recDraft1=false;if(revDraft)idb.put(revDraft).catch(()=>{});else idb.del(REV_DRAFT_ID).catch(()=>{})}
+function keepCutDraft(){ // 앱을 열 때 한 번
+ const d=revDraft;if(!d||!d.cut)return;const p=d.pending,w=certWordCount(p.text||'');
+ if(p.secs>=CERT_SEC&&w>=WORD_TARGET){delete d.cut;d.session.mode=p.secs>=REWARD_2MIN?120:60;idb.put(d).catch(()=>{});return}
+ const s=Object.assign({},d.session,{mode:60,minW:WORD_TARGET,words:(String(p.text).match(/[A-Za-z']+/g)||[]).length,certWords:w,noCert:true,takes:[{blob:p.blob,mime:p.mime,secs:p.secs,text:p.text,segments:p.segments,ts:p.ts,wave:p.wave}]});
+ delete s._short;revDraft=null;
+ idb.put(s).then(()=>idb.del(REV_DRAFT_ID)).catch(()=>{});
+ sessions=[s,...sessions.filter(x=>x.id!==s.id)];
+ setTimeout(()=>toast('말하다가 앱이 닫혔네. 그때까지 한 말은 지난 기록에 남겨 뒀어',4200),1200);
+}
+addEventListener('pagehide',()=>{try{saveRecDraft(true)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{saveRecDraft(true)}catch(e){}});
+function record(){
+ dropRecDraft();
+""")
+one("  if(!see){if(isRec&&!silPause){", "  if(isRec){const one=el>=CERT_SEC+.5&&!recDraft1;if(one)recDraft1=true;saveRecDraft(one)}\n  if(!see){if(isRec&&!silPause){")
+one("function cancel(){\n", "function cancel(){\n if(phase==='rec'||phase==='pause')dropRecDraft();\n")
+one("   if(cur._short){delete cur._short;", "   if(cur._short){dropRecDraft();delete cur._short;")
+one("sessions=all.filter(x=>x&&x.kind!=='srdraft'&&x.kind!=='revdraft');", "sessions=all.filter(x=>x&&x.kind!=='srdraft'&&x.kind!=='revdraft');keepCutDraft();")
+# 연속·주간 축하 카드: 말한 날은 당근(은진님 11번), 방금 말한 뒤라면 큰 단추는 늘 `교정본 보기` (R-033)
+one("const c=mk('span','c');if(on||today)c.innerHTML=CHEER_CHECK_SVG;", "const c=mk('span','c');if(on)c.append(carrotImg());")
+one("mkH('button','ch-btn-primary','오늘 기록 보기'+CHEER_ARROW_SVG)", "mkH('button','ch-btn-primary',(cheerPendingResolve?'교정본 보기':'오늘 기록 보기')+CHEER_ARROW_SVG)")
+one("pri.onclick=()=>cheerShareWeekly(a);\n", "pri.onclick=()=>cheerShareWeekly(a);\n if(cheerPendingResolve){pri.innerHTML='교정본 보기'+CHEER_ARROW_SVG;pri.onclick=()=>cheerClose('correct')}\n")
+one("gh.onclick=()=>cheerSwitchWeek(isCur?kOf(dnum(wk)-7):curWk);\n", "gh.onclick=()=>cheerSwitchWeek(isCur?kOf(dnum(wk)-7):curWk);\n if(cheerPendingResolve){gh.textContent='리포트 자랑하기';gh.onclick=()=>cheerShareWeekly(a)}\n")
 one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);\n", """else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
    /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
+   /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
+   if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
+    if(r.base)rep=r.base;else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
+    else if(/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)||/\\b(?:is|was)\\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
+   }else if(r.adj&&/\\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)\\s*$/i.test(out))rep=r.adj;
    if(/\\bbecause\\s*$/i.test(out))rep=rep.replace(/^because /,'');
    const LEAD=/^(?:\\w+ )?(?:because|after|before|as soon as|on my way)\\b/i,I0=/(^|\\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\\s*$/.exec(out),more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len));
    if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
-   else if(/\\bI\\s*$/.test(out))rep=rep.replace(/^I /,'');
-   else if(atStart&&LEAD.test(rep)&&more)rep+=',';
+   else if(/\\bI(?: (?:usually|always|often|sometimes|also|just|never))?\\s*$/.test(out))rep=rep.replace(/^I /,'');
+   else if((atStart||/\\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
 """)
 one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")

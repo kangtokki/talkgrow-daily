@@ -144,3 +144,62 @@ window.KO_PIECE=(function(){
    if(rest){var r=say(rest,pres),e=r?(r.drop?'':r.en):rest;if(e)en+=(h.k==='t'?' ':', ')+(/^I\b/.test(e)?e:e[0].toLowerCase()+e.slice(1))}
    return {ko:w.join(' '),en:en,ex:'',why:why,src:'mix'}}
   return null}})();
+/* v282-r60 (R-031): 막혀서 한국어로 말한 동사·형용사를 문장으로 바꾼다(일찍 자고 싶어 → I want to go to bed early). 모르는 낱말이 하나라도 있으면 null: 뜻이 반만 남는 영어보다 한국어 그대로가 낫다.
+   동사 한 줄: 원형 어간, 아/어 꼴, 았/었 꼴, ㄹ 꼴, 영어 원형, 영어 과거. 하다 동사는 이름만 적는다. base = to·will 뒤에 바로 붙는 꼴, adj = was·I'm 뒤에 붙는 꼴 */
+window.KO_SAY=(function(){
+ var V='자,자,잤,잘,go to bed,went to bed|먹,먹어,먹었,먹을,eat,ate|마시,마셔,마셨,마실,drink,drank|쉬,쉬어,쉬었,쉴,rest,rested|일어나,일어나,일어났,일어날,get up,got up|가,가,갔,갈,go,went|오,와,왔,올,come,came|보,봐,봤,볼,watch,watched|만나,만나,만났,만날,meet,met|사,사,샀,살,buy,bought|읽,읽어,읽었,읽을,read,read|쓰,써,썼,쓸,write,wrote|듣,들어,들었,들을,listen to,listened to|배우,배워,배웠,배울,learn,learned|놀,놀아,놀았,놀,hang out,hung out|씻,씻어,씻었,씻을,wash up,washed up|걷,걸어,걸었,걸을,walk,walked|타,타,탔,탈,take,took|만들,만들어,만들었,만들,make,made|기다리,기다려,기다렸,기다릴,wait for,waited for|도와주,도와줘,도와줬,도와줄,help,helped|잊어버리,잊어버려,잊어버렸,잊어버릴,forget,forgot|까먹,까먹어,까먹었,까먹을,forget,forgot|잃어버리,잃어버려,잃어버렸,잃어버릴,lose,lost|끝내,끝내,끝냈,끝낼,finish,finished|바꾸,바꿔,바꿨,바꿀,change,changed|찾,찾아,찾았,찾을,find,found|입,입어,입었,입을,wear,wore|떠나,떠나,떠났,떠날,leave,left|그만두,그만둬,그만뒀,그만둘,quit,quit',
+ H='취소:cancel:canceled|예약:book:booked|시작:start:started|준비:prepare:prepared|연습:practice:practiced|운동:work out:worked out|요리:cook:cooked|청소:clean:cleaned|공부:study:studied|일:work:worked|산책:take a walk:took a walk|쇼핑:go shopping:went shopping|운전:drive:drove|출근:go to work:went to work|퇴근:get off work:got off work|야근:work late:worked late|샤워:take a shower:took a shower|빨래:do the laundry:did the laundry|설거지:do the dishes:did the dishes|이사:move:moved|이해:understand:understood|기억:remember:remembered|걱정:worry:worried|포기:give up:gave up|주문:order:ordered|사용:use:used|여행:travel:traveled|결정:decide:decided|결혼:get married:got married|이직:change jobs:changed jobs|퇴사:quit my job:quit my job',
+ N={병원:'the doctor',치과:'the dentist',은행:'the bank',마트:'the grocery store',편의점:'the convenience store',약국:'the pharmacy',미용실:'the hair salon',도서관:'the library',헬스장:'the gym',백화점:'the department store',시장:'the market',공항:'the airport',영화관:'the movie theater',식당:'a restaurant',카페:'a café',회사:'work',학교:'school',공원:'the park',바다:'the beach',드라마:'a drama',영화:'a movie',유튜브:'YouTube',넷플릭스:'Netflix',책:'a book',음악:'music',노래:'music',커피:'coffee',물:'water',맥주:'beer',술:'alcohol',밥:'',잠:'',저녁:'dinner',아침:'breakfast',점심:'lunch',빵:'bread',라면:'ramen',치킨:'fried chicken',고기:'meat',약속:'my plans',회의:'the meeting',발표:'the presentation',일:'my work',숙제:'my homework',시험:'the test',친구:'my friend',남편:'my husband',아내:'my wife',엄마:'my mom',아빠:'my dad',가족:'my family',동료:'my coworker',팀장님:'my boss',남자친구:'my boyfriend',여자친구:'my girlfriend',영어:'English',운동:'working out',공부:'studying',옷:'clothes',신발:'shoes',선물:'a gift',핸드폰:'my phone',휴대폰:'my phone',폰:'my phone',지갑:'my wallet',버스:'the bus',지하철:'the subway',택시:'a taxi',기차:'the train',비행기:'a plane',여행:'the trip',음식:'food',날씨:'the weather',사람:'people',가격:'the price'},
+ A='웃겨,웃겼,funny|재밌어,재밌었,fun|재미있어,재미있었,fun|맛있어,맛있었,delicious|비싸,비쌌,expensive|어려워,어려웠,difficult|쉬워,쉬웠,easy|힘들어,힘들었,hard|예뻐,예뻤,pretty|좋아,좋았,good|무서워,무서웠,scary|지루해,지루했,boring|길어,길었,long|시끄러워,시끄러웠,loud|편해,편했,comfortable|불편해,불편했,uncomfortable|복잡해,복잡했,complicated|중요해,중요했,important|매워,매웠,spicy|조용해,조용했,quiet|친절해,친절했,kind|추워,추웠,cold|더워,더웠,hot|슬퍼,슬펐,sad',
+ F='짜증나,짜증났,annoyed|피곤해,피곤했,tired|행복해,행복했,happy|배고파,배고팠,hungry|졸려,졸렸,sleepy|심심해,심심했,bored|긴장돼,긴장됐,nervous|긴장해,긴장했,nervous|답답해,답답했,frustrated|속상해,속상했,upset|아파,아팠,sick|바빠,바빴,busy|신나,신났,excited|외로워,외로웠,lonely|우울해,우울했,down|뿌듯해,뿌듯했,proud|놀라,놀랐,surprised|슬퍼,슬펐,sad|무서워,무서웠,scared',
+ ADV={일찍:'early',늦게:'late',다시:'again',같이:'together',함께:'together',혼자:'alone',많이:'a lot',조금:'a little',빨리:'quickly',열심히:'hard',푹:'well',잘:'well',하루종일:'all day',오래:'for a long time',매일:'every day',자주:'often'},
+ T={오늘:'today',어제:'yesterday',내일:'tomorrow',지금:'now',나중에:'later',주말에:'this weekend',아침에:'in the morning',점심에:'at lunch',저녁에:'in the evening',밤에:'at night',다음주에:'next week',내년에:'next year'},
+ FIX={그게다야:"that's it",그게전부야:"that's all",잘모르겠어:"I'm not sure",모르겠어:"I'm not sure",기억이안나:"I don't remember",기억안나:"I don't remember",말이안나와:"I can't find the words",시간이없어:"I don't have time",시간이없었어:"I didn't have time"},
+ M=new Map(),X=new Map();
+ function put(d,a,p,l,b,q,h){var o=function(k,m){if(k.length>1&&!M.has(k))M.set(k,{v:h||d,b:b,p:q,m:m})};
+  ['','어','다','어요'].forEach(function(e){o(d+'고싶'+(e||'음'),'I want to')});['었어','었다','었어요'].forEach(function(e){o(d+'고싶'+e,'I wanted to')});
+  [['싫어',"I don't want to"],['싫다',"I don't want to"],['싫었어',"I didn't want to"]].forEach(function(e){o(d+'기'+e[0],e[1])});
+  ['해','돼','해요','돼요','한다','된다'].forEach(function(e){o(a+'야'+e,'I have to')});['했어','됐어','했다','했어요'].forEach(function(e){o(a+'야'+e,'I had to')});
+  ['거야','거예요','거에요','꺼야','거다','게','게요'].forEach(function(e){o(l+e,'I will')});['했어','했다','했어요'].forEach(function(e){o(d+'기로'+e,'I decided to')});
+  [['있어','I can'],['있어요','I can'],['없어',"I can't"],['없어요',"I can't"],['있었어','I could'],['없었어',"I couldn't"]].forEach(function(e){o(l+'수'+e[0],e[1])});
+  ['어','다','어요'].forEach(function(e){o(p+e,'past')});o(a+'요','pres');o(a,'pres');
+  ['어','다','어요'].forEach(function(e){o(d+'지않았'+e,'no');o(d+'지못했'+e,'cant')})}
+ V.split('|').forEach(function(x){var c=x.split(',');put(c[0],c[1],c[2],c[3],c[4],c[5])});
+ H.split('|').forEach(function(x){var c=x.split(':');['','을','를'].forEach(function(j){put(c[0]+j+'하',c[0]+j+'해',c[0]+j+'했',c[0]+j+'할',c[1],c[2],c[0])})});
+ [[A,0],[F,1]].forEach(function(y){y[0].split('|').forEach(function(x){var c=x.split(','),k=function(s,past,bec){(X.get(s)||X.set(s,{}).get(s))[y[1]?'f':'a']={en:c[2],past:past,bec:bec}};k(c[0],0,0);k(c[0]+'요',0,0);k(c[0]+'서',1,1);['어','다','어요'].forEach(function(e){k(c[1]+e,1,0)})})});
+ var has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)},ME=/^(?:나|나는|난|내가|저|저는|제가)$/,SO=/^(?:너무|진짜|정말|엄청|되게|완전)$/,JOSA=/(?:이랑|에서|에게|한테|하고|을|를|이|가|은|는|랑|와|과|에|도)$/;
+ function noun(t){if(has(N,t))return {n:t,j:''};var m=JOSA.exec(t);if(m){var s=t.slice(0,-m[0].length);if(has(N,s))return {n:s,j:m[0]}}return null}
+ return function(w,pres){
+  var all=w.join('');if(has(FIX,all))return {en:FIX[all],ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+  if(w.length===1){var o=noun(w[0]);if(o&&N[o.n]&&!/^(?:이|가|은|는)$/.test(o.j)&&!X.has(w[0])&&!M.has(w[0]))return {en:(o.j==='에서'?'at ':/랑|하고|와|과/.test(o.j)?'with ':'')+N[o.n],ex:'',why:'이럴 때 쓰는 말이야',src:'mix',noun:true}}
+  var out=function(en,x){x.en=en;x.ex='';x.why=x.why||'이럴 때 쓰는 말이야';x.src='mix';return x},i,t;
+  for(var n=Math.min(3,w.length);n;n--){var tail=w.slice(-n).join(''),head=w.slice(0,-n),v=M.get(tail),x=X.get(tail);
+   if(x){var so='',sub='',bad=0,time='',a;
+    head.forEach(function(t){var q;if(ME.test(t)||/^(?:그|이|좀)$/.test(t))return;if(SO.test(t))so='so ';else if(t==='조금')so='a little ';else if(t==='아직')so='still ';else if(has(T,t))time=' '+T[t];else if((q=noun(t))&&/^(?:이|가|은|는|도)?$/.test(q.j)&&N[q.n]&&!sub)sub='the '+N[q.n].replace(/^(?:the|a|an) /,'');else bad=1});
+    if(bad)continue;sub=sub.replace(/^the my /,'my ');a=sub||!x.f?x.a:x.f;if(!a)continue;
+    var pa=a.past&&!(a.bec&&pres),be=sub?sub+(pa?' was ':' is '):x.f?(pa?'I was ':"I'm "):(pa?'it was ':"it's ");
+    return out((a.bec?'because ':'')+be+so+a.en+time,{adj:a.bec?'':so+a.en+time,why:a.bec?'~해서 = because':''})}
+   if(!v)continue;
+   var obj='',to='',wi='',ad='',ti='',neg='',jn='',no=0,sl=0;
+   for(i=0;i<head.length&&!no;i++){t=head[i];
+    if(ME.test(t)||t==='좀'||t==='꼭')continue;if(t==='안'||t==='못'){neg=t;continue}if(t==='그냥'){jn='just ';continue}if(SO.test(t)){jn='really ';continue}
+    if(has(T,t)){ti+=' '+T[t];continue}if(t==='다음'&&/^주(?:에|부터)?$/.test(head[i+1]||'')){ti+=' next week';i++;continue}if(t==='하루'&&head[i+1]==='종일'){ti+=' all day';i++;continue}
+    if(has(ADV,t)){ad+=' '+ADV[t];continue}
+    if(/^집(?:에|으로)$/.test(t)&&/^[가오]$/.test(v.v)){to=' home';continue}
+    if(t==='집에서'){to+=' at home';continue}
+    var q=noun(t);if(!q){no=1;break}
+    if(q.n==='잠'&&v.v==='자'){sl=1;continue}
+    if(/^(?:을|를|)$/.test(q.j)&&!obj&&!/^[가오자쉬놀]$/.test(v.v)&&(q.n!=='밥'||v.v==='먹')){obj=N[q.n]?' '+N[q.n]:'';continue}
+    if(q.j==='에'&&/^[가오]$/.test(v.v)&&!to){to=' to '+N[q.n];continue}
+    if(q.j==='에서'){to+=' at '+N[q.n];continue}
+    if(/^(?:이랑|랑|하고|와|과)$/.test(q.j)){wi=' with '+N[q.n];continue}
+    no=1}
+   if(no)continue;
+   if(/ (?:to|for)$/.test(v.b)&&v.v!=='자'&&!obj)continue; // listen to ___ 처럼 뒤가 비면 만들지 않는다
+   var b=v.b,p=v.p;if(v.v==='보'&&/^ my /.test(obj)){b='see';p='saw'}if(sl||v.v==='자'&&/^ (?:well|a lot)/.test(ad)){b='sleep';p='slept'}
+   var r=obj+to+wi+ad+ti,B=jn+b+r,m=v.m,en,why='';
+   if(m==='no'||m==='cant'){en=(m==='no'?"I didn't ":"I couldn't ")+B}
+   else if(neg){if(m==='past')en=(neg==='안'?"I didn't ":"I couldn't ")+B;else if(m==='pres')en=(neg==='안'?"I don't ":"I can't ")+B;else if(neg==='안'&&m==='I want to')en="I don't want to "+B;else if(neg==='안'&&m==='I will')en="I won't "+B;else continue}
+   else{en=m==='past'?'I '+jn+p+r:m==='pres'?'I '+B:m+' '+B;why=m==='I want to'?'want to + 동사 = ~하고 싶다':m==='I have to'?'have to + 동사 = ~해야 해':m==='I will'?'will + 동사 = ~할 거야':''}
+   return out(en,{verb:1,base:neg||m==='no'||m==='cant'||/n't /.test(m)?'':B,why:why})}
+  return null}})();

@@ -835,3 +835,15 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .v2lvask p{margin:0;font-size:14px;font-weight:600}
 .v2lvr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .v2lvr button{min-height:46px;background:#FFFDF6;border:1.4px solid #111827;border-radius:12px;box-shadow:none;color:#111827;font-family:inherit;font-size:15px;font-weight:700}
+
+/* 연속 축하 카드의 이번 주: 말한 날은 당근 */
+#cheerDlg .ch-weekrow::before{display:none}
+#cheerDlg .ch-weekrow .wd .c{width:36px;height:36px;margin:0;border:1.4px dashed #A8747C;background:none;box-shadow:none;box-sizing:border-box}
+#cheerDlg .ch-weekrow .wd.today .c{background:none;border-color:#111827;box-shadow:none}
+#cheerDlg .ch-weekrow .wd.on .c,#cheerDlg .ch-weekrow .wd.on.today .c{border:0;background:none;box-shadow:none}
+#cheerDlg .ch-weekrow .wd .c img{width:36px;height:36px;object-fit:contain}
+/* 주간 리포트 아래 네 줄이 카드 선에 붙던 것 */
+#cheerDlg .ch-list{padding:0 16px}
+#cheerDlg .ch-list .row:last-child{border-bottom:0}
+/* 내 말 확인: 한국어 낱말이 줄 끝에서 잘리지 않게 */
+#revTx{word-break:keep-all;overflow-wrap:anywhere}
