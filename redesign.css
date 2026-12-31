@@ -1024,6 +1024,21 @@ dialog p,dialog h3,dialog .vdh b,.toast,.v2sheet p{text-wrap:balance!important;w
 .n5 .sqin{--h:84px}
 .v2tg .sqin{--h:100px;height:var(--h)!important}
 .v2cd button[aria-checked=false]::before{box-shadow:0 0 0 2.5px var(--milk)!important}
+/* 아직 안 말한 사람: 빈 체크 */
+.sqbd.me{background:var(--milk)!important;border-color:#A79F8C!important}
+.sqbd.me svg path{stroke:#CFC7B4!important}
+.sqds i.me{background:#fff!important}
+.sqp2 span{display:block!important;white-space:nowrap!important;letter-spacing:-.03em!important}
+html dialog.sqdlg .v2sub{border:1.4px solid var(--ink)!important;border-radius:16px!important;min-height:50px!important;margin-top:8px!important;background:#fff!important}
+.sqtk.r.on small{letter-spacing:-.05em!important}
+/* 주제 이름: 주제마다 색이 다른 딱지. 상태(미완료, 남은 시간)와 다른 모양 */
+#secDay .v2meta #cat{background:var(--cat,#F4E04D)!important;border:1.3px solid var(--ink)!important;border-radius:7px!important;padding:3px 9px!important;font:800 13px/1.35 var(--font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
+#secDay .v2meta #sdState{margin-left:auto!important}
+#secDay .v2meta #sdLeft{margin-left:0!important}
+.sqtks:has(.r.on){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+.sqtk.r.on{padding:6px 8px!important;gap:6px!important}
+.sqtk.r.on small{font-size:12px!important}
+@media (max-width:374px){.sqtks:has(.r.on){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:6px!important}.sqtks:has(.r.on) .sqtk{padding:6px 7px!important;gap:5px!important}.sqtks:has(.r.on) .sqtk b{font-size:13.5px!important;letter-spacing:-.04em!important}.sqtks:has(.r.on) .sqtk small{font-size:11.5px!important;letter-spacing:-.05em!important}}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

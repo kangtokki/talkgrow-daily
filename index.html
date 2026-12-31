@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r16">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r17">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3249,22 +3249,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v278-r16"></script>
-<script src="items.js?v=v278-r16"></script>
-<script src="costumes.js?v=v278-r16"></script>
-<script src="cards.js?v=v278-r16"></script>
-<script src="coach-rules.js?v=v278-r16"></script>
-<script src="phrases.js?v=v278-r16"></script>
-<script src="dict.js?v=v278-r16"></script>
-<script src="banners.js?v=v278-r16"></script>
-<script src="social.js?v=v278-r16"></script>
-<script src="sfx.js?v=v278-r16"></script>
-<script src="config.js?v=v278-r16"></script>
-<script src="auth.js?v=v278-r16" defer></script>
-<script src="ai.js?v=v278-r16" defer></script>
-<script src="tts.js?v=v278-r16" defer></script>
-<script src="api.js?v=v278-r16" defer></script>
-<script src="sync.js?v=v278-r16" defer></script>
+<script src="questions.js?v=v278-r17"></script>
+<script src="question-keys.js?v=v278-r17"></script>
+<script src="items.js?v=v278-r17"></script>
+<script src="costumes.js?v=v278-r17"></script>
+<script src="cards.js?v=v278-r17"></script>
+<script src="coach-rules.js?v=v278-r17"></script>
+<script src="phrases.js?v=v278-r17"></script>
+<script src="dict.js?v=v278-r17"></script>
+<script src="banners.js?v=v278-r17"></script>
+<script src="social.js?v=v278-r17"></script>
+<script src="sfx.js?v=v278-r17"></script>
+<script src="config.js?v=v278-r17"></script>
+<script src="auth.js?v=v278-r17" defer></script>
+<script src="ai.js?v=v278-r17" defer></script>
+<script src="tts.js?v=v278-r17" defer></script>
+<script src="api.js?v=v278-r17" defer></script>
+<script src="sync.js?v=v278-r17" defer></script>
 <script>
 {
 // ================= data =================
@@ -4115,6 +4116,7 @@ const streakMsg=n=>STREAK_MSG[n]||(n>7?`${n}일째 매일 말하고 있어`:'');
 // v271 (은진님 #23378): Today's Topic 질문 — 매거진 서체(Barlow Condensed 800) + 마지막 핵심 구절 라임 형광펜 밑줄
 const escQ=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function qMagHtml(q){
+ {const t=String(q==null?'':q).trim(),k=(window.QUESTION_KEYS||{})[t],i=k?t.indexOf(k):-1;return i<0?escQ(t):escQ(t.slice(0,i))+'<span class="mq-hl">'+escQ(k)+'</span>'+escQ(t.slice(i+k.length))} // 핵심에만 밑줄 (question-keys.js)
  const words=String(q==null?'':q).trim().split(/\s+/).filter(Boolean);
  if(words.length<2)return escQ(words.join(' '));
  // 마지막 2단어 (둘을 붙여도 너무 짧으면 3단어) — 예: never skip? · at home? · your Sunday?
@@ -5379,10 +5381,10 @@ if($('#secCal .cnext'))$('#secCal .cnext').onclick=()=>{calM.setMonth(calM.getMo
 // v222(IMG_1049): 달력 배지는 시리얼로그를 함께 한 날에만 — 공식 시리얼로그 아이콘(assets/v2/seereal.webp)을 당근 왼쪽 위 미니 스티커로.
 // 자유 주제 사진 썸네일 배지는 달력에서 완전히 뺐다 (시각 노이즈·과부하 0).
 const srOn=k=>sessions.filter(s=>s.date===k&&isSeeReal(s)&&s.takes&&s.takes.length).sort((a,b)=>b.ts-a.ts)[0];
-// v131: 캘린더 당근·채찍 — 3번(쨍한 플랫 듀오톤) 투명 PNG 에셋(assets/calendar/carrot-vivid.png·whip-vivid.png)이라 작게 줄여도 또렷하고 배경이 투명해요
+// v131: 캘린더 당근·채찍 — 3번(쨍한 플랫 듀오톤) 투명 PNG 에셋(assets/calendar/carrot-vivid.png·carrot-ghost.png)이라 작게 줄여도 또렷하고 배경이 투명해요
 const CARROT_IMG='<img class="cdg" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">';
 const HV_CARROT='<img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true" draggable="false">'; // v134: 작은 당근 표시도 같은 3번 당근
-const WHIP_IMG='<img class="wdg" src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true" draggable="false">';
+const WHIP_IMG='<img class="wdg" src="assets/calendar/carrot-ghost.png" alt="" aria-hidden="true" draggable="false">';
 // 홈 달력: 인증한 날은 숫자 자체를 '당근 동그라미'(주황 원 + 초록 잎)로, 오늘은 링으로 구분한다 (v118)
 // v219: 홈 달력과 당근밭 달력이 같은 격자를 쓴다
 function buildMonthGrid(y,m,sel,onPick){
@@ -13151,7 +13153,7 @@ function renderDayPick(sel){
   if(!b.disabled)b.onclick=()=>{feedDay=kk===t?null:kk;$('#dayPickDlg').close();renderFeed();const sd=document.querySelector('#vFeed .shday');if(sd)sd.scrollIntoView({block:'start'})};g.append(b)}
  box.append(g);
  const note=mk('div','dpnote');
- note.append(mkH('span',null,'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">내가 말한 날'),mkH('span',null,'<img src="assets/calendar/whip-vivid.png" alt="" aria-hidden="true">미인증'));
+ note.append(mkH('span',null,'<img src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">내가 말한 날'),mkH('span',null,'<img src="assets/calendar/carrot-ghost.png" alt="" aria-hidden="true">미인증'));
  box.append(note);
 }
 function renderShqChip(){
@@ -16848,7 +16850,7 @@ body{color:var(--ink)}
 .mcal .md.done{color:#111827;font-weight:800;padding:0}
 .mcal .md.done .dn{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;color:#111827;font-size:10.5px;font-weight:800;text-shadow:none;-webkit-text-stroke:0;background:none}
 .mcal .md.done .dn img.cdg{position:static;left:auto;top:auto;right:auto;bottom:auto;width:40px;height:40px;display:block;transform:none;pointer-events:none;overflow:visible;z-index:1;border:0;border-radius:0;object-fit:contain;box-shadow:none;background:none;filter:drop-shadow(0 1.5px 1.5px rgba(17,24,39,.16))}
-/* v131: 공부 안 한 지난 날: 3번(쨍한 플랫 듀오톤) 투명 PNG 채찍 (assets/calendar/whip-vivid.png) */
+/* v131: 공부 안 한 지난 날: 3번(쨍한 플랫 듀오톤) 투명 PNG 채찍 (assets/calendar/carrot-ghost.png) */
 .mcal .md.miss .dn{display:grid;place-items:center;flex-direction:row;width:46px;height:46px;padding:0;border-radius:16px;color:#6E6556;font-size:10.5px;font-weight:800;line-height:1;gap:0;background:none}
 .mcal .md.miss .dn img.wdg{position:static;left:auto;top:auto;right:auto;bottom:auto;width:40px;height:40px;display:block;margin:0;opacity:.95;overflow:visible;pointer-events:none;z-index:1;border:0;border-radius:0;object-fit:contain;box-shadow:none;background:none;filter:drop-shadow(0 1.5px 1.5px rgba(17,24,39,.16))}
 /* 날짜 숫자: 아이콘 오른쪽 아래 작은 흰 배지 (아이콘을 가리지 않게 모서리로) */
@@ -21892,8 +21894,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v278-r16">
-<script src="redesign.js?v=v278-r16"></script>
-<link rel="stylesheet" href="redesign.css?v=v278-r16">
+<link rel="stylesheet" href="toki-live.css?v=v278-r17">
+<script src="redesign.js?v=v278-r17"></script>
+<link rel="stylesheet" href="redesign.css?v=v278-r17">
 </body>
 </html>

@@ -88,6 +88,7 @@ one(" // v248 (Q-066): 그림 준비 중인 꾸미기 아이템", " if(window.TG
 # 듣기 아이콘: 라디오 대신 토끼 귀와 소리 막대 (은진님 B안)
 s = re.sub(r'<symbol id="radio".*?</symbol>', '<symbol id="radio" viewBox="0 0 48 48"><g stroke="#111827" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 31C6 21 5 5 12 4C19 4 21 18 21 30" fill="#FFFDF6"/><path d="M27 30C27 18 29 9 35 8.500C42 8.500 46 13 45 18C44.500 21.500 40 21 37.500 18.500C37 23 36 27 35 31" fill="#FFFDF6"/><path d="M12 38v4M18 35.500v9M24 37.500v5M30 35v10M36 38v4" fill="none"/></g><path d="M12.600 25C10 18 9.600 10.500 12.300 10C15.500 10 16.500 19 16.500 25ZM29.500 26C30 19 31.500 14.500 34 14C35 18 34 22 32.500 26Z" fill="#F7A9B3"/></symbol>', s, flags=re.S)
 s = re.sub(r'오늘 내 시리얼로그를 먼저 올리면 멤버들 시리얼로그가 열려!?', '내 시리얼로그를 올리면 바로 열려', s)
+s = s.replace('whip-vivid.png', 'carrot-ghost.png')  # 말하지 않은 날: 채찍 대신 당근 그림자 (은진님 확정)
 # 불꽃 아이콘: 빨강 → 주황 → 노랑 세 겹
 s = re.sub(r'<symbol id="tgi-flame".*?</symbol>', '<symbol id="tgi-flame" viewBox="0 0 24 24"><path d="M13 .8c.7 4 7.200 6.600 7.200 13.200A8.200 8.200 0 0 1 12 22.800a8.200 8.200 0 0 1-8.200-8.300c0-3.300 1.700-5.500 3.300-7.200.3 1.700.9 2.700 1.900 3.300C8.800 7 10 3.300 13 .8z" fill="#F2371F"/><path d="M12.700 7c.6 3 4.700 4.500 4.700 8.900a5.400 5.400 0 0 1-10.800.1c0-2.200 1.100-3.500 2.100-4.600.3 1.200.9 1.800 1.700 2.200-.1-2.500.7-4.800 2.300-6.600z" fill="#FF8A1F"/><path d="M12.300 13.200c.8 1.500 2.500 2.300 2.500 4.500a2.800 2.800 0 0 1-5.600 0c0-1.300.7-2 1.300-2.700.3.600.6.900 1.100 1 0-1 .2-2 .7-2.800z" fill="#FFE34D"/></symbol>', s, flags=re.S)
 # 홈 스터디 보드는 redesign.js의 study()가 그린다
@@ -114,6 +115,8 @@ one("<b>${e.wallet}개</b>`;wl.setAttribute(", "<b>${e.wallet}</b>`;wl.onclick=(
 one(" if(shopTab==='learn'){\n", " if(window.TGV2&&window.TGV2.shopTab&&window.TGV2.shopTab(shopTab,box))return;\n if(shopTab==='learn'){\n")
 one("if(it.slot==='fur')return `<span class=\"sw emo\" style=\"background:${FUR[it.fur]||'#fff'}\">${it.emoji||''}</span>`;", "if(it.slot==='fur')return `<span class=\"v2fur\">${rabbitView({level:STAGES.length-2,outfit:{fur:it.fur},still:true,plain:true})}</span>`;")
 one("return `<div class=\"rv${still?' still':''}", "return `<div class=\"rv${still?' still':''}${!cos&&(partOf(outfit.hat)||{}).noEars?' noears':''}")
+one("function qMagHtml(q){\n", "function qMagHtml(q){\n {const t=String(q==null?'':q).trim(),k=(window.QUESTION_KEYS||{})[t],i=k?t.indexOf(k):-1;return i<0?escQ(t):escQ(t.slice(0,i))+'<span class=\"mq-hl\">'+escQ(k)+'</span>'+escQ(t.slice(i+k.length))} // 핵심에만 밑줄 (question-keys.js)\n")
+one('<script src="items.js"></script>', '<script src="question-keys.js"></script>\n<script src="items.js"></script>')
 one("packs:[],hints:0,rerolls:0},st.shop);", "packs:[],hints:0,rerolls:0,colors:{}},st.shop);")
 one("function setCard(c,wallet){\n", "function setCard(c,wallet){\n if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);\n")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")

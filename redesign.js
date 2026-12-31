@@ -111,7 +111,7 @@
   if(!on)return '이번 주는 혼자모드';
   if(me&&me.rest)return '오늘은 쉬는 중';
   if(q.win)return '오늘 다 말했어!';
-  if(left===1&&me&&!me.done){var f=M.filter(function(m){return !m.me&&m.done});return M.length===2&&f[0]?f[0].name+(S.jong(f[0].name)?'은':'는')+' 벌써 말했어':'너만 남았어'}
+  if(left===1&&me&&!me.done){var f=M.filter(function(m){return !m.me&&m.done});return M.length===2&&f[0]?f[0].name+(S.jong(f[0].name)?'이':'가')+' 귀 쫑긋 기다려':'다들 귀 쫑긋 기다려'}
   return q.n?left+'명 남았어':'오늘 첫 번째로 말해 볼까?';
  }
  function mem(){
@@ -144,14 +144,14 @@
   else if(m.me){var pl=el('button','sqpl');pl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/></svg>'; /* 글자 +는 글꼴마다 가운데가 달라서 그림으로 */pl.type='button';pl.dataset.k='sr';pl.setAttribute('aria-label','시리얼로그 올리기');pl.onclick=function(){S.srGo()};c.append(pl)}
   if(s==='todo'){var v=S.nudged(m.id),k=el('button','sqbd kk'+(v?' on':''),v?'찔렀어':'콕');k.type='button';k.dataset.k='k'+m.id;k.setAttribute('aria-label',m.name+'에게 말하러 오라고 콕 찌르기');
    k.onclick=function(){if(S.nudged(m.id)){S.toast('오늘은 이미 '+m.name+S.eul(m.name)+' 콕 찔렀어. 내일 또 찔러 줘');return}S.setNudge(m.id,true);S.toast(m.name+'에게 콕! 말하러 오라고 했어');mem()};c.append(k)}
-  else c.append(icon(s==='done'?'ck':s==='zz'?'moon':'mic','sqbd '+s));
+  else c.append(icon(s==='zz'?'moon':'ck','sqbd '+s)); /* 아직이면 빈 체크 */
   var nm=el('button','sqnm2',m.name);nm.type='button';nm.dataset.k='n'+m.id;nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=function(){S.openMember(m.me?'me':m.id)};c.append(nm);
   return c;
  }
  function tk(k,cls,ic,a,b,off,fn){var x=el('button','sqtk '+cls);x.type='button';x.dataset.k=k;x.disabled=!!off;var t=el('span');t.append(el('b',null,a),el('small',null,b));x.append(icon(ic,'sqti'),t);x.onclick=fn;return x}
  function restBtn(q,t){
   var S=window.TGV2.st;
-  if(S.isResting())return tk('rest','r on','moon','쉬는 중','누르면 다시 참여해',false,function(){if(S.setRest(false)){S.after();mem();S.toast('다시 함께해! 쉬기 1번은 돌려받았어')}});
+  if(S.isResting())return tk('rest','r on','moon','쉬는 중','누르면 다시 참여 가능해',false,function(){if(S.setRest(false)){S.after();mem();S.toast('다시 함께해! 쉬기 1번은 돌려받았어')}});
   if(q.me.done)return tk('rest','r','moon','오늘은 말했어','쉬기는 아껴 뒀어',true);
   if(!t.left)return tk('rest','r','moon','쉬기 다 썼어','월요일에 2번 채워져',true);
   return tk('rest','r','moon','오늘 쉬기','이번 주 '+t.left+'번 남았어',false,function(){restSheet(t)});
@@ -163,8 +163,8 @@
   var a=el('span','sqf1');a.innerHTML=IC.fl;a.append(el('b',null,String(cur)));var z=el('span',sh?'sqf1':'sqf0');z.innerHTML=sh?IC.sh:IC.fl;z.append(el('b',null,sh?String(cur):'0'));
   f.append(a,el('i',null,'→'),z);f.setAttribute('role','img');f.setAttribute('aria-label',sh?'불꽃 '+cur+'일, 방패로 지킴':'불꽃 '+cur+'일이 0이 됨');
   if(cur>0)w.append(f);
-  w.append(el('p',null,'챌린지는 일주일에 2번까지 쉴 수 있어. '+(sh?'불꽃은 방패 1개를 써서 지켜':cur>0?'대신 불꽃은 꺼져':'쉬는 날엔 불꽃이 안 켜져')),
-   rows([['챌린지','그대로 이어져'],['불꽃',sh?'방패 1개로 지켜':cur>0?'꺼져서 0부터':'그대로 0'],['다 말하면 받는 🥕'+S.bonus,'못 받아'],['이번 주 남은 쉬기',t.left+'번 중 1번 써']]));
+  var p=el('p','sqp2');p.append(el('span',null,'챌린지는 일주일에 2번 쉴 수 있어.'),el('span',null,'대신 쉬는 날은 불꽃 유지가 안 돼.'));w.append(p,
+   rows([['불꽃',sh?'방패 1개를 써서 지켜':cur>0?cur+'에서 0으로 꺼져':'0으로 꺼져'],['다 말하면 받는 🥕'+S.bonus,'쉬면 너만 못 받아'],['이번 주 남은 쉬기',String(t.left)]]));
   var d=sheet('오늘은 쉴까?',w,[['말할래'],['오늘 쉬기',function(){if(S.setRest(true)){S.after();mem();S.toast('오늘은 쉬어. 내일 다시 만나')}}]]);d.classList.add('sqdlg');
  }
  function resBtn(ph,on){
@@ -195,7 +195,7 @@
   var start=T.userStartDay(),sh=T.shieldDays();
   DAYS.forEach(function(x){
    var k=T.key(d),ok=done.has(k),sd=!ok&&sh.indexOf(k)>=0,miss=!ok&&!sd&&k<tk&&k>=start,e=el('i',(ok?'on':'')+(sd?'sd':'')+(miss?'miss':'')+(k===tk?' now':''));
-   if(ok||miss){var im=new Image();im.src='assets/calendar/'+(ok?'carrot':'whip')+'-vivid.png';im.alt='';e.append(im);if(ok)c++;else m++}
+   if(ok||miss){var im=new Image();im.src='assets/calendar/'+(ok?'carrot-vivid':'carrot-ghost')+'.png';im.alt='';e.append(im);if(ok)c++;else m++}
    else e.textContent=x;
    e.title=x+'요일'+(ok?' 말했어':sd?' 방패로 지켰어':miss?' 못 했어':'');
    w.append(e);d.setDate(d.getDate()+1)});
@@ -208,6 +208,7 @@
   var low=box&&!box.hidden&&qq&&!qq.hidden;
   ['#cat','#sdState','#sdLeft'].forEach(function(q){var e=$(q);if(e&&e.parentNode!==(low?f:h))(low?f:h).append(e)});
   $('#secDay').classList.toggle('v2today',!!low);
+  var c=$('#cat');if(c)c.style.setProperty('--cat',{'Daily Life':'#F4E04D','Memories':'#F7A9B3','Hobbies & Free Time':'#C4F075','Work & Growth':'#A9CBEA','Values & Opinions':'#CDB9EC','What If':'#FFB98A'}[c.textContent.trim()]||'#BFE0D3');
  }
 
  var t=0;
