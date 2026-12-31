@@ -103,9 +103,9 @@
   box.textContent='';
   list.forEach(function(m,i){
    var sleep=T.isSleeper(m)||m.rest,sr=T.chkSrDone(m);
-   var b=el('button','v2m c'+(i%4)+(m.done&&!sleep?' done':'')+(sleep?' rest':''));b.type='button';
+   var b=el('button','v2m'+(m.done&&!sleep?' done':'')+(sleep?' rest':''));b.type='button';
    b.setAttribute('aria-label',m.name+' · '+(sleep?'쉬는 중':m.done?'오늘 완료':'오늘 아직')+(sr?' · 시리얼로그 올림':''));
-   var s=el('span','v2st');if(m.me){s.className+=' me';s.innerHTML=T.myChar()}else s.innerHTML=T.avHTML();b.append(s);
+   var s=el('span','v2st');s.style.setProperty('--st',m.me?myBg():bgOf(m.id));if(m.me){s.className+=' me';s.innerHTML=T.myChar()}else s.innerHTML=T.avHTML();b.append(s);
    if(sr){var im=new Image();im.src='assets/v2/seereal.webp';im.alt='';im.className='v2sr';b.append(im)}
    if(m.done&&!sleep)b.append(el('i','v2ck'));
    b.append(el('span','v2nm',m.name));
@@ -113,6 +113,12 @@
    box.append(b);
   });
  }
+
+ /* 스터디 우표 배경: 사람마다 하나. 나는 처음 한 번 무작위로 받아 st.shop.stampBg에 남는다(나중에 샵에서 파는 배경도 이 칸에 넣는다).
+    다른 사람은 서버가 생기기 전까지 id로 정해서 늘 같은 색 */
+ var BG={yellow:'#F4E04D',lime:'#C4F075',mint:'#BFE0D3',pink:'#F7A9B3'},BGK=Object.keys(BG);
+ function myBg(){return BG[window.TGV2.shop.stamp(BGK)]||BG.yellow}
+ function bgOf(id){var h=0;String(id||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return BG[BGK[h%4]]}
 
  function week(){
   var T=window.TGV2,w=$('#v2Week');if(!T||!w)return;
@@ -137,7 +143,7 @@
  }
 
  var t=0;
- function paint(){t=0;try{once();meta();week();mem()}catch(e){console.warn('v2',e)}}
+ function paint(){t=0;try{document.documentElement.style.setProperty('--tokibg',myBg());once();meta();week();mem()}catch(e){console.warn('v2',e)}}
  function soon(){if(!t)t=requestAnimationFrame(paint)}
  window.TGV2_INIT=function(){
   paint();cert();
@@ -154,38 +160,58 @@
   c.append(im,t);return c;
  }
 
- /* 새 토키 옷: 샵에는 세트마다 카드 하나, 누르면 옷 화면. 위의 동그란 색을 누르면 토키 옷 색이 바뀐다 */
- var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F']};
- function setEq(c,only){var o={};window.TGV2.shop.parts(c).forEach(function(p){if(!only||only===p)o[p.slot]=p.id});return o}
+ /* 새 토키 옷: 카드를 누르면 맨 위 내 토키가 바로 입는다. 가진 옷이면 진짜로 입고, 없으면 입어 보기 + 사기 단추.
+    토키 위 동그란 색을 누르면 옷 색이 바뀐다. sel = 지금 고른 세트(c)와 단품(p, 없으면 세트) */
+ var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F']},sel=null;
+ function setEq(ps){var o={};ps.forEach(function(p){o[p.slot]=p.id});return o}
  function rab(o,cls){var d=el('div',cls);d.innerHTML=window.TGV2.shop.view(o);d.firstChild.setAttribute('aria-hidden','true');return d}
- function cosCard(c){
-  var S=window.TGV2.shop,all=S.ownsSet(c),b=el('button','icard v2cc');b.type='button';
-  var ds=el('span','v2dots');c.colors.forEach(function(k){var i=el('i');i.style.background=COL[k][1];ds.append(i)});
-  b.append(rab(setEq(c),'v2ccr'),el('b',null,c.name),ds,el('span','v2ccp',all?(S.setOn(c)?'입는 중':'가지고 있어'):S.payPrice(c)+'당근'));
-  b.setAttribute('aria-label',c.name+' 보기');b.onclick=function(){cosOpen(c)};return b;
+ function has(o,p){return o[p.slot]===p.id}
+ function pickCos(c,p){
+  var S=window.TGV2.shop,ps=p?[p]:S.parts(c);sel={c:c,p:p||null};
+  if(ps.every(S.owns)){S.tryOn({});if(!ps.every(function(x){return has(S.eq(),x)}))p?S.wearPart(p,true):S.wearSet(c,true)}
+  else{var o=setEq(ps);if(!p)o.set=c.id;S.tryOn(o)}
+  poof();soon();
  }
- function cosOpen(c){
-  var S=window.TGV2.shop,back=document.activeElement,box=el('section','v2cos'),pick=null;
-  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',c.name);
-  function close(){box.remove();document.body.style.overflow='';removeEventListener('hashchange',close);document.removeEventListener('keydown',esc);if(back&&back.isConnected)back.focus()}
-  function esc(e){if(e.key==='Escape')close()}
-  function draw(focus){
-   var ps=S.parts(c),wal=S.wallet(),now=S.col(c);box.textContent='';
-   var h=el('div','v2ch'),x=el('button','v2cx','‹');x.type='button';x.setAttribute('aria-label','샵으로');x.onclick=close;h.append(x,el('h2',null,c.name),el('span',null,wal+'당근'));
-   var st=el('div','v2cs'),ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label','색 고르기');
-   c.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(c,k);soon();draw('[data-c="'+k+'"]')};ds.append(i)});
-   var nm=el('p','v2cn',COL[now][0]);nm.setAttribute('aria-live','polite');
-   st.append(ds,nm,rab(setEq(c),'v2cr'));
-   var g=el('div','v2cg');ps.forEach(function(p,i){var o=S.owns(p),b=el('button',pick===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pick===p));b.append(rab(setEq(c,p),'v2cm'),el('b',null,p.name),el('span',null,o?(S.eq()[p.slot]===p.id?'입는 중':'가지고 있어'):p.price+'당근'));b.onclick=function(){pick=pick===p?null:p;draw('[data-p="'+i+'"]')};g.append(b)});
-   var all=S.ownsSet(c),own=pick?S.owns(pick):all,on=pick?S.eq()[pick.slot]===pick.id:ps.every(function(p){return S.eq()[p.slot]===p.id}),pr=pick?pick.price:S.payPrice(c),b=el('button','v2cb');b.type='button';
-   var label=pick?pick.name:'세트',short=!own&&wal<pr;
-   b.textContent=own?(on?label+' 벗기':label+' 입기'):short?(pr-wal)+'당근 더 모으면 살 수 있어':(pick?label+' 사기 ':'세트로 사기 ')+pr+'당근';b.disabled=short;
-   b.onclick=function(){if(own)pick?S.wearPart(pick,!on):S.wearSet(c,!on);else pick?S.buyPart(pick):S.buySet(c);soon();draw('.v2cb')};
-   box.append(h,st,g,el('p','v2ct',own?'색은 언제든 바꿔 입을 수 있어':pick?'한 번 더 누르면 세트로 돌아가':'한 번 사면 다섯 색 다 입을 수 있어'),b);
-   if(focus){var f=box.querySelector(focus);if(f)f.focus({preventScroll:true})}
-  }
-  draw();document.body.append(box);document.body.style.overflow='hidden';box.querySelector('.v2cx').focus();
-  addEventListener('hashchange',close);document.addEventListener('keydown',esc);
+ /* 펑! 색만 바꿀 때는 작은 구름(mini) */
+ function poof(mini){
+  var h=$('#pBunny'),v=h&&h.querySelector('.rv');if(!v||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var P=[[0,-30,24],[23,-20,22],[31,4,23],[21,27,22],[-4,33,22],[-27,22,22],[-32,-3,23],[-22,-24,22],[0,2,32]],g=function(k,f){return P.map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(c[2]/1.35+k)+'" fill="'+f+'"/>'}).join('')};
+  var b=el('span','toki-poof'),C=['#C4F075','#F7A9B3','#FF7A2F','#F4E04D'];b.setAttribute('aria-hidden','true');if(mini)b.style.setProperty('--u','min(.62cqh,2.1px)');
+  b.innerHTML='<svg viewBox="-60 -60 120 120">'+g(1.6,'#111827')+g(0,'#FFFDF6')+'</svg>';
+  for(var i=0;i<14;i++){var e=el('i',i%2?'st':'');e.style.cssText='--a:'+(i*360/14-90+(i%3)*6)+'deg;--d:'+(i%2?64:58)+';--s:'+(i%2?19:[15,10,12][i%3])+';--c:'+C[(i>>1)%4];b.append(e)}
+  v.classList.add('toki-popped');v.append(b);setTimeout(function(){b.remove();v.classList.remove('toki-popped')},720);
+ }
+ function cosCard(c){
+  var S=window.TGV2.shop,all=S.ownsSet(c),on=!!sel&&sel.c===c,b=el('button','icard v2cc'+(on?' on':''));b.type='button';b.dataset.cos=c.id;
+  var ds=el('span','v2dots');c.colors.forEach(function(k){var i=el('i');i.style.background=COL[k][1];ds.append(i)});
+  b.append(rab(setEq(S.parts(c)),'v2ccr'),el('b',null,c.name),ds,el('span','v2ccp',S.parts(c).every(function(p){return has(S.eq(),p)})?'입는 중':all?'가지고 있어':S.payPrice(c)+'당근'));
+  b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',c.name+' 입어 보기');
+  b.onclick=function(){pickCos(c);focusTo('[data-cos="'+c.id+'"]');var v=$('#vShop .prev'),t=v.getBoundingClientRect().top;if(t<0||t>innerHeight*.4)window.scrollTo({top:Math.max(0,scrollY+t-12),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+  return b;
+ }
+ function focusTo(q){var e=$('#vShop '+q);if(e)e.focus({preventScroll:true})}
+ /* renderShop이 부른다. 고른 옷이 있을 때 색, 단품, 사기 단추를 그린다 */
+ function shopInfo(info){
+  var S=window.TGV2.shop,T=S.trying(),E=S.eq(),old=$('#vShop .v2cd');if(old)old.remove();
+  var alive=function(c){return S.parts(c).some(function(p){return has(T,p)||has(E,p)})};
+  if(sel&&!alive(sel.c))sel=null;
+  if(!sel){var w=S.list().filter(function(c){return c.v2&&S.parts(c).some(function(p){return p.kind==='outfit'&&has(E,p)})})[0];if(w)sel={c:w,p:null}}
+  if(!sel)return;
+  var c=sel.c,pk=sel.p,ps=S.parts(c),now=S.col(c),wal=S.wallet();
+  var ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label',c.name+' 색 고르기');
+  c.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(c,k);poof(true);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
+  $('#pBunny').before(ds);
+  info.textContent='';
+  var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
+   var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));
+   b.append(el('b',null,p?p.name:'세트'),el('span',null,o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'가지고 있어'):(p?p.price:S.payPrice(c))+'당근'));
+   b.onclick=function(){pickCos(c,p);focusTo('[data-p="'+i+'"]')};g.append(b)});
+  var tgt=pk?[pk]:ps,own=tgt.every(S.owns),on=tgt.every(function(p){return has(E,p)}),pr=pk?pk.price:S.payPrice(c),short=!own&&wal<pr,row=el('div','v2cw');
+  var b=el('button','v2cb'+(own&&on?' gh':''));b.type='button';
+  b.textContent=own?(on?'벗기':'입기'):short?(pr-wal)+'당근 더 모으면 살 수 있어':(pk?pk.name+' 사기 ':'세트로 사기 ')+pr+'당근';b.disabled=short;
+  b.onclick=function(){if(own)pk?S.wearPart(pk,!on):S.wearSet(c,!on);else pk?S.buyPart(pk):S.buySet(c);if(!on)poof();soon();focusTo('.v2cb')};
+  if(Object.keys(T).length){var r=el('button','v2cb gh','원래대로');r.type='button';r.onclick=function(){sel=null;S.tryOn({});soon()};row.append(r)}
+  row.append(b);info.append(g,row);
  }
 
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */
@@ -337,5 +363,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.cosCard=cosCard;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2_INIT()}
 })();

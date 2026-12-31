@@ -1,0 +1,42 @@
+/* 토키 움직임 (v278-r10): 샵의 큰 토키가 눈을 깜빡이고 좌우를 슬쩍 본다. 옷을 입히면 "펑" 하고 구름이 터진다.
+   - 눈 그림은 홈 토키와 같은 레이어(assets/rabbit/talky-a-base·ring·pupil, 자리는 talky-anim.css)를 쓴다
+   - .toki-fit: 1024 정사각 그림을 옷 틀(몸 436x854)에 맞춘다. 몸은 정사각의 x300 y85에 있다 */
+.rv-in .eva-pair.tky-pair.toki-fit{height:119.906%;bottom:-9.953%;left:48.63%;font-size:1.19906em}
+.rv .eva-pair.tky-pair.toki-fit .tky-breathe{animation:none}
+
+/* 한 바퀴 7초: 깜빡 → 왼쪽 보기 → 깜빡하며 오른쪽 → 가운데 → 두 번 깜빡. 눈동자는 빠르게 옮기고 잠깐 머문다 */
+@keyframes toki-look{
+  0%,14%{transform:translate(0,0);animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+  17%,33%{transform:translate(-15%,1%);animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+  38%,56%{transform:translate(16%,1%);animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+  61%,100%{transform:translate(0,0)}
+}
+@keyframes toki-blink{
+  0%,9%{height:45.9%;border-radius:0;animation-timing-function:ease-in}
+  11%,12%{height:97%;border-radius:0 0 50% 50%/0 0 .0105em .0105em;animation-timing-function:ease-out}
+  15%,33.5%{height:45.9%;border-radius:0;animation-timing-function:ease-in}
+  35.5%,36.5%{height:97%;border-radius:0 0 50% 50%/0 0 .0105em .0105em;animation-timing-function:ease-out}
+  39.5%,78%{height:45.9%;border-radius:0;animation-timing-function:ease-in}
+  80%,81%{height:97%;border-radius:0 0 50% 50%/0 0 .0105em .0105em;animation-timing-function:ease-out}
+  83.5%,84.5%{height:45.9%;border-radius:0;animation-timing-function:ease-in}
+  86.5%,87.5%{height:97%;border-radius:0 0 50% 50%/0 0 .0105em .0105em;animation-timing-function:ease-out}
+  91%,100%{height:45.9%;border-radius:0}
+}
+.rv .eva-pair.tky-pair.toki-fit .tky-pupil{animation:toki-look 7s infinite}
+.rv .eva-pair.tky-pair.toki-fit .tky-lid{animation:toki-blink 7s infinite}
+.rv .eva-pair.tky-pair.toki-fit .tky-lidslot{animation:none}
+
+/* 펑: 구름이 토키를 덮었다가 흩어지고, 새 옷을 입은 토키가 통 튀어나온다 (0.65초) */
+.toki-poof{position:absolute;left:50%;top:56%;width:0;height:0;z-index:6;pointer-events:none;--u:min(1cqh,3.4px)}
+.toki-poof svg{position:absolute;width:calc(var(--u)*92);height:calc(var(--u)*92);left:calc(var(--u)*-46);top:calc(var(--u)*-46);animation:toki-cloud .42s ease-out both}
+.toki-poof i{position:absolute;left:0;top:0;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)/-2);box-sizing:border-box;border-radius:50%;background:#FFFDF6;border:2.5px solid #111827;animation:toki-puff .62s cubic-bezier(.15,.75,.3,1) both}
+.toki-poof i.st{border:0;border-radius:0;background:var(--c);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)}
+@keyframes toki-cloud{0%{transform:scale(.35) rotate(-12deg);opacity:1}38%{transform:scale(1.04)}62%{transform:scale(1.1) rotate(3deg);opacity:1}100%{transform:scale(1.22) rotate(6deg);opacity:0}}
+@keyframes toki-puff{0%,18%{transform:rotate(var(--a)) translateX(calc(var(--u)*20)) scale(.5);opacity:0}26%{opacity:1}62%{transform:rotate(var(--a)) translateX(calc(var(--u)*var(--d))) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateX(calc(var(--u)*(var(--d) + 6))) scale(.1);opacity:1}}
+@keyframes toki-pop{0%,28%{transform:scale(.94,.9)}48%{transform:scale(1.07,1.06) translateY(-2%)}70%{transform:scale(.98,.985)}100%{transform:none}}
+.rv.toki-popped .rv-in{animation:toki-pop .65s ease-out}
+
+@media (prefers-reduced-motion:reduce){
+  .rv .eva-pair.tky-pair.toki-fit .tky-pupil,.rv .eva-pair.tky-pair.toki-fit .tky-lid,.rv.toki-popped .rv-in{animation:none!important}
+  .toki-poof{display:none}
+}

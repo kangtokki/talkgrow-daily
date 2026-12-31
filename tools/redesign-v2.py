@@ -85,6 +85,8 @@ def one(a, b):
     s = s.replace(a, b, 1)
 one(" // v248 (Q-066): 그림 준비 중인 꾸미기 아이템", " if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n // v248 (Q-066): 그림 준비 중인 꾸미기 아이템")
 # 새 토키 옷(costumes.js의 v2): 토키 위에 같은 틀의 그림을 겹친다
+# 불꽃 아이콘: 빨강 → 주황 → 노랑 세 겹
+s = re.sub(r'<symbol id="tgi-flame".*?</symbol>', '<symbol id="tgi-flame" viewBox="0 0 24 24"><path d="M13 .8c.7 4 7.200 6.600 7.200 13.200A8.200 8.200 0 0 1 12 22.800a8.200 8.200 0 0 1-8.200-8.300c0-3.300 1.700-5.500 3.300-7.200.3 1.700.9 2.700 1.900 3.300C8.800 7 10 3.300 13 .8z" fill="#F2371F"/><path d="M12.700 7c.6 3 4.700 4.500 4.700 8.900a5.400 5.400 0 0 1-10.800.1c0-2.200 1.100-3.500 2.100-4.600.3 1.200.9 1.800 1.700 2.200-.1-2.500.7-4.800 2.300-6.600z" fill="#FF8A1F"/><path d="M12.300 13.200c.8 1.500 2.500 2.300 2.500 4.500a2.800 2.800 0 0 1-5.600 0c0-1.300.7-2 1.300-2.700.3.600.6.900 1.100 1 0-1 .2-2 .7-2.800z" fill="#FFE34D"/></symbol>', s, flags=re.S)
 one("const partOf=id=>id&&PARTS.find(p=>p.id===id);", "const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};\nPARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.set)}.webp`})});\nconst V2FRAME={x:50,y:50.35,size:105.386};\nconst partOf=id=>id&&PARTS.find(p=>p.id===id);")
 one("const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;", "const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready&&!op.set.v2?op:null;")
 one("if(!cos){const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{img:pp.file,", "if(!cos){if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,")
@@ -92,6 +94,10 @@ one("if(h)wear+=im(A.hat,h);if(hd)wear+=im(A.hand,hd)}", "if(h)wear+=im(h.v2?V2F
 one("(RABBIT_EARS[ears]||(plain?'assets/v2/full1.webp':RABBIT_IMG))", "(RABBIT_EARS[ears]||(plain||wear.includes('v2p')?'assets/v2/full1.webp':RABBIT_IMG))")
 one("const filter=cos||body?'':S.gold?GOLD:", "const filter=cos||body?'':S.gold&&!(op&&op.set.v2)?GOLD:")
 one("const nm=x=>x.set?`", "const nm=x=>x.set&&x.set.v2?x.name:x.set?`")
+one(" const locked=lv<SHOP_LV&&!ownedOnly;", " if(window.TGV2&&window.TGV2.shopInfo)window.TGV2.shopInfo(info);\n const locked=lv<SHOP_LV&&!ownedOnly;")
+one("ears=null,eva=false,plain=false}={}){", "ears=null,eva=false,plain=false,eyes=false}={}){")
+one("</span></span>`:`<img src=\"${cos?cos.file", "</span></span>`:eyes&&!cos&&!body&&!ears?`<span class=\"eva-pair tky-pair toki-fit\"${filter?` style=\"filter:${filter}\"`:''}><span class=\"tky-breathe\"><img class=\"tky-base\" src=\"assets/rabbit/talky-a-base.webp\" alt=\"\">${tkyEye('l')}${tkyEye('r')}<img class=\"tky-ring\" src=\"assets/rabbit/talky-a-ring.webp\" alt=\"\"></span></span>`:`<img src=\"${cos?cos.file")
+one("rabbitView({level:si,outfit:eq,badge:true,still:false,scene:false,plain:true})", "rabbitView({level:si,outfit:eq,badge:true,still:false,scene:false,plain:true,eyes:true})")
 one("packs:[],hints:0,rerolls:0},st.shop);", "packs:[],hints:0,rerolls:0,colors:{}},st.shop);")
 one("function setCard(c,wallet){\n", "function setCard(c,wallet){\n if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);\n")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
@@ -110,7 +116,7 @@ if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
     j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
     hook = r'''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true})}};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -118,7 +124,7 @@ if(window.TGV2_INIT)window.TGV2_INIT();
     s = s[:k] + hook + s[k:]
     if 'src="redesign.js"' not in s:
         i = s.rindex('<link rel="stylesheet" href="redesign.css">')
-        s = s[:i] + '<script src="redesign.js"></script>\n' + s[i:]
+        s = s[:i] + '<link rel="stylesheet" href="toki-live.css">\n<script src="redesign.js"></script>\n' + s[i:]
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
