@@ -13,9 +13,6 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/v2/toki1.webp">
-<link rel="preload" as="image" href="assets/v2/toki2.webp">
-<link rel="preload" as="image" href="assets/v2/toki3.webp">
-<link rel="preload" as="image" href="assets/v2/toki4.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Black+Han+Sans&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
@@ -755,7 +752,6 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="gexclip">
      <!-- v235: 배경·슬롯·식물을 격리 레이어(.gexstage) 하나에 가둔다 — 식물 z-index가 아무리 커도 팝오버(z-index 900) 위로 올라오지 못한다 -->
      <div class="gexstage">
-      <img class="gexbg" src="assets/garden/plot-empty.webp" alt="" aria-hidden="true" draggable="false">
       <div class="gexslots" id="gexSlots"></div>
       <div class="gexplants" id="gexPlants" aria-hidden="true"></div>
      </div>
@@ -1037,50 +1033,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="mid">
   <div>
    <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>
-    <span class="trackbun" id="trackBun" aria-hidden="true"><svg id="bunny-rig" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-     <defs>
-      <linearGradient id="rigFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#F0E1C7"/></linearGradient>
-      <linearGradient id="rigEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD6CF"/><stop offset="1" stop-color="#EEB0A8"/></linearGradient>
-      <clipPath id="rigShorts"><path d="M40 92 Q60 86 80 92 L83 108 Q72 116 60 112 Q48 116 37 108 Z"/></clipPath>
-     </defs>
-     <ellipse cx="60" cy="143" rx="27" ry="4" fill="#0B1120" opacity=".16"/>
-     <g id="leg-left"><path d="M46 104 L58 104 L58 127 C58 136 52 141 44 140 C37 139 33 132 35 125 C37 118 41 110 46 104 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
-     <g id="leg-right"><path d="M74 104 L62 104 L62 127 C62 136 68 141 76 140 C83 139 87 132 85 125 C83 118 79 110 74 104 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
-     <g id="torso">
-      <ellipse cx="60" cy="100" rx="21" ry="20" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/>
-      <g id="carrot-panties">
-       <path d="M40 92 Q60 86 80 92 L83 108 Q72 116 60 112 Q48 116 37 108 Z" fill="#FFFDF8" stroke="#EFE6D2" stroke-width="1"/>
-       <g clip-path="url(#rigShorts)">
-        <path d="M36 99 Q60 93 84 99" stroke="#6A9BE8" stroke-width="2.6" fill="none"/>
-        <path d="M36 105 Q60 99.5 84 105" stroke="#8FB6F0" stroke-width="2.2" fill="none"/>
-        <path d="M36 111 Q60 106 84 111" stroke="#6A9BE8" stroke-width="2.6" fill="none"/>
-        <path d="M40 92 Q60 86 80 92 L80.8 96.2 Q60 90.2 39.2 96.2 Z" fill="#3F78DA"/>
-        <path d="M37 108 Q44 113 54 112.6 L54 117 L34 117 Z" fill="#3F78DA" opacity=".9"/>
-        <path d="M83 108 Q76 113 66 112.6 L66 117 L86 117 Z" fill="#3F78DA" opacity=".9"/>
-       </g>
-       <path d="M58.4 100.8 L61.6 100.8 L60.7 107.6 L59.3 107.6 Z" fill="#FF7A33"/>
-       <path d="M60 100.6 q-2 -2.8 -3.4 -1.4 M60 100.6 q2 -2.8 3.4 -1.4" stroke="#4DB36A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      </g>
-      <g id="arm-left"><path d="M44 86 C36 88 30 97 29 104 C28.5 108.5 32.5 110.5 35.5 108 C40 104.5 45 96.5 47 89 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
-      <g id="arm-right"><path d="M76 86 C84 88 90 97 91 104 C91.5 108.5 87.5 110.5 84.5 108 C80 104.5 75 96.5 73 89 Z" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/></g>
-      <g id="head">
-       <g id="ear-left"><ellipse cx="36" cy="20" rx="9.5" ry="21" transform="rotate(-14 36 20)" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/><ellipse cx="36" cy="22" rx="4.6" ry="14" transform="rotate(-14 36 22)" fill="url(#rigEar)"/></g>
-       <g id="ear-right"><ellipse cx="84" cy="20" rx="9.5" ry="21" transform="rotate(15 84 20)" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/><ellipse cx="84" cy="22" rx="4.6" ry="14" transform="rotate(15 84 22)" fill="url(#rigEar)"/></g>
-       <ellipse cx="60" cy="57" rx="35" ry="30" fill="url(#rigFur)" stroke="#E9DBC3" stroke-width="1"/>
-       <path d="M27 66 Q60 92 93 66 Q88 84 60 87 Q32 84 27 66 Z" fill="#E7D6B8" opacity=".4"/>
-       <ellipse cx="36" cy="68" rx="6.5" ry="3.8" fill="#FFB3A4" opacity=".5"/>
-       <ellipse cx="84" cy="68" rx="6.5" ry="3.8" fill="#FFB3A4" opacity=".5"/>
-       <g id="eyes">
-        <ellipse cx="45" cy="57.5" rx="4.4" ry="5.6" fill="#3A2A20"/>
-        <ellipse cx="75" cy="57.5" rx="4.4" ry="5.6" fill="#3A2A20"/>
-        <circle cx="46.6" cy="55.4" r="1.5" fill="#fff"/>
-        <circle cx="76.6" cy="55.4" r="1.5" fill="#fff"/>
-       </g>
-       <path d="M55.6 67 Q60 65.8 64.4 67 Q63.2 71.2 60 71.8 Q56.8 71.2 55.6 67 Z" fill="#F2A49C"/>
-       <path d="M60 71.8 v3.4 M60 75.2 q-4.4 3.6 -7.8 1.2 M60 75.2 q4.4 3.6 7.8 1.2" fill="none" stroke="#8A6A52" stroke-width="1.5" stroke-linecap="round"/>
-      </g>
-     </g>
-    </svg></span>
+    <span class="trackbun" id="trackBun" aria-hidden="true"></span>
     <div class="num"><div class="mini" id="miniBunny"></div><b id="clock">0:10</b><span id="clockSub"></span></div></div>
    <div class="meter" id="meter" hidden></div>
   </div>
@@ -1728,7 +1681,7 @@ body{padding-bottom:80px}
  <div class="srpw" id="srPlayerBox"></div>
 </dialog>
 <dialog class="vdlg" id="rerollDlg" aria-labelledby="rerollT" tabindex="-1">
- <div class="rrbun"><img src="assets/rabbit/eva-giggle.webp" alt="" aria-hidden="true" draggable="false"></div>
+ <div class="rrbun"><img src="assets/v2/full4.webp" alt="" aria-hidden="true" draggable="false"></div>
  <div class="vdh"><b id="rerollT">정말 질문 바꿀래?</b></div>
  <p class="rrbody" id="rerollBody"></p>
  <div class="rvbtns"><button class="btn ghost" id="rerollCancel" type="button">취소</button><button class="btn pri" id="rerollGo" type="button"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-dice"/></svg> 운명에 맡기기</button></div>
@@ -1848,7 +1801,7 @@ body{padding-bottom:80px}
    <div class="onb-bun"><img src="assets/v2/toki4.webp" alt="" aria-hidden="true" draggable="false"></div>
   </div>
   <div class="onb-sheet">
-   <div class="onb-meta"><span class="onb-pill">MY Story</span><p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p></div>
+   <div class="onb-meta"><span class="onb-pill">MY Story</span><p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p></div>
    <button class="onb-cta" id="onbStart" type="button">바로 1분 말하기</button>
    <button class="onb-secondary" id="onbLogin" type="button">이미 계정이 있어</button>
   </div>
@@ -1998,7 +1951,6 @@ h1,h2,h3,h4,b,strong{letter-spacing:-.02em}
 /* ---------- 홈: 브랜드 바 + 프로필 헤더 + 흰 시트 (2026-12-17 은진님 오리지널 블루·옐로우) ---------- */
 .prof{display:grid;gap:8px;margin:0 -18px;padding:calc(env(safe-area-inset-top) + 10px) 18px 30px;background:var(--bg);color:var(--ink);border-radius:0}
 :root[data-theme=night] .prof{background:#F3EFFF}
-/* 로고: logo-full에서 tagline을 덜어낸 락업을 크림 위에 multiply로 얹어 흰 배경을 없앤다 */
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin:0 -2px}
 .brand{display:inline-flex;align-items:center;line-height:0;border-radius:10px}
 .brand img{display:block;height:46px;width:auto;mix-blend-mode:multiply}
@@ -3108,7 +3060,7 @@ button.pressure:active{transform:translateY(1px)}
 /* ---------- v125: 타이머 링 트랙을 따라 달리는 팬티 토끼 (4프레임 스프라이트) ---------- */
 #session .ring .trackbun{position:absolute;left:50%;top:50%;width:40px;height:50px;overflow:hidden;pointer-events:none;opacity:0;z-index:3;transition:transform .11s linear,opacity .18s;will-change:transform}
 #session.thinking .ring .trackbun,#session.recording .ring .trackbun{opacity:1}
-#session .ring .trackbun i{display:block;width:400%;height:100%;background:url(assets/rabbit/run-sheet.webp) 0 0/100% 100% no-repeat;animation:tgRun .52s steps(4) infinite;will-change:transform}
+#session .ring .trackbun i{display:block;width:400%;height:100%;background:none 0 0/100% 100% no-repeat;animation:tgRun .52s steps(4) infinite;will-change:transform}
 #session.thinking .ring .trackbun i{animation-duration:.88s}
 #session.recording .ring .trackbun i{animation-duration:.52s}
 @keyframes tgRun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
@@ -3373,7 +3325,7 @@ STAGES.forEach((x,i)=>{const t=i/(STAGES.length-1);x.sc=.62+.38*t;x.ear=.62+.42*
 const stageOf=c=>{let i=0;STAGES.forEach((s,j)=>{if(c>=s.at)i=j});return i};
 const starsOf=xp=>xp>=250?Math.floor((xp-250)/100):0;
 
-// 토끼 그림 rabbitView (수정 요청 03 1장): 종이공예 흰 토끼 이미지 assets/rabbit/base.webp, 코스튬은 cos-*.webp
+// 토끼 그림 rabbitView (수정 요청 03 1장): 토키 이미지 assets/v2/full1.webp, 코스튬은 cos-*.webp
 // - 레벨이 오르면 Lv.1 80% → Lv.10 100%로 커진다. Lv.10은 금빛 (기본 토끼는 filter, 코스튬은 금빛 그림자)
 // - 얼굴이 바뀌지 않으니 상황은 머리 옆 말풍선 이모지로 (MOOD)
 // - 이모지 아이템은 ANCHORS 자리에 붙는다. 캐릭터 이미지를 바꾸면 ANCHORS만 새 그림에 맞춘다
@@ -3385,7 +3337,7 @@ const GOLD='sepia(.6) saturate(2.2) hue-rotate(-12deg) brightness(1.05)';
 const MOOD={carrot:TGI('carrot'),levelup:TGI('sparkle'),sleepy:TGI('zzz'),sad:TGI('drop')}; // v121: 녹음 중 🎧 헤드폰 아이콘 제거
 const RABBIT_IMG='assets/rabbit/talky-a.webp'; // v273 (은진님 #23461): 기본 토키 A(당근팬티) — 배경 투명으로 딴 IMG_1409
 // v157: 귀 상태별 기본 토끼 (IMG_0832 3단) — 기본=한쪽 접힌 귀(base.webp) · 귀 편=base-open.webp(생각 중) · 귀 쫑긋=base-listen.webp(듣는 중)
-const RABBIT_EARS={open:'assets/rabbit/base-open.webp',listen:'assets/rabbit/base-listen.webp'};
+const RABBIT_EARS={open:'assets/v2/full1.webp',listen:'assets/v2/full1.webp'};
 // 아이템이 붙는 자리: 토끼 이미지 상자 기준 % (x 왼쪽에서, y 위에서). size는 이미지 높이 대비 %
 // gloves는 왼손(x,y)과 오른손(x2,y2), seat는 발밑 타원, bg는 배경 이모지 자리
 const ANCHORS={
@@ -3398,7 +3350,7 @@ const ANCHORS={
  seat:{x:50,y:98},
 };
 const itemOf=id=>id&&(window.ITEMS||[]).find(x=>x.id===id);
-// 몸에 입는 아이템은 종이공예 그림(img: assets/rabbit/parts/item-<id>.webp)이 있을 때만 토끼에 입힌다. 이모지는 몸 밖(펫·방석·배경)에만 (수정 요청 04 6장)
+// 몸에 입는 아이템은 그림(img: assets/rabbit/parts/item-<id>.webp)이 있을 때만 토끼에 입힌다. 이모지는 몸 밖(펫·방석·배경)에만 (수정 요청 04 6장)
 const WEAR_SLOTS=['hat','glasses','neck','gloves','hand'];
 const wearReady=it=>!!it&&(!WEAR_SLOTS.includes(it.slot)||!!it.img);
 const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
@@ -3435,7 +3387,7 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
  const evaOk=eva&&!cos&&!body&&!ears&&!wear&&!bg&&!seat&&!pet;
  // v273 (은진님 #23461): 기본 토키 A — talky-anim.css 로 눈 깜빡임·눈 굴림·숨쉬기·탭 반응. 레이어: 몸(base) + 흰자·동공·윗눈꺼풀(눈 클립 2개) + 고정 눈 테두리(ring)
  const tkyEye=k=>`<span class="tky-eye tky-eye-${k}"><span class="tky-clip"><span class="tky-sclera"></span><span class="tky-pupil"><img src="assets/rabbit/talky-a-pupil-${k}.webp" alt="" decoding="async"></span><span class="tky-lidslot"><span class="tky-lid"></span></span></span></span>`;
- const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain?'assets/rabbit/base.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
+ const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain?'assets/v2/full1.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
  return `<div class="rv${still?' still':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
   `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in">${evaImg}${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+`</div>`;
@@ -3927,7 +3879,7 @@ function openShop(t){t=t==='deco'?'costume':t;if(t)shopTab=t;go('shop')}
 function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;logCarrot(-n,label);saveSt();toast(`${label} · 당근 -${n}`);renderChips();return true}
 function wear(it,on){if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
 function buyItem(it){if(owns(it)||!spend(it.price,'아이템 구매 · '+it.name))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
-function tryItem(it){if(!wearReady(it)){toast('새 종이공예 그림을 준비 중이야');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
+function tryItem(it){if(!wearReady(it)){toast('새 그림을 준비 중이야');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
 // 아이템 상태: [버튼 글자, 누르면 할 일, 카드 상태, 버튼 아래 한 줄 캡션]
 function itemAct(it,lv,wallet){
  if(!wearReady(it))return[owns(it)?'곧 새 그림':'준비 중',null,'soon'];
@@ -4047,8 +3999,14 @@ function costumeSection(lv,wallet){
  const sec=mk('section','cossec');sec.append(mk('h3','shoph','코스튬'));
  const vis=c=>(c.limited?true:forSale(c)||ownsSet(c))&&(!ownedOnly||ownsSet(c)),ord=c=>c.limited&&!ownsSet(c)?1:0;
  const grid=list=>{const g=mk('div','igrid cosg');list.sort((a,b)=>ord(a)-ord(b)).forEach(c=>g.append(setCard(c,wallet)));return g};
- const main=COSTUMES().filter(c=>!c.group&&vis(c)),sport=COSTUMES().filter(c=>c.group==='sport'&&vis(c));
- if(!main.length&&!sport.length)sec.append(mk('div','card empty',ownedOnly?'아직 가진 코스튬이 없어':'지금 입을 수 있는 코스튬이 없어'));
+ const main=COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c)),sport=COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c));
+ if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
+ else if(!main.length&&!sport.length)sec.append(mk('div','card empty',ownedOnly?'아직 가진 코스튬이 없어':'지금 입을 수 있는 코스튬이 없어'));
  if(main.length)sec.append(grid(main));
  if(sport.length){sec.append(mk('h4','shoph2','스포츠'),grid(sport))}
  // v248 (Q-066): 그림 준비 중인 꾸미기 아이템 14개는 목록에서 빼고 맨 끝에 한 줄로
@@ -5554,7 +5512,7 @@ const TITLE_LIST=Object.entries(MILE_LONG).filter(([,g])=>g.title).map(([r,g])=>
 function collection(){
  const how=x=>x.limited?`${x.limited}`:x.month?`${x.month}월 한정`:x.lv?'무료 보상':x.price?`샵 당근 ${x.price}`:'기본';
  const g=[
-  {k:'cos',name:'코스튬',list:COSTUMES().map(c=>({name:c.name,img:c.file,have:ownsSet(c),how:c.limited?`${c.limited}`:c.month?`${c.month}월 한정 세트`:`세트 당근 ${c.price}`}))},
+  {k:'cos',name:'코스튬',list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>({name:c.name,img:c.file,have:ownsSet(c),how:c.limited?`${c.limited}`:c.month?`${c.month}월 한정 세트`:`세트 당근 ${c.price}`}))},
   {k:'bg',name:'배경',list:ITEMS().filter(i=>i.slot==='bg').map(i=>({name:i.name,emo:i.emoji,have:owns(i),how:how(i)}))},
   {k:'pet',name:'펫',list:ITEMS().filter(i=>i.slot==='pet').map(i=>({name:i.name,emo:i.emoji,have:owns(i),how:how(i)}))},
   {k:'title',name:'칭호',list:TITLE_LIST.map(t=>({name:t.name,emo:'medal',have:st.titles.includes(t.name),how:t.how}))}];
@@ -6425,6 +6383,8 @@ async function getMic(){clearTimeout(micT);
  mic.getAudioTracks().forEach(t=>t.addEventListener('ended',showMic));showMic();return mic}
 function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}showMic()}
 addEventListener('pagehide',releaseMic);
+// v277 (Q-125): 녹음 중·`내 말 확인`(저장 전 cur._pending)에서 새로고침·탭 닫기를 누르면 브라우저 확인 창 — 아직 기기에 저장 안 된 녹음·고친 받아쓰기를 잃지 않게 (iOS Safari는 무시할 수 있음)
+addEventListener('beforeunload',e=>{if(phase==='rec'||phase==='pause'||phase==='saving'||(cur&&cur._pending)){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{clearTimeout(micT);if(document.hidden&&phase==='idle')micT=setTimeout(releaseMic,60*1000)});
 $('#micOn').onclick=()=>{if(phase!=='idle')return;releaseMic();toast('마이크를 껐어. 다음 녹음 때 다시 켤게')};
 // 첫 녹음 전 브라우저별 안내 (한 번만, st.micGuideSeen). 이미 허용된 브라우저면 띄우지 않는다
@@ -10050,7 +10010,7 @@ function pickPhrases(s,text){
 // 밭이 12/12 꽉 차도 흐름을 막지 않는다 — 씨앗 주머니(status:'queued', slot:null, 무료 5 / PRO 15)에 FIFO로 대기시키고, 빈 칸이 생기면 가장 오래된 씨앗 1개를 자동 파종(promotedExpression).
 // 서버: TGAPI.expr (docs/expressions-api.md) · 서버가 꺼져 있으면 같은 모양의 로컬 fallback(st.garden)으로 돈다.
 const MAX_GARDEN_SLOTS=12,GEX_HARVEST_CAP=3,POUCH_CAP_FREE=5,POUCH_CAP_PRO=15;
-const GEX_PART={saved:'assets/garden/part-sprout.webp',practiced:'assets/garden/part-growing.webp',used:'assets/garden/part-carrot.webp'};
+const GEX_PART={saved:'assets/v2/plant-sprout.svg',practiced:'assets/v2/plant-growing.svg',used:'assets/v2/plant-carrot.svg'};
 const GEX_ST={saved:{l:'새싹',d:'아직 안 써먹었어!'},practiced:{l:'성장',d:'입에 붙는 중!'},used:{l:'수확 가능',d:'다 자랐어! 얼른 수확해 🥕'},queued:{l:'씨앗 주머니',d:'빈 칸이 생기면 자동으로 심어'}};
 const GEX_SRC={topic:"Today's Topic",free:'자유 주제',seereal:'시리얼로그'};
 // 3×4 아이소메트릭 칸 중심(%) — 뒤(위) → 앞(아래) 순서 = DOM 쌓임 순서
@@ -10368,7 +10328,7 @@ function renderExprGarden(){
 }
 // v255 (Q-024): 당근밭 4코너 투명 CSS 토키 — 배경 밭은 원본 그대로 두고, 완벽 누끼 투명 WebP를 밭 모서리 4곳 중 한 곳에 순환 배치
 // 뒷쪽(왼쪽 뒤·오른쪽 뒤) 42px · 앞쪽(왼쪽 앞·오른쪽 앞) 52px — CSS px 고정(원근법) · pointer-events:none
-const GEX_CORNER_POSES=['assets/garden/corner-talky-carrot.webp','assets/garden/corner-talky-cheer.webp','assets/garden/corner-talky-trophy.webp'];
+const GEX_CORNER_POSES=['assets/v2/full4.webp','assets/v2/full4.webp','assets/v2/full1.webp'];
 const GEX_CORNER_DEFS=[{id:'bl',name:'왼쪽 뒤',w:42},{id:'br',name:'오른쪽 뒤',w:42},{id:'fl',name:'왼쪽 앞',w:52},{id:'fr',name:'오른쪽 앞',w:52}];
 let gexCornerForce=null; // null=진입 순환 · 'all'=4곳 모두 · 0..3=그 코너만 강제(검증용)
 function gexCornerParam(){
@@ -15018,10 +14978,16 @@ const SV={'x':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  up:'<svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg>',
  spk:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>'};
+// v276 (Q-124): 'I am sitting' ↔ 'I'm sitting' 처럼 아포스트로피 축약만 다른 표현인지 — 둘 다 맞는 영어라 빈칸 퀴즈 보기로 쓰면 안 된다
+const CONTR_EXPAND={"i'm":"i am","i've":"i have","i'll":"i will","i'd":"i would","you're":"you are","you've":"you have","you'll":"you will","you'd":"you would","we're":"we are","we've":"we have","we'll":"we will","we'd":"we would","they're":"they are","they've":"they have","they'll":"they will","they'd":"they would","he's":"he is","she's":"she is","it's":"it is","that's":"that is","there's":"there is","here's":"here is","what's":"what is","who's":"who is","where's":"where is","how's":"how is","let's":"let us","don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","can't":"cannot","couldn't":"could not","won't":"will not","wouldn't":"would not","shouldn't":"should not","mustn't":"must not","haven't":"have not","hasn't":"has not","hadn't":"had not","gonna":"going to","wanna":"want to","gotta":"got to","kinda":"kind of","sorta":"sort of"};
+function contrFlat(s){return String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean).join(' ')}
+function contrPlain(s){return contrFlat(s).split(' ').map(w=>CONTR_EXPAND[w]||w).join(' ').replace(/\bcan not\b/g,'cannot')}
+function contrSame(a,b){const r1=contrFlat(a),r2=contrFlat(b),x=contrPlain(a),y=contrPlain(b);return !!x&&x===y&&r1!==r2}
 function studioQuizItem(r){
  if(!r||!r.sent||!r.ans)return null;
  const ans=String(r.ans).replace(/\s+/g,' ').trim(),sent=String(r.sent).replace(/\s+/g,' ').trim();
  if(ans.length<2)return null;
+ if(r.alt&&contrSame(r.alt,ans))return null; // v276 (Q-124): 줄임말만 다른 보기는 둘 다 맞는 말이라 빈칸 퀴즈로 내지 않는다
  const at=sent.toLowerCase().replace(/[’‘]/g,"'").indexOf(ans.toLowerCase().replace(/[’‘]/g,"'"));
  if(at<0)return null;
  const ch=[ans];
@@ -15086,6 +15052,8 @@ function recentFixItems(days,max){
    for(const it of its){
     const ans=gexNorm(it.fix);if(!ans||ans.length<2)continue;
     const k=ans.toLowerCase();if(seen.has(k))continue;
+    // v276 (Q-124): I am↔I'm처럼 줄임말만 바뀐 교정(내 말과 코치가 아포스트로피 축약만 다름)은 둘 다 맞는 영어라 빈칸 퀴즈에서 빼고 문법 교정만 쓴다
+    if(contrSame(it.me,it.fix)){seen.add(k);continue}
     const al=k.replace(/[’‘]/g,"'");
     const sent=sents.find(x=>x.toLowerCase().replace(/[’‘]/g,"'").includes(al));
     if(!sent)continue;
@@ -15171,7 +15139,7 @@ function renderStudio(){
   body.append(chips);
   const note=mk('p','st-note');
   if(stu.checked){note.className='st-note '+(stu.pick===it.ans?'ok':'no');
-   note.textContent=stu.pick===it.ans?'정답이야! 이 문장 그대로 소리 내어 말해 봐':'정답은 ‘'+it.ans+'’야 · 한 번 더 보고 가자';}
+   note.textContent=stu.pick===it.ans?'정답이야! 이 문장 그대로 소리 내어 말해 봐':'정답: ‘'+it.ans+'’ · 한 번 더 보고 가자';}
   else note.textContent='정답을 골라 줘';
   body.append(note);
   /* 하단: 확인/다음 CTA + 문장 듣기 — 케이크처럼 손 닿는 아래쪽에 */
@@ -15762,7 +15730,7 @@ function cheerBuildDaily(scr){
  const sub=cheerSetI(mk('p','ch-sub ch-in',subTxt),3);
  head.append(kick,h,sub);
  // v258 (Q-091): 오늘 당근 +1이면 당근 1개 토키, +2면 양손에 당근 2개를 안은 토키
- const hero=(todayCarrot>=2)?cheerHero('assets/garden/corner-talky-carrot2.webp','당근 두 개를 안고 웃는 토키',502,974,{}):cheerHero('assets/garden/corner-talky-carrot.webp','당근을 안고 웃는 토키',252,484,{});
+ const hero=(todayCarrot>=2)?cheerHero('assets/v2/full4.webp','당근 두 개를 안고 웃는 토키',502,974,{}):cheerHero('assets/v2/full4.webp','당근을 안고 웃는 토키',252,484,{});
  const stats=mk('div','ch-stats ch-in');cheerSetI(stats,5);
  const s1=mk('div','st'),b1=mk('b','ch-tn','0');b1.dataset.count=String(day.words);s1.append(b1,mk('span','lb','오늘 말한 단어'));
  const s2=mk('div','st');s2.append(mk('b','ch-tn',fmt(day.secs)),mk('span','lb','말하기 시간'));
@@ -15816,7 +15784,7 @@ function cheerBuildStreak(scr,opts){
  const tr=mk('div','ch-track2'),fl=mk('span','ch-fill');fl.style.setProperty('--w',pct+'%');tr.append(fl);
  const cap=mk('div','cap',next?`${rem}일만 더 채우면 ${next}일 연속이야.`:'여기까지 온 것만으로 대단해. 계속 이어 가자.');
  mile.append(row,tr,cap);
- const hero=cheerHero('assets/garden/corner-talky-cheer.webp','두 손을 들고 환호하는 토키',246,439,{});
+ const hero=cheerHero('assets/v2/full4.webp','두 손을 들고 환호하는 토키',246,439,{});
  const cta=mk('div','ch-cta ch-in');cheerSetI(cta,8);
  const pri=mkH('button','ch-btn-primary','오늘 기록 보기'+CHEER_ARROW_SVG);pri.type='button';pri.id='cheerPrimary';pri.onclick=()=>cheerClose('today');
  const gh=mk('button','ch-btn-ghost','스토리로 자랑하기');gh.type='button';gh.id='cheerGhost';gh.onclick=()=>cheerStory();
@@ -16039,7 +16007,7 @@ if(window.tgDebug){
  tgDebug.cheerClose=()=>{cheerClose('close');return true};
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -16491,59 +16459,11 @@ if(window.TGV2_INIT)window.TGV2_INIT();
 /* 피드 보드도 같은 링·여백 */
 .chk .chkm{grid-template-rows:68px 18px 17px 15px}
 
-/* ---- v126: 관절 분리형 타이머 토끼 (#bunny-rig) ---- */
 #session .ring .trackbun{width:50px;height:60px;overflow:visible;transition:opacity .18s;will-change:transform}
 #session .ring .trackbun svg{width:100%;height:100%;display:block;overflow:visible}
-#bunny-rig g{transform-box:fill-box}
-#bunny-rig #head{transform-origin:50% 92%}
-#bunny-rig #ear-left{transform-origin:78% 100%}
-#bunny-rig #ear-right{transform-origin:22% 100%}
-#bunny-rig #eyes{transform-origin:50% 50%}
-#bunny-rig #torso{transform-origin:50% 96%}
-#bunny-rig #carrot-panties{transform-origin:50% 30%}
-#bunny-rig #arm-left{transform-origin:82% 8%}
-#bunny-rig #arm-right{transform-origin:18% 8%}
-#bunny-rig #leg-left{transform-origin:55% 4%}
-#bunny-rig #leg-right{transform-origin:45% 4%}
 /* 생각(Let's Think!): 고개 갸웃 + 귀 쫑긋 + 눈 깜빡 + 잔잔한 숨쉬기 */
-#session.thinking #bunny-rig #head{animation:rigHeadThink 2.6s cubic-bezier(.37,0,.63,1) infinite}
-#session.thinking #bunny-rig #ear-left{animation:rigEarL 2.1s ease-in-out infinite}
-#session.thinking #bunny-rig #ear-right{animation:rigEarR 2.5s ease-in-out infinite}
-#session.thinking #bunny-rig #eyes{animation:rigBlink 3.1s linear infinite}
-#session.thinking #bunny-rig #torso{animation:rigBreathe 2.4s ease-in-out infinite}
-#session.thinking #bunny-rig #arm-left{animation:rigArmThinkL 2.8s ease-in-out infinite}
-#session.thinking #bunny-rig #arm-right{animation:rigArmThinkR 2.8s ease-in-out infinite}
-#session.thinking #bunny-rig #leg-left{animation:rigLegTap 1.8s ease-in-out infinite}
 /* 말하기(Let's Start!): 링 트랙을 달리며 팔·다리 교차 + 귀 탄력 + 몸통 바운스 */
-#session.recording #bunny-rig #leg-left{animation:rigRunLegL .46s linear infinite}
-#session.recording #bunny-rig #leg-right{animation:rigRunLegR .46s linear infinite}
-#session.recording #bunny-rig #arm-left{animation:rigRunArmL .46s linear infinite}
-#session.recording #bunny-rig #arm-right{animation:rigRunArmR .46s linear infinite}
-#session.recording #bunny-rig #torso{animation:rigRunBob .23s ease-in-out infinite}
-#session.recording #bunny-rig #carrot-panties{animation:rigPanties .23s ease-in-out infinite}
-#session.recording #bunny-rig #head{animation:rigRunHead .46s ease-in-out infinite}
-#session.recording #bunny-rig #ear-left{animation:rigRunEarL .46s ease-in-out infinite}
-#session.recording #bunny-rig #ear-right{animation:rigRunEarR .46s ease-in-out infinite}
-#session.recording #bunny-rig #eyes{animation:rigBlink 3.4s linear infinite}
-@keyframes rigHeadThink{0%,100%{transform:rotate(-5deg) translateY(0)}30%{transform:rotate(4.5deg) translateY(-1px)}58%{transform:rotate(0deg) translateY(.4px)}78%{transform:rotate(-2.5deg) translateY(0)}}
-@keyframes rigEarL{0%,100%{transform:rotate(0)}16%{transform:rotate(-10deg)}30%{transform:rotate(3deg)}46%{transform:rotate(-6deg)}62%{transform:rotate(2deg)}}
-@keyframes rigEarR{0%,100%{transform:rotate(0)}22%{transform:rotate(9deg)}38%{transform:rotate(-3deg)}58%{transform:rotate(6deg)}74%{transform:rotate(-1deg)}}
-@keyframes rigBlink{0%,90%,100%{transform:scaleY(1)}93%,96%{transform:scaleY(.1)}}
-@keyframes rigBreathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.2px) scaleY(1.03)}}
-@keyframes rigArmThinkL{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
-@keyframes rigArmThinkR{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
-@keyframes rigLegTap{0%,70%,100%{transform:rotate(0)}82%{transform:rotate(-8deg)}}
-@keyframes rigRunLegL{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-26deg)}}
-@keyframes rigRunLegR{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(26deg)}}
-@keyframes rigRunArmL{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(32deg)}}
-@keyframes rigRunArmR{0%,100%{transform:rotate(34deg)}50%{transform:rotate(-32deg)}}
-@keyframes rigRunBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes rigPanties{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(.97) translateY(1px)}}
-@keyframes rigRunHead{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-2px) rotate(2deg)}}
-@keyframes rigRunEarL{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
-@keyframes rigRunEarR{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){
- #session #bunny-rig g{animation:none!important}
  #session .ring .trackbun{transition:none!important}
 }
 
@@ -17552,7 +17472,7 @@ body{color:var(--ink)}
 </style>
 <style>
 /* ---- v140: 타이머 화면 정리 (은진님 "너무 밤티") ----
-   토끼는 종이공예 토끼 하나만(링 위 만화 토끼·물음표 없앰), 배경은 딥 코발트 한 색, 링은 얇게,
+   토끼는 토키 하나만(링 위 만화 토끼·물음표 없앰), 배경은 딥 코발트 한 색, 링은 얇게,
    진행은 생각=흰색 · 녹음=라임(라이브), 큰 글로 효과는 평평하게, 주 버튼은 라임 스티커 알약 */
 #session{background:#111827!important;background-image:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%)!important}
 #session .ring .trackbun,#session .bunq{display:none!important}
@@ -17721,7 +17641,7 @@ dialog#srPlayer[open]{animation:srpIn .28s cubic-bezier(.2,.8,.2,1) both}
 </style>
 <style>
 /* ---- v143: 타이머 화면 — 대표 토끼 얼굴 + 이름표 타이머 + 키워드 + 귀 반응 (은진님 시안 확정 2026-12-19) ----
-   토끼는 assets/rabbit/face/(몸통·왼귀·접힌 오른귀·펴진 오른귀) 네 장을 겹친다. 귀는 몸통 뒤.
+   토끼는 face/(몸통·왼귀·접힌 오른귀·펴진 오른귀) 네 장을 겹친다. 귀는 몸통 뒤.
    .silent(3초 조용) = 접힌 귀가 펴지며 두 귀가 길어짐 + ! / .talking = --lvl만큼 귀 움찔 + 양옆 음파 막대 */
 
 
@@ -21591,7 +21511,7 @@ body:has(#done:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 1
    · v257 (2026-12-27) Q-090 — 원형 프레임(.halo·.halo-dot) 삭제 · 이번 주 목표 체크 원형 · 360×740 압축
    · v258 (2026-12-27) Q-091 — daily 토끼 280px(+2면 carrot2 502×974, +1이면 carrot) · streak 토끼 268px 확대
      · weekly 트로피 토키(.ch-fig) 삭제 — 헤더 넓게·차트/모드 막대 간격 정돈 (360은 232/220)
-   · 토키: assets/garden/corner-talky-{carrot,carrot2,cheer}.webp (Q-024 밭 코너는 trophy 포함 그대로)
+   · 토키: assets/v2/full*.webp (Q-024 밭 코너는 trophy 포함 그대로)
    · 가짜 레벨(LV/XP)·불꽃·컨페티·이모지·"토키를 눌러봐" 칩 0개
    ========================================================================== */
 dialog#cheerDlg.vdlg{width:min(390px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:auto;padding:0;border:0;border-radius:0;background:#FBE4E6;color:#111827;overflow:hidden;box-shadow:0 24px 70px rgba(15,42,138,.30)}

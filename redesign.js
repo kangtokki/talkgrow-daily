@@ -27,7 +27,7 @@
  function onb(){
   var root=$('#onboarding');if(!root||root.querySelector('.ob'))return;
   var b=el('div','ob'),pg=function(c,html){var p=el('section','obp '+c);p.innerHTML=html+'<i class="obsh"></i>';b.append(p);obP.push(p);return p};
-  var foot='<div class="obf"><button type="button" class="obn">넘기기</button><button type="button" class="obl">이미 계정이 있어</button></div>';
+  var foot='<div class="obf"><button type="button" class="obn">넘기기</button></div>';
   var p1=pg('a','<header class="obh"><span class="obs"></span></header><div class="obt"></div><div class="obm"><img class="obr" src="assets/v2/full4.webp" alt="" draggable="false"></div>'+foot);
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'
@@ -37,24 +37,61 @@
   var p3=pg('c','<h2>말한 날엔<br>당근이 꽂혀</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm"><img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
   p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
-  var f=p3.querySelector('.obf');f.append($('#onbStart'),$('#onbLogin'));
+  var f=p3.querySelector('.obf'),sb=$('#onbStart'),go0=sb.onclick;var lg=$('#onbLogin');f.append(sb,lg);lg.hidden=true;
+  var au=el('div','obau');['apple','google'].forEach(function(p){var k=el('button','obp-'+p);k.type='button';k.append(el('span',null,(p==='apple'?'Apple':'Google')+'로 계속하기'));k.onclick=function(){login(p)};au.append(k)});f.append(au);
+  pg('d','');
+  sb.onclick=function(e){
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches){go0.call(sb,e);return}
+   if(sb.dataset.busy)return;sb.dataset.busy='1';obGo(3);
+   setTimeout(function(){delete sb.dataset.busy;go0.call(sb,e)},560)};
+  var lv=$('#levelDlg');if(lv)new MutationObserver(nameField).observe(lv,{attributes:true,attributeFilter:['open']});if(lv)lv.addEventListener('close',function(){setTimeout(function(){if(!root.hidden)obGo(2)},120)});
   obP.slice(0,2).forEach(function(p){var k=el('button','obskip','건너뛰기');k.type='button';k.onclick=function(){obGo(2)};p.append(k)});
   b.append(el('i','obcoil'));
   var old=root.querySelector('.onb-wrap');if(old)old.hidden=true;root.append(b);
   b.querySelectorAll('.obn').forEach(function(x){x.onclick=function(){obGo(obN+1)}});
-  b.querySelectorAll('.obl').forEach(function(x){x.onclick=function(){$('#onbLogin').click()}});
   var g=null;
   b.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;g={y:e.clientY,x:e.clientX,h:b.clientHeight,d:0};try{b.setPointerCapture(e.pointerId)}catch(z){}});
   b.addEventListener('pointermove',function(e){if(!g)return;var dy=g.y-e.clientY,dx=g.x-e.clientX;g.d=Math.abs(dy)>Math.abs(dx)?dy:dx;
    var p=g.d>0?obP[obN]:obP[obN-1];if(!p||(g.d>0&&obN>1))return;b.classList.add('drag');var r=Math.min(1,Math.abs(g.d)/(g.h*.62));obA(p,g.d>0?r:1-r)});
-  var end=function(){if(!g)return;var d=g.d,h=g.h;g=null;b.classList.remove('drag');obGo(d>h*.12?obN+1:d<-h*.12?obN-1:obN)};
+  var end=function(){if(!g)return;var d=g.d,h=g.h;g=null;b.classList.remove('drag');obGo(d>h*.12&&obN<2?obN+1:d<-h*.12?obN-1:obN)};
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
-  document.addEventListener('keydown',function(e){if(root.hidden||document.querySelector('dialog[open]'))return;if(/ArrowRight|ArrowDown|PageDown/.test(e.key))obGo(obN+1);if(/ArrowLeft|ArrowUp|PageUp/.test(e.key))obGo(obN-1)});
+  document.addEventListener('keydown',function(e){if(root.hidden||document.querySelector('dialog[open]'))return;if(obN<2&&/ArrowRight|ArrowDown|PageDown/.test(e.key))obGo(obN+1);if(/ArrowLeft|ArrowUp|PageUp/.test(e.key))obGo(obN-1)});
   new MutationObserver(function(){if(!root.hidden)obStart()}).observe(root,{attributes:true,attributeFilter:['hidden']});
   obStart();
+  /* auth.js는 defer라 이 파일보다 늦게 온다 */
+  var late=function(){var A=window.TGAUTH;if(!A)return;['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
+  if(window.TGAUTH)late();else document.addEventListener('DOMContentLoaded',late);
+ }
+ /* 로그인: Apple·Google 두 가지. 가입과 로그인이 같은 버튼이고, 처음 온 사람만 다음 장(이름, 실력·목표)으로 이어진다 */
+ function sheet(title,text,btns){
+  var o=$('#v2Sheet');if(o)o.remove();var d=el('dialog','vdlg v2sheet');d.id='v2Sheet';d.setAttribute('aria-labelledby','v2SheetT');
+  var h=el('h3',null,title);h.id='v2SheetT';d.append(h);d.append(typeof text==='string'?el('p',null,text):text);
+  btns.forEach(function(x,i){var k=el('button',i?'v2sub':'btn pri',x[0]);k.type='button';k.onclick=function(){d.close();d.remove();if(x[1])x[1]()};d.append(k)});
+  document.body.append(d);d.showModal();return d}
+ function login(p){
+  var A=window.TGAUTH;
+  if(!A||!A.ready()){sheet('로그인은 준비 중이야','아직 서버를 연결하지 않았어. 지금 시작하면 기록은 이 폰에만 저장돼. 나중에 로그인하면 그대로 이어져',[['로그인 없이 시작하기',function(){$('#onbStart').click()}],['닫기']]);return}
+  var go=function(){A.signIn(p).catch(function(e){sheet('로그인을 시작하지 못했어',e&&e.reason==='offline'?'인터넷 연결을 확인하고 다시 눌러 줘':'잠시 뒤에 다시 눌러 줘',[['닫기']])})};
+  if(A.terms.accepted()){go();return}
+  var t=el('p'),a=el('a',null,'이용약관'),b=el('a',null,'개인정보 처리방침');a.href='terms.html';b.href='privacy.html';a.target=b.target='_blank';a.rel=b.rel='noopener';
+  t.append('만 14세 이상이고 ',a,'과 ',b,'에 동의하면 계속할 수 있어');
+  sheet('처음이면 확인해 줘',t,[['동의하고 계속하기',function(){A.terms.accept();go()}],['닫기']]);
+ }
+ /* 서버가 연결된 뒤: 로그인하고 돌아왔는데 가입 정보가 없으면 바로 가입 장으로 */
+ function signup(){
+  var A=window.TGAUTH,root=$('#onboarding');if(!A||!A.ready()||!root||root.hidden)return;
+  A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(on&&!$('#levelDlg').open&&A.terms.accepted()){obGo(2);$('#onbStart').click()}});
+ }
+ /* 가입 장 맨 위의 이름 칸. 온보딩에서 열었을 때만 */
+ function nameField(){
+  var d=$('#levelDlg'),root=$('#onboarding');if(!d||!d.open)return;var first=!root.hidden,f=$('.v2name');
+  if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','뭐라고 부를까?'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='닉네임';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
+   ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(){if(!f.hidden&&i.value.trim())window.TGV2.setName(i.value)},true)})}
+  f.hidden=!first;$('#levelT').textContent=first?'처음 만나서 반가워':'내 스피킹 레벨 · 목표';
+  if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
  function obA(p,r){p.style.setProperty('--r',r.toFixed(3))}
- function obGo(n){obN=Math.max(0,Math.min(2,n));obP.forEach(function(p,i){obA(p,i<obN?1:0);p.inert=i!==obN;p.classList.toggle('on',i===obN)})}
+ function obGo(n){obN=Math.max(0,Math.min(3,n));obP.forEach(function(p,i){obA(p,i<obN?1:0);p.inert=i!==obN;p.classList.toggle('on',i===obN)})}
  function obStart(){var b=$('.ob');if(!b)return;b.classList.add('drag');obGo(0);void b.offsetWidth;b.classList.remove('drag');obP[0].classList.remove('hint');void obP[0].offsetWidth;obP[0].classList.add('hint')}
 
  function mem(){
@@ -103,11 +140,29 @@
  function paint(){t=0;try{once();meta();week();mem()}catch(e){console.warn('v2',e)}}
  function soon(){if(!t)t=requestAnimationFrame(paint)}
  window.TGV2_INIT=function(){
-  paint();
+  paint();cert();
+  var ro=new MutationObserver(cert);['#revDur','#revCount'].forEach(function(q){var e=$(q);if(e)ro.observe(e,{childList:true,characterData:true,subtree:true})});
   var o=new MutationObserver(soon),op={childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']};
   ['#qtext','#fpillTxt','#topStreak','#topCarrot','#gcalSum'].forEach(function(q){var e=$(q);if(e)o.observe(e,op)});
   ['#todayBox','#qq','#homeChk'].forEach(function(q){var e=$(q);if(e)o.observe(e,{attributes:true,attributeFilter:['hidden']})});
  };
+ /* 코스튬을 새 토키로 다시 그리는 동안의 샵 안내. 가진 코스튬은 st.shop.owned에 그대로 있다 */
+ function cosSoon(own){
+  var c=el('div','card v2soon'),im=new Image();im.src='assets/v2/full1.webp';im.alt='';
+  var t=el('div');t.append(el('b',null,'새 옷 만드는 중'),el('p',null,'토키 몸에 맞춰 옷을 다시 그리고 있어. 다 되면 여기에 걸어 둘게'));
+  if(own.length)t.append(el('p','v2own','이미 가진 옷 '+own.length+'벌은 그대로 있어. 그림이 나오면 바로 입을 수 있어'));
+  c.append(im,t);return c;
+ }
+
+ /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */
+ function cert(){
+  var r=$('#review'),a=$('#review .rvaudio');if(!r||!a)return;
+  var c=$('.v2cert');if(!c){c=el('div','v2cert');c.append(el('span'),el('span'));a.after(c)}
+  var d=($('#revDur').textContent||'').split(':'),sec=(+d[0]||0)*60+(+d[1]||0),w=parseInt($('#revCount').textContent,10)||0;
+  c.hidden=sec<60;
+  [[w>=25,w+'단어','25단어부터'],[sec>=60,$('#revDur').textContent,'1분부터']].forEach(function(x,i){var e=c.children[i];e.className=x[0]?'ok':'';e.textContent='';e.append(el('b',null,(x[0]?'✓ ':'')+x[1]),el('small',null,x[2]))});
+ }
+
  /* ===== 인스타 스토리 카드 (1080×1920): 위는 질문, 아래는 내 답변 전체와 그 옆에 선 내 캐릭터 =====
     캐릭터는 앱의 myRabbit()이 그린 그대로 옮긴다. 코스튬·모자·소품·펫·방석·털 색을 바꾸면 카드도 바뀐다 */
  async function charLayers(T){
@@ -245,5 +300,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2_INIT()}
 })();

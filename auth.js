@@ -313,8 +313,8 @@
     if (!gateEl) {
       gateEl = el('div', 'tgg'); gateEl.setAttribute('role', 'dialog'); gateEl.setAttribute('aria-modal', 'true'); gateEl.setAttribute('aria-label', 'TalkyGrow 로그인');
       const top = el('div', 'tgg-top');
-      const logo = el('img', 'tgg-logo'); logo.src = 'assets/brand-logo.png'; logo.alt = 'TalkyGrow';
-      const bun = el('img', 'tgg-bun'); bun.src = 'assets/rabbit/base.webp'; bun.alt = '';
+      const logo = el('img', 'tgg-logo'); logo.src = 'assets/v2/logo.svg'; logo.alt = 'TalkyGrow';
+      const bun = el('img', 'tgg-bun'); bun.src = 'assets/v2/full1.webp'; bun.alt = '';
       const h = el('h1'); h.append('Talk More, '); const em = el('em', null, 'Grow More.'); h.append(em);
       top.append(logo, bun, h);
       const bot = el('div', 'tgg-bot');
@@ -350,7 +350,7 @@
       closeGate();
       gateEl = el('div', 'tgg'); gateEl.setAttribute('role', 'dialog'); gateEl.setAttribute('aria-modal', 'true'); gateEl.setAttribute('aria-label', '약관 동의');
       const top = el('div', 'tgg-top');
-      const bun = el('img', 'tgg-bun'); bun.src = 'assets/rabbit/base.webp'; bun.alt = '';
+      const bun = el('img', 'tgg-bun'); bun.src = 'assets/v2/full1.webp'; bun.alt = '';
       const h = el('h1', null, '약관이 새로 생겼어');
       const p = el('p', 'tgg-sub', '서로 존중하는 공간을 위해 욕설·괴롭힘·부적절한 글은 올릴 수 없어. 불쾌한 글은 신고·차단할 수 있어.');
       top.append(bun, h, p);
@@ -380,6 +380,7 @@
       if (u && !u.guest) {
         closeGate();
         if (!hasConsent()) await showConsentGate(); else syncConsent();
+        emit('GATE_OK', u);
         return true;
       }
       showGate(null); return false;
@@ -391,6 +392,7 @@
   }
   window.TGAUTH = {
     ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect, gate, exportData,
+    icons: { apple: APPLE, google: GOOGLE },
     terms: { version: TERMS_VER, accepted: hasConsent, accept: () => { setConsent(false); return syncConsent(); } },
     onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
     _test: { shape, storedLogin, consent, hasConsent, syncConsent, inject(sb) { injected = sb; sessP = null; } },

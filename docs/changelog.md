@@ -1908,6 +1908,19 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - **Q-123 지난 날 상세에서 '이어서 2분까지 말하기' 숨김**: `renderFollowUp` 맨 앞에서 `doneIsPast()`면 `#followUpCard`를 숨기고 비운다(빈 카드도 남기지 않음). 예전에는 지난 날 기록의 `더 보기`에도 `더 깊게 말해 볼까? · 지난 답 1:00 · 1:00 더 말하면 2분` 카드가 떠서, 며칠 뒤 이어 말하면 그날 세션 `takes`가 `[60]→[60,120]`·`appendUsed:true`로 바뀌고 당근·말한 시간이 소급 지급됐다(오늘 기록은 그대로 0). `startFollowUpRetry`에도 `doneIsPast()` 가드를 넣어 직접 불려도 지난 날 세션을 건드리지 않는다. 오늘 기록 상세의 이어 말하기 카드·문구·버튼은 그대로.
 - `sw.js` `VERSION` = `tgdaily-v275`.
 - **검증 (로컬 Playwright Chromium 390×844 · 360×740 DSF3, iPhone UA, Asia/Seoul, `?debug=1`, `scratch/v275/verify_q123.py`)**: `tgDebug.streak(6)` → 마이 `지난 기록` 12/29 카드 → 상세 `더 보기` 펼침: `#followUpCard` hidden·빈 텍스트, `#done` 안에 `이어서 2분까지 말하기`·`이어 말하기` 없음(후보 조건 `followUpQuestion`는 이 기록에 질문을 돌려줌 — 숨김이 지난 날 가드 때문임을 확인). 상세를 `지난 기록으로`/`✕`로 열고 닫은 뒤 12/29 세션 `secs [60]`·`appendUsed false`·`confirmed false`·보유 당근 13·말한 시간 12분·세션 16개 그대로. `startFollowUpRetry` 직접 호출 무효(상세 열림·`cur` null 유지). 오늘 기록(`dbgQuickDone(false)`) 상세 `더 보기`에 `+ 이어서 2분까지 말하기 · 0:55 남음` 그대로 보임 · 390·360 가로 넘침 0 · 콘솔·페이지·HTTP 오류 0. `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18 · 19단계 워크 35스테이지 390·360 넘침 0·오류 0(하네스 `/tests/` 404만) · 스크린샷 `scratch/v275/shots/`.
+
+## v276 (2026-12-31 13:40 KST · QA 루프 · Q-124)
+
+- **Q-124 줄임말 교정이 빈칸 퀴즈 오답으로 나오던 문제**: `contrSame(a,b)` 추가 — 아포스트로피 축약(`I'm`↔`I am`, `don't`↔`do not`, `can't`↔`cannot`/`can not`, `gonna`↔`going to` 등)만 다른 두 표현인지 비교한다(`CONTR_EXPAND`·`contrFlat`·`contrPlain`). `recentFixItems`에서 내 말(`me`)과 코치(`fix`)가 축약만 다른 항목은 빈칸 퀴즈 후보에서 건너뛰고 다음 교정으로 채운다(문법 교정만 빈칸 카드로). `studioQuizItem`에도 같은 가드(`r.alt`가 `ans`와 축약만 다르면 `null`) — 다른 경로(`openStudioQuiz`)로 들어와도 축약 보기 쌍이 안 나온다. 피드백 화면 `고친 곳` 비교 카드는 그대로(줄임말 제안도 계속 보임).
+- 빈칸 오답 안내 문구 `정답은 ‘…’야` → `정답: ‘…’ · 한 번 더 보고 가자` (받침과 상관없이 맞는 표기 — `I'm sitting`에 `야`가 붙던 것).
+- `sw.js` `VERSION` = `tgdaily-v276`.
+- **검증 (로컬 Playwright Chromium 390×844 · 360×740 DSF3, iPhone UA, Asia/Seoul, `?debug=1`, `scratch/v276/verify_q124.py`)**: `contrSame` 단위 15쌍 모두 기대 일치(`I am sitting`↔`I'm sitting`·`so we are walking slowly`↔`so we're walking slowly`·`can not`↔`can't` true / `my team finish`↔`my team finished`·`is listen to music`↔`is listening to music` false). `tgDebug.v221Seed()` → `tgDebug.v269FixPreview()` 2개(`my team finished`·`is listening to music` — `I'm sitting` 빠짐) · 당근밭 `소리 내 연습하기 · 7개`(표현 5 + 빈칸 2, 390·360) → 스튜디오 7장 `02/07` `my team finish`/`my team finished` 오답 → `정답: ‘my team finished’ · 한 번 더 보고 가자`, `04/07` `is listen to music`/`is listening to music` 정답 → `정답이야! 이 문장 그대로 소리 내어 말해 봐`, 요약 `6/7`. 12/29 지난 기록 `고친 곳 1곳 · 내 말 → 코치` `I am sitting → I'm sitting` 비교 카드는 그대로 · 가로 넘침 0 · 콘솔·페이지·HTTP 오류 0. `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18 · 19단계 워크 35스테이지 390·360 넘침 0·오류 0(하네스 `/tests/` 404만) · 스크린샷 `scratch/v276/shots/`.
+
+## v277 (2026-12-31 14:40 KST · QA 루프 · Q-125 일부)
+
+- **Q-125 저장 전 녹음 잃음 방지(1차)**: 녹음 중(`phase` rec·pause·saving)이거나 `내 말 확인`에서 아직 확정 전(`cur._pending`)이면 `beforeunload`에서 브라우저 확인 창을 띄운다 — 새로고침·탭 닫기로 1~2분 녹음·고친 받아쓰기가 말없이 사라지던 것. iOS Safari는 이 창을 무시할 수 있어, 임시 저장·복원은 UI 담당 후속(qa-inbox Q-125).
+- `sw.js` `VERSION` = `tgdaily-v277`.
+- **검증 (로컬 Playwright Chromium 390×844, `?debug=1`)**: 녹음 65초 → `내 말 확인` → 새로고침 시 `beforeunload` 대화 상자 1회 · 확정 뒤·홈(idle)에서는 대화 상자 0회. 19단계 워크 390·360 넘침 0·오류 0.
 - **v274-r1 (브랜치 `redesign-v2`, 2026-12-31)**: 은진님이 고른 D안 리디자인 적용. 기능과 저장 데이터는 v274 그대로. `tools/redesign-v2.py`(색·글꼴·그림 경로), `redesign.css`, `redesign.js`, `assets/v2/`. 기준 문서 `docs/redesign-v2/HANDOFF.md`
   - 검증(Chromium, 가짜 마이크): 말하기 시작 → 1분 → 내 말 확인 → 교정본 → 저장 → 홈을 390×844와 360×740에서 끝까지 통과, 시리얼로그 글로 올리기 통과, 가로 넘침 0, `nocert-test` 18/18. 실제 폰은 아직
 - **v274-r2 (브랜치 `redesign-v2`, 2026-12-31)**: 은진님 폰 확인 의견 반영
@@ -1921,3 +1934,8 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
   - 로고: `o`가 토키 얼굴인 `assets/v2/logo.svg`. 한 가지 색만 쓸 때는 `logo-mono.svg`
 - **v275-r4 (브랜치 `redesign-v2`, 2026-12-31)**: 로고 `o`를 기본 토키(`toki1.webp`) 얼굴 그대로 바꿈(작게 써도 보이게 선만 굵게). 앱 아이콘(웹·애플·iOS 1024)도 같은 얼굴에 핑크 바탕. 원본 `assets/v2/app-icon.svg`, 얼굴만 `assets/v2/toki-mark.svg`
 - **v275-r5 (브랜치 `redesign-v2`, 2026-12-31)**: 은진님 확정으로 로고를 A안(귀가 `o`에 붙은 한 색 글자)으로. 앱 아이콘은 토키 얼굴 유지. 얼굴 로고는 `assets/v2/logo-face.svg`에 보관(앱에서 안 씀)
+- **v277-r6 (브랜치 `redesign-v2`, 2026-12-31)**: main v277(Q-124·Q-125) 합침
+  - 예전 종이공예 토끼 그림 38장과 관련 코드 삭제(`base*`, `cos-*`, `eva-*`, `face/`, 달리는 토끼, 밭 옆 토끼). 밭 작물 3종은 새 그림(`assets/v2/plant-*.svg`). 모임 옛 로고 이미지도 뺌
+  - 코스튬 22벌은 id·이름·가격·가진 기록 그대로, `soon:true`로 샵 목록에서 빼고 "새 옷 만드는 중" 안내. 새 그림이 나오면 `file`을 바꾸고 `soon`을 지운다
+  - 온보딩 마지막 장은 `Apple로 계속하기`·`Google로 계속하기` 두 버튼. 처음 온 사람은 네 번째 장(`#levelDlg`: 이름, 실력, 목표)으로 이어진다. 서버 미연결이면 "로그인은 준비 중" 안내와 `로그인 없이 시작하기`. `auth.js`는 아이콘 내보내기와 `GATE_OK` 알림만 추가
+  - PR #4 시안에서 가져온 것: 실력·목표 화면, 내 말 확인의 인증 조건 두 칸과 버튼 배치, 문장마다 나눈 쉐도잉 카드, 위쪽 스프링

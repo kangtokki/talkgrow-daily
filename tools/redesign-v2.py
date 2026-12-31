@@ -60,6 +60,26 @@ s = s.replace("loadImg('assets/brand/icon-carrot-eq.png')", "loadImg('assets/v2/
 
 s = s.replace("createTextNode('TalkyGrow Daily')", "createTextNode('TalkyGrow')")
 
+# 예전 종이공예 토끼 걷어내기
+s = re.sub(r'<svg id="bunny-rig".*?</svg>', '', s, flags=re.S)
+s = '\n'.join(l for l in s.split('\n') if '#bunny-rig' not in l and not re.match(r'\s*@keyframes rig', l))
+s = s.replace('assets/rabbit/base-open.webp', 'assets/v2/full1.webp').replace('assets/rabbit/base-listen.webp', 'assets/v2/full1.webp').replace('assets/rabbit/base.webp', 'assets/v2/full1.webp')
+s = s.replace('assets/rabbit/eva-giggle.webp', 'assets/v2/full4.webp').replace('url(assets/rabbit/run-sheet.webp)', 'none')
+s = re.sub(r'assets/garden/corner-talky-(carrot2?|cheer)\.webp', 'assets/v2/full4.webp', s).replace('assets/garden/corner-talky-trophy.webp', 'assets/v2/full1.webp')
+s = re.sub(r'/\* 로고: logo-full에서.*?\*/\n', '', s)
+s = s.replace('assets/rabbit/face/', 'face/').replace('assets/garden/corner-talky-{carrot,carrot2,cheer}.webp', 'assets/v2/full*.webp')
+s = re.sub(r'\s*<img class="gexbg"[^>]*>', '', s)
+for a, b in (('part-sprout', 'plant-sprout'), ('part-growing', 'plant-growing'), ('part-carrot', 'plant-carrot')):
+    s = s.replace(f'assets/garden/{a}.webp', f'assets/v2/{b}.svg')
+s = re.sub(r'<link rel="preload" as="image" href="assets/v2/toki[234]\.webp">\n', '', s)
+s = s.replace('종이공예 흰 토끼 이미지', '토키 이미지').replace('종이공예 그림', '그림').replace('종이공예 토끼', '토키')
+# 새로 그리는 중인 코스튬은 샵 목록과 도감에서 빼고(가진 것은 남긴다) 안내 카드 하나로
+s = s.replace("COSTUMES().filter(c=>!c.group&&vis(c))", "COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c))").replace("COSTUMES().filter(c=>c.group==='sport'&&vis(c))", "COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c))")
+s = s.replace("if(!main.length&&!sport.length)sec.append(mk('div','card empty'", "if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n else if(!main.length&&!sport.length)sec.append(mk('div','card empty'")
+s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
+
+s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
+
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Black+Han+Sans&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''
 if 'family=Lexend' not in s:
@@ -71,8 +91,8 @@ s = re.sub(r'/\* 리디자인 v2 연결.*?TGV2_INIT\(\);\n', '', s, flags=re.S)
 if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
     j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
-    hook = '''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+    hook = r'''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
