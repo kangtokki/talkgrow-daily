@@ -16036,7 +16036,9 @@ if(window.tgDebug){
  tgDebug.cheerClose=()=>{cheerClose('close');return true};
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+const drawTalkCard0=drawTalkCard;
+drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
 }
 </script>

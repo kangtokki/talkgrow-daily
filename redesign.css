@@ -127,7 +127,6 @@ dialog::backdrop{background:rgba(17,24,39,.55)!important}
 .v2meta .lbl{flex:1 0 100%!important}
 .v2meta .sdst::before,.v2meta .sdst .dot,.v2meta .sdleft svg{display:none!important}
 .v2meta .sdleft{background:var(--lime)!important;padding:1px 7px!important;border-radius:5px!important}
-.v2stamp{flex:none!important;padding:5px 12px!important;border:1.5px solid var(--ink)!important;border-radius:50%!important;font:400 17px/1.15 "Caveat Brush",cursive!important;transform:rotate(-7deg)!important;white-space:nowrap!important}
 .qside{margin:0!important;padding:0!important}
 #start{position:relative!important;display:grid!important;place-items:center!important;width:100%!important;max-width:358px!important;height:auto!important;min-height:0!important;aspect-ratio:354/92!important;margin:14px auto 0!important;padding:0 0 2%!important;background:url(assets/v2/carrot-btn.svg) center/contain no-repeat!important;border:0!important;border-radius:30px!important;box-shadow:none!important;color:var(--ink)!important;font:400 26px/1 var(--kh)!important;letter-spacing:0!important;text-shadow:none!important;animation:none!important;overflow:visible!important}
 #start::before,#start::after{content:none!important}
@@ -591,6 +590,85 @@ html dialog#srPlayer[id][id]{background:var(--pink)!important}
 #srPlayer>*{background-color:transparent!important}
 #srPlayer .srpbtn,#srPlayer .srpbtn *{color:var(--ink)!important}
 #done #fCorr #corrCard #corrText.ctext,#done #corrText *,#shadowSheet #cakeRows .cksent,#shadowSheet #cakeRows .cksent *{font-family:var(--font)!important}
+
+/* ===== 정렬 (2026-12-31): 모든 줄의 왼쪽·오른쪽 끝을 16px에 맞춘다 ===== */
+#prof .hdrtools{gap:6px!important;margin-right:0!important;align-items:center!important}
+#prof .hdrtools>*{flex:none!important;height:40px!important;margin:0!important;box-sizing:border-box!important}
+#prof .hdrtools .wardrobe{width:auto!important;padding:0 10px!important;display:inline-flex!important;align-items:center!important;gap:2px!important}
+#prof .hdrtools .wardrobe .war{line-height:1!important}
+#prof .v2lab,#prof .fpill{margin-top:8px!important;height:40px!important;min-height:40px!important;line-height:40px!important}
+#prof .fpill .fparw{margin-right:-4px!important}
+#prof .storywrap,#prof .v2mem{margin-top:8px!important;align-self:start!important}
+#prof .storybtn{transform:none!important}
+#prof .storyring,.v2m .v2st{box-sizing:border-box!important;width:100%!important;aspect-ratio:1/1.08!important}
+#prof .brandtx{margin-top:5px!important}
+#prof .brandwm,.v2m .v2nm{height:17px!important;line-height:17px!important;margin-top:5px!important}
+#prof .brandtx .brandwm{margin-top:0!important}
+#prof .storyav .rv{width:205%!important;top:4%!important}
+.v2m .v2st img{transform:scale(1.32)!important;transform-origin:50% 12%!important}
+.v2m .v2st{overflow:hidden!important}
+#prof.v2solo .v2lab{display:none!important}
+#prof.v2solo .fpill{grid-area:3/3/4/-1!important;align-self:center!important;margin-top:12px!important}
+#prof.v2solo .storywrap{margin-top:12px!important}
+#prof.v2solo .brandtx{grid-area:3/2/4/4!important;align-self:center!important;margin:12px 0 0!important;padding-left:4px!important}
+#prof.v2solo .brandwm,#prof:has(#homeChk:not([hidden])) .brandwm{height:auto!important;line-height:1.2!important}
+#prof:has(#homeChk:not([hidden])) .brandtx{margin-top:8px!important;padding-left:4px!important}
+#secDay .qbtns{gap:6px!important}
+#qq:not([hidden]){grid-template-columns:minmax(0,1fr) 42px!important;column-gap:10px!important}
+.v2week{justify-self:end!important;align-items:center!important;width:42px!important}
+.v2foot{align-self:end!important;justify-content:flex-start!important;margin-top:12px!important;min-height:0!important}
+#start{width:100%!important;max-width:none!important}
+.tabbar{width:calc(min(100%,430px) - 32px)!important}
+#vFeed .feedtabs{padding-left:16px!important;padding-right:16px!important}
+.sech{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+#secExprGarden .gexhd{padding-left:0!important}
+#secPlanted .gphd{padding-left:0!important;padding-right:0!important}
+#secPlanted .gpbadge{width:66px!important;min-width:66px!important;box-sizing:border-box!important;padding-left:0!important;padding-right:0!important}
+#vMy .myprof{align-items:center!important}
+#vMy .myprof .mpn{align-self:center!important;display:flex!important;align-items:center!important}
+#micOn{right:max(16px,calc(50% - 199px))!important;width:44px!important;height:44px!important;border:1.4px solid var(--ink)!important;background:var(--milk)!important;box-shadow:none!important}
+@media (max-width:374px),(max-height:760px){
+#prof .v2lab,#prof .fpill,#prof .storywrap,#prof .v2mem{margin-top:4px!important}
+#prof.v2solo .storywrap,#prof.v2solo .fpill{margin-top:8px!important}
+#prof.v2solo .brandtx{margin-top:8px!important}
+#prof .hdrtools{gap:4px!important}
+#prof .hdrtools .wardrobe{padding:0 7px!important}
+}
+#prof .fpill .fpnum{height:24px!important;line-height:21px!important;padding:0 9px!important;display:inline-block!important;box-sizing:border-box!important}
+#prof{grid-template-rows:auto auto auto 1fr auto!important}
+/* 우표 속 토끼: 전신을 띄우지 않고 우표 아랫변에 상반신이 닿게 자른다 */
+#prof .storyring,.v2m .v2st{padding:0!important;border:5px solid #fff!important}
+#prof .storyav{width:100%!important;height:100%!important;border-radius:0!important}
+#prof .storyav .rv{width:236%!important;top:3%!important;left:50%!important}
+#prof .storyav .tky-breathe,#prof .storyav .eva-breathe{animation:none!important;transform:none!important}
+.v2m .v2st img{transform:scale(1.5)!important;transform-origin:50% 11%!important}
+#vMy .myprof{display:flex!important;gap:14px!important}
+#vMy .myprof .mpn b{line-height:1!important}
+#vWords #wAccDex,#vWords #wAccWk{background:var(--milk)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#prof{row-gap:8px!important}
+#prof .storyav .rv{inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:scale(1.62)!important;transform-origin:50% 9%!important}
+#prof .storyav .rv .rv-fig{bottom:0!important}
+#prof .storyav .rv .eva-pair .eva-breathe,#prof .storyav .rv .eva-pair.is-boop .eva-breathe{animation:none!important;transform:none!important}
+#prof:not(.v2solo):not(:has(#homeChk:not([hidden]))) .brandtx{margin-top:-3px!important}
+
+/* 홈 우표: 얼굴만이 아니라 전신이 바닥에 서 있다 */
+#prof .storyav,.v2m .v2st,.v2m:not(.done) .v2st{--g:#8CCB6A;background:linear-gradient(var(--st,#F4E04D) 0 80%,var(--ink) 80% calc(80% + 1.4px),var(--g) calc(80% + 1.4px))!important}
+.v2m.c0 .v2st{--st:var(--lime)}.v2m.c1 .v2st{--st:var(--mint)}.v2m.c2 .v2st{--st:#F4E04D}.v2m.c3 .v2st{--st:var(--pink2)}
+.v2m:not(.done) .v2st{--st:#DDDAD5;--g:#BDBAB4}
+#prof .storyring,.v2m .v2st{border-width:4px!important}
+#prof .storyav .rv{transform:none!important}
+#prof .storyav .rv .rv-fig{height:92%!important;bottom:4%!important;font-size:92cqh!important}
+.v2m .v2st img{background:none!important;width:100%!important;height:92%!important;margin-top:4%!important;object-fit:contain!important;object-position:50% 100%!important;transform:none!important}
+/* 스토리 카드 창 */
+#storyDlg .storyprev{background:var(--pinks)!important;border:1.4px solid var(--ink)!important;border-radius:16px!important;box-shadow:none!important}
+#storyDlg #storyImg{border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#storyDlg #storySave:has(+[hidden]),#storyDlg #storyShare[hidden]+#storySave{grid-column:1/-1!important}
+#storyDlg #storySave{flex:1!important;width:100%!important;background:var(--ink)!important;color:#fff!important}
+
+.v2m[class] .v2st img{background:none!important}
+.v2m:not(.done) .v2st img{background:none!important}
+.rv img[src$="rabbit/base.webp"]{object-fit:contain!important;object-position:50% 100%!important}
+#cheerDlg .ch-bunny{object-position:50% 100%!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

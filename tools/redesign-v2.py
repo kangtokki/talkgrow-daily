@@ -67,16 +67,20 @@ if 'family=Lexend' not in s:
 if 'redesign.css' not in s:
     i = s.rindex('</style>') + len('</style>')
     s = s[:i] + '\n<link rel="stylesheet" href="redesign.css">' + s[i:]
-if 'redesign.js' not in s:
+s = re.sub(r'/\* 리디자인 v2 연결.*?TGV2_INIT\(\);\n', '', s, flags=re.S)
+if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
-    j = s.rindex('</script>'); k = s.rindex('}', 0, j)
+    j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
     hook = '''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+const drawTalkCard0=drawTalkCard;
+drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
 '''
     s = s[:k] + hook + s[k:]
-    i = s.rindex('<link rel="stylesheet" href="redesign.css">')
-    s = s[:i] + '<script src="redesign.js"></script>\n' + s[i:]
+    if 'src="redesign.js"' not in s:
+        i = s.rindex('<link rel="stylesheet" href="redesign.css">')
+        s = s[:i] + '<script src="redesign.js"></script>\n' + s[i:]
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 P.write_text(s)
 print('blue left:', len(re.findall('#1E54FF|#1644EB|#1440D8', s, re.I)))

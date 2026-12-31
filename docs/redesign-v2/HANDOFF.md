@@ -64,7 +64,7 @@
 
 - `index.html`을 손으로 고치지 않는다. `tools/redesign-v2.py`가 색, 글꼴, 그림 경로를 바꾸고 `redesign.css`와 `redesign.js`를 연결한다
 - `main`이 바뀌면: `git merge origin/main`에서 `index.html`은 main 것을 고른 뒤 `python3 tools/redesign-v2.py`를 돌린다
-- `redesign.css`는 모양만, `redesign.js`는 새 요소(로고, 스터디 우표, 이번 주 구멍, 날짜 도장)만 그린다. 앱 데이터는 `window.TGV2`로 읽기만 한다
+- `redesign.css`는 모양만, `redesign.js`는 새 요소(로고, 스터디 우표, 이번 주 구멍)만 그린다. 앱 데이터는 `window.TGV2`로 읽기만 한다
 - 적용한 화면 이미지: `app/main-screens.png`, `app/new-screens-1.png`, `app/new-screens-2.png`
 
 ## 남은 일
