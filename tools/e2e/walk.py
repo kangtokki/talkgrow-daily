@@ -49,6 +49,30 @@ with sync_playwright() as p:
     ok('방 명암비',not low,low)
     ok('날짜 셈: 공휴일 없는 20일, 주말까지 완료, 다음 주는 늦게',g.evaluate("(()=>{const k=TGCLUB._,c=k.sample().club,e=(n,t)=>k.late(c,{day_no:n,created_at:Date.parse(t)});return k.dateOf(c,20)==='2027-01-29'&&k.where(c,'2027-01-08').day===5&&k.where(c,'2027-01-10').p==='rest'&&k.where(c,'2027-01-11').day===6&&k.where(c,'2027-01-31').p==='rest'&&!e(1,'2027-01-10T14:59:00Z')&&e(1,'2027-01-10T15:00:00Z')&&!e(5,'2027-01-10T14:59:00Z')})()"))
     g.evaluate("TGCLUB._.at('2027-01-12')");g.locator('.cbgrid button').nth(1).click();g.wait_for_timeout(900);ok('칸을 누르면 그날 인증',g.inner_text('.cbday b')=='Day 2');shot(g,'5-club-friends')
+    # 2-2. 인증 쓰기
+    r2="document.querySelector('#clubForm')";ta=lambda k,i=0:g.locator('#clubForm textarea').evaluate_all("(L,[k,i])=>{const t=L.filter(t=>t._k===k)[i];return t?t.id:''}",[k,i])
+    put=lambda k,v,i=0:g.locator('#'+ta(k,i)).fill(v);val=lambda k,i=0:g.locator('#'+ta(k,i)).input_value()
+    fnow="document.activeElement&&document.activeElement._k"
+    g.evaluate("TGCLUB._.at('2027-01-15')");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(400);shot(g,'6-form');ok('쪽이 채워져 있음',val('pages')=='91–100',val('pages'))
+    g.locator('#cbSend').click();g.wait_for_timeout(300);ok('빈 칸으로 옮겨 감',g.evaluate(fnow)=='en',g.inner_text('.cbmsg'));shot(g,'6-need')
+    put('en','on <b>edge</b>');put('ko','불안한');put('ex','I was on edge all day.');put('exKo','하루 종일 불안했어.')
+    for i,(e,k) in enumerate((('put off','미루다'),('by heart','외워서')),1):g.locator('.cbadd',has_text='표현 더하기').click();put('en',e,i);put('ko',k,i)
+    put('sentence','We kept the window open.');put('sentence_ko','창문을 열어 두었다.')
+    g.locator('#cbSend').click();ok('금요일은 생각이 꼭',g.evaluate(fnow)=='thought',g.inner_text('.cbmsg'));long='오래 남는 문장이었어. '*115;put('thought',long);g.wait_for_timeout(1100)
+    ok('쓰는 화면 넘침 없음',g.evaluate(f"{r2}.scrollWidth<={r2}.clientWidth"));low=[x for x in g.evaluate(JS).split('\n') if 'cb' in x];ok('쓰는 화면 명암비',not low,low)
+    # 새로고침해도 그대로
+    g.goto(U+'?debug=1');g.wait_for_timeout(2500);g.evaluate(CL);g.evaluate("TGCLUB.open();TGCLUB._.at('2027-01-15')");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300)
+    ok('새로고침해도 글이 그대로',val('en',2)=='by heart' and val('thought')==long)
+    g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(2500);shot(g,'6-rec');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(900);ok('녹음이 붙음','0:0' in g.inner_text('#cbRecS'),g.inner_text('#cbRecS').replace('\n',' '));shot(g,'6-recd')
+    g.evaluate("TGCLUB._.fail=true");g.locator('#cbSend').click();g.wait_for_timeout(500);ok('실패하면 글이 남고 다시 올리기',g.inner_text('#cbSend')=='다시 올리기' and val('en',1)=='put off',g.inner_text('#cbSaved'));shot(g,'6-fail')
+    g.evaluate("TGCLUB._.fail=false");g.locator('#cbSend').click();g.wait_for_timeout(900);shot(g,'6-yay');g.wait_for_timeout(1800)
+    ok('올리면 방으로',not g.locator('#clubForm').is_visible() and g.locator('#clubRoom').is_visible(),g.inner_text('#clubRoom .cbbig'));ok('<b>는 글자로',g.inner_text('.cbcard .cbex b')=='on <b>edge</b>');shot(g,'6-room');g.evaluate("document.querySelector('.cbfr').scrollIntoView()");g.wait_for_timeout(300);shot(g,'6-card')
+    g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300);put('ko','초조한');g.locator('#cbSend').click();g.wait_for_timeout(700);ok('고치기',g.inner_text('.cbcard .cbex span')=='초조한' and '녹음 듣기' in g.inner_text('.cbcard'))
+    # 카톡 글 붙여 넣기
+    g.evaluate("TGCLUB._.at('2027-01-14')");g.locator('.cbgrid button').nth(8).click();g.wait_for_timeout(300)
+    g.evaluate("""x=>{const d=new DataTransfer();d.setData('text',x);document.querySelector('#clubForm textarea').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}""","📖 읽은 쪽 : 81 ~ 90\n📝 새 표현\n1. on edge : 불안한, 곤두선\nI was on edge all day.\n하루 종일 불안했어.\n2. put off - 미루다\n✍️ 오늘의 문장\nHe smiled first.\n그가 먼저 웃었다.\n💭 짧지만 좋았어.\n내일도 읽자.")
+    got=[val('pages'),val('en'),val('ko'),val('ex'),val('exKo'),val('en',1),val('ko',1),val('sentence'),val('sentence_ko'),val('thought')];ok('카톡 글을 칸에 나눔',got==['81–90','on edge','불안한, 곤두선','I was on edge all day.','하루 종일 불안했어.','put off','미루다','He smiled first.','그가 먼저 웃었다.','짧지만 좋았어.\n내일도 읽자.'],got);shot(g,'6-paste')
+    g.go_back();g.wait_for_timeout(300);ok('뒤로 가면 방',not g.locator('#clubForm').is_visible() and g.locator('#clubRoom').is_visible())
     g.go_back();g.wait_for_timeout(300);ok('뒤로 가기로 방이 닫힘',not g.locator('#clubRoom').is_visible());ok('방 오류 없음',not g.err,g.err)
     # 3. 녹음
     g=page('?debug=1');g.evaluate(CL);acc=[]
