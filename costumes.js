@@ -10,7 +10,7 @@
 //   ready: 단품 그림 파일이 있으면 true. 파일은 assets/rabbit/parts/<id에서 cos- 뺀 이름>-<hat|outfit|prop>.webp
 //   옷 그림은 "옷만 입은 토끼" 전체(높이 900px), 모자·소품은 그 물건만 (긴 변 400px). dx, dy, scale, rotate는 붙는 자리 보정값
 // - limited: 연속 보상으로만 얻는다 (price 없음). month: 그 달에만 판매. group: 'sport'는 샵에서 스포츠 묶음
-// - v2: 새 토키 옷. 값은 그림 이름(assets/v2/cos/<v2>-<칸>-<색>.webp). colors는 고를 수 있는 색(첫 번째가 기본), 고른 색은 st.shop.colors[id]
+// - v2: 새 토키 옷. 값은 그림 이름(assets/v2/cos/<v2>-<칸>-<색>.webp). colors는 고를 수 있는 색(첫 번째가 기본, 옷마다 종류와 개수가 다르다), 고른 색은 st.shop.colors[id]. 단품에 colors가 있으면 그 단품만 따로 고른다(st.shop.colors[단품 id])
 //   그림은 모두 같은 틀(730x900, 토키 몸이 x147 y20에서 436x854)이라 자리 보정값이 필요 없다
 // - 새 세트는 끝에 붙인다. id를 바꾸면 이미 산 코스튬이 사라진다
 (function () {
@@ -64,5 +64,8 @@
     // v278-r7: 새 토키 첫 옷
     { id: 'cos-satin', v2: 'satin', colors: ['black', 'blue', 'pink', 'white', 'orange'], file: 'assets/v2/cos/satin.webp', name: '새틴 파자마', desc: '졸린 안대, 파자마', price: 40,
       parts: { hat: V('졸린 안대', 12), outfit: V('새틴 파자마', 32) } },
+    // v278-r12: 안경은 모자와 다른 칸(glasses)이라 같이 쓸 수 있고, 테 색을 따로 고른다
+    { id: 'cos-study', v2: 'study', colors: ['gray', 'black', 'navy'], file: 'assets/v2/cos/study.webp', name: '공부하는 토키', desc: '오벌 안경, 후드집업과 청바지, 영어책', price: 50,
+      parts: { glasses: { ...V('오벌 안경', 14), colors: ['black', 'silver', 'gold', 'clear'] }, outfit: V('후드집업 + 청바지', 30), prop: V('영어책', 12, true) } },
   ];
 })();

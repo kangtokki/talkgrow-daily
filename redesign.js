@@ -118,7 +118,7 @@
   var T=window.TGV2,box=$('#v2Sq');if(!T||!box)return;
   var S=T.st,on=T.challengeOn(),q=T.questState(),M=on?[q.me].concat(q.all.filter(function(m){return !m.me})).slice(0,5):[q.me],t=S.restTickets(),ph=S.chPhase(),rs=S.reserved();
   if(on&&q.meWin&&S.grantQuest())S.toast('다 말했어! 오늘 말한 사람 모두 당근 '+S.bonus+'개');
-  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),t,ph,rs,S.isResting(),E,T.shop.list().map(function(c){return c.v2?T.shop.col(c):0}),myBg()]);
+  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),t,ph,rs,S.isResting(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
   if(sig===sqSig)return;sqSig=sig;
   var keep=box.contains(document.activeElement)&&document.activeElement.dataset.k;
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
@@ -136,7 +136,7 @@
  }
  function stamp(m,n){
   var T=window.TGV2,S=T.st,s=sqState(m),sr=T.chkSrDone(m),c=el('div','sqs '+s),b=el('button','sqpic');b.type='button';b.dataset.k='p'+m.id;
-  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.view({});if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
+  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.live({});w.style.setProperty('--dl','-'+(hash(m.id)%70)/10+'s'); /* 눈 깜빡이는 때를 사람마다 다르게 */if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
   b.append(w);b.setAttribute('aria-label',m.name+' · '+(s==='zz'?'쉬는 중':m.done?'오늘 말했어':'아직 안 말했어')+(sr?' · 시리얼로그 보기':m.me?' · 옷 갈아입기':' · 프로필 보기'));
   b.onclick=function(){if(m.me&&!sr)location.hash='#my/shop';else T.openMemberSeeReal(m)};
   c.append(b);
@@ -185,7 +185,8 @@
     다른 사람은 서버가 생기기 전까지 id로 정해서 늘 같은 색 */
  var BG={yellow:'#F4E04D',lime:'#C4F075',mint:'#BFE0D3',pink:'#F7A9B3'},BGK=Object.keys(BG);
  function myBg(){return BG[window.TGV2.shop.stamp(BGK)]||BG.yellow}
- function bgOf(id){var h=0;String(id||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return BG[BGK[h%4]]}
+ function hash(id){var h=0;String(id||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return h}
+ function bgOf(id){return BG[BGK[hash(id)%4]]}
 
  function week(){
   var T=window.TGV2,w=$('#v2Week');if(!T||!w)return;
@@ -231,7 +232,7 @@
 
  /* 새 토키 옷: 카드를 누르면 맨 위 내 토키가 바로 입는다. 가진 옷이면 진짜로 입고, 없으면 입어 보기 + 사기 단추.
     토키 위 동그란 색을 누르면 옷 색이 바뀐다. sel = 지금 고른 세트(c)와 단품(p, 없으면 세트) */
- var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F']},sel=null;
+ var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F'],gray:['회색','#B9BDC4'],navy:['남색','#364B78'],silver:['실버','#E3E7EE'],gold:['골드','#E2B23C'],clear:['투명','linear-gradient(135deg,#fff 0 40%,#BFDCE8 40% 60%,#fff 60%)']},sel=null;
  function setEq(ps){var o={};ps.forEach(function(p){o[p.slot]=p.id});return o}
  function rab(o,cls){var d=el('div',cls);d.innerHTML=window.TGV2.shop.view(o);d.firstChild.setAttribute('aria-hidden','true');return d}
  function has(o,p){return o[p.slot]===p.id}
@@ -277,14 +278,14 @@
   if(sel&&!alive(sel.c))sel=null;
   if(!sel){var w=S.list().filter(function(c){return c.v2&&S.parts(c).some(function(p){return p.kind==='outfit'&&has(E,p)})})[0];if(w)sel={c:w,p:null}}
   if(!sel)return;
-  var c=sel.c,pk=sel.p,ps=S.parts(c),now=S.col(c),wal=S.wallet();
-  var ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label',c.name+' 색 고르기');
-  c.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(c,k);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
+  var c=sel.c,pk=sel.p,ps=S.parts(c),cs=pk&&pk.colors?pk:c,now=S.col(cs),wal=S.wallet(); /* 테 색처럼 따로 고르는 단품을 누르면 그 단품의 색이 나온다 */
+  var ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label',cs.name+' 색 고르기');
+  if(!(pk&&pk.one))cs.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(cs,k);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
   $('#pBunny').prepend(ds);
   info.textContent='';
   var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
    var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));
-   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' ').pop():p.name:'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
+   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name:'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
    b.onclick=function(){pickCos(c,p);focusTo('[data-p="'+i+'"]')};g.append(b)});
   var tgt=pk?[pk]:ps,own=tgt.every(S.owns),on=tgt.every(function(p){return has(E,p)}),pr=pk?pk.price:S.payPrice(c),short=!own&&wal<pr,row=el('div','v2cw');
   var b=el('button','v2cb'+(own&&on?' gh':''));b.type='button';

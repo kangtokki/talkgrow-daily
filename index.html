@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r11">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r12">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3249,22 +3249,22 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v278-r11"></script>
-<script src="items.js?v=v278-r11"></script>
-<script src="costumes.js?v=v278-r11"></script>
-<script src="cards.js?v=v278-r11"></script>
-<script src="coach-rules.js?v=v278-r11"></script>
-<script src="phrases.js?v=v278-r11"></script>
-<script src="dict.js?v=v278-r11"></script>
-<script src="banners.js?v=v278-r11"></script>
-<script src="social.js?v=v278-r11"></script>
-<script src="sfx.js?v=v278-r11"></script>
-<script src="config.js?v=v278-r11"></script>
-<script src="auth.js?v=v278-r11" defer></script>
-<script src="ai.js?v=v278-r11" defer></script>
-<script src="tts.js?v=v278-r11" defer></script>
-<script src="api.js?v=v278-r11" defer></script>
-<script src="sync.js?v=v278-r11" defer></script>
+<script src="questions.js?v=v278-r12"></script>
+<script src="items.js?v=v278-r12"></script>
+<script src="costumes.js?v=v278-r12"></script>
+<script src="cards.js?v=v278-r12"></script>
+<script src="coach-rules.js?v=v278-r12"></script>
+<script src="phrases.js?v=v278-r12"></script>
+<script src="dict.js?v=v278-r12"></script>
+<script src="banners.js?v=v278-r12"></script>
+<script src="social.js?v=v278-r12"></script>
+<script src="sfx.js?v=v278-r12"></script>
+<script src="config.js?v=v278-r12"></script>
+<script src="auth.js?v=v278-r12" defer></script>
+<script src="ai.js?v=v278-r12" defer></script>
+<script src="tts.js?v=v278-r12" defer></script>
+<script src="api.js?v=v278-r12" defer></script>
+<script src="sync.js?v=v278-r12" defer></script>
 <script>
 {
 // ================= data =================
@@ -3370,10 +3370,10 @@ const wearReady=it=>!!it&&(!WEAR_SLOTS.includes(it.slot)||!!it.img);
 const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
 // 코스튬 단품 (수정 요청 04 2장): 세트 = 모자 + 옷 + 소품. 단품 id '<세트>:hat|outfit|prop'
 // 착용 칸: 옷은 equipped.outfit, 모자는 equipped.hat, 소품은 equipped.hand (이모지 모자·손 소품과 같은 칸이라 함께 쓰지 않는다)
-const PSLOT={hat:'hat',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',outfit:'옷',prop:'소품'};
-const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','outfit','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
+const PSLOT={hat:'hat',glasses:'glasses',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',glasses:'안경',outfit:'옷',prop:'소품'};
+const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','glasses','outfit','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
 const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};
-PARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.set)}.webp`})});
+PARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.colors?p:p.set)}.webp`})});
 const V2FRAME={x:50,y:50.35,size:105.386};
 const partOf=id=>id&&PARTS.find(p=>p.id===id);
 const setParts=c=>PARTS.filter(p=>p.set===c);
@@ -3398,7 +3398,7 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
  let wear='';
  if(!cos){if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
   if(n)wear+=im(A.neck,n);if(g)wear+=im(A.gloves,g,'mir')+im({...A.gloves,x:A.gloves.x2,y:A.gloves.y2},g);
-  if(gl)wear+=im(A.glasses,gl);if(h)wear+=im(h.v2?V2FRAME:A.hat,h,h.v2?'v2p':'');if(hd)wear+=im(hd.v2?V2FRAME:A.hand,hd,hd.v2?'v2p':'')}
+  if(gl)wear+=im(gl.v2?V2FRAME:A.glasses,gl,gl.v2?'v2p':'');if(h)wear+=im(h.v2?V2FRAME:A.hat,h,h.v2?'v2p':'');if(hd)wear+=im(hd.v2?V2FRAME:A.hand,hd,hd.v2?'v2p':'')}
  const name=label||('토끼'+(cos?` · ${cos.name}`:body?` · ${body.name}`:''));
  // v230: 에바 토끼 — 기본 파스텔 하늘·구름(옷·장식 없음)이면 open·blink 두 레이어로 그려 숨쉬기·눈깜빡임·탭 반응을 붙인다
  const evaOk=eva&&!cos&&!body&&!ears&&!wear&&!bg&&!seat&&!pet;
@@ -16080,7 +16080,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true})}};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -21892,8 +21892,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v278-r11">
-<script src="redesign.js?v=v278-r11"></script>
-<link rel="stylesheet" href="redesign.css?v=v278-r11">
+<link rel="stylesheet" href="toki-live.css?v=v278-r12">
+<script src="redesign.js?v=v278-r12"></script>
+<link rel="stylesheet" href="redesign.css?v=v278-r12">
 </body>
 </html>
