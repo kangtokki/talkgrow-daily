@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v280-r29">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v281-r30">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -538,7 +538,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .tchip:hover{filter:brightness(1.05)}
 @keyframes jingle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(10deg) scale(1.08)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
 @keyframes flamepop{0%{transform:scale(1)}40%{transform:scale(1.7)}100%{transform:scale(1)}}
-.tchip.jingle{animation:jingle .6s ease-in-out}.tchip.stk.grow .fe{animation:flamepop .7s ease-out}
+.tchip.jingle{animation:jingle .6s ease-in-out}.tchip.stk.sgrow .fe{animation:flamepop .7s ease-out}
 .flyc{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:inline-flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:#8a3c00;background:#fff1e2;border:2px solid var(--carrot);border-radius:999px;padding:4px 10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 /* 불꽃 단계 (기획서 2.6): 0 꺼짐, 1~2 작게, 3~6 보통, 7~29 크게, 30+ 파랑, 100+ 금색 */
 .fe{display:inline-block}.fe.f0{filter:grayscale(1);opacity:.45}.fe.f1{transform:scale(.82)}.fe.f7{transform:scale(1.12)}.fe.f30{filter:hue-rotate(195deg) saturate(1.3)}.fe.f100{filter:hue-rotate(28deg) saturate(1.6) brightness(1.1)}
@@ -1238,7 +1238,7 @@ body{padding-bottom:80px}
 .svchips .gain{color:var(--carrot-d);animation:pop .6s ease-out both .3s}
 .cele .svmsg{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--mute)}
 .cele .bn{width:min(200px,50vw);height:min(200px,50vw);margin:0 auto}
-.cele .fl{display:inline-grid;place-items:center;width:26px;height:26px;font-size:20px}.cele .fl.grow .fe{animation:pop .8s ease-out both}
+.cele .fl{display:inline-grid;place-items:center;width:26px;height:26px;font-size:20px}.cele .fl.sgrow .fe{animation:pop .8s ease-out both}
 .cele .nx{display:inline-block;margin-top:12px;font-size:13px;font-weight:800;background:var(--sunk);border-radius:999px;padding:5px 12px}
 .cele .n em{font-style:normal;color:var(--carrot-d)}
 .levelup{display:inline-block;margin-top:14px;font-family:var(--disp);font-weight:900;font-size:14px;text-transform:uppercase;background:var(--sun);color:#111827;border:1px solid #E6E6E2;border-radius:999px;padding:7px 16px;animation:pop .6s ease-out both .9s}
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v280-r29"></script>
-<script src="question-keys.js?v=v280-r29"></script>
-<script src="items.js?v=v280-r29"></script>
-<script src="costumes.js?v=v280-r29"></script>
-<script src="cards.js?v=v280-r29"></script>
-<script src="coach-rules.js?v=v280-r29"></script>
-<script src="phrases.js?v=v280-r29"></script>
-<script src="dict.js?v=v280-r29"></script>
-<script src="banners.js?v=v280-r29"></script>
-<script src="social.js?v=v280-r29"></script>
-<script src="sfx.js?v=v280-r29"></script>
-<script src="config.js?v=v280-r29"></script>
-<script src="auth.js?v=v280-r29" defer></script>
-<script src="ai.js?v=v280-r29" defer></script>
-<script src="tts.js?v=v280-r29" defer></script>
-<script src="api.js?v=v280-r29" defer></script>
-<script src="sync.js?v=v280-r29" defer></script>
+<script src="questions.js?v=v281-r30"></script>
+<script src="question-keys.js?v=v281-r30"></script>
+<script src="items.js?v=v281-r30"></script>
+<script src="costumes.js?v=v281-r30"></script>
+<script src="cards.js?v=v281-r30"></script>
+<script src="coach-rules.js?v=v281-r30"></script>
+<script src="phrases.js?v=v281-r30"></script>
+<script src="dict.js?v=v281-r30"></script>
+<script src="banners.js?v=v281-r30"></script>
+<script src="social.js?v=v281-r30"></script>
+<script src="sfx.js?v=v281-r30"></script>
+<script src="config.js?v=v281-r30"></script>
+<script src="auth.js?v=v281-r30" defer></script>
+<script src="ai.js?v=v281-r30" defer></script>
+<script src="tts.js?v=v281-r30" defer></script>
+<script src="api.js?v=v281-r30" defer></script>
+<script src="sync.js?v=v281-r30" defer></script>
 <script>
 {
 // ================= data =================
@@ -4367,7 +4367,7 @@ function playFx(f){
  const count=(el,a,b,suf)=>{if(reduce||a===b){el.textContent=b+suf;return}const t0=performance.now(),d=650;const f=n=>{const r=Math.min(1,(n-t0)/d);el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-r,3)))+suf;if(r<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
  fxOn=true;$('#topCarrot').textContent=f.w0;$('#topStreak').textContent=f.s0;
  const end=()=>{fxOn=false;renderChips()};
- if(f.s1>f.s0){sc.classList.remove('grow');void sc.offsetWidth;sc.classList.add('grow');count($('#topStreak'),f.s0,f.s1,'')}
+ if(f.s1>f.s0){/* v281 (Q-129): 'grow'는 당근밭 목록 행(.grow) 클래스와 겹쳐 머리 연속 칩이 폭 100%로 늘어났다 → sgrow */sc.classList.remove('sgrow');void sc.offsetWidth;sc.classList.add('sgrow');count($('#topStreak'),f.s0,f.s1,'')}
  if(f.w1>f.w0)setTimeout(()=>bunnyJump($('#heroBunny')),reduce?0:900);
  if(f.w1>f.w0&&!reduce){
   const r=cc.getBoundingClientRect(),c=mk('div','flyc');c.append(document.createTextNode('+'+(f.w1-f.w0)+' '),mkH('span','emo',TGI('carrot')));document.body.append(c);
@@ -7287,8 +7287,9 @@ function reviewPost(){
  const replay=()=>{const gain=carrotsTotal()-r.before.carrots,note=againCarrotNote(r.s,r.before);justPost(r.s,(gain>0?`저장 완료! 당근 +${gain} · 피드백은 마이 → 지난 기록에서 볼 수 있어`:'저장 완료! 피드백은 마이 → 지난 기록에서 볼 수 있어')+(note?'\n'+note:''))};
  // v256 (Q-038): 치어업 카드에서 고른 버튼 — 다시 말하기 / 교정본 보기 / 닫기
  finishReward(r).then(act=>{
-  if(act==='again'){startFlow(true);return}
-  if(act==='correct'||act==='today'){openDone(r.s,false,r.before,undefined,{recent:true});return}
+  // v281 (Q-128): 교정본 보기·다시 말하기로 나가도 홈(스터디 N/5·전원 퀘스트 🥕 +2·머리 당근)을 바로 새로 그린다 — 치어업 '오늘 당근'과 머리 숫자가 맞게
+  if(act==='again'){try{renderHome()}catch(e){}startFlow(true);return}
+  if(act==='correct'||act==='today'){try{renderHome()}catch(e){}openDone(r.s,false,r.before,undefined,{recent:true});return}
   replay();
  });
 }
@@ -7299,6 +7300,7 @@ function reviewFeedback(){
  // v247 (Q-068): 방금 말한 직후엔 ‘교정 피드백 여는 중’ 빈 대기(광고 자리) 없이 바로 교정 결과를 보여 준다
  st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[r.s.id]=Date.now();saveSt();
  finishReward(r).then(act=>{
+  try{renderHome()}catch(e){} // v281 (Q-128)
   if(act==='again'){startFlow(true);return}
   openDone(r.s,false,r.before,undefined,{recent:true});
  });
@@ -7560,7 +7562,7 @@ function openSaved(s,before){
  const siB=stageOf(before.carrots),siA=stageOf(now);
  const bn=mk('div','bn');c.append(bn);
  c.append(mk('h2',null,'말하기 저장 완료!'),mk('p','svsub','틀린 부분을 고치고, 더 자연스러운 표현을 찾았어'));
- const ch=mk('div','svchips'),n=mk('span','n'),fl=mk('span','fl'+(k.cur>before.streak.cur?' grow':''));fl.innerHTML=flameSvg(k.cur);
+ const ch=mk('div','svchips'),n=mk('span','n'),fl=mk('span','fl'+(k.cur>before.streak.cur?' sgrow':''));fl.innerHTML=flameSvg(k.cur);
  const em=mk('em',null,(before.streak.doneToday?k.cur:(before.streak.cur||0))+'일');n.append(fl,em,document.createTextNode(' 연속'));ch.append(n);
  if(!before.streak.doneToday&&k.cur>before.streak.cur)countUp(em,before.streak.cur,k.cur);
  if(gain>0){const g=mk('span','gain');g.setAttribute('aria-label',`당근 ${gain}개`);g.append(mkH('span','emo',TGI('carrot')),' '+gain);ch.append(g)}
@@ -21909,8 +21911,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v280-r29">
-<script src="redesign.js?v=v280-r29"></script>
-<link rel="stylesheet" href="redesign.css?v=v280-r29">
+<link rel="stylesheet" href="toki-live.css?v=v281-r30">
+<script src="redesign.js?v=v281-r30"></script>
+<link rel="stylesheet" href="redesign.css?v=v281-r30">
 </body>
 </html>
