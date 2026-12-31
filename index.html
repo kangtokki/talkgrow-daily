@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r43">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r44">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r43"></script>
-<script src="question-keys.js?v=v282-r43"></script>
-<script src="items.js?v=v282-r43"></script>
-<script src="costumes.js?v=v282-r43"></script>
-<script src="cards.js?v=v282-r43"></script>
-<script src="coach-rules.js?v=v282-r43"></script>
-<script src="phrases.js?v=v282-r43"></script>
-<script src="dict.js?v=v282-r43"></script>
-<script src="banners.js?v=v282-r43"></script>
-<script src="social.js?v=v282-r43"></script>
-<script src="sfx.js?v=v282-r43"></script>
-<script src="config.js?v=v282-r43"></script>
-<script src="auth.js?v=v282-r43" defer></script>
-<script src="ai.js?v=v282-r43" defer></script>
-<script src="tts.js?v=v282-r43" defer></script>
-<script src="api.js?v=v282-r43" defer></script>
-<script src="sync.js?v=v282-r43" defer></script>
+<script src="questions.js?v=v282-r44"></script>
+<script src="question-keys.js?v=v282-r44"></script>
+<script src="items.js?v=v282-r44"></script>
+<script src="costumes.js?v=v282-r44"></script>
+<script src="cards.js?v=v282-r44"></script>
+<script src="coach-rules.js?v=v282-r44"></script>
+<script src="phrases.js?v=v282-r44"></script>
+<script src="dict.js?v=v282-r44"></script>
+<script src="banners.js?v=v282-r44"></script>
+<script src="social.js?v=v282-r44"></script>
+<script src="sfx.js?v=v282-r44"></script>
+<script src="config.js?v=v282-r44"></script>
+<script src="auth.js?v=v282-r44" defer></script>
+<script src="ai.js?v=v282-r44" defer></script>
+<script src="tts.js?v=v282-r44" defer></script>
+<script src="api.js?v=v282-r44" defer></script>
+<script src="sync.js?v=v282-r44" defer></script>
 <script>
 {
 // ================= data =================
@@ -9530,7 +9530,13 @@ function koTrAndForm(t){
  return s+'고';
 }
 const KO_TR_SUBJ=/^(?:i|i'm|i've|i'll|i'd|we|we're|they|they're|he|he's|she|she's|you|you're|it|it's|my|the|a|an|this|that|there|let's)\b/i;
+let koMemo=new Map();
 function koBare(raw){
+ const key=String(raw||'');if(koMemo.has(key))return koMemo.get(key);
+ if(key.length>700||(key.match(/[,\s](?:and|but|because|so|then)\s/gi)||[]).length>10)return '';
+ const v=koBare0(raw);if(koMemo.size>4000)koMemo.clear();koMemo.set(key,v);return v;
+}
+function koBare0(raw){
  const raw0=koTrFlat(raw).replace(/^[,]+|[,]+$/g,'').trim();if(!raw0)return '';
  const k=koTrKey(raw0);
  if(KO_TR_BANK[k])return koTrNoP(KO_TR_BANK[k]);
@@ -9541,7 +9547,7 @@ function koBare(raw){
  while((cc=cre.exec(raw0))){
   const con=cc[1].toLowerCase(),A=raw0.slice(0,cc.index),B=raw0.slice(cc.index+cc[0].length);
   if(/^(and|but|because)$/.test(con)||KO_TR_SUBJ.test(B)){
-   const a=koBare(A),b=koBare(B);
+   const a=koBare(A),b=a?koBare(B):'';
    if(a&&b){
     if(con==='and'){cm=koTrAndForm(a)+' '+b;break}
     if(con==='but'){cm=a+', 하지만 '+b;break}
@@ -9558,7 +9564,7 @@ function koSentenceTr(en){
  const raw=koTrFlat(en);if(!raw)return '';
  const k=koTrKey(raw);
  if(KO_TR_BANK[k])return KO_TR_BANK[k];
- const b=koBare(raw);if(!b)return '';
+ koMemo.clear();const b=koBare(raw);if(!b)return '';
  const end=/[!?]$/.test(raw)?raw.slice(-1):'.';
  return b+end;
 }
@@ -21933,8 +21939,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r43">
-<script src="redesign.js?v=v282-r43"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r43">
+<link rel="stylesheet" href="toki-live.css?v=v282-r44">
+<script src="redesign.js?v=v282-r44"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r44">
 </body>
 </html>

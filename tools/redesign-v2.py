@@ -195,6 +195,10 @@ one("$('#corrSay').onclick=cakePlayAll;", "function earSay(b,t){const was=b.clas
 one("say.append(document.createTextNode('듣기'));", "say.setAttribute('aria-label','듣기');")
 # QA 2026-12-31 (Pickle): 소리로도 멈춤 해제, 녹음 중 X는 한 번 묻기
 one("$('#cancel').onclick=cancel;", "$('#cancel').onclick=()=>{if(phase!=='rec'){cancel();return}tgConfirm({title:'녹음을 그만둘까?',msg:'지금까지 말한 건 저장되지 않아',ok:'그만두기',danger:true}).then(ok=>{if(ok)cancel()})};")
+# 2분 동안 and로 길게 이어 말하면 한국어 해석이 끝없이 계산돼 앱이 멈추던 버그: 같은 조각은 한 번만, 너무 긴 문장은 기기 해석을 건너뛴다
+one("function koBare(raw){\n const raw0=koTrFlat(raw)", "let koMemo=new Map();\nfunction koBare(raw){\n const key=String(raw||'');if(koMemo.has(key))return koMemo.get(key);\n if(key.length>700||(key.match(/[,\\s](?:and|but|because|so|then)\\s/gi)||[]).length>10)return '';\n const v=koBare0(raw);if(koMemo.size>4000)koMemo.clear();koMemo.set(key,v);return v;\n}\nfunction koBare0(raw){\n const raw0=koTrFlat(raw)")
+one("   const a=koBare(A),b=koBare(B);\n", "   const a=koBare(A),b=a?koBare(B):'';\n")
+one(" const b=koBare(raw);if(!b)return '';\n const end=", " koMemo.clear();const b=koBare(raw);if(!b)return '';\n const end=")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
