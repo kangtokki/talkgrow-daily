@@ -76,6 +76,10 @@
     // v278-r21: 유광 패딩과 겨울 간식. 하나씩 파는 것은 단품이 하나뿐인 세트로 둔다(할인 없음)
     { id: 'cos-gloss', v2: 'gloss', colors: ['black', 'navy', 'red', 'silver', 'white', 'pink'], file: 'assets/v2/cos/gloss.webp', name: '유광 패딩', desc: '번쩍이는 숏패딩, 귀마개', price: 43,
       parts: { hat: V('귀마개', 14, true), outfit: V('유광 패딩', 34) } },
+    { id: 'cos-puffer', v2: 'puffer', colors: ['orange', 'black', 'white', 'pink'], file: 'assets/v2/cos/puffer.webp', name: '숏패딩', desc: '귀마개, 숏패딩, 양털부츠', price: 56,
+      parts: { hat: V('귀마개', 14, true), outfit: V('숏패딩', 32), shoes: V('양털부츠', 16, true) } },
+    { id: 'cos-long', v2: 'long', colors: ['orange', 'black', 'white', 'pink'], file: 'assets/v2/cos/long.webp', name: '롱패딩', desc: '롱패딩, 초코 양털부츠', price: 47,
+      parts: { outfit: { ...V('롱패딩', 36), long: true }, shoes: V('초코 부츠', 16, true) } },
     { id: 'cos-fish', v2: 'fish', file: 'assets/v2/cos/fish.webp', name: '붕어빵', desc: '겨울 간식', price: 12, parts: { prop: V('붕어빵', 12, true) } },
     { id: 'cos-hotteok', v2: 'hotteok', file: 'assets/v2/cos/hotteok.webp', name: '호떡', desc: '겨울 간식', price: 10, parts: { prop: V('호떡', 10, true) } },
     { id: 'cos-odeng', v2: 'odeng', file: 'assets/v2/cos/odeng.webp', name: '오뎅', desc: '겨울 간식', price: 12, parts: { prop: V('오뎅', 12, true) } },
