@@ -86,14 +86,20 @@
   A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(on&&!$('#levelDlg').open&&A.terms.accepted()){obGo(3);$('#onbStart').click()}});
  }
  /* 가입 장 맨 위의 이름 칸. 온보딩에서 열었을 때만 */
+ /* 이름 칸은 영어만: 글자, 띄어쓰기, ' - . 한글 자판은 글자를 다 만든 뒤에 거른다 */
+ function enName(v){return v.replace(/[^A-Za-z '.-]/g,'').replace(/^\s+/,'').slice(0,20)}
+ function enOnly(i,cb){var run=function(){var v=enName(i.value),bad=v!==i.value.replace(/^\s+/,'');if(v!==i.value)i.value=v;if(cb)cb(bad)};
+  i.autocapitalize='words';i.lang='en';i.spellcheck=false;i.addEventListener('input',function(e){if(!e.isComposing)run()});i.addEventListener('compositionend',function(){setTimeout(run,0)});i.addEventListener('blur',run)}
  function nameField(){
   var d=$('#levelDlg'),root=$('#onboarding');if(!d||!d.open)return;var first=!root.hidden,f=$('.v2name');
-  if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','뭐라고 부를까?'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='닉네임';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
-   ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(){if(!f.hidden&&i.value.trim())window.TGV2.setName(i.value)},true)})}
-  f.hidden=!first;$('#levelT').textContent=first?'처음 만나서 반가워':'내 스피킹 레벨 · 목표';
+  if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','네 영어 이름'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='예: Jamie';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
+   ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(e){if(f.hidden)return;i.value=enName(i.value);if(!i.value.trim()){e.stopImmediatePropagation();say('영어 이름을 적어 줘');i.focus();return}window.TGV2.setName(i.value)},true)});
+   var hint=el('p','v2nh');hint.setAttribute('role','status');f.append(hint);function say(t){hint.textContent=t}
+   enOnly(i,function(bad){say(bad?'영어로만 적을 수 있어':'');var b=$('.v2hb');if(b)b.textContent="Hi, I'm "+(i.value.trim()||'...')})}
+  f.hidden=!first;$('#levelT').textContent=first?'얘가 이제 너야':'내 스피킹 레벨 · 목표';
   /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
-  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='나는 토키야. 뭐라고 부르면 돼?';$('#lvSave').textContent='시작하기';
-   if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(hi)}}
+  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='말할 때마다 너랑 같이 자라. 네 영어 이름을 지어 줘';$('#lvSave').textContent='이 이름으로 시작하기';
+   if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(el('span','v2hb',"Hi, I'm ..."),hi)}}
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
  function obA(p,r){p.style.setProperty('--r',r.toFixed(3))}
@@ -110,7 +116,6 @@
   chev:'<svg viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   fl:'<svg viewBox="0 0 24 24"><use href="#tgi-flame"/></svg>',
   sh:'<svg viewBox="0 0 24 24"><path d="M12 2.500 4.500 5.500v6c0 4.600 3.100 8.400 7.500 10 4.400-1.600 7.500-5.400 7.500-10v-6z" fill="#BFE0D3" stroke="#111827" stroke-width="1.800" stroke-linejoin="round"/><path d="m8.600 12.200 2.400 2.400 4.600-4.800" fill="none" stroke="#111827" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
- function tokiHead(){var i=new Image();i.src='assets/v2/toki1.webp';i.alt='';i.draggable=false;return i}
  function icon(k,c){var e=el('span',c);e.innerHTML=IC[k];e.setAttribute('aria-hidden','true');return e}
  function sqState(m){var T=window.TGV2;return T.isSleeper(m)||m.rest?'zz':m.done?'done':m.me?'me':'todo'}
  function sqWord(on,q,M){
@@ -131,9 +136,8 @@
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
   var bar=el('button','sqbar');bar.type='button';bar.dataset.k='bar';bar.setAttribute('aria-expanded',String(sqOpen));bar.setAttribute('aria-controls','v2SqP');
   var ds=el('span','sqds');ds.setAttribute('aria-hidden','true');M.forEach(function(m){ds.append(el('i',sqState(m)))});
-  /* 접었을 때: 글 대신 누가 말했는지 얼굴로 보인다 */
-  if(!sqOpen&&M.length>1){ds.className='sqfs';ds.textContent='';M.forEach(function(m){var f=el('span',sqState(m)),h=el('i');h.style.setProperty('--c',m.me?myBg():bgOf(m.id));h.append(tokiHead());f.append(h);if(m.done)f.append(icon('ck','sqfk'));f.append(el('small',null,m.name));ds.append(f)});bar.setAttribute('aria-label',sqWord(on,q,M)+', '+q.n+'/'+q.total+'명 말했어')}
-  bar.append(ds,el('b',null,sqWord(on,q,M)),el('em',null,on?q.n+'/'+q.total:q.me.done?'오늘 완료':''),icon('chev','sqch'));
+  /* 접으면 무슨 칸인지와 숫자만, 펼치면 상황 글과 우표 */
+  bar.append(ds,el('b',null,sqOpen?sqWord(on,q,M):on?'이번 주 챌린지':'이번 주 혼자 하기'),el('em',null,on?(sqOpen?'':'오늘 ')+q.n+'/'+q.total+(sqOpen?'':'명'):q.me.done?'오늘 완료':''),icon('chev','sqch'));
   bar.onclick=function(){study()};box.append(bar);
   if(!sqOpen){if(keep)bar.focus({preventScroll:true});return}
   var p=el('div','sqp');p.id='v2SqP';
@@ -145,7 +149,7 @@
  }
  function stamp(m,n){
   var T=window.TGV2,S=T.st,s=sqState(m),sr=T.chkSrDone(m),c=el('div','sqs '+s),b=el('button','sqpic');b.type='button';b.dataset.k='p'+m.id;
-  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.live({});w.style.setProperty('--dl','-'+(hash(m.id)%70)/10+'s'); /* 눈 깜빡이는 때를 사람마다 다르게 */if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
+  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.live({});w.style.setProperty('--dl','-'+(hash(m.id)%70)/10+'s'); /* 눈 깜빡이는 때를 사람마다 다르게 */w.insertAdjacentHTML('afterbegin',scene(n,m,s));if(n===1)w.append(weekRow());if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
   b.append(w);b.setAttribute('aria-label',m.name+' · '+(s==='zz'?'쉬는 중':m.done?'오늘 말했어':'아직 안 말했어')+(sr?' · 시리얼로그 보기':m.me?' · 옷 갈아입기':' · 프로필 보기'));
   b.onclick=function(){if(m.me&&!sr)location.hash='#my/shop';else T.openMemberSeeReal(m)};
   c.append(b);
@@ -157,6 +161,29 @@
   var nm=el('button','sqnm2',m.name);nm.type='button';nm.dataset.k='n'+m.id;nm.setAttribute('aria-label',m.name+' 프로필 보기');var mc=window.TGV2_MIC(m.me?T.micMine():m.days||0,'st');if(mc.nodeType===1)c.append(mc);nm.onclick=function(){S.openMember(m.me?'me':m.id)};c.append(nm);
   return c;
  }
+ /* 우표 뒤 풍경: 사람이 적을수록 칸이 넓어서 굴, 언덕, 새싹을 더 그린다 */
+ var CL='<path d="M-14 5C-21 5-21-4-13-4-12-12-2-13 1-7 6-12 15-8 14-2 21-2 21 5 14 5Z" fill="#FFFDF6"/>',SP='<path d="M0 0C-1-5-7-7-9-5-7-1-3 0 0 0 1-6 7-9 10-7 8-2 3 0 0 0V5" fill="#5FA94A"/>',
+  BR='<path d="M-44 0C-42-34-22-50 0-50S42-34 44 0Z" fill="#A9DD7E"/><path d="M-20 0C-21-20-12-31 0-31S21-20 20 0Z" fill="#5A3A28"/>';
+ function gs(x,y,k,p){return '<g transform="translate('+x+' '+y+') scale('+k+')">'+p+'</g>'}
+ function scene(n,m,s){
+  if(s==='zz')return '';var H=n<3?124:n===3?116:n===4?96:84,g=H*.78,W=n===1?330:n===2?160:n===3?104:n===4?76:60,f=hash(m.id)%2,o='';
+  if(n===1)o=gs(26,24,1,CL)+gs(292,97,1,BR)+gs(14,110,.8,SP);
+  else if(n===2)o=gs(f?30:128,22,1,CL)+gs(f?130:28,g,.78,BR)+gs(f?22:138,g+14,.9,SP);
+  else if(n===3)o=gs(f?20:84,20,.72,CL)+gs(f?88:15,g+13,.8,SP);
+  else o=gs(f?14:W-14,16,.5,CL);
+  return '<svg class="sqsc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#111827" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+o+'</g></svg>'}
+ /* 이번 주 말한 날만큼 당근 (주 5일) */
+ function weekN(){var T=window.TGV2,done=T.doneDays(),n=new Date(),c=0;n.setDate(n.getDate()-((n.getDay()+6)%7));for(var i=0;i<7;i++){if(done.has(T.key(n)))c++;n.setDate(n.getDate()+1)}return c}
+ function weekRow(){var c=weekN(),r=el('span','sqwk');for(var i=0;i<5;i++){var h=el('i');if(i<c){var im=new Image();im.src='assets/calendar/carrot-vivid.png';im.alt='';h.append(im)}r.append(h)}r.setAttribute('aria-label','이번 주 '+c+'일 말했어');return r}
+ /* 마이 맨 위: 토키네 마당. 지금 입은 옷 그대로, 이번 주 말한 날만큼 당근이 자란다 */
+ function yard(n,wal){
+  var T=window.TGV2,c=el('section','v2yd'),st=el('button','ydst');st.type='button';st.style.setProperty('--c',myBg());st.setAttribute('aria-label','토키 옷 갈아입히기');
+  var k=weekN(),cr='';for(var i=0;i<5;i++)cr+='<ellipse cx="'+(212+i*26)+'" cy="'+(228+(i%2)*9)+'" rx="11" ry="4.500" fill="#7A4E36"/>'+(i<k?'<image href="assets/calendar/carrot-vivid.png" x="'+(197+i*26)+'" y="'+(201+(i%2)*9)+'" width="30" height="30"/>':'');
+  st.innerHTML='<svg class="ydsc" viewBox="0 0 360 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111827" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+gs(52,44,1.35,CL)+gs(306,34,1.1,CL)+'<path d="M-10 196H370V260H-10Z" fill="#8CCB6A"/>'+gs(284,196,1.75,BR)+gs(30,218,1.2,SP)+gs(60,236,.9,SP)+cr+'</g></svg>';
+  var t=el('span','ydt');t.innerHTML=T.st.me();st.append(t);
+  var b=el('div','ydb'),nm=el('div','ydn');nm.append(el('b',null,T.getName()||'나'),window.TGV2_MIC(n,'mid'));var w=el('span','ydc');put(w,'🥕 '+wal);b.append(nm,w);
+  var g=el('button','ydg','옷 갈아입히기');g.type='button';st.onclick=g.onclick=function(){location.hash='#my/shop'};
+  c.append(st,b,g);return c}
  function tk(k,cls,ic,a,b,off,fn){var x=el('button','sqtk '+cls);x.type='button';x.dataset.k=k;x.disabled=!!off;var t=el('span');t.append(el('b',null,a),el('small',null,b));x.append(icon(ic,'sqti'),t);x.onclick=fn;return x}
  function restBtn(q,t){
   var S=window.TGV2.st;
@@ -227,7 +254,7 @@
  function paint(){t=0;try{fitLogo();document.documentElement.style.setProperty('--tokibg',myBg());once();meta();week();mem()}catch(e){console.warn('v2',e)}}
  function soon(){if(!t)t=requestAnimationFrame(paint)}
  window.TGV2_INIT=function(){
-  fitInit();window.TGV2.micCard=micCard;window.TGV2.micAward=micAward;
+  fitInit();window.TGV2.micCard=micCard;window.TGV2.yard=yard;(function(){var h=$('#secHist'),p=$('#secPhoto'),t=$('#pastGot');var x=$('#secExam'),z=$('#secCohort');if(h&&t){t.after(h);var at=h;[p,x,z].forEach(function(e){if(e){at.after(e);at=e}})}var ni=$('#nickIn');if(ni){enOnly(ni,function(bad){if(bad)window.TGV2.st.toast('이름은 영어로만 적을 수 있어')});ni.placeholder='Jamie'}})();window.TGV2.micAward=micAward;
   demo();
   /* 시험 주소: ?debug=1&squad=1~5 */
   var sq=/[?&]debug=1\b/.test(location.search)&&/[?&]squad=([1-5])/.exec(location.search);if(sq&&window.tgDebug)setTimeout(function(){tgDebug.weekMatch(+sq[1]>1);tgDebug.setSquadSize(+sq[1]);study(true)},700);

@@ -305,7 +305,7 @@ window.SOCIAL_GUILDS = [
   cap: 12, members: ['jun', 'junini', 'tei']
  },
  {
-  id: 'opic-challenge', name: '오픽 챌린지', en: 'OPIC CHALLENGE', icon: 'target', theme: 'opic',
+  id: 'opic-challenge', lock: true, name: '오픽 챌린지', en: 'OPIC CHALLENGE', icon: 'target', theme: 'opic',
   intro: '오픽 질문에 매일 1분씩 답하면서 시험을 같이 준비해.',
   meta: ['매일 1분', '오픽 질문', '정원 20명'],
   rules: [

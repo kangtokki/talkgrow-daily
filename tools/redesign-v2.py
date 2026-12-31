@@ -137,7 +137,7 @@ one("nm.append(document.createTextNode(g.name+' '));\n", "nm.append(document.cre
 one("nm.append(f2,mk('b',null,m.name));\n const bd=badgeEl(m.badge,'sm')", "nm.append(f2,mk('b',null,m.name),micEl(micOf(m.id)));\n const bd=badgeEl(m.badge,'sm')")
 one("nm.id='srpT';nm.append(document.createTextNode(c.name));", "nm.id='srpT';nm.append(document.createTextNode(c.name),micEl(micOf(c.id)));")
 one(" nm.append(mk('b',null,st.profile.name||'나'));\n // v223: 레벨 시스템 미구현 — 'Lv.N", " nm.append(mk('b',null,st.profile.name||'나'),micEl(micMine(),'mid'));\n // v223: 레벨 시스템 미구현 — 'Lv.N")
-one(" el.append(pc,recSec);\n", " el.append(pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));\n")
+one(" el.append(pc,recSec);\n", " el.append(window.TGV2.yard?window.TGV2.yard(micMine(),e.wallet):pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));\n")
 one("then(()=>cheerAfterSave(r));\n}", "then(()=>cheerAfterSave(r)).then(x=>Promise.resolve(window.TGV2.micAward?window.TGV2.micAward():null).catch(()=>{}).then(()=>x));\n}")
 one("if(loaded&&!st.longInit)", "if(loaded&&st.mic==null){st.mic=window.TGV2_MICOF?window.TGV2_MICOF(doneDays().size):0;saveSt()}\n if(loaded&&!st.longInit)")
 # 녹음 화면: '오늘 써 볼 표현' 큰 띠를 없애고 밭에서 키우는 표현만 작은 알약으로. 아래 안내도 같은 표현을 되풀이하지 않는다
@@ -172,6 +172,22 @@ one("mates.forEach(()=>{ const a=mk('span','g2av'); a.innerHTML=avHTML(); avs.ap
 # 길드 → 토끼굴 (은진님 확정). 저장 이름 guild·guilds는 그대로 둔다
 for a_, b_ in (('길드를', '토끼굴을'), ('길드가', '토끼굴이'), ('길드는', '토끼굴은'), ('길드와', '토끼굴과'), ('같이 읽고 말하는 길드', '한 주제에 푹 빠지는 모임'), ('길드', '토끼굴')):
     s = s.replace(a_, b_)
+# 피드 탭: 데일리 퀘스트 → Today's Topic (은진님). 토끼굴 오픽 챌린지는 잠가 둔다(social.js lock)
+s = s.replace("' 전체 데일리 퀘스트'", "\" 전체 Today's Topic\"").replace("'데일리 퀘스트 전체 보기'", "\"Today's Topic 전체 보기\"").replace('aria-selected="true">데일리 퀘스트<', 'aria-selected="true">Today\'s Topic<')
+one(" const joined=guildJoined(g.id);\n const card=mk('article','g2card '+(g.theme||'book'));", " const joined=!g.lock&&guildJoined(g.id);\n const card=mk('article','g2card '+(g.theme||'book')+(g.lock?' lock':''));")
+one(" const meta=mk('div','g2meta');", " if(g.lock){top.append(mk('span','g2on','준비 중'));card.append(hero);const lb=mk('button','g2join','곧 열려');lb.type='button';lb.disabled=true;const bd=mk('div','g2body');bd.append(lb);card.append(bd);return card}\n const meta=mk('div','g2meta');")
+# 배너·좌우명은 없앴다 (저장된 값은 그대로). 친구 페이지에서도 뺀다
+one(" b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));\n", " // 배너·좌우명은 뺐다 (은진님)\n")
+# 마이 맨 위: 토키네 마당 (redesign.js yard)
+s = s.replace('내 토끼 꾸미기', '토키 옷 갈아입히기').replace("on.length?'지금 입은 옷':'내 토끼'", "on.length?'지금 입은 옷':'내 토키'")
+# 지난 기록: 달마다 한 장, 날짜 칸은 질문 종류 색, 내가 한 말 한 줄
+one(" let box=null,last='';\n list.forEach(g=>{\n  if(!rec)", " let box=null,last='',mon='',page=h;\n list.forEach(g=>{\n  if(!rec)")
+one("gr=mk('div','hgrp'),dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));box=mk('div');gr.append(dt,box);h.append(gr)}", "gr=mk('div','hgrp'),dt=mk('div','dt'),mk0=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';if(mk0!==mon){mon=mk0;page=mk('div','hmon');page.append(mk('div','hmh',mk0));h.append(page)}\n   const c0=((g.rep||g.latest).s||{});dt.style.setProperty('--cat',isSeeReal(c0)?'#F7A9B3':({'Daily Life':'#F4E04D','Memories':'#F7A9B3','Hobbies & Free Time':'#C4F075','Work & Growth':'#A9CBEA','Values & Opinions':'#CDB9EC','What If':'#FFB98A'})[catEn(c0.c||'')]||'#BFE0D3');\n   dt.append(document.createTextNode(d.getDate()),mk('small',null,'일월화수목금토'[d.getDay()]));box=mk('div');gr.append(dt,box);page.append(gr)}")
+one(" b.append(tx);b.onclick=()=>openRecGroup(g);", " if(rec){const tk=(g.latest.tk||(s.takes||[])[0]||{}),said=((tk.ai&&tk.ai.corrected)||tk.text||'').replace(/\\s+/g,' ').trim();if(said)tx.append(mk('em','hsaid',said));tx.append(mk('span','hlen',(n>=2?n+'번 · ':'')+fmt(lastSec)));if(isSeeReal(s)&&s.photo){const im=new Image();im.src=photoUrl(s);im.alt='';im.className='hph';im.loading='lazy';b.append(im)}}\n b.append(tx);b.onclick=()=>openRecGroup(g);")
+# 이름은 영어로만 (redesign.js enOnly)
+one("<b>닉네임</b><span>홈 머리와 스터디 방에 보이는 이름 · 20자</span>", "<b>영어 이름</b><span>토키와 스터디에 보이는 이름 · 영어 20자</span>")
+s = s.replace('aria-label="닉네임 (20자까지)"', 'aria-label="영어 이름 (20자까지)"')
+one("$('#streakCard').scrollIntoView(", "($('#vMy .myrec')||$('#vMy')).scrollIntoView(") # 불꽃을 누르면 내 기록으로 (연속 카드는 뺐다)
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")

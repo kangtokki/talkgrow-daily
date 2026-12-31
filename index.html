@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r37">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r38">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -640,7 +640,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <section class="prof" id="prof" aria-label="내 프로필">
   <div class="brandbar">
    <div class="storywrap">
-    <button class="storybtn" id="storyRing" type="button" aria-label="내 토끼 꾸미기">
+    <button class="storybtn" id="storyRing" type="button" aria-label="토키 옷 갈아입히기">
      <span class="storyring"><span class="storyav" id="storyAv"></span></span>
     </button>
     <button class="storyplus" id="storyPlus" type="button" aria-label="SeeReal 바로 올리기">+</button>
@@ -656,7 +656,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <button class="fpill" id="friendPill" type="button" aria-expanded="false" aria-controls="homeChk"><span class="femo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24"><use href="#tgi-flame"/></svg></span><b id="fpillTxt">오늘 스터디 0/5</b><i class="fdott" id="fpillDot" aria-hidden="true"></i><span class="fparw" aria-hidden="true">›</span></button>
    <button class="wardrobe" id="wardrobeBtn" type="button" aria-label="내 토끼 옷장에서 꾸미기"><span>옷장</span><span class="war" aria-hidden="true">›</span></button>
    <span class="hspace" aria-hidden="true"></span>
-   <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="내 토끼 꾸미기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
+   <span class="hprof" hidden><button class="pav" id="pAv" tabindex="-1" aria-label="토키 옷 갈아입히기"></button><b id="pName">나</b><span id="pSub">총 0회</span><span class="brandmotto" id="brandMotto" aria-label="내 영어 좌우명"></span></span>
   </div>
   <div class="homechk" id="homeChk" hidden></div>
   <span class="datechip" id="todayLabel" hidden></span>
@@ -731,7 +731,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 
  <!-- ===== 샵 탭 ===== -->
 <!-- ===== 샵 탭 ===== -->
- <div class="view" id="vShop" hidden aria-label="내 토끼 꾸미기">
+ <div class="view" id="vShop" hidden aria-label="토키 옷 갈아입히기">
   <a class="back" href="#my" data-go="my">‹ 마이</a>
   <div class="vhead"><h2>당근샵 <small id="shopWallet"></small></h2></div>
   <div class="sgrid">
@@ -818,7 +818,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
   <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
-  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">데일리 퀘스트</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴</button></div>
+  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">Today's Topic</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴</button></div>
   <div class="fscope" id="feedScope" role="group" aria-label="보기 범위"></div>
   <section class="card srFeed" id="srFeed" aria-label="시리얼로그 SeeReal Log"></section>
   <div class="flist" id="feedList"></div>
@@ -869,7 +869,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
     <p class="next" id="nextStage"></p>
     <p class="ttl" id="rTitle" hidden></p>
-    <button class="btn cta mydeco" id="myDeco" type="button" data-go="shop">내 토끼 꾸미기</button>
+    <button class="btn cta mydeco" id="myDeco" type="button" data-go="shop">토키 옷 갈아입히기</button>
    </div>
   </section>
 
@@ -906,7 +906,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <div class="sech"><h3>설정</h3></div>
    <div class="card myset" id="mySet">
    <button class="srow acctrow lvrow" id="lvRow" type="button"><div class="st"><b>내 스피킹 레벨 · 목표</b><span id="lvRowTxt">중급 · 구어체·뉘앙스</span></div><span class="chev" aria-hidden="true">›</span></button>
-   <div class="srow nickrow"><div class="st"><b>닉네임</b><span>홈 머리와 스터디 방에 보이는 이름 · 20자</span></div><form class="nickf" id="nickForm" autocomplete="off"><input id="nickIn" maxlength="20" placeholder="나" aria-label="닉네임 (20자까지)" enterkeyhint="done"><button class="minibtn" type="submit">저장</button></form></div>
+   <div class="srow nickrow"><div class="st"><b>영어 이름</b><span>토키와 스터디에 보이는 이름 · 영어 20자</span></div><form class="nickf" id="nickForm" autocomplete="off"><input id="nickIn" maxlength="20" placeholder="나" aria-label="영어 이름 (20자까지)" enterkeyhint="done"><button class="minibtn" type="submit">저장</button></form></div>
    <div class="srow preprow"><div class="st"><b>준비 시간</b><span>말하기 전 생각하는 시간 · 기본 10초</span></div>
       <div class="prepsec" id="prepSec" role="group" aria-label="준비 시간">
        <button type="button" data-sec="0" aria-pressed="false">0초</button><button type="button" data-sec="10" aria-pressed="true">10초</button><button type="button" data-sec="30" aria-pressed="false">30초</button><button type="button" data-sec="45" aria-pressed="false">45초</button>
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r37"></script>
-<script src="question-keys.js?v=v282-r37"></script>
-<script src="items.js?v=v282-r37"></script>
-<script src="costumes.js?v=v282-r37"></script>
-<script src="cards.js?v=v282-r37"></script>
-<script src="coach-rules.js?v=v282-r37"></script>
-<script src="phrases.js?v=v282-r37"></script>
-<script src="dict.js?v=v282-r37"></script>
-<script src="banners.js?v=v282-r37"></script>
-<script src="social.js?v=v282-r37"></script>
-<script src="sfx.js?v=v282-r37"></script>
-<script src="config.js?v=v282-r37"></script>
-<script src="auth.js?v=v282-r37" defer></script>
-<script src="ai.js?v=v282-r37" defer></script>
-<script src="tts.js?v=v282-r37" defer></script>
-<script src="api.js?v=v282-r37" defer></script>
-<script src="sync.js?v=v282-r37" defer></script>
+<script src="questions.js?v=v282-r38"></script>
+<script src="question-keys.js?v=v282-r38"></script>
+<script src="items.js?v=v282-r38"></script>
+<script src="costumes.js?v=v282-r38"></script>
+<script src="cards.js?v=v282-r38"></script>
+<script src="coach-rules.js?v=v282-r38"></script>
+<script src="phrases.js?v=v282-r38"></script>
+<script src="dict.js?v=v282-r38"></script>
+<script src="banners.js?v=v282-r38"></script>
+<script src="social.js?v=v282-r38"></script>
+<script src="sfx.js?v=v282-r38"></script>
+<script src="config.js?v=v282-r38"></script>
+<script src="auth.js?v=v282-r38" defer></script>
+<script src="ai.js?v=v282-r38" defer></script>
+<script src="tts.js?v=v282-r38" defer></script>
+<script src="api.js?v=v282-r38" defer></script>
+<script src="sync.js?v=v282-r38" defer></script>
 <script>
 {
 // ================= data =================
@@ -3936,7 +3936,7 @@ function renderShop(){
   const r=mk('button','minibtn','원래 옷으로');r.onclick=()=>{tryOn={};renderShop()};info.append(r)}
  else{const E=st.shop.equipped,o=partOf(E.outfit),ws=o&&!o.ready?o.set:null;
   const on=[...(o?[ws?ws.name:nm(o)]:[]),...(ws?[]:['hat','hand'].map(sl=>partOf(E[sl])).filter(x=>x&&x.ready).map(nm)),...ITEMS().filter(isOn).map(nm)];
-  info.append(mk('b',null,on.length?'지금 입은 옷':'내 토끼'),mk('span',null,on.length?on.join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어'))}
+  info.append(mk('b',null,on.length?'지금 입은 옷':'내 토키'),mk('span',null,on.length?on.join(' · '):'아이템을 누르면 사지 않아도 바로 입어 볼 수 있어'))}
  if(window.TGV2&&window.TGV2.shopInfo)window.TGV2.shopInfo(info);
  const locked=lv<SHOP_LV&&!ownedOnly;
  // v248 (Q-064): 상단 칩 한 줄
@@ -4384,7 +4384,7 @@ $('#wardrobeBtn')&&($('#wardrobeBtn').onclick=()=>go('shop'));
 // 토끼를 누르면 손을 흔든다 (내 토끼 카드, 샵 미리보기)
 [['.rbun','#heroBunny'],['#pBunny','#pBunny']].forEach(([w,b])=>{const el=$(w);el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','토끼에게 인사하기');
  el.onclick=()=>bunnyWave($(b));el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();bunnyWave($(b))}}});
-$('#chipStreak').onclick=()=>{if(tab!=='my')go('my');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#streakCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})))};
+$('#chipStreak').onclick=()=>{if(tab!=='my')go('my');requestAnimationFrame(()=>requestAnimationFrame(()=>($('#vMy .myrec')||$('#vMy')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})))};
 // ================= 탭: 홈 · 단어장 · 피드 · 마이 (수정 요청 05 1장) =================
 // 주소 #home #words #feed #my, 꾸미기(샵)는 #my/shop. 예전 주소 #today #records #shop #dex #secCal #secHist #secRoad #top도 맞는 화면을 연다
 const VIEWS={home:'vToday',words:'vWords',feed:'vFeed',my:'vMy',shop:'vShop'};
@@ -4851,7 +4851,7 @@ function renderFeed(){
  const allView=feedMode==='all';
  if(allView){
   const soft=mk('div','card softfeed');
-  const sb=mk('b');sb.innerHTML=TGI('leaf')+' 전체 데일리 퀘스트';soft.append(sb,mkH('p',null,`부담 없이 구경만 해도 돼. 마음에 드는 표현은 담고, 응원(${TGI('clap')} ${TGI('flame')})만 눌러 줘`));
+  const sb=mk('b');sb.innerHTML=TGI('leaf')+" 전체 Today's Topic";soft.append(sb,mkH('p',null,`부담 없이 구경만 해도 돼. 마음에 드는 표현은 담고, 응원(${TGI('clap')} ${TGI('flame')})만 눌러 줘`));
   box.append(soft)
  }
  // v190: '다른 질문 기록'은 없앴다. 지난 날 답변은 질문 카드의 날짜(달력)에서 골라서 본다
@@ -5127,7 +5127,7 @@ function renderMember(){
   const f=mk('button','memfollow'+(isFollowed(d.id)?' on':''),isFollowed(d.id)?'✓ 친구':'+ 팔로우');
   f.onclick=()=>{toggleFollow(d.id);renderMember();renderFeed();toast(isFollowed(d.id)?d.name+josaGwaWa(d.name)+' 친구가 됐어':d.name+' 팔로우를 그만뒀어')};
   acts.append(f);h.append(acts)}
- b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));
+ // 배너·좌우명은 뺐다 (은진님)
  b.append(h);
  const cohSec=mk('section','memcard cohmem');renderCohortList(cohSec,d.cohorts||[],d.name);b.append(cohSec);
  // v121.1: 이번 달 출석 자리 — 파란 잔디 대신 케이크식 '이번 주 말하기 리듬' 카드 (은진님 선택)
@@ -5249,7 +5249,7 @@ function renderMy(){
  // v248 (Q-058): '내 기록' 제목을 카드 밖 섹션 머리 17/800으로
  const recSec=mk('section','mysec myrec'),recHead=mk('div','sech');recHead.append(mk('h3',null,'내 기록'));recSec.append(recHead,sm);
  if(backupBannerOn())recSec.append(backupBannerEl()); // v271 (Q-115): 기록 10개 이상 · 오래 백업 안 했으면 한 줄 배너
- el.append(pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));
+ el.append(window.TGV2.yard?window.TGV2.yard(micMine(),e.wallet):pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  {const sc=$('#sfxOn');if(sc)sc.checked=!!(st.sfx&&st.sfx.on!==false)}
  renderBook();renderVoice();renderAiRow();renderAcctRow();renderExamRows();syncPrepSec();
@@ -5941,6 +5941,7 @@ function histGroupCard(g,rec){
  const lastSec=(g.latest.tk&&+g.latest.tk.secs)||sessSecs(g.latest.s)||0;
  const tail=n>=2?`${n}회 · 최근 ${fmt(lastSec)}`:`1회 · ${fmt(g.attempts.reduce((t,x)=>t+((x.tk&&+x.tk.secs)||0),0))}`;
  tx.append(mk('b',null,title),mk('span',null,`${!(isSeeReal(s)||isFreeTopic(s))&&s.c?catEn(s.c)+' · ':''}${isSeeReal(s)?'사진 한 장':lenLabel(s)+' 답변'} · ${tail}`));
+ if(rec){const tk=(g.latest.tk||(s.takes||[])[0]||{}),said=((tk.ai&&tk.ai.corrected)||tk.text||'').replace(/\s+/g,' ').trim();if(said)tx.append(mk('em','hsaid',said));tx.append(mk('span','hlen',(n>=2?n+'번 · ':'')+fmt(lastSec)));if(isSeeReal(s)&&s.photo){const im=new Image();im.src=photoUrl(s);im.alt='';im.className='hph';im.loading='lazy';b.append(im)}}
  b.append(tx);b.onclick=()=>openRecGroup(g); // v267 (Q-110): 홈 목록과 같은 회차 칩 상세
  const del=mk('button','hdel');del.type='button';del.setAttribute('aria-label',n>=2?`${d.getMonth()+1}월 ${d.getDate()}일 기록 ${n}개 삭제`:`${d.getMonth()+1}월 ${d.getDate()}일 기록 삭제`);
  del.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';del.onclick=()=>n>=2?delGroup(g):delSession(s);
@@ -5949,10 +5950,12 @@ function histGroupCard(g,rec){
 function histInto(h,list,rec){
  h.textContent='';
  if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}
- let box=null,last='';
+ let box=null,last='',mon='',page=h;
  list.forEach(g=>{
   if(!rec){h.append(histGroupCard(g,false));return}
-  if(g.date!==last){last=g.date;const d=kd(g.date),gr=mk('div','hgrp'),dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));box=mk('div');gr.append(dt,box);h.append(gr)}
+  if(g.date!==last){last=g.date;const d=kd(g.date),gr=mk('div','hgrp'),dt=mk('div','dt'),mk0=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';if(mk0!==mon){mon=mk0;page=mk('div','hmon');page.append(mk('div','hmh',mk0));h.append(page)}
+   const c0=((g.rep||g.latest).s||{});dt.style.setProperty('--cat',isSeeReal(c0)?'#F7A9B3':({'Daily Life':'#F4E04D','Memories':'#F7A9B3','Hobbies & Free Time':'#C4F075','Work & Growth':'#A9CBEA','Values & Opinions':'#CDB9EC','What If':'#FFB98A'})[catEn(c0.c||'')]||'#BFE0D3');
+   dt.append(document.createTextNode(d.getDate()),mk('small',null,'일월화수목금토'[d.getDay()]));box=mk('div');gr.append(dt,box);page.append(gr)}
   box.append(histGroupCard(g,true));
  });
 }
@@ -13224,7 +13227,7 @@ function renderSharedList(box,inline){
   if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast('나눴어! 멤버 답변이 열렸어')}}
   cap.append(goB);lk.append(cap);box.append(lk);if(dDone)mine.forEach(x2=>box.append(mineCard(x2,true)));
   if(inline)return;
-  const end=mk('button','btn ghost block shclose','데일리 퀘스트 전체 보기');
+  const end=mk('button','btn ghost block shclose',"Today's Topic 전체 보기");
   end.onclick=()=>{ feedQ=null; renderFeed() };
   box.append(end);
   return;
@@ -13232,7 +13235,7 @@ function renderSharedList(box,inline){
  if(mine.length)mine.forEach(x2=>box.append(mineCard(x2,true)));
  list.forEach(x2=>box.append(feedCard(x2,true)));
  if(inline)return;
- const end=mk('button','btn ghost block shclose','데일리 퀘스트 전체 보기');
+ const end=mk('button','btn ghost block shclose',"Today's Topic 전체 보기");
  end.onclick=()=>{ feedQ=null; renderFeed() };
  box.append(end);
 }
@@ -13319,8 +13322,8 @@ function toggleGuildJoin(id){
  st.guilds[id]={joined:true,ts:Date.now()}; saveSt(); renderGuild(); toast(g.name+'에 참여했어');
 }
 function guildCard(g){
- const joined=guildJoined(g.id);
- const card=mk('article','g2card '+(g.theme||'book'));
+ const joined=!g.lock&&guildJoined(g.id);
+ const card=mk('article','g2card '+(g.theme||'book')+(g.lock?' lock':''));
  card.dataset.gid=g.id;
  const hero=mk('div','g2hero'), top=mk('div','g2top');
  const ico=mk('span','g2ico'); ico.innerHTML=TGI(g.icon||'trophy');
@@ -13329,6 +13332,7 @@ function guildCard(g){
  if(joined){ const on=mk('span','g2on'); on.innerHTML=TGI('check')+' 참여 중'; top.append(on) }
  {const im=new Image();im.src='assets/v2/guild/'+(g.theme||'book')+'.webp';im.alt='';im.className='g2art';hero.append(im)}
  hero.append(top, mk('p','g2desc',g.intro||''));
+ if(g.lock){top.append(mk('span','g2on','준비 중'));card.append(hero);const lb=mk('button','g2join','곧 열려');lb.type='button';lb.disabled=true;const bd=mk('div','g2body');bd.append(lb);card.append(bd);return card}
  const meta=mk('div','g2meta'); (g.meta||[]).forEach(t=>meta.append(mk('span',null,t))); if(meta.children.length)hero.append(meta);
  card.append(hero);
  const body=mk('div','g2body');
@@ -21927,8 +21931,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r37">
-<script src="redesign.js?v=v282-r37"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r37">
+<link rel="stylesheet" href="toki-live.css?v=v282-r38">
+<script src="redesign.js?v=v282-r38"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r38">
 </body>
 </html>
