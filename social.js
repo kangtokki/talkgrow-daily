@@ -295,12 +295,12 @@ window.SOCIAL_SHARED = [
 window.SOCIAL_GUILDS = [
  {
   id: 'book-club-3', name: '원서읽기 3기', en: 'BOOK CLUB · 3RD', icon: 'book', theme: 'book',
-  intro: '영어 원서를 한 챕터씩 같이 읽고, 마음에 남은 문장을 1분 영어로 말해.',
+  intro: '1월 4일 월요일 시작. Tuesdays with Morrie를 평일마다 조금씩 읽고 인증해.',
   meta: ['매주 1챕터', '1분 인증', '정원 12명'],
   rules: [
-   ['book', '같이 읽기', '정한 챕터를 매주 함께 읽어'],
-   ['mic', '1분 말하기', '읽은 문장을 소리 내어 1분 말해'],
-   ['leaf', '표현 줍기', '마음에 남은 표현을 당근밭에 심어']
+   ['book', '오늘 분량', '평일마다 정한 쪽까지 읽어'],
+   ['leaf', '표현 하나', '새 표현으로 내 예문을 만들어'],
+   ['mic', '녹음 인증', '표현과 문장을 소리 내어 읽어']
   ],
   cap: 12, members: ['jun', 'junini', 'tei']
  },
