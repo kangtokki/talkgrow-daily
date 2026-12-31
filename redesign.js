@@ -64,7 +64,7 @@
   var late=function(){var A=window.TGAUTH;if(!A)return;['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
   if(window.TGAUTH)late();else document.addEventListener('DOMContentLoaded',late);
  }
- /* 로그인: Apple·Google 두 가지. 가입과 로그인이 같은 버튼이고, 처음 온 사람만 다음 장(이름, 실력·목표)으로 이어진다 */
+ /* 로그인: Apple·Google 두 가지. 가입과 로그인이 같은 버튼이고, 처음 온 사람만 다음 장(이름)으로 이어진다 */
  function sheet(title,text,btns){
   var o=$('#v2Sheet');if(o)o.remove();var d=el('dialog','vdlg v2sheet');d.id='v2Sheet';d.setAttribute('aria-labelledby','v2SheetT');
   var h=el('h3',null,title);h.id='v2SheetT';d.append(h);d.append(typeof text==='string'?el('p',null,text):text);
@@ -91,6 +91,9 @@
   if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','뭐라고 부를까?'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='닉네임';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
    ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(){if(!f.hidden&&i.value.trim())window.TGV2.setName(i.value)},true)})}
   f.hidden=!first;$('#levelT').textContent=first?'처음 만나서 반가워':'내 스피킹 레벨 · 목표';
+  /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
+  d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='나는 토키야. 뭐라고 부르면 돼?';$('#lvSave').textContent='시작하기';
+   if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(hi)}}
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
  function obA(p,r){p.style.setProperty('--r',r.toFixed(3))}

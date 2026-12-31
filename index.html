@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal</title>
-<meta name="description" content="TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal. 랜덤·공통 주제로 1분 말하고, 오픽 길드에서 같이 준비하고, 사진 한 장으로 30초를 말하는 SeeReal. 당근을 모아 토끼도 키워요">
+<meta name="description" content="TalkyGrow — 매일 1분 영어 스피킹 &amp; SeeReal. 랜덤·공통 주제로 1분 말하고, 오픽 토끼굴에서 같이 준비하고, 사진 한 장으로 30초를 말하는 SeeReal. 당근을 모아 토끼도 키워요">
 <meta name="theme-color" content="#F7CBD0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r36">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r37">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -818,7 +818,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
   <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
-  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">데일리 퀘스트</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 길드</button></div>
+  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">데일리 퀘스트</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴</button></div>
   <div class="fscope" id="feedScope" role="group" aria-label="보기 범위"></div>
   <section class="card srFeed" id="srFeed" aria-label="시리얼로그 SeeReal Log"></section>
   <div class="flist" id="feedList"></div>
@@ -1747,7 +1747,7 @@ body{padding-bottom:80px}
   <tbody>
    <tr><th scope="row">AI 코치 교정</th><td>하루 1회</td><td>무제한 정밀 코칭</td></tr>
    <tr><th scope="row">읽어주기 목소리</th><td>미리 녹음한 자연스러운 목소리</td><td>클라우드 고품질 음성 전체</td></tr>
-   <tr><th scope="row">OPIc 길드 방</th><td>1개 방</td><td>무제한 길드 방</td></tr>
+   <tr><th scope="row">OPIc 토끼굴 방</th><td>1개 방</td><td>무제한 토끼굴 방</td></tr>
    <tr><th scope="row">발음 점수</th><td>—</td><td>단어별 정확도·강세</td></tr>
    <tr><th scope="row">클라우드 백업</th><td>기기 안 저장</td><td>폰을 바꿔도 그대로</td></tr>
   </tbody>
@@ -1765,10 +1765,10 @@ body{padding-bottom:80px}
  <p class="small">Plus는 아직 출시 전이야. 출시하면 이 화면에서 바로 신청할 수 있어</p>
 </dialog>
 <dialog class="vdlg guilddlg" id="guildDlg" aria-labelledby="guildT">
- <div class="vdh"><b id="guildT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> OPIc 길드 만들기</b><button class="minibtn" data-x="guildDlg">닫기</button></div>
- <p class="small">같이 준비할 사람 수와 공부 방식을 정해. 만든 길드는 피드의 <svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 길드 탭에 그대로 보여</p>
+ <div class="vdh"><b id="guildT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> OPIc 토끼굴 만들기</b><button class="minibtn" data-x="guildDlg">닫기</button></div>
+ <p class="small">같이 준비할 사람 수와 공부 방식을 정해. 만든 토끼굴은 피드의 <svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴 탭에 그대로 보여</p>
  <label class="fld"><span>목표 유형</span><select id="gType"></select></label>
- <label class="fld"><span>길드 이름</span><input id="gName" maxlength="20" placeholder="예: OPIc AL 도전반" autocomplete="off"></label>
+ <label class="fld"><span>토끼굴 이름</span><input id="gName" maxlength="20" placeholder="예: OPIc AL 도전반" autocomplete="off"></label>
  <div class="frow">
   <label class="fld"><span>목표 등급</span><select id="gGrade"></select></label>
  </div>
@@ -1778,7 +1778,7 @@ body{padding-bottom:80px}
   <label class="gchk"><input type="checkbox" id="gPick" checked><span>표현 줍기 · 하루 1개</span></label>
  </div>
  <label class="fld"><span>한 줄 소개</span><input id="gIntro" maxlength="40" placeholder="예: 매일 아침 1분, AL까지 같이 가" autocomplete="off"></label>
- <div class="rvbtns"><button class="btn ghost" id="gDel" type="button">길드 삭제</button><button class="btn pri" id="gSave" type="button">길드 만들기</button></div>
+ <div class="rvbtns"><button class="btn ghost" id="gDel" type="button">토끼굴 삭제</button><button class="btn pri" id="gSave" type="button">토끼굴 만들기</button></div>
 </dialog>
 <div class="photoview" id="photoView" hidden role="dialog" aria-label="사진 크게 보기">
  <button class="pvx" id="pvX" aria-label="닫기">✕</button>
@@ -2653,7 +2653,7 @@ body{padding-bottom:0}
 /* ==========================================================================
    V4 2026-12-17 · 4대 차별화 기능 (은진님 "전체 다")
    ① 같은 질문 답변 비교 + 표현으로 바로 말하기  ② SeeReal 30초 + 블러 잠금
-   ③ OPIc D-Day · 시험 길드 · AL 인증 배지  ④ 주간 내 문장 리포트
+   ③ OPIc D-Day · 시험 토끼굴 · AL 인증 배지  ④ 주간 내 문장 리포트
    색은 그대로: 코발트 #111827 · 머스터드 #F9B43A · 크림 #F6F6F4 · 항상 밝은 화면
    ========================================================================== */
 .fhsub{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -2780,7 +2780,7 @@ body{padding-bottom:0}
 .wsacts button{flex:1;min-height:34px;border-radius:10px;font-size:11.5px;font-weight:800}
 .wsacts .li{background:var(--sunk);color:var(--ink)}
 .wsacts .sp{background:var(--blue);color:#fff;box-shadow:0 4px 10px rgba(17,24,39,.2)}
-/* 길드 */
+/* 토끼굴 */
 .ghero{background:linear-gradient(150deg,#111827,#111827 58%,#111827);color:#fff;border-radius:18px;padding:15px 15px 14px;display:grid;gap:8px;box-shadow:0 12px 26px rgba(17,24,39,.24)}
 .ghero .gk{font-size:9.5px;letter-spacing:.16em;font-weight:800;color:rgba(255,255,255,.72)}
 .ghero h3{margin:0;font-size:19px;font-weight:900;letter-spacing:-.035em;color:#fff}
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r36"></script>
-<script src="question-keys.js?v=v282-r36"></script>
-<script src="items.js?v=v282-r36"></script>
-<script src="costumes.js?v=v282-r36"></script>
-<script src="cards.js?v=v282-r36"></script>
-<script src="coach-rules.js?v=v282-r36"></script>
-<script src="phrases.js?v=v282-r36"></script>
-<script src="dict.js?v=v282-r36"></script>
-<script src="banners.js?v=v282-r36"></script>
-<script src="social.js?v=v282-r36"></script>
-<script src="sfx.js?v=v282-r36"></script>
-<script src="config.js?v=v282-r36"></script>
-<script src="auth.js?v=v282-r36" defer></script>
-<script src="ai.js?v=v282-r36" defer></script>
-<script src="tts.js?v=v282-r36" defer></script>
-<script src="api.js?v=v282-r36" defer></script>
-<script src="sync.js?v=v282-r36" defer></script>
+<script src="questions.js?v=v282-r37"></script>
+<script src="question-keys.js?v=v282-r37"></script>
+<script src="items.js?v=v282-r37"></script>
+<script src="costumes.js?v=v282-r37"></script>
+<script src="cards.js?v=v282-r37"></script>
+<script src="coach-rules.js?v=v282-r37"></script>
+<script src="phrases.js?v=v282-r37"></script>
+<script src="dict.js?v=v282-r37"></script>
+<script src="banners.js?v=v282-r37"></script>
+<script src="social.js?v=v282-r37"></script>
+<script src="sfx.js?v=v282-r37"></script>
+<script src="config.js?v=v282-r37"></script>
+<script src="auth.js?v=v282-r37" defer></script>
+<script src="ai.js?v=v282-r37" defer></script>
+<script src="tts.js?v=v282-r37" defer></script>
+<script src="api.js?v=v282-r37" defer></script>
+<script src="sync.js?v=v282-r37" defer></script>
 <script>
 {
 // ================= data =================
@@ -3503,14 +3503,14 @@ function normSt(){
  if(st.restToday&&st.restWeeks.week===null){const d0=new Date(st.restToday+'T00:00:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));st.restWeeks={week:key(mon),used:1,days:[st.restToday]}}
  // v92: '사진만 먼저 담아두기'를 없애면서 남은 임시 사진을 지운다 (사진은 옮기지 않고 버린다)
  if('seerealDraft' in st)delete st.seerealDraft;
- // v92: 내가 만든 OPIc 길드 {name,grade,cap,rules:{daily,room,pick},intro,joined,ts}
+ // v92: 내가 만든 OPIc 토끼굴 {name,grade,cap,rules:{daily,room,pick},intro,joined,ts}
  if(st.guild&&typeof st.guild!=='object')st.guild=null;
  if(st.guild){const g=st.guild;g.name=String(g.name||'OPIc AL 도전반').slice(0,20);g.grade=String(g.grade||'AL').slice(0,8);
   g.type=['OPIc','TOEIC Speaking','IELTS','Free'].includes(g.type)?g.type:'OPIc';
  g.cap=Math.min(20,Math.max(2,+g.cap||6));g.rules=Object.assign({daily:true,room:1,pick:true},g.rules||{});
   g.rules.room=Math.min(3,Math.max(0,+g.rules.room||0));g.intro=String(g.intro||'').slice(0,40);g.joined=g.joined!==false}
  else st.guild=null;
- // v168: 참여 중인 길드 {길드id: {joined:true, ts}} — 고정 2종(원서읽기 3기 · 오픽 챌린지)만
+ // v168: 참여 중인 토끼굴 {토끼굴id: {joined:true, ts}} — 고정 2종(원서읽기 3기 · 오픽 챌린지)만
  if(!st.guilds||typeof st.guilds!=='object'||Array.isArray(st.guilds))st.guilds={};
  Object.keys(st.guilds).forEach(k=>{const v=st.guilds[k];if(!v||typeof v!=='object'||!v.joined)delete st.guilds[k]});
  // v170: 기수·수료 뱃지 (디버그는 예시 3개로 채워 둔다)
@@ -4410,7 +4410,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));if(CANON[h])
 function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!=='secRoad'?anchor:t;if(location.hash==='#'+h)route();else location.hash=h}
 // ================= 함께 말하기: 오늘 인증 보드 · 피드 · 친구 영어 페이지 (2026-12-17 은진님) =================
 // 친구 데이터는 social.js(window.SOCIAL_MEMBERS). 나의 인증 여부는 기록에서 실시간으로 (streakInfo().doneToday).
-// v152: feedTab = 피드 큰 탭(quest 데일리 퀘스트 · sr 시리얼로그 · guild 길드), feedMode = 보기 범위(room 내 스터디 방 · all 전체)
+// v152: feedTab = 피드 큰 탭(quest 데일리 퀘스트 · sr 시리얼로그 · guild 토끼굴), feedMode = 보기 범위(room 내 스터디 방 · all 전체)
 let feedTab='quest',feedMode='room',feedTopic=null,memId=null,feedFilter='new';
 function openFeedTab(t,scope){if(t==='sr'&&feedTab!=='sr')st.ui.srPeek=false;feedTab=t;if(scope)feedMode=scope;if(t!=='quest')feedQ=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}
 const SOC=()=>window.SOCIAL_MEMBERS||[];
@@ -4838,7 +4838,7 @@ function renderFeed(){
  if(feedMode!=='room'&&feedMode!=='all')feedMode='room';
  document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd===feedTab)));
  const sub=$('#feedHeadSub');
- if(sub)sub.textContent=feedTab==='guild'?'같이 읽고 말하는 길드':feedTab==='sr'?'진짜 일상 · 사진 한 장, 최대 30초':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';
+ if(sub)sub.textContent=feedTab==='guild'?'한 주제에 푹 빠지는 모임':feedTab==='sr'?'진짜 일상 · 사진 한 장, 최대 30초':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';
  renderExamBits();renderChkMode();renderFeedScope();
  const fend=$('#vFeed .fend'); if(fend)fend.hidden=feedTab==='guild';
  const srBox=$('#srFeed'),box=$('#feedList');
@@ -11772,7 +11772,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&
 // V4 2026-12-17 은진님 "전체 다" · 4대 차별화 기능
 //  ① 같은 질문 멤버 답변 비교 + 표현으로 바로 말하기(🎙️ 써보기 → 목표 표현 미션)
 //  ② SeeReal 30초 타임 드롭 + 안 올리면 피드 블러 잠금 (+ 미리보기 토글)
-//  ③ 시험 D-Day(당일 축하) + 오픽 길드·보이스룸 UI + 성적 인증 배지
+//  ③ 시험 D-Day(당일 축하) + 오픽 토끼굴·보이스룸 UI + 성적 인증 배지
 //  ④ 주간 "내가 말하고 싶었던 문장들" 리포트
 //  데이터는 social.js(SOCIAL_SHARED·SOCIAL_GUILDS·members.seereal·badge). 내 기록은 sessions에서 실시간.
 // ============================================================================
@@ -11889,7 +11889,7 @@ function renderCohortList(el,list,owner){
  const cnt=(list&&list.length)?list.length+'개':'아직 없음';
  if(el.id==='cohortMy'){const cu=$('#cohCount');if(cu)cu.textContent=cnt} // v248 (Q-058): 제목은 카드 밖 섹션 머리(#secCohort)에
  else{const head=mk('div','cohhead');const hb=mk('b');hb.innerHTML=TGI('medal')+' 기수 · 수료 뱃지';head.append(hb,mk('small',null,cnt));el.append(head)}
- if(!list||!list.length){el.append(mk('p','cohempty','아직 수료한 기수가 없어. 길드에 참여하고 1주일을 채우면 수료 뱃지가 생겨'));return}
+ if(!list||!list.length){el.append(mk('p','cohempty','아직 수료한 기수가 없어. 토끼굴에 참여하고 1주일을 채우면 수료 뱃지가 생겨'));return}
  const wrap=mk('div','cohlist');list.forEach(b=>wrap.append(cohortBadge(b,owner)));el.append(wrap);
 }
 let certCur=null;
@@ -13252,10 +13252,10 @@ function renderTargetBanner(){
  b.append(mkH('span','lb',TGI('carrot')+(t.mission?' 수확 중':' 써 볼 표현')),mk('b',null,t.en));b.setAttribute('aria-label',(t.mission?'수확 중인 표현 ':'써 볼 표현 ')+t.en+(t.ko?', '+t.ko:''));
 }
 
-// ---------- 오픽 길드 · 보이스룸 ----------
+// ---------- 오픽 토끼굴 · 보이스룸 ----------
 let roomTimerStop=null;
 const GUILD_DEF={type:'OPIc',name:'OPIc AL 도전반',grade:'AL',cap:6,rules:{daily:true,room:1,pick:true},intro:''};
-// v99: 길드는 오픽만이 아니라 목표 유형(오픽·토스·IELTS·자유 회화)을 골라 만든다
+// v99: 토끼굴은 오픽만이 아니라 목표 유형(오픽·토스·IELTS·자유 회화)을 골라 만든다
 const GUILD_TYPES=[
  {id:'OPIc',name:'OPIc',icon:'target',en:'OPIC GUILD',grades:EXAM_GRADES['OPIc'],ph:'OPIc AL 도전반'},
  {id:'TOEIC Speaking',name:'토익스피킹',icon:'mic',en:'TOEIC SPEAKING GUILD',grades:EXAM_GRADES['TOEIC Speaking'],ph:'토스 180 도전반'},
@@ -13283,16 +13283,16 @@ function openGuild(){
  $('#gDaily').checked=r.daily!==false;$('#gPick').checked=r.pick!==false;
  const gr0=$('#gRoom');if(gr0)gr0.value=String(r.room==null?1:r.room);
  $('#gIntro').value=g.intro||'';
- $('#gSave').textContent=st.guild?'설정 저장':'길드 만들기';
+ $('#gSave').textContent=st.guild?'설정 저장':'토끼굴 만들기';
  $('#gDel').hidden=!st.guild;
- $('#guildT').innerHTML=st.guild?TGI('trophy')+' 길드 설정':TGI('trophy')+' '+TGI(ty.icon)+' '+ty.name+' 길드 만들기';
+ $('#guildT').innerHTML=st.guild?TGI('trophy')+' 토끼굴 설정':TGI('trophy')+' '+TGI(ty.icon)+' '+ty.name+' 토끼굴 만들기';
  const d=$('#guildDlg'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
 }
-$('#gType').onchange=()=>{const ty=gtypeOf($('#gType').value);fillSel($('#gGrade'),ty.grades,null);$('#gName').placeholder='예: '+ty.ph;$('#guildT').innerHTML=(st.guild?TGI('trophy')+' 길드 설정':TGI('trophy')+' '+TGI(ty.icon)+' '+ty.name+' 길드 만들기')};
+$('#gType').onchange=()=>{const ty=gtypeOf($('#gType').value);fillSel($('#gGrade'),ty.grades,null);$('#gName').placeholder='예: '+ty.ph;$('#guildT').innerHTML=(st.guild?TGI('trophy')+' 토끼굴 설정':TGI('trophy')+' '+TGI(ty.icon)+' '+ty.name+' 토끼굴 만들기')};
 $('#gCap').oninput=()=>{ $('#gCapN').textContent=$('#gCap').value+'명' };
 $('#gSave').onclick=()=>{
  const type=$('#gType').value||'OPIc';const ty=gtypeOf(type);
- const name=($('#gName').value||'').replace(/\s+/g,' ').trim().slice(0,20)||('나의 '+ty.name+' 길드');
+ const name=($('#gName').value||'').replace(/\s+/g,' ').trim().slice(0,20)||('나의 '+ty.name+' 토끼굴');
  const cap=Math.min(20,Math.max(2,+$('#gCap').value||6));
  const was=!!st.guild;
  st.guild={type,name,grade:$('#gGrade').value||ty.grades[0],cap,
@@ -13300,17 +13300,17 @@ $('#gSave').onclick=()=>{
   intro:($('#gIntro').value||'').replace(/\s+/g,' ').trim().slice(0,40),joined:true,ts:Date.now()};
  saveSt();closeDlg('guildDlg');
  if(tab==='feed'&&feedTab==='guild')renderGuild();
- toast(was?'길드 설정을 저장했어 · 정원 '+cap+'명':name+' 길드를 만들었어 · 정원 '+cap+'명');
+ toast(was?'토끼굴 설정을 저장했어 · 정원 '+cap+'명':name+' 토끼굴을 만들었어 · 정원 '+cap+'명');
 };
 $('#gDel').onclick=()=>{
  if(!st.guild)return;
- if(!confirm('길드를 삭제할까? 정한 규칙과 정원이 사라져.'))return;
+ if(!confirm('토끼굴을 삭제할까? 정한 규칙과 정원이 사라져.'))return;
  st.guild=null;saveSt();closeDlg('guildDlg');
  if(tab==='feed'&&feedTab==='guild')renderGuild();
- toast('길드를 삭제했어');
+ toast('토끼굴을 삭제했어');
 };
-// v168 (2026-12-20 은진님): 길드 탭은 길드 2종(원서읽기 3기 · 오픽 챌린지)만 보여 준다.
-// 길드 개설(#guildDlg·openGuild·guildEmpty·guildMine)은 "나중에 오픈"이라 화면에서 뺐다 — 코드는 다시 열 때를 위해 남겨 둔다.
+// v168 (2026-12-20 은진님): 토끼굴 탭은 토끼굴 2종(원서읽기 3기 · 오픽 챌린지)만 보여 준다.
+// 토끼굴 개설(#guildDlg·openGuild·guildEmpty·guildMine)은 "나중에 오픈"이라 화면에서 뺐다 — 코드는 다시 열 때를 위해 남겨 둔다.
 function guildJoined(id){ return !!(st.guilds&&st.guilds[id]&&st.guilds[id].joined) }
 function toggleGuildJoin(id){
  const g=(window.SOCIAL_GUILDS||[]).find(x=>x.id===id); if(!g)return;
@@ -13365,7 +13365,7 @@ function renderGuild(){
  box.append(list);
 }
 const firstSentence=t=>{ const m=String(t||'').match(/[^.!?]+[.!?]/); return (m?m[0]:String(t||'')).replace(/\s+/g,' ').trim() };
-// v225: 길드 보이스룸 미리보기·1분 쉐도잉 티저 삭제 — 남는 코드는 없음
+// v225: 토끼굴 보이스룸 미리보기·1분 쉐도잉 티저 삭제 — 남는 코드는 없음
 function openRoom(){}
 
 // ---------- 주간 "내가 말하고 싶었던 문장들" ----------
@@ -16196,7 +16196,7 @@ if(window.TGV2_INIT)window.TGV2_INIT();
 .plpriv a{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:var(--blue)}
 @media (prefers-color-scheme:dark){.quest,.plpriv{background:var(--sunk)}}
 
-/* ===== v92: OPIc 길드 직접 만들기 · 정원 슬롯 · 짧은 배지 ===== */
+/* ===== v92: OPIc 토끼굴 직접 만들기 · 정원 슬롯 · 짧은 배지 ===== */
 .gempty{display:grid;gap:8px;padding:16px 16px 14px;background:linear-gradient(160deg,#fff,#FFF7E6);border:1px solid var(--line)}
 .gempty .gk{font-size:9.5px;letter-spacing:.16em;font-weight:800;color:var(--blue)}
 .gempty h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.35;word-break:keep-all}
@@ -16958,7 +16958,7 @@ body{color:var(--ink)}
 #rerollDlg .rvbtns .btn{min-height:46px}
 /* ---- SeeReal 더 올리기 안내 한 줄 (v134) ---- */
 .srhint{margin:6px 13px 0;font-size:11px;font-weight:600;color:var(--mute)}
-/* ---- 피드 탭: 길드 아이콘 ---- */
+/* ---- 피드 탭: 토끼굴 아이콘 ---- */
 .feedtabs .tgi{font-size:14px;margin-right:2px;vertical-align:-2px}
 .ftabs button[aria-selected=true]{color:#111827}
 
@@ -17937,7 +17937,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 .sheet>#srEntry:first-child{margin-top:0}
 </style>
 <style>
-/* v152: 피드 = 데일리 퀘스트 · 시리얼로그 · 길드 탭, 안쪽 보기 범위 토글 (내 스터디 방 | 전체) */
+/* v152: 피드 = 데일리 퀘스트 · 시리얼로그 · 토끼굴 탭, 안쪽 보기 범위 토글 (내 스터디 방 | 전체) */
 .fscope{display:inline-flex;gap:0;margin:12px 0 2px;padding:3px;border-radius:999px;background:#F0F0EE;border:1px solid #E6E6E2}
 .fscope[hidden]{display:none}
 .fscope button{border:0;background:none;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;color:#6A6356;cursor:pointer;white-space:nowrap}
@@ -18246,7 +18246,7 @@ dialog#srPick.vdlg{margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow-y
 #roomBody .gsoon{margin:2px 0 8px}
 </style>
 <style>
-/* v168 (2026-12-20): 길드 탭 — 길드 2종(원서읽기 3기 · 오픽 챌린지) 카드 + 개설 곧 오픈 예정 */
+/* v168 (2026-12-20): 토끼굴 탭 — 토끼굴 2종(원서읽기 3기 · 오픽 챌린지) 카드 + 개설 곧 오픈 예정 */
 .g2list{display:grid;gap:14px}
 .g2card{background:#fff;border:1px solid #E6E6E2;border-radius:22px;box-shadow:0 2px 8px rgba(17,24,39,.08);overflow:hidden}
 .g2hero{padding:15px 15px 14px;display:grid;gap:8px;color:#fff}
@@ -21927,8 +21927,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r36">
-<script src="redesign.js?v=v282-r36"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r36">
+<link rel="stylesheet" href="toki-live.css?v=v282-r37">
+<script src="redesign.js?v=v282-r37"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r37">
 </body>
 </html>

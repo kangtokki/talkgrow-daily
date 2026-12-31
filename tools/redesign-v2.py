@@ -169,6 +169,9 @@ one("function certTitle(okT,okW,el){const left=", "function certTitle(okT,okW,el
 one(" hero.append(top, mk('p','g2desc',g.intro||''));", " {const im=new Image();im.src='assets/v2/guild/'+(g.theme||'book')+'.webp';im.alt='';im.className='g2art';hero.append(im)}\n hero.append(top, mk('p','g2desc',g.intro||''));")
 one("ms.innerHTML='<b>'+n+'명</b> 참여 중 · 정원 '+(g.cap||6)+'명';", "ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';")
 one("mates.forEach(()=>{ const a=mk('span','g2av'); a.innerHTML=avHTML(); avs.append(a) });", "mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a) });")
+# 길드 → 토끼굴 (은진님 확정). 저장 이름 guild·guilds는 그대로 둔다
+for a_, b_ in (('길드를', '토끼굴을'), ('길드가', '토끼굴이'), ('길드는', '토끼굴은'), ('길드와', '토끼굴과'), ('같이 읽고 말하는 길드', '한 주제에 푹 빠지는 모임'), ('길드', '토끼굴')):
+    s = s.replace(a_, b_)
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")

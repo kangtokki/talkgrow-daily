@@ -1220,6 +1220,20 @@ html dialog.v2micd[id] h2{font-size:27px!important;margin:0 0 6px!important}
 #vFeed .g2av img{width:27px!important;height:auto!important;margin-bottom:-2px!important}
 .sqfs small{max-width:52px!important;font-size:11.5px!important;letter-spacing:-.04em!important;text-overflow:clip!important}
 
+/* 첫 인사: 이름만 */
+#vFeed .feedtabs .tgi{display:none!important}
+.v2hi{display:none!important}
+html dialog#levelDlg.hello[id][id][open]{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding-bottom:0!important;overflow:hidden!important}
+#levelDlg.hello .lvsec:not(.v2name),#levelDlg.hello .lvskip{display:none!important}
+#levelDlg.hello .vdh{margin:10px 0 6px!important;align-items:flex-start!important}
+#levelDlg.hello .vdh b{font-size:33px!important;line-height:1.22!important}
+#levelDlg.hello .lvlead{font-size:17px!important}
+#levelDlg.hello .v2name{margin-top:18px!important}
+#levelDlg.hello .v2name label{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+#levelDlg.hello #v2Name{width:100%!important;height:60px!important;font-size:19px!important;font-weight:700!important;margin:0!important}
+#levelDlg.hello .lvacts{margin:12px 0 0!important;position:static!important;padding:0!important;background:none!important;border:0!important}
+#levelDlg.hello .v2hi{display:block!important;flex:1 1 0!important;min-height:0!important;width:100%!important;margin-top:26px!important;object-fit:contain!important;object-position:50% 100%!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}
