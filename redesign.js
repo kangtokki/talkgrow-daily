@@ -61,7 +61,7 @@
   new MutationObserver(function(){if(!root.hidden)obStart()}).observe(root,{attributes:true,attributeFilter:['hidden']});
   obStart();
   /* auth.js는 defer라 이 파일보다 늦게 온다 */
-  var late=function(){var A=window.TGAUTH;if(!A)return;root.classList.toggle('nologin',!A.ready());if(!A.ready()){sb.textContent='바로 시작하기';sb.setAttribute('aria-label','바로 시작하기')}['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
+  var late=function(){var A=window.TGAUTH;if(!A)return;root.classList.toggle('nologin',!A.ready());if(!A.apple){var ap=$('.obp-apple');if(ap)ap.remove()}if(!A.ready()){sb.textContent='바로 시작하기';sb.setAttribute('aria-label','바로 시작하기')}['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
   if(window.TGAUTH)late();else document.addEventListener('DOMContentLoaded',late);
  }
  /* 로그인: Apple·Google 두 가지. 가입과 로그인이 같은 버튼이고, 처음 온 사람만 다음 장(이름)으로 이어진다 */

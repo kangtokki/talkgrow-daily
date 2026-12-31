@@ -102,7 +102,7 @@
   if(online()){fake=null;if(!live())D=null;fetchRoom()}
   else{if(D&&!D.sample)D=null;if(!fake&&today()<data().club.starts_on)fake=DAYNOW;view=Math.max(1,where(data().club).day);draw()}
   room.scrollTop=0;
-  try{history.pushState({club:1},'')}catch(e){}}
+  try{if(!(history.state&&history.state.club))history.pushState({club:1},'')}catch(e){}}
  /* 뒤로 가기: 인증 쓰는 화면 → 방 → 피드 */
  function shut(lv){
   if(lv<2&&fm&&!fm.hidden){leaveForm();fm.hidden=true;if(lv===1)draw()}
@@ -506,6 +506,78 @@
   b.append(s3)}
  function invite(c){return location.origin+location.pathname+'?club='+encodeURIComponent(c.code)}
 
+ /* ===== 초대 링크로 들어오기 (?club=코드) =====
+    로그인하러 갔다 오면 주소의 코드가 사라져서 sessionStorage에도 둔다. 끝나거나 닫으면 지운다 */
+ var CK='tgclub-code',inv=null,busy=false;
+ function norm(v){v=String(v||'').replace(/\s/g,'').toUpperCase();return/^[A-Z0-9]{4,12}$/.test(v)?v:v?'?':''}
+ function code(){
+  var q=new URLSearchParams(location.search);
+  if(q.has('club')){var c=norm(q.get('club'))||'?';try{sessionStorage.setItem(CK,c)}catch(e){}return c}
+  try{return sessionStorage.getItem(CK)||''}catch(e){return''}}
+ function forget(){inv=null;try{sessionStorage.removeItem(CK)}catch(e){}
+  try{var u=new URL(location.href);if(u.searchParams.has('club')){u.searchParams.delete('club');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}}
+ /* 첫 화면·로그인·이름 짓기·다른 창이 모두 끝난 뒤에 보여 준다 */
+ function clear(){
+  var o=$('#onboarding'),s=$('#session');
+  return!document.querySelector('.tgg,.tga-bg,.cbkko,dialog[open]')&&!(o&&!o.hidden)&&!(s&&!s.hidden)&&!(room&&!room.hidden)}
+ function serverOn(){return!!mock||!!(window.TGAUTH&&window.TGAUTH.ready()&&!/[?&](debug|demo)=1/.test(location.search))}
+ function waitInvite(){
+  inv=code();if(!inv)return;
+  var t=setInterval(function(){
+   if(!inv){clearInterval(t);return}
+   if(busy||!clear())return;
+   if(!serverOn()||mock){clearInterval(t);showInvite();return}
+   busy=true;window.TGAUTH.user().then(function(u){busy=false;if(inv&&u&&!u.guest&&clear()){clearInterval(t);showInvite()}},function(){busy=false})},400);
+  /* 이름을 지은 뒤 바로 녹음이 시작되지 않게: 초대 장이 먼저다 */
+  document.addEventListener('click',function(e){var o=$('#onboarding'),i=$('#v2Name');if(inv&&e.target.closest&&e.target.closest('#lvSave')&&o&&!o.hidden&&i&&/[A-Za-z]/.test(i.value))window.__nameOnly=true},true)}
+ function peek(c){
+  if(c==='?')return Promise.reject({reason:'club_not_found'});
+  if(online())return api().then(function(a){return a.peek(c)});
+  var x=data().club;return Promise.resolve({name:x.name,book:x.book,author:x.author,starts_on:x.starts_on,ends_on:dateOf(x,x.days),days:x.days,count:data().members.length-1,cap:x.cap,sample:true})}
+ function showInvite(){
+  if(!room){room=el('section','cbroom');room.id='clubRoom';document.body.append(room)}
+  room.setAttribute('aria-label','원서읽기 초대');room.hidden=false;document.body.style.overflow='hidden';room.scrollTop=0;
+  try{if(!(history.state&&history.state.club))history.pushState({club:1},'')}catch(e){}
+  blankRoom('초대 장을 여는 중…');
+  peek(inv).then(function(p){if(room.hidden)return;if(p.member){enterRoom();return}drawInvite(p)},function(e){if(!room.hidden)inviteErr(e)})}
+ function inviteErr(e){
+  var r=e&&e.reason,no=r==='club_not_found',full=r==='club_full',out=r==='kicked';
+  if(no||full||out){forget();blankRoom(no?'링크를 다시 확인해 줘':full?'자리가 다 찼어':'이 방에는 들어갈 수 없어',no?'은진이 보낸 링크를 그대로 눌러 줘':'은진에게 말해 줘');return}
+  blankRoom('초대 장을 못 열었어',why(e)||'잠깐 뒤에 다시 해 볼래?',true);
+  var b=room.querySelector('.cbgo');if(b)b.onclick=showInvite}
+ function drawInvite(p){
+  if(p.full){inviteErr({reason:'club_full'});return}
+  room.textContent='';var h=el('header','cbh'),ti=el('b',null,'초대 장');if(p.sample)ti.append(el('span','cbtag','예시'));
+  h.append(btn('cbx','✕',function(){forget();close()}),ti,el('i'));h.firstChild.setAttribute('aria-label','닫기');
+  var b=el('div','cbb'),s=el('section','cbtop'),im=new Image(),c=el('div','cbt');im.src='assets/v2/guild/book.webp';im.alt='';im.className='cbart';
+  c.append(el('p','cbk',p.name),el('h2','cbbig',p.book),el('p','cbsub',p.author||''),el('p','cbsub',md(p.starts_on)+'~'+md(p.ends_on)+' · 평일 '+p.days+'일'));
+  var ul=el('ol','cbdo');[['읽기','평일마다 하루 10쪽쯤'],['적기','새 표현 하나, 마음에 든 문장 하나'],['소리 내기','적은 것을 읽어서 녹음']].forEach(function(x){var l=el('li');l.append(el('b',null,x[0]),el('span',null,x[1]));ul.append(l)});c.append(ul);
+  var go=btn('cbgo','입장하기',function(){
+   go.disabled=true;go.textContent='들어가는 중…';
+   (online()?api().then(function(a){return a.join(inv)}):Promise.resolve()).then(enterRoom,function(e){
+    if(e&&/^(club_not_found|club_full|kicked)$/.test(e.reason)){inviteErr(e);return}
+    go.disabled=false;go.textContent='다시 입장하기';T().toast(why(e)||'들어가지 못했어. 다시 눌러 줘')})});
+  c.append(go,el('p','cbnote cbin',p.count?'지금 '+p.count+'명 있어 · '+p.cap+'명까지':p.cap+'명까지 들어올 수 있어'));
+  s.append(im,c);b.append(s);room.append(h,b)}
+ function enterRoom(){
+  forget();try{if(T().joined&&!T().joined(CID))T().leave(CID)}catch(e){} /* leave는 참여/나가기 토글이다 */
+  D=null;fetchRoom.seen=false;room.setAttribute('aria-label','원서읽기 방');open()}
+
+ /* 카톡 안 브라우저에서는 Google 로그인이 막힌다: 바깥 브라우저로 보낸다 */
+ function kakaoOut(){
+  if(!/KAKAOTALK/i.test(navigator.userAgent)||!(code()||serverOn()))return false;
+  var go=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+  var o=el('section','cbroom cbkko');o.setAttribute('aria-label','다른 브라우저로 열기');
+  var b=el('div','cbb'),s=el('section','cbtop'),im=new Image(),c=el('div','cbt');im.src='assets/v2/guild/book.webp';im.alt='';im.className='cbart';
+  c.append(el('h2','cbbig','브라우저에서 열어 줘'),el('p','cbsub','카톡 안에서는 Google 로그인이 안 돼'),btn('cbgo','브라우저로 열기',go));
+  var w=el('div','cbhow'),m=el('span','cbdots');m.setAttribute('aria-hidden','true');m.append(el('i'),el('i'),el('i'));
+  var t=el('p');t.append('안 열리면 화면 아래나 위의 메뉴를 누르고 ',el('b',null,'다른 브라우저로 열기'),'를 골라 줘');w.append(m,t);c.append(w,btn('cbadd','링크 복사하기',function(){copy(location.href,'링크를 복사했어')}));
+  s.append(im,c);b.append(s);o.append(b);document.body.append(o);
+  try{if(!sessionStorage.getItem('tgclub-out')){sessionStorage.setItem('tgclub-out','1');go()}}catch(e){}
+  return true}
+ function boot(){if(!kakaoOut())waitInvite()}
+ if(document.readyState==='complete')setTimeout(boot,0);else addEventListener('load',function(){setTimeout(boot,0)});
+
  window.TGCLUB={id:CID,open:open,close:close,enter:function(joined,join){if(!joined)join();open()},
-  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,api:function(a){mock=a;D=null;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
+  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
 })();

@@ -1646,6 +1646,19 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 /* R-004: 내 말 확인의 단추 줄은 늘 화면 아래에 보인다 */
 #review .rvacts{box-shadow:0 0 0 2px var(--pink)!important;position:sticky!important;bottom:0!important;z-index:5!important;background:var(--pink)!important;padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)!important}
 
+/* 초대 장, 카톡 안 브라우저 안내 */
+.cbdo{list-style:none!important;margin:16px 0 0!important;padding:0!important;border-top:1.5px solid var(--ink)!important}
+.cbdo li{display:flex!important;gap:10px!important;align-items:baseline!important;padding:11px 0!important;border-bottom:1px solid #DDD6C6!important;font-size:15px!important;line-height:1.4!important}
+.cbdo b{flex:none!important;width:66px!important;font-weight:800!important}
+.cbroom .cbin{margin:10px 0 0!important;text-align:center!important}
+.cbkko{z-index:10001!important}
+.cbhow{display:flex!important;gap:12px!important;align-items:center!important;margin:16px 0 4px!important;font-size:14px!important;line-height:1.5!important}
+.cbhow p{margin:0!important}
+.cbdots{flex:none!important;display:flex!important;gap:4px!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;border:1.5px solid var(--ink)!important;border-radius:12px!important;background:#fff!important}
+.cbdots i{width:5px!important;height:5px!important;border-radius:50%!important;background:var(--ink)!important}
+.cbsub+.cbsub{margin-top:2px!important}
+.cbkko .cbb{padding-top:calc(env(safe-area-inset-top) + 24px)!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

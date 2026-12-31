@@ -18,8 +18,8 @@ def ok(name,v,info=''):
     if not v:bad.append(name)
 with sync_playwright() as p:
     exe='/usr/bin/google-chrome';b=p.chromium.launch(executable_path=exe if os.path.exists(exe) else None,args=['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
-    def page(q,init=None):
-        c=b.new_context(viewport={'width':W,'height':H},service_workers='block',permissions=['microphone'],device_scale_factor=1.5);g=c.new_page();g.err=[]
+    def page(q,init=None,ua=None):
+        c=b.new_context(user_agent=ua,viewport={'width':W,'height':H},service_workers='block',permissions=['microphone'],device_scale_factor=1.5);g=c.new_page();g.err=[]
         g.on('pageerror',lambda e:g.err.append(str(e)[:200]));g.on('response',lambda r:g.err.append('404 '+r.url) if r.status==404 else 0)
         g.route('**/*',lambda r:r.continue_() if any(x in r.request.url for x in('127.0.0.1','fonts.g','jsdelivr')) else r.abort())
         if init:g.add_init_script(init)
@@ -109,6 +109,28 @@ with sync_playwright() as p:
     g.locator('#clubRoom .cbx').click();g.wait_for_timeout(300);g.evaluate("M.role='owner';TGCLUB.open()");g.wait_for_timeout(500);g.locator('.cbh .ops').click();g.wait_for_timeout(300);g.locator('.cbtabs button').nth(1).click();g.locator('#cbPlanT').fill('20일차 198-208 (끝까지)');g.evaluate("M.err='offline'");g.locator('#cbPlanSave').click();g.wait_for_timeout(300);ok('분량 저장이 안 되면 화면도 그대로','끝까지' not in g.inner_text('.cbpl >> nth=-1'));g.evaluate("M.err=null");g.locator('#cbPlanSave').click();g.wait_for_timeout(300)
     ok('방장: 분량 저장','끝까지' in g.inner_text('.cbpl') and g.evaluate("JSON.stringify(M.calls.filter(x=>x[0]==='plan').pop())")=='["plan","c1",[{"day_no":20,"pages":"198–208","note":"끝까지"}]]');g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(200);ok('초대 링크','?club=ABC234' in g.inner_text('#clubAdmin'))
     ok('서버 방 오류 없음',not g.err,g.err)
+    # 2-5. 초대 링크: 처음 온 사람이 첫 화면·이름 짓기를 지나 초대 장으로, 녹음이 먼저 시작되지 않는다
+    big=lambda:g.inner_text('#clubRoom .cbbig');room=lambda:g.locator('#clubRoom').is_visible()
+    g=page('?demo=1&club=abc234');ok('첫 화면이 먼저',not room())
+    for k in range(3):g.locator('.obp.on .obn').click();g.wait_for_timeout(1000)
+    g.evaluate("[...document.querySelectorAll('.obp.on .obf button')].filter(e=>e.offsetParent)[0].click()");g.wait_for_timeout(1200);g.locator('#v2Name').fill('Jamie');g.locator('#lvSave').click();g.wait_for_timeout(1800)
+    ok('이름 짓고 초대 장',room() and not g.locator('#session').is_visible() and g.inner_text('#clubRoom .cbgo')=='입장하기',big());shot(g,'9-invite');ok('초대 장 넘침 없음',g.evaluate(r+".scrollWidth<="+r+".clientWidth"));ok('입장하기까지 한 화면',g.evaluate("document.querySelector('#clubRoom .cbgo').getBoundingClientRect().bottom<=innerHeight"));low=[x for x in g.evaluate(JS).split('\n') if 'cb' in x];ok('초대 장 명암비',not low,low)
+    g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(700);ok('입장하면 방, 주소의 코드는 지움',room() and g.locator('#clubRoom .cbgrid').count()==1 and 'club=' not in g.url and not g.evaluate("sessionStorage.getItem('tgclub-code')"),g.url);g.go_back();g.wait_for_timeout(400);ok('뒤로 한 번이면 홈',not room() and g.locator('#vToday').is_visible());ok('초대 오류 없음',not g.err,g.err)
+    g=page('?debug=1&club=%3Cb%3E');g.wait_for_timeout(600);ok('이상한 코드','링크를 다시 확인' in big());shot(g,'9-bad')
+    g=page('?debug=1',"sessionStorage.setItem('tgclub-code','ABC234')");g.wait_for_timeout(700);ok('로그인하고 돌아와도 초대 장',room() and g.inner_text('#clubRoom .cbgo')=='입장하기')
+    g=page('?debug=1');g.evaluate(CL);g.evaluate("""()=>{const s=TGCLUB._.sample(),c={...s.club,id:'c1',code:'ABC234'},M=window.M={p:{},perr:null,jerr:null,calls:[]};const no=r=>Promise.reject({reason:r});
+      TGCLUB._.api({peek:x=>{M.calls.push(x);return M.perr?no(M.perr):Promise.resolve({name:'원서읽기 <b>3기</b>',book:c.book,author:c.author,starts_on:c.starts_on,ends_on:'2027-01-29',days:20,count:3,cap:12,full:false,member:false,...M.p})},join:x=>{M.calls.push('join '+x);return M.jerr?no(M.jerr):Promise.resolve('c1')},get:()=>Promise.resolve({club:c,role:'member',plan:s.plan,members:[{id:'u9',me:true,name:'EJ',role:'member'}],entries:[]})})}""")
+    inv=lambda js:(g.evaluate(js+";TGCLUB._.invite('ABC234')"),g.wait_for_timeout(400))
+    inv("M.perr='club_not_found'");ok('없는 코드','링크를 다시 확인' in big());inv("M.perr=null;M.p={full:true}");ok('정원이 참','자리가 다 찼어' in big() and '은진에게 말해 줘' in g.inner_text('#clubRoom') and g.locator('#clubRoom .cbgo').count()==0);shot(g,'9-full')
+    inv("M.perr='offline';M.p={}");ok('인터넷이 끊기면 다시 불러오기','인터넷이 끊겼어' in g.inner_text('#clubRoom'));g.evaluate("M.perr=null");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(400);ok('다시 열면 초대 장, <b>는 글자로','<b>3기</b>' in g.inner_text('#clubRoom .cbk'))
+    g.evaluate("M.jerr='offline'");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(400);ok('입장 실패하면 다시 입장하기',g.inner_text('#clubRoom .cbgo')=='다시 입장하기');g.evaluate("M.jerr=null");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(700);ok('다시 눌러 입장',g.locator('#clubRoom .cbgrid').count()==1 and g.evaluate("M.calls.pop()")=='join ABC234')
+    inv("M.p={member:true}");g.wait_for_timeout(300);ok('이미 멤버면 바로 방',g.locator('#clubRoom .cbgrid').count()==1);ok('초대(서버) 오류 없음',not g.err,g.err)
+    # 로그인 화면: 서버에 Apple이 꺼져 있는 동안 단추를 숨긴다 (가짜 주소로 화면만 연다)
+    g=page('?x=1',"addEventListener('DOMContentLoaded',()=>{},true);Object.defineProperty(window,'TG_CONFIG',{get:()=>({supabaseUrl:'https://example.invalid',supabaseAnonKey:'x'.repeat(40)}),set(){}})");ok('로그인은 Google만',g.locator('.tgg .tga-google').count()==1 and g.locator('.tga-apple,.obp-apple').count()==0,g.locator('.tgg').count());shot(g,'9-gate')
+    # 카톡 안 브라우저: 바깥 브라우저로 여는 주소에 코드가 그대로 있고, 코드가 없는 체험 주소에서는 막지 않는다
+    KA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 11.0.0'
+    g=page('?debug=1&club=ABC234',ua=KA);outs=[];g.on('request',lambda q:outs.append(q.url) if q.url.startswith('kakaotalk') else 0);ok('카톡 안내가 보임',g.locator('.cbkko').is_visible() and not room(),g.inner_text('.cbkko .cbbig'));shot(g,'9-kakao');ok('안내 넘침 없음',g.evaluate("document.querySelector('.cbkko').scrollWidth<=innerWidth"))
+    g=page('?debug=1',ua=KA);ok('코드가 없으면 안 막음',g.locator('.cbkko').count()==0)
     # 3. 녹음
     g=page('?debug=1');g.evaluate(CL);acc=[]
     say=lambda x:(acc.append(x),g.evaluate("x=>tgDebug.v246Feed(x)",' '.join(acc)))

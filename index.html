@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r52">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r53">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r52"></script>
-<script src="question-keys.js?v=v282-r52"></script>
-<script src="items.js?v=v282-r52"></script>
-<script src="costumes.js?v=v282-r52"></script>
-<script src="cards.js?v=v282-r52"></script>
-<script src="coach-rules.js?v=v282-r52"></script>
-<script src="phrases.js?v=v282-r52"></script>
-<script src="dict.js?v=v282-r52"></script>
-<script src="banners.js?v=v282-r52"></script>
-<script src="social.js?v=v282-r52"></script>
-<script src="sfx.js?v=v282-r52"></script>
-<script src="config.js?v=v282-r52"></script>
-<script src="auth.js?v=v282-r52" defer></script>
-<script src="ai.js?v=v282-r52" defer></script>
-<script src="tts.js?v=v282-r52" defer></script>
-<script src="api.js?v=v282-r52" defer></script>
-<script src="sync.js?v=v282-r52" defer></script>
+<script src="questions.js?v=v282-r53"></script>
+<script src="question-keys.js?v=v282-r53"></script>
+<script src="items.js?v=v282-r53"></script>
+<script src="costumes.js?v=v282-r53"></script>
+<script src="cards.js?v=v282-r53"></script>
+<script src="coach-rules.js?v=v282-r53"></script>
+<script src="phrases.js?v=v282-r53"></script>
+<script src="dict.js?v=v282-r53"></script>
+<script src="banners.js?v=v282-r53"></script>
+<script src="social.js?v=v282-r53"></script>
+<script src="sfx.js?v=v282-r53"></script>
+<script src="config.js?v=v282-r53"></script>
+<script src="auth.js?v=v282-r53" defer></script>
+<script src="ai.js?v=v282-r53" defer></script>
+<script src="tts.js?v=v282-r53" defer></script>
+<script src="api.js?v=v282-r53" defer></script>
+<script src="sync.js?v=v282-r53" defer></script>
 <script>
 {
 // ================= data =================
@@ -13435,7 +13435,7 @@ function guildCard(g){
  mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a) });
  const n=mates.length+(joined?1:0);
  const ms=mk('small'); ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';
- mem.append(avs,ms);
+ if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);
  const jb=mk('button','g2join'+(joined?' leave':''));
  jb.type='button'; jb.dataset.gid=g.id;
  jb.setAttribute('aria-pressed',String(joined));
@@ -22042,9 +22042,9 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r52">
-<script src="redesign.js?v=v282-r52"></script>
-<script src="club.js?v=v282-r52"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r52">
+<link rel="stylesheet" href="toki-live.css?v=v282-r53">
+<script src="redesign.js?v=v282-r53"></script>
+<script src="club.js?v=v282-r53"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r53">
 </body>
 </html>

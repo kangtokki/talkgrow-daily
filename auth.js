@@ -187,6 +187,7 @@
 .tgg .tgg-sub{margin:0;max-width:330px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.85);text-align:center;word-break:keep-all}
 .tga .tga-docs{margin:6px 0 0;text-align:center;font-size:12px;color:#565048}.tga .tga-docs a{color:#565048}
 @media (max-height:620px){.tgg .tgg-bun{height:26vh}.tgg .tgg-top{gap:12px;padding-top:24px}}`;
+  const SHOW_APPLE = false; // Supabase에서 Apple을 켜면 true로. 꺼져 있을 때 누르면 오류가 나서 단추를 숨긴다
   const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.8 2.24 1.12-.05 1.55-.73 2.9-.73 1.36 0 1.74.73 2.92.7 1.21-.02 1.98-1.09 2.71-2.17.86-1.25 1.21-2.46 1.23-2.52-.03-.01-2.36-.91-2.38-3.58zM14.14 6.03c.62-.75 1.04-1.79.92-2.83-.89.04-1.98.6-2.62 1.35-.57.66-1.08 1.72-.94 2.74 1 .08 2.01-.51 2.64-1.26z"/></svg>';
   const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -229,7 +230,7 @@
       const g = el('button', 'tga-b tga-google'); g.type = 'button'; g.innerHTML = GOOGLE; g.append('Google로 계속하기');
       const go = (p) => async () => { msg.textContent = ''; try { await signIn(p); } catch (e) { msg.textContent = e.reason === 'linking_off' ? '서버에서 계정 연결이 꺼져 있어 (운영자 설정)' : e.reason === 'offline' ? '인터넷 연결을 확인해 줘' : '로그인을 시작하지 못했어'; } };
       a.onclick = go('apple'); g.onclick = go('google');
-      box.append(a, g, msg);
+      if (SHOW_APPLE) box.append(a); box.append(g, msg);
     }
     bg.append(box); document.body.append(bg);
     (box.querySelector('.tga-b') || x).focus();
@@ -332,7 +333,7 @@
         }
       };
       a.onclick = go('apple'); g.onclick = go('google');
-      bot.append(agree, msg, a, g);
+      bot.append(agree, msg); if (SHOW_APPLE) bot.append(a); bot.append(g);
       gateEl.append(top, bot);
       gateEl._msg = msg; gateEl._btns = [a, g]; gateEl._agree = agree;
       (document.body || document.documentElement).append(gateEl);
@@ -392,7 +393,7 @@
   }
   window.TGAUTH = {
     ready, client, session, user, signIn, signOut, deleteAccount, openSheet, handleRedirect, gate, exportData,
-    icons: { apple: APPLE, google: GOOGLE },
+    icons: { apple: APPLE, google: GOOGLE }, apple: SHOW_APPLE,
     terms: { version: TERMS_VER, accepted: hasConsent, accept: () => { setConsent(false); return syncConsent(); } },
     onChange: (f) => { listeners.add(f); return () => listeners.delete(f); },
     _test: { shape, storedLogin, consent, hasConsent, syncConsent, inject(sb) { injected = sb; sessP = null; } },

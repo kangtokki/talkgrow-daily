@@ -761,3 +761,16 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 
 /* R-004: 내 말 확인의 단추 줄은 늘 화면 아래에 보인다 */
 #review .rvacts{box-shadow:0 0 0 2px var(--pink);position:sticky;bottom:0;z-index:5;background:var(--pink);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+
+/* 초대 장, 카톡 안 브라우저 안내 */
+.cbdo{list-style:none;margin:16px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.cbdo li{display:flex;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid #DDD6C6;font-size:15px;line-height:1.4}
+.cbdo b{flex:none;width:66px;font-weight:800}
+.cbroom .cbin{margin:10px 0 0;text-align:center}
+.cbkko{z-index:10001}
+.cbhow{display:flex;gap:12px;align-items:center;margin:16px 0 4px;font-size:14px;line-height:1.5}
+.cbhow p{margin:0}
+.cbdots{flex:none;display:flex;gap:4px;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:12px;background:#fff}
+.cbdots i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.cbsub+.cbsub{margin-top:2px}
+.cbkko .cbb{padding-top:calc(env(safe-area-inset-top) + 24px)}

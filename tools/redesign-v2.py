@@ -357,6 +357,8 @@ function koMixSay(ko){
 function koMixApply(t){""")
 one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/\\s+$/,' ');at=sg.i+sg.len;while(/\\s/.test(t[at]||''))at++;return}\n")
 one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
+# R-006: 원서읽기 카드의 인원은 지어낸 수라 빼고, 진짜 멤버는 방에서 보인다
+one(" mem.append(avs,ms);\n const jb=", " if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);\n const jb=")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")

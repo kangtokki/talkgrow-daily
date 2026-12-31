@@ -106,8 +106,8 @@
 2. [x] (69e93b4) 인증하기(임시 저장, 표현 5개, 붙여 넣기, 녹음)
 3. [x] (9147c26) 운영: 분량 붙여 넣기, 출석표, CSV
 4. [x] (54d8adf, 7f5bfed) migration + SQL 시험 — 서버에 적용함. 표는 아무도 직접 못 읽고 RPC로만 다룬다. 박수 표(`book_club_claps`)와 `club_peek`(초대 장)를 더했고, CSV는 앱에서 만들어 `club_export`는 없다
-5. [ ] `TGAPI.club` 연결, 실패했을 때 다시 올리기 — 코드와 시험은 끝났고 `drafts/club-step5.patch`에 있다. 앱 잠금이 풀리면 `git apply --3way docs/redesign-v2/drafts/club-step5.patch` → `sw.js` VERSION 올리기 → 도구 두 번 → `walk.py` 두 폭 → 패치 파일 지우기
-6. [ ] 링크로 들어오기, 카톡 안 브라우저
+5. [x] (15b1ec9) `TGAPI.club` 연결, 실패했을 때 다시 올리기 — 가짜 서버로 시험함. 실제 로그인으로 서버에 쓰는 것은 합친 뒤에 확인한다
+6. [x] (v282-r53) 링크로 들어오기, 카톡 안 브라우저 — 가짜 서버와 카톡 UA로 시험함. 실제 카톡 앱에서 바깥 브라우저가 열리는지는 폰에서 확인해야 한다
 7. [ ] 6번 시험 전부 + privacy.html
 
 끝나면 `[x]`와 커밋을 적는다. 시간이 모자라면 1~5번이 먼저다.
