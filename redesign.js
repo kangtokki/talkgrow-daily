@@ -30,7 +30,7 @@
   var foot='<div class="obf"><button type="button" class="obn">넘기기</button></div>';
   /* 첫 장: 질문으로 시작한다 (은진님 문구) */
   pg('a n','<header class="obh"></header><div class="obsay"><div class="obbb"><h2 class="obq">영어로 1분 동안<br><mark>안 막히고</mark><br>말할 수 있어?</h2><p>하루에 하나씩 나의 이야기를 쌓는 공간</p></div></div><div class="obm"><div class="obface"><img src="assets/v2/toki-close.webp" alt="" draggable="false"></div></div>'+foot).querySelector('.obh').prepend(logo());
-  var p1=pg('a','<header class="obh"><span class="obs"></span></header><div class="obt"></div><div class="obm"><img class="obr" src="assets/v2/full4.webp" alt="" draggable="false"></div>'+foot);
+  var p1=pg('a t','<header class="obh"><span class="obs"></span></header><div class="obt"></div><div class="obm"><img class="obpk" src="assets/v2/toki-peek.webp" alt="" draggable="false"></div>'+foot);
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'
    +'<li><b>1</b><div><small>오늘의 질문을 받고</small><p lang="en">What made you smile today?</p></div></li>'
@@ -38,7 +38,7 @@
    +'<li><b>3</b><div><small>자연스럽게 고쳐 줘</small><p lang="en">My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
   var p3=pg('c','<h2>말한 날엔<br>당근이 꽂혀</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm"><img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
-  p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
+  $('#onbHead').innerHTML='TALK<br>MORE,<br><span class="onb-lime">GROW<br>MORE.</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
   var f=p3.querySelector('.obf'),sb=$('#onbStart'),go0=sb.onclick;var lg=$('#onbLogin');f.append(sb,lg);lg.hidden=true;
   var au=el('div','obau');['apple','google'].forEach(function(p){var k=el('button','obp-'+p);k.type='button';k.append(el('span',null,(p==='apple'?'Apple':'Google')+'로 계속하기'));k.onclick=function(){login(p)};au.append(k)});f.append(au);
   pg('d','');
