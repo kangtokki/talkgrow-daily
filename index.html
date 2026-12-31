@@ -619,10 +619,24 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
 .rest{display:grid;justify-items:center;gap:8px;text-align:center;padding:12px 0;color:var(--mute);font-weight:800}.rest .rv{width:120px;height:120px}.rest .stbx{width:120px;height:120px}
 #secDex{margin-top:48px}
 .more{display:block;margin-top:10px;text-align:center;font-size:14px;font-weight:800;color:var(--bluetx);padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
+/* ---- v278 (Q-125): 홈 맨 위 저장 전 답 복원 배너 ---- */
+.revdraft{display:flex;align-items:center;gap:6px;margin:calc(env(safe-area-inset-top) + 10px) 4px 10px;padding:5px 6px 5px 14px;border-radius:16px;background:#FFF0CC;border:1px solid #F2D692;min-width:0}
+.revdraft[hidden]{display:none}
+.revdraft .rvdtx{flex:1;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.revdraft button{flex:none;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;border:0;border-radius:10px;min-height:36px;cursor:pointer}
+.revdraft .rvdgo{padding:0 12px;background:#111827;color:#fff}
+.revdraft .rvddrop{padding:0 9px;background:none;color:#6B6455}
+.revdraft+.prof{margin-top:8px}
 </style>
 <section id="home">
  <div class="view" id="vToday">
  <h1 class="sr">TalkyGrow Daily</h1>
+ <!-- v278 (Q-125): 저장 전 `내 말 확인` 임시본이 있으면 홈 맨 위 한 줄 배너 -->
+ <div class="revdraft" id="revDraft" hidden>
+  <span class="rvdtx">저장 안 한 답이 있어</span>
+  <button class="rvdgo" id="revDraftGo" type="button">이어서 확인하기</button>
+  <button class="rvddrop" id="revDraftDrop" type="button">버리기</button>
+ </div>
  <section class="prof" id="prof" aria-label="내 프로필">
   <div class="brandbar">
    <div class="storywrap">
@@ -3358,6 +3372,9 @@ const costumeOf=id=>id&&(window.COSTUMES||[]).find(x=>x.id===id&&x.file);
 // 착용 칸: 옷은 equipped.outfit, 모자는 equipped.hat, 소품은 equipped.hand (이모지 모자·손 소품과 같은 칸이라 함께 쓰지 않는다)
 const PSLOT={hat:'hat',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',outfit:'옷',prop:'소품'};
 const PARTS=[];(window.COSTUMES||[]).forEach(c=>['hat','outfit','prop'].forEach(k=>{const p=c.parts&&c.parts[k];if(p)PARTS.push({...p,id:c.id+':'+k,set:c,kind:k,slot:PSLOT[k],file:`assets/rabbit/parts/${c.id.replace(/^cos-/,'')}-${k}.webp`})}));
+const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};
+PARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.set)}.webp`})});
+const V2FRAME={x:50,y:50.35,size:105.386};
 const partOf=id=>id&&PARTS.find(p=>p.id===id);
 const setParts=c=>PARTS.filter(p=>p.set===c);
 // 토끼 뒤 장면 (수정 요청 04 8장). 홈 내 토끼, 샵 미리보기에서 쓴다. id 없으면 기본 장면, scene 아이템은 CSS 장면, 예전 배경 아이템(svg·이모지)은 그대로
@@ -3368,26 +3385,26 @@ function sceneBg(id){const it=itemOf(id),sc=it&&it.scene||(!it?'default':null);
 function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=false,label='',scene=false,ears=null,eva=false,plain=false}={}){
  const S=STAGES[level]||STAGES[0],t=level/(STAGES.length-1),op=partOf(outfit.outfit);
  // 옷 단품 그림이 없는 세트는 세트 통째 그림(모자·소품 포함)을 그린다. 그림이 있으면 "옷만 입은 토끼" + 모자·소품을 겹친다
- const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;
+ const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready&&!op.set.v2?op:null;
  const it=sl=>{const x=itemOf(outfit[sl]);return x&&x.slot===sl&&!x.retired?x:null};
  const A=ANCHORS,e=(a,em,cls)=>`<span class="rv-e${cls?' '+cls:''}" style="left:${a.x}%;top:${a.y}%;font-size:${a.size/100}em${a.rotate?`;--r:${a.rotate}deg`:''}" aria-hidden="true">${em}</span>`;
  const bgi=it('bg'),bg=scene?sceneBg(bgi&&bgi.id):!bgi||bgi.scene?'':bgi.svg?`<svg class="rv-bgsvg" viewBox="0 0 200 200" aria-hidden="true">${bgi.svg}</svg>`:`<div class="rv-bgemo" style="--bgc:${bgi.bgc||'#F6EFDF'};--gr:${bgi.ground||'#c9c2b0'}" aria-hidden="true"><span class="emo">${bgi.emoji}</span></div>`;
  const si=it('seat'),seat=si?(si.back?`<span class="rv-back" style="--bc:${si.back}"></span>`:'')+`<span class="rv-seat" style="--sc:${si.seat||'#8e6bd6'}"></span>`:'';
  const pt=it('pet'),pet=pt?e(A.pet,pt.emoji,'pet'):'';
  const fk=outfit.fur&&outfit.fur!=='white'?outfit.fur:null;
- const filter=cos||body?'':S.gold?GOLD:fk&&SKIN[fk]?SKIN[fk]:'';
+ const filter=cos||body?'':S.gold&&!(op&&op.set.v2)?GOLD:fk&&SKIN[fk]?SKIN[fk]:'';
  // 입는 아이템: 그림이 있는 것만, 코스튬(전신 그림)을 입으면 겹치지 않게 안 입힌다
  const im=(a,x,cls)=>`<img class="rv-part${cls?' '+cls:''}" src="${x.img}" alt="" style="left:${a.x+(x.dx||0)}%;top:${a.y+(x.dy||0)}%;height:${a.size*(x.scale||1)/100}em${a.rotate||x.rotate?`;--r:${(a.rotate||0)+(x.rotate||0)}deg`:''}">`;
  let wear='';
- if(!cos){const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
+ if(!cos){if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,dx:pp.dx,dy:pp.dy,scale:pp.scale,rotate:pp.rotate}:null;const x=it(sl);return x&&x.img?x:null},n=w('neck'),g=w('gloves'),gl=w('glasses'),h=w('hat'),hd=w('hand');
   if(n)wear+=im(A.neck,n);if(g)wear+=im(A.gloves,g,'mir')+im({...A.gloves,x:A.gloves.x2,y:A.gloves.y2},g);
-  if(gl)wear+=im(A.glasses,gl);if(h)wear+=im(A.hat,h);if(hd)wear+=im(A.hand,hd)}
+  if(gl)wear+=im(A.glasses,gl);if(h)wear+=im(h.v2?V2FRAME:A.hat,h,h.v2?'v2p':'');if(hd)wear+=im(hd.v2?V2FRAME:A.hand,hd,hd.v2?'v2p':'')}
  const name=label||('토끼'+(cos?` · ${cos.name}`:body?` · ${body.name}`:''));
  // v230: 에바 토끼 — 기본 파스텔 하늘·구름(옷·장식 없음)이면 open·blink 두 레이어로 그려 숨쉬기·눈깜빡임·탭 반응을 붙인다
  const evaOk=eva&&!cos&&!body&&!ears&&!wear&&!bg&&!seat&&!pet;
  // v273 (은진님 #23461): 기본 토키 A — talky-anim.css 로 눈 깜빡임·눈 굴림·숨쉬기·탭 반응. 레이어: 몸(base) + 흰자·동공·윗눈꺼풀(눈 클립 2개) + 고정 눈 테두리(ring)
  const tkyEye=k=>`<span class="tky-eye tky-eye-${k}"><span class="tky-clip"><span class="tky-sclera"></span><span class="tky-pupil"><img src="assets/rabbit/talky-a-pupil-${k}.webp" alt="" decoding="async"></span><span class="tky-lidslot"><span class="tky-lid"></span></span></span></span>`;
- const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain?'assets/v2/full1.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
+ const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain||wear.includes('v2p')?'assets/v2/full1.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
  return `<div class="rv${still?' still':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
   `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in">${evaImg}${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+`</div>`;
@@ -3415,7 +3432,7 @@ const saveSt=()=>{if(window.__tgSyncLock)return;try{localStorage.setItem(LS,JSON
 const needMigrate=!st.wallet;
 function normSt(){
  st.wallet=Object.assign({spent:0,bonus:[]},st.wallet);
- st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],packs:[],hints:0,rerolls:0},st.shop);
+ st.shop=Object.assign({owned:[],equipped:{},shields:0,shieldDays:[],packs:[],hints:0,rerolls:0,colors:{}},st.shop);
  const hadRevive=('broken' in st)||('revivedMonth' in st.shop);delete st.shop.revivedMonth;delete st.broken;
  st.mode=60; // v159: 홈에서 시간 선택 없이 항상 1분으로 시작 (녹음 중 +1분 더 연장 가능)
  // v169: 앱을 처음 시작한 날 — 이 날보다 이전 달력 날짜는 채찍(놓친 날)으로 그리지 않는다
@@ -3909,7 +3926,7 @@ function renderShop(){
  $('#pBunny').innerHTML=rabbitView({level:si,outfit:eq,badge:true,still:false,scene:false,plain:true});
  if(jumpNext){jumpNext=false;bunnyJump($('#pBunny'))}
  const info=$('#pInfo');info.textContent='';
- const nm=x=>x.set?`${x.set.name.split(' ')[0]} ${x.name}`:`${x.emoji||''} ${x.name}`;
+ const nm=x=>x.set&&x.set.v2?x.name:x.set?`${x.set.name.split(' ')[0]} ${x.name}`:`${x.emoji||''} ${x.name}`;
  if(tried.length||trySet){const cost=(trySet&&!ownsSet(trySet)?setPrice(trySet):0)+tried.filter(x=>!owns(x)&&x.price).reduce((a,x)=>a+x.price,0);
   info.append(mk('b',null,'입어 보는 중'),mkH('span',null,[...(trySet?[trySet.name+' 세트']:[]),...tried.map(nm)].join(' · ')+(cost?` · 모두 사면 ${TGI('carrot')} ${cost}`:'')));
   const r=mk('button','minibtn','원래 옷으로');r.onclick=()=>{tryOn={};renderShop()};info.append(r)}
@@ -4000,15 +4017,16 @@ function costumeSection(lv,wallet){
  const vis=c=>(c.limited?true:forSale(c)||ownsSet(c))&&(!ownedOnly||ownsSet(c)),ord=c=>c.limited&&!ownsSet(c)?1:0;
  const grid=list=>{const g=mk('div','igrid cosg');list.sort((a,b)=>ord(a)-ord(b)).forEach(c=>g.append(setCard(c,wallet)));return g};
  const main=COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c)),sport=COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c));
- if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(!main.length&&!sport.length)sec.append(mk('div','card empty',ownedOnly?'아직 가진 코스튬이 없어':'지금 입을 수 있는 코스튬이 없어'));
+ if(!main.length&&!sport.length)sec.append(mk('div','card empty',ownedOnly?'아직 가진 코스튬이 없어':'지금 입을 수 있는 코스튬이 없어'));
  if(main.length)sec.append(grid(main));
  if(sport.length){sec.append(mk('h4','shoph2','스포츠'),grid(sport))}
+ if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
  // v248 (Q-066): 그림 준비 중인 꾸미기 아이템 14개는 목록에서 빼고 맨 끝에 한 줄로
  const soonN=ITEMS().filter(it=>!wearReady(it)&&forSale(it)).length;
  if(soonN&&!ownedOnly)sec.append(mkH('p','soonline',`곧 나와 · ${soonN}개`));
  return sec}
 function setCard(c,wallet){
+ if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);
  // v248 (Q-065): 가격 🥕 55 + 작은 회색 취소선, 할인은 머스터드 칩, 입어보기는 보조 버튼, 부족은 버튼 아래 한 줄
  const all=ownsSet(c),on=setOn(c),tr=tryOn.set===c.id,have=setParts(c).filter(owns),price=payPrice(c),cp=couponFor(c),short=!all&&!c.limited&&wallet<price;
  const card=mk('div','icard cos '+(all?on?'on':'own':c.limited?'lim':short?'short':'buy')+(tr?' try':''));
@@ -4143,7 +4161,7 @@ function renderHome(){
  $('#streakMsg').innerHTML=k.doneToday?tomorrowMsg(k.cur):k.cur?`오늘 말하면 ${k.cur+1}일 연속! ${TGI('carrot')} ${1+streakBonus(k.cur+1)}`:'내일 또 오면 2일 연속, 3일째부터 보너스 당근';
  renderGoal(k);renderAlert(k);renderPacks();
  $('#pjdate').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 (${WD[now.getDay()]})`;renderPMode();
- renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderExamBits();renderSrEntry();renderStoryRing();
+ renderChips(e,k);renderWeekly(e);renderShield(e);renderProf(e,k);appBadge(k);renderFriendPill();renderHomeBanner();renderRevDraftBanner();renderExamBits();renderSrEntry();renderStoryRing();
  // v135: 홈 '오늘 스터디' 드로어는 앱 진입 시 항상 닫힘 (열림 상태를 저장하지 않는다 · 사용자가 알약을 누를 때만 열림)
  {const hc=$('#homeChk'),fp=$('#friendPill');if(hc&&fp){hc.hidden=!homeChkOpen;fp.setAttribute('aria-expanded',String(homeChkOpen));if(homeChkOpen)renderHomeChk();else hc.textContent=''}}
  if(tab==='my')renderMy();
@@ -5256,7 +5274,7 @@ function readZip(buf){ // 이 앱이 만든 zip(압축 없음)만 읽는다
  return out}
 const extOf=mime=>/mp4|m4a|aac/.test(mime||'')?'m4a':/ogg/.test(mime||'')?'ogg':/jpe?g/.test(mime||'')?'jpg':/png/.test(mime||'')?'png':/webp/.test(mime||'')?'webp':'webm';
 async function exportBackup(){
- const all=await idb.all().catch(()=>sessions),files=[],meta=[];
+ const all=(await idb.all().catch(()=>sessions)).filter(x=>!x||x.kind!=='revdraft'),files=[],meta=[]; // v278 (Q-125): 저장 전 임시본은 백업 기록에 넣지 않는다
  for(const x of all){const m={...x,takes:[]};
   for(let i=0;i<(x.takes||[]).length;i++){const t=x.takes[i],tt={...t};if(t.blob){const nm=`audio/${x.id}-${i+1}.${extOf(t.mime)}`;files.push({name:nm,data:new Uint8Array(await t.blob.arrayBuffer())});tt.blob=nm}else tt.blob=null;m.takes.push(tt)}
   if(x.photo){const nm=`photos/${x.id}.${extOf(x.photo.type)}`;files.push({name:nm,data:new Uint8Array(await x.photo.arrayBuffer())});m.photo=nm;m.photoType=x.photo.type}
@@ -7122,6 +7140,49 @@ function fitRevTx(){
  if(h>MAX){t.style.height=MAX+'px';t.style.overflowY='auto'}
  else{t.style.height=h+'px';t.style.overflowY='hidden'}
 }
+// v278 (Q-125): `내 말 확인`(저장 전) 임시본 — 녹음·받아쓰기·고친 글을 IndexedDB에 따로 저장한다(세션 아님 · 인증·당근 계산에서 빠짐)
+// 새로고침·탭 닫기·iOS 백그라운드 정리로 앱이 내려가도 다음에 열면 홈 맨 위 배너로 이어서 확인할 수 있다
+const REV_DRAFT_ID='revdraft';
+let revDraft=null,revDraftTmr=null;
+function revDraftRec(s){
+ const p=s&&s._pending;if(!p)return null;
+ const sess={};for(const k in s){if(k!=='_pending')sess[k]=s[k]}
+ const tx=$('#revTx'),val=tx&&!$('#review').hidden?tx.value:null;
+ return {id:REV_DRAFT_ID,kind:'revdraft',ts:Date.now(),date:s.date||todayKey(),session:sess,pending:{blob:p.blob||null,mime:p.mime||'audio/webm',secs:p.secs||0,text:val!=null?val:(p.text||''),segments:p.segments||[],ts:p.ts||Date.now(),wave:p.wave||null,append:!!p.append}};
+}
+function saveRevDraft(s){
+ if(revDraftTmr){clearTimeout(revDraftTmr);revDraftTmr=null}
+ const r=revDraftRec(s||cur);if(!r)return;
+ revDraft=r;idb.put(r).catch(()=>{});
+}
+function queueRevDraftSave(){
+ if(!revDraft||!cur||!cur._pending)return;
+ if(revDraftTmr)clearTimeout(revDraftTmr);
+ revDraftTmr=setTimeout(()=>{revDraftTmr=null;if(!revDraft||!cur||!cur._pending)return;revDraft.pending.text=$('#revTx').value;revDraft.ts=Date.now();idb.put(revDraft).catch(()=>{})},350);
+}
+function clearRevDraft(){
+ if(revDraftTmr){clearTimeout(revDraftTmr);revDraftTmr=null}
+ revDraft=null;try{idb.del(REV_DRAFT_ID).catch(()=>{})}catch(e){}
+ renderRevDraftBanner();
+}
+function renderRevDraftBanner(){
+ const el=$('#revDraft');if(!el)return;
+ el.hidden=!(revDraft&&revDraft.pending&&revDraft.session);
+}
+function restoreRevDraft(){
+ const d=revDraft;if(!d||!d.pending||!d.session)return;
+ const p=d.pending,s=Object.assign({},d.session);
+ s._pending={blob:p.blob||null,mime:p.mime||'audio/webm',secs:p.secs||0,text:p.text||'',segments:p.segments||[],ts:p.ts||Date.now(),wave:p.wave||null,append:!!p.append};
+ cur=s;
+ openTranscriptReview(s);
+ const tx=$('#revTx'),txt=p.text||'';
+ if(tx&&tx.value!==txt){tx.value=txt;revCount();fitRevTx()}
+ saveRevDraft(s); // nlSentences로 줄바꿈이 바뀌지 않게 고친 글 그대로 다시 저장
+}
+function dropRevDraft(){
+ if(!revDraft)return;
+ clearRevDraft();toast('저장 안 한 답을 버렸어');
+}
 function openTranscriptReview(s){
  const p=s&&s._pending;if(!p)return;
  revStop();revTk=s;
@@ -7140,6 +7201,7 @@ function openTranscriptReview(s){
  $('#review').hidden=false;$('#review').scrollTop=0;document.body.style.overflow='hidden';
  {const rm=$('#revMode');if(rm)rm.hidden=!(s&&s.topicType==='journal')}
  fitRevTx();requestAnimationFrame(fitRevTx);
+ saveRevDraft(s); // v278 (Q-125): 저장 전 `내 말 확인` 내용을 임시본으로 남긴다
 }
 initSeekAudio(revAudio,{
  onState:p=>setRevIcon(p),
@@ -7156,11 +7218,12 @@ $('#revPlay').onclick=async()=>{
 };
 waveSeek($('#revBar'),revAudio,()=>{const p=revTk&&revTk._pending;const d=playerDur(revAudio);return d>0?d:(p?p.secs:0)},(r,d)=>{$('#revCur').textContent=fmt(r*d)});
 revSpeedCtl=initSpeedStepper($('#revSpeed'),rate=>{revRate=rate;setPlayerRate(revAudio,rate)});
-$('#revTx').oninput=()=>{revCount();fitRevTx();if(revKoOpen)renderRevKo()};
+$('#revTx').oninput=()=>{revCount();fitRevTx();if(revKoOpen)renderRevKo();queueRevDraftSave()}; // v278 (Q-125): 고친 글도 디바운스로 임시본에
 addEventListener('resize',()=>{if(!$('#review').hidden)fitRevTx()});
 // 저장 전 확정: 고친 받아쓰기 + 녹음 + 당근/카드/연속 보상
 function commitPending(text){
  const s=cur,p=s&&s._pending;if(!p)return null;
+ clearRevDraft(); // v278 (Q-125): 확정했으니 임시본은 지운다
  const t=String(text==null?p.text:text).replace(/\s+/g,' ').trim()||p.text;
  const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
  const w=(t.match(/[A-Za-z']+/g)||[]).length;s.words=w;s.noCert=false;delete s._gateShort;
@@ -7191,10 +7254,12 @@ function againCarrotNote(s,before){
 }
 function reviewClose(){
  revStop();const s=cur;if(s)s._pending=null;
+ clearRevDraft(); // v278 (Q-125): 녹음 버리기(X) → 임시본도 지운다
  $('#review').hidden=true;document.body.style.overflow='';renderHome();
 }
 function reviewAgain(){
  revStop();if(cur)cur._pending=null;
+ clearRevDraft(); // v278 (Q-125): 다시 말하기 → 이전 임시본은 지운다
  $('#review').hidden=true;document.body.style.overflow='';
  startFlow(true);
 }
@@ -7230,6 +7295,7 @@ function reviewFeedback(){
  });
 }
 $('#revX').onclick=reviewClose;$('#revAgain').onclick=reviewAgain;$('#revPost').onclick=reviewPost;$('#revFb').onclick=reviewFeedback;
+$('#revDraftGo').onclick=restoreRevDraft;$('#revDraftDrop').onclick=dropRevDraft; // v278 (Q-125): 홈 맨 위 저장 전 답 배너
 
 // ================= done =================
 const audio=new Audio();let curUrl=null,ds=null,ti=0,cakeSpeedCtl=null,toneLive=false;
@@ -14949,7 +15015,8 @@ async function seedDemo17(force){
  out.forEach(s=>{sessions=[s,...sessions];persist(s)});
  return out.length;
 }
-idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);sessions=all.filter(x=>x&&x.kind!=='srdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();healCertFlags();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan();setTimeout(()=>{try{cheerMondayAuto()}catch(e){}},900)}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어'));
+idb.all().then(async all=>{all=all||[];const lim=Date.now()-SR_DRAFT_DAYS*864e5;srDrafts=all.filter(x=>x&&x.kind==='srdraft');srDrafts.filter(x=>(x.ts||0)<lim).forEach(x=>idb.del(x.id).catch(()=>{}));srDrafts=srDrafts.filter(x=>(x.ts||0)>=lim);const rds=all.filter(x=>x&&x.kind==='revdraft');revDraft=rds.filter(x=>x.pending&&x.session).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;rds.filter(x=>x!==revDraft).forEach(x=>idb.del(x.id).catch(()=>{}));sessions=all.filter(x=>x&&x.kind!=='srdraft'&&x.kind!=='revdraft');if(DEBUG)await seedDemo17();if(DEBUG&&!st.dbgWkSeed){st.dbgWkSeed=1;const c=st.social.challenge=Object.assign({},st.social.challenge);c.match={week:weekKey(todayKey()),members:SOC().map(m=>m.id),ts:Date.now()};saveSt()}syncJoinedAt();pruneExpiredSr();healCertFlags();loaded=true;migrateCarrots();autoDive();renderHome();if(tab==='feed')renderFeed();loadPlan();if(revDraft){try{scrollTo(0,0)}catch(e){}setTimeout(()=>{try{scrollTo(0,0)}catch(e){}},80)} // v278 (Q-125): 새로고침 뒤에도 복원 배너가 홈 맨 위에 보이게
+setTimeout(()=>{try{cheerMondayAuto()}catch(e){}},900)}).catch(()=>toast('이 브라우저에서는 기록이 저장되지 않을 수 있어'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* v138 (2026-12-19): 새 서비스워커가 활성화되면 열려 있던 탭을 새 버전으로 한 번 새로고침 — 예전 캐시 화면에 머물지 않게. 화면이 가려질 때·홈에 돌아올 때도 sw.js를 다시 확인해요 */
 if(!isApp()&&'serviceWorker' in navigator&&location.protocol==='https:'){
@@ -16000,9 +16067,17 @@ if(window.tgDebug){
  tgDebug.cheerReset=()=>{const c=cheerData();c.usedComments=[];c.streakStart='';c.lastDailyKey='';c.lastWeeklyCheerKey='';saveSt();return tgDebug.cheerState()};
  tgDebug.cheerMonday=(tk)=>{const shown=cheerMondayAuto(tk||'2026-12-28');return {shown,state:tgDebug.cheerState()}};
  tgDebug.cheerClose=()=>{cheerClose('close');return true};
+ // v278 QA (Q-125): 저장 전 `내 말 확인` 임시본·복원 배너 상태
+ tgDebug.q125=async()=>{const all=(await idb.all().catch(()=>[]))||[];const d=all.find(x=>x&&x.kind==='revdraft')||null;const rv=$('#review'),tx=$('#revTx');
+  return {draft:d?{id:d.id,ts:d.ts,date:d.date,secs:d.pending&&d.pending.secs,blobSize:d.pending&&d.pending.blob?d.pending.blob.size:0,mime:d.pending&&d.pending.blob?d.pending.blob.type:'',text:d.pending&&d.pending.text||'',waveLen:d.pending&&d.pending.wave?d.pending.wave.length:0,sessionId:d.session&&d.session.id,sessionDate:d.session&&d.session.date}:null,
+   draftCount:all.filter(x=>x&&x.kind==='revdraft').length,mem:!!revDraft,bannerHidden:$('#revDraft').hidden,reviewOpen:rv?!rv.hidden:false,
+   revText:tx?tx.value:'',revWords:(tx?tx.value:'').match(/[A-Za-z']+/g)?.length||0,revDur:$('#revDur').textContent,revHasSrc:!!revAudio._hasSource,revBlobSize:revAudio._blob?revAudio._blob.size:0,revMime:revAudio._blob?revAudio._blob.type:'',revReady:revAudio.readyState,revRealDur:+(playerDur(revAudio)||0).toFixed(2),
+   todaySessions:sessions.filter(s=>s.date===todayKey()).map(s=>({id:s.id,date:s.date,takes:(s.takes||[]).length,text:s.takes&&s.takes[0]?s.takes[0].text:'',blobSize:s.takes&&s.takes[0]&&s.takes[0].blob?s.takes[0].blob.size:0,secs:s.takes&&s.takes[0]?s.takes[0].secs:null,words:s.words})),
+   doneToday:streakInfo().doneToday,streak:streakInfo().cur,xp:econ().xp,wallet:econ().wallet,toast:$('#toast')?$('#toast').textContent:'',overflow:document.documentElement.scrollWidth-innerWidth};
+ };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();

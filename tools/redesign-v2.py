@@ -75,8 +75,24 @@ s = re.sub(r'<link rel="preload" as="image" href="assets/v2/toki[234]\.webp">\n'
 s = s.replace('종이공예 흰 토끼 이미지', '토키 이미지').replace('종이공예 그림', '그림').replace('종이공예 토끼', '토키')
 # 새로 그리는 중인 코스튬은 샵 목록과 도감에서 빼고(가진 것은 남긴다) 안내 카드 하나로
 s = s.replace("COSTUMES().filter(c=>!c.group&&vis(c))", "COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c))").replace("COSTUMES().filter(c=>c.group==='sport'&&vis(c))", "COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c))")
-if 'cosSoon' not in s:
-    s = s.replace("if(!main.length&&!sport.length)sec.append(mk('div','card empty'", "if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n else if(!main.length&&!sport.length)sec.append(mk('div','card empty'")
+def one(a, b):
+    """index.html에 아직 안 바꾼 자리가 있으면 바꾼다. 둘 다 없으면 main이 바뀐 것이니 멈춘다"""
+    global s
+    if b in s:
+        return
+    assert a in s, 'main이 바뀌어 찾을 수 없음: ' + a[:80]
+    s = s.replace(a, b, 1)
+one(" // v248 (Q-066): 그림 준비 중인 꾸미기 아이템", " if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n // v248 (Q-066): 그림 준비 중인 꾸미기 아이템")
+# 새 토키 옷(costumes.js의 v2): 토키 위에 같은 틀의 그림을 겹친다
+one("const partOf=id=>id&&PARTS.find(p=>p.id===id);", "const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};\nPARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.set)}.webp`})});\nconst V2FRAME={x:50,y:50.35,size:105.386};\nconst partOf=id=>id&&PARTS.find(p=>p.id===id);")
+one("const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;", "const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready&&!op.set.v2?op:null;")
+one("if(!cos){const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{img:pp.file,", "if(!cos){if(op&&op.set.v2)wear+=im(V2FRAME,{img:op.file},'v2p');const w=sl=>{const pp=partOf(outfit[sl]);if(pp)return pp.ready?{v2:pp.set.v2,img:pp.file,")
+one("if(h)wear+=im(A.hat,h);if(hd)wear+=im(A.hand,hd)}", "if(h)wear+=im(h.v2?V2FRAME:A.hat,h,h.v2?'v2p':'');if(hd)wear+=im(hd.v2?V2FRAME:A.hand,hd,hd.v2?'v2p':'')}")
+one("(RABBIT_EARS[ears]||(plain?'assets/v2/full1.webp':RABBIT_IMG))", "(RABBIT_EARS[ears]||(plain||wear.includes('v2p')?'assets/v2/full1.webp':RABBIT_IMG))")
+one("const filter=cos||body?'':S.gold?GOLD:", "const filter=cos||body?'':S.gold&&!(op&&op.set.v2)?GOLD:")
+one("const nm=x=>x.set?`", "const nm=x=>x.set&&x.set.v2?x.name:x.set?`")
+one("packs:[],hints:0,rerolls:0},st.shop);", "packs:[],hints:0,rerolls:0,colors:{}},st.shop);")
+one("function setCard(c,wallet){\n", "function setCard(c,wallet){\n if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);\n")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
 
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
@@ -93,7 +109,7 @@ if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
     j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
     hook = r'''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true})};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();

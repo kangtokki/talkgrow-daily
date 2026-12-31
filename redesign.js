@@ -105,7 +105,7 @@
    var sleep=T.isSleeper(m)||m.rest,sr=T.chkSrDone(m);
    var b=el('button','v2m c'+(i%4)+(m.done&&!sleep?' done':'')+(sleep?' rest':''));b.type='button';
    b.setAttribute('aria-label',m.name+' · '+(sleep?'쉬는 중':m.done?'오늘 완료':'오늘 아직')+(sr?' · 시리얼로그 올림':''));
-   var s=el('span','v2st');s.innerHTML=T.avHTML();b.append(s);
+   var s=el('span','v2st');if(m.me){s.className+=' me';s.innerHTML=T.myChar()}else s.innerHTML=T.avHTML();b.append(s);
    if(sr){var im=new Image();im.src='assets/v2/seereal.webp';im.alt='';im.className='v2sr';b.append(im)}
    if(m.done&&!sleep)b.append(el('i','v2ck'));
    b.append(el('span','v2nm',m.name));
@@ -149,9 +149,43 @@
  /* 코스튬을 새 토키로 다시 그리는 동안의 샵 안내. 가진 코스튬은 st.shop.owned에 그대로 있다 */
  function cosSoon(own){
   var c=el('div','card v2soon'),im=new Image();im.src='assets/v2/full1.webp';im.alt='';
-  var t=el('div');t.append(el('b',null,'새 옷 만드는 중'),el('p',null,'토키 몸에 맞춰 옷을 다시 그리고 있어. 다 되면 여기에 걸어 둘게'));
+  var t=el('div');t.append(el('b',null,'다음 옷 만드는 중'),el('p',null,'토키 몸에 맞춰 새로 그리고 있어. 다 되면 여기에 걸어 둘게'));
   if(own.length)t.append(el('p','v2own','이미 가진 옷 '+own.length+'벌은 그대로 있어. 그림이 나오면 바로 입을 수 있어'));
   c.append(im,t);return c;
+ }
+
+ /* 새 토키 옷: 샵에는 세트마다 카드 하나, 누르면 옷 화면. 위의 동그란 색을 누르면 토키 옷 색이 바뀐다 */
+ var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F']};
+ function setEq(c,only){var o={};window.TGV2.shop.parts(c).forEach(function(p){if(!only||only===p)o[p.slot]=p.id});return o}
+ function rab(o,cls){var d=el('div',cls);d.innerHTML=window.TGV2.shop.view(o);d.firstChild.setAttribute('aria-hidden','true');return d}
+ function cosCard(c){
+  var S=window.TGV2.shop,all=S.ownsSet(c),b=el('button','icard v2cc');b.type='button';
+  var ds=el('span','v2dots');c.colors.forEach(function(k){var i=el('i');i.style.background=COL[k][1];ds.append(i)});
+  b.append(rab(setEq(c),'v2ccr'),el('b',null,c.name),ds,el('span','v2ccp',all?(S.setOn(c)?'입는 중':'가지고 있어'):S.payPrice(c)+'당근'));
+  b.setAttribute('aria-label',c.name+' 보기');b.onclick=function(){cosOpen(c)};return b;
+ }
+ function cosOpen(c){
+  var S=window.TGV2.shop,back=document.activeElement,box=el('section','v2cos'),pick=null;
+  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',c.name);
+  function close(){box.remove();document.body.style.overflow='';removeEventListener('hashchange',close);document.removeEventListener('keydown',esc);if(back&&back.isConnected)back.focus()}
+  function esc(e){if(e.key==='Escape')close()}
+  function draw(focus){
+   var ps=S.parts(c),wal=S.wallet(),now=S.col(c);box.textContent='';
+   var h=el('div','v2ch'),x=el('button','v2cx','‹');x.type='button';x.setAttribute('aria-label','샵으로');x.onclick=close;h.append(x,el('h2',null,c.name),el('span',null,wal+'당근'));
+   var st=el('div','v2cs'),ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label','색 고르기');
+   c.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(c,k);soon();draw('[data-c="'+k+'"]')};ds.append(i)});
+   var nm=el('p','v2cn',COL[now][0]);nm.setAttribute('aria-live','polite');
+   st.append(ds,nm,rab(setEq(c),'v2cr'));
+   var g=el('div','v2cg');ps.forEach(function(p,i){var o=S.owns(p),b=el('button',pick===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pick===p));b.append(rab(setEq(c,p),'v2cm'),el('b',null,p.name),el('span',null,o?(S.eq()[p.slot]===p.id?'입는 중':'가지고 있어'):p.price+'당근'));b.onclick=function(){pick=pick===p?null:p;draw('[data-p="'+i+'"]')};g.append(b)});
+   var all=S.ownsSet(c),own=pick?S.owns(pick):all,on=pick?S.eq()[pick.slot]===pick.id:ps.every(function(p){return S.eq()[p.slot]===p.id}),pr=pick?pick.price:S.payPrice(c),b=el('button','v2cb');b.type='button';
+   var label=pick?pick.name:'세트',short=!own&&wal<pr;
+   b.textContent=own?(on?label+' 벗기':label+' 입기'):short?(pr-wal)+'당근 더 모으면 살 수 있어':(pick?label+' 사기 ':'세트로 사기 ')+pr+'당근';b.disabled=short;
+   b.onclick=function(){if(own)pick?S.wearPart(pick,!on):S.wearSet(c,!on);else pick?S.buyPart(pick):S.buySet(c);soon();draw('.v2cb')};
+   box.append(h,st,g,el('p','v2ct',own?'색은 언제든 바꿔 입을 수 있어':pick?'한 번 더 누르면 세트로 돌아가':'한 번 사면 다섯 색 다 입을 수 있어'),b);
+   if(focus){var f=box.querySelector(focus);if(f)f.focus({preventScroll:true})}
+  }
+  draw();document.body.append(box);document.body.style.overflow='hidden';box.querySelector('.v2cx').focus();
+  addEventListener('hashchange',close);document.addEventListener('keydown',esc);
  }
 
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */
@@ -177,7 +211,10 @@
  }
  function drawChar(x,c,cx,foot,maxW,maxH,noSh){
   var b={l:0,t:0,r:c.img.width,b:c.img.height};
-  var iw=b.r-b.l,ih=b.b-b.t,k=Math.min(maxW/iw,maxH/ih),w=iw*k,h=ih*k,L=cx-w/2,Tp=foot-h;
+  var iw=b.r-b.l,ih=b.b-b.t,k=Math.min(maxW/iw,maxH/ih),w=iw*k,h=ih*k,L=cx-w/2,Tp;
+  /* 거북이처럼 옆으로 나온 소품이 종이 밖으로 잘리면 오른쪽 끝은 두고 조금 줄인다 */
+  if(c.parts.some(function(p){return /-prop/.test(p.img.src)})&&L-w*.28<14){var Rr=L+w,f=(Rr-14)/1.28/w;w*=f;h*=f;L=Rr-w}
+  Tp=foot-h;
   if(c.seat){x.fillStyle=c.seat;x.strokeStyle='#111827';x.lineWidth=5;x.beginPath();x.ellipse(cx,foot,w*.62,h*.045,0,0,7);x.fill();x.stroke()}
   else if(!noSh){x.fillStyle='rgba(17,24,39,.2)';x.beginPath();x.ellipse(cx,foot-4,w*.42,12,0,0,7);x.fill()}
   x.save();if(c.filter&&'filter' in x)x.filter=c.filter;x.drawImage(c.img,b.l,b.t,iw,ih,L,Tp,w,h);x.restore();
@@ -263,7 +300,7 @@
    ch0={cx:R?W-120-rh2*ar/2:120+rh2*ar/2,h:rh2,foot:bx.y+8};
    qx=R?56:W-56-590;if(rh2*ar>380)a=ask(W-112-rh2*ar-90,room-60,58),qx=R?56:W-56-(W-112-rh2*ar-90);
    qy=240+Math.max(0,(room-a.h-40)*.42);
-   var ex=ch0.cx-k*rh2*ar*.5;tail={side:'t',at:ex-k*92,w:84,tip:[ex-k*10,bx.y-rh2*.44],bend:[-k*30,-14]};
+   var ex=ch0.cx-k*rh2*ar*.5;tail={side:'t',at:ex-k*(R?92:58),w:84,tip:[ex-k*10,bx.y-rh2*.44],bend:[-k*30,-14]};
    stp=[R?W-180:180,FOOT+38,106];
   }else{
    var cw=596;bx={x:R?56:W-56-cw,w:cw,h:t.h};bx.y=FOOT-84-t.h;
@@ -300,5 +337,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.cosCard=cosCard;window.TGV2_INIT()}
 })();

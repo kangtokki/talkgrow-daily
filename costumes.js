@@ -10,14 +10,18 @@
 //   ready: 단품 그림 파일이 있으면 true. 파일은 assets/rabbit/parts/<id에서 cos- 뺀 이름>-<hat|outfit|prop>.webp
 //   옷 그림은 "옷만 입은 토끼" 전체(높이 900px), 모자·소품은 그 물건만 (긴 변 400px). dx, dy, scale, rotate는 붙는 자리 보정값
 // - limited: 연속 보상으로만 얻는다 (price 없음). month: 그 달에만 판매. group: 'sport'는 샵에서 스포츠 묶음
+// - v2: 새 토키 옷. 값은 그림 이름(assets/v2/cos/<v2>-<칸>-<색>.webp). colors는 고를 수 있는 색(첫 번째가 기본), 고른 색은 st.shop.colors[id]
+//   그림은 모두 같은 틀(730x900, 토키 몸이 x147 y20에서 436x854)이라 자리 보정값이 필요 없다
 // - 새 세트는 끝에 붙인다. id를 바꾸면 이미 산 코스튬이 사라진다
 (function () {
   const P = (name, price) => ({ name, price, ready: false });
+  // 새 토키 옷: 색이 있는 칸은 <v2>-<칸>-<색>.webp, one이면 색 하나(<v2>-<칸>.webp)
+  const V = (name, price, one) => ({ name, price, ready: true, one: !!one });
   window.COSTUMES = [
     { id: 'cos-rain', file: 'assets/v2/full1.webp', soon: true, name: 'Rainy Day 우비', desc: '노란 우비, 장화, 우산', price: 40,
       parts: { outfit: P('우비 + 장화', 33), prop: P('우산', 11) } },
-    { id: 'cos-pajama', file: 'assets/v2/full1.webp', soon: true, name: 'Sleepy 잠옷', desc: '줄무늬 파자마, 수면 모자, 곰 인형', price: 45,
-      parts: { hat: P('수면 모자', 13), outfit: P('줄무늬 파자마', 24), prop: P('곰 인형', 13) } },
+    { id: 'cos-pajama', v2: 'pajama', colors: ['blue', 'pink', 'black', 'white', 'orange'], file: 'assets/v2/cos/pajama.webp', name: '줄무늬 파자마', desc: '수면 모자, 파자마, 거북이 인형', price: 45,
+      parts: { hat: V('수면 모자', 13), outfit: V('줄무늬 파자마', 24), prop: V('거북이 인형', 13, true) } },
     { id: 'cos-gardener', file: 'assets/v2/full1.webp', soon: true, name: 'Gardener 정원사', desc: '앞치마, 화분', price: 45,
       parts: { outfit: P('정원사 앞치마', 37), prop: P('화분', 13) } },
     { id: 'cos-baker', file: 'assets/v2/full1.webp', soon: true, name: 'Baker 베이커', desc: '제빵사 모자, 앞치마, 바게트', price: 50,
@@ -57,5 +61,8 @@
       parts: { hat: P('바이저', 15), outfit: P('러닝복', 46) } },
     { id: 'cos-swim', file: 'assets/v2/full1.webp', soon: true, name: 'Swimmer 수영', desc: '수영모, 물안경, 수영복', price: 60, group: 'sport',
       parts: { hat: P('수영모 + 물안경', 17), outfit: P('수영복', 50) } },
+    // v278-r7: 새 토키 첫 옷
+    { id: 'cos-satin', v2: 'satin', colors: ['black', 'blue', 'pink', 'white', 'orange'], file: 'assets/v2/cos/satin.webp', name: '새틴 파자마', desc: '졸린 안대, 파자마', price: 40,
+      parts: { hat: V('졸린 안대', 12), outfit: V('새틴 파자마', 32) } },
   ];
 })();
