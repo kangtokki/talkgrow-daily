@@ -72,14 +72,14 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   const E=R.empty,S=R.short,T=R.tiny,W24=R.wc24,M1=R.mix1,W20=R.w20,MP=R.mixPass,P25=R.pass25;
   chk('빈 받아쓰기 10초 → noCert=true · certWords 0 · minW 25',E.noCert===true&&E.certWords===0&&E.minW===25);
   chk('빈 받아쓰기 10초 → 저장 안 함(당근 0·인증/연속/달력 미반영)',E.xpDelta===0&&E.todayPartDelta===0&&E.doneToday===false&&E.streakNow===E.base.streak&&E.calTodayDone===false);
-  chk('빈 받아쓰기 10초 → 2조건 모달(50초 남음) + [계속 말하기][그만두기]',E.wordCutOpen&&/^50초 남았어! 1분 & 25단어 채워야 당근 받아 🥕$/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('빈 받아쓰기 10초 → 2조건 모달(50초 남음) + [계속 말하기][그만두기]',E.wordCutOpen&&/^50초, 25단어 남았어/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='계속 말하기,그만두기');
   chk('빈 받아쓰기 10초 → 시간 0:10 / 1:00 (미충족) · 단어 0 / 25단어 (미충족)',E.certT==='0:10 / 1:00'&&E.certW==='0 / 25단어'&&E.certOkT===false&&E.certOkW===false&&E.fillW===3);
   chk('8단어 10초 → noCert=true · 저장 안 함 · 당근 0',S.noCert===true&&S.certWords===8&&S.xpDelta===0&&S.doneToday===false&&S.todayPartDelta===0);
   chk('8단어 10초 → 단어 8 / 25단어 · 막대 0% · 시간 미충족',S.wordCutOpen&&S.certW==='8 / 25단어'&&S.certT==='0:10 / 1:00'&&S.certOkW===false&&S.certOkT===false);
   chk('2단어 10초 → 단어 2 / 25단어 · 막대 0%',T.noCert===true&&T.wordCutOpen&&T.certW==='2 / 25단어');
   chk('24단어 10초 → 단어 한 개 부족(24 / 25단어 · 막대 96%)',W24.noCert===true&&W24.wordCutOpen&&W24.certW==='24 / 25단어'&&W24.fillW===96&&W24.certOkW===false);
   chk('30단어 20초 → 25단어는 넘었지만 1분 미만이라 차단 (okW ✓ · okT ✗)',W20.noCert===true&&W20.wordCutOpen&&W20.certOkW===true&&W20.certOkT===false&&W20.certT==='0:20 / 1:00'&&W20.certW==='30 / 25단어'&&W20.fillT===33&&W20.fillW===100);
-  chk('30단어 20초 → 제목 "40초 남았어! 1분까지 해야 당근 받아 🥕" + [계속 말하기][그만두기]',/^40초 남았어! 1분까지 해야 당근 받아 🥕$/.test(W20.wordCutText)&&W20.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('30단어 20초 → 제목 "40초만 더!" + [계속 말하기][그만두기]',/^40초만 더!/.test(W20.wordCutText)&&W20.wordCutBtn.join(',')==='계속 말하기,그만두기');
   chk('30단어 20초 → 저장 안 함(당근 0·오늘 인증 0)',W20.xpDelta===0&&W20.todayPartDelta===0&&W20.doneToday===false);
   chk('딱 25단어 62초 → 두 조건 충족 · 인증 통과 (noCert=false · review=true)',P25.noCert===false&&P25.wordCut===false&&P25.certWords===25&&P25.review===true);
   chk('koMix "연차가 많이 남았어" 10초 → 영어 0단어여도 8단어로 인정 (25 미만 · 1분 미만 차단)',M1.words===0&&M1.certWords===8&&M1.noCert===true&&M1.wordCutOpen&&M1.certW==='8 / 25단어');

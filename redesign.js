@@ -107,6 +107,7 @@
   chev:'<svg viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6" fill="none" stroke="#111827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   fl:'<svg viewBox="0 0 24 24"><use href="#tgi-flame"/></svg>',
   sh:'<svg viewBox="0 0 24 24"><path d="M12 2.500 4.500 5.500v6c0 4.600 3.100 8.400 7.500 10 4.400-1.600 7.500-5.400 7.500-10v-6z" fill="#BFE0D3" stroke="#111827" stroke-width="1.800" stroke-linejoin="round"/><path d="m8.600 12.200 2.400 2.400 4.600-4.800" fill="none" stroke="#111827" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+ function tokiHead(){var i=new Image();i.src='assets/v2/toki1.webp';i.alt='';i.draggable=false;return i}
  function icon(k,c){var e=el('span',c);e.innerHTML=IC[k];e.setAttribute('aria-hidden','true');return e}
  function sqState(m){var T=window.TGV2;return T.isSleeper(m)||m.rest?'zz':m.done?'done':m.me?'me':'todo'}
  function sqWord(on,q,M){
@@ -127,6 +128,8 @@
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
   var bar=el('button','sqbar');bar.type='button';bar.dataset.k='bar';bar.setAttribute('aria-expanded',String(sqOpen));bar.setAttribute('aria-controls','v2SqP');
   var ds=el('span','sqds');ds.setAttribute('aria-hidden','true');M.forEach(function(m){ds.append(el('i',sqState(m)))});
+  /* 접었을 때: 글 대신 누가 말했는지 얼굴로 보인다 */
+  if(!sqOpen&&M.length>1){ds.className='sqfs';ds.textContent='';M.forEach(function(m){var f=el('span',sqState(m)),h=el('i');h.style.setProperty('--c',m.me?myBg():bgOf(m.id));h.append(tokiHead());f.append(h);if(m.done)f.append(icon('ck','sqfk'));f.append(el('small',null,m.name));ds.append(f)});bar.setAttribute('aria-label',sqWord(on,q,M)+', '+q.n+'/'+q.total+'명 말했어')}
   bar.append(ds,el('b',null,sqWord(on,q,M)),el('em',null,on?q.n+'/'+q.total:q.me.done?'오늘 완료':''),icon('chev','sqch'));
   bar.onclick=function(){study()};box.append(bar);
   if(!sqOpen){if(keep)bar.focus({preventScroll:true});return}

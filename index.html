@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v281-r35">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r36">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -784,7 +784,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
   <button class="wrev rvlaunch" id="wReview"><span class="emo" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><rect x="3.5" y="7" width="12" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg></span><span>소리 내 연습하기</span></button>
   </section>
   <details class="wall" id="wAll">
-   <summary><b>모든 표현</b><small id="wAllN"></small><em aria-hidden="true">›</em></summary>
+   <summary><b>모든 표현</b><small id="wAllN"></small><span class="wallnote" id="wAllNote" hidden></span><em aria-hidden="true">›</em></summary>
    <div class="wchips" id="wChips" role="group" aria-label="종류"></div>
    <div class="wlist" id="wList"></div>
   </details>
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v281-r35"></script>
-<script src="question-keys.js?v=v281-r35"></script>
-<script src="items.js?v=v281-r35"></script>
-<script src="costumes.js?v=v281-r35"></script>
-<script src="cards.js?v=v281-r35"></script>
-<script src="coach-rules.js?v=v281-r35"></script>
-<script src="phrases.js?v=v281-r35"></script>
-<script src="dict.js?v=v281-r35"></script>
-<script src="banners.js?v=v281-r35"></script>
-<script src="social.js?v=v281-r35"></script>
-<script src="sfx.js?v=v281-r35"></script>
-<script src="config.js?v=v281-r35"></script>
-<script src="auth.js?v=v281-r35" defer></script>
-<script src="ai.js?v=v281-r35" defer></script>
-<script src="tts.js?v=v281-r35" defer></script>
-<script src="api.js?v=v281-r35" defer></script>
-<script src="sync.js?v=v281-r35" defer></script>
+<script src="questions.js?v=v282-r36"></script>
+<script src="question-keys.js?v=v282-r36"></script>
+<script src="items.js?v=v282-r36"></script>
+<script src="costumes.js?v=v282-r36"></script>
+<script src="cards.js?v=v282-r36"></script>
+<script src="coach-rules.js?v=v282-r36"></script>
+<script src="phrases.js?v=v282-r36"></script>
+<script src="dict.js?v=v282-r36"></script>
+<script src="banners.js?v=v282-r36"></script>
+<script src="social.js?v=v282-r36"></script>
+<script src="sfx.js?v=v282-r36"></script>
+<script src="config.js?v=v282-r36"></script>
+<script src="auth.js?v=v282-r36" defer></script>
+<script src="ai.js?v=v282-r36" defer></script>
+<script src="tts.js?v=v282-r36" defer></script>
+<script src="api.js?v=v282-r36" defer></script>
+<script src="sync.js?v=v282-r36" defer></script>
 <script>
 {
 // ================= data =================
@@ -11427,7 +11427,8 @@ function renderWords(keepDict){
  if(ql)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(ql));
  L.sort((a,b)=>(b.ts||0)-(a.ts||0));
  $('#wCount').textContent=`누적 ${mine.length}개 심음`;
- {const an=$('#wAllN');if(an)an.textContent=String(all.length);const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
+ const cardOnly=all.length-mine.length; // v282 (Q-130): wordsAll이 더하는 표현 카드 중 아직 안 심은 표현 수 — `모든 표현` 배지와 머리 `누적 N개 심음`의 차이
+ {const an=$('#wAllN');if(an)an.textContent=String(all.length);const nt=$('#wAllNote');if(nt){nt.textContent=cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(cardOnly>0)}const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
  const box=$('#wList');box.textContent='';
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
  if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
@@ -13326,6 +13327,7 @@ function guildCard(g){
  const ttl=mk('div','g2ttl'); ttl.append(mk('span','g2kick',g.en||'GUILD'), mk('h3',null,g.name));
  top.append(ico,ttl);
  if(joined){ const on=mk('span','g2on'); on.innerHTML=TGI('check')+' 참여 중'; top.append(on) }
+ {const im=new Image();im.src='assets/v2/guild/'+(g.theme||'book')+'.webp';im.alt='';im.className='g2art';hero.append(im)}
  hero.append(top, mk('p','g2desc',g.intro||''));
  const meta=mk('div','g2meta'); (g.meta||[]).forEach(t=>meta.append(mk('span',null,t))); if(meta.children.length)hero.append(meta);
  card.append(hero);
@@ -13343,9 +13345,9 @@ function guildCard(g){
  const foot=mk('div','g2foot'), mem=mk('div','g2mem'), avs=mk('span','g2avs');
  const mates=(g.members||[]).slice(0,3);
  if(joined)avs.append(mk('span','g2av me','나'));
- mates.forEach(()=>{ const a=mk('span','g2av'); a.innerHTML=avHTML(); avs.append(a) });
+ mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a) });
  const n=mates.length+(joined?1:0);
- const ms=mk('small'); ms.innerHTML='<b>'+n+'명</b> 참여 중 · 정원 '+(g.cap||6)+'명';
+ const ms=mk('small'); ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';
  mem.append(avs,ms);
  const jb=mk('button','g2join'+(joined?' leave':''));
  jb.type='button'; jb.dataset.gid=g.id;
@@ -21119,6 +21121,10 @@ mark.lu-hl{background:#D9FF6E;color:#0F172A;font-weight:800;padding:1px 4px;bord
 #vWords details.wall>summary b{font-size:17px;font-weight:800}
 #vWords details.wall>summary small{font-size:12px;font-weight:700;color:var(--w-mute);background:#F1EEE6;border-radius:999px;padding:3px 8px}
 #vWords details.wall>summary em{margin-left:auto;font-style:normal;font-size:20px;color:var(--w-mute);transition:transform .2s}
+/* v282 (Q-130): `모든 표현` 배지 숫자 = 심은 표현 + 표현 카드 — 카드가 있을 때만 배지 옆 한 줄로 나눠 보여 준다 */
+#vWords details.wall>summary .wallnote{margin-left:auto;padding-left:8px;font-size:12px;font-weight:700;line-height:1.3;color:var(--w-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vWords details.wall>summary .wallnote[hidden]{display:none}
+#vWords details.wall>summary .wallnote:not([hidden])+em{margin-left:6px}
 #vWords details.wall[open]>summary em{transform:rotate(90deg)}
 #vWords details.wall .wchips{padding:0 16px 10px;margin:0}
 #vWords details.wall .wlist{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
@@ -21921,8 +21927,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v281-r35">
-<script src="redesign.js?v=v281-r35"></script>
-<link rel="stylesheet" href="redesign.css?v=v281-r35">
+<link rel="stylesheet" href="toki-live.css?v=v282-r36">
+<script src="redesign.js?v=v282-r36"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r36">
 </body>
 </html>

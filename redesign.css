@@ -1172,6 +1172,54 @@ html dialog.v2micd[id] h2{font-size:27px!important;margin:0 0 6px!important}
 
 #silPauseDlg .cmod-acts{grid-template-columns:1fr!important;gap:2px!important}
 
+/* 접은 스터디 칸: 얼굴로 보기 */
+.v2sq:not(.open) .sqbar:has(.sqfs){min-height:78px!important;padding:9px 10px 8px 12px!important;gap:6px!important}
+.sqbar:has(.sqfs) b{display:none!important}
+.sqfs{display:flex!important;gap:5px!important;flex:1!important;min-width:0!important}
+.sqfs>span{position:relative!important;display:grid!important;justify-items:center!important;gap:4px!important;width:47px!important;min-width:0!important}
+.sqfs>span>i{display:flex!important;justify-content:center!important;align-items:flex-end!important;width:40px!important;height:40px!important;border:1.5px solid var(--ink)!important;border-radius:13px!important;background:var(--c)!important;overflow:hidden!important;box-sizing:border-box!important}
+.sqfs>span>i img{width:32px!important;height:auto!important;display:block!important;margin-bottom:-3px!important}
+.sqfs>span:not(.done)>i{border-style:dashed!important;background:#fff!important}
+.sqfs>span:not(.done)>i img{opacity:.45!important}
+.sqfs small{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important;font-weight:700!important;line-height:1.1!important;color:var(--ink)!important}
+.sqfk{position:absolute!important;right:0!important;top:25px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:var(--ink)!important;border:1.5px solid #FFFDF6!important;padding:1px!important;box-sizing:content-box!important}
+.sqfk svg{display:block!important;width:100%!important;height:100%!important}
+.sqbar:has(.sqfs) em{font-size:17px!important}
+/* 길드 카드 */
+#vFeed .g2list{display:grid!important;gap:18px!important}
+#vFeed .g2card{border:1.6px solid var(--ink)!important;border-radius:24px!important;box-shadow:none!important;background:var(--milk)!important;overflow:hidden!important}
+#vFeed .g2card .g2hero{display:block!important;padding:0!important;background:none!important;color:var(--ink)!important}
+.g2art{display:block!important;width:100%!important;height:auto!important;aspect-ratio:7/3!important;border-bottom:1.6px solid var(--ink)!important}
+#vFeed .g2ico,#vFeed .g2kick,#vFeed .g2meta{display:none!important}
+#vFeed .g2top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:16px 18px 0!important}
+#vFeed .g2ttl h3{font-family:var(--kh)!important;font-weight:400!important;font-size:26px!important;line-height:1.15!important;color:var(--ink)!important;margin:0!important}
+#vFeed .g2on{display:inline-flex!important;align-items:center!important;gap:4px!important;background:var(--lime)!important;color:var(--ink)!important;border:1.4px solid var(--ink)!important;border-radius:99px!important;padding:4px 11px!important;font:700 13px/1.2 var(--font)!important;white-space:nowrap!important}
+#vFeed .g2desc{margin:7px 18px 0!important;font-size:15px!important;font-weight:600!important;line-height:1.45!important;color:var(--ink)!important;word-break:keep-all!important;text-wrap:pretty!important}
+#vFeed .g2body{padding:14px 18px 18px!important;background:none!important}
+#vFeed .g2rules{display:flex!important;gap:8px!important;margin:0!important;padding:0!important;list-style:none!important;border:0!important}
+#vFeed .g2rule{flex:1!important;min-width:0!important;display:grid!important;justify-items:center!important;align-content:start!important;gap:7px!important;padding:12px 4px 11px!important;border:1.4px solid var(--ink)!important;border-radius:16px!important;background:#fff!important;text-align:center!important}
+#vFeed .g2rule:nth-child(1){background:var(--pink)!important}#vFeed .g2rule:nth-child(2){background:#F4E04D!important}#vFeed .g2rule:nth-child(3){background:var(--lime)!important}
+#vFeed .g2card.opic .g2rule:nth-child(2){background:var(--lime)!important}
+#vFeed .g2ri{width:38px!important;height:38px!important;border-radius:50%!important;border:1.4px solid var(--ink)!important;background:#fff!important;display:grid!important;place-items:center!important;box-shadow:none!important;color:var(--ink)!important}
+#vFeed .g2ri svg{width:21px!important;height:21px!important}
+#vFeed .g2rt b{font-size:14px!important;font-weight:800!important;color:var(--ink)!important;white-space:nowrap!important;letter-spacing:-.02em!important}
+#vFeed .g2rt small{display:none!important}
+#vFeed .g2foot{display:grid!important;gap:12px!important;margin:14px 0 0!important;padding:0!important;border:0!important}
+#vFeed .g2mem{display:flex!important;align-items:center!important;gap:9px!important}
+#vFeed .g2mem small{font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
+#vFeed .g2mem small b{font-weight:800!important}
+#vFeed .g2join{width:100%!important;min-height:52px!important;border:0!important;border-radius:16px!important;background:var(--ink)!important;color:#fff!important;font:800 17px/1 var(--font)!important;box-shadow:none!important}
+#vFeed .g2join.leave{background:none!important;color:#6C6752!important;min-height:40px!important;font-size:14px!important;font-weight:700!important}
+
+#vFeed .g2foot{grid-template-columns:minmax(0,1fr)!important}
+#vFeed .g2join{justify-self:stretch!important;max-width:none!important}
+#vFeed .g2avs{display:flex!important}
+#vFeed .g2av{width:36px!important;height:36px!important;border:1.5px solid var(--ink)!important;border-radius:50%!important;overflow:hidden!important;display:flex!important;justify-content:center!important;align-items:flex-end!important;margin:0 0 0 -9px!important;background:var(--pink)!important;box-shadow:none!important;font:800 13px/1 var(--font)!important;color:var(--ink)!important}
+#vFeed .g2av:first-child{margin-left:0!important}#vFeed .g2av:nth-child(2){background:#F4E04D!important}#vFeed .g2av:nth-child(3){background:var(--lime)!important}
+#vFeed .g2av.me{align-items:center!important;background:#fff!important}
+#vFeed .g2av img{width:27px!important;height:auto!important;margin-bottom:-2px!important}
+.sqfs small{max-width:52px!important;font-size:11.5px!important;letter-spacing:-.04em!important;text-overflow:clip!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

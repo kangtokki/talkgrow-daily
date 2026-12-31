@@ -165,6 +165,10 @@ one('<button type="button" class="cmbtn" id="silAgain">다시 시작하기</butt
 one("src=\"assets/v2/toki2.webp\" alt=\"\" aria-hidden=\"true\" draggable=\"false\"></div>\n  <p class=\"cmod-t\" id=\"wordCutT\">", "src=\"assets/v2/toki1.webp\" alt=\"\" aria-hidden=\"true\" draggable=\"false\"></div>\n  <p class=\"cmod-t\" id=\"wordCutT\">")
 one("bun.setAttribute('src',certSnap.okW?'assets/v2/toki3.webp':'assets/v2/toki2.webp')", "bun.setAttribute('src','assets/v2/toki1.webp')")
 one("function certTitle(okT,okW,el){const left=", "function certTitle(okT,okW,el){{const n=Math.max(1,CERT_SEC-Math.round(+el||0)),w=Math.max(1,WORD_TARGET-((certSnap&&certSnap.w)||0));return '<b>'+(okT?w+'단어만 더!':okW?n+'초만 더!':n+'초, '+w+'단어 남았어')+'</b><small>1분이랑 '+WORD_TARGET+'단어를 채우면 당근 받아</small>'}\n const left=")
+# 길드 카드: 토키가 사는 굴 그림 위에 이름, 하는 순서 셋, 참여 단추
+one(" hero.append(top, mk('p','g2desc',g.intro||''));", " {const im=new Image();im.src='assets/v2/guild/'+(g.theme||'book')+'.webp';im.alt='';im.className='g2art';hero.append(im)}\n hero.append(top, mk('p','g2desc',g.intro||''));")
+one("ms.innerHTML='<b>'+n+'명</b> 참여 중 · 정원 '+(g.cap||6)+'명';", "ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';")
+one("mates.forEach(()=>{ const a=mk('span','g2av'); a.innerHTML=avHTML(); avs.append(a) });", "mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a) });")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
