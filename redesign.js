@@ -121,7 +121,7 @@
   var T=window.TGV2,box=$('#v2Sq');if(!T||!box)return;
   var S=T.st,on=T.challengeOn(),q=T.questState(),M=on?[q.me].concat(q.all.filter(function(m){return !m.me})).slice(0,5):[q.me],t=S.restTickets(),ph=S.chPhase(),rs=S.reserved();
   if(on&&q.meWin&&S.grantQuest())S.toast('다 말했어! 오늘 말한 사람 모두 당근 '+S.bonus+'개');
-  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),t,ph,rs,S.isResting(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
+  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,m.me?micLv(T.micMine()):0,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),t,ph,rs,S.isResting(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
   if(sig===sqSig)return;sqSig=sig;
   var keep=box.contains(document.activeElement)&&document.activeElement.dataset.k;
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
@@ -148,7 +148,7 @@
   if(s==='todo'){var v=S.nudged(m.id),k=el('button','sqbd kk'+(v?' on':''),v?'찔렀어':'콕');k.type='button';k.dataset.k='k'+m.id;k.setAttribute('aria-label',m.name+'에게 말하러 오라고 콕 찌르기');
    k.onclick=function(){if(S.nudged(m.id)){S.toast('오늘은 이미 '+m.name+S.eul(m.name)+' 콕 찔렀어. 내일 또 찔러 줘');return}S.setNudge(m.id,true);S.toast(m.name+'에게 콕! 말하러 오라고 했어');mem()};c.append(k)}
   else c.append(icon(s==='zz'?'moon':'ck','sqbd '+s)); /* 아직이면 빈 체크 */
-  var nm=el('button','sqnm2',m.name);nm.type='button';nm.dataset.k='n'+m.id;nm.setAttribute('aria-label',m.name+' 프로필 보기');nm.onclick=function(){S.openMember(m.me?'me':m.id)};c.append(nm);
+  var nm=el('button','sqnm2',m.name);nm.type='button';nm.dataset.k='n'+m.id;nm.setAttribute('aria-label',m.name+' 프로필 보기');var mc=window.TGV2_MIC(m.me?T.micMine():m.days||0,'st');if(mc.nodeType===1)c.append(mc);nm.onclick=function(){S.openMember(m.me?'me':m.id)};c.append(nm);
   return c;
  }
  function tk(k,cls,ic,a,b,off,fn){var x=el('button','sqtk '+cls);x.type='button';x.dataset.k=k;x.disabled=!!off;var t=el('span');t.append(el('b',null,a),el('small',null,b));x.append(icon(ic,'sqti'),t);x.onclick=fn;return x}
@@ -221,6 +221,7 @@
  function paint(){t=0;try{fitLogo();document.documentElement.style.setProperty('--tokibg',myBg());once();meta();week();mem()}catch(e){console.warn('v2',e)}}
  function soon(){if(!t)t=requestAnimationFrame(paint)}
  window.TGV2_INIT=function(){
+  fitInit();window.TGV2.micCard=micCard;window.TGV2.micAward=micAward;
   demo();
   /* 시험 주소: ?debug=1&squad=1~5 */
   var sq=/[?&]debug=1\b/.test(location.search)&&/[?&]squad=([1-5])/.exec(location.search);if(sq&&window.tgDebug)setTimeout(function(){tgDebug.weekMatch(+sq[1]>1);tgDebug.setSquadSize(+sq[1]);study(true)},700);
@@ -302,6 +303,44 @@
   if(Object.keys(T).length){var r=el('button','v2cb gh','원래대로');r.type='button';r.onclick=function(){sel=null;S.tryOn({});soon()};row.append(r)}
   row.append(b);if(g.firstChild)info.append(g);info.append(row);
  }
+
+ /* 녹음 화면: 질문 아래부터 단추 위까지 남는 만큼 토키를 크게. 음파 자리가 양옆에 남는 폭까지만 */
+ function fitToki(){
+  var s=$('#session'),f=$('#tFig'),a=$('#sAbove'),b=$('#sBtn');if(!s||s.hidden||!f||!a||!b||!$('#sph').hidden)return;
+  var h=$('#silHint'),rec=s.classList.contains('recording'),top=f.getBoundingClientRect().top,bot=b.getBoundingClientRect().top-10;
+  [].forEach.call(a.children,function(c){if(c!==h&&c.offsetHeight)bot=Math.min(bot,c.getBoundingClientRect().top)});
+  var room=bot-top-74-(rec?50:12),w=(Math.min(innerWidth,460)-136)/TOKW,rh=Math.max(150,Math.min(room/.879,w/.879,440));
+  f.style.setProperty('--rh',Math.floor(rh)+'px','important')}
+ var TOKW=.8,fitT=0;
+ function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitToki)}
+ function fitInit(){var s=$('#session');if(!s)return;new MutationObserver(fitSoon).observe(s,{attributes:true,attributeFilter:['class','hidden']});
+  ['#kwChips','#kwStrip','#kwBox','#extBtn','#sTarget','#sph'].forEach(function(q){var e=$(q);if(e)new MutationObserver(fitSoon).observe(e,{attributes:true,attributeFilter:['class','hidden'],childList:true})});window.addEventListener('resize',fitSoon)}
+
+ /* 토끼귀 마이크: [말한 날, 이름, 배경색]. 연속이 아니라 지금까지 말한 날을 모두 더해서 센다 (은진님 A안) */
+ var MIC=[[7,'동','#F7CBD0'],[30,'은','#A9CBEA'],[100,'금','#BFE0D3'],[200,'에메랄드','#FFD9C2'],[365,'루비','#FFF0CC'],[500,'다이아','#C4F075'],[800,'은하수','#F4E04D'],[1000,'레전드','#CDB9EC']];
+ function micLv(n){return n>=2000?Math.floor(n/1000)*1000:MIC.reduce(function(a,m){return n>=m[0]?m[0]:a},0)}
+ function micInfo(n){var v=micLv(n),m=MIC.filter(function(x){return x[0]===Math.min(v,1000)})[0];return m&&{v:v,d:m[0],name:m[1]+' 마이크',bg:m[2],star:v>=2000?v/1000:0}}
+ function micNext(n){var m=MIC.filter(function(x){return x[0]>n})[0];return m?[m[0],m[1]+' 마이크']:[(Math.floor(n/1000)+1)*1000,'별 '+(Math.floor(n/1000)+1)+'개']}
+ function micImg(d,big){var i=new Image();i.src='assets/v2/mic/'+d+(big?'-big':'')+'.svg';i.alt='';i.draggable=false;return i}
+ window.TGV2_MICOF=micLv;
+ window.TGV2_MIC=function(n,cls){var m=micInfo(n);if(!m)return document.createTextNode('');var s=el('span','v2mc'+(cls?' '+cls:''));s.setAttribute('role','img');s.setAttribute('aria-label',m.name+(m.star?' 별 '+m.star+'개':''));s.append(micImg(m.d));if(m.star)s.append(el('i',null,'★'+m.star));return s};
+ function micCard(n){
+  var m=micInfo(n),x=micNext(n),from=m?m.v:0,sec=el('section','mysec v2mics'),h=el('div','sech');h.append(el('h3',null,'내 마이크'),el('span',null,'말한 날 '+n.toLocaleString()+'일'));
+  var c=el('div','card v2mcard'),top=el('div','v2mtop'),pic=el('div','v2mpic'+(m?'':' no')),t=el('div','v2mtx');
+  pic.style.setProperty('--c',m?m.bg:'#E9E6DC');pic.append(micImg(m?m.d:7,!!m));
+  var bar=el('span','v2mbar'),f=el('i');f.style.width=Math.max(4,Math.min(100,(n-from)/(x[0]-from)*100))+'%';bar.append(f);
+  t.append(el('b',null,m?m.name+(m.star?' ★'+m.star:''):'첫 마이크까지'),el('p',null,x[1]+'까지 '+(x[0]-n).toLocaleString()+'일'),bar);top.append(pic,t);
+  var g=el('div','v2mg');MIC.forEach(function(k){var on=n>=k[0],d=el('div',on?'on':'');d.style.setProperty('--c',k[2]);d.append(micImg(k[0]),el('small',null,k[0].toLocaleString()+'일'));d.setAttribute('role','img');d.setAttribute('aria-label',k[1]+' 마이크, '+k[0]+'일'+(on?', 받았어':', 아직'));g.append(d)});
+  c.append(top,g,el('p','v2mnt','하루 쉬어도 줄지 않아. 말한 날을 모두 더해'));sec.append(h,c);return sec}
+ /* 저장한 뒤 새 단계를 넘었을 때 딱 한 번. 닫아야 다음 화면으로 간다 */
+ function micAward(){
+  var T=window.TGV2,n=T.doneDays().size,m=micInfo(n);if(!m||m.v<=T.mic())return Promise.resolve();
+  var ti=m.star?'별 '+m.star+'개 레전드 마이크':m.name;T.setMic(m.v,'말한 날 '+m.v.toLocaleString()+'일 · '+ti+(m.star?'':'')+' 받았어');
+  return new Promise(function(done){
+   var d=el('dialog','v2micd');d.id='v2MicDlg';d.style.setProperty('--c',m.bg);d.setAttribute('aria-labelledby','v2MicT');
+   var x=micNext(n),h=el('h2',null,ti+(m.star?'':' 받았어'));h.id='v2MicT';var im=micImg(m.d,true),b=el('button','v2mok','좋아');b.type='button';b.onclick=function(){d.close()};
+   d.append(el('p','v2mday','말한 날 '+m.v.toLocaleString()+'일'),im,h,el('p','v2msub','이제 이름 옆에 붙어. 다음은 '+x[0].toLocaleString()+'일 '+x[1]),b);
+   d.addEventListener('close',function(){d.remove();done()});document.body.append(d);d.showModal();b.focus({preventScroll:true})})}
 
  /* 체험 모드(?demo=1): 친구 넷과 지난 6일 기록을 예시로 채운다. 기록은 이 브라우저의 체험 저장소에만 */
  function demo(){

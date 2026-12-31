@@ -6,7 +6,7 @@
 // ex는 단어장에 그대로 담긴다. id는 'ph-'+영어표현 (phrases.js와 같은 규칙)이라 추천 표현과 겹치면 하나로 모인다.
 window.SOCIAL_MEMBERS = [
  {
-  id: 'jun', name: 'Jun', level: 6, streak: 14, speaks: 186, done: true, at: '07:42',
+  id: 'jun', days: 186, name: 'Jun', level: 6, streak: 14, speaks: 186, done: true, at: '07:42',
   banner: 'nyc', motto: 'Small steps, every single day.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 14 },
   cohorts: [
@@ -47,7 +47,7 @@ window.SOCIAL_MEMBERS = [
   ]
  },
  {
-  id: 'junini', name: 'Junini', level: 7, streak: 9, speaks: 240, done: true, at: '08:05',
+  id: 'junini', days: 34, name: 'Junini', level: 7, streak: 9, speaks: 240, done: true, at: '08:05',
   banner: 'london', motto: 'Say it before it is perfect.',
   badge: { type: 'OPIc', grade: 'IH' }, target: { type: 'OPIc', grade: 'AL', dday: 7 },
   cohorts: [
@@ -86,7 +86,7 @@ window.SOCIAL_MEMBERS = [
   ]
  },
  {
-  id: 'tei', name: 'Tei', level: 8, streak: 21, speaks: 312, done: true, at: '06:50',
+  id: 'tei', days: 520, name: 'Tei', level: 8, streak: 21, speaks: 312, done: true, at: '06:50',
   banner: 'la', motto: 'Mistakes are my practice notes.',
   badge: { type: 'OPIc', grade: 'AL' }, target: { type: 'OPIc', grade: 'AL', dday: 0 },
   cohorts: [
@@ -125,7 +125,7 @@ window.SOCIAL_MEMBERS = [
   ]
  },
  {
-  id: 'heewoo', name: 'Heewoo', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
+  id: 'heewoo', days: 12, name: 'Heewoo', level: 4, streak: 4, speaks: 58, done: true, at: '09:12',
   banner: 'sydney', motto: 'One minute today, confidence tomorrow.',
   badge: null, target: { type: 'OPIc', grade: 'IM3', dday: 30 },
   cohorts: [],
