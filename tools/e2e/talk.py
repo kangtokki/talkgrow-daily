@@ -57,6 +57,7 @@ with sync_playwright() as p:
     g.locator('#shadowBtn').click();g.wait_for_timeout(500);R=g.locator('#cakeRows .cksent').all_inner_texts();ok('쉐도잉은 온전한 문장 1~5개',1<=len(R)<=5 and all(4<=len(x.split())<=28 for x in R),R);shot('e-shadow')
     g.evaluate("document.querySelector('#shadowSheet').scrollTop=150");g.wait_for_timeout(200);shot('f-shscroll')
     g.locator('#shClose').click();g.wait_for_timeout(300);g.locator('#doneAgainEdit').click();g.wait_for_timeout(400);ok('확정한 교정본에서는 쉐도잉이 보임',vis('#shadowGo'));shot('g-again')
+    g.locator('#doneClose').click();g.wait_for_timeout(500);ok('✕로 닫아도 홈에 쉐도잉',vis('#tdShad'))
     # 3. 1분 전에 그만하기 → 한 말은 지난 기록에만
     n0=g.evaluate("JSON.parse(localStorage.getItem('tgdaily-debug')).wallet.bonus.length");g=page('?debug=1');acc.clear();dn=g.evaluate("TGV2.doneDays().size");g.locator('#start').click();g.wait_for_timeout(500);g.locator('#sBtn').click();g.wait_for_timeout(500);g.evaluate("window.__tgMute=true");say();g.wait_for_timeout(1500);g.locator('#sBtn').click();g.locator('#wordCutQuit').click();g.wait_for_timeout(1800);ok('그만하면 홈으로, 인증 수는 그대로',not vis('#session') and not vis('#review') and g.evaluate("TGV2.doneDays().size")==dn);g.evaluate("location.hash='my'");g.wait_for_timeout(700);ok('한 말은 지난 기록에','snowy day' in T('#hist'),T('#hist')[:80]);shot('h-hist')
     # 4. 이름이 없거나 한글이면 이름부터

@@ -428,6 +428,19 @@ one("function syncSrPre(){\n", "function syncSrPre(){syncSrMore();\n")
 one("function syncSrFb(){document", "function syncSrFb(){syncSrMore();document")
 one(" syncSrVoice(); syncSrPre();\n", " syncSrVoice(); syncSrPre(); $('#srMore').open=false;\n")
 
+# 홈: 원서읽기 멤버에게만 보이는 한 줄 (club.js homeRow, R-023)
+one(" homeOrder();\n tickLeft();\n", " homeOrder();\n if(window.TGCLUB&&window.TGCLUB.homeRow)window.TGCLUB.homeRow();\n tickLeft();\n")
+# ✕로 닫아도 홈을 다시 그린다: 확정한 뒤 쉐도잉 단추가 바로 보이게 (R-025)
+one("$('#doneClose').onclick=closeDone;", "$('#doneClose').onclick=()=>{closeDone();if(tab==='home')renderHome()};")
+# 고친 곳: 문장 전체가 아니라 고친 자리만 짝으로 보여 준다 (R-024). 군말을 뺀 것은 카드로 만들지 않는다
+one("  const taken=[];ed.forEach(z=>", "  const pairs=[];const taken=[];ed.forEach(z=>")
+one("   why.push(z.k==='fill'?", "   if(z.to&&z.k!=='fill')pairs.push({me:s0.slice(z.i,z.i+z.len).trim(),fix:z.to,why:z.k==='rep'?'같은 단어를 두 번 말했어':z.why});\n   why.push(z.k==='fill'?")
+one("if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});", "if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u||gwhy.length?null:pairs})});")
+one("function corrFixItemsOf(", "/* 고친 자리 짝: 같은 것은 한 번만, 앞에서 셋까지 */\nfunction fixPairs(items){const seen=new Set(),out=[];(items||[]).forEach(x=>{\n if(x.pairs){x.pairs.forEach(p=>out.push({me:p.me,fix:p.fix,ko:p.why||''}));return}\n const full=(x.coach||[]).map(y=>y.t).join('').replace(/\\s+/g,' ').trim();out.push({me:x.me||'',fix:full,ko:(x.why||[]).join(' · ')})});\n return out.filter(p=>{const k=(p.me+'>'+p.fix).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,3)}\nfunction corrFixItemsOf(")
+for ind, me in (('  ', 'x.me'), ('   ', "x.me||''")):
+    q = f"{ind} const full=(x.coach||[]).map(y=>y.t).join('').replace(/\\s+/g,' ').trim();\n{ind} const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();\n{ind} return {{me:{me},fix:mkp||full,ko:(x.why||[]).join(' · ')}};\n{ind}}});\n"
+    one(f"{ind}items=(r.items||[]).slice(0,2).map(x=>{{\n" + q, f"{ind}items=fixPairs(r.items);\n")
+
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''
 if 'family=Lexend' not in s:

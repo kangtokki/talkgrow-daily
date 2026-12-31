@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r57">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r58">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r57"></script>
-<script src="question-keys.js?v=v282-r57"></script>
-<script src="items.js?v=v282-r57"></script>
-<script src="costumes.js?v=v282-r57"></script>
-<script src="cards.js?v=v282-r57"></script>
-<script src="coach-rules.js?v=v282-r57"></script>
-<script src="phrases.js?v=v282-r57"></script>
-<script src="dict.js?v=v282-r57"></script>
-<script src="banners.js?v=v282-r57"></script>
-<script src="social.js?v=v282-r57"></script>
-<script src="sfx.js?v=v282-r57"></script>
-<script src="config.js?v=v282-r57"></script>
-<script src="auth.js?v=v282-r57" defer></script>
-<script src="ai.js?v=v282-r57" defer></script>
-<script src="tts.js?v=v282-r57" defer></script>
-<script src="api.js?v=v282-r57" defer></script>
-<script src="sync.js?v=v282-r57" defer></script>
+<script src="questions.js?v=v282-r58"></script>
+<script src="question-keys.js?v=v282-r58"></script>
+<script src="items.js?v=v282-r58"></script>
+<script src="costumes.js?v=v282-r58"></script>
+<script src="cards.js?v=v282-r58"></script>
+<script src="coach-rules.js?v=v282-r58"></script>
+<script src="phrases.js?v=v282-r58"></script>
+<script src="dict.js?v=v282-r58"></script>
+<script src="banners.js?v=v282-r58"></script>
+<script src="social.js?v=v282-r58"></script>
+<script src="sfx.js?v=v282-r58"></script>
+<script src="config.js?v=v282-r58"></script>
+<script src="auth.js?v=v282-r58" defer></script>
+<script src="ai.js?v=v282-r58" defer></script>
+<script src="tts.js?v=v282-r58" defer></script>
+<script src="api.js?v=v282-r58" defer></script>
+<script src="sync.js?v=v282-r58" defer></script>
 <script>
 {
 // ================= data =================
@@ -5627,6 +5627,7 @@ function renderRec(){
  const det=$('#recDay');if(det){det.hidden=true;det.textContent=''}
  const daySec=$('#secDay');if(daySec)daySec.hidden=tdone;
  homeOrder();
+ if(window.TGCLUB&&window.TGCLUB.homeRow)window.TGCLUB.homeRow();
  tickLeft();
  renderShqChip();
  renderFreeHome();
@@ -5731,11 +5732,7 @@ function attCorrBlock(s,t,opts){
   items.forEach(x=>{if(x.fix)hl.push(x.fix)});
  }else if(!fix&&orig&&!noCert){
   const r=correctText(orig,t.segments);fix=r.plain||'';
-  items=(r.items||[]).slice(0,2).map(x=>{
-   const full=(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
-   const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-   return {me:x.me,fix:mkp||full,ko:(x.why||[]).join(' · ')};
-  });
+  items=fixPairs(r.items);
   r.sents.forEach(z=>z.forEach(y=>{if(y.mark)hl.push(y.t)}));
  }
  if(!noCert&&orig){const have=new Set(items.map(x=>koMixNorm(x.me||'')));koMixParts(orig).forEach(p=>{if(!have.has(koMixNorm(p.ko))){have.add(koMixNorm(p.ko));items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 영어로'});if(p.en)hl.push(p.en)}});items=items.slice(0,4)}
@@ -7777,7 +7774,7 @@ function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeSto
  if(doneFromFeed){doneFromFeed=false;const ff=feedFocus;feedFocus=null;if(tab==='feed'&&ff)setTimeout(()=>feedFocusMine(ff),90)}
  // v274 (Q-121): 마이 지난 기록에서 연 상세 → 닫으면 같은 검색 결과·스크롤 자리로
  if(doneFrom==='hist'){const y=histScrollY;doneFrom='home';requestAnimationFrame(()=>{try{window.scrollTo(0,y)}catch(e){}})}else doneFrom='home'}
-$('#doneClose').onclick=closeDone;
+$('#doneClose').onclick=()=>{closeDone();if(tab==='home')renderHome()};
 // v249 (Q-077): 상세(둘러보기)에서 확정된 기록은 [홈으로]로 닫기 · 그 밖에는 확정하고 저장
 // v263 (Q-100): 지난 날 상세(확정 전이든 확정 후든)는 [홈으로/피드로]로 닫기 · 미확정이면 보조 링크 [교정본 확정]
 $('#confirmBtn').onclick=()=>{if(ds&&(doneIsPast()||(doneBrowse&&ds.confirmedAt))){const ff=doneFromFeed,fr=doneFrom;closeDone();if(!ff&&fr!=='hist')renderHome();return}confirmCorrection()};
@@ -9245,8 +9242,9 @@ function correctText(text,segs){
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
-  const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
+  const pairs=[];const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
   let segsOut=[],at=0;taken.forEach(z=>{if(z.i>at)segsOut.push({t:s0.slice(at,z.i)});if(z.to)segsOut.push({t:/^[A-Z]/.test(z.hit||'')&&!/^I\b/.test(z.hit||'')?cap1(z.to):z.to,mark:true});at=z.i+z.len;
+   if(z.to&&z.k!=='fill')pairs.push({me:s0.slice(z.i,z.i+z.len).trim(),fix:z.to,why:z.k==='rep'?'같은 단어를 두 번 말했어':z.why});
    why.push(z.k==='fill'?'um, uh 같은 군말은 빼도 돼':z.k==='rep'?'같은 단어를 두 번 말했어':z.why)});
   if(at<s0.length)segsOut.push({t:s0.slice(at)});
   segsOut.forEach(z=>z.t=z.t.replace(/\s+/g,' ').replace(/\bi\b/g,'I'));segsOut=segsOut.filter(z=>z.t);
@@ -9258,7 +9256,7 @@ function correctText(text,segs){
    if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}}
    else segsOut=[{t:ex,mark:true}];void base}
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
-  sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});
+  sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u||gwhy.length?null:pairs})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function koSeedBtn(p,opts={}){
  const id=phId({en:p.en});
@@ -15193,6 +15191,11 @@ function openStudioWords(ids){
 }
 // v269 (Q-112): 지난 답에서 고친 곳(내 말 → 코치) — 피드백 비교 카드·복습 빈칸이 같은 규칙을 쓴다
 function fixDateLabel(dk){const p=String(dk||'').split('-');return p.length===3?`${+p[1]}월 ${+p[2]}일`:String(dk||'')}
+/* 고친 자리 짝: 같은 것은 한 번만, 앞에서 셋까지 */
+function fixPairs(items){const seen=new Set(),out=[];(items||[]).forEach(x=>{
+ if(x.pairs){x.pairs.forEach(p=>out.push({me:p.me,fix:p.fix,ko:p.why||''}));return}
+ const full=(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();out.push({me:x.me||'',fix:full,ko:(x.why||[]).join(' · ')})});
+ return out.filter(p=>{const k=(p.me+'>'+p.fix).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,3)}
 function corrFixItemsOf(s,t,text){
  const orig=String(text!=null?text:(t&&t.text)||'').replace(/\s+/g,' ').trim();
  if(!orig)return [];
@@ -15204,11 +15207,7 @@ function corrFixItemsOf(s,t,text){
  else if(!hasAiFix&&!noCert){
   try{
    const r=correctText(orig,(t&&t.segments)||[]);
-   items=(r.items||[]).slice(0,2).map(x=>{
-    const full=(x.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
-    const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-    return {me:x.me||'',fix:mkp||full,ko:(x.why||[]).join(' · ')};
-   });
+   items=fixPairs(r.items);
   }catch(e){}
  }
  if(!noCert){
@@ -22054,10 +22053,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r57">
-<script src="redesign.js?v=v282-r57"></script>
-<script src="club.js?v=v282-r57"></script>
-<script src="unlock.js?v=v282-r57"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r57">
+<link rel="stylesheet" href="toki-live.css?v=v282-r58">
+<script src="redesign.js?v=v282-r58"></script>
+<script src="club.js?v=v282-r58"></script>
+<script src="unlock.js?v=v282-r58"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r58">
 </body>
 </html>

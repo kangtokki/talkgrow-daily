@@ -5,6 +5,9 @@
 // 과거형 → 원형 (did 뒤), 앞에 an이 오는 단어
 const CR_BASE={went:'go',saw:'see',ate:'eat',came:'come',made:'make',took:'take',got:'get',bought:'buy',had:'have',met:'meet',left:'leave',felt:'feel',told:'tell',said:'say',found:'find',was:'be',gave:'give',thought:'think'};
 const CR_AN='apple|hour|honest|idea|interesting|important|old|amazing|easy|english|example|office|interview|exam|event|umbrella|uncle|art|answer|email|ice|island|issue|opportunity|online|actor|artist|engineer|accident|experience|eight|eleven|awesome|excellent|expensive|apartment|airport|app|album';
+const CR_NUM='one|two|three|four|five|six|seven|eight|nine|ten|\\d+',CR_NUM2='two|three|four|five|six|seven|eight|nine|ten|many|several';
+const CR_END="\\s*(?:$|[.,!?])|\\s+(?:and|but|so|because|with|at|in|on|to|today|yesterday|tomorrow|every|per|for|from|about|ago|i|we|he|she|they|then|when|this|last|of|right now)\\b";
+const CR_PL=(w,n)=>/^(?:one|1)$/i.test(n||'')?w:({child:'children',person:'people',glass:'glasses'}[w.toLowerCase()]||w+'s');
 window.COACH_RULES = [
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
@@ -45,5 +48,13 @@ window.COACH_RULES = [
   ko:'yesterday, last week 같은 과거 시점 이야기라서 동사도 과거형으로 맞춰'},
  {re:/\ban (university|uniform|user|european|one|young|useful|usual|unique|unit)\b/gi,fix:m=>'a '+m[1],ko:'소리가 자음으로 시작하면 an 대신 a를 써요 (a university)'},
  {re:/\bso (fun)\b/gi,fix:'so much fun',ko:'"재미있다"는 so much fun (또는 so fun은 회화에서 가끔)'},
+ // v282-r58 (R-026): AI를 연결하기 전에도 자주 나오는 실수. 뒤에 다른 명사가 붙는 말(three hour meeting)은 건드리지 않는다
+ {re:new RegExp(`\\b(coffee|tea|water|beer|wine|milk|juice|soju) (${CR_NUM}) (cup|glass|bottle|can)(?:s|es)?\\b`,'gi'),fix:m=>m[2]+' '+CR_PL(m[3],m[2])+' of '+m[1],ko:'양을 먼저 말해: three cups of coffee'},
+ {re:new RegExp(`\\b(${CR_NUM2}) (cup|glass|bottle|hour|minute|day|week|month|year|time|friend|kid|child|person|book|movie|song|meeting|dog|cat|coworker|colleague|thing)(?=${CR_END})`,'gi'),fix:m=>m[1]+' '+CR_PL(m[2]),ko:'둘 이상이면 뒤에 -s를 붙여'},
+ {re:new RegExp(`\\b(have|has|had|having) (meeting|presentation|headache|cold|fever|question|problem|interview|appointment|day off)(?=${CR_END})`,'gi'),fix:m=>m[1]+(/^[iaeou]/i.test(m[2])?' an ':' a ')+m[2],ko:'하나를 셀 수 있는 말 앞에는 a나 an'},
+ {re:/\b(i am|i was|he is|he's|he was|she is|she's|she was|we are|we're|we were|they are|they're|they were)( so| very| really| too)? stress\b(?![- ]free)/gi,fix:m=>m[1]+(m[2]||'')+' stressed',ko:'"스트레스 받은 상태"는 stressed'},
+ {re:/\bmy hobby is (watch|read|play|listen|cook|run|travel|swim|take|draw|make|walk|sing|dance|bake)\b/gi,fix:m=>"I'm really into "+({run:'running',swim:'swimming',take:'taking',make:'making',dance:'dancing',bake:'baking'}[m[1].toLowerCase()]||m[1].toLowerCase()+'ing'),ko:'취미는 I\'m really into 뒤에 -ing'},
+ {re:/\b(go|goes|went|going) to (shopping|hiking|camping|swimming|fishing|jogging|skiing)\b(?! (mall|malls|center|centre|street|site|pool|class|lesson|area|club))/gi,fix:m=>m[1]+' '+m[2],ko:'go 뒤에 -ing가 오면 to를 빼'},
+ {re:/\bthere (is|was) (many|several|two|three|four|five|six|a lot of people)\b/gi,fix:m=>'there '+(m[1].toLowerCase()==='is'?'are':'were')+' '+m[2],ko:'여럿이면 there are'},
 ];
 }
