@@ -200,7 +200,9 @@
   var s=el('blockquote'),q=el('p',null,e.sentence);q.lang='en';s.append(q,el('small',null,e.sentence_ko));a.append(s);
   if(e.thought){var p=el('p','cbth',e.thought);a.append(p);if(e.thought.length>120){p.classList.add('cut');var mo=btn('cbmore','더 보기',function(){p.classList.remove('cut');mo.remove()});a.append(mo)}}
   var f=el('div','cbcf');
-  if(e.audio_secs){var pl=btn('cbplay',null,function(){var on=playing===id;stop();paint();if(on)return;playing=id;paint();play(e,function(){if(playing===id){playing=null;paint()}})});pl.dataset.id=id;
+  /* 녹음은 올린 사람만 듣는다. 멤버에게는 했다는 것만 보인다 (은진님이 정하기 전까지) */
+  if(e.audio_secs&&!me)f.append(el('small','cbno rec','녹음 완료'));
+  else if(e.audio_secs){var pl=btn('cbplay',null,function(){var on=playing===id;stop();paint();if(on)return;playing=id;paint();play(e,function(){if(playing===id){playing=null;paint()}})});pl.dataset.id=id;
    var sec=Math.round(e.audio_secs);pl.append(el('i'),el('span',null,'녹음 듣기'),el('small',null,Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)));pl.setAttribute('aria-pressed',String(playing===id));f.append(pl)}
   else f.append(el('small','cbno','녹음 없음'));
   var n=(e.claps||0)+(clapped[id]?1:0),cl=btn('cbclap',null,function(){if(me)return;clapped[id]=!clapped[id];var v=(e.claps||0)+(clapped[id]?1:0);cl.lastChild.textContent=v||'';cl.setAttribute('aria-pressed',String(!!clapped[id]))});
@@ -208,7 +210,7 @@
   a.append(f);return a}
  function paint(){room.querySelectorAll('.cbplay').forEach(function(k){k.setAttribute('aria-pressed',String(k.dataset.id===playing));k.children[1].textContent=k.dataset.id===playing?'멈추기':'녹음 듣기'})}
  /* 예시에는 녹음 파일이 없어서 기기 목소리로 읽어 준다 */
- function play(e,done){if(e.user_id==='me'&&e.blob){getA('e-'+e.day_no).then(function(b){if(b)listen(b,done);else done()});return}if(T().say)T().say(e.exprs.map(function(x){return x.en+'. '+(x.ex||'')}).join(' ')+' '+e.sentence,/^m[246]$/.test(e.user_id)?'m':'f',done);else done()}
+ function play(e,done){if(e.user_id==='me'&&e.blob){getA('e-'+e.day_no).then(function(b){if(b)listen(b,done);else done()});return}if(T().say)T().say(e.exprs.map(function(x){return x.en+'. '+(x.ex||'')}).join(' ')+' '+e.sentence,'f',done);else done()}
 
  function info(c){
   var s=el('section','cbs cbinfo');s.append(head('공지'));s.append(el('p',null,c.notice));

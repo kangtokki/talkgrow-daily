@@ -63,13 +63,16 @@ select tg_assert((select count(*) from storage.objects where bucket_id = 'club-a
 set request.jwt.claim.sub = :'a';
 select club_entry_save(:'cid', 1, :'e'::jsonb || jsonb_build_object('audio_path', :'a' || '/c/1.webm', 'audio_secs', 33.4)) = :t1 as same \gset
 set request.jwt.claim.sub = :'b';
-select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 1 and (club_get()->'entries'->0->>'audio_secs')::int = 33, '같은 방은 듣는다');
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0 and (club_get()->'entries'->0->>'audio_secs')::int = 33, '같은 방도 못 듣고, 녹음했다는 것만 안다');
 select tg_assert(not club_get()->'club' ? 'code', '멤버에게 초대 코드는 안 준다');
 with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 0, '남의 녹음은 못 지운다');
 set request.jwt.claim.sub = :'x';
 select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0, '다른 방 사람은 못 듣는다');
 select pg_temp.fails(format('select club_get(%L)', :'cid'), 'not_member', '다른 방 사람은 못 읽는다');
 select pg_temp.fails(format('select club_clap(%L, %L, 1)', :'cid', :'a'), 'not_member', '다른 방 사람은 박수도 못 친다');
+
+set request.jwt.claim.sub = :'a';
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 1, '올린 사람은 듣는다');
 
 -- 박수, 남의 인증
 set request.jwt.claim.sub = :'b';

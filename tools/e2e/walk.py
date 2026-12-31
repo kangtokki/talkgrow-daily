@@ -48,7 +48,7 @@ with sync_playwright() as p:
         g.evaluate(f"TGCLUB._.at('{d}');{r}.scrollTop=0");g.wait_for_timeout(300);shot(g,'5-club-'+n);ok('방 '+n+' 넘침 없음',g.evaluate(f"{r}.scrollWidth<={r}.clientWidth"),g.inner_text('#clubRoom .cbbig').replace('\n',' '));low+=[x for x in g.evaluate(JS).split('\n') if 'cb' in x or 'club' in x]
     ok('방 명암비',not low,low)
     ok('날짜 셈: 공휴일 없는 20일, 주말까지 완료, 다음 주는 늦게',g.evaluate("(()=>{const k=TGCLUB._,c=k.sample().club,e=(n,t)=>k.late(c,{day_no:n,created_at:Date.parse(t)});return k.dateOf(c,20)==='2027-01-29'&&k.where(c,'2027-01-08').day===5&&k.where(c,'2027-01-10').p==='rest'&&k.where(c,'2027-01-11').day===6&&k.where(c,'2027-01-31').p==='rest'&&!e(1,'2027-01-10T14:59:00Z')&&e(1,'2027-01-10T15:00:00Z')&&!e(5,'2027-01-10T14:59:00Z')})()"))
-    g.evaluate("TGCLUB._.at('2027-01-12')");g.locator('.cbgrid button').nth(1).click();g.wait_for_timeout(900);ok('칸을 누르면 그날 인증',g.inner_text('.cbday b')=='Day 2');shot(g,'5-club-friends')
+    g.evaluate("TGCLUB._.at('2027-01-12')");g.locator('.cbgrid button').nth(1).click();g.wait_for_timeout(900);ok('칸을 누르면 그날 인증',g.inner_text('.cbday b')=='Day 2');ok('녹음 듣기는 내 것만',g.locator('.cbcard .cbplay').count()==1 and g.locator('.cbno.rec').count()>1);shot(g,'5-club-friends')
     # 2-2. 인증 쓰기
     r2="document.querySelector('#clubForm')";ta=lambda k,i=0:g.locator('#clubForm textarea').evaluate_all("(L,[k,i])=>{const t=L.filter(t=>t._k===k)[i];return t?t.id:''}",[k,i])
     put=lambda k,v,i=0:g.locator('#'+ta(k,i)).fill(v);val=lambda k,i=0:g.locator('#'+ta(k,i)).input_value()
