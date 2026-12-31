@@ -1012,6 +1012,10 @@ dialog p,dialog h3,dialog .vdh b,.toast,.v2sheet p{text-wrap:balance!important;w
 #vShop .icard:has(.v2fur) .pr{font-size:15px!important;font-weight:800!important}
 #vShop .icard:has(.v2fur) .iact{min-height:42px!important;font-size:15px!important}
 @media(max-width:380px){#vShop .shopchips{gap:4px!important}#vShop .shopchips button{padding:0 6px!important;font-size:13px!important}}
+/* 귀를 감싸는 수건: 토키 그림에서 귀만 가린다 */
+.rv.noears .rv-in>img:not(.rv-part){clip-path:polygon(-4.59% 102.34%,-4.59% 34.19%,13.76% 34.19%,23.85% 30.68%,38.99% 28.10%,58.26% 28.10%,73.39% 30.68%,83.49% 34.19%,104.59% 34.19%,104.59% 102.34%)!important}
+.rv.noears .tky-base{clip-path:polygon(27.34% 93.65%,27.34% 36.82%,35.16% 36.82%,39.45% 33.89%,45.90% 31.74%,54.10% 31.74%,60.55% 33.89%,64.84% 36.82%,73.83% 36.82%,73.83% 93.65%)!important}
+#vShop .v2cd{gap:4px!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

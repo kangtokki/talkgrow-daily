@@ -232,7 +232,7 @@
 
  /* 새 토키 옷: 카드를 누르면 맨 위 내 토키가 바로 입는다. 가진 옷이면 진짜로 입고, 없으면 입어 보기 + 사기 단추.
     토키 위 동그란 색을 누르면 옷 색이 바뀐다. sel = 지금 고른 세트(c)와 단품(p, 없으면 세트) */
- var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F'],gray:['회색','#B9BDC4'],navy:['남색','#364B78'],silver:['실버','#E3E7EE'],gold:['골드','#E2B23C'],clear:['투명','linear-gradient(135deg,#fff 0 40%,#BFDCE8 40% 60%,#fff 60%)']},sel=null;
+ var COL={black:['블랙','#2B2D36'],blue:['파랑','#7FA9D3'],pink:['분홍','#F7A9B3'],white:['화이트','#FFFDF6'],orange:['주황','#FF7A2F'],gray:['회색','#B9BDC4'],navy:['남색','#364B78'],red:['레드','#CF4A4A'],silver:['실버','#E3E7EE'],gold:['골드','#E2B23C'],clear:['투명','linear-gradient(135deg,#fff 0 40%,#BFDCE8 40% 60%,#fff 60%)']},sel=null;
  function setEq(ps){var o={};ps.forEach(function(p){o[p.slot]=p.id});return o}
  function rab(o,cls){var d=el('div',cls);d.innerHTML=window.TGV2.shop.view(o);d.firstChild.setAttribute('aria-hidden','true');return d}
  function has(o,p){return o[p.slot]===p.id}
@@ -285,7 +285,7 @@
   info.textContent='';
   var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
    var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));
-   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name:'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
+   b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name.replace('돌돌 감은 ',''):'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
    b.onclick=function(){pickCos(c,p);focusTo('[data-p="'+i+'"]')};g.append(b)});
   var tgt=pk?[pk]:ps,own=tgt.every(S.owns),on=tgt.every(function(p){return has(E,p)}),pr=pk?pk.price:S.payPrice(c),short=!own&&wal<pr,row=el('div','v2cw');
   var b=el('button','v2cb'+(own&&on?' gh':''));b.type='button';
@@ -306,11 +306,13 @@
 
  /* ===== 인스타 스토리 카드 (1080×1920): 위는 질문, 아래는 내 답변 전체와 그 옆에 선 내 캐릭터 =====
     캐릭터는 앱의 myRabbit()이 그린 그대로 옮긴다. 코스튬·모자·소품·펫·방석·털 색을 바꾸면 카드도 바뀐다 */
+ /* 귀를 뺀 몸 (토키 그림 436x854 기준). redesign.css의 .noears와 같은 모양 */
+ var EAR=[[-20,874],[-20,292],[60,292],[104,262],[170,240],[254,240],[320,262],[364,292],[456,292],[456,874]];
  async function charLayers(T){
   var d=document.createElement('div');d.innerHTML=T.myChar();
   var main=d.querySelector('.rv-in img'),src=main?main.getAttribute('src'):'',plain=!main||/talky-a|base\.webp/.test(src);
   if(plain)src='assets/v2/full4.webp';
-  var o={img:await T.loadImg(src),plain:plain,filter:main&&main.style.filter||'',parts:[],pet:null,seat:null};
+  var o={noears:!!d.querySelector('.rv.noears'),img:await T.loadImg(src),plain:plain,filter:main&&main.style.filter||'',parts:[],pet:null,seat:null};
   for(var i=0,l=d.querySelectorAll('.rv-part');i<l.length;i++){var e=l[i];try{o.parts.push({img:await T.loadImg(e.getAttribute('src')),x:parseFloat(e.style.left)/100,y:parseFloat(e.style.top)/100,h:parseFloat(e.style.height),r:parseFloat(e.style.getPropertyValue('--r'))||0,mir:e.classList.contains('mir')})}catch(x){}}
   var p=d.querySelector('.rv-e.pet');if(p)o.pet=p.textContent;
   var se=d.querySelector('.rv-seat');if(se)o.seat=se.style.getPropertyValue('--sc')||'#8e6bd6';
@@ -324,7 +326,9 @@
   Tp=foot-h;
   if(c.seat){x.fillStyle=c.seat;x.strokeStyle='#111827';x.lineWidth=5;x.beginPath();x.ellipse(cx,foot,w*.62,h*.045,0,0,7);x.fill();x.stroke()}
   else if(!noSh){x.fillStyle='rgba(17,24,39,.2)';x.beginPath();x.ellipse(cx,foot-4,w*.42,12,0,0,7);x.fill()}
-  x.save();if(c.filter&&'filter' in x)x.filter=c.filter;x.drawImage(c.img,b.l,b.t,iw,ih,L,Tp,w,h);x.restore();
+  x.save();if(c.filter&&'filter' in x)x.filter=c.filter;
+  if(c.noears){x.beginPath();EAR.forEach(function(p,i){x[i?'lineTo':'moveTo'](L+p[0]/436*w,Tp+p[1]/854*h)});x.closePath();x.clip()} /* 수건을 쓰면 귀를 가린다 */
+  x.drawImage(c.img,b.l,b.t,iw,ih,L,Tp,w,h);x.restore();
   c.parts.forEach(function(p){var ph=p.h*h,pw=p.img.width/p.img.height*ph;x.save();x.translate(L+p.x*w,Tp+p.y*h);x.rotate(p.r*Math.PI/180);if(p.mir)x.scale(-1,1);x.drawImage(p.img,-pw/2,-ph/2,pw,ph);x.restore()});
   if(c.pet){x.save();x.font=Math.round(h*.17)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.fillText(c.pet,L+w*.02,foot-4);x.restore()}
   return {top:Tp,left:L,h:h,w:w};

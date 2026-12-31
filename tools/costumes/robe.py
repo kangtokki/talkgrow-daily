@@ -3,7 +3,7 @@ from draw import *
 from playwright.sync_api import sync_playwright
 import os
 M='#FFFDF6'
-RC={'화이트':(M,'#DEDACE','#DDD8CB','#EFEBDF'),'그레이':('#C3C7CE','#A3A8B1','#ACB1BA','#DADDE2'),'네이비':('#3D5280','#2C3E65','#526896','#546B9B')}
+RC={'화이트':(M,'#DEDACE','#DDD8CB','#EFEBDF'),'네이비':('#3D5280','#2C3E65','#526896','#546B9B'),'블랙':('#41444F','#2E3039','#565A67','#5A5E6B'),'레드':('#CF4A4A','#A93638','#DE6A68','#E07370'),'주황':('#F58B47','#D06C2C','#F9A66F','#FAAF7D'),'핑크':('#F7B3BF','#E28F9E','#F9C9D1','#FBD3DA')}
 def tuft(c,x0,y0,x1,y1,n,seed,w=3):
     """보들보들한 털: 짧고 둥근 결"""
     import random;q=random.Random(seed);o='';P=[]

@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r12">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3249,22 +3249,22 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v278-r12"></script>
-<script src="items.js?v=v278-r12"></script>
-<script src="costumes.js?v=v278-r12"></script>
-<script src="cards.js?v=v278-r12"></script>
-<script src="coach-rules.js?v=v278-r12"></script>
-<script src="phrases.js?v=v278-r12"></script>
-<script src="dict.js?v=v278-r12"></script>
-<script src="banners.js?v=v278-r12"></script>
-<script src="social.js?v=v278-r12"></script>
-<script src="sfx.js?v=v278-r12"></script>
-<script src="config.js?v=v278-r12"></script>
-<script src="auth.js?v=v278-r12" defer></script>
-<script src="ai.js?v=v278-r12" defer></script>
-<script src="tts.js?v=v278-r12" defer></script>
-<script src="api.js?v=v278-r12" defer></script>
-<script src="sync.js?v=v278-r12" defer></script>
+<script src="questions.js?v=v278-r13"></script>
+<script src="items.js?v=v278-r13"></script>
+<script src="costumes.js?v=v278-r13"></script>
+<script src="cards.js?v=v278-r13"></script>
+<script src="coach-rules.js?v=v278-r13"></script>
+<script src="phrases.js?v=v278-r13"></script>
+<script src="dict.js?v=v278-r13"></script>
+<script src="banners.js?v=v278-r13"></script>
+<script src="social.js?v=v278-r13"></script>
+<script src="sfx.js?v=v278-r13"></script>
+<script src="config.js?v=v278-r13"></script>
+<script src="auth.js?v=v278-r13" defer></script>
+<script src="ai.js?v=v278-r13" defer></script>
+<script src="tts.js?v=v278-r13" defer></script>
+<script src="api.js?v=v278-r13" defer></script>
+<script src="sync.js?v=v278-r13" defer></script>
 <script>
 {
 // ================= data =================
@@ -3405,7 +3405,7 @@ function rabbitView({level=0,costume=null,mood=null,outfit={},still=false,badge=
  // v273 (은진님 #23461): 기본 토키 A — talky-anim.css 로 눈 깜빡임·눈 굴림·숨쉬기·탭 반응. 레이어: 몸(base) + 흰자·동공·윗눈꺼풀(눈 클립 2개) + 고정 눈 테두리(ring)
  const tkyEye=k=>`<span class="tky-eye tky-eye-${k}"><span class="tky-clip"><span class="tky-sclera"></span><span class="tky-pupil"><img src="assets/rabbit/talky-a-pupil-${k}.webp" alt="" decoding="async"></span><span class="tky-lidslot"><span class="tky-lid"></span></span></span></span>`;
  const evaImg=evaOk?`<span class="eva-pair tky-pair"${filter?` style="filter:${filter}"`:''}><span class="eva-breathe tky-breathe"><img class="eva-open tky-base" src="assets/rabbit/talky-a-base.webp" alt="" decoding="async">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt="" aria-hidden="true" decoding="async"></span></span>`:eyes&&!cos&&!body&&!ears?`<span class="eva-pair tky-pair toki-fit"${filter?` style="filter:${filter}"`:''}><span class="tky-breathe"><img class="tky-base" src="assets/rabbit/talky-a-base.webp" alt="">${tkyEye('l')}${tkyEye('r')}<img class="tky-ring" src="assets/rabbit/talky-a-ring.webp" alt=""></span></span>`:`<img src="${cos?cos.file:body?body.file:(RABBIT_EARS[ears]||(plain||wear.includes('v2p')?'assets/v2/full1.webp':RABBIT_IMG))}" alt="" decoding="async"${filter?` style="filter:${filter}"`:''}>`;
- return `<div class="rv${still?' still':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
+ return `<div class="rv${still?' still':''}${!cos&&(partOf(outfit.hat)||{}).noEars?' noears':''}${evaOk?' eva':''}${bg?' hasbg':''}${scene?' scened':''}${(cos||body)&&S.gold?' goldglow':''}" style="--rs:${(.8+.2*t).toFixed(3)}" role="img" aria-label="${name}">${bg}`+
   `<div class="rv-fig">${scene?'<span class="rv-shadow"></span>':''}${seat}<div class="rv-in">${evaImg}${wear}</div>${pet}</div>`+
   (mood&&MOOD[mood]?`<span class="rv-mood" aria-hidden="true">${MOOD[mood]}</span>`:'')+`</div>`;
 }
@@ -21892,8 +21892,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v278-r12">
-<script src="redesign.js?v=v278-r12"></script>
-<link rel="stylesheet" href="redesign.css?v=v278-r12">
+<link rel="stylesheet" href="toki-live.css?v=v278-r13">
+<script src="redesign.js?v=v278-r13"></script>
+<link rel="stylesheet" href="redesign.css?v=v278-r13">
 </body>
 </html>
