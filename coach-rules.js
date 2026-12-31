@@ -58,3 +58,89 @@ window.COACH_RULES = [
  {re:/\bthere (is|was) (many|several|two|three|four|five|six|a lot of people)\b/gi,fix:m=>'there '+(m[1].toLowerCase()==='is'?'are':'were')+' '+m[2],ko:'여럿이면 there are'},
 ];
 }
+/* v282-r59 (R-027): 말하다 막혔을 때 가장 자주 나오는 한국어 마디(~해서, ~하고, ~에). 낱말만 겹쳐 뜻이 다른 영어(회의가 길어져서 → A meeting)로 바뀌던 것을 막는다.
+   [띄어쓰기 없는 한국어, 지난 일, 늘 하는 일, 종류]. {so}는 '너무'가 있을 때만 so. 종류 b = because를 붙인다. 새 줄은 어디에 더해도 된다 */
+window.KO_CLAUSES=[
+ ['회의가?(?:길어져|길어)서','the meeting ran long','meetings run long','b'],
+ ['회의가?많아서','I had a lot of meetings','I have a lot of meetings','b'],
+ ['회의가?있어서','I had a meeting','I have a meeting','b'],
+ ['(?:일이?|할일이?)많아서','I had a lot of work','I have a lot of work','b'],
+ ['일이?안끝나서|일을?못끝내서',"I couldn't finish my work","I can't finish my work",'b'],
+ ['바빠서',"I was {so}busy","I'm {so}busy",'b'],
+ ['피곤해서',"I was {so}tired","I'm {so}tired",'b'],
+ ['(?:배가)?고파서|배고파서',"I was {so}hungry","I'm {so}hungry",'b'],
+ ['배(?:가)?불러서',"I was {so}full","I'm {so}full",'b'],
+ ['졸려서',"I was {so}sleepy","I'm {so}sleepy",'b'],
+ ['심심해서',"I was {so}bored","I'm {so}bored",'b'],
+ ['긴장(?:해|돼|되어)서',"I was {so}nervous","I'm {so}nervous",'b'],
+ ['화가?나서',"I was {so}angry","I'm {so}angry",'b'],
+ ['스트레스를?(?:많이)?받아서',"I was {so}stressed","I'm {so}stressed",'b'],
+ ['몸이(?:안좋아|아파)서|아파서',"I was {so}sick","I'm {so}sick",'b'],
+ ['머리가?아파서','I had a headache','I have a headache','b'],
+ ['배가?아파서','I had a stomachache','I have a stomachache','b'],
+ ['감기에?걸려서','I had a cold','I have a cold','b'],
+ ['힘들어서',"it was {so}hard","it's {so}hard",'b'],
+ ['어려워서',"it was {so}difficult","it's {so}difficult",'b'],
+ ['비싸서',"it was {so}expensive","it's {so}expensive",'b'],
+ ['(?:날씨가?)?더워서',"it was {so}hot","it's {so}hot",'b'],
+ ['(?:날씨가?)?추워서',"it was {so}cold","it's {so}cold",'b'],
+ ['날씨가?좋아서',"the weather was {so}nice","the weather is {so}nice",'b'],
+ ['날씨가?안좋아서',"the weather was {so}bad","the weather is {so}bad",'b'],
+ ['재(?:미있|밌)어서',"it was {so}fun","it's {so}fun",'b'],
+ ['맛있어서',"it was {so}delicious","it's {so}delicious",'b'],
+ ['기분이?좋아서',"I was in {such }a good mood","I'm in {such }a good mood",'b'],
+ ['기분이?안좋아서',"I was in {such }a bad mood","I'm in {such }a bad mood",'b'],
+ ['늦어서',"I was {so}late","I'm {so}late",'b'],
+ ['늦잠을?자서','I overslept','I oversleep','b'],
+ ['늦게일어나서','I got up {so}late','I get up {so}late','b'],
+ ['늦게자서','I went to bed {so}late','I go to bed {so}late','b'],
+ ['잠을?(?:잘)?못자서|못자서',"I couldn't sleep well","I can't sleep well",'b'],
+ ['알람을?못들어서',"I didn't hear my alarm","I don't hear my alarm",'b'],
+ ['지하철을?놓쳐서','I missed the subway','I miss the subway','b'],
+ ['버스를?놓쳐서','I missed the bus','I miss the bus','b'],
+ ['(?:차가?|길이?)막혀서',"traffic was {so}bad","traffic is {so}bad",'b'],
+ ['비가?(?:많이)?와서','it was raining','it rains','b'],
+ ['눈이?(?:많이)?와서','it was snowing','it snows','b'],
+ ['시간이?없어서',"I didn't have time","I don't have time",'b'],
+ ['돈이?없어서',"I didn't have money","I don't have money",'b'],
+ ['약속이?있어서','I had plans','I have plans','b'],
+ ['야근(?:을)?해서','I worked late','I work late','b'],
+ ['퇴근(?:하고|하고나서|후에)|(?:일이?|회사가?)끝나고(?:나서)?','after work','after work','a'],
+ ['(?:점심을?|점심밥을?)먹고(?:나서)?','after lunch','after lunch','a'],
+ ['저녁을?먹고(?:나서)?','after dinner','after dinner','a'],
+ ['아침을?먹고(?:나서)?','after breakfast','after breakfast','a'],
+ ['밥을?먹고(?:나서)?','after I ate','after I eat','a'],
+ ['커피를?마시고(?:나서)?','after I had coffee','after I have coffee','a'],
+ ['운동(?:을)?하고(?:나서)?','after I worked out','after I work out','a'],
+ ['(?:샤워하|씻)고(?:나서)?','after I took a shower','after I take a shower','a'],
+ ['집에(?:가|와)서|집에도착해서','after I got home','after I get home','a'],
+ ['아침에일어나서|일어나서','after I got up','after I get up','a'],
+ ['(?:아침에)?일어나자마자','as soon as I got up','as soon as I get up','a'],
+ ['집에(?:오|가)자마자','as soon as I got home','as soon as I get home','a'],
+ ['자기전에','before bed','before bed','a'],
+ ['출근(?:하기)?전에','before work','before work','a'],
+ ['출근길에|출근하면서','on my way to work','on my way to work','t'],
+ ['퇴근길에|퇴근하면서','on my way home','on my way home','t'],
+ ['지하철에서','on the subway','on the subway','t'],['버스에서','on the bus','on the bus','t'],['회사에서','at work','at work','t'],['집에서','at home','at home','t'],['카페에서','at a café','at a café','t'],['학교에서','at school','at school','t'],['식당에서','at a restaurant','at a restaurant','t'],['헬스장에서','at the gym','at the gym','t'],
+ ['친구를?만나서','I met my friend and','I meet my friend and','t'],
+ ['주말에','on the weekend','on weekends','t'],['평일에','on weekdays','on weekdays','t'],
+ ['아침에','in the morning','in the morning','t'],['점심에','at lunch','at lunch','t'],['저녁에','in the evening','in the evening','t'],['밤에','at night','at night','t'],
+ ['기분이?좋았어','I was in {such }a good mood','','t'],['기분이?안좋았어','I was in {such }a bad mood','','t'],
+ ['(?:일이?|할일이?)많았어','I had a lot of work','','t'],['회의가?많았어','I had a lot of meetings','','t'],['회의가?길(?:었|어졌)어','the meeting ran long','','t']
+];
+/* 낱말 배열 w의 앞에서부터 가장 긴 마디를 찾아 영어로. 남은 말은 say(index.html koMixSay)로 다시 본다. pres = usually처럼 늘 하는 일 */
+window.KO_PIECE=(function(){
+ var CL=window.KO_CLAUSES.map(function(c){return {re:new RegExp('^(?:'+c[0]+')$'),p:c[1],n:c[2]||c[1],k:c[3]}});
+ var SO=/^(?:너무|진짜|정말|엄청|되게|완전)$/,VERY=/^(?:너무|진짜|정말|엄청|되게|완전|아주|많이|좀|조금)$/,ME=/^(?:나|나는|난|내가|저|저는|제가)$/,DAY=/^(?:어제|오늘)$/;
+ return function(w,pres,say){
+  for(var n=w.length;n;n--){
+   var part=w.slice(0,n),so=part.some(function(x){return SO.test(x)}),c0=part.filter(function(x){return !DAY.test(x)&&!ME.test(x)}),keep=c0.join(''),bare=c0.filter(function(x){return !VERY.test(x)}).join('');
+   if(!bare)continue;
+   var h=CL.find(function(c){return c.re.test(keep)})||CL.find(function(c){return c.re.test(bare)});if(!h)continue;
+   var en=(pres?h.n:h.p).replace(/\{(\w+) ?\}/g,function(m,x){return so?x+' ':''});
+   if(part.indexOf('어제')>=0&&h.k!=='a')en=/ and$/.test(en)?'yesterday '+en:en+' yesterday';
+   if(h.k==='b')en='because '+en;
+   var rest=w.slice(n).join(' '),why=h.k==='b'?'~해서 = because':/^after I/.test(en)?'~하고 나서 = after':'이럴 때 쓰는 말이야';
+   if(rest){var r=say(rest,pres),e=r?(r.drop?'':r.en):rest;if(e)en+=(h.k==='t'?' ':', ')+(/^I\b/.test(e)?e:e[0].toLowerCase()+e.slice(1))}
+   return {ko:w.join(' '),en:en,ex:'',why:why,src:'mix'}}
+  return null}})();

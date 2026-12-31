@@ -341,10 +341,11 @@ one(" parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/)).map(x=>x.trim()).filter(
 one(" const sents=cakeSents(plain);cakeState.rows=sents;", " const allS=cakeSents(plain),pick=shadowPick(allS,phrases),sents=pick.length?pick.map(i=>allS[i]):allS;cakeState.rows=sents;")
 one(" const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslations(plain,null);\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')", " const kAll=Array.isArray(kos)&&kos.length===allS.length?kos:koTranslations(plain,null),klines=pick.length&&kAll.length===allS.length?pick.map(i=>kAll[i]):kAll;\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')")
 one("어려운 문장만 골라 따라 말해 봐", "이 문장만 따라 말해 봐")
+# 막혔을 때 나오는 한국어 마디(~해서, ~하고)는 통째로 바꾼다(R-027). 표와 찾는 법은 coach-rules.js의 KO_CLAUSES·KO_PIECE
 # 말이 막힐 때 나오는 한국어(R-009): 군말은 교정본에서 빼고, 이음말은 맞는 영어로. 사전이 한 낱말만 겹쳐 엉뚱한 숙어를 고르던 것도 막는다. 인증 단어 수(koMixCertWords)는 그대로 둔다
 one("function koMixApply(t){", """const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\\s?하지|뭐라고\\s?하지|영어로\\s?뭐지|영어로\\s?뭐더라|있잖아|잠깐만|잠시만|아니)$/;
 const KO_LINK={그냥:'just',이제:'now',근데:'but',그런데:'but',하지만:'but',그래서:'so',그러니까:'so',그리고:'and',왜냐하면:'because',진짜:'really',정말:'really',약간:'kind of',솔직히:'honestly',아무튼:'anyway',갑자기:'suddenly',어제:'yesterday',오늘:'today'};
-function koMixSay(ko){
+function koMixSay(ko,pres){
  let w=String(ko||'').trim().split(/\\s+/).filter(Boolean),pre='';const src=w.join(' ');
  if(KO_FILL.test(src))return {ko:src,en:'',drop:true};
  for(let ch=true;ch&&w.length;){ch=false;
@@ -354,19 +355,47 @@ function koMixSay(ko){
  if(!w.length)return {ko:src,en:'',drop:true};
  const link=x=>Object.prototype.hasOwnProperty.call(KO_LINK,x)?KO_LINK[x]:'';
  if(w.every(link))return {ko:w.join(' '),en:w.map(link).join(' '),ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+ if(window.KO_PIECE){const j=link(w[0])&&w.length>1&&!/^(?:어제|오늘|진짜|정말)$/.test(w[0])?1:0,c=window.KO_PIECE(w.slice(j),pres,koMixSay);if(c){if(j)c.en=link(w[0])+' '+c.en;c.ko=w.join(' ');return c}}
  if(/^야근(?:했|해|하)/.test(w[w.length-1])&&w.slice(0,-1).every(link)){const t=w.slice(0,-1).filter(x=>/^(?:어제|오늘)$/.test(x)).map(link).join(' ');return {ko:w.join(' '),en:'I worked late'+(t?' '+t:''),ex:'',why:'야근하다 = work late',src:'mix'}}
  let r=koMixResolve(w.join(' '));
  if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
  if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\\/·;()~]+/).map(x=>x.trim().split(/\\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
+ if(r&&r.src==='word'&&/(?:서|고|면|지만|니까|는데|려고)$/.test(w[w.length-1])&&!koWord(w[w.length-1]))r=null; // 뜻이 반만 남는 것보다 한국어 그대로가 낫다
  return r}
-function koMixApply(t){""")
-one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/\\s+$/,' ');at=sg.i+sg.len;while(/\\s/.test(t[at]||''))at++;return}\n")
+function koMixApply(t){
+ const pres=/\\b(?:usually|always|often|sometimes|these days|every (?:day|morning|night|week|weekend))\\b/i.test(t)&&!/\\b(?:yesterday|last|ago|did|was|were|went)\\b/i.test(t);""")
+one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/\\s+$/,' ');at=sg.i+sg.len;while(/\\s/.test(t[at]||''))at++;return}\n")
 one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
+one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);\n", """else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
+   /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
+   if(/\\bbecause\\s*$/i.test(out))rep=rep.replace(/^because /,'');
+   const LEAD=/^(?:\\w+ )?(?:because|after|before|as soon as|on my way)\\b/i,I0=/(^|\\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\\s*$/.exec(out),more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len));
+   if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
+   else if(/\\bI\\s*$/.test(out))rep=rep.replace(/^I /,'');
+   else if(atStart&&LEAD.test(rep)&&more)rep+=',';
+""")
+one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
+one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
+# R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
+one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'")
+one("(gain>0?`저장 완료! 당근 +${gain} · 피드백은 마이 → 지난 기록에서 볼 수 있어`:'저장 완료! 피드백은 마이 → 지난 기록에서 볼 수 있어')", "'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어'")
+s = s.replace("'이 브라우저는 녹음을 지원하지 않아'", "'여기서는 녹음이 안 돼. Safari나 Chrome에서 열어 줘'")
+s = s.replace("'이 브라우저에선 음성 인식이 지원되지 않아'", "'여기서는 내 말을 알아듣지 못해. 듣고 따라 말해 봐'")
+s = s.replace("'재생할 수 없어'", "'재생이 안 돼. 다시 눌러 볼래?'").replace("'재생하지 못했어'", "'재생이 안 돼. 다시 눌러 볼래?'")
+s = s.replace("'삭제를 저장하지 못했어'", "'못 지웠어. 다시 눌러 볼래?'").replace("'되돌리지 못했어'", "'못 되돌렸어. 다시 눌러 볼래?'")
+one("'내보내지 못했어'", "'백업을 못 만들었어. 폰에 남은 공간을 보고 다시 눌러 줘'")
+one("'임시저장을 기기에 저장하지 못했어'", "'임시저장을 못 했어. 폰에 남은 공간을 봐 줘'")
+# R-029: 기록이 하나도 없을 때 찾기 칸과 못 누르는 단추를 숨긴다. 홈 시리얼로그 소개는 360px에서 '30초'만 떨어지지 않게 줄인다
+one("'진짜 내 일상을 영어로 짧게 남기는 기록 · 사진 한 장, 최대 30초'", "'지금 이 순간을 영어로 짧게. 사진 한 장, 최대 30초'")
+one(" const all=sessions.filter(s=>s&&(s.takes||[]).length);\n // v264 (Q-106): 검색어가", " const all=sessions.filter(s=>s&&(s.takes||[]).length);\n document.body.classList.toggle('norec',!all.length);\n // v264 (Q-106): 검색어가")
+one(" if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}", " if(h.id==='hist')document.body.classList.toggle('norec',!sessions.some(s=>(s.takes||[]).length));\n if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}")
+one("$('#wReview').disabled=!rvN;", "$('#wReview').disabled=!rvN;$('#wReview').hidden=!rvN;$('#secPlanted').hidden=!all.length&&!rvN;")
+one("'피드·피드백·사전에서 '", "'교정본·피드·사전에서 '")
 # R-006: 원서읽기 카드의 인원은 지어낸 수라 빼고, 진짜 멤버는 방에서 보인다
 one(" mem.append(avs,ms);\n const jb=", " if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);\n const jb=")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
-one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
+one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
 one("'그냥 올리기 · 광고 없음'", "'그냥 저장 · 광고 없음'")
 one("sh.textContent='그냥 올리기';", "sh.textContent='그냥 저장';")
 one(" if(full)paintDoneReward();else{", " if(window.TGV2&&window.TGV2.shareRow)window.TGV2.shareRow(full?ds:null);\n if(full)paintDoneReward();else{")

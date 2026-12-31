@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r58">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r59">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r58"></script>
-<script src="question-keys.js?v=v282-r58"></script>
-<script src="items.js?v=v282-r58"></script>
-<script src="costumes.js?v=v282-r58"></script>
-<script src="cards.js?v=v282-r58"></script>
-<script src="coach-rules.js?v=v282-r58"></script>
-<script src="phrases.js?v=v282-r58"></script>
-<script src="dict.js?v=v282-r58"></script>
-<script src="banners.js?v=v282-r58"></script>
-<script src="social.js?v=v282-r58"></script>
-<script src="sfx.js?v=v282-r58"></script>
-<script src="config.js?v=v282-r58"></script>
-<script src="auth.js?v=v282-r58" defer></script>
-<script src="ai.js?v=v282-r58" defer></script>
-<script src="tts.js?v=v282-r58" defer></script>
-<script src="api.js?v=v282-r58" defer></script>
-<script src="sync.js?v=v282-r58" defer></script>
+<script src="questions.js?v=v282-r59"></script>
+<script src="question-keys.js?v=v282-r59"></script>
+<script src="items.js?v=v282-r59"></script>
+<script src="costumes.js?v=v282-r59"></script>
+<script src="cards.js?v=v282-r59"></script>
+<script src="coach-rules.js?v=v282-r59"></script>
+<script src="phrases.js?v=v282-r59"></script>
+<script src="dict.js?v=v282-r59"></script>
+<script src="banners.js?v=v282-r59"></script>
+<script src="social.js?v=v282-r59"></script>
+<script src="sfx.js?v=v282-r59"></script>
+<script src="config.js?v=v282-r59"></script>
+<script src="auth.js?v=v282-r59" defer></script>
+<script src="ai.js?v=v282-r59" defer></script>
+<script src="tts.js?v=v282-r59" defer></script>
+<script src="api.js?v=v282-r59" defer></script>
+<script src="sync.js?v=v282-r59" defer></script>
 <script>
 {
 // ================= data =================
@@ -4549,7 +4549,7 @@ function autoDive(){
   const w=st.restWeeks;if(w&&w.week===wk){if(!w.days.includes(y))w.days.push(y);w.used=Math.min(REST_MAX,usedW+1)}
   saveSt();setTimeout(()=>toast('어제는 쉬는 날로 처리했어 · 이번 주 남은 쉬기 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
  }else{
-  dv[y]='fail';saveSt();setTimeout(()=>toast('어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'),600);
+  dv[y]='fail';saveSt();setTimeout(()=>toast('어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'),600);
  }
 }
 function boardMembers(){
@@ -5316,7 +5316,7 @@ async function importBackup(f){
    if(m.photo&&z[m.photo])x.photo=new Blob([z[m.photo]],{type:m.photoType||'image/webp'});else delete x.photo;delete x.photoType;await idb.put(x)}
   localStorage.setItem(LS,JSON.stringify(data.state));toast('가져왔어. 다시 여는 중…');setTimeout(()=>location.reload(),700)}
  catch(e){toast(e.message||'백업 파일을 읽지 못했어',4000)}}
-$('#bkOut').onclick=()=>exportBackup().catch(()=>toast('내보내지 못했어'));
+$('#bkOut').onclick=()=>exportBackup().catch(()=>toast('백업을 못 만들었어. 폰에 남은 공간을 보고 다시 눌러 줘'));
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importBackup(f)};
 // v271 (Q-115): 데이터 백업 날짜·알림 — 마지막 백업 시각과 기록 수를 설정 행 부제에, 오래됐으면 '내 기록' 아래 한 줄 배너
@@ -5713,7 +5713,7 @@ function miniPlayer(tk){
  b.onclick=()=>{
   if(rBtn===b&&!rAudio.paused){rAudio.pause();return}
   if(!tk.blob){toast('녹음 파일이 없어');return}
-  loadClip();rAudio.play().catch(e=>{if(e.name!=='AbortError')toast('재생하지 못했어')});
+  loadClip();rAudio.play().catch(e=>{if(e.name!=='AbortError')toast('재생이 안 돼. 다시 눌러 볼래?')});
  };
  wv.addEventListener('pointerdown',()=>{if(tk.blob&&rBtn!==b)loadClip()});
  waveSeek(wv,rAudio,()=>{const ready=rBtn===b&&isFinite(rAudio.duration)&&rAudio.duration;return ready?rAudio.duration:(+w.dataset.s||0)},(r,d)=>{t.textContent=fmt(r*d);if(rAudio.readyState<1)rAudio._pendingRatio=r});
@@ -5954,6 +5954,7 @@ function histGroupCard(g,rec){
 // 기록 탭 목록은 같은 날을 한 묶음으로 (수정 요청 04 13.4) + 같은 주제는 1장 카드로 (v267 Q-110)
 function histInto(h,list,rec){
  h.textContent='';
+ if(h.id==='hist')document.body.classList.toggle('norec',!sessions.some(s=>(s.takes||[]).length));
  if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}
  let box=null,last='',mon='',page=h;
  list.forEach(g=>{
@@ -6118,6 +6119,7 @@ function renderGardenDay(){
 function renderGardenList(){
  const box=$('#glist');if(!box)return;box.textContent='';
  const all=sessions.filter(s=>s&&(s.takes||[]).length);
+ document.body.classList.toggle('norec',!all.length);
  // v264 (Q-106): 검색어가 있으면 목록 대신 내 기록 검색 결과
  const q=recQNorm(recQ);
  if(q){
@@ -6204,11 +6206,11 @@ function delSession(s){
  const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
  tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();
+  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();
   delToast('기록을 삭제했어',()=>{
    shopRestore(sp0);
    if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];
-   idb.put(s).catch(()=>toast('되돌리지 못했어'));
+   idb.put(s).catch(()=>toast('못 되돌렸어. 다시 눌러 볼래?'));
    if(s.kind==='seereal')loadPlan(true);
    renderHome();if(tab==='feed')renderFeed();
    toast('기록을 되돌렸어');
@@ -6222,11 +6224,11 @@ function delGroup(g){
  tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록 ${n}개를 삭제할까?\n녹음 ${n}개와 스크립트가 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   sessions=sessions.filter(x=>!ids.has(x.id));
-  ss.forEach(s=>idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어')));
+  ss.forEach(s=>idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?')));
   renderHome();if(tab==='feed')renderFeed();
   delToast(`기록 ${n}개를 삭제했어`,()=>{
    shopRestore(sp0);
-   ss.slice().reverse().forEach(s=>{if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];idb.put(s).catch(()=>toast('되돌리지 못했어'))});
+   ss.slice().reverse().forEach(s=>{if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];idb.put(s).catch(()=>toast('못 되돌렸어. 다시 눌러 볼래?'))});
    renderHome();if(tab==='feed')renderFeed();
    toast('기록을 되돌렸어');
   },st.shop.shields<sp0.shields?420:0);
@@ -6241,14 +6243,14 @@ function delAttempt(s,ti,key,label){
   if(!ok)return;
   const prevPick=key?dqPick[key]:undefined;
   if(n>1){s.takes.splice(ti,1);persist(s)}
-  else{sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'))}
+  else{sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'))}
   if(key)delete dqPick[key];
   if(s.date===todayKey())againOpen=false;
   if(ds===s&&!$('#done').hidden)closeDone();
   renderHome();if(tab==='feed')renderFeed();
   delToast('시도를 삭제했어',()=>{
    shopRestore(sp0);
-   if(whole){if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];idb.put(s).catch(()=>toast('되돌리지 못했어'))}
+   if(whole){if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];idb.put(s).catch(()=>toast('못 되돌렸어. 다시 눌러 볼래?'))}
    else{if(tk&&!s.takes.includes(tk))s.takes.splice(Math.min(ti,s.takes.length),0,tk);persist(s)}
    if(key&&prevPick!==undefined)dqPick[key]=prevPick;
    renderHome();if(tab==='feed')renderFeed();
@@ -6262,7 +6264,7 @@ function delSeereal(s){
  const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
  tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('삭제를 저장하지 못했어'));
+  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));
   const u=photoUrls.get(s.id);if(u){URL.revokeObjectURL(u);photoUrls.delete(s.id)}
   Object.keys(srPick).forEach(k=>{if(/\|sr$/.test(k))delete srPick[k]});
   closeSrView();
@@ -6271,7 +6273,7 @@ function delSeereal(s){
   delToast('SeeReal을 삭제했어',()=>{
    shopRestore(sp0);
    if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];
-   idb.put(s).catch(()=>toast('되돌리지 못했어'));
+   idb.put(s).catch(()=>toast('못 되돌렸어. 다시 눌러 볼래?'));
    renderHome();if(tab==='feed')renderFeed();
    loadPlan(true);
    toast('SeeReal을 되돌렸어');
@@ -6509,7 +6511,7 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!same&&!kind&&pmode!=='p'&&isFreeTalk()&&freeLeft()<=0){openFreeLimit();return}
  const tg0=srTarget||todayMissionExpr(); srTarget=null; // v240: 직접 고른 표현이 없으면 당근밭에 심은 표현으로 오늘 써 볼 표현 미션 (한 번만 쓰고 비운다)
  if(!same&&!kind&&pmode==='p'&&!pj){$('#pjFile').click();return}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('여기서는 녹음이 안 돼. Safari나 Chrome에서 열어 줘');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
  catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}
@@ -7264,7 +7266,7 @@ $('#revPlay').onclick=async()=>{
  warmPlayAC();
  if(!playerPaused(revAudio)){pausePlayer(revAudio);setRevIcon(false);return}
  const st=await startPlayer(revAudio);
- if(st==='failed')toast('재생할 수 없어');
+ if(st==='failed')toast('재생이 안 돼. 다시 눌러 볼래?');
 };
 waveSeek($('#revBar'),revAudio,()=>{const p=revTk&&revTk._pending;const d=playerDur(revAudio);return d>0?d:(p?p.secs:0)},(r,d)=>{$('#revCur').textContent=fmt(r*d)});
 revSpeedCtl=initSpeedStepper($('#revSpeed'),rate=>{revRate=rate;setPlayerRate(revAudio,rate)});
@@ -7325,7 +7327,7 @@ function reviewPost(){
  const r=commitPending($('#revTx').value);if(!r)return;
  revStop();$('#review').hidden=true;document.body.style.overflow='';
  if(r.s.kind==='seereal'){openSrSaved(r.s,r.before);renderHome();return}
- const replay=()=>{const gain=carrotsTotal()-r.before.carrots,note=againCarrotNote(r.s,r.before);justPost(r.s,(gain>0?`저장 완료! 당근 +${gain} · 피드백은 마이 → 지난 기록에서 볼 수 있어`:'저장 완료! 피드백은 마이 → 지난 기록에서 볼 수 있어')+(note?'\n'+note:''))};
+ const replay=()=>{const gain=carrotsTotal()-r.before.carrots,note=againCarrotNote(r.s,r.before);justPost(r.s,'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어'+(note?'\n'+note:''))};
  // v256 (Q-038): 치어업 카드에서 고른 버튼 — 다시 말하기 / 교정본 보기 / 닫기
  finishReward(r).then(act=>{
   // v281 (Q-128): 교정본 보기·다시 말하기로 나가도 홈(스터디 N/5·전원 퀘스트 🥕 +2·머리 당근)을 바로 새로 그린다 — 치어업 '오늘 당근'과 머리 숫자가 맞게
@@ -7540,7 +7542,7 @@ function justPost(s,msg){
  $('#saved').hidden=true;
  if(!$('#done').hidden)closeDone();
  renderHome();if(tab==='feed')renderFeed();
- toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);
+ toast(msg||'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);
  if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}
 }
 function fbUnlockNow(msg){
@@ -7706,7 +7708,7 @@ $('#play').onclick=async()=>{
  warmPlayAC();
  if(!playerPaused(audio)){pausePlayer(audio);setIcon(false);return}
  const st=await startPlayer(audio);
- if(st==='failed')toast('재생할 수 없어');
+ if(st==='failed')toast('재생이 안 돼. 다시 눌러 볼래?');
 };
 waveSeek($('#bar'),audio,()=>{const tk=ds&&ds.takes[ti];const d=playerDur(audio);return d>0?d:(tk?tk.secs:0)},(r,d)=>{$('#tCur').textContent=fmt(r*d)});
 let txT=null;$('#tx').oninput=()=>{stats();clearTimeout(txT);txT=setTimeout(()=>{ds.takes[ti].text=flatText($('#tx').value);persist(ds)},600)};
@@ -8043,7 +8045,7 @@ function shadowStart(i,sim){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  // 헤드리스(테스트)에서는 브라우저가 SR을 갖고 있어도 동작하지 않으므로 디버그에선 탭으로 완료하는 시뮬레이션
  let useSim=!!sim;
- if(!SR){if(DEBUG)useSim=true;else{toast('이 브라우저에선 음성 인식이 지원되지 않아');shadowState.i=null;return}}
+ if(!SR){if(DEBUG)useSim=true;else{toast('여기서는 내 말을 알아듣지 못해. 듣고 따라 말해 봐');shadowState.i=null;return}}
  else if(DEBUG&&/HeadlessChrome/.test(navigator.userAgent||''))useSim=true;
  if(useSim){
   shadowState.sim=true;r.classList.add('listening');if(mb){mb.classList.add('listening');mb.setAttribute('aria-pressed','true')}
@@ -8062,7 +8064,7 @@ function shadowStart(i,sim){
  }catch(e){
   // 시작 실패: 디버그면 탭으로 완료하는 시뮬레이션, 실사용이면 조용히 안내
   if(DEBUG){shadowState.sim=true;r.classList.add('listening');if(mb)mb.classList.add('listening');shadowArmSilence(i)}
-  else{shadowState.i=null;toast('이 브라우저에선 음성 인식이 지원되지 않아')}
+  else{shadowState.i=null;toast('여기서는 내 말을 알아듣지 못해. 듣고 따라 말해 봐')}
  }
 }
 function shadowStop(finalize){
@@ -9153,7 +9155,7 @@ function koMixResolve(ko){
 function koSegments(t){const out=[];const re=/[가-힣]+(?:[ \t]+[가-힣]+)*/g;let m;while((m=re.exec(t))){const ko=m[0].trim();if(ko)out.push({ko,i:m.index,len:m[0].length})}return out}
 const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\s?하지|뭐라고\s?하지|영어로\s?뭐지|영어로\s?뭐더라|있잖아|잠깐만|잠시만|아니)$/;
 const KO_LINK={그냥:'just',이제:'now',근데:'but',그런데:'but',하지만:'but',그래서:'so',그러니까:'so',그리고:'and',왜냐하면:'because',진짜:'really',정말:'really',약간:'kind of',솔직히:'honestly',아무튼:'anyway',갑자기:'suddenly',어제:'yesterday',오늘:'today'};
-function koMixSay(ko){
+function koMixSay(ko,pres){
  let w=String(ko||'').trim().split(/\s+/).filter(Boolean),pre='';const src=w.join(' ');
  if(KO_FILL.test(src))return {ko:src,en:'',drop:true};
  for(let ch=true;ch&&w.length;){ch=false;
@@ -9163,22 +9165,31 @@ function koMixSay(ko){
  if(!w.length)return {ko:src,en:'',drop:true};
  const link=x=>Object.prototype.hasOwnProperty.call(KO_LINK,x)?KO_LINK[x]:'';
  if(w.every(link))return {ko:w.join(' '),en:w.map(link).join(' '),ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+ if(window.KO_PIECE){const j=link(w[0])&&w.length>1&&!/^(?:어제|오늘|진짜|정말)$/.test(w[0])?1:0,c=window.KO_PIECE(w.slice(j),pres,koMixSay);if(c){if(j)c.en=link(w[0])+' '+c.en;c.ko=w.join(' ');return c}}
  if(/^야근(?:했|해|하)/.test(w[w.length-1])&&w.slice(0,-1).every(link)){const t=w.slice(0,-1).filter(x=>/^(?:어제|오늘)$/.test(x)).map(link).join(' ');return {ko:w.join(' '),en:'I worked late'+(t?' '+t:''),ex:'',why:'야근하다 = work late',src:'mix'}}
  let r=koMixResolve(w.join(' '));
  if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
  if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\/·;()~]+/).map(x=>x.trim().split(/\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
+ if(r&&r.src==='word'&&/(?:서|고|면|지만|니까|는데|려고)$/.test(w[w.length-1])&&!koWord(w[w.length-1]))r=null; // 뜻이 반만 남는 것보다 한국어 그대로가 낫다
  return r}
 function koMixApply(t){
+ const pres=/\b(?:usually|always|often|sometimes|these days|every (?:day|morning|night|week|weekend))\b/i.test(t)&&!/\b(?:yesterday|last|ago|did|was|were|went)\b/i.test(t);
  const segs=koSegments(t);if(!segs.length)return {out:t,parts:[]};
  let out="",at=0;const parts=[];
  segs.forEach(sg=>{
-  const r=koMixSay(sg.ko);out+=t.slice(at,sg.i);
+  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);
   if(r&&r.drop){out=out.replace(/\s+$/,' ');at=sg.i+sg.len;while(/\s/.test(t[at]||''))at++;return}
   if(r&&r.en){
    const atStart=!out.trim()||/[.!?]\s*$/.test(out);
    let rep=r.en;
    if(atStart)rep=cap1(rep);
    else if(/^[A-Z][a-z]/.test(rep)&&!/^I\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
+   /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
+   if(/\bbecause\s*$/i.test(out))rep=rep.replace(/^because /,'');
+   const LEAD=/^(?:\w+ )?(?:because|after|before|as soon as|on my way)\b/i,I0=/(^|\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\s*$/.exec(out),more=/^\s*[a-z]/i.test(t.slice(sg.i+sg.len));
+   if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
+   else if(/\bI\s*$/.test(out))rep=rep.replace(/^I /,'');
+   else if(atStart&&LEAD.test(rep)&&more)rep+=',';
    out+=rep;parts.push({...sg,...r});
   }else out+=sg.ko;
   at=sg.i+sg.len;
@@ -9195,7 +9206,7 @@ function koMixParts(text){
  return out;
 }
 const FRAG_VERBS=new Set('am is are was were be been being have has had do does did can could will would shall should may might must go goes went gone come came get got make made take took see saw say said tell told think thought know knew want wanted need needed like liked love loved work worked study studied play played eat ate drink drank sleep slept feel felt find found give gave keep kept leave left meet met run ran walk walked talk talked speak spoke read write wrote buy bought bring brought start started stop stopped try tried use used help helped show showed hear heard sit sat stand stood pay paid wait waited live lived hate hated miss missed enjoy enjoyed cook cooked clean cleaned watch watched listen listened call called send sent open opened close closed'.split(' '));
-const FRAG_STOP=new Set('a an the my our your his her their its this that these those some any very really so too and or but i me we you it is am are was were be to of in on at for with about from as by not no yes what on earth forget stuff darn heck shoot nonsense jerk butt mess messed annoyed'.split(' '));
+const FRAG_STOP=new Set('um uh hmm a an the my our your his her their its this that these those some any very really so too and or but i me we you it is am are was were be to of in on at for with about from as by not no yes what on earth forget stuff darn heck shoot nonsense jerk butt mess messed annoyed'.split(' '));
 const FRAG_ADJ=new Set('tired happy busy sad hungry sleepy stressed excited nervous angry bored thirsty lonely proud grateful ready late early sick worried confused relaxed'.split(' '));
 const wordsOf=t=>(t.match(/[A-Za-z']+/g)||[]);
 const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase()));
@@ -9230,7 +9241,7 @@ function correctText(text,segs){
  const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];
  // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다 (한국어 구간이 영어 문장으로 바뀐 경우는 그대로 둔다)
  const hasEv=x=>hasVerb(wordsOf(x))||/\b(?:i'm|it's|that's|he's|she's|we're|they're|you're|there's)\b/i.test(x);
- if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){
+ if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\w+ )?(?:because|after) \w+ /i.test(p.en))))){
   const sug=fragSentence(t),why=[];
   if(rude.n)why.push(RUDE_WHY);else if(ko.n)why.push(KO_WHY);
   why.push(FRAG_WHY);
@@ -11525,9 +11536,9 @@ function renderWords(keepDict){
  {const an=$('#wAllN');if(an)an.textContent=String(all.length);const nt=$('#wAllNote');if(nt){nt.textContent=cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(cardOnly>0)}const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
  const box=$('#wList');box.textContent='';
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
- if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'피드·피드백·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
+ if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'교정본·피드·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
- const rvN=reviewItems().length;$('#wReview').disabled=!rvN;$('#wReview').lastChild.textContent=rvN?` 소리 내 연습하기 · ${rvN}개`:' 소리 내 연습하기 (심은 표현이 없어)'; // v269 (Q-112): 최근 14일 교정 빈칸 카드도 함께 센다
+ const rvN=reviewItems().length;$('#wReview').disabled=!rvN;$('#wReview').hidden=!rvN;$('#secPlanted').hidden=!all.length&&!rvN;$('#wReview').lastChild.textContent=rvN?` 소리 내 연습하기 · ${rvN}개`:' 소리 내 연습하기 (심은 표현이 없어)'; // v269 (Q-112): 최근 14일 교정 빈칸 카드도 함께 센다
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent();renderGarden();renderExprGarden();gexRefresh()}
 $('#cfInfoBtn').onclick=()=>{const d=$('#cfInfoDlg');d.querySelectorAll('.cfsteps li').forEach(li=>{const k=li.className;li.querySelector('.cfic').innerHTML=cropIcon(k)});d.showModal()};
 let wTimer=null;$('#wSearch').oninput=()=>{clearTimeout(wTimer);wTimer=setTimeout(()=>renderWords(),180)};
@@ -12152,7 +12163,7 @@ function renderSrEntry(){
  const ic=mk('span','sre-ic'); const im=new Image(); im.src='assets/v2/seereal.webp'; im.alt=''; ic.append(im);
  // v221: 홈 하단 배너 — 15~30초 순간 스냅 시리얼로그(오늘 유효한 내 시리얼로그) 전용. 탭하면 시리얼로그 피드로 이동
  const left=soon?srLeftLabel(srStamp(soon)):'';
- const sub=n<=0?'진짜 내 일상을 영어로 짧게 남기는 기록 · 사진 한 장, 최대 30초':day>=srDayMax()?`오늘 ${day}스푼 · 무료 ${SR_FREE_MAX}장 모두 올렸어 · ${left}`:`오늘 ${day}스푼 부었어 · 친구 피드에 24시간 · ${left}`;
+ const sub=n<=0?'지금 이 순간을 영어로 짧게. 사진 한 장, 최대 30초':day>=srDayMax()?`오늘 ${day}스푼 · 무료 ${SR_FREE_MAX}장 모두 올렸어 · ${left}`:`오늘 ${day}스푼 부었어 · 친구 피드에 24시간 · ${left}`;
  const tx=mk('span','sre-tx'); const tt=mk('b'); tt.append(document.createTextNode('시리얼로그 '),mk('em','sre-en','SeeReal Log'));
  tx.append(tt, mk('span','sre-sub', sub));
  if(srDrafts.length)tx.append(mk('span','sre-draft','임시저장 '+srDrafts.length+'장'));
@@ -12894,7 +12905,7 @@ $('#srPreHear').onclick=()=>sayUS(SR_PROMPT);
 $('#srBegin').onclick=()=>{
  if(srHow==='text'){srBeginText();return}
  if(srUploadedToday()>=srDayMax()){openSrLimit();return}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast('이 브라우저는 녹음을 지원하지 않아');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('여기서는 녹음이 안 돼. Safari나 Chrome에서 열어 줘');return}
  closeDlg('srPre');
  srTarget=null; srRecord();
 };
@@ -13033,7 +13044,7 @@ function saveSrDraft(){
  const id=srDraftId||('srd-'+Date.now()),old=srDrafts.find(x=>x.id===id);
  const d={id,kind:'srdraft',date:old?old.date:todayKey(),ts:Date.now(),photo:srPhoto.blob,srSrc:srSrc||'gallery',mode:15,how:srHow,text:$('#srTxt').value.trim()};
  srDrafts=[d,...srDrafts.filter(x=>x.id!==id)];
- idb.put(d).catch(()=>toast('임시저장을 기기에 저장하지 못했어'));
+ idb.put(d).catch(()=>toast('임시저장을 못 했어. 폰에 남은 공간을 봐 줘'));
  srDraftId=null;$('#srTxt').value='';closeDlg('srPre');
  renderSrEntry();
  toast(`임시저장했어 · 시리얼로그 + 에서 이어서 올려 (${SR_DRAFT_DAYS}일 보관)`,3200);
@@ -22053,10 +22064,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r58">
-<script src="redesign.js?v=v282-r58"></script>
-<script src="club.js?v=v282-r58"></script>
-<script src="unlock.js?v=v282-r58"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r58">
+<link rel="stylesheet" href="toki-live.css?v=v282-r59">
+<script src="redesign.js?v=v282-r59"></script>
+<script src="club.js?v=v282-r59"></script>
+<script src="unlock.js?v=v282-r59"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r59">
 </body>
 </html>
