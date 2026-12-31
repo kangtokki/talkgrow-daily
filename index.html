@@ -11080,6 +11080,8 @@ function followUpQuestion(s,text,secs){
 function renderFollowUp(text){
  const box=$('#followUpCard');if(!box)return;
  if(!ds){box.hidden=true;box.textContent='';return}
+ // v275 (Q-123): 지난 날 상세에서는 이어 말하기를 숨긴다 — 며칠 뒤 이어 말하면 그날 세션의 takes·당근·말한 시간이 소급 변경되던 문제
+ if(doneIsPast()){box.hidden=true;box.textContent='';return}
  const tk=ds.takes[ti]||{},secs=+tk.secs||0;
  const used=!!ds.appendUsed; // v243 (Q-039): 이어 말하기는 딱 1번 — 쓴 뒤엔 잠그고 새 답변만 가능
  const w=(String(text||'').match(/[A-Za-z']+/g)||[]).length;
@@ -11104,6 +11106,7 @@ function renderFollowUp(text){
 }
 function startFollowUpRetry(q){
  if(!ds)return;
+ if(doneIsPast())return; // v275 (Q-123): 지난 날 세션은 이어 말하기로 바꿀 수 없어
  if(ds.appendUsed){toast('이어 말하기는 딱 1번까지야 · 새 답변으로 다시 도전해 봐!');return} // v243 (Q-039)
  const tk=ds.takes[ti]||{},secs=Math.max(1,Math.min(REWARD_2MIN-1,Math.round(+tk.secs||CERT_SEC)));
  const baseText=String(($('#tx')&&$('#tx').value)||tk.text||'').replace(/\s+/g,' ').trim();
