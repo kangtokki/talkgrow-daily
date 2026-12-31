@@ -1056,21 +1056,21 @@ html dialog.v2ask .v2sub{border:1.4px solid var(--ink)!important;border-radius:1
 /* 온보딩 첫 장: 화면을 꽉 채운 토키가 말을 건다 */
 .obp.n{z-index:4!important;background:#F4E04D!important;overflow:hidden!important}
 .obsay{position:relative!important;z-index:2!important;display:grid!important;justify-items:center!important;gap:10px!important;margin-top:clamp(4px,1.6vh,16px)!important}
-.obp .obsay h2.obq{position:relative!important;box-sizing:border-box!important;width:100%!important;margin:0!important;padding:clamp(12px,2vh,18px) 12px!important;border:2px solid var(--ink)!important;border-radius:26px!important;background:#fff!important;text-align:center!important;white-space:nowrap!important;font-size:clamp(31px,9.6vw,40px)!important;line-height:1.2!important;letter-spacing:-.02em!important}
-.obsay p{position:relative!important;margin:0!important;padding:11px 18px!important;border:2px solid var(--ink)!important;border-radius:18px!important;background:var(--ink)!important;color:#fff!important;font:700 16.5px/1.35 var(--font)!important;white-space:nowrap!important}
-.obsay p::after{content:""!important;position:absolute!important;left:50%!important;bottom:-10px!important;width:16px!important;height:16px!important;margin-left:-8px!important;background:var(--ink)!important;transform:rotate(45deg)!important;border-radius:0 0 4px 0!important}
+.obbb{position:relative!important;box-sizing:border-box!important;width:100%!important;padding:clamp(13px,2.1vh,20px) 12px clamp(13px,2vh,18px)!important;border:2px solid var(--ink)!important;border-radius:26px!important;background:#fff!important;text-align:center!important;transform-origin:50% 100%!important}
+.obbb::after{content:""!important;position:absolute!important;left:44%!important;bottom:-13px!important;width:22px!important;height:22px!important;background:#fff!important;border:solid var(--ink)!important;border-width:0 2px 2px 0!important;border-radius:0 0 5px 0!important;transform:rotate(45deg) skew(8deg,8deg)!important}
+.obp .obsay h2.obq{margin:0!important;padding:0!important;white-space:nowrap!important;font-size:clamp(31px,9.6vw,40px)!important;line-height:1.2!important;letter-spacing:-.02em!important}
+.obsay p{margin:9px 0 0!important;font:700 clamp(15px,4.1vw,16.5px)/1.35 var(--font)!important;color:var(--ink)!important;white-space:nowrap!important}
 .obq mark{color:inherit!important;background:linear-gradient(transparent 58%,var(--lime) 58% 92%,transparent 92%)!important}
 .obp.n .obm{z-index:1!important;margin-top:0!important;overflow:visible!important;background:none!important}
 .obp.n .obf{position:relative!important;z-index:2!important;border-top:2px solid var(--ink)!important}
 .obface{position:absolute!important;left:-3%!important;bottom:-2px!important;width:106%!important;transform-origin:50% 100%!important}
 .obface img{display:block!important;width:100%!important;height:auto!important}
 .obp.n.on .obface{animation:obpeek .62s cubic-bezier(.22,1.1,.4,1) both,obsq 5s 1.2s ease-in-out infinite!important}
-.obp.n.on .obq{animation:obbub .42s .5s cubic-bezier(.3,1.5,.5,1) both!important}
-.obp.n.on .obsay p{animation:obbub .42s 1.35s cubic-bezier(.3,1.5,.5,1) both!important}
+.obp.n.on .obbb{animation:obbub .42s .5s cubic-bezier(.3,1.5,.5,1) both!important}
 @keyframes obpeek{0%{transform:translate(-30%,52%) rotate(-14deg)}100%{transform:none}}
 @keyframes obsq{0%,100%{transform:none}50%{transform:rotate(-1.3deg)}}
 @keyframes obbub{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.obp.n.on .obface,.obp.n.on .obq,.obp.n.on .obsay p{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.obp.n.on .obface,.obp.n.on .obbb{animation:none!important}}
 .obp.n .obh{position:relative!important;z-index:3!important}
 @media (max-height:720px){.obp.n .obh .v2logo{visibility:hidden!important}}
 

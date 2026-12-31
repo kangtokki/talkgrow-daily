@@ -29,7 +29,7 @@
   var b=el('div','ob'),pg=function(c,html){var p=el('section','obp '+c);p.innerHTML=html+'<i class="obsh"></i>';b.append(p);obP.push(p);return p};
   var foot='<div class="obf"><button type="button" class="obn">넘기기</button></div>';
   /* 첫 장: 질문으로 시작한다 (은진님 문구) */
-  pg('a n','<header class="obh"></header><div class="obsay"><h2 class="obq">영어로 1분 동안<br><mark>안 막히고</mark><br>말할 수 있어?</h2><p>여기는 나의 이야기를 쌓는 공간이야</p></div><div class="obm"><div class="obface"><img src="assets/v2/toki-close.webp" alt="" draggable="false"></div></div>'+foot).querySelector('.obh').prepend(logo());
+  pg('a n','<header class="obh"></header><div class="obsay"><div class="obbb"><h2 class="obq">영어로 1분 동안<br><mark>안 막히고</mark><br>말할 수 있어?</h2><p>하루에 하나씩 나의 이야기를 쌓는 공간</p></div></div><div class="obm"><div class="obface"><img src="assets/v2/toki-close.webp" alt="" draggable="false"></div></div>'+foot).querySelector('.obh').prepend(logo());
   var p1=pg('a','<header class="obh"><span class="obs"></span></header><div class="obt"></div><div class="obm"><img class="obr" src="assets/v2/full4.webp" alt="" draggable="false"></div>'+foot);
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'

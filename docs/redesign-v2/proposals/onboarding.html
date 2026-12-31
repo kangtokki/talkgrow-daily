@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온보딩 — D안 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Black+Han+Sans&family=Caveat+Brush&family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<style>
+:root{
+  --pink:#F7CBD0; --pink-d:#F7A9B3; --carrot:#FF7A2F; --ink:#111827;
+  --mint:#BFE0D3; --lime:#C4F075; --milk:#FFFDF6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--mint)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.press:active{transform:translateY(2px)}
+
+.artboard{position:relative;width:100%;max-width:390px;margin:0 auto;background:var(--mint);color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;letter-spacing:-.02em;overflow:clip}
+
+/* 섹션 캡션 (민트 바탕) */
+.cap{display:flex;align-items:center;gap:8px;padding:18px 20px 38px}
+.cap .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 13px/1 'Lexend',sans-serif}
+.cap b{font-synthesis:none;font:400 18px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.cap .s{font:700 12px/1.2 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.screen{position:relative;background:var(--pink)}
+.coil{position:absolute;left:0;top:-30px;display:block;width:100%;height:58px;pointer-events:none}
+.pad{padding:46px 20px 22px}
+
+/* 카드 공통 */
+.card{position:relative;border:1.5px solid var(--ink);border-radius:18px;background:var(--milk)}
+.kh{margin:0;font-synthesis:none;font:400 20px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+
+/* ── 1. 첫 화면 (히어로) ── */
+.hero{background:var(--pink)}
+.heropad{padding:46px 20px 0}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font:800 24px/1.2 'Bricolage Grotesque','Lexend',sans-serif;letter-spacing:-.04em;white-space:nowrap;color:var(--ink)}
+.logo .o{position:relative;display:inline-block}
+.logo svg{position:absolute;left:-.04em;bottom:.8em;width:.68em;height:.57em;overflow:visible;display:block}
+.stamp{flex:none;padding:4px 12px;border:1.5px solid var(--ink);border-radius:50%;background:var(--pink);
+  font:400 17px/1.15 'Caveat Brush',cursive;letter-spacing:0;transform:rotate(-6deg);white-space:nowrap}
+.head{margin:14px 0 0;font:800 clamp(38px,11.7vw,46px)/1.08 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.045em}
+.hl{display:inline-block;background:linear-gradient(transparent 58%,var(--lime) 58% 92%,transparent 92%)}
+.bun{position:relative;z-index:1;display:flex;justify-content:center;margin:10px 0 -22px}
+.bun img{display:block;width:222px;height:auto}
+.sheet{position:relative;z-index:2;background:var(--mint);padding:42px 20px 24px}
+.sheet .coil{top:-28px}
+.pill{display:inline-block;padding:5px 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--lime);font:800 12px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.sub{margin:8px 0 0;font:800 15px/1.4 'Noto Sans KR',sans-serif;letter-spacing:-.02em;word-break:keep-all}
+
+/* 당근 모양 말하기 버튼 (11-signature 그대로, 화살표 없음) */
+.cta{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:354/92;margin-top:14px;padding:0 0 6px;border:0;background:none;
+  color:var(--ink);font-synthesis:none;font:400 25px/1 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+.cta svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.cta span{position:relative;left:2px;white-space:nowrap}
+.secondary{display:block;margin:2px auto 0;padding:10px 10px;border:0;background:none;font:800 14px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.86);text-decoration:underline;text-underline-offset:3px}
+
+/* ── 2. 실력 · 목표 고르기 + 주간 약속 ── */
+.top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.iconbtn{width:44px;height:44px;padding:0;border:1.2px solid var(--ink);border-radius:12px;background:var(--milk);display:grid;place-items:center}
+.iconbtn svg{display:block}
+.rvtitle{margin:0;text-align:center;white-space:nowrap;font-synthesis:none;font:400 22px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+
+.lvlead{margin:12px 0 0;text-align:center;font:600 12.5px/1.55 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.84);word-break:keep-all}
+.lvsec{margin-top:16px}
+.qrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lvq{margin:0;font:900 14.5px/1.3 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.lvq small{margin-left:3px;font:800 11px/1 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.66)}
+.lvhint{flex:none;font:700 11px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.7);white-space:nowrap}
+.lvopts{display:grid;gap:8px;margin-top:9px}
+.lvopts.cur,.lvopts.tgt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lvopt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:10px 11px 11px;
+  border:1.4px solid var(--ink);border-radius:14px;background:var(--milk);text-align:left;color:var(--ink)}
+.lvopt .ltop{display:flex;align-items:center;gap:5px;width:100%}
+.lvopt b{font:800 15px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.lvopt small{font:500 11.5px/1.45 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.76);word-break:keep-all}
+.lvopt .tick{display:none;flex:none;margin-left:auto}
+.lvopt.on{background:var(--lime)}
+.lvopt.on .tick{display:block}
+.lvopt.t{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:11px 11px;
+  font:800 13.5px/1.32 'Noto Sans KR',sans-serif;letter-spacing:-.02em;word-break:keep-all}
+
+.fold{display:flex;align-items:center;gap:6px;width:100%;height:44px;margin-top:12px;padding:0 12px;border:1.3px solid var(--ink);border-radius:12px;background:var(--milk);
+  text-align:left;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.fold small{flex:none;padding:3px 7px;border:1.2px solid rgba(17,24,39,.5);border-radius:999px;font:800 10.5px/1 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.7)}
+.fold svg{flex:none;display:block;margin-left:auto}
+
+/* 주간 약속 미리보기 */
+.promise{margin-top:14px;padding:13px 14px 14px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phead .kh{font-size:19px}
+.ppill{flex:none;padding:5px 9px;border:1.2px solid var(--ink);border-radius:999px;background:var(--lime);font:800 11.5px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.plead{margin:7px 0 0;font:500 12.5px/1.55 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.85);word-break:keep-all}
+.holes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin-top:11px}
+.hole{position:relative;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;
+  font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:0}
+.hole img{position:absolute;left:-5px;top:-9px;width:47px;height:auto;display:block}
+
+.lvacts{margin-top:16px}
+.save{width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:15px;background:var(--ink);color:#fff;
+  font-synthesis:none;font:400 22px/1 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.save svg{flex:none;display:block}
+.skip{display:block;margin:2px auto 0;padding:10px 8px;border:0;background:none;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.82);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main class="artboard" aria-label="TalkyGrow 온보딩 흐름 D안 시안">
+
+<!-- ══════════ 1 · 첫 화면 (#onboarding) ══════════ -->
+<div class="cap"><span class="n">1</span><b>첫 화면</b><span class="s">처음 열었을 때 · 환영</span></div>
+
+<section class="screen hero" aria-label="온보딩 첫 화면">
+  <svg class="coil" aria-hidden="true"><defs><pattern id="coilA" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coilA)"></rect></svg>
+
+  <div class="heropad">
+    <header class="hrow">
+      <b class="logo" aria-label="TalkyGrow">TalkyGr<span class="o">o<svg viewBox="0 0 42 35" stroke="#111827" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 34C4 22 3 3 10 2c7-1 9 16 8 32z" fill="#FFFDF6"></path><path d="M12.5 28C8 20 8 9 10.5 8c3 0 4 10 3.5 20z" fill="#F59AA5" stroke="none"></path><path d="M23 34c0-14 1-25 7-27 7-2 11 7 8 12-4 1-7-4-8-7 1 8 1 15-1 22z" fill="#FFFDF6"></path></svg></span>w</b>
+      <span class="stamp" aria-hidden="true">DEC 31</span>
+    </header>
+
+    <h1 class="head">TALK MORE,<br><span class="hl">GROW MORE.</span></h1>
+
+    <div class="bun">
+      <img src="../assets/full1.png" alt="반쯤 감긴 눈으로 시크하게 서 있는 토키">
+    </div>
+  </div>
+
+  <div class="sheet">
+    <svg class="coil" aria-hidden="true"><defs><pattern id="coilB" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coilB)"></rect></svg>
+
+    <span class="pill">MY Story</span>
+    <p class="sub">오늘 1분 말하고, 당근 하나 챙겨</p>
+
+    <button class="cta press" type="button" aria-label="바로 1분 말하기">
+      <svg viewBox="0 0 354 92" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><defs><clipPath id="ctaClip"><path d="M5 47C4 42 9 39 17 37 52 27 92 20 131 16 134 13.5 140 13 144 15 192 9 242 6 282 7.5 306 8.5 319 23 319 43S306 78 282 79.5C240 82 192 79 151 74 147 76.5 140 76 137 73 95 68 50 62 17 55 9 53 6 51 5 47z"></path></clipPath></defs><g transform="translate(307 30) rotate(-34) scale(.78)"><path d="M-4-4C3-5 5-13 11-12 13-20 22-19 24-12 29-17 38-13 38-7 45-9 52-5 53 0 52 5 45 9 38 7 38 13 29 17 24 12 22 19 13 20 11 12 5 13 3 5-4 4z" fill="#3E9B4F"></path><path d="M2 0h38M15 0l5-6M15 0l5 6M27 0l4-4M27 0l4 4" fill="none" stroke-width="1.5"></path></g><g transform="translate(307 56) rotate(34) scale(.78)"><path d="M-4-4C3-5 5-13 11-12 13-20 22-19 24-12 29-17 38-13 38-7 45-9 52-5 53 0 52 5 45 9 38 7 38 13 29 17 24 12 22 19 13 20 11 12 5 13 3 5-4 4z" fill="#3E9B4F"></path><path d="M2 0h38M15 0l5-6M15 0l5 6M27 0l4-4M27 0l4 4" fill="none" stroke-width="1.5"></path></g><g transform="translate(305 43) scale(.86)"><path d="M-4-4C3-5 5-13 11-12 13-20 22-19 24-12 29-17 38-13 38-7 45-9 52-5 53 0 52 5 45 9 38 7 38 13 29 17 24 12 22 19 13 20 11 12 5 13 3 5-4 4z" fill="#63BE68"></path><path d="M2 0h38M15 0l5-6M15 0l5 6M27 0l4-4M27 0l4 4" fill="none" stroke-width="1.5"></path></g><path d="M5 47C4 42 9 39 17 37 52 27 92 20 131 16 134 13.5 140 13 144 15 192 9 242 6 282 7.5 306 8.5 319 23 319 43S306 78 282 79.5C240 82 192 79 151 74 147 76.5 140 76 137 73 95 68 50 62 17 55 9 53 6 51 5 47z" transform="translate(0 6)" fill="#111827"></path><path d="M5 47C4 42 9 39 17 37 52 27 92 20 131 16 134 13.5 140 13 144 15 192 9 242 6 282 7.5 306 8.5 319 23 319 43S306 78 282 79.5C240 82 192 79 151 74 147 76.5 140 76 137 73 95 68 50 62 17 55 9 53 6 51 5 47z" fill="#FF7A2F" stroke="none"></path><g clip-path="url(#ctaClip)" stroke="none"><path d="M0 50C60 62 140 68 220 68S306 58 322 34V92H0z" fill="#EE5F17"></path><path d="M36 38C96 24 180 15 268 16c13 0 22 3 28 9-10-3-18-4-28-4C184 21 100 29 40 43z" fill="#FFB887"></path></g><path d="M5 47C4 42 9 39 17 37 52 27 92 20 131 16 134 13.5 140 13 144 15 192 9 242 6 282 7.5 306 8.5 319 23 319 43S306 78 282 79.5C240 82 192 79 151 74 147 76.5 140 76 137 73 95 68 50 62 17 55 9 53 6 51 5 47z" fill="none"></path><g fill="none" stroke-width="2"><path d="M66 26c4 4 6 9 6 14M112 19c3 3 4 6 4 10M46 61c3-3 5-6 5-10M96 68c4-4 6-9 6-14M262 7.5c4 5 6 11 6 17M284 79c-5-4-8-10-9-16M206 79c3-3 5-7 5-11M222 7.5c2 3 3 5 3 8M302 18c3 3 5 7 5 11"></path></g></svg>
+      <span>바로 1분 말하기</span>
+    </button>
+    <button class="secondary press" type="button">이미 계정이 있어</button>
+  </div>
+</section>
+
+<!-- ══════════ 2 · 실력 · 목표 고르기 + 주간 약속 (#levelDlg) ══════════ -->
+<div class="cap"><span class="n">2</span><b>실력 · 목표 고르기</b><span class="s">첫 화면 다음 · 건너뛰기 가능</span></div>
+
+<section class="screen" aria-label="내 스피킹 레벨 · 목표">
+  <svg class="coil" aria-hidden="true"><defs><pattern id="coilC" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coilC)"></rect></svg>
+
+  <div class="pad">
+    <header class="top">
+      <span aria-hidden="true"></span>
+      <h1 class="rvtitle">내 스피킹 레벨 · 목표</h1>
+      <button class="iconbtn press" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#111827" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"></path></svg></button>
+    </header>
+
+    <p class="lvlead">나에게 맞는 구어체 표현을 추천해 줄게. 지금 실력과 원하는 모습을 골라 둬. 나중에 설정에서 바꿀 수 있어.</p>
+
+    <section class="lvsec" aria-labelledby="q1">
+      <div class="qrow">
+        <b class="lvq" id="q1">지금 내 영어 말하기 실력은?</b>
+        <span class="lvhint">초급 → 고급 · 4단계</span>
+      </div>
+      <div class="lvopts cur" role="group" aria-label="현재 말하기 실력">
+        <button class="lvopt press" type="button" aria-pressed="false"><span class="ltop"><b>입문</b><svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></span><small>단어·짧은 문장으로 간신히 말해</small></button>
+        <button class="lvopt press" type="button" aria-pressed="false"><span class="ltop"><b>초중급</b><svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></span><small>일상 이야긴 되지만 자주 막혀 · IM1~2</small></button>
+        <button class="lvopt on press" type="button" aria-pressed="true"><span class="ltop"><b>중급</b><svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></span><small>1분 이상 이어 말하지만 표현이 뻔해 · IM3~IH</small></button>
+        <button class="lvopt press" type="button" aria-pressed="false"><span class="ltop"><b>중상·고급</b><svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></span><small>뉘앙스·자연스러운 구어체를 챙기고 싶어 · AL+</small></button>
+      </div>
+    </section>
+
+    <section class="lvsec" aria-labelledby="q2">
+      <b class="lvq" id="q2">어떻게 말하고 싶어? <small>목표</small></b>
+      <div class="lvopts tgt" role="group" aria-label="목표 말하기">
+        <button class="lvopt t press" type="button" aria-pressed="false">막힘없이 1분 이어 말하기<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></button>
+        <button class="lvopt t press" type="button" aria-pressed="false">일상·여행 자연스럽게<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></button>
+        <button class="lvopt t on press" type="button" aria-pressed="true">원어민 같은 구어체·뉘앙스<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></button>
+        <button class="lvopt t press" type="button" aria-pressed="false">면접·오픽 점수<svg class="tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg></button>
+      </div>
+    </section>
+
+    <button class="fold press" type="button" aria-expanded="false" aria-controls="lvScore">
+      <span>시험 점수 있다면 입력</span><small>선택</small>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+
+    <section class="card promise" aria-labelledby="pH">
+      <div class="phead">
+        <h2 class="kh" id="pH">이번 주 약속</h2>
+        <span class="ppill">하루 1분 · 당근 7개</span>
+      </div>
+      <p class="plead">하루 1분만 말하면 구멍에 당근이 하나씩 꽂혀. 월요일부터 일요일까지 7개를 다 채워 봐.</p>
+      <div class="holes" role="img" aria-label="이번 주 구멍 7개 미리보기 · 월요일에 당근이 꽂힌 모습">
+        <span class="hole"><img src="../assets/carrot.png" alt=""></span>
+        <span class="hole">화</span>
+        <span class="hole">수</span>
+        <span class="hole">목</span>
+        <span class="hole">금</span>
+        <span class="hole">토</span>
+        <span class="hole">일</span>
+      </div>
+    </section>
+
+    <div class="lvacts">
+      <button class="save press" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4F075" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.2 12.6 4.4 4.4 9.2-10"></path></svg>저장하고 시작</button>
+      <button class="skip press" type="button">나중에 설정할게</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
