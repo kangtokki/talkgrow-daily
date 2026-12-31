@@ -1,0 +1,99 @@
+
+/* ===== 실력·목표 고르기: 노트 네 번째 장 (PR #4 시안 반영) ===== */
+.obp.d{z-index:0;background:var(--pink)}
+html dialog#levelDlg[id][id]{width:min(430px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 74px) 20px calc(env(safe-area-inset-bottom) + 18px);border:0;border-radius:0;background:var(--pink);overflow-y:auto;box-sizing:border-box}
+#levelDlg::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 26px);background:var(--ink)}
+#levelDlg::after{content:"";position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) - 3px);height:58px;background:url(assets/v2/coil.svg) 4px 0/26px 58px repeat-x;pointer-events:none}
+#levelDlg::backdrop{background:var(--ink)}
+#levelDlg .vdh{background:none;border:0;padding:0;margin:0 0 4px;position:static}
+#levelDlg .vdh b{font:900 26px/1.2 var(--kh);letter-spacing:-.03em}
+#levelDlg .lvlead{margin:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.5}
+#levelDlg .lvsec{margin-top:18px}
+#levelDlg .lvq{font-size:16px;font-weight:800;color:var(--ink)}
+#levelDlg .lvq small{color:var(--ink);font-size:13px}
+#levelDlg .lvopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+#levelDlg .lvopt{position:relative;min-height:52px;padding:11px 13px;background:var(--milk);border:1.4px solid var(--ink);border-radius:15px;box-shadow:none;color:var(--ink);text-align:left}
+#levelDlg .lvopt *{color:var(--ink)}
+#levelDlg .lvopt b{font-size:16px;font-weight:800}
+#levelDlg .lvopt[aria-pressed=true],#levelDlg .lvopt.on{background:var(--lime);padding-right:32px}
+#levelDlg .lvopt[aria-pressed=true]::after,#levelDlg .lvopt.on::after{content:"✓";position:absolute;right:12px;top:10px;font:800 16px/1 var(--font);display:block;background:none;border:0;width:auto;height:auto}
+#levelDlg .lvscore{background:var(--milk);border:1.4px solid var(--ink);border-radius:15px;box-shadow:none}
+#levelDlg #lvSave{width:100%;height:58px;border-radius:16px;font-size:18px;margin-top:4px}
+#levelDlg .lvskip{color:var(--ink);font-size:14px;font-weight:700;min-height:44px}
+
+/* 내 말 확인 */
+#review .app,#done .app,#shadowSheet .app{position:relative;padding-top:calc(env(safe-area-inset-top) + 46px)}
+#review .app::before,#done .app::before,#shadowSheet .app::before{content:"";position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) - 26px);height:58px;background:url(assets/v2/coil.svg) 4px 0/26px 58px repeat-x;border:0;border-radius:0;pointer-events:none}
+.v2cert{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 0}
+.v2cert[hidden]{display:none}
+.v2cert span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:11px 13px;background:var(--milk);border:1.4px solid var(--ink);border-radius:14px}
+.v2cert span.ok{background:var(--lime)}
+.v2cert b{font:800 16px/1.2 var(--font)}
+.v2cert small{font-size:12.5px;font-weight:600}
+#review .rvacts{display:grid;grid-template-columns:112px 1fr;gap:9px;align-items:center}
+#review .rvlead{grid-column:1/-1;color:var(--ink);font-size:13px;font-weight:600}
+#review .rvsubacts{display:contents}
+#review .rvdot{display:none}
+#review #revAgain{grid-area:2/1;height:58px;margin:0;padding:0 8px;background:var(--milk);border:1.4px solid var(--ink);border-radius:15px;text-decoration:none;font-size:15px;font-weight:800;white-space:nowrap}
+#review #revFb{grid-area:2/2;height:58px;margin:0;background:var(--ink);color:#fff;border:0;border-radius:15px;box-shadow:none;font-size:18px}
+#review #revPost{grid-column:1/-1;justify-self:center;min-height:44px}
+
+/* 쉐도잉: 문장마다 카드 한 장 */
+#shadowSheet #shCard{background:none;border:0;padding:0}
+#shadowSheet #cakeRows{display:grid;gap:11px}
+#shadowSheet .ckrow{display:grid;grid-template-columns:auto auto auto 1fr 54px;grid-template-areas:"s s s s m" "k k k k m" "p l c . .";column-gap:8px;row-gap:4px;align-items:center;padding:14px;background:var(--milk);border:1.4px solid var(--ink);border-radius:18px}
+#shadowSheet .ckrow .cksent{grid-area:s;font:600 17px/1.48 var(--font)}
+#shadowSheet .ckrow .ckko{grid-area:k;margin:0;color:#33383F;font-size:13.5px}
+#shadowSheet .ckrow .ckmic{grid-area:m;justify-self:end;align-self:center;width:52px;height:52px;border-radius:50%;background:var(--car);border:1.5px solid var(--ink)}
+#shadowSheet .ckrow .ckmic svg{width:24px;height:24px;stroke:var(--ink)}
+#shadowSheet .ckrow .ckmic.pass,#shadowSheet .ckrow .ckmic.ok,#shadowSheet .ckrow.pass .ckmic{background:var(--lime)}
+#shadowSheet .ckrow .ckplay,#shadowSheet .ckrow .ckloop,#shadowSheet .ckrow .ckcar{height:40px;margin:8px 0 0;background:var(--milk);border:1.3px solid var(--ink);border-radius:12px;color:var(--ink)}
+#shadowSheet .ckrow .ckplay{grid-area:p;display:inline-flex;align-items:center;gap:4px;width:auto;padding:0 12px 0 9px;font:800 13.5px/1 var(--font)}
+#shadowSheet .ckrow .ckplay::after{content:"듣기"}
+#shadowSheet .ckrow .ckplay svg{width:17px;height:17px;fill:var(--ink)}
+#shadowSheet .ckrow .ckloop{grid-area:l;width:42px}
+#shadowSheet .ckrow .ckloop[aria-pressed=true],#shadowSheet .ckrow .ckcar.on{background:var(--lime)}
+#shadowSheet .ckrow .ckcar{grid-area:c;width:auto;padding:0 12px}
+/* 교정본: 꺼진 폴더 탭은 진한 핑크, 쉐도잉은 말하기 색 */
+.fvtabs button[aria-pressed=false]{background:var(--pink2)}
+#done .shadowgo{background:var(--car)}
+
+/* 새 옷 준비 중 */
+.v2soon{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;padding:16px}
+.v2soon img{width:92px;height:auto}
+.v2soon b{font:900 21px/1.25 var(--kh);letter-spacing:-.03em}
+.v2soon p{margin:6px 0 0;font-size:14px;line-height:1.5;font-weight:600;color:var(--ink);word-break:keep-all}
+
+/* 로그인 화면 */
+.tgg{background:var(--pink);color:var(--ink)}
+.tgg h1,.tgg p,.tgg small,.tgg label,.tgg span{color:var(--ink)}
+.tgg h1 em{color:var(--ink);background:linear-gradient(transparent 58%,var(--lime) 58%)}
+.tgg .tgg-msg,.tgg .tgg-agree a{color:var(--ink)}
+.tga{background:var(--milk)}
+.tga h3{font:900 22px/1.3 var(--kh);letter-spacing:-.03em}
+.tga,.tgg{font-family:var(--font)}
+.tga .tga-b,.tgg .tga-b{border-radius:15px;box-shadow:none}
+
+/* 로그인 두 버튼 */
+.obau{display:grid;gap:10px;width:100%}
+.obau button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:16px;border:1.5px solid var(--ink);font:800 17px/1 var(--font)}
+.obau button:active{transform:translateY(2px)}
+.obau svg{width:21px;height:21px;flex:none}
+.obau .obp-apple{background:#000;color:#fff}
+.obau .obp-google{background:#fff;color:#1f1f1f}
+#onboarding:not(.in) .obf .onb-cta{display:none}
+#onboarding.in .obau{display:none}
+.obp.b .obf{padding-bottom:6px}
+body:has(#onboarding:not([hidden])) .tgg{display:none}
+html dialog.v2sheet[id][id]{width:min(340px,calc(100vw - 40px));padding:22px 18px 12px;text-align:center}
+.v2sheet h3{margin:0;font-size:22px}
+.v2sheet p{margin:10px 0 18px;font-size:15px;line-height:1.6;font-weight:600;color:var(--ink);word-break:keep-all}
+.v2sheet a{color:var(--ink);font-weight:800;text-decoration:underline}
+.v2sheet .btn{width:100%;height:54px;font-size:16px}
+.v2sheet .v2sub{width:100%;min-height:46px;margin-top:4px;border:0;background:none;color:var(--ink);font:700 15px/1 var(--font)}
+.v2name input{width:100%;height:52px;margin-top:9px;padding:0 14px;border-radius:15px;font:700 17px/1 var(--font);box-sizing:border-box}
+#done #fCorr #fvTabs{margin-bottom:0}
+#done #fCorr #corrCard,#done #fCorr #dpanes,#done #fCorr #dpanes #origCard{margin-top:-1px}
+#review .rvedit{margin-top:11px}
+#done .confirmbar .shadowgo#shadowGo{background:var(--car)}
+.obt .onb-sub{font-size:18px}

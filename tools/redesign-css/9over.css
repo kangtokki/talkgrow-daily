@@ -1,0 +1,63 @@
+
+/* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
+#review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink);color:var(--ink)}
+#review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none;box-shadow:none}
+.dtop{background:none;border:0;box-shadow:none}
+.dtop .close,.close{background:var(--milk);border:1.4px solid var(--ink);border-radius:13px;box-shadow:none;color:var(--ink)}
+.dtop .dtitle,.rvtitle{font:900 22px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+.dtop .dtitle span{font:inherit}
+.dtop .dtitle img{display:none}
+#done #doneTLbl{font:800 17px/1.2 var(--font)}
+.wv{background:none;border:0;box-shadow:none}
+.wv i{background:var(--ink);opacity:.32}
+.wv i.on,.wv i.p{background:var(--car);opacity:1}
+.play,.rvplay{background:var(--ink);color:#fff;border:0;box-shadow:none;border-radius:50%}
+.spdstep,.spdstep button{color:var(--ink);box-shadow:none}
+.dnavbtn{background:var(--milk);border:1.4px solid var(--ink);border-radius:11px;box-shadow:none;color:var(--ink)}
+.fq,details.fq{background:var(--milk);border:1.4px solid var(--ink);border-radius:14px;box-shadow:none}
+.fvtabs{background:none;border:0;box-shadow:none;border-radius:0;padding:0;gap:6px;margin-bottom:0}
+.fvtabs button{height:46px;background:var(--pinks);border:1.4px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;color:var(--ink);box-shadow:none;font-weight:700}
+.fvtabs button[aria-pressed=true]{background:var(--milk);color:var(--ink);font-weight:800;position:relative;z-index:1}
+.fvtabs button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:5px;background:var(--milk);width:auto;border:0;border-radius:0;transform:none}
+#done #corrCard,#done #origCard{border-radius:0 0 18px 18px;margin-top:0}
+#done .corh{font:900 19px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+#done .ctext{font:500 18px/1.65 var(--font);color:var(--ink);letter-spacing:-.005em}
+#done .ctext .cfix,.cfix{background:linear-gradient(transparent 55%,var(--lime) 55% 94%,transparent 94%);color:var(--ink);border:0;text-decoration:none;font-weight:700;box-shadow:none}
+.cpbtn{background:var(--milk);border:1.3px solid var(--ink);border-radius:11px;box-shadow:none;color:var(--ink)}
+.mission-win{background:var(--lime);border:1.4px solid var(--ink);border-radius:16px;box-shadow:none;color:var(--ink);margin-bottom:14px}
+.mission-win *{color:var(--ink)}
+.mission-win button{background:var(--ink);color:#fff;border:0;border-radius:12px;box-shadow:none}
+#done .confirmbar{background:var(--milk);border-top:1.5px solid var(--ink);box-shadow:none;backdrop-filter:none}
+#done .confirmbar::before{content:none}
+#done .confirmbtn{background:var(--ink);color:#fff;border:0;border-radius:15px;box-shadow:none}
+#done .confirmbtn svg{color:var(--lime)}
+#done .shadowgo{background:var(--lime);border:1.4px solid var(--ink);border-radius:15px;box-shadow:none;color:var(--ink)}
+#done .shadowgo svg{color:var(--ink);stroke:var(--ink)}
+#done .donet2{font:900 30px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+#done .donebadge{background:var(--lime);border:1.6px solid var(--ink);box-shadow:none;color:var(--ink)}
+#done .donebadge *{color:var(--ink);stroke:var(--ink)}
+#done #doneStep2 .d2sub{background:var(--milk);border:1.4px solid var(--ink);border-radius:14px;box-shadow:none;color:var(--ink);height:52px}
+#done #doneStep2 .d2sub svg{stroke:var(--ink)}
+#done #doneStep2 #retryBtn{background:var(--car)}
+#done #doneStep2 .dfinish{background:var(--ink);color:#fff;border:0;border-radius:15px;box-shadow:none}
+#done .takes button{border:1.3px solid var(--ink);background:var(--milk);color:var(--ink);border-radius:10px;box-shadow:none}
+#done .takes button[aria-pressed=true],#done .dgrp button[aria-selected=true]{background:var(--ink);color:#fff}
+.kotrans{color:var(--ink);background:var(--milk);border:1.3px solid var(--ink);border-radius:11px;box-shadow:none}
+.kobox{background:var(--milk);border:1.3px solid var(--ink);border-radius:14px;color:var(--ink);box-shadow:none}
+
+/* 내 말 확인 */
+#review #revTx{background:var(--milk);border:1.4px solid var(--ink);border-radius:18px;font:500 18px/1.65 var(--font);color:var(--ink);box-shadow:none}
+#review .btn.pri,#review #revGo,#review .rvgo{background:var(--ink);color:#fff;border:0;border-radius:15px;box-shadow:none}
+#review .rvlink{color:var(--ink)}
+
+/* 저장 완료 */
+#saved h2{font:900 34px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+#savedGo{background:var(--ink);color:#fff;border:0;border-radius:15px;box-shadow:none}
+#savedShare{background:var(--lime);border:1.4px solid var(--ink);border-radius:15px;color:var(--ink);box-shadow:none}
+
+/* 쉐도잉 */
+#shadowSheet .btn,#shadowSheet button{box-shadow:none}
+
+/* 확인창 */
+dialog h2,dialog h3,dialog .dlgt{font-family:var(--kh);font-weight:900;color:var(--ink);letter-spacing:-.01em}
+dialog .btn.pri,dialog .btn.cta{background:var(--ink);color:#fff}

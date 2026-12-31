@@ -1,0 +1,39 @@
+/* TalkyGrow 리디자인 v2. index.html의 스타일보다 뒤에 와서 모양만 덮는다. 기준: docs/redesign-v2/HANDOFF.md
+   앞선 스타일에 !important가 많아서 여기도 !important를 쓴다. */
+:root{
+--ink:#111827;--pink:#F7CBD0;--pink2:#F7A9B3;--pinks:#FBE4E6;--car:#FF7A2F;--mint:#BFE0D3;--lime:#C4F075;--milk:#FFFDF6;--soil:#7C4A2C;
+--font:"Lexend",Pretendard,-apple-system,system-ui,sans-serif;--disp:"Lexend",Pretendard,-apple-system,system-ui,sans-serif;--mag:"Lexend",Pretendard,sans-serif;
+--kh:"Lexend",Pretendard,-apple-system,system-ui,sans-serif;
+--blue:#111827;--blue-d:#000;--bluesoft:#FBE4E6;--bluetx:#111827;--card-sh:none;--blue-sh:none;
+}
+html,body{background:var(--pink)}
+body,button,input,textarea,select{font-family:var(--font)}
+body{color:var(--ink)}
+.app.main{background:var(--pink);box-shadow:none;padding-left:16px;padding-right:16px;overflow-x:clip}
+body:has(#vWords:not([hidden])),body:has(#vWords:not([hidden])) .app.main{background:var(--mint)}
+.card{background:var(--milk);border:1.4px solid var(--ink);border-radius:16px;box-shadow:none}
+.pagehead{display:flex;align-items:baseline;gap:8px;padding:22px 0 14px;margin:0;background:none;border:0}
+.pagehead h2,.vhead h2{font:900 32px/1.1 var(--kh);letter-spacing:-.01em;color:var(--ink)}
+.pagehead small{font-size:13px;font-weight:600;color:var(--ink)}
+.sech h3,.shoph{font:900 22px/1.2 var(--kh);letter-spacing:-.01em;color:var(--ink)}
+.sech small{color:var(--ink);font-size:13px;font-weight:600}
+.btn{border-radius:14px;box-shadow:none;border:1.4px solid var(--ink);font-weight:800}
+.btn.pri,.btn.cta{background:var(--ink);color:#fff}
+.btn.ghost{background:var(--milk);color:var(--ink)}
+.minibtn{background:var(--milk);border:1.4px solid var(--ink);border-radius:12px;color:var(--ink);font-weight:800;box-shadow:none}
+input[type=search],input[type=text],input[type=date],input[type=number],textarea,select{border:1.4px solid var(--ink);border-radius:12px;background:var(--milk);color:var(--ink);box-shadow:none}
+input::placeholder,textarea::placeholder{color:#5E5A54}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+#toast,.toast{background:var(--ink);color:#fff;border-radius:12px;border:0;box-shadow:none}
+dialog{border:1.6px solid var(--ink);border-radius:20px;background:var(--milk);box-shadow:none;color:var(--ink)}
+dialog::backdrop{background:rgba(17,24,39,.55)}
+
+/* 아래 탭 */
+.tabbar{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(min(100%,430px) - 24px);padding:6px;background:var(--milk);border:1.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+.tabbar::before,.tabbar::after{content:none}
+.tabbar a{color:var(--ink);font-size:12px;font-weight:700;padding:7px 0 5px;border-radius:12px;border:1.4px solid transparent;background:none;box-shadow:none;min-height:50px;overflow:visible}
+.tabbar a svg,.tabbar a .ti{color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.8;width:23px;height:23px;opacity:1}
+.tabbar a svg *{fill:none;stroke:currentColor}
+.tabbar a[aria-current=page]{background:var(--pink2);border-color:var(--ink);color:var(--ink)}
+.tabbar a[aria-current=page]::before{content:"";position:absolute;display:block;left:50%;top:-29px;width:36px;height:30px;margin-left:-17px;background:url(assets/v2/ears.svg) center/contain no-repeat;border:0;border-radius:0;box-shadow:none;transform:none;opacity:1}
+.tabbar a::after{content:none}

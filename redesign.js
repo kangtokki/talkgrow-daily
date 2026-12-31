@@ -61,7 +61,7 @@
   new MutationObserver(function(){if(!root.hidden)obStart()}).observe(root,{attributes:true,attributeFilter:['hidden']});
   obStart();
   /* auth.js는 defer라 이 파일보다 늦게 온다 */
-  var late=function(){var A=window.TGAUTH;if(!A)return;['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
+  var late=function(){var A=window.TGAUTH;if(!A)return;root.classList.toggle('nologin',!A.ready());if(!A.ready()){sb.textContent='바로 시작하기';sb.setAttribute('aria-label','바로 시작하기')}['apple','google'].forEach(function(p){var k=$('.obp-'+p);if(k&&A.icons&&!k.querySelector('svg'))k.insertAdjacentHTML('afterbegin',A.icons[p])});signup();A.onChange(function(e){if(e==='GATE_OK'||e==='LOGIN')signup()})};
   if(window.TGAUTH)late();else document.addEventListener('DOMContentLoaded',late);
  }
  /* 로그인: Apple·Google 두 가지. 가입과 로그인이 같은 버튼이고, 처음 온 사람만 다음 장(이름)으로 이어진다 */
@@ -477,8 +477,8 @@
   x.arcTo(X,Y,r,Y,R);x.closePath();
  }
  async function card(s){
-  var T=window.TGV2,W=1080,H=1920,I='#111827',E='Lexend,Pretendard,-apple-system,system-ui,sans-serif',K='"Black Han Sans",Pretendard,sans-serif';
-  try{await Promise.all([document.fonts.load('800 60px Lexend'),document.fonts.load('500 30px Lexend'),document.fonts.load('700 30px Lexend'),document.fonts.load('400 34px "Black Han Sans"','일연속내이야기')])}catch(e){}
+  var T=window.TGV2,W=1080,H=1920,I='#111827',E='Lexend,Pretendard,-apple-system,system-ui,sans-serif',K='Lexend,Pretendard,sans-serif';
+  try{await Promise.all([document.fonts.load('800 60px Lexend'),document.fonts.load('500 30px Lexend'),document.fonts.load('700 30px Lexend'),document.fonts.load('900 34px Pretendard','일연속내이야기')])}catch(e){}
   var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
   var tk=s.takes[s.takes.length-1]||{},A=T.aiOf(tk),text='',fx=[];
   if(tk.tone&&tk.toneFix){text=tk.toneFix;fx=(tk.toneItems||[]).map(function(i){return i.to||i.fix||''})}
@@ -513,7 +513,7 @@
   if(coil)for(var i=-1;i<20;i++)x.drawImage(coil,i*58+4,-62,58,130);
   if(lg)x.drawImage(lg,50,86,370,370*lg.height/lg.width);
   var n=Math.max(0,T.streakInfo().cur);
-  if(n){var tt='🔥 '+n+'일 연속';x.font='400 34px '+K;var tw=x.measureText(tt).width+52;x.fillStyle='#C4F075';T.rrect(x,W-56-tw,104,tw,70,35);x.fill();x.strokeStyle=I;x.lineWidth=4.5;x.stroke();x.fillStyle=I;x.fillText(tt,W-56-tw+26,151)}
+  if(n){var tt='🔥 '+n+'일 연속';x.font='900 34px '+K;var tw=x.measureText(tt).width+52;x.fillStyle='#C4F075';T.rrect(x,W-56-tw,104,tw,70,35);x.fill();x.strokeStyle=I;x.lineWidth=4.5;x.stroke();x.fillStyle=I;x.fillText(tt,W-56-tw+26,151)}
 
   if(pk.n==='under'){
    var need=a.h+58+t.h,sp=FOOT-240-need,rh=Math.max(330,Math.min(640,sp-10)),off=Math.max(0,(sp-rh-10)*.5);
@@ -551,7 +551,7 @@
   /* 신난 표시 세 줄 */
   x.strokeStyle=I;x.lineWidth=8;x.lineCap='round';if(pk.n!=='side')[-.5,-.1,.3].forEach(function(z,i){var ox=pos.left+(R?pos.w+14:-14),oy=pos.top+pos.h*.3,g=k*(i===1?44:34);x.beginPath();x.moveTo(ox+Math.abs(z)*-k*10,oy+z*92);x.lineTo(ox+g,oy+z*92+z*34);x.stroke()});
 
-  x.font='400 32px '+K;var lw=x.measureText('내 이야기').width+52,lx=pk.n==='over'&&!R?bx.x+bx.w-44-lw:bx.x+44;
+  x.font='900 32px '+K;var lw=x.measureText('내 이야기').width+52,lx=pk.n==='over'&&!R?bx.x+bx.w-44-lw:bx.x+44;
   x.fillStyle=I;T.rrect(x,lx,bx.y-31,lw,62,31);x.fill();x.fillStyle='#FFFDF6';x.fillText('내 이야기',lx+26,bx.y+12);
   x.font='500 '+t.f+'px '+E;
   var rg=T.hlRanges(text,fx)||[],at=0;

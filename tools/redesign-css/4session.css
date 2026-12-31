@@ -1,0 +1,41 @@
+
+/* ===== WARM UP / ON AIR ===== */
+#session{background:var(--pink);color:var(--ink)}
+#session::before{content:"";position:absolute;left:0;right:0;top:-30px;height:58px;background:url(assets/v2/coil.svg) 0 0/26px 58px repeat-x;z-index:1;pointer-events:none;opacity:1;transform:none;filter:none;animation:none}
+#session::after{content:none}
+#session .stop{padding-top:max(34px,calc(env(safe-area-inset-top) + 24px))}
+#session .close{background:var(--milk);border:1.4px solid var(--ink);border-radius:13px;color:var(--ink);box-shadow:none}
+#session .close svg{color:var(--ink);stroke:var(--ink)}
+#session .phase{background:var(--ink);color:#fff;border:0;box-shadow:none;font:800 14px/1 var(--font);letter-spacing:.02em}
+#session.recording .phase{background:var(--lime);color:var(--ink);border:1.4px solid var(--ink);box-shadow:none}
+#session.recording .phase::before{background:var(--car);box-shadow:none}
+#session #sHead,#session .sq{color:var(--ink);text-shadow:none}
+#session #sHead{font:600 16px/1.3 var(--font)}
+#session #sHead *{color:var(--ink)}
+#session .sq{font:700 clamp(21px,6.2vw,25px)/1.32 var(--font);letter-spacing:-.02em}
+#session .teq i{background:var(--ink);box-shadow:none}
+#session.recording .teq i{background:var(--car);box-shadow:none}
+#session .tpill{background:#fff;border:2px solid var(--ink);border-radius:15px;box-shadow:none;overflow:hidden}
+#session .tpill .tfill{background:var(--pink2);box-shadow:none;border-radius:0}
+#session.recording .tpill .tfill{background:var(--lime)}
+#session.recording .tpill .tfill2{background:var(--car)}
+#session .tpill b{color:var(--ink);font:800 28px/1 var(--font);text-shadow:none}
+#session .tcap{color:var(--ink);background:none;text-shadow:none;font-weight:700}
+#session .wring{background:var(--milk);border:1.5px solid var(--ink);box-shadow:none;color:var(--ink);backdrop-filter:none}
+#session .wring .wring-trk{stroke:var(--pink)}
+#session .wring .wring-arc{stroke:var(--car);filter:none}
+#session .wring .wring-num,#session .wring .wring-goal{color:var(--ink);text-shadow:none}
+#session .wring.done{background:var(--lime)}
+#session #kwBox,#session .kwbox{background:var(--milk);border:1.4px solid var(--ink);border-radius:16px;box-shadow:none;color:var(--ink)}
+#session .kwbox input{background:#fff;border:1.4px dashed var(--ink)}
+#session #kwStrip{background:var(--milk);border:1.4px solid var(--ink);border-radius:14px;box-shadow:none;color:var(--ink)}
+#session #kwStrip *{color:var(--ink);text-shadow:none}
+#session #kwStrip span,#session #kwStrip button{background:var(--pink);border-color:var(--ink)}
+#sBtn{position:absolute;display:grid;place-items:center;width:100%;max-width:340px;height:auto;min-height:0;aspect-ratio:354/92;margin-left:auto;margin-right:auto;padding:0 0 2%;background:url(assets/v2/carrot-btn.svg) center/contain no-repeat;border:0;border-radius:30px;box-shadow:none;color:var(--ink);font:900 22px/1 var(--kh);animation:none;letter-spacing:-.03em}
+#session.recording #sBtn{aspect-ratio:auto;height:58px;background:var(--ink);color:#fff;border-radius:16px;font:800 18px/1 var(--font);padding:0}
+#sBtn::before,#sBtn::after{content:none}
+#session #shint{color:var(--ink);font-weight:600;text-shadow:none}
+#session .nudge{background:var(--ink);color:#fff;border:0;box-shadow:none}
+#session .tgt{background:var(--milk);border:1.4px solid var(--ink);color:var(--ink);box-shadow:none;border-radius:12px}
+#session #extBtn{border:1.4px solid var(--ink);box-shadow:none;color:var(--ink)}
+#session .eva-bun{filter:none}

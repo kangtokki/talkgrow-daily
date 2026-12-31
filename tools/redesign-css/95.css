@@ -1,0 +1,154 @@
+
+/* ===== 마무리 ===== */
+#vToday .sheet #srEntry:not([hidden]),#vToday .sheet #srNext:not([hidden]),#vToday .sheet #secGarden.grec{margin:0}
+#prof .brandtx{justify-self:stretch;align-items:center}
+#prof .brandwm{width:100%;text-align:center}
+#prof.v2solo .brandwm,#prof:has(#homeChk:not([hidden])) .brandwm{text-align:left}
+#session.thinking #sBtn.btn{background:url(assets/v2/carrot-btn.svg) center/contain no-repeat;border:0;border-radius:24px;box-shadow:none;color:var(--ink);font:900 21px/1 var(--kh);left:50%;width:300px;height:78px;margin-left:-150px;letter-spacing:-.03em}
+#session.recording #sBtn.btn{left:0;right:0;width:100%;height:var(--btn-h);margin:0;background:var(--ink);color:#fff;border:0;border-radius:16px;font:800 18px/1 var(--font);box-shadow:none}
+#session.thinking{--tfig-reserve:604px;--tfig-reserve-tgt:640px}
+#session.thinking #kwBox .k{padding:5px 10px}
+#done #fCorr{display:flex;flex-direction:column}
+#done #fCorr>*{flex:none}
+#done #fCorr #missionWin:not([hidden]){order:-2}
+#done #fCorr #fvTabs{order:-1}
+#shadowSheet .shrow,#shadowSheet .shr,#shadowSheet .card .card,#shadowSheet li{background:var(--pinks);border:1.2px solid var(--ink);border-radius:14px;box-shadow:none}
+#memPage .stats>div,#memPage .mstat{background:var(--milk);border:1.3px solid var(--ink);box-shadow:none}
+.ckrow{background:var(--pinks);border:1.2px solid var(--ink);border-radius:14px;box-shadow:none}
+.ckrow button{border:1.3px solid var(--ink)}
+.ckrow .cksent{font:500 17px/1.5 var(--font);color:var(--ink)}
+.ckhead .ckttl img{display:none}
+.ckhead .ckttl b{font:900 18px/1.3 var(--kh);color:var(--ink);letter-spacing:-.03em}
+.ckall{background:var(--lime);border:1.4px solid var(--ink);border-radius:12px;box-shadow:none;color:var(--ink)}
+.spdstep .spdval{background:var(--lime);border:1.3px solid var(--ink);box-shadow:none;color:var(--ink)}
+.spdstep button{background:var(--milk);border:1.3px solid var(--ink)}
+#memPage .memcard,#vWords .mysec,#vWords .wall,#vWords .wlinks,#vWords .cfstatw{border-radius:18px}
+#memPage .memcard,#vWords #wAll{background:var(--milk);border:1.4px solid var(--ink);box-shadow:none}
+#memPage .memstat{gap:0;background:var(--milk);border:1.4px solid var(--ink)}
+#memPage .memstat>div{background:none;border:0;border-radius:0;box-shadow:inset -1px 0 0 var(--ink)}
+#memPage .memstat>div:last-child{box-shadow:none}
+#memPage .memstat span,#memPage .memh p{color:var(--ink)}
+#memPage .memfollow{background:var(--lime);border:1.4px solid var(--ink);border-radius:12px;color:var(--ink);box-shadow:none}
+#memPage .memh .av{background:var(--lime);border:1.4px solid var(--ink);border-radius:14px;box-shadow:none}
+#memPage .cohb{background:var(--pinks);border:1.2px solid var(--ink);border-radius:14px;box-shadow:none}
+#memPage .cohb .cohgo{background:var(--milk);border:1.2px solid var(--ink);box-shadow:none}
+#memPage h3,#memPage .cohhead b{font:900 19px/1.3 var(--kh);color:var(--ink);letter-spacing:-.03em}
+.bnr{border:1.4px solid var(--ink);box-shadow:none}
+#review .btn,#review #revGo{border-radius:15px}
+
+/* 확인창 · 알림 · 메뉴 */
+html dialog[id][id]{border:1.6px solid var(--ink);border-radius:20px;box-shadow:none;background:var(--milk)}
+html dialog[id] h2,html dialog[id] h3,html dialog[id] .dlgh b,html dialog[id] .cfmt{font-family:var(--kh);font-weight:900;font-size:21px;color:var(--ink);letter-spacing:-.03em}
+dialog .btn{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:15px;min-width:0}
+#vToday .sheet #bellBox:not([hidden]){margin:14px 16px 0;width:auto;border:1.4px solid var(--ink);border-radius:18px}
+#bellBox .nbi,#bellBox li,#bellBox .nb-item{background:var(--pinks);border:1.2px solid var(--ink);box-shadow:none}
+#swapMenu{border:1.5px solid var(--ink);border-radius:16px;box-shadow:none;background:var(--milk)}
+#srView .card,#srPre .card{box-shadow:none}
+.srlockin{background:var(--milk);border:1.4px solid var(--ink);box-shadow:none}
+/* 챌린지 카드 */
+#vFeed .cmode .cmhead{display:flex;align-items:flex-start;gap:10px}
+#vFeed .cmode .ct{flex:1;min-width:0}
+#vFeed .cmode .cmlive{display:none}
+#vFeed .cmode .cmsub{display:block;margin-top:3px;font-size:13px;font-weight:600}
+#vFeed .cmode .sw.lock{flex:none;background:var(--mint);border:1.3px solid var(--ink);color:var(--ink);box-shadow:none}
+/* 저장 완료 */
+#saved .svfoot{background:none;border:0;box-shadow:none}
+/* 샵 */
+#shopWallet{background:var(--milk);border:1.4px solid var(--ink);color:var(--ink);box-shadow:none}
+#shopWallet b{color:var(--ink)}
+#vShop .icard{background:var(--milk);border:1.4px solid var(--ink);border-radius:18px;box-shadow:none}
+#vShop .icard .ith{background:var(--mint);border:1.3px solid var(--ink);border-radius:13px}
+#vShop .icard:nth-child(3n+2) .ith{background:var(--pinks)}
+#vShop .icard:nth-child(3n) .ith{background:#F4E04D}
+#vShop .icard b,#vShop .icard .cdesc,#vShop .icard .shortcap{color:var(--ink)}
+#vShop .icard .iact{border:1.3px solid var(--ink);border-radius:11px;box-shadow:none}
+#vShop .icard .off{background:var(--lime);border:1.1px solid var(--ink);color:var(--ink)}
+#vShop .shopchips button{border:1.3px solid var(--ink);box-shadow:none;border-radius:11px}
+#vShop .card.prev{background:var(--mint)}
+#vShop .card.prev span{color:var(--ink)}
+#vShop .back{color:var(--ink)}
+
+/* 말하기 중 확인창 */
+.cmod .cmod-box,.cmod-card{background:var(--milk);border:1.6px solid var(--ink);box-shadow:none}
+.cmod-ico{background:none;border:0;box-shadow:none;overflow:visible}
+.cmod-bun{object-fit:contain;object-position:50% 100%}
+
+/* 오늘 완료 · 연속 · 주간 리포트 */
+html dialog#cheerDlg[id][id]{border:0;border-radius:0;background:var(--pink)}
+#cheerDlg .ch-screen{--ch-bg:#F7CBD0;--ch-card:#FFFDF6;--ch-line:#111827;--ch-rail:#FFFDF6;--ch-title:#111827;--ch-title-deep:#111827;--ch-body:#111827;--ch-muted:#111827;--ch-main:#111827;--ch-point:#FF7A2F;background:var(--pink)}
+#cheerDlg .ch-screen::before,#cheerDlg .ch-screen::after{content:none}
+#cheerDlg .ch-brand{font:800 20px/1.2 "Bricolage Grotesque",Lexend,sans-serif;letter-spacing:-.04em}
+#cheerDlg .ch-brand .mark{display:none}
+#cheerDlg .ch-kicker{color:var(--ink)}
+#cheerDlg .ch-title{font:900 31px/1.2 var(--kh);color:var(--ink);letter-spacing:-.01em}
+#cheerDlg .ch-sub{color:var(--ink);font-weight:600}
+#cheerDlg .ch-bunny{content:url(assets/v2/full4.webp);object-fit:contain;filter:none}
+#cheerDlg .ch-ground{display:none}
+#cheerDlg .ch-stats{background:var(--milk);border:1.4px solid var(--ink);border-radius:16px;padding:12px 6px;box-shadow:none}
+#cheerDlg .ch-stats .lb{color:var(--ink)}
+#cheerDlg .ch-week,#cheerDlg .ch-chart,#cheerDlg .ch-list,#cheerDlg .ch-mile{background:var(--lime);border:1.4px solid var(--ink);border-radius:16px;box-shadow:none;color:var(--ink)}
+#cheerDlg .ch-chart,#cheerDlg .ch-list{background:var(--milk)}
+#cheerDlg .ch-track2{border:1.3px solid var(--ink);background:var(--milk);height:12px;overflow:hidden}
+#cheerDlg .ch-fill{background:var(--car)}
+#cheerDlg .ch-btn-primary{background:var(--ink);color:#fff;border-radius:15px;box-shadow:none}
+#cheerDlg .ch-btn-ghost{background:var(--milk);border:1.4px solid var(--ink);border-radius:15px;box-shadow:none;color:var(--ink)}
+#cheerDlg .ch-x{background:var(--milk);border:1.3px solid var(--ink);border-radius:11px;box-shadow:none}
+
+/* 키워드가 있을 때만 토끼를 더 줄인다 */
+#session.thinking{--tfig-reserve:566px;--tfig-reserve-tgt:612px}
+#session.thinking:has(#kwBox .k){--tfig-reserve:604px;--tfig-reserve-tgt:640px}
+.cmbtn{border:1.4px solid var(--ink);border-radius:14px;box-shadow:none}
+.cmbtn.ghost{border:0}
+
+/* 낮거나 좁은 폰: 첫 화면에 당근 버튼까지 */
+@media (max-width:374px),(max-height:760px){
+#prof{padding-top:10px;column-gap:7px}
+#prof .v2logo{width:112px}
+#prof .hdrtools{gap:4px;margin-right:56px}
+#prof .wardrobe{width:52px}
+#prof .tchip,#prof .bell{padding:0 6px}
+#prof .bell{width:38px;padding:0}
+#prof .v2lab,#prof .fpill{margin-top:2px}
+#prof .storywrap,#prof .v2mem{margin-top:6px}
+#secDay{padding-top:12px}
+#secDay .qcard #qtext{margin-top:6px;font-size:clamp(23px,7vw,28px);line-height:1.2}
+#secDay .qcard #qtext.long{font-size:clamp(20px,6vw,24px)}
+.v2week{gap:3px;margin-top:4px}
+.v2week i{width:27px;height:27px;font-size:12px}
+.v2week i img{width:33px;height:33px}
+#qq:not([hidden]){grid-template-columns:minmax(0,1fr) 28px}
+.v2foot{margin-top:6px;min-height:40px}
+#start{margin-top:8px;max-width:330px}
+#session.thinking{--tfig-reserve:500px;--tfig-reserve-tgt:540px}
+#session.thinking:has(#kwBox .k){--tfig-reserve:530px;--tfig-reserve-tgt:566px}
+#cheerDlg .ch-title{font-size:27px}
+}
+
+#prof .tchip{flex:none;width:auto;max-width:78px}
+#gardenMission .gmacts{gap:12px;flex-wrap:nowrap}
+#gardenMission .gmgo{width:clamp(138px,42vw,164px)}
+#gardenMission .gmopt{padding:0;white-space:nowrap;font-size:13px}
+#done #corrText .cfix,#done #corrText button,#done #corrText mark,#done .ctext [class*=fix]{background:linear-gradient(transparent 52%,var(--lime) 52% 95%,transparent 95%);border:0;box-shadow:none;color:var(--ink);text-decoration:none;border-radius:0;padding:0 1px}
+@media (max-width:374px),(max-height:760px){
+#session.thinking{--tfig-reserve:524px;--tfig-reserve-tgt:584px}
+#session.thinking:has(#kwBox .k){--tfig-reserve:556px;--tfig-reserve-tgt:612px}
+.chres .chrt{font-size:16px;white-space:nowrap}
+.chres .chresbtn{min-width:0;padding:0 11px;font-size:14px}
+.chres .chri{margin-left:3px}
+}
+@media (min-width:375px) and (min-height:761px){#session.thinking{--tfig-reserve-tgt:634px}#session.thinking:has(#kwBox .k){--tfig-reserve-tgt:664px}}
+
+/* 시리얼로그 고르기 · 준비 */
+#srPick .srpk-hero,#srPick .srpk-top,#srPick .srpk-hd{background:var(--mint);border-bottom:1.4px solid var(--ink);box-shadow:none}
+#srPick h2,#srPick h2 *{color:var(--ink)}
+.srpickbtn{background:var(--milk);border:1.4px solid var(--ink);border-radius:15px;box-shadow:none}
+.srpickbtn.live{background:var(--lime)}
+.srpx{border:1.4px solid var(--ink);box-shadow:none}
+#srPick .srph-hero{background:var(--mint);border-bottom:1.4px solid var(--ink)}
+#srPick .srph-hero::before,#srPick .srph-hero::after{content:none}
+#srPick .srpk-kick{color:var(--ink)}
+#srPick .srpk-logo{border:1.4px solid var(--ink);box-shadow:none}
+html dialog#srPlayer[id][id]{background:var(--pink)}
+#srPlayer>*{background-color:transparent}
+#srPlayer .srpbtn,#srPlayer .srpbtn *{color:var(--ink)}
+#done #fCorr #corrCard #corrText.ctext,#done #corrText *,#shadowSheet #cakeRows .cksent,#shadowSheet #cakeRows .cksent *{font-family:var(--font)}

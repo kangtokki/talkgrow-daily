@@ -1,0 +1,79 @@
+
+/* ===== 정렬 (2026-12-31): 모든 줄의 왼쪽·오른쪽 끝을 16px에 맞춘다 ===== */
+#prof .hdrtools{gap:6px;margin-right:0;align-items:center}
+#prof .hdrtools>*{flex:none;height:40px;margin:0;box-sizing:border-box}
+#prof .hdrtools .wardrobe{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:2px}
+#prof .hdrtools .wardrobe .war{line-height:1}
+#prof .v2lab,#prof .fpill{margin-top:8px;height:40px;min-height:40px;line-height:40px}
+#prof .fpill .fparw{margin-right:-4px}
+#prof .storywrap,#prof .v2mem{margin-top:8px;align-self:start}
+#prof .storybtn{transform:none}
+#prof .storyring,.v2m .v2st{box-sizing:border-box;width:100%;aspect-ratio:1/1.08}
+#prof .brandtx{margin-top:5px}
+#prof .brandwm,.v2m .v2nm{height:17px;line-height:17px;margin-top:5px}
+#prof .brandtx .brandwm{margin-top:0}
+#prof .storyav .rv{width:205%;top:4%}
+.v2m .v2st img{transform:scale(1.32);transform-origin:50% 12%}
+.v2m .v2st{overflow:hidden}
+#prof.v2solo .v2lab{display:none}
+#prof.v2solo .fpill{grid-area:3/3/4/-1;align-self:center;margin-top:12px}
+#prof.v2solo .storywrap{margin-top:12px}
+#prof.v2solo .brandtx{grid-area:3/2/4/4;align-self:center;margin:12px 0 0;padding-left:4px}
+#prof.v2solo .brandwm,#prof:has(#homeChk:not([hidden])) .brandwm{height:auto;line-height:1.2}
+#prof:has(#homeChk:not([hidden])) .brandtx{margin-top:8px;padding-left:4px}
+#secDay .qbtns{gap:6px}
+#qq:not([hidden]){grid-template-columns:minmax(0,1fr) 42px;column-gap:10px}
+.v2week{justify-self:end;align-items:center;width:42px}
+.v2foot{align-self:end;justify-content:flex-start;margin-top:12px;min-height:0}
+#start{width:100%;max-width:none}
+.tabbar{width:calc(min(100%,430px) - 32px)}
+#vFeed .feedtabs{padding-left:16px;padding-right:16px}
+.sech{padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+#secExprGarden .gexhd{padding-left:0}
+#secPlanted .gphd{padding-left:0;padding-right:0}
+#secPlanted .gpbadge{width:66px;min-width:66px;box-sizing:border-box;padding-left:0;padding-right:0}
+#vMy .myprof{align-items:center}
+#vMy .myprof .mpn{align-self:center;display:flex;align-items:center}
+#micOn{right:max(16px,calc(50% - 199px));width:44px;height:44px;border:1.4px solid var(--ink);background:var(--milk);box-shadow:none}
+@media (max-width:374px),(max-height:760px){
+#prof .v2lab,#prof .fpill,#prof .storywrap,#prof .v2mem{margin-top:4px}
+#prof.v2solo .storywrap,#prof.v2solo .fpill{margin-top:8px}
+#prof.v2solo .brandtx{margin-top:8px}
+#prof .hdrtools{gap:4px}
+#prof .hdrtools .wardrobe{padding:0 7px}
+}
+#prof .fpill .fpnum{height:24px;line-height:21px;padding:0 9px;display:inline-block;box-sizing:border-box}
+#prof{grid-template-rows:auto auto auto 1fr auto}
+/* 우표 속 토끼: 전신을 띄우지 않고 우표 아랫변에 상반신이 닿게 자른다 */
+#prof .storyring,.v2m .v2st{padding:0;border:5px solid #fff}
+#prof .storyav{width:100%;height:100%;border-radius:0}
+#prof .storyav .rv{width:236%;top:3%;left:50%}
+#prof .storyav .tky-breathe,#prof .storyav .eva-breathe{animation:none;transform:none}
+.v2m .v2st img{transform:scale(1.5);transform-origin:50% 11%}
+#vMy .myprof{display:flex;gap:14px}
+#vMy .myprof .mpn b{line-height:1}
+#vWords #wAccDex,#vWords #wAccWk{background:var(--milk);border:1.4px solid var(--ink);box-shadow:none}
+#prof{row-gap:8px}
+#prof .storyav .rv{inset:0;left:0;top:0;width:100%;height:100%;transform:scale(1.62);transform-origin:50% 9%}
+#prof .storyav .rv .rv-fig{bottom:0}
+#prof .storyav .rv .eva-pair .eva-breathe,#prof .storyav .rv .eva-pair.is-boop .eva-breathe{animation:none;transform:none}
+#prof:not(.v2solo):not(:has(#homeChk:not([hidden]))) .brandtx{margin-top:-3px}
+
+/* 홈 우표: 얼굴만이 아니라 전신이 바닥에 서 있다 */
+#prof .storyav,.v2m .v2st,.v2m:not(.done) .v2st{--g:#8CCB6A;background:linear-gradient(var(--st,#F4E04D) 0 80%,var(--ink) 80% calc(80% + 1.4px),var(--g) calc(80% + 1.4px))}
+.v2m.c0 .v2st{--st:var(--lime)}.v2m.c1 .v2st{--st:var(--mint)}.v2m.c2 .v2st{--st:#F4E04D}.v2m.c3 .v2st{--st:var(--pink2)}
+.v2m:not(.done) .v2st{--st:#DDDAD5;--g:#BDBAB4}
+#prof .storyring,.v2m .v2st{border-width:4px}
+#prof .storyav .rv{transform:none}
+#prof .storyav .rv .rv-fig{height:92%;bottom:4%;font-size:92cqh}
+.v2m .v2st img{background:none;width:100%;height:92%;margin-top:4%;object-fit:contain;object-position:50% 100%;transform:none}
+/* 스토리 카드 창 */
+#storyDlg .storyprev{background:var(--pinks);border:1.4px solid var(--ink);border-radius:16px;box-shadow:none}
+#storyDlg #storyImg{border:1.4px solid var(--ink);box-shadow:none}
+#storyDlg #storySave:has(+[hidden]),#storyDlg #storyShare[hidden]+#storySave{grid-column:1/-1}
+#storyDlg #storySave{flex:1;width:100%;background:var(--ink);color:#fff}
+
+.v2m[class] .v2st img{background:none}
+.v2m:not(.done) .v2st img{background:none}
+.rv img[src$="v2/full1.webp"]{object-fit:contain;object-position:50% 100%}
+#cheerDlg .ch-bunny{object-position:50% 100%}

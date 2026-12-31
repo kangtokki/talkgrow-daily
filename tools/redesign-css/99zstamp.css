@@ -1,0 +1,15 @@
+/* 스터디 우표: 배경색은 사람마다(--st), 토키는 조금 크게 */
+#prof .storyav,.v2m .v2st{background:linear-gradient(var(--st,#F4E04D) 0 80%,var(--ink) 80% calc(80% + 1.4px),var(--g) calc(80% + 1.4px))}
+#prof .storyav{--st:var(--tokibg,#F4E04D)}
+#vMy .myprof .pav{background:var(--tokibg,#F4E04D)}
+.v2m .v2st>img{transform:scale(1.12);transform-origin:50% 91%}
+#prof .storyav .rv .rv-fig{height:90%;bottom:5%;font-size:90cqh}
+#prof .storyav .rv:has(.tky-pair) .rv-fig{height:105%;bottom:-3.5%;font-size:105cqh}
+#prof .storyav .rv:not(:has(.tky-pair)){--rs:1}
+#vMy .myprof .card .pav.big,#vMy .myprof .pav.big,#vMy .card.myprof .pav.big{background:var(--tokibg,#F4E04D)}
+#vMy .myprof .pav.big .rv:not(:has(.tky-pair)) .rv-fig{height:94%;bottom:2%;font-size:94cqh}
+/* 불꽃: 0일이어도 흐리게 하지 않는다 */
+#chipStreak #chipFlame,#chipStreak #chipFlame .tgi{opacity:1;filter:none}
+
+#prof .hdrtools .hdrstreak #chipFlame,#prof .hdrtools .hdrstreak #chipFlame .tgi{width:21px;height:21px}
+#vMy .myprof .pav.big:not(.sqart):not(.tkybig) .rv{inset:0}

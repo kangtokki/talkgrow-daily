@@ -15,7 +15,7 @@
 <link rel="preload" as="image" href="assets/v2/toki1.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Black+Han+Sans&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* TalkyGrow 브랜드: 로고(이미지) + 스피치 콘테스트 포스터. 글씨는 Pretendard 하나.
@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r42">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r43">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r42"></script>
-<script src="question-keys.js?v=v282-r42"></script>
-<script src="items.js?v=v282-r42"></script>
-<script src="costumes.js?v=v282-r42"></script>
-<script src="cards.js?v=v282-r42"></script>
-<script src="coach-rules.js?v=v282-r42"></script>
-<script src="phrases.js?v=v282-r42"></script>
-<script src="dict.js?v=v282-r42"></script>
-<script src="banners.js?v=v282-r42"></script>
-<script src="social.js?v=v282-r42"></script>
-<script src="sfx.js?v=v282-r42"></script>
-<script src="config.js?v=v282-r42"></script>
-<script src="auth.js?v=v282-r42" defer></script>
-<script src="ai.js?v=v282-r42" defer></script>
-<script src="tts.js?v=v282-r42" defer></script>
-<script src="api.js?v=v282-r42" defer></script>
-<script src="sync.js?v=v282-r42" defer></script>
+<script src="questions.js?v=v282-r43"></script>
+<script src="question-keys.js?v=v282-r43"></script>
+<script src="items.js?v=v282-r43"></script>
+<script src="costumes.js?v=v282-r43"></script>
+<script src="cards.js?v=v282-r43"></script>
+<script src="coach-rules.js?v=v282-r43"></script>
+<script src="phrases.js?v=v282-r43"></script>
+<script src="dict.js?v=v282-r43"></script>
+<script src="banners.js?v=v282-r43"></script>
+<script src="social.js?v=v282-r43"></script>
+<script src="sfx.js?v=v282-r43"></script>
+<script src="config.js?v=v282-r43"></script>
+<script src="auth.js?v=v282-r43" defer></script>
+<script src="ai.js?v=v282-r43" defer></script>
+<script src="tts.js?v=v282-r43" defer></script>
+<script src="api.js?v=v282-r43" defer></script>
+<script src="sync.js?v=v282-r43" defer></script>
 <script>
 {
 // ================= data =================
@@ -6724,7 +6724,7 @@ function startMeter(){
    // v200: 음파 막대용 음량 샘플 (80ms마다)
    const nowA=performance.now();if(!recAmpT||nowA-recAmpT>=80){recAmp.push(Math.max(0,Math.min(1,lvlSm)));recAmpT=nowA}
    S.style.setProperty('--lvl',lvlSm.toFixed(2));
-   if(lvl>0.1){if(!window.__tgMute){heardVoice=true;silLoudT=performance.now()}quietAt=0}
+   if(lvl>0.1){if(!window.__tgMute){heardVoice=true;if(lvl>0.22)silLoudT=performance.now()}quietAt=0}
    else if(!quietAt)quietAt=performance.now();
    // v199: 예전 5초 하단 넛지는 화면 중앙 팝업(8.5초·15초 무음 감지)으로 대체
    // v143: 3초 넘게 조용하면 접힌 귀가 펴지며 쫑긋(.silent), 말소리가 들리면 귀가 움찔(.talking, --lvl)
@@ -11770,7 +11770,7 @@ $('#start').onclick=()=>startFlow(false);
 $('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
  const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent=`힌트 · ${catEn(cur.c)}: `+h.join('  ·  ')};
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')appendEndGate()};
-$('#cancel').onclick=cancel;
+$('#cancel').onclick=()=>{if(phase!=='rec'){cancel();return}tgConfirm({title:'녹음을 그만둘까?',msg:'지금까지 말한 건 저장되지 않아',ok:'그만두기',danger:true}).then(ok=>{if(ok)cancel()})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&&st.today.date!==todayKey())renderHome()});
 
 // ============================================================================
@@ -15475,7 +15475,7 @@ function silCheck(now){
  if(phase!=='rec'||silPause||!cur||cur.kind==='seereal'||cur.kind==='photo')return;
  const w=certWordCount(((finals||[]).join(' ')+' '+(interim||'')).trim());
  if(w>silWordN){silWordN=w;silLastWordT=now;if(silHintOn)hideSilHint();hideSilNudge()}
- const tx=silText().length;if(tx!==silSig||(!tx&&now-silLoudT<400)){silSig=tx;silLastWordT=now;silHold=false}
+ const tx=silText().length;if(tx!==silSig||now-silLoudT<400){silSig=tx;silLastWordT=now;silHold=false}
  const quiet=(now-silLastWordT)/1000;if(quiet>=SIL_STOP)silHold=true;
  {const p=$('#tPill');if(p)p.classList.toggle('hold',silHold)}
  if(quiet>=15){silPauseRecording();return}
@@ -21933,8 +21933,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r42">
-<script src="redesign.js?v=v282-r42"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r42">
+<link rel="stylesheet" href="toki-live.css?v=v282-r43">
+<script src="redesign.js?v=v282-r43"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r43">
 </body>
 </html>

@@ -1,0 +1,26 @@
+
+/* ===== 마이 ===== */
+#vMy .mysec{margin-top:28px}
+#vMy .myprof{border-radius:20px}
+#vMy .myprof .pav{background:#F4E04D;border:0;border-radius:0;box-shadow:0 0 0 5px #fff,0 0 0 6.3px var(--ink);overflow:hidden}
+#vMy .myprof .mpn b{font:900 27px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+#vMy .mystats{background:none;border:0;padding:0;border-radius:0}
+#vMy .mystats .stats{gap:0;background:var(--milk);border:1.4px solid var(--ink);border-radius:0;overflow:hidden;margin:0}
+#vMy .mystats .stats>div{background:none;border:0;border-radius:0;box-shadow:inset -1px -1px 0 var(--ink);padding:13px 4px;margin:0}
+#vMy .mystats .stats b{font:700 21px/1.3 var(--font);color:var(--ink)}
+#vMy .mystats .stats span{color:var(--ink);font-size:13px;font-weight:600}
+#vMy .mlinks{gap:8px;margin-top:10px}
+#vMy .mlinks .minibtn{height:46px;font-size:14.5px}
+#vMy .bkbn{background:var(--ink);color:#fff;border:0;border-radius:12px;box-shadow:none}
+#vMy .bkbn *{color:#fff}
+#vMy .bkbn em{color:var(--lime)}
+#vMy .rowx{color:var(--ink);border-color:rgba(17,24,39,.3)}
+#vMy .rowx .ri{background:var(--mint);border:1.3px solid var(--ink);color:var(--ink);box-shadow:none}
+#vMy .rowx .ri svg{color:var(--ink)}
+#vMy .rowx small,#vMy .card small,#vMy .card p{color:#33383F}
+#vMy .rowx .rxv{color:var(--ink);background:none;font-weight:800}
+#vMy .rcard{background:var(--mint);overflow:hidden}
+#vMy .rcard .rbun,#vMy .rcard .bunny{background:none;border:0;box-shadow:none}
+#vMy .rcard .scene{display:none}
+#vMy .mydeco{background:var(--ink);color:#fff;border:0;border-radius:13px;box-shadow:none}
+#vMy .cbt{color:var(--ink)}

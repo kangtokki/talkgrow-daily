@@ -1,0 +1,32 @@
+
+/* ===== 당근밭 ===== */
+#vWords .pagehead #wCount{background:none;border:0;padding:0;box-shadow:none;color:var(--ink)}
+#vWords .wgrow{margin-left:auto;height:42px;padding:0 13px;background:var(--milk);border:1.4px solid var(--ink);border-radius:12px;color:var(--ink);font-size:14px;font-weight:800;box-shadow:none}
+#wSearch{height:52px;border:1.4px solid var(--ink);border-radius:14px;background:var(--milk);box-shadow:none;font-weight:600}
+#gardenMission{background:var(--pink);border:1.4px solid var(--ink);border-radius:18px;box-shadow:none;padding:16px;margin:12px 0 0}
+#gardenMission .gmlb{background:none;padding:0;color:var(--ink);font-size:14px;font-weight:800;border:0}
+#gardenMission .gmsub{display:none}
+#gardenMission .gmex{display:block;margin-top:8px}
+#gardenMission .gmen{display:block;font:700 23px/1.3 var(--font);letter-spacing:-.02em;color:var(--ink)}
+#gardenMission .gmko{display:block;margin-top:2px;font-size:14px;font-weight:600;color:var(--ink)}
+#gardenMission .gmgo{width:176px;height:46px;min-height:46px;flex:none;padding:0 0 3px;display:grid;place-items:center;background:url(assets/v2/carrot-btn.svg) center/contain no-repeat;border:0;border-radius:20px;box-shadow:none;color:var(--ink);font:900 17px/1 var(--kh);letter-spacing:-.03em}
+#gardenMission .gmgo .gmar{display:none}
+#gardenMission .gmgo span{color:var(--ink);font:inherit}
+#gardenMission .gmopt{color:var(--ink);font-size:13.5px;font-weight:700}
+#secExprGarden{background:none;border:0;box-shadow:none;padding:0;margin:24px 0 0}
+#secExprGarden .gexhd{padding:0;margin-bottom:8px}
+#secExprGarden .gexhd>b,#secPlanted .gphd b{font:900 22px/1.2 var(--kh);color:var(--ink);letter-spacing:-.03em}
+.gexchip{background:var(--milk);border:1.3px solid var(--ink);border-radius:999px;box-shadow:none;color:var(--ink);font-weight:700;font-size:13px}
+.gexchip b{color:var(--ink)}
+.gexchip.ready.has{background:var(--lime);color:var(--ink)}
+#secPlanted,#vWords .card,#vWords details,#vWords .gfold{background:var(--milk);border:1.4px solid var(--ink);border-radius:18px;box-shadow:none}
+#secPlanted .gphd small{color:var(--ink);font-weight:600}
+#secPlanted .gprow{border-color:var(--ink);border-width:1.2px 0 0;border-style:dashed}
+#secPlanted .gprow:first-child{border-top:0}
+#secPlanted .gptx b{font:600 16px/1.3 var(--font);color:var(--ink)}
+#secPlanted .gptx span{color:#33383F;font-size:13.5px}
+.gpbadge{border:1.2px solid var(--ink);color:var(--ink);background:var(--lime);border-radius:999px;text-align:center;justify-content:center}
+.gpbadge.practiced{background:var(--mint)}
+.gpbadge.used{background:#FBD9C2}
+.gpact{background:var(--milk);border:1.4px solid var(--ink);border-radius:12px;color:var(--ink);box-shadow:none;font-weight:800}
+.gpact.harv{background:var(--car);color:var(--ink)}

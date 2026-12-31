@@ -154,10 +154,10 @@ one("function stopTick(){", "const SIL_STOP=5;let silHold=false,silSig=-1,silLou
 one("function tick(sec,done,isRec,el0=0){\n stopTick();", "function tick(sec,done,isRec,el0=0){\n stopTick();tickAt=0;silHold=!!isRec&&el0>0&&!!cur&&cur.kind!=='seereal'&&cur.kind!=='photo';if(silHold)silSig=silText().length;")
 one("  const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog", "  if(isRec){const nw=performance.now(),gap=tickAt?nw-tickAt:0;tickAt=nw;if(silHold)t0+=gap;else if(gap>1000)t0+=gap-16} // 멈춘 동안, 화면을 떠나 있던 동안은 세지 않는다\n  const el=Math.max(0,(performance.now()-t0)/1000),left=Math.max(0,sec-el),prog")
 one("function silCheck(now){", "const silText=()=>((finals||[]).join(' ')+' '+(interim||'')).trim();\nfunction silCheck(now){")
-one(" const quiet=(now-silLastWordT)/1000;\n", " const tx=silText().length;if(tx!==silSig||(!tx&&now-silLoudT<400)){silSig=tx;silLastWordT=now;silHold=false}\n const quiet=(now-silLastWordT)/1000;if(quiet>=SIL_STOP)silHold=true;\n {const p=$('#tPill');if(p)p.classList.toggle('hold',silHold)}\n")
+one(" const quiet=(now-silLastWordT)/1000;\n", " const tx=silText().length;if(tx!==silSig||now-silLoudT<400){silSig=tx;silLastWordT=now;silHold=false}\n const quiet=(now-silLastWordT)/1000;if(quiet>=SIL_STOP)silHold=true;\n {const p=$('#tPill');if(p)p.classList.toggle('hold',silHold)}\n")
 one(" if(quiet>=3){const n=$('#sNudge');if(n){const msg=quiet>=6?'말해 봐':'조금 더 말해 봐!';", " if(quiet>=3||silHold){const n=$('#sNudge');if(n){const msg=silHold?'시간 멈춤 · 말하면 다시 가':'조금 더 말해 봐!';")
 one(" if(quiet>=8.5&&!silHintOn){hideSilNudge();showSilHint()}\n", " // 8.5초 안내는 뺐다: 시간 멈춤 알약이 말할 때까지 그대로 보인다\n")
-one("if(lvl>0.1){if(!window.__tgMute)heardVoice=true;quietAt=0}", "if(lvl>0.1){if(!window.__tgMute){heardVoice=true;silLoudT=performance.now()}quietAt=0}")
+one("if(lvl>0.1){if(!window.__tgMute)heardVoice=true;quietAt=0}", "if(lvl>0.1){if(!window.__tgMute){heardVoice=true;if(lvl>0.22)silLoudT=performance.now()}quietAt=0}")
 one("function silResetClock(){silPause=false;", "function silResetClock(){silHold=false;silSig=-1;silLoudT=0;{const p=$('#tPill');if(p)p.classList.remove('hold')}silPause=false;")
 one("15초 동안 말이 멈췄어!<br>숨 고르고 다시 시작할까?", "말이 멈춰서<br>시간도 멈춰 뒀어")
 one('<button type="button" class="cmbtn" id="silAgain">다시 시작하기</button>\n   <button type="button" class="cmbtn pri" id="silResumeBtn">이어 말하기</button>', '<button type="button" class="cmbtn pri" id="silResumeBtn">이어서 말하기</button>\n   <button type="button" class="cmbtn ghost" id="silAgain">처음부터</button>')
@@ -193,6 +193,8 @@ one('<button class="cpbtn" id="copyCorr"', '<button class="earsay" id="sayCorr" 
 one('<button class="cpbtn" id="copyOrig"', '<button class="earsay" id="sayOrig" type="button" aria-label="원본 듣기"></button><button class="cpbtn" id="copyOrig"')
 one("$('#corrSay').onclick=cakePlayAll;", "function earSay(b,t){const was=b.classList.contains('on');document.querySelectorAll('.earsay').forEach(x=>x.classList.remove('on'));try{stopSay()}catch(e){}try{socStop()}catch(e){}if(was)return;t=t.replace(/\\s+/g,' ').trim();if(!t){toast('읽을 내용이 없어');return}b.classList.add('on');socSay(t,st.voice==='m'?'m':'f',()=>b.classList.remove('on'))}\n$('#sayCorr').onclick=e=>earSay(e.currentTarget,$('#corrText').innerText);$('#sayOrig').onclick=e=>earSay(e.currentTarget,$('#tx').value);\n$('#corrSay').onclick=cakePlayAll;")
 one("say.append(document.createTextNode('듣기'));", "say.setAttribute('aria-label','듣기');")
+# QA 2026-12-31 (Pickle): 소리로도 멈춤 해제, 녹음 중 X는 한 번 묻기
+one("$('#cancel').onclick=cancel;", "$('#cancel').onclick=()=>{if(phase!=='rec'){cancel();return}tgConfirm({title:'녹음을 그만둘까?',msg:'지금까지 말한 건 저장되지 않아',ok:'그만두기',danger:true}).then(ok=>{if(ok)cancel()})};")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
@@ -212,7 +214,7 @@ s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||own
 
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
 
-HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Black+Han+Sans&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
+HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
