@@ -75,7 +75,8 @@ s = re.sub(r'<link rel="preload" as="image" href="assets/v2/toki[234]\.webp">\n'
 s = s.replace('종이공예 흰 토끼 이미지', '토키 이미지').replace('종이공예 그림', '그림').replace('종이공예 토끼', '토키')
 # 새로 그리는 중인 코스튬은 샵 목록과 도감에서 빼고(가진 것은 남긴다) 안내 카드 하나로
 s = s.replace("COSTUMES().filter(c=>!c.group&&vis(c))", "COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c))").replace("COSTUMES().filter(c=>c.group==='sport'&&vis(c))", "COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c))")
-s = s.replace("if(!main.length&&!sport.length)sec.append(mk('div','card empty'", "if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n else if(!main.length&&!sport.length)sec.append(mk('div','card empty'")
+if 'cosSoon' not in s:
+    s = s.replace("if(!main.length&&!sport.length)sec.append(mk('div','card empty'", "if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));\n else if(!main.length&&!sport.length)sec.append(mk('div','card empty'")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
 
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')

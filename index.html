@@ -4001,11 +4001,6 @@ function costumeSection(lv,wallet){
  const grid=list=>{const g=mk('div','igrid cosg');list.sort((a,b)=>ord(a)-ord(b)).forEach(c=>g.append(setCard(c,wallet)));return g};
  const main=COSTUMES().filter(c=>!c.soon&&!c.group&&vis(c)),sport=COSTUMES().filter(c=>!c.soon&&c.group==='sport'&&vis(c));
  if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
- else if(window.TGV2&&window.TGV2.cosSoon&&COSTUMES().some(c=>c.soon))sec.append(window.TGV2.cosSoon(COSTUMES().filter(c=>c.soon&&ownsSet(c)).map(c=>c.name)));
  else if(!main.length&&!sport.length)sec.append(mk('div','card empty',ownedOnly?'아직 가진 코스튬이 없어':'지금 입을 수 있는 코스튬이 없어'));
  if(main.length)sec.append(grid(main));
  if(sport.length){sec.append(mk('h4','shoph2','스포츠'),grid(sport))}
