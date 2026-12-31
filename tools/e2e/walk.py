@@ -181,13 +181,13 @@ with sync_playwright() as p:
     g=page('?debug=1&lab=1&club=ABC234');g.evaluate(CL);g.locator('#clubRoom .cbx').first.click();g.wait_for_timeout(300)
     g.evaluate("location.hash='my'");g.wait_for_timeout(600);z0=g.locator('#secHist .hsearch').is_visible();g.evaluate("location.hash='words'");g.wait_for_timeout(600);ok('빈 화면에 필요 없는 칸 없음',not z0 and not g.locator('#secPlanted').is_visible() and g.locator('#gpSugs').is_visible());shot(g,'9-empty')
     g.evaluate("tgDebug.dbgQuickDone(false)");g.wait_for_timeout(1200);g.locator('#doneClose').click();g.wait_for_timeout(900);g.evaluate("location.hash='my'");g.wait_for_timeout(600);ok('기록이 생기면 찾기 칸도',g.locator('#secHist .hsearch').is_visible() and not g.err,g.err)
-    # 난이도 묻기 시험판(?lab=1): 한 번만 묻고, 답한 뒤 다시 열면 없다. 시험판이 아니면 안 보인다
+    # 난이도 묻기: 한 번만 묻고, 답한 뒤 다시 열면 없다
     TXT="I went to work and I had a long meeting with my team and after that I drank coffee and I think it was very good because I was tired today"
-    for q,want in(('?debug=1&lab=1&club=ABC234',1),('?debug=1',0)):
-        g=page(q);g.evaluate(CL);x=g.locator('#clubRoom .cbx').first;x.click() if want else 0;g.evaluate("tgDebug.dbgQuickDone(false)");g.wait_for_timeout(1200)
+    for q,want in(('?debug=1&lab=1&club=ABC234',1),('?debug=1',2)):
+        g=page(q);g.evaluate(CL);x=g.locator('#clubRoom .cbx').first;x.click() if want==1 else 0;g.evaluate("tgDebug.dbgQuickDone(false)");g.wait_for_timeout(1200)
         g.evaluate("t=>{const x=document.querySelector('#tx');x.value=t;x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}))}",TXT);g.wait_for_timeout(900)
         if g.locator('#doneAgainEdit').is_visible():g.locator('#doneAgainEdit').click();g.wait_for_timeout(500)
-        n=g.locator('#lvAsk button').count();ok('난이도 묻기 '+('시험판' if want else '평소엔 없음'),n==3*want,n)
+        n=g.locator('#lvAsk button').count();ok('난이도 묻기 '+q,n==3,n)
         if n:g.locator('#lvAsk button').last.click();g.wait_for_timeout(200);ok('답하면 한 줄만','쉬운' in g.inner_text('#lvAsk') and g.evaluate("JSON.parse(localStorage.getItem('tgdaily-debug')).ui.lvAsk")==1);shot(g,'9-level');g.locator('#doneClose').click();g.wait_for_timeout(500);g.locator('#tdFb,#todayDone button').first.click();g.wait_for_timeout(900);ok('다시 열면 안 물음',g.locator('#lvAsk').count()==0 and not g.err,(g.locator('#lvAsk').count(),g.err))
     # 하나씩 열리기 시험판(?lab=1): 말하기 → 당근밭 → 피드 → 시리얼로그 → 토끼굴. 빈 밭에서 바로 심기(R-020)
     g=page('?debug=1&lab=1&squad=5');g.evaluate(CL);lk=lambda:sorted(g.evaluate("[...document.body.classList].filter(c=>c.startsWith('lk-')).map(c=>c.slice(3))"));ok('처음에는 넷 다 잠김',lk()==['feed','guild','sr','words'],lk());g.evaluate("location.hash='words'");g.wait_for_timeout(700);ok('주소로 잠긴 탭에 와도 홈으로',g.locator('#vToday').is_visible() and not g.locator('#vWords').is_visible() and '1분 말하면 열려' in g.inner_text('body'));g.evaluate("location.hash='home'");g.wait_for_timeout(300);h0=g.evaluate("location.hash");g.locator('.tabbar a[data-go=words]').click();g.wait_for_timeout(300);ok('잠긴 탭은 여는 법만 알려 줌',g.evaluate("location.hash")==h0 and g.locator('#vToday').is_visible() and '1분 말하면 열려' in g.inner_text('body'));shot(g,'9-lab0')
