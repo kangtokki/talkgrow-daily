@@ -15827,6 +15827,9 @@ function cheerBuildDaily(scr){
  const day=cheerDayAgg(tk),yd=cheerDayAgg(kOf(dnum(tk)-1));
  const cmt=cheerPickComment(Math.max(1,k.cur));
  const e=econ(),todayCarrot=(e.rec&&e.rec[tk]&&e.rec[tk].base)||0;
+ // v280 (Q-127): 이 저장으로 전원 퀘스트가 달성되는데 아직 보너스(+2)를 안 받았으면, 오늘 당근에 그 +2까지 합쳐 보여 준다 — 카드를 닫은 직후 홈 머리 당근 증가분과 숫자가 맞는다
+ const questCarrot=(questState().meWin&&!((st.social&&st.social.quest&&st.social.quest[tk])||false))?QUEST_BONUS:0;
+ const todayTotal=todayCarrot+questCarrot;
  const mon=weekKey(tk),wkDays=[...Array(7)].map((_,i)=>kOf(dnum(mon)+i));
  const dset=doneDays(),doneN=wkDays.filter(d=>d<=tk&&dset.has(d)).length,pct=Math.round(doneN/7*100);
  scr.append(cheerTop(cheerDateTop(tk)));
@@ -15839,12 +15842,15 @@ function cheerBuildDaily(scr){
  const sub=cheerSetI(mk('p','ch-sub ch-in',subTxt),3);
  head.append(kick,h,sub);
  // v258 (Q-091): 오늘 당근 +1이면 당근 1개 토키, +2면 양손에 당근 2개를 안은 토키
- const hero=(todayCarrot>=2)?cheerHero('assets/garden/corner-talky-carrot2.webp','당근 두 개를 안고 웃는 토키',502,974,{}):cheerHero('assets/garden/corner-talky-carrot.webp','당근을 안고 웃는 토키',252,484,{});
+ const hero=(todayTotal>=2)?cheerHero('assets/garden/corner-talky-carrot2.webp','당근 두 개를 안고 웃는 토키',502,974,{}):cheerHero('assets/garden/corner-talky-carrot.webp','당근을 안고 웃는 토키',252,484,{});
  const stats=mk('div','ch-stats ch-in');cheerSetI(stats,5);
  const s1=mk('div','st'),b1=mk('b','ch-tn','0');b1.dataset.count=String(day.words);s1.append(b1,mk('span','lb','오늘 말한 단어'));
  const s2=mk('div','st');s2.append(mk('b','ch-tn',fmt(day.secs)),mk('span','lb','말하기 시간'));
- const s3=mk('div','st pt'),b3=mk('b','ch-tn');b3.append(document.createTextNode('🥕 '));const c3=mk('span',null,'0');c3.dataset.count=String(todayCarrot);b3.append(c3);s3.append(b3,mk('span','lb','오늘 당근'));
+ const s3=mk('div','st pt'),b3=mk('b','ch-tn');b3.append(document.createTextNode('🥕 '));const c3=mk('span',null,'0');c3.dataset.count=String(todayTotal);b3.append(c3);s3.append(b3,mk('span','lb','오늘 당근'));
  stats.append(s1,s2,s3);
+ // v280 (Q-127): 퀘스트 보너스가 함께 들어오면 통계 칸 아래 한 줄로 나눠 보여 준다 — 숫자 합(말하기 + 퀘스트) = 홈 머리 당근 증가분
+ let qline=null;
+ if(questCarrot){qline=cheerSetI(mk('div','ch-quest ch-in'),5);qline.id='cheerQuest';qline.append(document.createTextNode(`말하기 🥕 ${todayCarrot} + `),mk('b',null,`전원 퀘스트 🥕 ${questCarrot}`))}
  const week=mk('div','ch-week ch-in');cheerSetI(week,6);
  const wh=mk('div','wk-h');const ws=mk('span');ws.append(mk('strong','ch-tn',String(doneN)),document.createTextNode('/7일'));wh.append(mk('b',null,'이번 주 말한 날'),ws);
  const track=mk('div','ch-track2');const fill=mk('span','ch-fill');fill.style.setProperty('--w',pct+'%');track.append(fill);
@@ -15859,8 +15865,8 @@ function cheerBuildDaily(scr){
  const pri=mkH('button','ch-btn-primary','교정본 보기'+CHEER_ARROW_SVG);pri.type='button';pri.id='cheerPrimary';pri.onclick=()=>cheerClose('correct');
  const gh=mk('button','ch-btn-ghost','다시 말하기');gh.type='button';gh.id='cheerGhost';gh.onclick=()=>cheerClose('again');
  cta.append(pri,gh);
- scr.append(head,hero,stats,week,cta);
- scr._cheer={type:'daily',comment:cmt.id};
+ scr.append(head,hero,stats,...(qline?[qline]:[]),week,cta);
+ scr._cheer={type:'daily',comment:cmt.id,quest:questCarrot};
 }
 
 /* ---------- 2) A-1 연속 달성 ---------- */
@@ -21737,6 +21743,8 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
 #cheerDlg .ch-stats b{display:block;white-space:nowrap;font-size:27px;font-weight:900;letter-spacing:-.035em;line-height:1.05;color:var(--ch-title)}
 #cheerDlg .ch-stats .st.pt b{color:var(--ch-point)}
 #cheerDlg .ch-stats .lb{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ch-muted);letter-spacing:-.01em}
+#cheerDlg .ch-quest{margin-top:6px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;color:var(--ch-muted);white-space:nowrap}
+#cheerDlg .ch-quest b{font-weight:800;color:var(--ch-point-text)}
 
 #cheerDlg .ch-week{background:var(--ch-card);border:1px solid var(--ch-line);border-radius:24px;box-shadow:0 1px 2px rgba(16,36,94,.04),0 12px 30px -22px rgba(16,36,94,.30)}
 #cheerDlg .ch-week .wk-h{display:flex;align-items:baseline;justify-content:space-between}
@@ -21867,6 +21875,7 @@ dialog#cheerDlg::backdrop{background:rgba(15,42,138,.46)}
  #cheerDlg .ch-daily .ch-hero img.ch-bunny{height:232px}
  #cheerDlg .ch-daily .ch-ground{width:144px;height:16px}
  #cheerDlg .ch-daily .ch-stats{margin-top:4px}
+ #cheerDlg .ch-daily .ch-quest{margin-top:4px;font-size:11px}
  #cheerDlg .ch-daily .ch-week{margin-top:6px;padding:9px 16px 8px}
  #cheerDlg .ch-daily .ch-days{margin-top:7px}
  #cheerDlg .ch-days .dy{gap:4px;line-height:1.1}
