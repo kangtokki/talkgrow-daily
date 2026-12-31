@@ -6427,6 +6427,8 @@ async function getMic(){clearTimeout(micT);
  mic.getAudioTracks().forEach(t=>t.addEventListener('ended',showMic));showMic();return mic}
 function releaseMic(){clearTimeout(micT);if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}showMic()}
 addEventListener('pagehide',releaseMic);
+// v277 (Q-125): 녹음 중·`내 말 확인`(저장 전 cur._pending)에서 새로고침·탭 닫기를 누르면 브라우저 확인 창 — 아직 기기에 저장 안 된 녹음·고친 받아쓰기를 잃지 않게 (iOS Safari는 무시할 수 있음)
+addEventListener('beforeunload',e=>{if(phase==='rec'||phase==='pause'||phase==='saving'||(cur&&cur._pending)){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{clearTimeout(micT);if(document.hidden&&phase==='idle')micT=setTimeout(releaseMic,60*1000)});
 $('#micOn').onclick=()=>{if(phase!=='idle')return;releaseMic();toast('마이크를 껐어. 다음 녹음 때 다시 켤게')};
 // 첫 녹음 전 브라우저별 안내 (한 번만, st.micGuideSeen). 이미 허용된 브라우저면 띄우지 않는다

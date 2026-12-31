@@ -1915,3 +1915,9 @@ v73: 은진님이 말하기 중심 소셜 앱으로 차별화해 달라며(친�
 - 빈칸 오답 안내 문구 `정답은 ‘…’야` → `정답: ‘…’ · 한 번 더 보고 가자` (받침과 상관없이 맞는 표기 — `I'm sitting`에 `야`가 붙던 것).
 - `sw.js` `VERSION` = `tgdaily-v276`.
 - **검증 (로컬 Playwright Chromium 390×844 · 360×740 DSF3, iPhone UA, Asia/Seoul, `?debug=1`, `scratch/v276/verify_q124.py`)**: `contrSame` 단위 15쌍 모두 기대 일치(`I am sitting`↔`I'm sitting`·`so we are walking slowly`↔`so we're walking slowly`·`can not`↔`can't` true / `my team finish`↔`my team finished`·`is listen to music`↔`is listening to music` false). `tgDebug.v221Seed()` → `tgDebug.v269FixPreview()` 2개(`my team finished`·`is listening to music` — `I'm sitting` 빠짐) · 당근밭 `소리 내 연습하기 · 7개`(표현 5 + 빈칸 2, 390·360) → 스튜디오 7장 `02/07` `my team finish`/`my team finished` 오답 → `정답: ‘my team finished’ · 한 번 더 보고 가자`, `04/07` `is listen to music`/`is listening to music` 정답 → `정답이야! 이 문장 그대로 소리 내어 말해 봐`, 요약 `6/7`. 12/29 지난 기록 `고친 곳 1곳 · 내 말 → 코치` `I am sitting → I'm sitting` 비교 카드는 그대로 · 가로 넘침 0 · 콘솔·페이지·HTTP 오류 0. `tests/smoke.html` 콘솔 오류 0개 · `tests/nocert-test.html` PASS 18/18 · 19단계 워크 35스테이지 390·360 넘침 0·오류 0(하네스 `/tests/` 404만) · 스크린샷 `scratch/v276/shots/`.
+
+## v277 (2026-12-31 14:40 KST · QA 루프 · Q-125 일부)
+
+- **Q-125 저장 전 녹음 잃음 방지(1차)**: 녹음 중(`phase` rec·pause·saving)이거나 `내 말 확인`에서 아직 확정 전(`cur._pending`)이면 `beforeunload`에서 브라우저 확인 창을 띄운다 — 새로고침·탭 닫기로 1~2분 녹음·고친 받아쓰기가 말없이 사라지던 것. iOS Safari는 이 창을 무시할 수 있어, 임시 저장·복원은 UI 담당 후속(qa-inbox Q-125).
+- `sw.js` `VERSION` = `tgdaily-v277`.
+- **검증 (로컬 Playwright Chromium 390×844, `?debug=1`)**: 녹음 65초 → `내 말 확인` → 새로고침 시 `beforeunload` 대화 상자 1회 · 확정 뒤·홈(idle)에서는 대화 상자 0회. 19단계 워크 390·360 넘침 0·오류 0.
