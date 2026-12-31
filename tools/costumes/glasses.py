@@ -3,11 +3,11 @@ from draw import *
 from playwright.sync_api import sync_playwright
 import base64
 M='#FFFDF6'
-HC={'회색':('#B9BDC4','#989DA6'),'블랙':('#434754','#30333E'),'분홍':('#F9C6CF','#EBA5B1'),'파랑':('#A9CBEA','#83ACD3'),'화이트':(M,'#DDD8CA')}
+HC={'회색':('#B9BDC4','#989DA6'),'네이비':('#3F5480','#2D3E63'),'초록':('#5B8F6B','#437253'),'버건디':('#A3475A','#823546')}
 DC=('#5B86BE','#44699B')
 def ofit(c):
     g,gs=HC[c];s=outfit(hd).replace(G,g).replace(GS,gs)
-    if c=='블랙':s=s.replace('stroke-opacity=".12"','stroke-opacity=".3"')
+    if c=='네이비':s=s.replace('stroke-opacity=".12"','stroke-opacity=".3"')
     return s
 def glasses():
     lens='<path d="M94,372 Q104,352 124,346M90,392q0,-6 1,-9" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>'
@@ -28,8 +28,8 @@ def fig(*l):
 F='/home/claude/npm/node_modules/@fontsource/lexend/files/lexend-latin-800-normal.woff2'
 if __name__=='__main__':
     dots=lambda on:'<div class="d">'+''.join(f'<i class="{"on" if c==on else ""}" style="background:{HC[c][0]}"></i>' for c in HC)+'</div>'
-    h=f'<section class="a">{dots("회색")}<div class="big">{fig(ofit("회색"),glasses(),bk)}</div></section><section class="b"><h2>공부하는 토키</h2><p>안경 + 후드집업·청바지 + 영어책</p><div class="r">'+''.join(f'<div class="s">{fig(x)}<b>{n}</b></div>' for n,x in(('동그란 안경',glasses()),('후드집업 + 청바지',ofit('회색')),('영어책',bk)))+'</div><h3>후드 색 5가지</h3><div class="r c">'+''.join(f'<div class="s">{fig(ofit(c),glasses(),bk)}<b>{c}</b></div>' for c in HC)+'</div></section>'
-    css='@font-face{font-family:Lexend;font-weight:800;src:url(file://'+F+')}*{box-sizing:border-box;margin:0}body{width:1400px;padding:30px;background:#FFFDF6;color:#111827;font-family:"Noto Sans CJK KR";display:grid;grid-template-columns:560px 1fr;gap:28px;align-items:center}.a{border:3px solid #111827;border-radius:36px;overflow:hidden;background:linear-gradient(#F4E04D 0 86%,#111827 86% calc(86% + 3px),#8CCB6A calc(86% + 3px));padding-top:24px}.big svg{width:100%;height:640px;display:block}.d{display:flex;gap:18px;justify-content:center}.d i{width:42px;height:42px;border-radius:50%;border:3px solid #111827}.d .on{box-shadow:0 0 0 4px #FFFDF6,0 0 0 8px #111827}h2{font-size:40px;font-weight:900}p{font-size:21px;margin:4px 0 18px}h3{font-size:24px;margin:22px 0 10px}.r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.r.c{grid-template-columns:repeat(5,1fr);gap:8px}.s{background:#fff;border:2px solid #111827;border-radius:20px;padding:10px 4px 12px;text-align:center;font-size:18px}.s svg{width:100%;height:236px;display:block}.c .s{font-size:16px}.c .s svg{height:176px}'
+    h=f'<section class="a">{dots("회색")}<div class="big">{fig(ofit("회색"),glasses(),bk)}</div></section><section class="b"><h2>공부하는 토키</h2><p>안경 + 후드집업·청바지 + 영어책</p><div class="r">'+''.join(f'<div class="s">{fig(x)}<b>{n}</b></div>' for n,x in(('동그란 안경',glasses()),('후드집업 + 청바지',ofit('회색')),('영어책',bk)))+'</div><h3>후드 색 4가지</h3><div class="r c">'+''.join(f'<div class="s">{fig(ofit(c),glasses(),bk)}<b>{c}</b></div>' for c in HC)+'</div></section>'
+    css='@font-face{font-family:Lexend;font-weight:800;src:url(file://'+F+')}*{box-sizing:border-box;margin:0}body{width:1400px;padding:30px;background:#FFFDF6;color:#111827;font-family:"Noto Sans CJK KR";display:grid;grid-template-columns:560px 1fr;gap:28px;align-items:center}.a{border:3px solid #111827;border-radius:36px;overflow:hidden;background:linear-gradient(#F4E04D 0 86%,#111827 86% calc(86% + 3px),#8CCB6A calc(86% + 3px));padding-top:24px}.big svg{width:100%;height:640px;display:block}.d{display:flex;gap:18px;justify-content:center}.d i{width:42px;height:42px;border-radius:50%;border:3px solid #111827}.d .on{box-shadow:0 0 0 4px #FFFDF6,0 0 0 8px #111827}h2{font-size:40px;font-weight:900}p{font-size:21px;margin:4px 0 18px}h3{font-size:24px;margin:22px 0 10px}.r{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.r.c{grid-template-columns:repeat(4,1fr);gap:8px}.s{background:#fff;border:2px solid #111827;border-radius:20px;padding:10px 4px 12px;text-align:center;font-size:18px}.s svg{width:100%;height:236px;display:block}.c .s{font-size:16px}.c .s svg{height:176px}'
     open('g.html','w').write(f'<meta charset=utf-8><style>{css}</style>{h}')
     with sync_playwright() as p:
         b=p.chromium.launch();g=b.new_page(viewport={'width':1400,'height':300},device_scale_factor=1.4);g.goto('file:///home/claude/cos/g.html');g.wait_for_timeout(500);g.screenshot(path='study-toki.png',full_page=True);b.close()
