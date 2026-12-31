@@ -164,7 +164,7 @@
   f.append(a,el('i',null,'→'),z);f.setAttribute('role','img');f.setAttribute('aria-label',sh?'불꽃 '+cur+'일, 방패로 지킴':'불꽃 '+cur+'일이 0이 됨');
   if(cur>0)w.append(f);
   var p=el('p','sqp2');p.append(el('span',null,'챌린지는 일주일에 2번 쉴 수 있어.'),el('span',null,'대신 쉬는 날은 불꽃 유지가 안 돼.'));w.append(p,
-   rows([['불꽃',sh?'방패 1개를 써서 지켜':cur>0?cur+'에서 0으로 꺼져':'0으로 꺼져'],['다 말하면 받는 🥕'+S.bonus,'쉬면 너만 못 받아'],['이번 주 남은 쉬기',String(t.left)]]));
+   rows([[sh||cur>0?'오늘 쉬면':'불꽃',sh?'방패 1개를 써서 지켜':cur>0?'불꽃이 사라져':'아직 없어'],['다 말하면 받는 🥕'+S.bonus,'말한 친구만 받아'],['이번 주 남은 쉬기',String(t.left)]]));
   var d=sheet('오늘은 쉴까?',w,[['말할래'],['오늘 쉬기',function(){if(S.setRest(true)){S.after();mem();S.toast('오늘은 쉬어. 내일 다시 만나')}}]]);d.classList.add('sqdlg');
  }
  function resBtn(ph,on){
