@@ -1016,6 +1016,8 @@ dialog p,dialog h3,dialog .vdh b,.toast,.v2sheet p{text-wrap:balance!important;w
 .rv.noears .rv-in>img:not(.rv-part){clip-path:polygon(-4.59% 102.34%,-4.59% 34.19%,13.76% 34.19%,23.85% 30.68%,38.99% 28.10%,58.26% 28.10%,73.39% 30.68%,83.49% 34.19%,104.59% 34.19%,104.59% 102.34%)!important}
 .rv.noears .tky-base{clip-path:polygon(27.34% 93.65%,27.34% 36.82%,35.16% 36.82%,39.45% 33.89%,45.90% 31.74%,54.10% 31.74%,60.55% 33.89%,64.84% 36.82%,73.83% 36.82%,73.83% 93.65%)!important}
 #vShop .v2cd{gap:4px!important}
+/* 당근밭 울타리 위로 눈까지 내밀고 두 손을 얹은 토키 */
+#gexCorner{width:68px!important;height:68px!important;top:-63px!important;right:16px!important;overflow:visible!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 68'%3E%3Cg fill='%23FBF8EC' stroke='%23111827' stroke-width='2'%3E%3Cpath d='M3 66V60a7 6 0 0 1 14 0v6ZM51 66V60a7 6 0 0 1 14 0v6Z'/%3E%3C/g%3E%3Cpath d='M8 60v4M12 60v4M56 60v4M60 60v4' stroke='%23111827' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/68px 68px no-repeat,url(assets/v2/full1.webp) 50% 0/62px auto no-repeat!important;background-size:68px 68px,62px auto!important;clip-path:inset(-4px 0 3px 0)!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

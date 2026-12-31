@@ -1,0 +1,18 @@
+from playwright.sync_api import sync_playwright
+import base64
+A='/home/claude/talkgrow-daily/assets/calendar/carrot-vivid.png'
+car='data:image/png;base64,'+base64.b64encode(open(A,'rb').read()).decode();I='#111827'
+s=f'stroke="{I}" stroke-linecap="round" stroke-linejoin="round"'
+hole=f'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="29" rx="18" ry="9.500" fill="#A8724A" {s} stroke-width="2.800"/><ellipse cx="24" cy="30.500" rx="11.500" ry="5.200" fill="#4A2A17" {s} stroke-width="2.200"/><path d="M8 20.500q3-4 6.500-1.500M33 18.500q4-2.500 7 1.500" fill="none" {s} stroke-width="2.600"/></svg>'
+zz=f'<svg viewBox="0 0 48 48"><path d="M6 21q7 8 14 0M28 21q7 8 14 0" fill="none" {s} stroke-width="3.400"/><path d="M20 33q4 3.500 8 0" fill="none" {s} stroke-width="3"/></svg>'
+bite=f'<svg viewBox="0 0 48 48"><g transform="rotate(38 24 24)"><path d="M21 13Q12 5 17 2q5 2 6.500 9Q24 1 29 2q3 5-3 11Z" fill="#7DB85A" {s} stroke-width="2.200"/><path d="M15 15Q24 9 33 15Q34 19 32.500 24q-3 4.500-5.500 1.500-3 4.500-6-.5-3 3-5.500-1.500Q14 19 15 15Z" fill="#FF7A2F" {s} stroke-width="2.600"/><path d="M18.500 33.500l.1.100M25 38l.1.100M28.500 32l.1.100" {s} stroke-width="3.400"/></g></svg>'
+O=[('1','빈 구멍','당근이 안 꽂힌 밭 구멍',hole),('2','자는 토키','그날은 토키가 잤어',zz),('3','토키가 먹은 당근','토키가 먹어 버렸어',bite)]
+days=[(14,'n'),(15,'n'),(16,'c'),(17,'c'),(18,'m'),(19,'c'),(20,'c'),(21,'c'),(22,'m'),(23,'c'),(24,'c'),(25,'m'),(26,'m'),(27,'c'),(28,'m'),(29,'m'),(30,'m'),(31,'t'),(0,'e'),(0,'e'),(0,'e')]
+def cal(ic):
+    return '<div class="cal">'+''.join(f'<b>{d}</b>' for d in '월화수목금토일')+''.join(f'<span class="{k}">'+({'c':f'<img src="{car}">','m':ic}.get(k,str(n) if n else ''))+'</span>' for n,k in days)+'</div>'
+def wk(ic):
+    return '<div class="wk">'+''.join(f'<i class="{c}">{x}</i>' for c,x in(('c',f'<img src="{car}">'),('m',ic),('m',ic),('t','목'),('f','금'),('f','토'),('f','일')))+'</div>'
+h=''.join(f'<section><h2><i>{k}</i>{n}</h2><p>{d}</p><div class="r">{wk(ic)}{cal(ic)}</div></section>' for k,n,d,ic in O)
+css=f'*{{box-sizing:border-box;margin:0}}body{{width:1440px;padding:28px;background:#FFFDF6;color:{I};font-family:"Noto Sans CJK KR";display:grid;grid-template-columns:repeat(3,1fr);gap:22px}}h2{{font-size:28px;font-weight:900;display:flex;gap:11px;align-items:center}}h2 i{{font-style:normal;background:{I};color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px}}p{{font-size:18.500px;margin:5px 0 14px}}.r{{display:flex;gap:12px}}.wk{{background:#F7CBD0;border-radius:20px;padding:14px 12px;display:grid;gap:8px;align-content:center}}.wk i{{font-style:normal;width:46px;height:46px;border-radius:50%;border:2px solid {I};display:grid;place-items:center;font-weight:800;font-size:17px;background:{I};color:#fff}}.wk .c{{background:{I}}}.wk .m{{background:#FFFDF6}}.wk .t{{background:#C4F075;color:{I}}}.wk svg{{width:36px;height:36px}}.wk img{{width:36px;height:36px;object-fit:contain}}.cal{{flex:1;background:{I};border:3px solid {I};border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(7,1fr);gap:1.500px;grid-template-rows:36px;grid-auto-rows:1fr}}.cal b{{color:#fff;font-size:14px;display:grid;place-items:center}}.cal span{{background:#FFFDF6;display:grid;place-items:center;font-size:16px;font-weight:700;color:#4B5563}}.cal .e{{background:#E1EAE2}}.cal .t{{background:#C4F075;color:{I}}}.cal svg{{width:36px;height:36px}}.cal img{{width:33px;height:33px;object-fit:contain}}'
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':1440,'height':300},device_scale_factor=1.35);g.set_content(f'<meta charset=utf-8><style>{css}</style>{h}');g.wait_for_timeout(400);g.screenshot(path='missed-day.png',full_page=True);b.close()
