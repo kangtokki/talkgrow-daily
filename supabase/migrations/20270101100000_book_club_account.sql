@@ -2,7 +2,7 @@
 -- ※ 이미 있는 함수 셋을 바꾼다. 은진님 확인을 받은 뒤 적용한다 (docs/redesign-v2/RELAY.md '은진님 확인 대기').
 --  1) tg_user_objects: 계정을 지울 때 club-audio 녹음도 지운다
 --  2) tg_orphan_objects: 다시 녹음해서 쓰지 않는 club-audio 파일을 하루 뒤 치운다
---  3) my_export: 내 자료에 원서읽기 글을 넣는다
+--  3) tg_export_base(my_export가 부르는 것): 내 자료에 원서읽기 글을 넣는다
 create or replace function public.tg_user_objects(p_user uuid)
 returns table (bucket_id text, name text)
 language sql stable security definer set search_path = public, storage as $$
@@ -27,7 +27,7 @@ language sql stable security definer set search_path = public, storage as $$
    order by o.created_at limit greatest(1, least(p_limit, 1000))
 $$;
 
-create or replace function public.my_export() returns jsonb
+create or replace function public.tg_export_base() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'exportedAt', now(), 'userId', auth.uid(),
