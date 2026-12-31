@@ -19,3 +19,4 @@ ios/App/Pods/
 ios/App/App/public/
 android/app/src/main/assets/public/
 test-shots/
+__pycache__/

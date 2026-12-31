@@ -9,6 +9,7 @@
 import re, colorsys, pathlib
 P = pathlib.Path(__file__).resolve().parent.parent / 'index.html'
 s = P.read_text()
+s = re.sub(r'(\.(?:js|css))\?v=[\w-]+"', r'\1"', s)
 KEEP = {'#A5D8FF', '#BFE6FF', '#BFDBFE', '#8FB6F0', '#6A9BE8', '#D9ECFB', '#DCEAF6', '#DDEBF6', '#E7F5FF', '#EAF3FA',
         '#1D5A86', '#2C6187', '#113A5C', '#3F78DA', '#C4B2FF', '#3B2F7A', '#F0ECFF', '#F3EFFF', '#7A5AF8', '#4C33C7', '#9EA4E2'}
 
@@ -119,5 +120,8 @@ if(window.TGV2_INIT)window.TGV2_INIT();
         i = s.rindex('<link rel="stylesheet" href="redesign.css">')
         s = s[:i] + '<script src="redesign.js"></script>\n' + s[i:]
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
+# 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
+V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
+s = re.sub(r'((?:src|href)="[\w./-]+\.(?:js|css))"', rf'\1?v={V}"', s)
 P.write_text(s)
 print('blue left:', len(re.findall('#1E54FF|#1644EB|#1440D8', s, re.I)))
