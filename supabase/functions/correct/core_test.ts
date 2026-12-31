@@ -51,7 +51,7 @@ Deno.test('로그인 없음 401, 입력 검사 400', async () => {
   const { deps, log } = fake();
   assertEquals((await handle(req(B, { authorization: '' }), deps)).status, 401);
   assertEquals((await handle(req(B, { authorization: 'Bearer bad' }), deps)).status, 401);
-  assertEquals((await handle(req({ ...B, text: 'a'.repeat(2501) }), deps)).status, 400);
+  assertEquals((await handle(req({ ...B, text: 'a'.repeat(5001) }), deps)).status, 400);
   assertEquals((await handle(req({ ...B, text: '  ' }), deps)).status, 400);
   assertEquals(log, []); // 횟수도 AI도 안 건드림
 });

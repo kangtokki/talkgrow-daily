@@ -53,16 +53,16 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
     R.tiny2=await D.testFinish(['Hello','there'],true,'tiny2',10);
     R.retry=await D.testRetry();
     D.clearToday(); w.eval('renderHome()');
-    // 10) v240 Q-009: 10단어·125초(2분 초과) → [＋1분 더 말하기][그만두기] · 클릭하면 같은 녹음 이어서 +1분
-    R.q9=await D.testFinish([W(10)],true,'q9a',125);
+    // 10) v240 Q-009: 10단어·305초(5분 초과) → [＋1분 더 말하기][그만하기] · 클릭하면 같은 녹음 이어서 +1분
+    R.q9=await D.testFinish([W(10)],true,'q9a',305);
     R.q9s=D.v199WordCutState();
     R.q9Retry=await D.testRetry(); await wait(120);
     R.q9State=w.eval('tgDebug.v199WordCutState()');
     D.clearToday(); w.eval('renderHome()'); await wait(60);
     // 11) 연장까지 소진해 3분을 넘기면 [다시 말하기] → 클릭하면 새로 녹음(restartCalls 1)
-    R.q9b=await D.testFinish([W(10)],true,'q9b',125);
+    R.q9b=await D.testFinish([W(10)],true,'q9b',305);
     w.eval("document.getElementById('wordCutRetry').click()"); await wait(150); // +1분 연장 소진
-    w.eval('tgDebug.v240Exhaust(186)'); await wait(120);
+    w.eval('tgDebug.v240Exhaust(366)'); await wait(120);
     R.q9c=D.v199WordCutState();
     R.q9Again=await D.testRetry();
     D.clearToday(); w.eval('renderHome()');
@@ -72,22 +72,22 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all;max-width:640px}
   const E=R.empty,S=R.short,T=R.tiny,W24=R.wc24,M1=R.mix1,W20=R.w20,MP=R.mixPass,P25=R.pass25;
   chk('빈 받아쓰기 10초 → noCert=true · certWords 0 · minW 25',E.noCert===true&&E.certWords===0&&E.minW===25);
   chk('빈 받아쓰기 10초 → 저장 안 함(당근 0·인증/연속/달력 미반영)',E.xpDelta===0&&E.todayPartDelta===0&&E.doneToday===false&&E.streakNow===E.base.streak&&E.calTodayDone===false);
-  chk('빈 받아쓰기 10초 → 2조건 모달(50초 남음) + [계속 말하기][그만두기]',E.wordCutOpen&&/^50초, 25단어 남았어/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('빈 받아쓰기 10초 → 2조건 모달(50초 남음) + [계속 말하기][그만하기]',E.wordCutOpen&&/^아직 1분이 안 됐어.*50초만 더/.test(E.wordCutText)&&E.wordCutBtn.join(',')==='계속 말하기,그만하기');
   chk('빈 받아쓰기 10초 → 시간 0:10 / 1:00 (미충족) · 단어 0 / 25단어 (미충족)',E.certT==='0:10 / 1:00'&&E.certW==='0 / 25단어'&&E.certOkT===false&&E.certOkW===false&&E.fillW===3);
   chk('8단어 10초 → noCert=true · 저장 안 함 · 당근 0',S.noCert===true&&S.certWords===8&&S.xpDelta===0&&S.doneToday===false&&S.todayPartDelta===0);
   chk('8단어 10초 → 단어 8 / 25단어 · 막대 0% · 시간 미충족',S.wordCutOpen&&S.certW==='8 / 25단어'&&S.certT==='0:10 / 1:00'&&S.certOkW===false&&S.certOkT===false);
   chk('2단어 10초 → 단어 2 / 25단어 · 막대 0%',T.noCert===true&&T.wordCutOpen&&T.certW==='2 / 25단어');
   chk('24단어 10초 → 단어 한 개 부족(24 / 25단어 · 막대 96%)',W24.noCert===true&&W24.wordCutOpen&&W24.certW==='24 / 25단어'&&W24.fillW===96&&W24.certOkW===false);
   chk('30단어 20초 → 25단어는 넘었지만 1분 미만이라 차단 (okW ✓ · okT ✗)',W20.noCert===true&&W20.wordCutOpen&&W20.certOkW===true&&W20.certOkT===false&&W20.certT==='0:20 / 1:00'&&W20.certW==='30 / 25단어'&&W20.fillT===33&&W20.fillW===100);
-  chk('30단어 20초 → 제목 "40초만 더!" + [계속 말하기][그만두기]',/^40초만 더!/.test(W20.wordCutText)&&W20.wordCutBtn.join(',')==='계속 말하기,그만두기');
+  chk('30단어 20초 → 제목 "40초만 더!" + [계속 말하기][그만하기]',/^아직 1분이 안 됐어.*40초만 더/.test(W20.wordCutText)&&W20.wordCutBtn.join(',')==='계속 말하기,그만하기');
   chk('30단어 20초 → 저장 안 함(당근 0·오늘 인증 0)',W20.xpDelta===0&&W20.todayPartDelta===0&&W20.doneToday===false);
   chk('딱 25단어 62초 → 두 조건 충족 · 인증 통과 (noCert=false · review=true)',P25.noCert===false&&P25.wordCut===false&&P25.certWords===25&&P25.review===true);
   chk('koMix "연차가 많이 남았어" 10초 → 영어 0단어여도 8단어로 인정 (25 미만 · 1분 미만 차단)',M1.words===0&&M1.certWords===8&&M1.noCert===true&&M1.wordCutOpen&&M1.certW==='8 / 25단어');
   chk('koMix 3문장 포함 62초 → 25단어 이상·1분 이상으로 통과',MP.noCert===false&&MP.wordCut===false&&MP.certWords>=25&&MP.review===true);
   chk('2단어 10초 모달에서 [계속 말하기] → 같은 녹음 이어가기 (모달 닫힘 · phase rec · 새 시작 0회)',R.retry.wordCutOpen===false&&R.retry.phase==='rec'&&R.retry.restartCalls===0);
-  chk('v240 Q-009: 10단어·125초(2분 초과) → [＋1분 더 말하기][그만두기] + 연장 안내 (2조건 게이트 유지: 시간 ✓·단어 ✗)',R.q9.wordCutOpen&&R.q9.certOkT===true&&R.q9.certOkW===false&&R.q9.wordCutBtn.join(',')==='+1분 더 말하기,그만두기'&&R.q9s.certMode==='extend'&&/1분 더 이어서/.test(R.q9s.certExtNote||''));
-  chk('v240 Q-009: [＋1분 더 말하기] → 같은 녹음 이어서 +1분 (모달 닫힘 · phase rec · 새 시작 0회 · 3분 모드 · 연장 1회 기록)',R.q9Retry.wordCutOpen===false&&R.q9Retry.phase==='rec'&&R.q9Retry.restartCalls===0&&R.q9State.certExt===true&&R.q9State.curMode===180);
-  chk('v240 Q-009: 연장 소진 후 3분 초과 → [다시 말하기][그만두기] · 클릭하면 새로 녹음(restartCalls 1 · 모달 닫힘)',R.q9c.wordCutBtns.join(',')==='다시 말하기,그만두기'&&R.q9c.certMode==='restart'&&R.q9Again.restartCalls===1&&R.q9Again.wordCutOpen===false);
+  chk('v240 Q-009: 10단어·305초(5분 초과) → [＋1분 더 말하기][그만하기] + 연장 안내 (2조건 게이트 유지: 시간 ✓·단어 ✗)',R.q9.wordCutOpen&&R.q9.certOkT===true&&R.q9.certOkW===false&&R.q9.wordCutBtn.join(',')==='+1분 더 말하기,그만하기'&&R.q9s.certMode==='extend'&&/1분 더 이어서/.test(R.q9s.certExtNote||''));
+  chk('v240 Q-009: [＋1분 더 말하기] → 같은 녹음 이어서 +1분 (모달 닫힘 · phase rec · 새 시작 0회 · 연장 1회 기록)',R.q9Retry.wordCutOpen===false&&R.q9Retry.phase==='rec'&&R.q9Retry.restartCalls===0&&R.q9State.certExt===true&&R.q9State.curMode===180);
+  chk('v240 Q-009: 연장 소진 후 6분 초과 → [다시 말하기][그만하기] · 클릭하면 새로 녹음(restartCalls 1 · 모달 닫힘)',R.q9c.wordCutBtns.join(',')==='다시 말하기,그만하기'&&R.q9c.certMode==='restart'&&R.q9Again.restartCalls===1&&R.q9Again.wordCutOpen===false);
   const fails=A.filter(x=>!x.pass);
   out.innerHTML=(fails.length?'<span class="no">FAIL '+fails.length+' / '+A.length+'</span>':'<span class="ok">PASS '+A.length+' / '+A.length+'</span>')+'\n'+A.map(x=>(x.pass?'✓ ':'✗ ')+x.name).join('\n')+'\n\n'+JSON.stringify(R,null,1);
 })();
