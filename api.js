@@ -16,7 +16,7 @@
     'guild_not_found', 'guild_full', 'guild_limit', 'not_owner', 'not_member', 'cap_below_members', 'talk_limit',
     'backup_limit', 'bad_path', 'banned', 'blocked', 'report_limit', 'not_found', 'own',
     'free_limit', 'sr_too_long', 'sr_silent', 'pro_only', 'not_enough', 'not_in_shop', 'not_owned', 'owned',
-    'garden_full', 'pouch_full', 'duplicate', 'not_used', 'already_harvested', 'bad_status', 'bad_input'];
+    'club_not_found', 'club_full', 'kicked', 'too_early', 'garden_full', 'pouch_full', 'duplicate', 'not_used', 'already_harvested', 'bad_status', 'bad_input'];
   const fail = (reason, extra) => Object.assign(new Error(reason), { reason }, extra || {});
   // PostgREST 오류 → reason (RPC·트리거가 raise exception 'sr_limit'처럼 이유를 그대로 던진다)
   const reasonOf = (err) => {
@@ -295,6 +295,32 @@
   };
 
   // ── 길드 (고정 방, 초대 코드) ──
+  // ── 토끼굴 원서읽기 (club.js). 서버: 20270101000000_book_clubs.sql. 날짜·권한·길이는 서버가 정한다 ──
+  const club = {
+    get: (id = null) => rpcSafe('club_get', { p_club: id }),               // {club, role, plan, members, entries} · 방이 없으면 null
+    peek: (code) => rpcSafe('club_peek', { p_code: String(code || '') }),  // 초대 장 · club_not_found
+    join: (code) => rpcSafe('club_join', { p_code: String(code || '') }),  // → 방 id · club_not_found | club_full | kicked
+    // 녹음을 먼저 올리고 글을 올린다. 중간에 끊겨도 다시 부르면 된다(같은 날은 한 행). old: 지금 걸려 있는 녹음 경로 → {created_at, audio_path}
+    async save(id, day, e, { blob = null, old = null } = {}) {
+      const { sb, uid } = await ctx();
+      let path = e.audio_path || null;
+      if (blob) {
+        if (blob.size > MAX_AUDIO) throw fail('too_big');
+        const type = String(blob.type || 'audio/webm').split(';')[0]; // 버킷은 코덱 표시 없는 형식만 안다
+        path = `${uid}/${id}/${day}-${Date.now()}.${extOf(type, 'webm')}`;
+        await retry(() => upload(sb, 'club-audio', path, new Blob([blob], { type })));
+      }
+      const row = { pages: e.pages, exprs: e.exprs, sentence: e.sentence, sentence_ko: e.sentence_ko, thought: e.thought || '', audio_path: path, audio_secs: path ? e.audio_secs || 0 : 0 };
+      const at = await rpcSafe('club_entry_save', { p_club: id, p_day: day, p_entry: row });
+      if (old && old !== path) sb.storage.from('club-audio').remove([old]).catch(() => {});
+      return { created_at: Number(at), audio_path: path };
+    },
+    async audioUrl(path) { const { sb } = await ctx(); return (await signed(sb, 'club-audio', [path]))[path] || null; }, // 올린 사람만
+    clap: (id, userId, day, on) => rpcSafe('club_clap', { p_club: id, p_user: userId, p_day: day, p_on: !!on }),
+    plan: (id, rows) => rpcSafe('club_plan_save', { p_club: id, p_plan: rows }), // 방장만 (not_owner)
+    update: (id, patch) => rpcSafe('club_update', { p_club: id, p_patch: patch }),
+    kick: (id, userId) => rpcSafe('club_kick', { p_club: id, p_user: userId }),
+  };
   const guild = {
     mine: () => rpc('guild_mine'),                                           // [{id,name,type,grade,cap,rules,intro,code,isOwner,count}]
     create: ({ name, type = 'OPIc', grade = null, cap = 6, rules = null, intro = null } = {}) =>
@@ -435,7 +461,7 @@
 
   window.TGAPI = {
     ready, session: () => session().then((s) => ({ userId: s.user.id })),
-    profile, talks, seereal, carrots, challenge, guild, stt, safety, social, plan, shop, stats, expr,
+    profile, talks, seereal, carrots, challenge, guild, club, stt, safety, social, plan, shop, stats, expr,
     correct: (input) => (window.TGAI ? window.TGAI.ask(input) : Promise.reject(fail('off'))),
     _test: { reasonOf, talkRow, srRow, extOf, transient, retry, inject(sb) { injected = sb; }, sttReset() { sttDownUntil = 0; } },
   };

@@ -199,3 +199,20 @@ test('신고·차단·반응·친구 페이지: RPC 이름과 인자', async () 
     ['react', { p_kind: 'talk', p_target: 't1', p_emoji: 'fire', p_on: false }],
     ['member_summary', { p_user: 'u-9' }]]);
 });
+
+test('club.save: 녹음 먼저, 글 다음, 옛 녹음은 지운다', async () => {
+  const sb = fakeSb((c) => (c[0][1] === 'club_entry_save' ? { data: 1767000000000, error: null } : { data: null, error: null }));
+  API._test.inject(sb);
+  const e = { pages: '1–10', exprs: [{ en: 'on edge', ko: '불안한' }], sentence: 'a', sentence_ko: 'b', audio_secs: 12, user_id: 'me', blob: true };
+  const r = await API.club.save('c1', 3, e, { blob: new Blob(['x'], { type: 'audio/webm;codecs=opus' }), old: 'u-1/c1/3-1.webm' });
+  assert.match(r.audio_path, /^u-1\/c1\/3-\d+\.webm$/);
+  assert.equal(r.created_at, 1767000000000);
+  assert.deepEqual(sb.files.map((f) => f[0]), ['up', 'rm']);
+  const row = sb.log[0][0][2].p_entry;
+  assert.equal(row.audio_path, r.audio_path);
+  assert.ok(!('blob' in row) && !('user_id' in row));
+  const sb2 = fakeSb(() => ({ data: null, error: { message: 'closed' } }));
+  API._test.inject(sb2);
+  await assert.rejects(API.club.save('c1', 3, e, { old: 'u-1/c1/3-1.webm' }), (x) => x.reason === 'closed');
+  assert.equal(sb2.files.length, 0, '글이 안 올라가면 옛 녹음을 지우지 않는다');
+});
