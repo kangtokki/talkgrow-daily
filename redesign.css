@@ -654,7 +654,7 @@ html dialog#srPlayer[id][id]{background:var(--pink)!important}
 
 /* ===== 로고 ===== */
 .v2logo{display:block!important;height:auto!important;width:122px!important}
-#prof .v2logo{grid-area:1/1/2/-1!important;align-self:center!important;justify-self:start!important;margin-top:-9px!important}
+#prof .v2logo{grid-area:1/1/2/-1!important;align-self:center!important;justify-self:start!important;margin-top:-5px!important}
 
 /* ===== 오늘의 질문: 상태 줄이 제목 위 ===== */
 #secDay.v2today .sdh{display:block!important}
@@ -729,6 +729,7 @@ html dialog#srPlayer[id][id]{background:var(--pink)!important}
 @media (max-height:620px){.obt .onb-head{font-size:38px!important}.obst p{font-size:16px!important}.obst small{font-size:13px!important}.obp{padding-top:38px!important}}
 @media (prefers-reduced-motion:reduce){.obp,.obsh{transition:none!important}.obp.a.hint,.obw img,.obtm i{animation:none!important}}
 #cheerDlg .ch-brand{font-size:0!important;width:122px!important;height:31px!important;background:url(assets/v2/logo.svg) 0 50%/contain no-repeat!important}
+@media (max-width:374px){#prof .v2logo{width:100px!important}}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

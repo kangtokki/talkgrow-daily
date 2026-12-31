@@ -4,7 +4,7 @@
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
  var DAYS=['월','화','수','목','금','토','일'];
 
- /* 로고: 'o'가 토키 얼굴인 그림 (assets/v2/logo.svg) */
+ /* 로고: 'o'가 귀가 붙은 그림 (assets/v2/logo.svg) */
  function logo(){var i=new Image();i.src='assets/v2/logo.svg';i.alt='TalkyGrow';i.className='v2logo';i.draggable=false;return i}
 
  function once(){
