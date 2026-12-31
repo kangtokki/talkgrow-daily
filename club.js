@@ -514,7 +514,9 @@
   var q=new URLSearchParams(location.search);
   if(q.has('club')){var c=norm(q.get('club'))||'?';try{sessionStorage.setItem(CK,c)}catch(e){}return c}
   try{return sessionStorage.getItem(CK)||''}catch(e){return''}}
- function forget(){inv=null;try{sessionStorage.removeItem(CK)}catch(e){}
+ function forget(){inv=null;try{sessionStorage.removeItem(CK)}catch(e){}clean()}
+ /* 주소에서 코드만 지운다. 방을 열기 전에 지워야 닫은 뒤 새로고침해도 초대 장이 또 뜨지 않는다 */
+ function clean(){
   try{var u=new URL(location.href);if(u.searchParams.has('club')){u.searchParams.delete('club');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}}
  /* 첫 화면·로그인·이름 짓기·다른 창이 모두 끝난 뒤에 보여 준다 */
  function clear(){
@@ -536,7 +538,7 @@
   var x=data().club;return Promise.resolve({name:x.name,book:x.book,author:x.author,starts_on:x.starts_on,ends_on:dateOf(x,x.days),days:x.days,count:data().members.length-1,cap:x.cap,sample:true})}
  function showInvite(){
   if(!room){room=el('section','cbroom');room.id='clubRoom';document.body.append(room)}
-  room.setAttribute('aria-label','원서읽기 초대');room.hidden=false;document.body.style.overflow='hidden';room.scrollTop=0;
+  clean();room.setAttribute('aria-label','원서읽기 초대');room.hidden=false;document.body.style.overflow='hidden';room.scrollTop=0;
   try{if(!(history.state&&history.state.club))history.pushState({club:1},'')}catch(e){}
   blankRoom('초대 장을 여는 중…');
   peek(inv).then(function(p){if(room.hidden)return;if(p.member){enterRoom();return}drawInvite(p)},function(e){if(!room.hidden)inviteErr(e)})}
