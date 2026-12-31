@@ -73,13 +73,13 @@
     // v278-r19: 원컬러 세트(colors 없음). 사원증은 옷 위에 거는 칸(badge)이라 다른 옷에도 걸 수 있다
     { id: 'cos-office', v2: 'office', file: 'assets/v2/cos/office.webp', name: '회사원 토키', desc: '셔츠와 슬랙스, 사원증, 아이스 아메리카노', price: 50,
       parts: { outfit: V('셔츠 + 슬랙스', 30, true), badge: V('사원증', 14, true), prop: V('아아', 12, true) } },
-    // v278-r21: 유광 패딩과 겨울 간식. 하나씩 파는 것은 단품이 하나뿐인 세트로 둔다(할인 없음)
-    { id: 'cos-gloss', v2: 'gloss', colors: ['black', 'navy', 'red', 'silver', 'white', 'pink'], file: 'assets/v2/cos/gloss.webp', name: '유광 패딩', desc: '번쩍이는 숏패딩, 귀마개', price: 43,
-      parts: { hat: V('귀마개', 14, true), outfit: V('유광 패딩', 34) } },
-    { id: 'cos-puffer', v2: 'puffer', colors: ['orange', 'black', 'white', 'pink'], file: 'assets/v2/cos/puffer.webp', name: '숏패딩', desc: '귀마개, 숏패딩, 양털부츠', price: 56,
-      parts: { hat: V('귀마개', 14, true), outfit: V('숏패딩', 32), shoes: V('양털부츠', 16, true) } },
-    { id: 'cos-long', v2: 'long', colors: ['orange', 'black', 'white', 'pink'], file: 'assets/v2/cos/long.webp', name: '롱패딩', desc: '롱패딩, 초코 양털부츠', price: 47,
-      parts: { outfit: { ...V('롱패딩', 36), long: true }, shoes: V('초코 부츠', 16, true) } },
+    // v280-r23: 패딩, 귀마개, 신발, 겨울 간식. 하나씩 파는 것은 단품이 하나뿐인 세트로 둔다(할인 없음)
+    { id: 'cos-puffer', v2: 'puffer', colors: ['orange', 'black', 'beige', 'sky'], file: 'assets/v2/cos/puffer.webp', name: '숏패딩', desc: '가슴에 당근 마크', price: 32, parts: { outfit: V('숏패딩', 32) } },
+    { id: 'cos-long', v2: 'long', colors: ['orange', 'black', 'beige', 'sky'], file: 'assets/v2/cos/long.webp', name: '롱패딩', desc: '가슴에 당근 마크', price: 36, parts: { outfit: { ...V('롱패딩', 36), long: true } } },
+    { id: 'cos-gloss', v2: 'gloss', colors: ['black', 'navy', 'red', 'silver', 'white', 'pink'], file: 'assets/v2/cos/gloss.webp', name: '유광 패딩', desc: '번쩍이는 숏패딩', price: 34, parts: { outfit: V('유광 패딩', 34) } },
+    { id: 'cos-muffs', v2: 'muffs', file: 'assets/v2/cos/muffs.webp', name: '귀마개', desc: '폭신한 핑크 귀마개', price: 14, parts: { hat: V('귀마개', 14, true) } },
+    { id: 'cos-boots', v2: 'boots', colors: ['camel', 'choco', 'black', 'gray', 'pink', 'sky'], file: 'assets/v2/cos/boots.webp', name: '양털부츠', desc: '발목까지 폭신해', price: 16, parts: { shoes: V('양털부츠', 16) } },
+    { id: 'cos-slip', v2: 'slip', colors: ['camel', 'choco', 'black', 'gray', 'pink', 'sky'], file: 'assets/v2/cos/slip.webp', name: '양털 슬리퍼', desc: '가볍게 신는 털 슬리퍼', price: 12, parts: { shoes: V('양털 슬리퍼', 12) } },
     { id: 'cos-fish', v2: 'fish', file: 'assets/v2/cos/fish.webp', name: '붕어빵', desc: '겨울 간식', price: 12, parts: { prop: V('붕어빵', 12, true) } },
     { id: 'cos-hotteok', v2: 'hotteok', file: 'assets/v2/cos/hotteok.webp', name: '호떡', desc: '겨울 간식', price: 10, parts: { prop: V('호떡', 10, true) } },
     { id: 'cos-odeng', v2: 'odeng', file: 'assets/v2/cos/odeng.webp', name: '오뎅', desc: '겨울 간식', price: 12, parts: { prop: V('오뎅', 12, true) } },

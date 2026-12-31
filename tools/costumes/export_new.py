@@ -33,11 +33,13 @@ with sync_playwright() as p:
         return Image.open(io.BytesIO(g.screenshot(omit_background=True)))
     for k in WN.WP:
         r(doc(WN.shortp(k))).save(f'{OUT}puffer-outfit-{k}.webp',quality=90,method=6);r(doc(WN.longp(k))).save(f'{OUT}long-outfit-{k}.webp',quality=90,method=6)
-    r(doc(NW.muffs())).save(f'{OUT}puffer-hat.webp',quality=90,method=6);r(doc(WN.boots())).save(f'{OUT}puffer-shoes.webp',quality=90,method=6);r(doc(WN.boots(WN.CH))).save(f'{OUT}long-shoes.webp',quality=90,method=6)
-    r(doc(NW.muffs()+WN.shortp('orange')+WN.boots(),True)).save(f'{OUT}puffer.webp',quality=88,method=6);r(doc(WN.boots(WN.CH)+WN.longp('orange'),True)).save(f'{OUT}long.webp',quality=88,method=6)
+    for k in WN.BC:
+        r(doc(WN.boots(k))).save(f'{OUT}boots-shoes-{k}.webp',quality=90,method=6);r(doc(WN.slip(k))).save(f'{OUT}slip-shoes-{k}.webp',quality=90,method=6)
+    r(doc(NW.muffs())).save(f'{OUT}muffs-hat.webp',quality=90,method=6)
+    for n,g_ in(('puffer',WN.shortp('orange')),('long',WN.longp('orange')),('boots',WN.boots()),('slip',WN.slip()),('muffs',NW.muffs())):r(doc(g_,True)).save(f'{OUT}{n}.webp',quality=88,method=6)
     EC={'black':'블랙','navy':'네이비','red':'버건디','silver':'실버','white':'크림','pink':'핑크'}
     for k,v in EC.items():r(doc(SN.glossy(v))).save(f'{OUT}gloss-outfit-{k}.webp',quality=90,method=6)
-    r(doc(NW.muffs())).save(f'{OUT}gloss-hat.webp',quality=90,method=6);r(doc(NW.muffs()+SN.glossy('블랙'),True)).save(f'{OUT}gloss.webp',quality=88,method=6)
+    r(doc(SN.glossy('블랙'),True)).save(f'{OUT}gloss.webp',quality=88,method=6)
     J={'fish':dict(prop=S2.fish2()),'hotteok':dict(prop=S2.hotteok2()),'odeng':dict(prop=S2.odeng2()),'goguma':dict(prop=S2.goguma2())}
     for n,ps in J.items():
         for k,x in ps.items():r(doc(x)).save(f'{OUT}{n}-{k}.webp',quality=90,method=6)
