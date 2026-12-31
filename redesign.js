@@ -141,7 +141,7 @@
   b.onclick=function(){if(m.me&&!sr)location.hash='#my/shop';else T.openMemberSeeReal(m)};
   c.append(b);
   if(sr){var im=new Image();im.src='assets/v2/seereal.webp';im.alt='';im.className='sqsr';c.append(im)}
-  else if(m.me){var pl=el('button','sqpl','+');pl.type='button';pl.dataset.k='sr';pl.setAttribute('aria-label','시리얼로그 올리기');pl.onclick=function(){S.srGo()};c.append(pl)}
+  else if(m.me){var pl=el('button','sqpl');pl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round"/></svg>'; /* 글자 +는 글꼴마다 가운데가 달라서 그림으로 */pl.type='button';pl.dataset.k='sr';pl.setAttribute('aria-label','시리얼로그 올리기');pl.onclick=function(){S.srGo()};c.append(pl)}
   if(s==='todo'){var v=S.nudged(m.id),k=el('button','sqbd kk'+(v?' on':''),v?'찔렀어':'콕');k.type='button';k.dataset.k='k'+m.id;k.setAttribute('aria-label',m.name+'에게 말하러 오라고 콕 찌르기');
    k.onclick=function(){if(S.nudged(m.id)){S.toast('오늘은 이미 '+m.name+S.eul(m.name)+' 콕 찔렀어. 내일 또 찔러 줘');return}S.setNudge(m.id,true);S.toast(m.name+'에게 콕! 말하러 오라고 했어');mem()};c.append(k)}
   else c.append(icon(s==='done'?'ck':s==='zz'?'moon':'mic','sqbd '+s));
