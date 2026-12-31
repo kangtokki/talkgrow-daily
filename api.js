@@ -189,18 +189,18 @@
       if (day) q = q.eq('day', day);
       if (Number.isInteger(qid)) q = q.eq('qid', qid); else if (question) q = q.eq('question', String(question).slice(0, 300));
       const rows = must(await retry(async () => q)) || [];
-      const [names, urls] = await Promise.all([nicknames(sb, rows.map((x) => x.user_id)), signed(sb, 'talk-audio', rows.map((x) => x.audio_path))]);
+      const names = await nicknames(sb, rows.map((x) => x.user_id));
       return rows.map((x) => ({ id: x.id, userId: x.user_id, nickname: names[x.user_id] || '멤버', question: x.question, qid: x.qid,
-        transcript: x.transcript, corrected: x.corrected, day: x.day, audioUrl: urls[x.audio_path] || null, mine: x.user_id === uid }));
+        transcript: x.transcript, corrected: x.corrected, day: x.day, audioUrl: null, mine: x.user_id === uid })); // 목소리는 나누지 않는다 (은진님 2027-01-01)
     },
     // 같은 질문 멤버 답변 (shared=true만). [{userId, nickname, transcript, corrected, day, audioUrl, mine}]
     async sameQuestion(qid, { limit = 20 } = {}) {
       const { sb, uid } = await ctx();
       const rows = must(await sb.from('daily_talks').select('user_id,day,transcript,corrected,audio_path,created_at')
         .eq('qid', qid).eq('shared', true).order('created_at', { ascending: false }).limit(limit)) || [];
-      const [names, urls] = await Promise.all([nicknames(sb, rows.map((x) => x.user_id)), signed(sb, 'talk-audio', rows.map((x) => x.audio_path))]);
+      const names = await nicknames(sb, rows.map((x) => x.user_id));
       return rows.map((x) => ({ userId: x.user_id, nickname: names[x.user_id] || '멤버', transcript: x.transcript, corrected: x.corrected,
-        day: x.day, audioUrl: urls[x.audio_path] || null, mine: x.user_id === uid }));
+        day: x.day, audioUrl: null, mine: x.user_id === uid })); // 목소리는 나누지 않는다 (은진님 2027-01-01)
     },
   };
 

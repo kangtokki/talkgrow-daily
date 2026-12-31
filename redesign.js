@@ -341,8 +341,10 @@
   var h=$('#silHint'),rec=s.classList.contains('recording'),top=f.getBoundingClientRect().top,bot=b.getBoundingClientRect().top-10;
   [].forEach.call(a.children,function(c){if(c!==h&&c.offsetHeight)bot=Math.min(bot,c.getBoundingClientRect().top)});
   var room=bot-top-74-(rec?50:12),w=(Math.min(innerWidth,460)-136)/TOKW,rh=Math.max(150,Math.min(room/.879,w/.879,440));
+  /* 준비에서 정한 크기를 녹음에서도 그대로 써서 토키가 움직이지 않는다 */
+  var k=innerWidth+'x'+innerHeight+!!($('#sTarget')&&!$('#sTarget').hidden);if(!rec)thinkRh={k:k,v:rh};else if(thinkRh.k===k)rh=Math.min(rh,thinkRh.v);
   f.style.setProperty('--rh',Math.floor(rh)+'px','important')}
- var TOKW=.8,fitT=0;
+ var TOKW=.8,fitT=0,thinkRh={};
  function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitToki)}
  function fitInit(){var s=$('#session');if(!s)return;new MutationObserver(fitSoon).observe(s,{attributes:true,attributeFilter:['class','hidden']});
   ['#kwChips','#kwStrip','#kwBox','#extBtn','#sTarget','#sph'].forEach(function(q){var e=$(q);if(e)new MutationObserver(fitSoon).observe(e,{attributes:true,attributeFilter:['class','hidden'],childList:true})});window.addEventListener('resize',fitSoon)}
@@ -395,21 +397,28 @@
 
  /* 투데이토픽 공유: 저장할 때 고른다. 나누기는 큰 단추, 나만 보기는 작은 단추 */
  var mineOnly={};
+ function cz(n){var e=el('span','talkcr'),m=new Image();m.src='assets/calendar/carrot-vivid.png';m.alt='당근 ';m.className='hvcarrot';e.append(m,String(n));return e}
  function shareRow(s){
-  var S=window.TGV2.share,box=$('#doneActions'),old=$('#v2Share'),fin=$('#doneFinish'),lead=$('#doneStep2 .donelead');if(old)old.remove();if(!box)return;
-  if(fin){fin.hidden=false;fin.classList.remove('sub')}if(lead)lead.hidden=false;
+  var S=window.TGV2.share,box=$('#doneActions'),old=$('#v2Share'),lead=$('#doneStep2 .donelead'),row=$('#doneActions .d2row'),fin=$('#doneFinish');if(old)old.remove();if(!box)return;
+  if(row)row.hidden=false;if(fin)fin.hidden=false;if(lead)lead.hidden=false;
   if(!s||!S.can(s))return;
   if(lead)lead.hidden=true;
   var on=S.on(s),w=el('div','v2shr'),b=function(c,t,f){var k=el('button',c,t);k.type='button';k.onclick=f;return k},re=function(){shareRow(s)};w.id='v2Share';
-  if(on){var n=S.count(s);w.append(b('v2shb go',n?'멤버 답변 '+n+'개 보기':'피드에서 보기',function(){S.open(s)}),b('v2shl','나만 보기로 바꾸기',function(){S.set(s,false);mineOnly[s.id]=1;re();window.TGV2.st.toast('이제 나만 볼 수 있어')}));if(fin)fin.classList.add('sub')}
-  else if(mineOnly[s.id]){w.append(el('p',null,'나만 보게 저장했어'),b('v2shl','멤버들과 나누기',function(){S.set(s,true);re()}))}
-  else{w.append(el('b',null,'이 답변, 멤버들과 나눌까?'),el('p',null,'글과 목소리가 멤버들에게 보여'),b('v2shb','멤버들과 나누기',function(){S.set(s,true);re();window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}),b('v2sh2','나만 보기',function(){mineOnly[s.id]=1;re()}));if(fin)fin.hidden=true}
+  if(on||mineOnly[s.id]){ /* 골랐으면 한 줄로 접고 쉐도잉·2차 도전이 나온다 */
+   var l=el('p','v2shd'),n=on?S.count(s):0;l.append(el('b',null,on?'멤버들과 나눴어':'나만 보게 저장했어'));if(on&&w0===s.id)l.append(' ',cz(1));
+   l.append(b('v2shl',on?'나만 보기':'나누기',function(){if(on){S.set(s,false);mineOnly[s.id]=1;w0=''}else if(S.set(s,true))w0=s.id;re()}));w.append(l);
+   if(on&&n)w.append(b('v2shl',"멤버 답변 "+n+"개 보기 ›",function(){S.open(s)}))}
+  else{
+   var r=el('div','v2sh2r'),go=b('v2sh2 go','나누기',function(){if(S.set(s,true))w0=s.id;re()});if(S.gift(s))go.append(cz(1));
+   r.append(b('v2sh2','나만 보기',function(){mineOnly[s.id]=1;re()}),go);
+   w.append(el('b',null,'이 답변, 멤버들과 나눌까?'),el('p',null,'글만 보여. 목소리는 나만 들을 수 있어'),r);if(row)row.hidden=true;if(fin)fin.hidden=true}
   box.prepend(w);
  }
+ var w0='';
  function shareAsk(s){
   var S=window.TGV2.share,n=0;if(!S.can(s)||S.on(s))return;
   (function go(){if(document.querySelector('dialog[open]')){if(n++<20)setTimeout(go,500);return}
-   sheet('멤버들과 나눌까?','글과 목소리가 멤버들에게 보여. 언제든 나만 보기로 바꿀 수 있어.',[['멤버들과 나누기',function(){S.set(s,true);S.open(s);window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}],['나만 보기',function(){window.TGV2.st.toast('나만 보게 저장했어')}]]).classList.add('v2ask')})();
+   sheet('멤버들과 나눌까?','글만 보여. 목소리는 나만 들을 수 있어. 언제든 나만 보기로 바꿀 수 있어.',[['멤버들과 나누기',function(){S.set(s,true);S.open(s);window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}],['나만 보기',function(){window.TGV2.st.toast('나만 보게 저장했어')}]]).classList.add('v2ask')})();
  }
 
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */

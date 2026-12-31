@@ -62,7 +62,7 @@
       r = await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/correct', {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
-        body: JSON.stringify({ text: String(input.text || '').slice(0, 2500), question: input.question || '', category: input.category || '', mode: input.mode === 180 ? 180 : input.mode >= 120 ? 120 : input.mode >= 90 ? 90 : 60 }),
+        body: JSON.stringify({ text: String(input.text || '').slice(0, 5000), question: input.question || '', category: input.category || '', mode: input.mode === 180 ? 180 : input.mode >= 120 ? 120 : input.mode >= 90 ? 90 : 60 }),
       });
     } catch (e) { throw fail(e.name === 'AbortError' ? 'timeout' : 'offline'); }
     finally { clearTimeout(timer); }
@@ -83,7 +83,7 @@
     if (!navigator.onLine) throw fail('offline');
     const s = await session(retried);
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 18000);
-    const body = { mode, originalText: String((input && input.originalText) || '').slice(0, 2500) };
+    const body = { mode, originalText: String((input && input.originalText) || '').slice(0, 5000) };
     ['correctedText', 'userRequest', 'tone', 'question'].forEach((k) => { if (input && input[k]) body[k] = String(input[k]); });
     let r;
     try {

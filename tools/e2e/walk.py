@@ -1,9 +1,9 @@
-# redesign-v2 자동 검사: python3 tools/e2e/walk.py 390 844 [--two]   (스크린샷은 /tmp/e2e/)
-# 처음 온 사람 → 이름 → 탭 5개 → 교정 화면 → 녹음(5초 침묵 멈춤, 침묵 창, X 확인) → 명암비 · 가로 넘침 · 오류. --two면 1분 창에서 +1분 더 → 2:00까지(실제로 2분 걸린다)
+# redesign-v2 자동 검사: python3 tools/e2e/walk.py 390 844   (스크린샷은 /tmp/e2e/)
+# 처음 온 사람 → 이름 → 탭 5개 → 교정 화면 → 녹음(5초 침묵 멈춤, 침묵 창, X 확인) → 명암비 · 가로 넘침 · 오류. 1분 넘게 말하기는 talk.py
 # 필요: pip install playwright. 크롬은 /usr/bin/google-chrome, 없으면 playwright install chromium. 글꼴 CDN이 막힌 곳에서는 기본 글꼴로 보인다
 import sys,os,threading,http.server,functools
 from playwright.sync_api import sync_playwright
-W,H=int(sys.argv[1]),int(sys.argv[2]);TWO='--two' in sys.argv
+W,H=int(sys.argv[1]),int(sys.argv[2])
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'));OUT='/tmp/e2e';os.makedirs(OUT,exist_ok=True)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
@@ -93,14 +93,9 @@ with sync_playwright() as p:
     say=lambda x:(acc.append(x),g.evaluate("x=>tgDebug.v246Feed(x)",' '.join(acc)))
     ck=lambda:g.evaluate("document.querySelector('#tClock').textContent");hold=lambda:g.evaluate("document.querySelector('#tPill').classList.contains('hold')")
     g.evaluate("document.querySelector('#start').click()");g.wait_for_timeout(1800);shot(g,'3-warm');g.evaluate("document.querySelector('#sBtn').click()");g.wait_for_timeout(1000);g.evaluate("window.__tgMute=true");say('hello there')
-    g.wait_for_timeout(6800);t1=ck();shot(g,'3-hold');ok('5초 침묵이면 멈춤',hold(),t1);g.wait_for_timeout(2500);ok('멈춘 동안 시간 그대로',ck()==t1,ck())
+    g.wait_for_timeout(5600);t1=ck();shot(g,'3-hold');ok('5초 침묵이면 멈춤',hold(),t1);g.wait_for_timeout(1300);ok('멈춘 동안 시간 그대로',ck()==t1,ck())
     say('I like it');g.wait_for_timeout(2200);ok('말하면 다시 감',ck()!=t1 and not hold(),ck())
     g.evaluate("document.querySelector('#cancel').click()");g.wait_for_timeout(400);ok('X는 한 번 묻는다',g.evaluate("document.querySelector('#cfmDlg').open"));shot(g,'3-x');g.locator('#cfmNo').click()
-    if TWO:
-        n=0
-        while g.evaluate("document.querySelector('#min1Dlg').hidden") and n<50:say('today I want to talk');g.wait_for_timeout(1500);n+=1
-        ok('1:00에 선택 창',not g.evaluate("document.querySelector('#min1Dlg').hidden"));shot(g,'4-one');g.locator('#min1More').click();n=0
-        while g.evaluate("document.querySelector('#review').hidden") and n<55:say('and then we went home');g.wait_for_timeout(1500);n+=1
-        ok('2:00까지 완주하면 내 말 확인',not g.evaluate("document.querySelector('#review').hidden"),g.inner_text('#review')[:60].replace('\n',' '));shot(g,'4-two')
+    # 1분 넘게·5분까지·끝난 뒤 흐름은 talk.py
     ok('녹음 오류 없음',not g.err,g.err);b.close()
 print('\n실패',len(bad),bad);sys.exit(1 if bad else 0)

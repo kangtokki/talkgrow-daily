@@ -1,0 +1,65 @@
+# 말하기 화면 검사(빨리 감기): python3 tools/e2e/talk.py 393 641   스크린샷 /tmp/e2e/talk-*
+# 준비·녹음 토키 자리 같음 → 1분 전 끝내기 경고 → 3·5·8초 침묵 → 1분 넘어도 계속 → 3·4분 표정 → 5분 자동 끝 → 확정 → 나누기 → 쉐도잉
+import sys,os,threading,http.server,functools
+from playwright.sync_api import sync_playwright
+W,H=int(sys.argv[1]),int(sys.argv[2]);ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'));OUT='/tmp/e2e';os.makedirs(OUT,exist_ok=True);bad=[]
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
+U=f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+def ok(n,v,i=''):
+    print('✓' if v else '✗',n,i)
+    if not v:bad.append(n)
+FAST="(()=>{const o=performance.now.bind(performance);let k=1,b=0,a=0;performance.now=()=>a+(o()-b)*k;window.__fast=n=>{a=performance.now();b=o();k=n}})()"
+with sync_playwright() as p:
+    exe='/usr/bin/google-chrome';b=p.chromium.launch(executable_path=exe if os.path.exists(exe) else None,args=['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
+    def page(q,close=True):
+        g=b.new_context(viewport={'width':W,'height':H},service_workers='block',permissions=['microphone'],device_scale_factor=1.5).new_page();g.err=[];g.on('pageerror',lambda e:g.err.append(str(e)[:200]))
+        g.route('**/*',lambda r:r.continue_() if any(x in r.request.url for x in('127.0.0.1','fonts.g','jsdelivr')) else r.abort());g.add_init_script(FAST)
+        g.goto(U+q,wait_until='domcontentloaded');g.wait_for_timeout(2200);g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())") if close else 0;return g
+    shot=lambda n:g.screenshot(path=f'{OUT}/talk-{W}-{n}.png')
+    B=lambda q:g.evaluate("q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)}",q)
+    T=lambda q:g.inner_text(q).replace('\n',' ').strip();vis=lambda q:g.locator(q).is_visible()
+    ck=lambda:sum(int(x)*m for x,m in zip(g.evaluate("document.querySelector('#tClock').textContent").split(':'),(60,1)))
+    acc=[]
+    LINES=['I love a snowy day because everything looks clean','and','I usually drink hot chocolate with my husband at home','which is','birthday cake','then we went to the park and made a small snowman','it was really cold but we had so much fun','so cake yesterday']
+    def say():acc.append(LINES[len(acc)%len(LINES)]);g.evaluate("x=>tgDebug.v246Feed(x)",' '.join(acc))
+    def to(t,k=8):
+        g.evaluate(f'__fast({k})');n=0
+        while ck()<t and vis('#session') and n<400:say();g.wait_for_timeout(170);n+=1
+        g.evaluate('__fast(1)')
+    g=page('?debug=1&squad=5');g.locator('#start').click();g.wait_for_timeout(1000);E=lambda:g.evaluate("(()=>{const e=document.querySelector('#evaBun'),r=document.querySelector('#tFig').getBoundingClientRect();return [Math.round(r.x+e.offsetLeft),Math.round(r.y+e.offsetTop),e.offsetWidth,e.offsetHeight]})()");a=E();pa=B('#tPill');shot('1warm');k=B('#kwBox');ok('키워드 칸이 타이머·단추와 안 겹침',k[1]>=pa[1]+pa[3] and k[1]+k[3]<=B('#sBtn')[1]+4,(pa,k,B('#sBtn')))
+    g.locator('#sBtn').click();g.wait_for_timeout(900);ok('준비와 녹음의 토키가 같은 자리·크기',a==E() and pa==B('#tPill'),(a,E()));ok('토키가 가운데',abs(a[0]+a[2]/2-W/2)<=1);g.evaluate("window.__tgMute=true")
+    say();g.wait_for_timeout(1500);shot('2air')
+    g.locator('#sBtn').click();g.wait_for_timeout(300);ok('1분 전에 끝내면 경고','1분이 안 됐어' in T('#wordCutT'),T('#wordCutT'));c0=ck();say();g.wait_for_timeout(1300);ok('경고 중에도 녹음이 간다',ck()>c0);shot('3short');g.locator('#wordCutRetry').click();ok('계속 말하기',not vis('#wordCutDlg'))
+    say();g.wait_for_timeout(200);src=lambda:g.evaluate("document.querySelector('#evaBun').getAttribute('src')")
+    to(20);g.wait_for_timeout(3400);ok('3초 조용하면 졸린 눈',src().endswith('toki1.webp'),src());ok('느낌표는 아직',not g.evaluate("document.querySelector('#session').classList.contains('held')"));g.wait_for_timeout(2000);ok('5초에 느낌표',g.evaluate("document.querySelector('#session').classList.contains('held')"));g.wait_for_timeout(350);shot('4hold')
+    g.wait_for_timeout(2700);ok('그 뒤에 창',vis('#silPauseDlg'),T('#silAgain'));ok('1분 전에는 처음부터',T('#silAgain')=='처음부터');shot('5sil');g.locator('#silResumeBtn').click();g.wait_for_timeout(200);say();g.wait_for_timeout(500)
+    g.evaluate("document.querySelector('#sBtn').click()");to(61);ok('1분이 되면 경고가 닫히고 계속 녹음',not vis('#wordCutDlg') and vis('#session'),T('#tCap'));g.wait_for_timeout(200);shot('6one');ok('단추에 당근 1','여기까지 할래' in T('#sBtn') and T('#sBtn').endswith('1'),T('#sBtn'))
+    to(75);g.wait_for_timeout(8600);ok('1분 뒤 조용하면 오늘은 여기까지',vis('#silPauseDlg') and '오늘은 여기까지' in T('#silAgain'),T('#silAgain'));shot('7sil1');g.locator('#silResumeBtn').click();g.wait_for_timeout(200)
+    for t,n in((121,'two'),(182,'three'),(243,'four'),(272,'left')):
+        to(t);g.wait_for_timeout(500);ok(f'{t}초',vis('#session'),(T('#tCap'),T('#sBtn'),src(),g.evaluate("document.querySelector('#tPill').dataset.m")));shot('8'+n);say()
+    to(400);g.wait_for_timeout(2200);ok('5:00에 자동으로 끝, 내 말 확인',vis('#review'),T('#revDur'));shot('9rev')
+    ok('오류 없음',not g.err,g.err)
+    # 2. 끝난 뒤: 1분 말하기 → 내 말 확인 → 교정 → 확정 → 나누기 → 쉐도잉
+    g=page('?debug=1&squad=5');acc.clear();g.locator('#start').click();g.wait_for_timeout(700);g.locator('#sBtn').click();g.wait_for_timeout(500);g.evaluate("window.__tgMute=true");to(64,5);g.locator('#sBtn').click();g.wait_for_timeout(1800);ok('1분에서 끝내면 내 말 확인',vis('#review'),T('#revDur'))
+    g.locator('#revFb').click();g.wait_for_timeout(7000);shot('a-end');print('  창:',g.evaluate("['review','saved','done','session'].filter(x=>!document.getElementById(x).hidden).join()+' | '+[...document.querySelectorAll('dialog[open]')].map(d=>d.id)"))
+    cc=g.evaluate("document.querySelector('#cheerDlg .st.pt [data-count]').dataset.count");ok('말하기 당근 1, 전원 퀘스트는 따로',cc=='1' and '전원 퀘스트' in T('#cheerQuest'),(cc,T('#cheerQuest')))
+    ok('큰 단추까지 한 화면',B('#cheerPrimary')[1]+B('#cheerPrimary')[3]<=H,B('#cheerPrimary'))
+    g.locator('#cheerPrimary').click();g.wait_for_timeout(1500);shot('b-corr');ok('확정 전에는 쉐도잉이 안 보임',not vis('#shadowGo'));ok('교정본 탭',g.evaluate("document.querySelector('.fvtabs button[aria-pressed=true]').textContent.trim()")!='')
+    print('  교정본:',T('#corrText')[:300])
+    g.locator('#confirmBtn').click();g.wait_for_timeout(500);shot('c-share');ok('먼저 나눌지 둘 중 하나',vis('.v2sh2r') and not vis('#shadowBtn'),T('#doneActions'));ok('저장 완료 알림 없음','저장 완료' not in g.evaluate("[...document.querySelectorAll('.toast,#toast')].filter(e=>e.checkVisibility({opacityProperty:true})).map(e=>e.textContent).join()"))
+    ok('목소리는 안 나눈다고 말함','글만 보여' in T('#v2Share'));z=[B('.v2sh2r button:nth-child(%d)'%i) for i in(1,2)];ok('두 단추 크기와 줄이 같음',z[0][1:]==z[1][1:],z)
+    bal=lambda:g.evaluate("TGV2.wallet?TGV2.wallet():tgDebug.state?0:0")
+    g.locator('.v2sh2.go').click();g.wait_for_timeout(500);shot('d-after');ok('고르면 쉐도잉·2차 도전',vis('#shadowBtn') and vis('#retryBtn') and not vis('.v2sh2r'),T('#doneActions'))
+    n=g.evaluate("JSON.parse(localStorage.getItem('tgdaily-debug')).wallet.bonus.filter(b=>b.reason==='멤버들과 나누기').length");g.locator('.v2shd .v2shl').click();g.wait_for_timeout(200);g.locator('.v2shd .v2shl').click();g.wait_for_timeout(200);ok('나누기 당근은 하루 한 번',n==1 and g.evaluate("JSON.parse(localStorage.getItem('tgdaily-debug')).wallet.bonus.filter(b=>b.reason==='멤버들과 나누기').length")==1)
+    g.locator('#shadowBtn').click();g.wait_for_timeout(500);R=g.locator('#cakeRows .cksent').all_inner_texts();ok('쉐도잉은 온전한 문장 1~5개',1<=len(R)<=5 and all(4<=len(x.split())<=28 for x in R),R);shot('e-shadow')
+    g.evaluate("document.querySelector('#shadowSheet').scrollTop=150");g.wait_for_timeout(200);shot('f-shscroll')
+    g.locator('#shClose').click();g.wait_for_timeout(300);g.locator('#doneAgainEdit').click();g.wait_for_timeout(400);ok('확정한 교정본에서는 쉐도잉이 보임',vis('#shadowGo'));shot('g-again')
+    # 3. 1분 전에 그만하기 → 한 말은 지난 기록에만
+    n0=g.evaluate("JSON.parse(localStorage.getItem('tgdaily-debug')).wallet.bonus.length");g=page('?debug=1');acc.clear();dn=g.evaluate("TGV2.doneDays().size");g.locator('#start').click();g.wait_for_timeout(500);g.locator('#sBtn').click();g.wait_for_timeout(500);g.evaluate("window.__tgMute=true");say();g.wait_for_timeout(1500);g.locator('#sBtn').click();g.locator('#wordCutQuit').click();g.wait_for_timeout(1800);ok('그만하면 홈으로, 인증 수는 그대로',not vis('#session') and not vis('#review') and g.evaluate("TGV2.doneDays().size")==dn);g.evaluate("location.hash='my'");g.wait_for_timeout(700);ok('한 말은 지난 기록에','snowy day' in T('#hist'),T('#hist')[:80]);shot('h-hist')
+    # 4. 이름이 없거나 한글이면 이름부터
+    g=page('?debug=1&name=1',False);ok('이름 없으면 이름 짓기',vis('#v2Name'));shot('i-name')
+    if vis('#v2Name'):g.locator('#v2Name').fill('Jamie');g.locator('#lvSave').click();g.wait_for_timeout(700);ok('이름만 짓고 홈으로',not vis('#onboarding') and not vis('#session') and g.evaluate("TGV2.getName()")=='Jamie')
+    ok('끝난 화면 오류 없음',not g.err,g.err);b.close()
+print('\n실패',len(bad),bad);sys.exit(1 if bad else 0)

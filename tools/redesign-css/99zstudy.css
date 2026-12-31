@@ -602,3 +602,87 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .cbmem{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid #DDD6C3}.cbhd+.cbmem{margin-top:10px}
 .cbmem b{font-size:15px;font-weight:600}.cbmem small{font-size:13px}
 .cbno.rec::before{content:"✓ ";font-weight:800}
+
+/* ===== 은진님 아이폰 피드백 2027-01-01 ===== */
+/* 6: Safari는 움직임(animation)이 !important보다 세서 토키가 왼쪽으로 반쯤 밀렸다. 옛 움직임을 끄고 위치를 안 건드리는 새 움직임만 쓴다 */
+#session .rstg-bun.eva-bun{animation:none}
+@media (prefers-reduced-motion:no-preference){#session.thinking .rstg-bun.eva-bun{animation:v2nod 2.8s ease-in-out infinite;transform-origin:50% 100%}}
+@keyframes v2nod{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+/* 7: 준비와 녹음의 토키 크기·자리를 똑같이. 키워드 칸은 한 줄 */
+#session.thinking .tcapwrap{display:none}
+#session #kwBox{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;min-height:0}
+#session #kwBox[hidden]{display:none}
+#session #kwBox .kwh{display:none}
+#session #kwBox .kwchips{display:flex;flex-wrap:nowrap;gap:5px;margin:0;max-width:52%;overflow-x:auto;scrollbar-width:none;flex:none}
+#session #kwBox .kwchips:empty{display:none}
+#session #kwBox .kwchips .k{flex:none;white-space:nowrap}
+#session #kwBox .kwin{flex:1;min-width:0;margin:0;gap:6px}
+#session #kwBox .kwin input{height:40px;min-height:40px;min-width:0}
+#session #kwBox .kwin button{width:40px;height:40px;min-width:40px}
+#session #kwBox .kwrecall{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0 auto;width:max-content;max-width:100%}
+@media (max-height:800px){#session #kwBox .kwrecall{display:none}}
+/* 5: 1분마다 다른 색 */
+#session.thinking .tpill #tFill{background:#F4E04D}
+#session.recording .tpill{--c0:#fff;--c1:#C4F075;background:var(--c0)}
+#session.recording .tpill[data-m="1"]{--c0:#C4F075;--c1:#FF7A2F}
+#session.recording .tpill[data-m="2"]{--c0:#FF7A2F;--c1:#F4E04D}
+#session.recording .tpill[data-m="3"]{--c0:#F4E04D;--c1:#A9DCC8}
+#session.recording .tpill[data-m="4"]{--c0:#A9DCC8;--c1:#FF8C84}
+#session.recording .tpill .tfill{background:var(--c1)}
+#session.recording .tpill .tfill2{display:none}
+/* 2: 여기까지 할래 */
+.talkcr{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:3px 9px 3px 6px;border-radius:99px;background:#FFFDF6;border:1.4px solid #111827;color:#111827;font:800 15px/1.2 Lexend,var(--font);vertical-align:middle}
+.talkcr .hvcarrot{width:17px;height:17px;margin:0}
+.cmbtn.ghost .talkcr{margin-left:6px;padding:2px 8px 2px 5px;font-size:13.5px}
+/* 10·23: 느낌표는 시간이 멈출 때만, 귀 바깥에서 크게 */
+#session .tfig .bang{top:calc(var(--rh)*.12);width:calc(var(--rh)*.155);height:calc(var(--rh)*.33);font-size:0;opacity:0;scale:.3;transform:none;background:url(assets/v2/bang.svg) center/contain no-repeat;transition:opacity .15s,scale .3s cubic-bezier(.3,1.9,.5,1);text-shadow:none}
+#session .tfig .bang::after{content:"";position:absolute;width:62%;height:62%;top:58%;background:url(assets/v2/bang.svg) center/contain no-repeat}
+#session .tfig .bang.l{left:calc(50% - var(--hw)/2 - var(--rh)*.15);right:auto;rotate:-16deg}
+#session .tfig .bang.l::after{left:-52%;rotate:-16deg}
+#session .tfig .bang.r{right:calc(50% - var(--hw)/2 - var(--rh)*.15);left:auto;rotate:16deg}
+#session .tfig .bang.r::after{right:-52%;rotate:16deg}
+#session.silent .tfig .bang{opacity:0;scale:.3;transform:none}
+#session.recording.held .tfig .bang{opacity:1;scale:1}
+/* 9: 4분부터 다이아몬드가 옆으로 */
+#session .gems{position:absolute;inset:0;pointer-events:none;display:none}
+#session.recording.gems .gems{display:block}
+#session .gems i{position:absolute;--s:.13;width:calc(var(--rh)*var(--s));height:calc(var(--rh)*var(--s));background:url(assets/v2/gem.svg) center/contain no-repeat;left:calc(50% + var(--hw)*var(--x));top:calc(var(--rh)*var(--y));rotate:var(--r);translate:-50% -50%}
+#session .gems i:nth-child(1){--x:-.57;--y:.52;--r:-20deg}
+#session .gems i:nth-child(2){--x:-.66;--y:.4;--r:-32deg;--s:.1}
+#session .gems i:nth-child(3){--x:-.55;--y:.29;--r:-14deg;--s:.08}
+#session .gems i:nth-child(4){--x:.57;--y:.52;--r:20deg}
+#session .gems i:nth-child(5){--x:.66;--y:.4;--r:32deg;--s:.1}
+#session .gems i:nth-child(6){--x:.55;--y:.29;--r:14deg;--s:.08}
+@media (prefers-reduced-motion:no-preference){#session.recording.gems .gems i{animation:v2gem 2.1s cubic-bezier(.3,.6,.4,1) infinite}#session .gems i:nth-child(2n){animation-delay:.35s}#session .gems i:nth-child(3n){animation-delay:.7s}}
+@keyframes v2gem{0%{opacity:0;scale:.2}22%{opacity:1;scale:1.18}34%,72%{opacity:1;scale:1}100%{opacity:0;scale:.75}}
+/* 11: 이번 주 말한 날은 당근 */
+#cheerDlg .ch-days .dy .ck{width:36px;height:36px;border:1.4px dashed #6F8A3A;background:none;box-shadow:none;border-radius:50%}
+#cheerDlg .ch-days .dy.today .ck{background:none;border-color:#111827}
+#cheerDlg .ch-days .dy.on .ck{border:0;background:none;box-shadow:none}
+#cheerDlg .ch-days .dy .ck img{width:36px;height:36px;object-fit:contain}
+#cheerDlg .ch-days .dy{color:#111827;font-size:12.5px}
+/* 13: 고른 탭은 선이 그대로 귀가 된다 (은진님 A안) */
+#done .fvtabs button[aria-pressed=true]::before{top:-46px;width:78px;height:49.5px;margin-left:-39px;background:url(assets/v2/tabears.svg) center bottom/78px auto no-repeat;transform:none}
+#done #fCorr .fvtabs{margin-top:52px}
+@media (prefers-reduced-motion:no-preference){#done .fvtabs button[aria-pressed=true]::before{animation:v2ears .28s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 100%}}
+@keyframes v2ears{from{scale:1 .2}to{scale:1 1}}
+/* 14: 말하기 당근과 보너스를 따로 */
+#doneRewards{flex-wrap:wrap;justify-content:center;gap:7px}
+#doneRewards .drchip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.3px solid var(--ink);color:var(--ink);font-weight:700}
+#doneRewards .drchip .hvcarrot{width:18px;height:18px;margin:0}
+/* 17: 단추는 늘 같은 크기로 둘씩 */
+#doneActions [hidden]{display:none}
+.v2sh2r{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.v2sh2r .v2sh2{width:100%;min-width:0;min-height:58px;padding:0 8px;border-radius:16px;background:var(--milk);font:800 17px/1 var(--font);display:inline-flex;align-items:center;justify-content:center}
+.v2sh2r .v2sh2.go{background:var(--ink);color:#fff}
+.v2shd{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;font:600 14px/1.4 var(--font);color:var(--ink)}
+.v2shd b{font-size:15px}
+.v2shd .talkcr{margin-left:4px}
+/* 21: 쉐도잉 머리줄에 글자가 비치지 않게 */
+#shadowSheet .shTop{background:var(--pink);z-index:20;margin:0 -8px;padding:calc(env(safe-area-inset-top) + 8px) 8px 10px}
+#shadowGo[hidden],#tdShad[hidden],.at-shad[hidden],.att-shad[hidden]{display:none}
+#session.recording #sBtn{display:flex;flex-direction:row;align-items:center;justify-content:center;white-space:nowrap}
+.v2cert b,.v2cert small{white-space:nowrap}
+.v2cert span{min-width:0;gap:4px}
+@media (max-height:760px){#cheerDlg .ch-daily .ch-bunny{height:27vh;width:auto}#cheerDlg .ch-daily .ch-head{margin-top:8px}}
+#done #fCorr .fvtabs button[aria-pressed=false]{height:42px;background:#EBB9C0;border:1.5px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;color:var(--ink);font-weight:700}

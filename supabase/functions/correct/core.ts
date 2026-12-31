@@ -14,7 +14,7 @@ export type Translation = { en: string; ko: string };
 export type Phrase = { en: string; ko: string; pos: string; kind: string; ex: string; why: string };
 export type Result = { corrected: string; items: Item[]; phrases: Phrase[]; praise: string; translations: Translation[] };
 
-export const MAX_TEXT = 2500;
+export const MAX_TEXT = 5000;
 export class Busy extends Error {}
 
 const ALLOWED = ['https://kangtokki.github.io', 'http://localhost:8000', 'capacitor://localhost', 'https://localhost'];

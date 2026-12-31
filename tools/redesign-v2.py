@@ -159,12 +159,12 @@ one(" if(quiet>=3){const n=$('#sNudge');if(n){const msg=quiet>=6?'말해 봐':'�
 one(" if(quiet>=8.5&&!silHintOn){hideSilNudge();showSilHint()}\n", " // 8.5초 안내는 뺐다: 시간 멈춤 알약이 말할 때까지 그대로 보인다\n")
 one("if(lvl>0.1){if(!window.__tgMute)heardVoice=true;quietAt=0}", "if(lvl>0.1){if(!window.__tgMute){heardVoice=true;if(lvl>0.22)silLoudT=performance.now()}quietAt=0}")
 one("function silResetClock(){silPause=false;", "function silResetClock(){silHold=false;silSig=-1;silLoudT=0;{const p=$('#tPill');if(p)p.classList.remove('hold')}silPause=false;")
-one("15초 동안 말이 멈췄어!<br>숨 고르고 다시 시작할까?", "말이 멈춰서<br>시간도 멈춰 뒀어")
+one("15초 동안 말이 멈췄어!<br>숨 고르고 다시 시작할까?", "말을 멈춰서<br>시간도 멈춰 뒀어")
 one('<button type="button" class="cmbtn" id="silAgain">다시 시작하기</button>\n   <button type="button" class="cmbtn pri" id="silResumeBtn">이어 말하기</button>', '<button type="button" class="cmbtn pri" id="silResumeBtn">이어서 말하기</button>\n   <button type="button" class="cmbtn ghost" id="silAgain">처음부터</button>')
 # 인증 안내 창: 졸린 토키, 남은 것만 크게
 one("src=\"assets/v2/toki2.webp\" alt=\"\" aria-hidden=\"true\" draggable=\"false\"></div>\n  <p class=\"cmod-t\" id=\"wordCutT\">", "src=\"assets/v2/toki1.webp\" alt=\"\" aria-hidden=\"true\" draggable=\"false\"></div>\n  <p class=\"cmod-t\" id=\"wordCutT\">")
 one("bun.setAttribute('src',certSnap.okW?'assets/v2/toki3.webp':'assets/v2/toki2.webp')", "bun.setAttribute('src','assets/v2/toki1.webp')")
-one("function certTitle(okT,okW,el){const left=", "function certTitle(okT,okW,el){{const n=Math.max(1,CERT_SEC-Math.round(+el||0)),w=Math.max(1,WORD_TARGET-((certSnap&&certSnap.w)||0));return '<b>'+(okT?w+'단어만 더!':okW?n+'초만 더!':n+'초, '+w+'단어 남았어')+'</b><small>1분이랑 '+WORD_TARGET+'단어를 채우면 당근 받아</small>'}\n const left=")
+one("function certTitle(okT,okW,el){const left=", "function certTitle(okT,okW,el){{const n=Math.max(1,CERT_SEC-Math.round(+el||0)),w=Math.max(1,WORD_TARGET-((certSnap&&certSnap.w)||0));if(!okT)return '<b>아직 1분이 안 됐어</b><small>지금 멈추면 오늘 인증이랑 당근을 못 받아.<br>'+n+'초만 더 하면 돼!</small>';return '<b>'+w+'단어만 더!</b><small>'+WORD_TARGET+'단어를 채우면 오늘 인증이랑 당근을 받아</small>'}\n const left=")
 # 길드 카드: 토키가 사는 굴 그림 위에 이름, 하는 순서 셋, 참여 단추
 one(" hero.append(top, mk('p','g2desc',g.intro||''));", " {const im=new Image();im.src='assets/v2/guild/'+(g.theme||'book')+'.webp';im.alt='';im.className='g2art';hero.append(im)}\n hero.append(top, mk('p','g2desc',g.intro||''));")
 one("ms.innerHTML='<b>'+n+'명</b> 참여 중 · 정원 '+(g.cap||6)+'명';", "ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';")
@@ -203,6 +203,139 @@ one("$('#cancel').onclick=cancel;", "$('#cancel').onclick=()=>{if(phase!=='rec')
 one("function koBare(raw){\n const raw0=koTrFlat(raw)", "let koMemo=new Map();\nfunction koBare(raw){\n const key=String(raw||'');if(koMemo.has(key))return koMemo.get(key);\n if(key.length>700||(key.match(/[,\\s](?:and|but|because|so|then)\\s/gi)||[]).length>10)return '';\n const v=koBare0(raw);if(koMemo.size>4000)koMemo.clear();koMemo.set(key,v);return v;\n}\nfunction koBare0(raw){\n const raw0=koTrFlat(raw)")
 one("   const a=koBare(A),b=koBare(B);\n", "   const a=koBare(A),b=a?koBare(B):'';\n")
 one(" const b=koBare(raw);if(!b)return '';\n const end=", " koMemo.clear();const b=koBare(raw);if(!b)return '';\n const end=")
+# ===== 은진님 아이폰 피드백 2027-01-01 (docs/redesign-v2/FEEDBACK-0101.md의 번호) =====
+# 2·3: 1분에 멈추지 않고 최대 5분까지 이어서 녹음한다. 당근은 2분(🥕2)까지만
+one("const SIL_STOP=5;let silHold", "const TALK_MAX=300;let talkBase=0,certLive=false,evaQuiet=false; // 최대 5분 · 오늘 이미 받은 말하기 당근\nconst SIL_STOP=5;let silHold")
+one("if(ap)tick(REWARD_2MIN,finish,true,ap.baseSecs);else tick(cur.mode,finish,true);", "talkBase=((econ().rec||{})[todayKey()]||{}).base||0;\n if(ap)tick(TALK_MAX,finish,true,ap.baseSecs);else tick(cur.kind==='seereal'||cur.kind==='photo'?cur.mode:TALK_MAX,finish,true);")
+one(" const secs=Math.min(dur,Math.round((performance.now()-t0)/1000));\n", " const secs=Math.min(dur,Math.round((performance.now()-t0)/1000));\n if(cur&&cur.kind!=='seereal'&&cur.kind!=='photo')cur.mode=Math.max(secs>=REWARD_2MIN?120:60,cur.takes&&cur.takes.length?Math.min(120,+cur.mode||60):60); // 저장 형식은 그대로 60·120\n")
+one("   if(isRec&&cur&&!see&&cur.kind!=='photo'&&!cur.extended&&cur.mode===60&&!cur.appendRun){min1Reached();return}\n", "   // 은진님: 1분 창은 뺐다. 5분이 되면 끝난다\n")
+one("const want=!!(isRec&&!see&&cur&&cur.kind!=='photo'&&cur.mode===60&&!cur.extended&&!cur.appendRun&&!min1Open&&el>=50);", "const want=false; // +1분 더 단추는 뺐다: 말하면 그대로 이어진다")
+one("const m=+c.mode||CERT_SEC;return m>=120?m:Math.max(CERT_SEC*2,m)}", "return TALK_MAX}")
+one(" let total=(cur&&cur.mode)||CERT_SEC;\n if(el>=CERT_SEC-0.5&&total===CERT_SEC){cur.mode=120;cur.extended=true;total=120;const cs=$('#clockSub');if(cs)cs.textContent='2분 완주 🥕2 · 연장됨'}\n", " let total=(cur&&cur.certTotal)||TALK_MAX;\n")
+one("cs.textContent='3분까지 말할 수 있어 · '+WORD_TARGET+'단어 채우면 인증';", "cs.textContent=WORD_TARGET+'단어 채우면 인증';")
+one(" tick(REWARD_2MIN,finish,true,appendPausedEl);\n toast('2분까지 이어서 말해 보자!',2200);", " tick(TALK_MAX,finish,true,appendPausedEl);")
+one(" try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}\n phase='rec';\n finish();\n}\n// v200: 1:00 도달", " try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}\n phase='rec';t0=performance.now()-appendPausedEl*1000;\n finish();\n}\n// v200: 1:00 도달")
+# 5: 1분마다 색이 바뀌는 시간 막대, 1분·2분 달성은 막대 아래 글로만
+one("  if(fl){const pct=see?prog:(up?Math.min(1,el/GOAL):Math.max(0,left/sec));", "  const mi=up?Math.min(4,Math.floor(el/60)):0;if(pill&&pill.dataset.m!==String(mi))pill.dataset.m=String(mi);\n  if(certLive)certLiveSync(el);\n  if(isRec&&!see&&!silPause)talkBtn(el);\n  if(fl){const pct=see?prog:(up?Math.min(1,el/60-mi):Math.max(0,left/sec));")
+one("  if(fl2){const pct2=bonus?Math.max(0,Math.min(1,(el-GOAL)/GOAL)):0;", "  if(fl2){const pct2=0;")
+one("achieved?(cur&&cur.appendRun?'지난 답에 이어 말하는 중 · 2분까지':'1분 달성! 최대 2분까지 가능'):'최소 1분 · 최대 2분';", "talkCap(el);")
+one("// v126: 타이머 틱을", """const talkGot=n=>!(cur&&(cur.appendRun||(cur.takes&&cur.takes.length)))&&talkBase<n&&evaWords()>=WORD_TARGET; // 지금 끝내면 새로 받는 당근이 있나
+function talkCap(el){
+ if(el<60)return '1분만 말해 봐';
+ if(el<65)return '1분 달성!'+(talkGot(1)?' 🥕1':'');
+ if(el<REWARD_2MIN)return talkBase<2?'2분이면 🥕2':'계속 말해도 좋아';
+ if(el<REWARD_2MIN+5)return '2분 완주!'+(talkGot(2)?' 🥕2':'');
+ if(el>=TALK_MAX-30)return Math.max(0,Math.ceil(TALK_MAX-el))+'초 남았어';
+ return '5분까지 말할 수 있어';
+}
+let talkBtnSig='';
+function talkBtn(el){
+ if(!cur||cur.kind==='photo'||cur.kind==='seereal')return;
+ const n=el>=REWARD_2MIN?2:el>=60?1:0,ok=n>0&&evaWords()>=WORD_TARGET,sig=ok?'g'+(talkGot(n)?n:0):'x';
+ const b=$('#sBtn');if(!b||(sig===talkBtnSig&&b.dataset.talk===sig))return;talkBtnSig=sig;b.dataset.talk=sig;
+ if(!ok){b.textContent='끝내기';return}
+ b.textContent='여기까지 할래';if(talkGot(n)){const c=mk('span','talkcr');c.append(carrotImg(),String(n));b.append(c)}
+}
+const carrotImg=()=>{const i=new Image();i.src='assets/calendar/carrot-vivid.png';i.alt='당근 ';i.className='hvcarrot';i.draggable=false;return i};
+// v126: 타이머 틱을""")
+# 4: 1분 전에 끝내기를 누르면 녹음은 그대로 두고 물어본다
+one(" hideSilHint();stopTick();\n phase='pause';\n try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}\n silCloseAudio();\n const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}\n showCertGate(el,w,okT,okW);\n return false;", " if(cur&&cur._short)return true; // 그만하기: 인증 없이 기록만 남긴다\n hideSilHint();\n if(el<certMaxSec()-0.5&&phase==='rec'){showCertGate(el,w,okT,okW);certLive=true;return false}\n stopTick();\n phase='pause';\n try{if(rec&&rec.state==='recording'&&rec.pause)rec.pause()}catch(e){}\n silCloseAudio();\n const S=$('#session');if(S){S.classList.add('min1pause');S.classList.remove('talking');S.style.setProperty('--lvl','0')}\n showCertGate(el,w,okT,okW);\n return false;")
+one("function certResume(){\n if(!certOpen)return;\n", """function certLiveSync(el){
+ const w=evaWords(),okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET;
+ if(okT&&okW){closeCertGate();return}
+ const e=Math.floor(el);if(!certSnap||(certSnap.el===e&&certSnap.w===w))return;
+ showCertGate(e,w,okT,okW);
+}
+// 그만하기: 한 말은 지난 기록에 남긴다 (인증·당근·연속에는 들어가지 않는다)
+function saveShort(){
+ if(!cur||cur.kind==='seereal'||cur.kind==='photo'||cur.appendRun||(cur.takes&&cur.takes.length)||!rec||rec.state==='inactive'||!evaWords())return false;
+ cur._short=true;
+ if(phase==='pause'){try{if(rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}phase='rec';t0=performance.now()-(certPausedEl||0)*1000}
+ finish();return true;
+}
+function certResume(){
+ if(!certOpen)return;
+ if(certLive){closeCertGate();return}
+""")
+one("function closeCertGate(){certOpen=false;", "function closeCertGate(){certOpen=false;certLive=false;")
+one(" certOpen=false;\n closeMin1();", " certOpen=false;certLive=false;\n closeMin1();")
+one("function wordCutQuit(){certFresh=false;closeCertGate();cancel();", "function wordCutQuit(){const fresh=certFresh;certFresh=false;closeCertGate();if(!fresh&&saveShort())return;cancel();")
+one("   if(noCert){\n     if(daily){showWordCut(cur,certW);return}", """   if(cur._short){delete cur._short;cur.noCert=true;$('#session').hidden=true;document.body.style.overflow='';
+     cur.takes.push({blob:outBlob,mime:outMime,secs,text,segments:[...finals,interim].map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean),ts:Date.now(),wave:outWave});
+     sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);renderHome();toast('지금까지 한 말은 지난 기록에 남겼어',2600);return}
+   if(noCert){
+     if(daily){showWordCut(cur,certW);return}""")
+one('id="wordCutQuit">그만두기</button>', 'id="wordCutQuit">그만하기</button>')
+# 12·23: 3초 조용하면 졸린 눈, 5초에 시간이 멈추며 느낌표, 8초에 창. 1분을 채운 뒤에는 '처음부터' 대신 '오늘은 여기까지'
+one(" if(quiet>=15){silPauseRecording();return}", " evaHush(quiet>=3||silHold);{const S=$('#session');if(S)S.classList.toggle('held',silHold)}\n if(quiet>=8&&!certLive){silPauseRecording();return}")
+one("function evaPaint(st,bump){\n", "function evaHush(q){if(q===evaQuiet)return;evaQuiet=q;evaPaint(evaStage)}\nfunction evaPaint(st,bump){\n if(evaQuiet)st=0; // 조용하면 졸린 눈\n {const S=$('#session');if(S)S.classList.toggle('gems',st===5)}\n")
+one("function evaReset(){evaStage=0;", "function evaReset(){evaQuiet=false;{const S=$('#session');if(S)S.classList.remove('held')}talkBtnSig='';evaStage=0;")
+one("silWordN=evaWords();hideSilHint()}", "silWordN=evaWords();hideSilHint();evaHush(false);const S=$('#session');if(S)S.classList.remove('held')}")
+one(" const d=$('#silPauseDlg');if(d)d.hidden=false;\n}", " const d=$('#silPauseDlg');if(d)d.hidden=false;\n const g=$('#silAgain');if(g){const n=silPausedEl>=REWARD_2MIN?2:silPausedEl>=60?1:0,ok=n>0&&evaWords()>=WORD_TARGET;g.dataset.end=ok?'1':'';g.textContent=ok?'오늘은 여기까지':'처음부터';if(ok&&talkGot(n)){const c=mk('span','talkcr');c.append(carrotImg(),String(n));g.append(c)}}\n}\nfunction silFinish(){\n const d=$('#silPauseDlg');if(d)d.hidden=true;const S=$('#session');if(S)S.classList.remove('silpause');\n silPause=false;try{if(rec&&rec.state==='paused'&&rec.resume)rec.resume()}catch(e){}\n phase='rec';t0=performance.now()-silPausedEl*1000;finish();\n}")
+one("if(a)a.onclick=()=>silRestart();", "if(a)a.onclick=()=>{if(a.dataset.end)silFinish();else silRestart()};")
+# 9·10: 다이아몬드 눈(3분), 다이아몬드가 옆으로(4분), 느낌표 그림
+s = s.replace("'assets/v2/toki3.webp','assets/v2/toki4.webp'];\nEVA_SRC", "'assets/v2/toki3.webp','assets/v2/toki4.webp','assets/v2/toki5.webp','assets/v2/toki5.webp'];\nEVA_SRC")
+one("function evaStageFor(w,el){if(", "function evaStageFor(w,el){if(el>=240)return 5;if(el>=180)return 4;if(")
+one('<i class="bang l">!</i><i class="bang r">!</i>', '<i class="bang l"></i><i class="bang r"></i><span class="gems"><i></i><i></i><i></i><i></i><i></i><i></i></span>')
+# 1: 이름이 없거나 영어 이름이 아니면 이름부터 짓는다
+one(" if(!levelProfile().profileSet){openLevelDlg({mode:'onboarding'});return}", " openLevelDlg({mode:'onboarding'});return;")
+one("function finishOnboardingStart(){\n hideOnboarding(true);\n", "function finishOnboardingStart(){\n hideOnboarding(true);\n if(window.__nameOnly){window.__nameOnly=false;try{renderHome();renderMy()}catch(e){}return}\n")
+one(" else if(!st.onboardingSeen&&(!DEBUG||DEMO))showOnboarding();}", " else if(!st.onboardingSeen&&(!DEBUG||DEMO))showOnboarding();\n else if(!/[A-Za-z]/.test(st.profile.name||'')&&(!DEBUG||/[?&]name=1\\b/.test(location.search))){window.__nameOnly=true;showOnboarding();setTimeout(()=>openLevelDlg({mode:'onboarding'}),60)}}")
+one("if(dlg)dlg.addEventListener('close',()=>{lvDlgCtx=null", "if(dlg)dlg.addEventListener('close',()=>{if(window.__nameOnly){window.__nameOnly=false;hideOnboarding(true)}lvDlgCtx=null")
+# 11·14: 끝난 화면 — 말하기 당근만(최대 2), 전원 퀘스트는 따로, 이번 주는 당근으로
+one(" const todayTotal=todayCarrot+questCarrot;", " const todayTotal=todayCarrot;")
+one("mk('span','lb','오늘 당근')", "mk('span','lb','말하기 당근')")
+one("qline.append(document.createTextNode(`말하기 🥕 ${todayCarrot} + `),mk('b',null,`전원 퀘스트 🥕 ${questCarrot}`))", "qline.append(document.createTextNode('스터디가 다 말했어! '),mk('b',null,`전원 퀘스트 🥕 ${questCarrot} 더`))")
+one("const c=mk('span','ck');if(on||today)c.innerHTML=CHEER_CHECK_SVG;\n  dy.append(", "const c=mk('span','ck');if(on)c.append(carrotImg());\n  dy.append(")
+one(" week.append(wh,track,days);", " week.append(wh,days);")
+one(" if(gain>0){const g=mk('span','drchip gain');g.innerHTML=TGI('carrot');g.append(document.createTextNode('+'+gain));box.append(g)}", " const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0;\n [[talk,'말하기'],[qb,'전원 퀘스트'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});")
+s = s.replace("toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2')", "questToast()")
+one("const QUEST_BONUS=2;", "const questToast=()=>{if(window.__questShown!==todayKey())toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 2')}; // 끝난 화면에서 이미 보여 줬으면 알림은 뺀다\nconst QUEST_BONUS=2;")
+one("qline.id='cheerQuest';", "window.__questShown=tk;qline.id='cheerQuest';")
+# 15: 같은 말이 화면에 있어서 알림은 뺀다
+one("ds.confirmedAt=Date.now();persist(ds);toast('교정본 저장 완료!')}", "ds.confirmedAt=Date.now();persist(ds)}")
+# 16: 확정한 교정본만 쉐도잉. 교정본을 고치면 다시 확정한다
+one("function clearToneFix(tk){if(!tk)return;", "function clearToneFix(tk){if(!tk)return;if(ds&&ds.confirmedAt&&(ds.takes||[]).includes(tk)&&!$('#done').hidden){delete ds.confirmedAt;setTimeout(paintConfirmBtn,0)}")
+one(" b.classList.toggle('tohome',home);\n", " b.classList.toggle('tohome',home);\n {const g=$('#shadowGo');if(g)g.hidden=!conf}\n")
+one("openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};\n acts.append(go,again,sh);", "openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};sh.hidden=!s.confirmedAt;\n acts.append(go,again,sh);")
+one("openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};\n b.append(goB,shB);", "openDone(s,false,null,ti);shFromHome=true;openShadowSheet()};shB.hidden=!s.confirmedAt;\n b.append(goB,shB);")
+one(" const s=todayTopicDoneSess(),tx=s?", " const s=todayTopicDoneSess();{const g=$('#tdShad');if(g)g.hidden=!(s&&s.confirmedAt)}\n const tx=s?")
+# 19: 나누는 것은 글만. 피드의 듣기는 앱이 읽어 주는 목소리
+one("(x.mine?'내 음성':x.m.name+' 음성')", "(x.mine?'내 녹음 · 나만':'원본 듣기')")
+one("TGI('sparkle')+' 교정 음성'", "TGI('sparkle')+' 교정본 듣기'")
+# 20: 잠깐 쉰 곳에서 잘린 조각은 옆 문장에 붙이고, 쉐도잉은 온전한 문장 3~5개만
+one(" let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?segs:[text];", " let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?joinBits(segs.map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean)):[text];")
+one("function sentencesOf(text,segs){", """const enW=x=>String(x||'').match(/[A-Za-z']+/g)||[];
+const clauseLike=x=>/\\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my|our|the|who|what)\\b/i.test(x)&&(x.match(VERBISH)||[]).length>0||/^(?:(?:and|but|so|then|also|well)\\s+)*(?:i|you|we|they|he|she|it)\\s+[a-z']+/i.test(x);
+function joinBits(p){
+ const out=[],LINK=/^(?:and|but|so|or|because|which|who|that|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i;
+ p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=enW(x),last=(a[a.length-1]||'').toLowerCase();
+  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
+  const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
+  if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
+ return out}
+// 마침표 없이 길게 이어진 받아쓰기: 새 말이 시작되는 곳(then I, but it, and we …)에서 나눈다
+function splitRun(x){
+ const w=x.split(' ');if(w.length<=18||/[.!?,]\\s/.test(x))return [x];
+ const SUB=/^(?:i|we|they|he|she|it|you|it's|i'm|i've|we're|they're|he's|she's|there|there's|my|this)$/i,HOLD=/^(?:because|that|if|when|while|as|than|and|but|so|then|or|think|thought|know|knew|say|said|hope|guess|feel|felt|before|after|since|what|where|how|why|who|which|whether|until|to|of|for|with|in|on|at|from|about|like|believe|maybe|the|a|an)$/i;
+ const out=[];let c=[];
+ w.forEach((t,i)=>{const n=w[i+1]||'',rest=w.length-i,has=c.length&&clauseLike(c.join(' '));
+  const link=/^(?:then|so|but|and|also|however|because)$/i.test(t)&&(SUB.test(n)||(/^(?:and|so|but)$/i.test(t)&&/^(?:then|so|also)$/i.test(n)))&&!/^because$/i.test(t);
+  if(has&&rest>=4&&!HOLD.test(c[c.length-1])&&((link&&c.length>=7)||(SUB.test(t)&&!/^(?:my|this)$/i.test(t)&&c.length>=(/^(?:it|it's|there|there's)$/i.test(t)?8:12)))){out.push(c.join(' '));c=[]}
+  c.push(t)});
+ if(c.length)out.push(c.join(' '));return out}
+function shadowPick(all,phrases){
+ const seen=new Set(),good=all.map((s,i)=>{const w=enW(s),last=(w[w.length-1]||'').toLowerCase();
+  const ok=w.length>=5&&w.length<=22&&clauseLike(s)&&!/^(?:which|who|than)\\b/i.test(s)&&!Object.values(UNF_END).some(r=>r.test(last));
+  const k=s.toLowerCase();if(seen.has(k))return {i,ok:false,v:0};seen.add(k);
+  return {i,ok,v:(hlRanges(s,phrases||[]).length?6:0)+(w.length>=7&&w.length<=16?3:0)-Math.abs(w.length-11)*.1}}).filter(x=>x.ok);
+ if(!good.length)return all.map((s,i)=>i).filter(i=>enW(all[i]).length>=3).slice(0,5);
+ return good.sort((a,b)=>b.v-a.v).slice(0,5).map(x=>x.i).sort((a,b)=>a-b)}
+function sentencesOf(text,segs){""")
+one(" parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/)).map(x=>x.trim()).filter(Boolean);", " parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/)).map(x=>x.trim()).filter(Boolean).flatMap(splitRun);")
+one(" const sents=cakeSents(plain);cakeState.rows=sents;", " const allS=cakeSents(plain),pick=shadowPick(allS,phrases),sents=pick.length?pick.map(i=>allS[i]):allS;cakeState.rows=sents;")
+one(" const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslations(plain,null);\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')", " const kAll=Array.isArray(kos)&&kos.length===allS.length?kos:koTranslations(plain,null),klines=pick.length&&kAll.length===allS.length?pick.map(i=>kAll[i]):kAll;\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')")
+one("어려운 문장만 골라 따라 말해 봐", "이 문장만 따라 말해 봐")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")
@@ -234,7 +367,7 @@ if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
     j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
     hook = r'''/* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,micMine,mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],set:(s,on)=>{if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];saveSt();if(tab==='feed')renderFeed()},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,micMine,mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
