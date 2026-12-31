@@ -77,7 +77,7 @@ do $$ begin insert into user_items (user_id, item_id, kind) values (auth.uid(), 
 exception when insufficient_privilege then raise notice 'ok - 보유 목록은 직접 못 쓴다'; end $$;
 do $$ begin insert into carrot_ledger (user_id, day, kind, amount, ref_key) values (auth.uid(), tg_today(), 'admin', 999, 'x'); raise exception 'ASSERT FAILED';
 exception when insufficient_privilege or others then if sqlerrm like 'ASSERT%' then raise; end if; raise notice 'ok - 당근 장부는 직접 못 쓴다'; end $$;
-do $$ begin perform shop_equip('job-15'); raise exception 'ASSERT FAILED'; exception when others then
+do $$ begin perform shop_equip((select s.item_id from shop_items s where not exists (select 1 from user_items u where u.item_id = s.item_id) order by 1 limit 1)::text); raise exception 'ASSERT FAILED'; exception when others then
   if sqlerrm <> 'not_owned' then raise; end if; raise notice 'ok - 안 가진 세트는 못 입는다'; end $$;
 select tg_assert(shop_equip(:'it1')->>'equipped' = :'it1', '산 세트 장착');
 select tg_assert(shop_list()->>'equipped' = :'it1', '장착한 세트가 목록에 반영');
