@@ -73,6 +73,20 @@ with sync_playwright() as p:
     g.evaluate("""x=>{const d=new DataTransfer();d.setData('text',x);document.querySelector('#clubForm textarea').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}""","📖 읽은 쪽 : 81 ~ 90\n📝 새 표현\n1. on edge : 불안한, 곤두선\nI was on edge all day.\n하루 종일 불안했어.\n2. put off - 미루다\n✍️ 오늘의 문장\nHe smiled first.\n그가 먼저 웃었다.\n💭 짧지만 좋았어.\n내일도 읽자.")
     got=[val('pages'),val('en'),val('ko'),val('ex'),val('exKo'),val('en',1),val('ko',1),val('sentence'),val('sentence_ko'),val('thought')];ok('카톡 글을 칸에 나눔',got==['81–90','on edge','불안한, 곤두선','I was on edge all day.','하루 종일 불안했어.','put off','미루다','He smiled first.','그가 먼저 웃었다.','짧지만 좋았어.\n내일도 읽자.'],got);shot(g,'6-paste')
     g.go_back();g.wait_for_timeout(300);ok('뒤로 가면 방',not g.locator('#clubForm').is_visible() and g.locator('#clubRoom').is_visible())
+    # 2-3. 운영
+    g.evaluate("TGCLUB._.at('2027-01-13')");g.evaluate(r+".scrollTop=0");g.locator('.cbh .ops').click();g.wait_for_timeout(500);r3="document.querySelector('#clubAdmin')";low=[]
+    def chk(n):
+        shot(g,'7-'+n);ok('운영 '+n+' 넘침 없음',g.evaluate(f"{r3}.scrollWidth<={r3}.clientWidth"));low.extend(x for x in g.evaluate(JS).split('\n') if 'cb' in x)
+    chk('att');rows=g.locator('.cbatt tbody tr').count();g.locator('.cbfl button').nth(1).click();ok('오늘 아직인 사람만',0<g.locator('.cbatt tbody tr').count()<rows)
+    k=g.evaluate("TGCLUB._.kakao()");ok('카톡 글에 이름 없음',k.startswith('Day 8 · ') and not any(x in k for x in('Haru','Juno','Nari')),k)
+    with g.expect_download() as dl:g.locator('.cbadd',has_text='내려받기').click()
+    raw=open(dl.value.path(),encoding='utf-8',newline='').read();import csv as C,io;R=list(C.reader(io.StringIO(raw[1:])));ok('CSV: BOM, 15칸, 표현 하나가 한 줄',raw[0]=='\ufeff' and all(len(x)==15 for x in R) and len(R)>40,(dl.value.suggested_filename,len(R),R[0][:6]))
+    g.locator('.cbtabs button').nth(1).click();g.locator('#cbPlanT').fill('1일차 1-10\n3일차 21-31(셋째줄까지 ~He sighs and then…)\nDay 9 85~92\n화이팅!\nDay 30 1-2\n4일차 40-31');g.wait_for_timeout(200);chk('plan')
+    ok('분량 읽기',g.evaluate("JSON.stringify(TGCLUB._.readPlan(document.querySelector('#cbPlanT').value,20))")=='{"ok":[{"day_no":1,"pages":"1–10","note":""},{"day_no":3,"pages":"21–31","note":"셋째줄까지 ~He sighs and then…"},{"day_no":9,"pages":"85–92","note":""}],"bad":[["화이팅!","며칠째인지 못 찾았어"],["Day 30 1-2","Day 20까지만 있어"],["4일차 40-31","쪽수가 거꾸로야"]]}',g.inner_text('.cbbad').replace('\n',' '))
+    g.locator('#cbPlanSave').click();g.wait_for_timeout(400);ok('인증이 있는 날은 한 번 묻는다',g.evaluate("document.querySelector('#cfmDlg').open"),g.inner_text('#cfmMsg'));shot(g,'7-ask');g.locator('#cfmYes').click();g.wait_for_timeout(500);ok('분량 저장','85–92' in g.inner_text('.cbpl'))
+    g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(300);g.locator('.cbadd',has_text='자료 링크').click();g.locator('[data-url] textarea').fill('javascript:alert(1)');g.locator('#clubAdmin .cbgo').click();ok('https만',g.locator('#clubAdmin .cbmsg').count()==1);g.locator('[data-url] textarea').fill('https://example.com/a');chk('room');g.locator('#clubAdmin .cbgo').click();g.wait_for_timeout(300)
+    g.locator('.cbmem button').last.click();g.wait_for_timeout(300);g.locator('#cfmYes').click();g.wait_for_timeout(500);ok('내보내기','Nari' not in g.inner_text('#clubAdmin'));ok('운영 명암비',not low,low)
+    g.locator('#clubAdmin .cbx').click();g.wait_for_timeout(400);ok('운영 닫으면 방에 반영',g.locator('.cbinfo a[href="https://example.com/a"]').count()==1 and 'Nari' not in g.inner_text('.cbcrew'))
     g.go_back();g.wait_for_timeout(300);ok('뒤로 가기로 방이 닫힘',not g.locator('#clubRoom').is_visible());ok('방 오류 없음',not g.err,g.err)
     # 3. 녹음
     g=page('?debug=1');g.evaluate(CL);acc=[]

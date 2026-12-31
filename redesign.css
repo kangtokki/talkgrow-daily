@@ -1455,6 +1455,36 @@ html #onboarding.nologin:not(.in) .obf .onb-cta{display:grid!important}
 @media (min-width:720px){.cbroom{--cbw:250px}}
 @media (min-width:1100px){.cbroom{--cbw:280px}}
 body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom) + 112px)!important}
+/* 운영 */
+.cbh>b .cbtag{margin-left:7px!important;padding:2px 7px!important;vertical-align:2px!important}
+.cbh .ops{font-size:13px!important;font-weight:700!important;width:44px!important}
+.cbad{z-index:14!important}
+.cbad .cbb{background:none!important}
+.cbad .cbh{background:var(--mint)!important}
+.cbtabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:7px!important;padding:4px 16px 0!important}
+.cbtabs button,.cbfl button{height:42px!important;border:1.4px solid var(--ink)!important;border-radius:12px!important;background:var(--milk)!important;font-size:14.5px!important;font-weight:700!important;padding:0 4px!important}
+.cbtabs button[aria-pressed=true]{background:var(--ink)!important;color:var(--milk)!important}
+.cbfl{display:flex!important;gap:6px!important;margin-top:12px!important}
+.cbfl button{height:38px!important;padding:0 11px!important;font-size:13px!important;border-radius:999px!important;background:none!important}
+.cbfl button[aria-pressed=true]{background:var(--lime)!important}
+.cbatt{overflow-x:auto!important;margin:12px -15px 0!important;padding-bottom:6px!important;overscroll-behavior-x:contain!important}
+.cbatt table{border-collapse:separate!important;border-spacing:0!important}
+.cbatt th,.cbatt td{padding:0!important;min-width:34px!important;height:42px!important;text-align:center!important;font-size:12.5px!important;font-weight:600!important}
+.cbatt thead th{height:28px!important}
+.cbatt tr>th:first-child{position:sticky!important;left:0!important;z-index:1!important;background:var(--milk)!important;min-width:104px!important;padding:0 8px 0 16px!important;text-align:left!important;border-right:1.4px solid var(--ink)!important}
+.cbatt tbody th,.cbatt tbody td{border-top:1px solid #DDD6C3!important}
+.cbatt th b{display:block!important;font-size:14px!important;font-weight:700!important;max-width:88px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}.cbatt th small{font-size:12px!important;font-weight:500!important;color:#4B4638!important;white-space:nowrap!important}
+.cbatt th.now{background:var(--lime)!important;border-radius:8px!important}
+.cbatt .cbc{height:24px!important;width:auto!important;vertical-align:middle!important}
+.cbatt td:empty:not(.yet)::before{content:""!important;display:inline-block!important;width:8px!important;height:8px!important;border-radius:50%!important;border:1.4px solid var(--ink)!important;vertical-align:middle!important}
+.cbq{margin:12px 0 0!important;padding:11px 13px!important;background:var(--pinks)!important;border-radius:12px!important;font-size:14.5px!important;line-height:1.55!important;-webkit-user-select:text!important;user-select:text!important}
+.cbpl{width:100%!important;border-collapse:collapse!important;margin-top:12px!important}
+.cbpl th,.cbpl td{padding:9px 6px 9px 0!important;text-align:left!important;vertical-align:top!important;font-size:13.5px!important;font-weight:500!important;border-top:1px solid #DDD6C3!important}
+.cbpl th{font-weight:700!important;white-space:nowrap!important;width:58px!important}.cbpl td:nth-child(2){white-space:nowrap!important;width:96px!important}
+.cbpl b{font-weight:700!important}.cbpl small{display:block!important;font-size:12.5px!important;color:#4B4638!important;margin-top:2px!important}
+.cbbad{margin-top:12px!important;padding:11px 13px!important;background:var(--pinks)!important;border-radius:12px!important;font-size:14px!important}.cbbad p{margin:7px 0 0!important}.cbbad small{display:block!important;font-size:12.5px!important;font-weight:700!important;color:#B4330E!important}
+.cbmem{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:44px!important;border-top:1px solid #DDD6C3!important}.cbhd+.cbmem{margin-top:10px!important}
+.cbmem b{font-size:15px!important;font-weight:600!important}.cbmem small{font-size:13px!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

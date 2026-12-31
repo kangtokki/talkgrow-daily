@@ -65,7 +65,13 @@
   return{club:c,plan:plan,members:[{id:'me',name:null}].concat(ms),entries:es,sample:true}}
  function data(){if(!D){D=sample();
   /* 예시 방에서 내가 올린 인증은 이 기기에만 남는다 */
-  mineSaved().forEach(put)}return D}
+  mineSaved().forEach(put);
+  try{var o=JSON.parse(localStorage.getItem(LSK+'-room')||'null');if(o){Object.assign(D.club,o.club||{});(o.plan||[]).forEach(setPlan);(o.out||[]).forEach(drop)}}catch(e){}}return D}
+ function setPlan(p){D.plan=D.plan.filter(function(x){return x.day_no!==p.day_no}).concat(p).sort(function(a,b){return a.day_no-b.day_no})}
+ function drop(id){D.out=(D.out||[]).concat(id);D.members=D.members.filter(function(m){return m.id!==id});D.entries=D.entries.filter(function(e){return e.user_id!==id})}
+ /* 서버가 생기면 여기만 바꾼다 (예시에서는 이 기기에만) */
+ function saveRoom(){try{var c=D.club;localStorage.setItem(LSK+'-room',JSON.stringify({club:{name:c.name,book:c.book,author:c.author,notice:c.notice,links:c.links},plan:D.plan,out:D.out||[]}));return Promise.resolve()}catch(e){return Promise.reject(e)}}
+ function owner(){return data().sample||data().role==='owner'}
  function mineSaved(){try{return JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e){return[]}}
  function put(e){D.entries=D.entries.filter(function(x){return!(x.user_id===e.user_id&&x.day_no===e.day_no)});D.entries.push(e)}
  function nameOf(m){return m.id==='me'?((window.TGV2.getName()||'')==='나'?'':window.TGV2.getName())||'나':m.name}
@@ -85,15 +91,16 @@
  /* 뒤로 가기: 인증 쓰는 화면 → 방 → 피드 */
  function shut(lv){
   if(lv<2&&fm&&!fm.hidden){leaveForm();fm.hidden=true;if(lv===1)draw()}
+  if(lv<2&&ad&&!ad.hidden){ad.hidden=true;if(lv===1)draw()}
   if(lv<1&&room&&!room.hidden){stop();room.hidden=true;document.body.style.overflow=''}}
- function close(){var st=history.state&&history.state.club;if(st)history.back();else shut(fm&&!fm.hidden?1:0)}
+ function close(){var st=history.state&&history.state.club;if(st)history.back();else shut((fm&&!fm.hidden)||(ad&&!ad.hidden)?1:0)}
  addEventListener('popstate',function(e){shut((e.state&&e.state.club)||0)});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&room&&!room.hidden&&!document.querySelector('dialog[open]'))close()});
  function stop(){playing=null;if(snd){try{snd.pause()}catch(e){}snd=null}if(T().stop)T().stop()}
 
  function draw(){
   var y=room.scrollTop,d=data(),c=d.club,w=where(c);room.textContent='';
-  var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,c.name),el('span','cbtag',d.sample?'예시':''));h.firstChild.setAttribute('aria-label','닫기');if(!d.sample)h.lastChild.hidden=true;
+  var h=el('header','cbh');var ti=el('b',null,c.name);if(d.sample)ti.append(el('span','cbtag','예시'));h.append(btn('cbx','✕',function(){close()}),ti,owner()?btn('cbx ops','운영',admin):el('i'));h.firstChild.setAttribute('aria-label','닫기');
   room.append(h);
   if(d.sample)room.append(when());
   var b=el('div','cbb');room.append(b);
@@ -293,7 +300,7 @@
   var t=(ev.clipboardData||{getData:function(){return''}}).getData('text');if((t.match(/📖|📝|✍|💭/gu)||[]).length<2)return;
   ev.preventDefault();var o=split(t),was=JSON.stringify(F);
   if(o.pages)F.pages=o.pages;if(o.exprs.length)F.exprs=o.exprs;['sentence','sentence_ko','thought'].forEach(function(k){if(o[k])F[k]=o[k]});
-  touch();drawForm();T().toast('칸에 나눠 넣었어. 한번 훑어봐 줘',5000,{label:'되돌리기',ms:5000,fn:function(){F=JSON.parse(was);touch();drawForm()}})}
+  touch();drawForm();T().toast('칸에 나눠 넣었어. 한번 훑어봐 줘',5000,{label:'되돌리기',ms:5000,fn:function(){if(fm.hidden)return;F=JSON.parse(was);touch();drawForm()}})}
 
  /* ===== 녹음: 방금 쓴 글을 크게 보고 읽는다 ===== */
  var R=null,MAX=180;
@@ -351,6 +358,114 @@
   var v=el('button','cbyay');v.type='button';v.append(el('span','cbhole'),carrot(''),el('b',null,'Day '+n+' 끝!'),el('small',null,'당근 하나 꽂았어'));fm.append(v);v.focus({preventScroll:true});
   var done=false,go=function(){if(done)return;done=true;v.remove();close()};v.onclick=go;setTimeout(go,1700)}
 
+
+ /* ===== 운영 (방장만): 출석 · 분량 · 방 정보 ===== */
+ var ad=null,A={tab:'att',only:'',text:''};
+ function admin(){
+  stop();if(!ad){ad=el('section','cbroom cbad');ad.id='clubAdmin';ad.setAttribute('aria-label','운영');document.body.append(ad)}
+  ad.hidden=false;drawAd();ad.scrollTop=0;try{history.pushState({club:2},'')}catch(e){}}
+ function drawAd(){
+  var y=ad.scrollTop,c=data().club;ad.textContent='';
+  var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,'운영'),el('i'));h.firstChild.setAttribute('aria-label','닫기');ad.append(h);
+  var t=el('div','cbtabs');[['att','출석'],['plan','분량'],['room','방 정보']].forEach(function(x){var k=btn('',x[1],function(){A.tab=x[0];drawAd();ad.scrollTop=0});k.setAttribute('aria-pressed',String(A.tab===x[0]));t.append(k)});ad.append(t);
+  var b=el('div','cbb');ad.append(b);({att:attend,plan:plan,room:about})[A.tab](b,c);
+  ad.querySelectorAll('textarea').forEach(grow);ad.scrollTop=y}
+ function copy(x,msg){
+  var ok=function(){T().toast(msg||'복사했어')},old=function(){var t=el('textarea');t.value=x;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();var y=false;try{y=document.execCommand('copy')}catch(e){}t.remove();if(y)ok();else T().toast('복사하지 못했어. 길게 눌러서 복사해 줘')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(ok,old);else old()}
+
+ /* 출석: 지난 날 가운데 몇 개를 했는지. 이름 옆 숫자가 %의 근거다 */
+ function count(id,n){var k=0;for(var i=1;i<=n;i++)if(entry(id,i))k++;return k}
+ function kakao(c,w){
+  var ms=data().members;
+  if(w.p==='day')return'Day '+w.day+' · '+ms.filter(function(m){return entry(m.id,w.day)}).length+'/'+ms.length+'명 인증! 아직이면 주말까지 하면 돼 🥕';
+  if(w.p==='rest'){var f=(w.week-1)*5+1;return'Week '+w.week+' · '+ms.filter(function(m){for(var i=f;i<=w.day;i++)if(!entry(m.id,i))return false;return true}).length+'/'+ms.length+'명이 이번 주를 다 읽었어! 남은 건 일요일까지 하면 돼 🥕'}
+  return''}
+ function attend(b,c){
+  var w=where(c),ms=data().members;
+  if(w.p==='before'){var s0=el('section','cbs');s0.append(head('출석'),el('p','cbnote','첫날은 '+md(c.starts_on,true)+'. 인증이 올라오면 여기서 보여'));b.append(s0);return}
+  var f=(w.week-1)*5+1,week=function(m){for(var i=f;i<=w.day;i++)if(!entry(m.id,i))return true;return false};
+  var s=el('section','cbs');s.append(head('출석','Day '+w.day+'까지'));
+  var fl=el('div','cbfl'),opt=[['','모두']];if(w.p==='day')opt.push(['day','오늘 아직']);if(w.p!=='after')opt.push(['week','이번 주 남음']);
+  if(!opt.some(function(x){return x[0]===A.only}))A.only='';
+  opt.forEach(function(x){var k=btn('',x[1],function(){A.only=x[0];drawAd()});k.setAttribute('aria-pressed',String(A.only===x[0]));fl.append(k)});s.append(fl);
+  var L=ms.filter(function(m){return A.only==='day'?!entry(m.id,w.day):A.only==='week'?week(m):true});
+  if(!L.length)s.append(el('p','cball','모두 다 했어!'));
+  else{
+   var bx=el('div','cbatt'),tb=el('table'),tr=el('tr');tr.append(el('th',null,'이름'));
+   for(var i=1;i<=c.days;i++){var th=el('th',i===w.day&&w.p==='day'?'now':'',String(i));th.title=md(dateOf(c,i),true);tr.append(th)}
+   var hd=el('thead');hd.append(tr);tb.append(hd);var bd=el('tbody');
+   L.forEach(function(m){var n=count(m.id,w.day),r=el('tr'),h=el('th');h.scope='row';h.append(el('b',null,nameOf(m)),el('small',null,n+'/'+w.day+' · '+Math.round(n/w.day*100)+'%'));r.append(h);
+    for(var i=1;i<=c.days;i++){var e=entry(m.id,i),td=el('td',e?(late(c,e)?'late':'ok'):i>w.day?'yet':'');if(e)td.append(carrot(late(c,e)?'늦게 완료':'완료'));else if(i<=w.day)td.setAttribute('aria-label','아직');r.append(td)}bd.append(r)});
+   tb.append(bd);bx.tabIndex=0;bx.setAttribute('role','region');bx.setAttribute('aria-label','출석표. 옆으로 밀어서 봐');bx.append(tb);s.append(bx);
+   requestAnimationFrame(function(){bx.scrollLeft=Math.max(0,(w.day-5)*34)});
+   s.append(el('p','cbnote','옆으로 밀면 다른 날도 보여. 연한 당근은 늦게 완료'))}
+  b.append(s);
+  var k=kakao(c,w);
+  if(k){var s2=el('section','cbs');s2.append(head('카톡에 붙일 글'),el('p','cbq',k),btn('cbadd','복사하기',function(){copy(k,'복사했어. 카톡에 붙여 넣어 줘')}));b.append(s2)}
+  var s3=el('section','cbs'),n=entries().length;s3.append(head('인증 모두 내려받기',n+'개'),el('p','cbnote','엑셀에서 여는 CSV야. 표현 하나가 한 줄이라 단어장 만들 때 그대로 쓰면 돼'));
+  var d=btn('cbadd','내려받기',down);d.disabled=!n;s3.append(d);b.append(s3)}
+
+ function cell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+ function csv(){
+  var c=data().club,R0=['Day','날짜','쪽','이름','표현번호','표현','뜻','예문','예문 뜻','메모','문장','문장 뜻','생각','녹음 있음','올린 때'],out=[R0],nm={};
+  data().members.forEach(function(m){nm[m.id]=nameOf(m)});
+  entries().slice().sort(function(a,b){return a.day_no-b.day_no||a.created_at-b.created_at}).forEach(function(e){e.exprs.forEach(function(x,i){
+   out.push([e.day_no,dateOf(c,e.day_no),e.pages,nm[e.user_id]||'',i+1,x.en,x.ko,x.ex,x.exKo,x.memo,e.sentence,e.sentence_ko,e.thought,e.audio_secs?'O':'',new Date(e.created_at+324e5).toISOString().slice(0,16).replace('T',' ')])})});
+  return'\ufeff'+out.map(function(r){return r.map(cell).join(',')}).join('\r\n')}
+ function down(){
+  var name=(data().club.name+' 인증 '+today()+'.csv').replace(/[\\/:*?"<>|]/g,''),f=new Blob([csv()],{type:'text/csv;charset=utf-8'});
+  try{var g=new File([f],name,{type:'text/csv'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[g]})){navigator.share({files:[g]}).catch(function(e){if(e.name!=='AbortError')link()});return}}catch(e){}
+  link();
+  function link(){var a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);T().toast('내려받았어')}}
+
+ /* 분량: 카톡에 올리던 글을 그대로 읽는다. '1일차 1-10', 'Day 4 31–39 (셋째 줄까지)' */
+ function readPlan(txt,days){
+  var ok=[],bad=[],seen={};
+  String(txt).split(/\r?\n/).forEach(function(l){
+   var t=l.trim();if(!t)return;
+   var m=/^[^\dA-Za-z가-힣]*(?:day\s*(\d+)|(\d+)\s*일\s*차)\s*[:：.)\-]?\s*(.*)$/i.exec(t),n=m&&+(m[1]||m[2]);
+   if(!m){bad.push([t,'며칠째인지 못 찾았어']);return}
+   if(n<1||n>days){bad.push([t,'Day '+days+'까지만 있어']);return}
+   var p=/^(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?\s*(?:[-–—~～]\s*(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?)?\s*(.*)$/i.exec(m[3]);
+   if(!p){bad.push([t,'쪽수를 못 찾았어']);return}
+   if(p[2]&&+p[2]<+p[1]){bad.push([t,'쪽수가 거꾸로야']);return}
+   if(seen[n]){bad.push([t,'Day '+n+'이 두 번 있어']);return}seen[n]=1;
+   ok.push({day_no:n,pages:p[2]?p[1]+'–'+p[2]:p[1],note:p[3].replace(/^[(（\s,·:]+|[)）\s]+$/g,'').slice(0,160)})});
+  ok.sort(function(a,b){return a.day_no-b.day_no});return{ok:ok,bad:bad}}
+ function table(L,c){var t=el('table','cbpl'),b=el('tbody');L.forEach(function(p){var r=el('tr');r.append(el('th',null,'Day '+p.day_no),el('td',null,md(dateOf(c,p.day_no),true)));var x=el('td');x.append(el('b',null,p.pages+'쪽'));if(p.note)x.append(el('small',null,p.note));r.append(x);b.append(r)});t.append(b);return t}
+ function plan(b,c){
+  var s=el('section','cbs'),w=el('div','cbf'),l=el('label',null,'카톡에 올리던 글을 그대로 붙여 넣어');l.htmlFor='cbPlanT';
+  var t=el('textarea');t.id='cbPlanT';t.rows=5;t.maxLength=8000;t.value=A.text;t.placeholder='1일차 1-10\n2일차 11-20\n3일차 21-31 (셋째 줄까지)';
+  s.append(head('분량 넣기','한 주치만 넣어도 돼'));w.append(l,t);s.append(w);var o=el('div');s.append(o);b.append(s);
+  var show=function(){o.textContent='';if(!A.text.trim())return;var r=readPlan(A.text,c.days);
+   if(r.bad.length){var x=el('div','cbbad');x.append(el('b',null,'못 읽은 줄 '+r.bad.length+'개'));r.bad.forEach(function(z){var q=el('p',null,z[0]);q.append(el('small',null,z[1]));x.append(q)});o.append(x)}
+   if(r.ok.length){o.append(table(r.ok,c));var g=btn('cbgo',r.ok.length+'일 저장하기',function(){
+     var hit=r.ok.filter(function(p){return planOf(p.day_no).pages!==p.pages&&entries().some(function(e){return e.day_no===p.day_no})}),go=function(){r.ok.forEach(setPlan);saveRoom().then(function(){A.text='';T().toast(r.ok.length+'일 분량을 저장했어');drawAd()},function(){T().toast('저장하지 못했어. 다시 눌러 줘')})};
+     if(!hit.length)go();else Promise.resolve(T().confirm({title:'분량을 바꿀까?',msg:hit.map(function(p){return'Day '+p.day_no}).join(', ')+'은 이미 올린 인증이 있어. 올린 글은 그대로 남아.',ok:'바꾸기'})).then(function(y){if(y)go()})});g.id='cbPlanSave';o.append(g)}};
+  t.oninput=function(){A.text=t.value;grow(t);show()};show();
+  var s2=el('section','cbs');s2.append(head('지금 분량',c.days+'일'),table(data().plan,c));b.append(s2)}
+
+ function about(b,c){
+  var s=el('section','cbs'),v={book:c.book,author:c.author,notice:c.notice,links:(c.links||[]).map(function(l){return{name:l.name,url:l.url}})};
+  var f=function(o,k,label,max,rows){var id='cbf'+(++fid),w=el('div','cbf'),l=el('label',null,label),t=el('textarea');l.htmlFor=id;t.id=id;t.rows=rows||1;t.maxLength=max;t.value=o[k]||'';t.oninput=function(){if(!rows&&/\n/.test(t.value))t.value=t.value.replace(/\s*\n\s*/g,' ');o[k]=t.value;grow(t);say(w,'')};w.append(l,t);return w};
+  s.append(head('책과 공지'),f(v,'book','책 제목',80),f(v,'author','지은이',60),f(v,'notice','공지',2000,3));
+  var box=el('div'),add=btn('cbadd','+ 자료 링크',function(){v.links.push({name:'',url:''});li()});
+  function li(){box.textContent='';v.links.forEach(function(l,i){var g=el('div','cbxp'),h=el('div','cbxh');h.append(el('b',null,'자료 '+(i+1)),btn('cbedit','빼기',function(){v.links.splice(i,1);li()}));var u=f(l,'url','https 주소',500);u.dataset.url=i;g.append(h,f(l,'name','이름',40),u);box.append(g)});add.hidden=v.links.length>=10;box.querySelectorAll('textarea').forEach(grow)}
+  li();s.append(box,add,btn('cbgo','저장하기',function(){
+   var L=v.links.filter(function(l){return l.url.trim()||l.name.trim()}),bad=v.links.findIndex(function(l){return(l.url.trim()||l.name.trim())&&!/^https:\/\/[^\s]+$/.test(l.url.trim())});
+   if(bad>=0){var w=box.querySelector('[data-url="'+bad+'"]');say(w,'https://로 시작하는 주소를 넣어 줘');w.querySelector('textarea').focus();return}
+   if(!v.book.trim()){T().toast('책 제목을 적어 줘');return}
+   Object.assign(c,{book:v.book.trim(),author:v.author.trim(),notice:v.notice.trim(),links:L.map(function(l){return{name:l.name.trim(),url:l.url.trim()}})});
+   saveRoom().then(function(){T().toast('저장했어');drawAd()},function(){T().toast('저장하지 못했어. 다시 눌러 줘')})}));
+  b.append(s);
+  var s2=el('section','cbs');s2.append(head('초대 링크'));
+  if(c.code)s2.append(el('p','cbq',invite(c)),btn('cbadd','복사하기',function(){copy(invite(c),'초대 링크를 복사했어')}));else s2.append(el('p','cbnote','서버에 연결하면 여기에 링크가 생겨'));b.append(s2);
+  var s3=el('section','cbs'),ms=data().members;s3.append(head('멤버',ms.length+'/'+c.cap+'명'));
+  ms.forEach(function(m){var r=el('div','cbmem');r.append(el('b',null,nameOf(m)));if(m.id==='me')r.append(el('small',null,'방장'));else r.append(btn('cbedit','내보내기',function(){Promise.resolve(T().confirm({title:nameOf(m)+' 내보낼까?',msg:'이 방을 더 볼 수 없고, 올린 인증도 방에서 안 보여.',ok:'내보내기',danger:true})).then(function(y){if(!y)return;drop(m.id);saveRoom().then(function(){T().toast(nameOf(m)+' 내보냈어');drawAd()})})}));s3.append(r)});
+  b.append(s3)}
+ function invite(c){return location.origin+location.pathname+'?club='+encodeURIComponent(c.code)}
+
  window.TGCLUB={id:CID,open:open,close:close,enter:function(joined,join){if(!joined)join();open()},
-  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,fail:false,at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
+  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
 })();
