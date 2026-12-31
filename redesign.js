@@ -338,9 +338,11 @@
  /* 녹음 화면: 질문 아래부터 단추 위까지 남는 만큼 토키를 크게. 음파 자리가 양옆에 남는 폭까지만 */
  function fitToki(){
   var s=$('#session'),f=$('#tFig'),a=$('#sAbove'),b=$('#sBtn');if(!s||s.hidden||!f||!a||!b||!$('#sph').hidden)return;
+  var ki=$('#kwIn'),tg=$('#sTarget');if(ki)ki.placeholder=tg&&!tg.hidden&&tg.querySelector('b')?tg.querySelector('b').textContent+' 써 보기':'떠오르는 단어 적기';
+  var q=$('#sq');if(q){var n=q.textContent.length;q.classList.toggle('q2',n>58&&n<=88);q.classList.toggle('q3',n>88)}
   var h=$('#silHint'),rec=s.classList.contains('recording'),top=f.getBoundingClientRect().top,bot=b.getBoundingClientRect().top-10;
   [].forEach.call(a.children,function(c){if(c!==h&&c.offsetHeight)bot=Math.min(bot,c.getBoundingClientRect().top)});
-  var room=bot-top-74-(rec?50:12),w=(Math.min(innerWidth,460)-136)/TOKW,rh=Math.max(150,Math.min(room/.879,w/.879,440));
+  var pl=parseFloat(getComputedStyle(s).getPropertyValue('--pill'))||76,room=bot-top-pl+2-(rec?($('#kwStrip').hidden&&tg&&!tg.hidden?54:26):9),w=(Math.min(innerWidth,460)-96)/TOKW,rh=Math.max(150,Math.min(room/.879,w/.879,460));
   /* 준비에서 정한 크기를 녹음에서도 그대로 써서 토키가 움직이지 않는다 */
   var k=innerWidth+'x'+innerHeight+!!($('#sTarget')&&!$('#sTarget').hidden);if(!rec)thinkRh={k:k,v:rh};else if(thinkRh.k===k)rh=Math.min(rh,thinkRh.v);
   f.style.setProperty('--rh',Math.floor(rh)+'px','important')}

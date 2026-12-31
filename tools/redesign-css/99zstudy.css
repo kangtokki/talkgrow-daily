@@ -686,3 +686,75 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .v2cert span{min-width:0;gap:4px}
 @media (max-height:760px){#cheerDlg .ch-daily .ch-bunny{height:27vh;width:auto}#cheerDlg .ch-daily .ch-head{margin-top:8px}}
 #done #fCorr .fvtabs button[aria-pressed=false]{height:42px;background:#EBB9C0;border:1.5px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;color:var(--ink);font-weight:700}
+
+/* ===== 말하기 화면 꽉 차게 (은진님 2027-01-01): 질문·토키·시간 막대를 크게, 안내 글은 하나만 ===== */
+#session{--pill:76px;padding-left:16px;padding-right:16px;--btn-h:60px;--btn-b:calc(env(safe-area-inset-bottom) + 14px)}
+#session .stop{padding-top:20px}
+#session .sHead,#session #sHead,#session #shint{display:none}
+#session .sTop{height:auto;margin:10px 0 0;gap:0;justify-content:flex-start}
+#session .sq{font:800 clamp(26px,7.9vw,34px)/1.2 var(--font);letter-spacing:-.035em;max-width:none;padding:0;text-wrap:balance}
+#session .sq:is(.q2){font-size:clamp(23px,6.8vw,29px)}
+#session .sq:is(.q3){font-size:clamp(20px,5.9vw,25px)}
+#session .tgt:not([hidden]){margin-top:8px}
+#session .tfig{width:100%;max-width:none;margin-top:8px;height:calc(var(--rh)*.879 + var(--pill) + 26px)}
+#session .tpill,#session.thinking .tpill{left:0;right:0;width:auto;transform:none;height:var(--pill);border-radius:22px;border-width:2.4px}
+#session .tpill b{font-size:44px;letter-spacing:-.03em}
+#session.recording .tpill.hold b::before{width:6px;height:27px;border-width:0 7px;margin-right:13px;vertical-align:2px}
+#session .tcapwrap{top:calc(var(--rh)*.879 + var(--pill) + 1px);height:22px}
+#session .tcapwrap .tcap{font:700 15px/22px var(--font);height:22px}
+#session .tcapwrap #sNudge{font:700 14px/22px var(--font);height:22px}
+/* 단어 수는 동그라미 대신 시간 막대 안 오른쪽 */
+#session .wring{left:auto;right:16px;top:calc(var(--rh)*.879 - 4px);width:auto;height:var(--pill);padding:0;border:0;background:none;border-radius:0;flex-direction:row;align-items:center;gap:1px;animation:none}
+#session .wring .wring-svg{display:none}
+#session .wring .wring-num,#session .wring .wring-goal{font:700 16px/1 Lexend,var(--font);letter-spacing:-.02em}
+#session .wring .wring-goal{font-size:13.5px}
+#session .wring.done{background:none;border:0}
+#session .wring.done .wring-plus,#session .wring.done.w3 .wring-plus{font:800 17px/1 Lexend,var(--font);transform:none;gap:3px;min-width:0}
+#session .wring.done .wring-cnt{min-width:0}
+#session .wring-dchk{width:14px;height:14px}
+/* 음파는 화면 양 끝 */
+#session .teq{gap:3px}
+#session .teq i{width:5px}
+#session .teq.l{left:max(0px,calc((50% - var(--hw)/2)/2 - 19px))}
+#session .teq.r{right:max(0px,calc((50% - var(--hw)/2)/2 - 19px))}
+#session .tfig .bang{width:calc(var(--rh)*.14)}
+#session .tfig .bang.l{left:max(-2px,calc(50% - var(--hw)/2 - var(--rh)*.09))}
+#session .tfig .bang.r{right:max(-2px,calc(50% - var(--hw)/2 - var(--rh)*.09))}
+#session.recording #sBtn{border-radius:18px;font-size:20px}
+#session.thinking{--btn-b:calc(env(safe-area-inset-bottom) + 10px)}
+#session.thinking #sBtn,#session.thinking #sBtn.btn{height:68px;min-height:68px;width:290px;margin-left:-145px}
+#session.thinking{--btn-h:64px}
+#session.thinking .sact .sAbove{bottom:calc(var(--btn-b) + 74px)}
+#session #kwBox{padding:4px 5px 4px 8px;border-radius:15px}
+#session #kwBox .kwin input{height:38px;min-height:38px;font-size:16px}
+#session #kwBox .kwin button{width:38px;height:38px;min-width:38px}
+/* 수확 중인 표현: 준비 때는 키워드 칸 안내로, 녹음 때는 끝내기 단추 바로 위로 (줄 하나를 토키에게) */
+#session .tgt{position:absolute;left:16px;right:16px;bottom:calc(var(--btn-b) + var(--btn-h) + 6px);margin:0 auto;width:max-content;z-index:3;padding:4px 12px 4px 8px}
+#session.recording .tgt:not([hidden]){margin:0 auto}
+#session.thinking .tgt,#session:has(#kwStrip:not([hidden])) .tgt,#session:has(#sph:not([hidden])) .tgt{display:none}
+#session .sTop{margin-top:14px}
+#session.recording .sact .sAbove{bottom:calc(var(--btn-b) + var(--btn-h) + 5px)}
+#session .gems i{left:clamp(16px,calc(50% + var(--hw)*var(--x)),calc(100% - 16px))}
+@media (min-height:760px){
+#session{--pill:88px;--btn-h:66px;--btn-b:calc(env(safe-area-inset-bottom) + 22px)}
+#session .sTop{margin-top:22px}
+#session .sq{font-size:clamp(29px,8.9vw,38px)}
+#session .sq:is(.q2){font-size:clamp(26px,7.7vw,33px)}
+#session .sq:is(.q3){font-size:clamp(22px,6.6vw,28px)}
+#session .tpill b{font-size:52px}
+#session .tfig{margin-top:14px}
+#session.thinking{--btn-b:calc(env(safe-area-inset-bottom) + 18px)}
+#session .tfig .bang::after{top:101%}
+#session .tfig .bang.l::after{left:2%}
+#session .tfig .bang.r::after{right:2%}
+}
+@media (min-height:760px){#session .tfig .bang::after{width:50%;height:50%}}
+/* 사진 말하기(시리얼로그)는 사진이 주인공: 시간 막대만 */
+#session:has(#sph:not([hidden])) .tfig{height:calc(var(--pill) + 34px)}
+#session:has(#sph:not([hidden])) .tfig .tpill{top:4px;width:auto;height:var(--pill)}
+#session:has(#sph:not([hidden])) .tcapwrap{top:calc(var(--pill) + 9px)}
+/* 내가 적은 키워드는 제목 없이 한 줄 */
+#session #kwStrip{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:5px;width:100%;max-width:100%;padding:0;margin:0;border:0;background:none;box-shadow:none;overflow-x:auto;scrollbar-width:none;min-height:0}
+#session #kwStrip[hidden]{display:none}
+#session #kwStrip .lb{display:none}
+#session #kwStrip>*{flex:none;white-space:nowrap}
