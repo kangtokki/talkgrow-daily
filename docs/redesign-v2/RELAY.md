@@ -9,7 +9,7 @@
 
 - 마지막 바퀴: 1/1 00:10~00:43
 - 앱 버전: v282-r50 (은진님 아이폰 피드백 21개 반영)
-- 볼 수 있는 링크: https://raw.githack.com/kangtokki/talkgrow-daily/cdd7739f728daf10a736b7f66097e1c7f6a2da50/index.html
+- 볼 수 있는 링크: https://raw.githack.com/kangtokki/talkgrow-daily/5da0ee48f368dafa9102935248759ac6a47c037f/index.html
 - 원서읽기: 4/7 단계 (방, 인증하기, 운영, 서버). 5단계 코드는 다 됐고 앱에 붙이기만 남음
 - 지금 하는 일: 원서읽기 5단계 붙이기, 6단계 링크로 들어오기
 - 막힌 것: 계정 삭제 SQL(`20270101100000_book_club_account.sql`)은 은진님 확인 대기. 이미 있는 함수 셋을 바꾸는 것이라 적용하지 않았다. **적용 전에 계정을 지우면 원서읽기 녹음 파일이 서버에 남는다**
@@ -96,7 +96,7 @@ QA 형식: `- [높음|중간|낮음] R-번호 · 찾은 사람(Pickle|Claude|둘
 
 Claude 작업 중: `아니오`
 
-QA 할 커밋: `cdd7739f728daf10a736b7f66097e1c7f6a2da50`
+QA 할 커밋: `5da0ee48f368dafa9102935248759ac6a47c037f`
 
 ## 할 일 (위에서부터)
 
