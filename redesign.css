@@ -1671,6 +1671,27 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .chres .chresbtn:not(.on) .tgi{display:none!important}
 #vFeed .srFeed .srgridwrap.locked .srlockcta .tgi{width:21px!important;height:21px!important;color:#111827!important}
 
+/* 하나씩 열리기 (?lab=1): 잠긴 탭은 아이콘 자리에 자물쇠, 새로 열린 탭은 라임 점 */
+.lk-words .tabbar a[data-go=words] .ti,.lk-feed .tabbar a[data-go=feed] .ti{visibility:hidden!important}
+.lk-words .tabbar a[data-go=words],.lk-feed .tabbar a[data-go=feed]{position:relative!important}
+.lk-words .tabbar a[data-go=words]::before,.lk-feed .tabbar a[data-go=feed]::before,.lk-sr .feedtabs [data-fd=sr]::before,.lk-guild .feedtabs [data-fd=guild]::before{content:""!important;position:absolute!important;width:20px!important;height:20px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5' fill='%23FFFDF6'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E") center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+.lk-words .tabbar a[data-go=words]::before,.lk-feed .tabbar a[data-go=feed]::before{left:50%!important;top:9px!important;margin-left:-10px!important}
+#vFeed .feedtabs button[data-fd]{position:relative!important}
+.lk-sr #vFeed .feedtabs [data-fd=sr]::before,.lk-guild #vFeed .feedtabs [data-fd=guild]::before{content:""!important;right:-2px!important;top:-9px!important;width:24px!important;height:24px!important;background-color:var(--milk)!important;background-size:15px!important;border:1.4px solid var(--ink)!important;border-radius:50%!important}
+.lk-sr #srNext,.lk-sr #srEntry,.lk-feed #shqChip,.lk-words #secGarden{display:none!important}
+.tabbar a.lkdot::after,#vFeed .feedtabs .lkdot::after{content:""!important;position:absolute!important;right:16px!important;top:5px!important;width:11px!important;height:11px!important;border-radius:50%!important;background:var(--lime)!important;border:1.4px solid var(--ink)!important;display:block!important;left:auto!important}
+.tabbar a.lkdot{position:relative!important}
+#vFeed .feedtabs .lkdot::after{right:-3px!important;top:-4px!important}
+/* R-020: 빈 밭에서 바로 심을 표현 */
+.gpempty p{font-size:13.5px!important;color:var(--ink)!important}
+#vWords #gpSugs{display:block!important;padding:16px 16px 4px!important;background:var(--milk)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#gpSugs .gpsugt{font:800 20px/1.3 var(--kh)!important;color:var(--ink)!important}
+#gpSugs p{margin:3px 0 10px!important;font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
+.gpsug{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:9px 0!important;border-top:1.2px solid var(--ink)!important}
+.gpsug b{display:block!important;font:700 16px/1.35 var(--font)!important;color:var(--ink)!important}
+.gpsug span{display:block!important;margin-top:2px!important;font-size:13.5px!important;color:var(--ink)!important}
+.gpsug button{flex:none!important;min-width:64px!important;height:44px!important;border:1.4px solid var(--ink)!important;border-radius:12px!important;background:var(--lime)!important;color:var(--ink)!important;font-size:15px!important;font-weight:700!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

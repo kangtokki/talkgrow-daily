@@ -786,3 +786,24 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 /* R-018: 검은 단추 안 아이콘은 검은 선이라 안 보였다 */
 .chres .chresbtn:not(.on) .tgi{display:none}
 #vFeed .srFeed .srgridwrap.locked .srlockcta .tgi{width:21px;height:21px;color:#111827}
+
+/* 하나씩 열리기 (?lab=1): 잠긴 탭은 아이콘 자리에 자물쇠, 새로 열린 탭은 라임 점 */
+.lk-words .tabbar a[data-go=words] .ti,.lk-feed .tabbar a[data-go=feed] .ti{visibility:hidden}
+.lk-words .tabbar a[data-go=words],.lk-feed .tabbar a[data-go=feed]{position:relative}
+.lk-words .tabbar a[data-go=words]::before,.lk-feed .tabbar a[data-go=feed]::before,.lk-sr .feedtabs [data-fd=sr]::before,.lk-guild .feedtabs [data-fd=guild]::before{content:""!important;position:absolute;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5' fill='%23FFFDF6'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E") center/contain no-repeat;border:0;box-shadow:none}
+.lk-words .tabbar a[data-go=words]::before,.lk-feed .tabbar a[data-go=feed]::before{left:50%;top:9px;margin-left:-10px}
+#vFeed .feedtabs button[data-fd]{position:relative}
+.lk-sr #vFeed .feedtabs [data-fd=sr]::before,.lk-guild #vFeed .feedtabs [data-fd=guild]::before{content:""!important;right:-2px;top:-9px;width:24px;height:24px;background-color:var(--milk);background-size:15px;border:1.4px solid var(--ink);border-radius:50%}
+.lk-sr #srNext,.lk-sr #srEntry,.lk-feed #shqChip,.lk-words #secGarden{display:none!important}
+.tabbar a.lkdot::after,#vFeed .feedtabs .lkdot::after{content:""!important;position:absolute;right:16px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--lime);border:1.4px solid var(--ink);display:block;left:auto}
+.tabbar a.lkdot{position:relative}
+#vFeed .feedtabs .lkdot::after{right:-3px;top:-4px}
+/* R-020: 빈 밭에서 바로 심을 표현 */
+.gpempty p{font-size:13.5px;color:var(--ink)}
+#vWords #gpSugs{display:block;padding:16px 16px 4px;background:var(--milk);border:1.4px solid var(--ink);box-shadow:none}
+#gpSugs .gpsugt{font:800 20px/1.3 var(--kh);color:var(--ink)}
+#gpSugs p{margin:3px 0 10px;font-size:14px;font-weight:600;color:var(--ink)}
+.gpsug{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1.2px solid var(--ink)}
+.gpsug b{display:block;font:700 16px/1.35 var(--font);color:var(--ink)}
+.gpsug span{display:block;margin-top:2px;font-size:13.5px;color:var(--ink)}
+.gpsug button{flex:none;min-width:64px;height:44px;border:1.4px solid var(--ink);border-radius:12px;background:var(--lime);color:var(--ink);font-size:15px;font-weight:700}
