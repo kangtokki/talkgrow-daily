@@ -95,6 +95,7 @@ s = re.sub(r'<symbol id="tgi-flame".*?</symbol>', '<symbol id="tgi-flame" viewBo
 one("function toggleHomeChk(force){\n", "function toggleHomeChk(force){\n if(window.TGV2&&window.TGV2.study){window.TGV2.study(force);return}\n")
 one("const PSLOT={hat:'hat',outfit:'outfit',prop:'hand'},PART_NM={hat:'모자',outfit:'옷',prop:'소품'};", "const PSLOT={hat:'hat',glasses:'glasses',outfit:'outfit',bag:'bag',badge:'badge',prop:'hand'},PART_NM={hat:'모자',glasses:'안경',outfit:'옷',bag:'가방',badge:'사원증',prop:'소품'};")
 one("forEach(c=>['hat','outfit','prop'].forEach(k=>", "forEach(c=>['hat','glasses','outfit','bag','badge','prop'].forEach(k=>")
+one("reduce((a,p)=>a+p.price,0)*.9);", "reduce((a,p)=>a+p.price,0)*(setParts(c).length>1?.9:1)); // 하나뿐인 것은 할인 없음")
 one("if(gl)wear+=im(A.glasses,gl);", "if(gl)wear+=im(gl.v2?V2FRAME:A.glasses,gl,gl.v2?'v2p':'');")
 one("const partOf=id=>id&&PARTS.find(p=>p.id===id);", "const cosCol=c=>{const v=(st.shop.colors||{})[c.id];return c.colors&&c.colors.includes(v)?v:(c.colors||[])[0]};\nPARTS.forEach(p=>{if(p.set.v2)Object.defineProperty(p,'file',{get:()=>`assets/v2/cos/${p.set.v2}-${p.kind}${p.one?'':'-'+cosCol(p.colors?p:p.set)}.webp`})});\nconst V2FRAME={x:50,y:50.35,size:105.386};\nconst partOf=id=>id&&PARTS.find(p=>p.id===id);")
 one("const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready?op:null;", "const cos=costumeOf(costume)||(op&&!op.ready?op.set:null),body=!cos&&op&&op.ready&&!op.set.v2?op:null;")

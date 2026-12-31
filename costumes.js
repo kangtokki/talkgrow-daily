@@ -73,5 +73,14 @@
     // v278-r19: 원컬러 세트(colors 없음). 사원증은 옷 위에 거는 칸(badge)이라 다른 옷에도 걸 수 있다
     { id: 'cos-office', v2: 'office', file: 'assets/v2/cos/office.webp', name: '회사원 토키', desc: '셔츠와 슬랙스, 사원증, 아이스 아메리카노', price: 50,
       parts: { outfit: V('셔츠 + 슬랙스', 30, true), badge: V('사원증', 14, true), prop: V('아아', 12, true) } },
+    // v278-r20: 겨울 패딩 두 벌과 겨울 간식. 하나씩 파는 것은 단품이 하나뿐인 세트로 둔다(할인 없음)
+    { id: 'cos-puffer', v2: 'puffer', file: 'assets/v2/cos/puffer.webp', name: '아웃도어 패딩', desc: '귀마개, 투톤 숏패딩', price: 41,
+      parts: { hat: V('귀마개', 14, true), outfit: V('숏패딩', 32, true) } },
+    { id: 'cos-gloss', v2: 'gloss', file: 'assets/v2/cos/gloss.webp', name: '유광 패딩', desc: '번쩍이는 숏패딩', price: 36,
+      parts: { outfit: V('유광 패딩', 36, true) } },
+    { id: 'cos-fish', v2: 'fish', file: 'assets/v2/cos/fish.webp', name: '붕어빵', desc: '겨울 간식', price: 12, parts: { prop: V('붕어빵', 12, true) } },
+    { id: 'cos-hotteok', v2: 'hotteok', file: 'assets/v2/cos/hotteok.webp', name: '호떡', desc: '겨울 간식', price: 10, parts: { prop: V('호떡', 10, true) } },
+    { id: 'cos-odeng', v2: 'odeng', file: 'assets/v2/cos/odeng.webp', name: '오뎅', desc: '겨울 간식', price: 12, parts: { prop: V('오뎅', 12, true) } },
+    { id: 'cos-goguma', v2: 'goguma', file: 'assets/v2/cos/goguma.webp', name: '군고구마', desc: '겨울 간식', price: 10, parts: { prop: V('군고구마', 10, true) } },
   ];
 })();

@@ -19,7 +19,7 @@ def satin(c):
     o,h=C_(c)
     if c=='화이트':o=o.replace('fill="#FFD23F"','fill="#DAD5C7"')
     return o,h
-import new5 as NW,glasses as GL
+import new5 as NW,snack as SN,glasses as GL
 def doc(g,base=False):
     b=f'<image href="data:image/webp;base64,{b64}" width="436" height="854"/>' if base else ''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB2[0]} {VB2[1]} {VB2[2]} {VB2[3]}">{b}{g}</svg>'
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     def r(s):
         g.set_content('<style>@font-face{font-family:Lexend;font-weight:800;src:url(data:font/woff2;base64,'+base64.b64encode(open(GL.F,'rb').read()).decode()+')}@font-face{font-family:\'Black Han Sans\';src:url(data:font/woff2;base64,'+KO+')}*{margin:0}html,body{background:transparent}svg{display:block;width:730px;height:900px}</style>'+s);g.wait_for_timeout(60)
         return Image.open(io.BytesIO(g.screenshot(omit_background=True)))
-    J={'office':dict(outfit=NW.office(),badge=NW.lanyard(),prop=NW.ice()),'puffer':dict(hat=NW.muffs(),outfit=NW.puffer(),prop=NW.fish())}
+    J={'puffer':dict(hat=NW.muffs(),outfit=SN.outdoor()),'gloss':dict(outfit=SN.glossy()),'fish':dict(prop=NW.fish()),'hotteok':dict(prop=SN.hotteok()),'odeng':dict(prop=SN.odeng()),'goguma':dict(prop=SN.goguma()),'office':dict(outfit=NW.office(),badge=NW.lanyard(),prop=NW.ice())}
     for n,ps in J.items():
         for k,x in ps.items():r(doc(x)).save(f'{OUT}{n}-{k}.webp',quality=90,method=6)
         r(doc(''.join(ps.values()),True)).save(f'{OUT}{n}.webp',quality=88,method=6)

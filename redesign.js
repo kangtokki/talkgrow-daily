@@ -284,16 +284,16 @@
   if(!(pk&&pk.one))(cs.colors||[]).forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(cs,k);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
   if(ds.firstChild)$('#pBunny').prepend(ds); /* 원컬러 옷은 색 동그라미가 없다 */
   info.textContent='';
-  var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
+  var g=el('div','v2cg');(ps.length>1?[null].concat(ps):[]).forEach(function(p,i){ /* 하나뿐이면 고를 단품이 없다 */
    var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));
    b.append(el('b',null,p?p.kind==='outfit'?p.name.split(' + ')[0].split(' ').pop():p.name.replace('돌돌 감은 ','').replace('오벌 ',''):'세트'),put(el('span'),o?((p?has(E,p):ps.every(function(x){return has(E,x)}))?'입는 중':'내 거'):'🥕'+(p?p.price:S.payPrice(c))));
    b.onclick=function(){pickCos(c,p);focusTo('[data-p="'+i+'"]')};g.append(b)});
   var tgt=pk?[pk]:ps,own=tgt.every(S.owns),on=tgt.every(function(p){return has(E,p)}),pr=pk?pk.price:S.payPrice(c),short=!own&&wal<pr,row=el('div','v2cw');
   var b=el('button','v2cb'+(own&&on?' gh':''));b.type='button';
-  put(b,own?(on?'벗기':'입기'):short?'🥕'+(pr-wal)+' 더 모으기':(pk?'':'세트 ')+'사기 🥕'+pr);b.disabled=short;
+  put(b,own?(on?'벗기':'입기'):short?'🥕'+(pr-wal)+' 더 모으기':(pk||ps.length<2?'':'세트 ')+'사기 🥕'+pr);b.disabled=short;
   b.onclick=function(){if(own)pk?S.wearPart(pk,!on):S.wearSet(c,!on);else pk?S.buyPart(pk):S.buySet(c);if(!on)poof();soon();focusTo('.v2cb')};
   if(Object.keys(T).length){var r=el('button','v2cb gh','원래대로');r.type='button';r.onclick=function(){sel=null;S.tryOn({});soon()};row.append(r)}
-  row.append(b);info.append(g,row);
+  row.append(b);if(g.firstChild)info.append(g);info.append(row);
  }
 
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */

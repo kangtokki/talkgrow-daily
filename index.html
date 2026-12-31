@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r19">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v278-r20">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3249,23 +3249,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v278-r19"></script>
-<script src="question-keys.js?v=v278-r19"></script>
-<script src="items.js?v=v278-r19"></script>
-<script src="costumes.js?v=v278-r19"></script>
-<script src="cards.js?v=v278-r19"></script>
-<script src="coach-rules.js?v=v278-r19"></script>
-<script src="phrases.js?v=v278-r19"></script>
-<script src="dict.js?v=v278-r19"></script>
-<script src="banners.js?v=v278-r19"></script>
-<script src="social.js?v=v278-r19"></script>
-<script src="sfx.js?v=v278-r19"></script>
-<script src="config.js?v=v278-r19"></script>
-<script src="auth.js?v=v278-r19" defer></script>
-<script src="ai.js?v=v278-r19" defer></script>
-<script src="tts.js?v=v278-r19" defer></script>
-<script src="api.js?v=v278-r19" defer></script>
-<script src="sync.js?v=v278-r19" defer></script>
+<script src="questions.js?v=v278-r20"></script>
+<script src="question-keys.js?v=v278-r20"></script>
+<script src="items.js?v=v278-r20"></script>
+<script src="costumes.js?v=v278-r20"></script>
+<script src="cards.js?v=v278-r20"></script>
+<script src="coach-rules.js?v=v278-r20"></script>
+<script src="phrases.js?v=v278-r20"></script>
+<script src="dict.js?v=v278-r20"></script>
+<script src="banners.js?v=v278-r20"></script>
+<script src="social.js?v=v278-r20"></script>
+<script src="sfx.js?v=v278-r20"></script>
+<script src="config.js?v=v278-r20"></script>
+<script src="auth.js?v=v278-r20" defer></script>
+<script src="ai.js?v=v278-r20" defer></script>
+<script src="tts.js?v=v278-r20" defer></script>
+<script src="api.js?v=v278-r20" defer></script>
+<script src="sync.js?v=v278-r20" defer></script>
 <script>
 {
 // ================= data =================
@@ -3883,7 +3883,7 @@ const COSTUMES=()=>window.COSTUMES||[];
 const owns=it=>st.shop.owned.includes(it.id);
 const ownsSet=c=>setParts(c).every(owns),setFull=c=>setParts(c).reduce((a,p)=>a+p.price,0);
 // 세트 가격 = 아직 없는 단품 가격 합 × 0.9 (수정 요청 04 2.3)
-const setPrice=c=>Math.round(setParts(c).filter(p=>!owns(p)).reduce((a,p)=>a+p.price,0)*.9);
+const setPrice=c=>Math.round(setParts(c).filter(p=>!owns(p)).reduce((a,p)=>a+p.price,0)*(setParts(c).length>1?.9:1)); // 하나뿐인 것은 할인 없음
 // 금 도장 쿠폰 (11.4): 그 달 한정(month) 코스튬 세트를 50% 할인. 한 번 쓰면 없어진다
 const couponFor=c=>st.coupons>0&&!!c.month&&forSale(c)&&!ownsSet(c);
 const payPrice=c=>couponFor(c)?Math.round(setPrice(c)/2):setPrice(c);
@@ -21894,8 +21894,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v278-r19">
-<script src="redesign.js?v=v278-r19"></script>
-<link rel="stylesheet" href="redesign.css?v=v278-r19">
+<link rel="stylesheet" href="toki-live.css?v=v278-r20">
+<script src="redesign.js?v=v278-r20"></script>
+<link rel="stylesheet" href="redesign.css?v=v278-r20">
 </body>
 </html>
