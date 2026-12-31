@@ -109,6 +109,9 @@ select tg_assert(club_get() is null, '내보낸 사람은 방이 없다');
 select pg_temp.fails(format('select club_get(%L)', :'cid'), 'not_member', '내보낸 사람은 다시 못 본다');
 select pg_temp.fails(format('select club_join(%L)', :'code'), 'kicked', '내보낸 사람은 코드로도 못 들어온다');
 
+-- 계정을 지울 때 앱이 먼저 지운다 (auth.js wipeClubAudio)
+with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 1, '내보낸 뒤에도 내 녹음은 내가 지운다');
+
 -- 밀린 날과 마지막 날
 set request.jwt.claim.sub = :'b'; set tg.today = '2027-01-31';
 select tg_assert(club_entry_save(:'cid', 3, :'e') > 0 and club_entry_save(:'cid', 20, :'e') > 0, '1/31까지는 밀린 날도 올린다');

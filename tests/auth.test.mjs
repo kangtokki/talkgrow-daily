@@ -107,3 +107,42 @@ test('약관 동의: 기기에 남기고, 정식 계정이면 서버(accept_term
   assert.equal(A._test.consent().synced, false);
   delete globalThis.localStorage;
 });
+
+// ── 원서읽기 녹음: 계정을 지울 때 앱이 먼저 지우고, 못 지우면 계정도 남긴다 ──
+function clubSb({ fail = false } = {}) {
+  const sb = fakeSb({ id: 'u1', is_anonymous: false, identities: [{ provider: 'google' }] });
+  const files = new Set(['u1/c1/1-1.webm', 'u1/c1/2-1.webm', 'u1/c2/1-1.mp4', 'u2/c1/1-1.webm']);
+  sb.files = files;
+  sb.storage = { from: (b) => ({
+    list: async (p) => fail ? { data: null, error: new Error('down') } : { data: [...new Set([...files].filter((f) => b === 'club-audio' && f.startsWith(p + '/')).map((f) => f.slice(p.length + 1).split('/')[0]))].map((name) => ({ name })), error: null },
+    remove: async (l) => { l.forEach((x) => files.delete(x)); sb.log.push('rm ' + l.length); return { data: l.map((name) => ({ name })), error: null }; },
+    createSignedUrls: async (l) => ({ data: l.map((path) => ({ path, signedUrl: 'https://s/' + path })) }),
+  }) };
+  return sb;
+}
+test('계정 삭제: 내 원서읽기 녹음을 먼저 지우고 계정을 지운다', async () => {
+  const sb = clubSb(); A._test.inject(sb); window.TGSYNC = null;
+  const real = globalThis.fetch; globalThis.fetch = async () => { sb.log.push('delete'); return { ok: true }; };
+  try {
+    await A.deleteAccount();
+    assert.deepEqual([...sb.files], ['u2/c1/1-1.webm']);
+    assert.deepEqual(sb.log, ['rm 2', 'rm 1', 'delete', 'out']);
+    const bad = clubSb({ fail: true }); A._test.inject(bad);
+    globalThis.fetch = async () => { bad.log.push('delete'); return { ok: true }; };
+    await assert.rejects(A.deleteAccount());
+    assert.deepEqual(bad.log, [], '녹음을 못 지우면 계정도 그대로');
+  } finally { globalThis.fetch = real; }
+});
+test('내 데이터: 서버가 원서읽기를 빼먹으면 앱이 내 글과 녹음 링크만 더한다', async () => {
+  const sb = clubSb(); A._test.inject(sb);
+  sb.rpc = async (n) => n === 'my_export' ? { data: { files: [] } } : { data: { entries: [{ user_id: 'u1', day_no: 1, sentence: 'mine', audio_path: 'u1/c1/1-1.webm' }, { user_id: 'u2', day_no: 1, sentence: 'theirs' }] } };
+  let out = null; const U = URL.createObjectURL, R = URL.revokeObjectURL;
+  URL.createObjectURL = (b) => { out = b; return 'blob:x'; }; URL.revokeObjectURL = () => {};
+  const had = globalThis.document; globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { append() {} } };
+  try {
+    assert.equal((await A.exportData()).files, 1);
+    const d = JSON.parse(await out.text());
+    assert.deepEqual(d.bookClub, [{ day_no: 1, sentence: 'mine', audio_path: 'u1/c1/1-1.webm' }]);
+    assert.equal(d.files[0].bucket, 'club-audio');
+  } finally { globalThis.document = had; URL.createObjectURL = U; URL.revokeObjectURL = R; }
+});

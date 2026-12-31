@@ -139,10 +139,24 @@
     location.reload();
   }
 
+  // 원서읽기 녹음(<내 id>/<방 id>/파일)을 앱이 먼저 지운다. 서버의 계정 삭제는 아직 이 버킷을 모른다(20270101100000 적용 대기).
+  // 못 지웠으면 계정도 지우지 않는다 — 계정이 먼저 사라지면 아무도 그 파일을 못 지운다
+  async function wipeClubAudio(sb, uid) {
+    const box = sb.storage.from('club-audio'), bad = (r) => { if (r.error) throw r.error; return r.data || []; };
+    for (const d of bad(await box.list(uid, { limit: 1000 }))) {
+      for (let n = 0; n < 20; n++) { // 지우고 다시 본다: 한 번에 1,000개까지만 보인다
+        const files = bad(await box.list(uid + '/' + d.name, { limit: 1000 })).map((f) => `${uid}/${d.name}/${f.name}`);
+        if (!files.length) break;
+        if (!bad(await box.remove(files)).length) throw fail('failed');
+      }
+    }
+  }
+
   // 계정 삭제 (서버 기록·파일 모두). 이 기기 기록은 clearLocal이면 같이 지운다
   async function deleteAccount({ clearLocal = false } = {}) {
     const s = await session();
     if (!s || s.user.is_anonymous) throw fail('guest');
+    await wipeClubAudio(await client(), s.user.id).catch(() => { throw fail('offline'); });
     const r = await fetch(cfg().supabaseUrl.replace(/\/$/, '') + '/functions/v1/account', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: cfg().supabaseAnonKey },
@@ -281,6 +295,11 @@
     const r = await sb.rpc('my_export'); if (r.error) throw fail('failed', { cause: r.error });
     const data = r.data || {};
     const files = Array.isArray(data.files) ? data.files : [];
+    if (!data.bookClub) { // 서버의 my_export가 원서읽기를 알기 전까지는 앱이 내 글만 더한다
+      const c = await sb.rpc('club_get', { p_club: null }); if (c.error) throw fail('failed', { cause: c.error }); // 빠진 채로 주지 않는다
+      data.bookClub = ((c.data && c.data.entries) || []).filter((e) => e.user_id === u.id).map(({ user_id, clapped, ...e }) => e);
+      data.bookClub.forEach((e) => { if (e.audio_path) files.push({ bucket: 'club-audio', path: e.audio_path }); });
+    }
     const byBucket = {};
     files.forEach((f) => { if (f && f.bucket && f.path) (byBucket[f.bucket] = byBucket[f.bucket] || []).push(f.path); });
     const links = [];

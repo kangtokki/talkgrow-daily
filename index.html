@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r53">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r54">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -753,7 +753,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    <input type="search" id="wSearch" placeholder="표현 찾아서 심기 · 영어도 한국어도 OK" aria-label="당근밭 사전 검색" autocomplete="off" enterkeyhint="search">
   </div>
   <div class="cfdict" id="wDict" hidden></div>
-  <section class="gmiss" id="gardenMission" hidden aria-label="수확 중인 표현"></section>
+  <section class="gmiss" id="gardenMission" hidden aria-label="키우는 표현"></section>
   <section class="gex" id="secExprGarden" aria-label="표현 당근밭 12칸">
    <div class="gexhd"><b>내 밭</b><div class="gexchips" id="gexChips">
     <span class="gexchip" id="gexChipPlot">밭 <b>0</b> / 12</span>
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r53"></script>
-<script src="question-keys.js?v=v282-r53"></script>
-<script src="items.js?v=v282-r53"></script>
-<script src="costumes.js?v=v282-r53"></script>
-<script src="cards.js?v=v282-r53"></script>
-<script src="coach-rules.js?v=v282-r53"></script>
-<script src="phrases.js?v=v282-r53"></script>
-<script src="dict.js?v=v282-r53"></script>
-<script src="banners.js?v=v282-r53"></script>
-<script src="social.js?v=v282-r53"></script>
-<script src="sfx.js?v=v282-r53"></script>
-<script src="config.js?v=v282-r53"></script>
-<script src="auth.js?v=v282-r53" defer></script>
-<script src="ai.js?v=v282-r53" defer></script>
-<script src="tts.js?v=v282-r53" defer></script>
-<script src="api.js?v=v282-r53" defer></script>
-<script src="sync.js?v=v282-r53" defer></script>
+<script src="questions.js?v=v282-r54"></script>
+<script src="question-keys.js?v=v282-r54"></script>
+<script src="items.js?v=v282-r54"></script>
+<script src="costumes.js?v=v282-r54"></script>
+<script src="cards.js?v=v282-r54"></script>
+<script src="coach-rules.js?v=v282-r54"></script>
+<script src="phrases.js?v=v282-r54"></script>
+<script src="dict.js?v=v282-r54"></script>
+<script src="banners.js?v=v282-r54"></script>
+<script src="social.js?v=v282-r54"></script>
+<script src="sfx.js?v=v282-r54"></script>
+<script src="config.js?v=v282-r54"></script>
+<script src="auth.js?v=v282-r54" defer></script>
+<script src="ai.js?v=v282-r54" defer></script>
+<script src="tts.js?v=v282-r54" defer></script>
+<script src="api.js?v=v282-r54" defer></script>
+<script src="sync.js?v=v282-r54" defer></script>
 <script>
 {
 // ================= data =================
@@ -5250,7 +5250,7 @@ function renderMy(){
  // v248 (Q-058): '내 기록' 제목을 카드 밖 섹션 머리 17/800으로
  const recSec=mk('section','mysec myrec'),recHead=mk('div','sech');recHead.append(mk('h3',null,'내 기록'));recSec.append(recHead,sm);
  if(backupBannerOn())recSec.append(backupBannerEl()); // v271 (Q-115): 기록 10개 이상 · 오래 백업 안 했으면 한 줄 배너
- el.append(window.TGV2.yard?window.TGV2.yard(micMine(),e.wallet):pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));
+ {const V=window.TGV2||{};el.append(V.yard?V.yard(micMine(),e.wallet):pc,recSec);if(V.micCard)el.append(V.micCard(micMine()))}
  $('#nfOn').checked=!!st.notify.on;$('#nfTime').value=st.notify.time||'20:30';$('#nfTimeRow').hidden=!st.notify.on;
  {const sc=$('#sfxOn');if(sc)sc.checked=!!(st.sfx&&st.sfx.on!==false)}
  renderBook();renderVoice();renderAiRow();renderAcctRow();renderExamRows();syncPrepSec();
@@ -11012,7 +11012,7 @@ function renderGardenMission(){
  el.hidden=!m;el.textContent='';
  if(!m)return;
  const hd=mk('div','gmhd');
- hd.append(mk('span','gmlb','수확 중인 표현'),mk('span','gmsub','어울리면 어디서든 오늘 말해 보기'));
+ hd.append(mk('span','gmlb','키우는 표현'),mk('span','gmsub','어울리면 어디서든 오늘 말해 보기'));
  el.append(hd);
  const ex=mk('div','gmex');
  ex.append(mk('b','gmen','"'+m.en+'"'));
@@ -11021,7 +11021,7 @@ function renderGardenMission(){
  const acts=mk('div','gmacts');
  const go=mk('button','gmgo');go.type='button';
  go.append(mk('span',null,'말해 보기'),mk('span','gmar','›'));
- go.setAttribute('aria-label','수확 중인 표현 '+m.en+' 말해 보기 · 말하기 모드 고르기');
+ go.setAttribute('aria-label','키우는 표현 '+m.en+' 말해 보기 · 말하기 모드 고르기');
  go.onclick=()=>{
   try{
    if(!GX.loaded)gexApplyLocal();
@@ -11033,7 +11033,7 @@ function renderGardenMission(){
  const sw=mk('button','gmopt','다른 표현');sw.type='button';sw.setAttribute('aria-label','다른 표현 보기');sw.onclick=()=>missionSwap();
  const ps=mk('button','gmopt','오늘은 패스');ps.type='button';ps.setAttribute('aria-label','오늘은 패스');ps.onclick=()=>missionPass();
  acts.append(go,sw,ps);el.append(acts);
- el.setAttribute('aria-label','수확 중인 표현 '+m.en+(m.ko?' · '+m.ko:'')+' · 말해 보기 · 다른 표현 · 오늘은 패스');
+ el.setAttribute('aria-label','키우는 표현 '+m.en+(m.ko?' · '+m.ko:'')+' · 말해 보기 · 다른 표현 · 오늘은 패스');
 }
 function renderHomeMission(){renderGardenMission()}
 
@@ -13259,7 +13259,7 @@ function renderDayPick(sel){
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
- const txt=`같은 질문 멤버 답변 ${n}개 보기`;
+ const txt=n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';
  b.textContent=txt; chip.setAttribute('aria-label',txt);
 }
 // v139: 오늘 데일리 말하기(질문 답변)를 인증 완료했는지 — 멤버 답변은 오늘 내가 먼저 말해야 열린다
@@ -13335,7 +13335,7 @@ function renderTargetBanner(){
  const b=$('#sTarget'); if(!b)return;
  const t=cur&&cur.target; b.hidden=!t; b.textContent='';
  if(!t)return;
- b.append(mkH('span','lb',TGI('carrot')+(t.mission?' 수확 중':' 써 볼 표현')),mk('b',null,t.en));b.setAttribute('aria-label',(t.mission?'수확 중인 표현 ':'써 볼 표현 ')+t.en+(t.ko?', '+t.ko:''));
+ b.append(mkH('span','lb',TGI('carrot')+(t.mission?' 수확 중':' 써 볼 표현')),mk('b',null,t.en));b.setAttribute('aria-label',(t.mission?'키우는 표현 ':'써 볼 표현 ')+t.en+(t.ko?', '+t.ko:''));
 }
 
 // ---------- 오픽 토끼굴 · 보이스룸 ----------
@@ -14875,7 +14875,7 @@ if(DEBUG){ // 개발용 패널. 배포 화면에는 ?debug=1을 붙일 때만 �
   dbgQuickDone(withMission){
    try{
     const m=withMission?todayMissionExpr():null;
-    if(withMission&&!m){toast('수확 중인 표현이 없어 · 당근밭에 표현을 먼저 심어 봐',2600);return {ok:false,reason:'no-mission'}}
+    if(withMission&&!m){toast('키우는 표현이 없어 · 당근밭에 표현을 먼저 심어 봐',2600);return {ok:false,reason:'no-mission'}}
     const it=(window.QS&&QS[st.today.qid])||{q:"What's your favorite way to spend a weekend?",c:'Daily Life'};
     const base="I think this is a really interesting question because my daily life is pretty simple. For example, last weekend I spent time with my friends, and we talked a lot about work, travel, and our plans. I'd say small things matter most, and it was really fun because the weather was perfect.";
     const text=base+(m?' Plus, I always say "'+m.en+'" when I talk about my week.':'');
@@ -15341,11 +15341,11 @@ function renderStudio(){
   const note=mk('p','st-note','마이크를 눌러 따라 말해 봐');
   body.append(wave,note);
   const foot=mk('div','st-foot');
-  const retry=mk('button','st-act retry');retry.type='button';retry.setAttribute('aria-label','몰라요');retry.innerHTML='<i>'+SV.x+'</i><span>몰라요</span>';retry.onclick=()=>stuWordResult(false); // v269 (Q-113): 다시 → 몰라요 (누르면 몰라요로 세고 다음 카드)
+  const retry=mk('button','st-act retry');retry.type='button';retry.setAttribute('aria-label','몰라');retry.innerHTML='<i>'+SV.x+'</i><span>몰라</span>';retry.onclick=()=>stuWordResult(false); // v269 (Q-113): 다시 → 몰라요 (누르면 몰라요로 세고 다음 카드)
   const rec=mk('button','st-act rec');rec.type='button';
   const recIn=mk('i');recIn.innerHTML=SV.mic;rec.append(recIn,mk('span',null,'따라 말하기'));
   rec.onclick=()=>stuRecord(rec,wave,note);
-  const done=mk('button','st-act done');done.type='button';done.innerHTML='<i>'+SV.up+'</i><span>알아요</span>';done.onclick=()=>stuWordResult(true);
+  const done=mk('button','st-act done');done.type='button';done.innerHTML='<i>'+SV.up+'</i><span>알아</span>';done.onclick=()=>stuWordResult(true);
   foot.append(retry,rec,done);box.append(foot);
  }
 }
@@ -15372,7 +15372,7 @@ function stuStopRec(){
 async function stuRecord(btn,wave,note){
  if(btn.classList.contains('on')){try{stuRec.mr.stop()}catch(e){}return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
-  if(note){note.className='st-note no';note.textContent='이 브라우저에서는 녹음을 쓸 수 없어 · [알아요]로 넘어가도 돼'}
+  if(note){note.className='st-note no';note.textContent='이 브라우저에서는 녹음을 쓸 수 없어 · [알아]로 넘어가도 돼'}
   return;
  }
  try{
@@ -16227,6 +16227,7 @@ window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSe
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
+if(tab==='my')renderMy();
 }
 </script>
 <style>
@@ -22042,9 +22043,9 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r53">
-<script src="redesign.js?v=v282-r53"></script>
-<script src="club.js?v=v282-r53"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r53">
+<link rel="stylesheet" href="toki-live.css?v=v282-r54">
+<script src="redesign.js?v=v282-r54"></script>
+<script src="club.js?v=v282-r54"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r54">
 </body>
 </html>

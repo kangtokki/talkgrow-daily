@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # 2-1. 토끼굴 원서읽기 방 (club.js)
     g=page('?debug=1');g.evaluate(CL);g.evaluate("location.hash='feed'");g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-fd=guild]').click()");g.wait_for_timeout(500)
     ju=g.locator('[data-gid=book-club-3] .g2join');ju.click();g.wait_for_timeout(600);ok('참여하면 방이 열림',g.locator('#clubRoom').is_visible());low=[]
-    r="document.querySelector('#clubRoom')"
+    r="document.querySelector('#clubRoom')";big=lambda:g.inner_text('#clubRoom .cbbig')
     for d,n in(('2027-01-02','before'),('2027-01-12','day'),('2027-01-15','fri'),('2027-01-16','rest'),('2027-02-01','after')):
         g.evaluate(f"TGCLUB._.at('{d}');{r}.scrollTop=0");g.wait_for_timeout(300);shot(g,'5-club-'+n);ok('방 '+n+' 넘침 없음',g.evaluate(f"{r}.scrollWidth<={r}.clientWidth"),g.inner_text('#clubRoom .cbbig').replace('\n',' '));low+=[x for x in g.evaluate(JS).split('\n') if 'cb' in x or 'club' in x]
     ok('방 명암비',not low,low)
@@ -88,6 +88,17 @@ with sync_playwright() as p:
     g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(300);g.locator('.cbadd',has_text='자료 링크').click();g.locator('[data-url] textarea').fill('javascript:alert(1)');g.locator('#clubAdmin .cbgo').click();ok('https만',g.locator('#clubAdmin .cbmsg').count()==1);g.locator('[data-url] textarea').fill('https://example.com/a');chk('room');g.locator('#clubAdmin .cbgo').click();g.wait_for_timeout(300)
     g.locator('.cbmem button').last.click();g.wait_for_timeout(300);g.locator('#cfmYes').click();g.wait_for_timeout(500);ok('내보내기','Nari' not in g.inner_text('#clubAdmin'));ok('운영 명암비',not low,low)
     g.locator('#clubAdmin .cbx').click();g.wait_for_timeout(400);ok('운영 닫으면 방에 반영',g.locator('.cbinfo a[href="https://example.com/a"]').count()==1 and 'Nari' not in g.inner_text('.cbcrew'))
+    # 6번 시험: 밀린 날을 토요일에 채우면 완료, 다음 월요일이면 늦게 완료. 엑셀 수식 막기
+    def fill(en):
+        g.wait_for_timeout(300)
+        for k,v in(('en',en),('ko','뜻'),('ex','My example.'),('exKo','내 예문.'),('sentence','He smiled.'),('sentence_ko','웃었다.'),('thought','좋았어.')):put(k,v)
+        g.locator('#cbSend').click();g.wait_for_timeout(2700)
+    st=lambda n:g.evaluate("n=>document.querySelectorAll('.cbgrid button')[n-1].className",n)
+    g.evaluate("TGCLUB._.at('2027-01-23')");left=big();shot(g,'7-sat')
+    for i in range(4):g.locator('.cbmiss button').first.click();fill('=1+1')
+    ok('토요일에 밀린 날을 차례로 채우면 완료','5개 남았어' in left and all('late' not in st(n) and 'ok' in st(n) for n in range(11,15)),(left,big(),[st(n) for n in range(11,16)]))
+    g.evaluate("TGCLUB._.at('2027-01-25')");g.locator('.cbgrid button').nth(14).click();fill('put off');ok('다음 주 월요일에 채우면 늦게 완료','late' in st(15),st(15));shot(g,'7-late')
+    ok('CSV에서 수식이 글자로',"\"'=1+1\"" in g.evaluate("TGCLUB._.csv()"))
     g.go_back();g.wait_for_timeout(300);ok('뒤로 가기로 방이 닫힘',not g.locator('#clubRoom').is_visible());ok('방 오류 없음',not g.err,g.err)
     # 2-4. 서버가 있을 때 (가짜 서버. 실제 서버는 tests/sql과 tests/api.test.mjs가 본다)
     g=page('?debug=1');g.evaluate(CL);t=g.evaluate("""()=>{const K=TGCLUB._,s=K.sample(),d0=K.dateOf,now=Date.now(),kst=new Date(now+324e5).toISOString().slice(0,10),wd=(new Date(kst+'T00:00:00Z').getUTCDay()+6)%7;
@@ -110,7 +121,7 @@ with sync_playwright() as p:
     ok('방장: 분량 저장','끝까지' in g.inner_text('.cbpl') and g.evaluate("JSON.stringify(M.calls.filter(x=>x[0]==='plan').pop())")=='["plan","c1",[{"day_no":20,"pages":"198–208","note":"끝까지"}]]');g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(200);ok('초대 링크','?club=ABC234' in g.inner_text('#clubAdmin'))
     ok('서버 방 오류 없음',not g.err,g.err)
     # 2-5. 초대 링크: 처음 온 사람이 첫 화면·이름 짓기를 지나 초대 장으로, 녹음이 먼저 시작되지 않는다
-    big=lambda:g.inner_text('#clubRoom .cbbig');room=lambda:g.locator('#clubRoom').is_visible()
+    room=lambda:g.locator('#clubRoom').is_visible()
     g=page('?demo=1&club=abc234');ok('첫 화면이 먼저',not room())
     for k in range(3):g.locator('.obp.on .obn').click();g.wait_for_timeout(1000)
     g.evaluate("[...document.querySelectorAll('.obp.on .obf button')].filter(e=>e.offsetParent)[0].click()");g.wait_for_timeout(1200);g.locator('#v2Name').fill('Jamie');g.locator('#lvSave').click();g.wait_for_timeout(1800)
@@ -131,6 +142,12 @@ with sync_playwright() as p:
     KA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 11.0.0'
     g=page('?debug=1&club=ABC234',ua=KA);outs=[];g.on('request',lambda q:outs.append(q.url) if q.url.startswith('kakaotalk') else 0);ok('카톡 안내가 보임',g.locator('.cbkko').is_visible() and not room(),g.inner_text('.cbkko .cbbig'));shot(g,'9-kakao');ok('안내 넘침 없음',g.evaluate("document.querySelector('.cbkko').scrollWidth<=innerWidth"))
     g=page('?debug=1',ua=KA);ok('코드가 없으면 안 막음',g.locator('.cbkko').count()==0)
+    # 마이·샵에서 새로고침해도 앱이 살아 있다 (R-011: 마이에서 새로고침하면 스크립트가 통째로 멈췄다)
+    for h in('my','my/shop','words','feed'):
+        g=page('?debug=1#'+h);ok('#'+h+'에서 새로고침',not g.err and g.evaluate("!!(window.TGV2&&window.tgDebug)"),g.err)
+        if h=='my':ok('마이 토키 카드가 그려짐',g.evaluate("!!document.querySelector('#myTop').childElementCount&&/옷장 열기/.test(document.querySelector('#myTop').innerText)"));shot(g,'2-my-reload')
+    for f in('privacy','terms'):
+        g=b.new_context(viewport={'width':W,'height':H},is_mobile=True,service_workers='block').new_page();g.goto(U.replace('index',f));g.wait_for_timeout(400);ok(f+' 폭에 맞음',g.evaluate("document.documentElement.scrollWidth")<=W,g.evaluate("document.documentElement.scrollWidth"));shot(g,'9-'+f)
     # 3. 녹음
     g=page('?debug=1');g.evaluate(CL);acc=[]
     say=lambda x:(acc.append(x),g.evaluate("x=>tgDebug.v246Feed(x)",' '.join(acc)))

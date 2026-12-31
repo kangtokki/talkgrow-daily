@@ -137,17 +137,22 @@ one("nm.append(document.createTextNode(g.name+' '));\n", "nm.append(document.cre
 one("nm.append(f2,mk('b',null,m.name));\n const bd=badgeEl(m.badge,'sm')", "nm.append(f2,mk('b',null,m.name),micEl(micOf(m.id)));\n const bd=badgeEl(m.badge,'sm')")
 one("nm.id='srpT';nm.append(document.createTextNode(c.name));", "nm.id='srpT';nm.append(document.createTextNode(c.name),micEl(micOf(c.id)));")
 one(" nm.append(mk('b',null,st.profile.name||'나'));\n // v223: 레벨 시스템 미구현 — 'Lv.N", " nm.append(mk('b',null,st.profile.name||'나'),micEl(micMine(),'mid'));\n // v223: 레벨 시스템 미구현 — 'Lv.N")
-one(" el.append(pc,recSec);\n", " el.append(window.TGV2.yard?window.TGV2.yard(micMine(),e.wallet):pc,recSec);if(window.TGV2.micCard)el.append(window.TGV2.micCard(micMine()));\n")
+one(" el.append(pc,recSec);\n", " {const V=window.TGV2||{};el.append(V.yard?V.yard(micMine(),e.wallet):pc,recSec);if(V.micCard)el.append(V.micCard(micMine()))}\n") # 마이에서 새로고침하면 TGV2가 아직 없다
 one("then(()=>cheerAfterSave(r));\n}", "then(()=>cheerAfterSave(r)).then(x=>Promise.resolve(window.TGV2.micAward?window.TGV2.micAward():null).catch(()=>{}).then(()=>x));\n}")
 one("if(loaded&&!st.longInit)", "if(loaded&&st.mic==null){st.mic=window.TGV2_MICOF?window.TGV2_MICOF(doneDays().size):0;saveSt()}\n if(loaded&&!st.longInit)")
 # 녹음 화면: '오늘 써 볼 표현' 큰 띠를 없애고 밭에서 키우는 표현만 작은 알약으로. 아래 안내도 같은 표현을 되풀이하지 않는다
-one("b.append(mkH('span','lb',TGI('target')+' 오늘 써 볼 표현'),mk('b',null,'\"'+t.en+'\"'),mk('span','ko',t.ko||''));", "b.append(mkH('span','lb',TGI('carrot')+(t.mission?' 수확 중':' 써 볼 표현')),mk('b',null,t.en));b.setAttribute('aria-label',(t.mission?'수확 중인 표현 ':'써 볼 표현 ')+t.en+(t.ko?', '+t.ko:''));")
+one("b.append(mkH('span','lb',TGI('target')+' 오늘 써 볼 표현'),mk('b',null,'\"'+t.en+'\"'),mk('span','ko',t.ko||''));", "b.append(mkH('span','lb',TGI('carrot')+(t.mission?' 수확 중':' 써 볼 표현')),mk('b',null,t.en));b.setAttribute('aria-label',(t.mission?'키우는 표현 ':'써 볼 표현 ')+t.en+(t.ko?', '+t.ko:''));")
 one("mis:cur.target?('\"'+cur.target.en+'\" 표현 꼭 넣어서 말해 봐!'):mis||", "mis:mis||")
-one("mk('span','gmlb','오늘 써 볼 표현')", "mk('span','gmlb','수확 중인 표현')")
-one("id=\"gardenMission\" hidden aria-label=\"오늘 써 볼 표현\"", "id=\"gardenMission\" hidden aria-label=\"수확 중인 표현\"")
-one("'오늘 써 볼 표현 '+m.en+' 말해 보기", "'수확 중인 표현 '+m.en+' 말해 보기")
-one("'오늘 써 볼 표현 '+m.en+(m.ko", "'수확 중인 표현 '+m.en+(m.ko")
-one("toast('오늘 써 볼 표현이 없어", "toast('수확 중인 표현이 없어")
+one("mk('span','gmlb','오늘 써 볼 표현')", "mk('span','gmlb','키우는 표현')")
+one("id=\"gardenMission\" hidden aria-label=\"오늘 써 볼 표현\"", "id=\"gardenMission\" hidden aria-label=\"키우는 표현\"")
+one("'오늘 써 볼 표현 '+m.en+' 말해 보기", "'키우는 표현 '+m.en+' 말해 보기")
+one("'오늘 써 볼 표현 '+m.en+(m.ko", "'키우는 표현 '+m.en+(m.ko")
+one("toast('오늘 써 볼 표현이 없어", "toast('키우는 표현이 없어")
+# 표현 연습 단추도 반말로
+one("'aria-label','몰라요')", "'aria-label','몰라')")
+one("'<i>'+SV.x+'</i><span>몰라요</span>'", "'<i>'+SV.x+'</i><span>몰라</span>'")
+one("'<i>'+SV.up+'</i><span>알아요</span>'", "'<i>'+SV.up+'</i><span>알아</span>'")
+one("· [알아요]로 넘어가도 돼", "· [알아]로 넘어가도 돼")
 # 말한 시간만 센다: 5초 동안 새 말이 안 들리면 시간이 멈추고, 이어 말하기로 돌아와도 말이 들려야 다시 간다 (침묵 + 이어 말하기로 1분 채우기 막기)
 # 받아쓰기가 한 글자도 안 나오는 기기에서는 마이크 소리 크기로 대신한다 (그래도 인증에는 25단어가 필요하다)
 one("function stopTick(){", "const SIL_STOP=5;let silHold=false,silSig=-1,silLoudT=0,tickAt=0;\nfunction stopTick(){")
@@ -376,6 +381,7 @@ one("packs:[],hints:0,rerolls:0},st.shop);", "packs:[],hints:0,rerolls:0,colors:
 one("function setCard(c,wallet){\n", "function setCard(c,wallet){\n if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);\n")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
 
+one("const txt=`같은 질문 멤버 답변 ${n}개 보기`;", "const txt=n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';")
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
 
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
@@ -385,7 +391,7 @@ if 'family=Lexend' not in s:
 if 'redesign.css' not in s:
     i = s.rindex('</style>') + len('</style>')
     s = s[:i] + '\n<link rel="stylesheet" href="redesign.css">' + s[i:]
-s = re.sub(r'/\* 리디자인 v2 연결.*?TGV2_INIT\(\);\n', '', s, flags=re.S)
+s = re.sub(r'/\* 리디자인 v2 연결.*?TGV2_INIT\(\);\n(?:if\(tab===\'my\'\)renderMy\(\);\n)?', '', s, flags=re.S)
 if True:
     # 앱 스크립트 맨 끝(같은 블록 안)에서 필요한 함수만 넘긴다
     j = s.rindex('</script>', 0, s.rindex('<script src="redesign.js">') if '<script src="redesign.js">' in s else len(s)); k = s.rindex('}', 0, j)
@@ -394,6 +400,7 @@ window.TGV2={questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSe
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
+if(tab==='my')renderMy();
 '''
     s = s[:k] + hook + s[k:]
     if 'src="redesign.js"' not in s:
