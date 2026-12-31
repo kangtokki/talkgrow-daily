@@ -774,3 +774,15 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .cbdots i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
 .cbsub+.cbsub{margin-top:2px}
 .cbkko .cbb{padding-top:calc(env(safe-area-inset-top) + 24px)}
+
+/* R-015: 피드 탭 — 무엇인지 탭에서 바로 알게 */
+#vFeed .feedtabs button[data-fd]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:54px;line-height:1.2}
+#vFeed .feedtabs button[data-fd=quest]{height:60px}
+#vFeed .feedtabs small{font:600 12px/1.25 var(--font);color:var(--ink);letter-spacing:0}
+#vFeed .pagehead #feedHeadSub:empty{display:none}
+#vFeed .feedtabs{padding-top:4px}
+.fdesc{margin:14px 0 0;font-size:14px;font-weight:600;line-height:1.5;color:var(--ink);word-break:keep-all}
+#vFeed .chkmode{margin:22px 0 0;padding:0;background:none}
+/* R-018: 검은 단추 안 아이콘은 검은 선이라 안 보였다 */
+.chres .chresbtn:not(.on) .tgi{display:none}
+#vFeed .srFeed .srgridwrap.locked .srlockcta .tgi{width:21px;height:21px;color:#111827}

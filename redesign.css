@@ -1659,6 +1659,18 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 .cbsub+.cbsub{margin-top:2px!important}
 .cbkko .cbb{padding-top:calc(env(safe-area-inset-top) + 24px)!important}
 
+/* R-015: 피드 탭 — 무엇인지 탭에서 바로 알게 */
+#vFeed .feedtabs button[data-fd]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;height:54px!important;line-height:1.2!important}
+#vFeed .feedtabs button[data-fd=quest]{height:60px!important}
+#vFeed .feedtabs small{font:600 12px/1.25 var(--font)!important;color:var(--ink)!important;letter-spacing:0!important}
+#vFeed .pagehead #feedHeadSub:empty{display:none!important}
+#vFeed .feedtabs{padding-top:4px!important}
+.fdesc{margin:14px 0 0!important;font-size:14px!important;font-weight:600!important;line-height:1.5!important;color:var(--ink)!important;word-break:keep-all!important}
+#vFeed .chkmode{margin:22px 0 0!important;padding:0!important;background:none!important}
+/* R-018: 검은 단추 안 아이콘은 검은 선이라 안 보였다 */
+.chres .chresbtn:not(.on) .tgi{display:none!important}
+#vFeed .srFeed .srgridwrap.locked .srlockcta .tgi{width:21px!important;height:21px!important;color:#111827!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

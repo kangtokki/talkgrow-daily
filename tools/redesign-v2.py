@@ -384,6 +384,29 @@ s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||own
 one("const txt=`같은 질문 멤버 답변 ${n}개 보기`;", "const txt=n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';")
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
 
+# R-015: 피드 탭 셋이 무엇인지 처음 봐도 알게. 탭 아래 작은 글씨 + 한 줄 설명. 챌린지 칸은 탭 위에서 Today's Topic 맨 아래로 옮겨 탭 자리가 움직이지 않는다
+s = s.replace('  <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>\n  <div class="ftabs', '  <div class="ftabs')
+one("""aria-selected="true">Today's Topic</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button>""", """aria-selected="true">Today's Topic<small>매일 1분</small></button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그<small>사진 한 장</small></button>""")
+one("""<use href="#tgi-trophy"/></svg> 토끼굴</button></div>
+  <div class="fscope\"""", """<use href="#tgi-trophy"/></svg> 토끼굴<small>모임</small></button></div>
+  <p class="fdesc" id="feedDesc"></p>
+  <div class="fscope\"""")
+one("""말할수록 말이 늘어.</p>
+ </div>""", """말할수록 말이 늘어.</p>
+  <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
+ </div>""")
+one(" if(sub)sub.textContent=feedTab==='guild'?'한 주제에 푹 빠지는 모임':feedTab==='sr'?'진짜 일상 · 사진 한 장, 최대 30초':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';", " if(sub)sub.textContent='';\n const fds=$('#feedDesc');if(fds)fds.textContent=feedTab==='guild'?'같은 목표로 모이는 방이야. 원할 때만 들어가.':feedTab==='sr'?'보이는 대로(See), 진짜(Real) 내 하루를 짧게 말해. 하고 싶은 날만 곁들이면 돼.':'여기가 메인이야. 같은 질문에 1분씩 말하고 나눠.';")
+one("fend.hidden=feedTab==='guild';", "fend.hidden=feedTab!=='quest';")
+one(""" if(allView){
+  const soft=""", """ if(false){ // 전체 안내 칸은 탭 설명과 겹쳐서 뺐다
+  const soft=""")
+one(" box.append(gd);\n // 3) 전체 공개", " // 안내 한 줄은 탭 설명으로 옮겼다\n // 3) 전체 공개")
+# R-016: 혼자 하는 주에는 스터디 방이 없으니 '내 스터디 방 | 전체'를 고르게 하지 않고 전체를 보여 준다
+one(" if(feedMode!=='room'&&feedMode!=='all')feedMode='room';", " if(feedMode!=='room'&&feedMode!=='all')feedMode='room';\n const solo=!challengeOn();if(solo)feedMode='all';")
+one("el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ);", "el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ)||!challengeOn();")
+# R-017: 시리얼로그 당근은 하루 첫 장에만 준다(econ v224). 한 장마다 준다고 적혀 있었다
+one('<li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>무료 하루 3장 · PRO 5장</small></li>', '<li>오늘 첫 장에 <b class="cr">당근 1개</b> <small>하루 3장까지</small></li>')
+
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''
 if 'family=Lexend' not in s:

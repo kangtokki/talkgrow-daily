@@ -38,6 +38,12 @@ with sync_playwright() as p:
     for h in('home','words','feed','my','my/shop'):
         g.evaluate(f"location.hash='{h}'");g.wait_for_timeout(900);shot(g,'1-'+h.replace('/','_'));ok(h+' 가로 넘침 없음',g.evaluate(OV)<=0);low+=[h+' '+x for x in g.evaluate(JS).split('\n') if x]
     g.evaluate("location.hash='feed'");g.wait_for_timeout(400)
+    # 피드 탭 셋: 탭 자리가 그대로이고, 설명 한 줄이 있고, 잠금 단추가 첫 화면에 다 보인다 (R-015)
+    fy=[];fd=lambda k:(g.evaluate(f"scrollTo(0,0);document.querySelector('[data-fd={k}]').click()"),g.wait_for_timeout(400));tb="document.querySelector('.tabbar').getBoundingClientRect().top"
+    for k,q in(('quest','.shlock .btn'),('sr','.srlockcta'),('guild','.g2join')):
+        fd(k);fy.append(g.evaluate("Math.round(document.querySelector('.feedtabs').getBoundingClientRect().bottom)"));ok('피드 '+k+' 설명과 단추가 첫 화면에',len(g.inner_text('#feedDesc'))>10 and g.evaluate(f"(e=>!e||e.getBoundingClientRect().bottom<={tb})(document.querySelector('#vFeed {q}'))"),g.inner_text('#feedDesc'))
+    ok('탭을 바꿔도 탭 자리는 그대로',len(set(fy))==1,fy);fd('quest');ok('스터디 방 고르기는 같이 할 때만',g.locator('#feedScope').is_visible())
+    g1=page('?debug=1&squad=1');g1.evaluate(CL);g1.evaluate("location.hash='feed'");g1.wait_for_timeout(500);ok('혼자 하는 주에는 스터디 방 고르기가 없음',not g1.locator('#feedScope').is_visible() and not g1.err,g1.err);shot(g1,'1-feed-solo');g1.close()
     for k in('sr','guild'):g.evaluate(f"document.querySelector('[data-fd={k}]').click()");g.wait_for_timeout(700);shot(g,'1-feed-'+k);ok('피드 '+k+' 넘침 없음',g.evaluate(OV)<=0)
     g.evaluate("location.hash='my'");g.wait_for_timeout(700);g.evaluate("document.querySelector('#hist .hmain').click()");g.wait_for_timeout(900);shot(g,'2-done');ok('교정 화면 넘침 없음',g.evaluate(OV)<=0)
     ok('명암비 4.5 이상(사진 위 글자 제외)',not[x for x in low if 'srFeed' not in x],low);ok('탭 오류 없음',not g.err,g.err)

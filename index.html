@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r54">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r55">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -817,12 +817,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
  <!-- ===== 피드 탭: 오늘 스터디 인증 + 친구들의 말하기 (2026-12-17 은진님) ===== -->
  <div class="view" id="vFeed" hidden>
   <div class="pagehead"><h2>피드</h2><span class="fhsub"><small id="feedHeadSub">영어로 말하는 스터디</small><button class="exampill sm" id="examPillF" type="button" hidden></button></span></div>
-  <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
-  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">Today's Topic</button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그</button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴</button></div>
+  <div class="ftabs feedtabs" role="tablist" aria-label="피드"><button role="tab" data-fd="quest" aria-selected="true">Today's Topic<small>매일 1분</small></button><button role="tab" data-fd="sr" aria-selected="false">시리얼로그<small>사진 한 장</small></button><button role="tab" data-fd="guild" aria-selected="false"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-trophy"/></svg> 토끼굴<small>모임</small></button></div>
+  <p class="fdesc" id="feedDesc"></p>
   <div class="fscope" id="feedScope" role="group" aria-label="보기 범위"></div>
   <section class="card srFeed" id="srFeed" aria-label="시리얼로그 SeeReal Log"></section>
   <div class="flist" id="feedList"></div>
   <p class="fend">친구의 표현을 담고 같은 주제로 한 번 더 말해 봐. 말할수록 말이 늘어.</p>
+  <section class="chkmode" id="chkMode" aria-label="챌린지 모드"></section>
  </div>
 
  <!-- ===== 마이 탭 ===== -->
@@ -1677,7 +1678,7 @@ body{padding-bottom:80px}
  <ul class="srpk-lines" id="srPickSub">
   <li><b>너의 순간</b>을 영어로 짧게 들려줘</li>
   <li>친구들이랑 영어로 일상을 나눠 봐</li>
-  <li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>무료 하루 3장 · PRO 5장</small></li>
+  <li>오늘 첫 장에 <b class="cr">당근 1개</b> <small>하루 3장까지</small></li>
  </ul>
  <div class="srdrafts" id="srDrafts" hidden></div>
  <div class="srpk-btns">
@@ -3250,23 +3251,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r54"></script>
-<script src="question-keys.js?v=v282-r54"></script>
-<script src="items.js?v=v282-r54"></script>
-<script src="costumes.js?v=v282-r54"></script>
-<script src="cards.js?v=v282-r54"></script>
-<script src="coach-rules.js?v=v282-r54"></script>
-<script src="phrases.js?v=v282-r54"></script>
-<script src="dict.js?v=v282-r54"></script>
-<script src="banners.js?v=v282-r54"></script>
-<script src="social.js?v=v282-r54"></script>
-<script src="sfx.js?v=v282-r54"></script>
-<script src="config.js?v=v282-r54"></script>
-<script src="auth.js?v=v282-r54" defer></script>
-<script src="ai.js?v=v282-r54" defer></script>
-<script src="tts.js?v=v282-r54" defer></script>
-<script src="api.js?v=v282-r54" defer></script>
-<script src="sync.js?v=v282-r54" defer></script>
+<script src="questions.js?v=v282-r55"></script>
+<script src="question-keys.js?v=v282-r55"></script>
+<script src="items.js?v=v282-r55"></script>
+<script src="costumes.js?v=v282-r55"></script>
+<script src="cards.js?v=v282-r55"></script>
+<script src="coach-rules.js?v=v282-r55"></script>
+<script src="phrases.js?v=v282-r55"></script>
+<script src="dict.js?v=v282-r55"></script>
+<script src="banners.js?v=v282-r55"></script>
+<script src="social.js?v=v282-r55"></script>
+<script src="sfx.js?v=v282-r55"></script>
+<script src="config.js?v=v282-r55"></script>
+<script src="auth.js?v=v282-r55" defer></script>
+<script src="ai.js?v=v282-r55" defer></script>
+<script src="tts.js?v=v282-r55" defer></script>
+<script src="api.js?v=v282-r55" defer></script>
+<script src="sync.js?v=v282-r55" defer></script>
 <script>
 {
 // ================= data =================
@@ -4830,18 +4831,20 @@ function feedItems(){
 }
 function renderFeedScope(){
  const el=$('#feedScope');if(!el)return;el.textContent='';
- el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ);if(el.hidden)return;
+ el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ)||!challengeOn();if(el.hidden)return;
  [['room','내 스터디 방'],['all','전체']].forEach(([k,l])=>{const b=mk('button',null,l);b.type='button';b.setAttribute('aria-pressed',String(feedMode===k));
   b.onclick=()=>{if(feedMode===k)return;feedMode=k;renderFeed()};el.append(b)});
 }
 function renderFeed(){
  if(!['quest','sr','guild'].includes(feedTab))feedTab='quest';
  if(feedMode!=='room'&&feedMode!=='all')feedMode='room';
+ const solo=!challengeOn();if(solo)feedMode='all';
  document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd===feedTab)));
  const sub=$('#feedHeadSub');
- if(sub)sub.textContent=feedTab==='guild'?'한 주제에 푹 빠지는 모임':feedTab==='sr'?'진짜 일상 · 사진 한 장, 최대 30초':feedMode==='room'?'같이 인증하는 내 스터디 방':'부담 없는 전체 피드';
+ if(sub)sub.textContent='';
+ const fds=$('#feedDesc');if(fds)fds.textContent=feedTab==='guild'?'같은 목표로 모이는 방이야. 원할 때만 들어가.':feedTab==='sr'?'보이는 대로(See), 진짜(Real) 내 하루를 짧게 말해. 하고 싶은 날만 곁들이면 돼.':'여기가 메인이야. 같은 질문에 1분씩 말하고 나눠.';
  renderExamBits();renderChkMode();renderFeedScope();
- const fend=$('#vFeed .fend'); if(fend)fend.hidden=feedTab==='guild';
+ const fend=$('#vFeed .fend'); if(fend)fend.hidden=feedTab!=='quest';
  const srBox=$('#srFeed'),box=$('#feedList');
  if(srBox)srBox.hidden=feedTab!=='sr';
  if(box)box.hidden=feedTab==='sr';
@@ -4850,7 +4853,7 @@ function renderFeed(){
  if(feedTab==='guild'){renderGuild();return}
  if(feedQ){renderSharedList(box);return}
  const allView=feedMode==='all';
- if(allView){
+ if(false){ // 전체 안내 칸은 탭 설명과 겹쳐서 뺐다
   const soft=mk('div','card softfeed');
   const sb=mk('b');sb.innerHTML=TGI('leaf')+" 전체 Today's Topic";soft.append(sb,mkH('p',null,`부담 없이 구경만 해도 돼. 마음에 드는 표현은 담고, 응원(${TGI('clap')} ${TGI('flame')})만 눌러 줘`));
   box.append(soft)
@@ -12620,7 +12623,7 @@ function renderSeeRealFeed(){
  box.append(h);
  // 2) 처음 보는 사람도 왜 시리얼인지 바로 알게 — 안내 한 줄 (v176: (See) 붙여 쓰기)
  const gd=mk('p','srlogguide');gd.innerHTML='<b>시리얼로그</b>는 내 일상을 보고(<mark>See</mark>) <mark>진짜(Real)</mark> 이야기를 <b>사진 한 장, 최대 30초</b>로 남기는 기록';
- box.append(gd);
+ // 안내 한 줄은 탭 설명으로 옮겼다
  // 3) 전체 공개 통계 + 안 읽은 개수
  const sub=mk('p','srlogsub');
  sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':roomView?'내 스터디 방':'전체 공개'),document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`));
@@ -22043,9 +22046,9 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r54">
-<script src="redesign.js?v=v282-r54"></script>
-<script src="club.js?v=v282-r54"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r54">
+<link rel="stylesheet" href="toki-live.css?v=v282-r55">
+<script src="redesign.js?v=v282-r55"></script>
+<script src="club.js?v=v282-r55"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r55">
 </body>
 </html>
