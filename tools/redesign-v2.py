@@ -336,6 +336,27 @@ one(" parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/)).map(x=>x.trim()).filter(
 one(" const sents=cakeSents(plain);cakeState.rows=sents;", " const allS=cakeSents(plain),pick=shadowPick(allS,phrases),sents=pick.length?pick.map(i=>allS[i]):allS;cakeState.rows=sents;")
 one(" const klines=Array.isArray(kos)&&kos.length===sents.length?kos:koTranslations(plain,null);\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')", " const kAll=Array.isArray(kos)&&kos.length===allS.length?kos:koTranslations(plain,null),klines=pick.length&&kAll.length===allS.length?pick.map(i=>kAll[i]):kAll;\n sents.forEach((s,i)=>{\n  const r=mk('div','ckrow')")
 one("어려운 문장만 골라 따라 말해 봐", "이 문장만 따라 말해 봐")
+# 말이 막힐 때 나오는 한국어(R-009): 군말은 교정본에서 빼고, 이음말은 맞는 영어로. 사전이 한 낱말만 겹쳐 엉뚱한 숙어를 고르던 것도 막는다. 인증 단어 수(koMixCertWords)는 그대로 둔다
+one("function koMixApply(t){", """const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\\s?하지|뭐라고\\s?하지|영어로\\s?뭐지|영어로\\s?뭐더라|있잖아|잠깐만|잠시만|아니)$/;
+const KO_LINK={그냥:'just',이제:'now',근데:'but',그런데:'but',하지만:'but',그래서:'so',그러니까:'so',그리고:'and',왜냐하면:'because',진짜:'really',정말:'really',약간:'kind of',솔직히:'honestly',아무튼:'anyway',갑자기:'suddenly',어제:'yesterday',오늘:'today'};
+function koMixSay(ko){
+ let w=String(ko||'').trim().split(/\\s+/).filter(Boolean),pre='';const src=w.join(' ');
+ if(KO_FILL.test(src))return {ko:src,en:'',drop:true};
+ for(let ch=true;ch&&w.length;){ch=false;
+  if(KO_FILL.test(w[0])){w.shift();ch=true}
+  else if(w.length>1&&KO_FILL.test(w.slice(-2).join(' '))){w=w.slice(0,-2);ch=true}
+  else if(w.length>1&&KO_FILL.test(w[w.length-1])){w.pop();ch=true}}
+ if(!w.length)return {ko:src,en:'',drop:true};
+ const link=x=>Object.prototype.hasOwnProperty.call(KO_LINK,x)?KO_LINK[x]:'';
+ if(w.every(link))return {ko:w.join(' '),en:w.map(link).join(' '),ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+ if(/^야근(?:했|해|하)/.test(w[w.length-1])&&w.slice(0,-1).every(link)){const t=w.slice(0,-1).filter(x=>/^(?:어제|오늘)$/.test(x)).map(link).join(' ');return {ko:w.join(' '),en:'I worked late'+(t?' '+t:''),ex:'',why:'야근하다 = work late',src:'mix'}}
+ let r=koMixResolve(w.join(' '));
+ if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
+ if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\\/·;()~]+/).map(x=>x.trim().split(/\\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
+ return r}
+function koMixApply(t){""")
+one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/\\s+$/,' ');at=sg.i+sg.len;while(/\\s/.test(t[at]||''))at++;return}\n")
+one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)
 one("if(s&&!st.social.shared[s.id]){st.social.shared[s.id]=Date.now();saveSt()}\n", "// 자동으로 피드에 올리지 않는다\n")
 one("toast(msg||'그대로 올렸어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');", "toast(msg||'저장했어 · 피드백은 마이 → 지난 기록에서 볼 수 있어');if(window.TGV2&&window.TGV2.shareAsk)window.TGV2.shareAsk(s);")

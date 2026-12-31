@@ -43,6 +43,7 @@ with sync_playwright() as p:
     ok('오류 없음',not g.err,g.err)
     # 2. 끝난 뒤: 1분 말하기 → 내 말 확인 → 교정 → 확정 → 나누기 → 쉐도잉
     g=page('?debug=1&squad=5');acc.clear();g.locator('#start').click();g.wait_for_timeout(700);g.locator('#sBtn').click();g.wait_for_timeout(500);g.evaluate("window.__tgMute=true");to(64,5);g.locator('#sBtn').click();g.wait_for_timeout(1800);ok('1분에서 끝내면 내 말 확인',vis('#review'),T('#revDur'))
+    z=B('#revFb');ok('교정 받기가 화면 안에',z[1]+z[3]<=H,z);shot('9rev1')
     g.locator('#revFb').click();g.wait_for_timeout(7000);shot('a-end');print('  창:',g.evaluate("['review','saved','done','session'].filter(x=>!document.getElementById(x).hidden).join()+' | '+[...document.querySelectorAll('dialog[open]')].map(d=>d.id)"))
     cc=g.evaluate("document.querySelector('#cheerDlg .st.pt [data-count]').dataset.count");ok('말하기 당근 1, 전원 퀘스트는 따로',cc=='1' and '전원 퀘스트' in T('#cheerQuest'),(cc,T('#cheerQuest')))
     ok('큰 단추까지 한 화면',B('#cheerPrimary')[1]+B('#cheerPrimary')[3]<=H,B('#cheerPrimary'))

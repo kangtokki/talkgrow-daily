@@ -33,7 +33,8 @@ with sync_playwright() as p:
     g.locator('#v2Name').press_sequentially('은진EJ1');ok('이름은 영어만',g.input_value('#v2Name')=='EJ',g.input_value('#v2Name'))
     g.locator('#lvSave').click();g.wait_for_timeout(1500);ok('이름 저장 뒤 진행',g.evaluate("TGV2.getName()")=='EJ');ok('첫 방문 오류 없음',not g.err,g.err)
     # 2. 탭, 교정 화면, 명암비
-    g=page('?debug=1&squad=5');g.evaluate("tgDebug.streak(34,true)");g.wait_for_timeout(700);g.evaluate(CL);low=[]
+    g=page('?debug=1&squad=5');ko=g.evaluate("['음 그냥','이제','잠깐만','갑자기 생각이 안 나','어제 야근해서','미루다','회사 가기 싫어'].map(x=>TGV2.correctText('I was '+x+' so tired',null).plain)");ok('막힌 한국어: 군말은 빼고 엉뚱한 숙어 없음',ko[:3]==['I was just so tired.','I was now so tired.','I was so tired.'] and "suddenly I can't remember" in ko[3] and 'worked late yesterday' in ko[4] and 'put off' in ko[5] and not any(x in ' '.join(ko) for x in('slide','court','stop by')),ko)
+    ok('첫 화면에 말하기 단추',g.evaluate("(TGV2.study(false),document.querySelector('#start').getBoundingClientRect().bottom<document.querySelector('.tabbar').getBoundingClientRect().top)"));g.evaluate("TGV2.study(true)");g.evaluate("tgDebug.streak(34,true)");g.wait_for_timeout(700);g.evaluate(CL);low=[]
     for h in('home','words','feed','my','my/shop'):
         g.evaluate(f"location.hash='{h}'");g.wait_for_timeout(900);shot(g,'1-'+h.replace('/','_'));ok(h+' 가로 넘침 없음',g.evaluate(OV)<=0);low+=[h+' '+x for x in g.evaluate(JS).split('\n') if x]
     g.evaluate("location.hash='feed'");g.wait_for_timeout(400)
@@ -88,6 +89,26 @@ with sync_playwright() as p:
     g.locator('.cbmem button').last.click();g.wait_for_timeout(300);g.locator('#cfmYes').click();g.wait_for_timeout(500);ok('내보내기','Nari' not in g.inner_text('#clubAdmin'));ok('운영 명암비',not low,low)
     g.locator('#clubAdmin .cbx').click();g.wait_for_timeout(400);ok('운영 닫으면 방에 반영',g.locator('.cbinfo a[href="https://example.com/a"]').count()==1 and 'Nari' not in g.inner_text('.cbcrew'))
     g.go_back();g.wait_for_timeout(300);ok('뒤로 가기로 방이 닫힘',not g.locator('#clubRoom').is_visible());ok('방 오류 없음',not g.err,g.err)
+    # 2-4. 서버가 있을 때 (가짜 서버. 실제 서버는 tests/sql과 tests/api.test.mjs가 본다)
+    g=page('?debug=1');g.evaluate(CL);t=g.evaluate("""()=>{const K=TGCLUB._,s=K.sample(),d0=K.dateOf,now=Date.now(),kst=new Date(now+324e5).toISOString().slice(0,10),wd=(new Date(kst+'T00:00:00Z').getUTCDay()+6)%7;
+      const start=new Date(Date.parse(kst+'T00:00:00Z')-(wd+7)*864e5).toISOString().slice(0,10);s.club.starts_on=start;s.club.id='c1';s.club.code='ABC234';
+      const w=K.where(s.club),M=window.M={role:'member',calls:[],err:null,none:false};M.day=w.day;M.p=w.p;
+      const g=()=>({club:{...s.club},role:M.role,plan:s.plan,members:s.members.map(m=>({id:m.id==='me'?'u9':m.id,me:m.id==='me',name:m.name||'EJ',role:'member'})),entries:M.es.map(e=>({...e}))});
+      M.es=s.entries.filter(e=>e.user_id!=='me'&&e.day_no<w.day).map(e=>({...e,created_at:Date.parse(K.dateOf(s.club,e.day_no)+'T03:00:00Z'),audio_path:e.audio_secs?'x/1.webm':null,claps:e.claps+1,clapped:true}));
+      const call=(n,f)=>(...a)=>{M.calls.push([n,...a]);return M.err?Promise.reject(Object.assign(new Error(M.err),{reason:M.err})):Promise.resolve(f(...a))};
+      K.api({get:call('get',()=>M.none?null:JSON.parse(JSON.stringify(g()))),save:call('save',(id,day,e,o)=>({created_at:Date.now(),audio_path:o.blob?'u9/c1/n.webm':e.audio_path||null})),clap:call('clap',()=>true),plan:call('plan',r=>1),update:call('update',()=>true),kick:call('kick',()=>true),audioUrl:call('audioUrl',()=>null)});return M}""")
+    g.evaluate("M.err='offline';TGCLUB.open()");g.wait_for_timeout(300);ok('못 불러오면 까닭과 다시 불러오기','인터넷이 끊겼어' in g.inner_text('#clubRoom'),g.inner_text('#clubRoom .cbbig'));shot(g,'8-off')
+    g.evaluate("M.err=null;M.none=true");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300);ok('방이 없으면 초대 링크 안내','초대 링크' in g.inner_text('#clubRoom'));shot(g,'8-none');g.locator('#clubRoom .cbx').click();g.wait_for_timeout(300)
+    g.evaluate("M.none=false;TGCLUB.open()");g.wait_for_timeout(400);ok('서버 방: 예시 표시와 운영 없음',g.locator('.cbtag,.cbwhen,.cbh .ops').count()==0 and 'EJ' in g.inner_text('.cbcrew'),g.inner_text('#clubRoom .cbk'));shot(g,'8-live')
+    g.evaluate("document.querySelectorAll('.cbgrid button')[0].click()");g.wait_for_timeout(300)
+    put('en','on edge');put('ko','불안한');put('ex','I was on edge.');put('exKo','불안했어.');put('sentence','He smiled.');put('sentence_ko','웃었다.')
+    g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(1800);g.locator('.cbrf .cbgo').click();g.wait_for_timeout(700)
+    g.evaluate("M.err='offline'");g.locator('#cbSend').click();g.wait_for_timeout(400);ok('끊기면 까닭을 알려 주고 남긴다','인터넷이 끊겼어' in g.inner_text('#cbSaved') and g.inner_text('#cbSend')=='다시 올리기')
+    g.evaluate("M.err=null");g.locator('#cbSend').click();g.wait_for_timeout(2600);sv=g.evaluate("(()=>{const c=M.calls.filter(x=>x[0]==='save').pop();return [c[1],c[2],c[3].exprs[0].en,!!c[4].blob&&c[4].blob.size>0]})()");ok('다시 올리면 글과 녹음이 간다',sv==['c1',1,'on edge',True] and g.locator('.cbgrid .ok,.cbgrid .late').count()==1,sv)
+    cl=g.locator('.cbclap[aria-pressed=true]').first;cl.click();g.wait_for_timeout(200);ok('박수 되돌리기가 서버로',g.evaluate("M.calls.filter(x=>x[0]==='clap').pop().slice(3)")==[1,False])
+    g.locator('#clubRoom .cbx').click();g.wait_for_timeout(300);g.evaluate("M.role='owner';TGCLUB.open()");g.wait_for_timeout(500);g.locator('.cbh .ops').click();g.wait_for_timeout(300);g.locator('.cbtabs button').nth(1).click();g.locator('#cbPlanT').fill('20일차 198-208 (끝까지)');g.evaluate("M.err='offline'");g.locator('#cbPlanSave').click();g.wait_for_timeout(300);ok('분량 저장이 안 되면 화면도 그대로','끝까지' not in g.inner_text('.cbpl >> nth=-1'));g.evaluate("M.err=null");g.locator('#cbPlanSave').click();g.wait_for_timeout(300)
+    ok('방장: 분량 저장','끝까지' in g.inner_text('.cbpl') and g.evaluate("JSON.stringify(M.calls.filter(x=>x[0]==='plan').pop())")=='["plan","c1",[{"day_no":20,"pages":"198–208","note":"끝까지"}]]');g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(200);ok('초대 링크','?club=ABC234' in g.inner_text('#clubAdmin'))
+    ok('서버 방 오류 없음',not g.err,g.err)
     # 3. 녹음
     g=page('?debug=1');g.evaluate(CL);acc=[]
     say=lambda x:(acc.append(x),g.evaluate("x=>tgDebug.v246Feed(x)",' '.join(acc)))

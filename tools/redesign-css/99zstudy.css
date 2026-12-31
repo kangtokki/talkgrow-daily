@@ -758,3 +758,6 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 #session #kwStrip[hidden]{display:none}
 #session #kwStrip .lb{display:none}
 #session #kwStrip>*{flex:none;white-space:nowrap}
+
+/* R-004: 내 말 확인의 단추 줄은 늘 화면 아래에 보인다 */
+#review .rvacts{box-shadow:0 0 0 2px var(--pink);position:sticky;bottom:0;z-index:5;background:var(--pink);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}

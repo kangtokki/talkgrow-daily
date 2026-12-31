@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r51">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r52">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r51"></script>
-<script src="question-keys.js?v=v282-r51"></script>
-<script src="items.js?v=v282-r51"></script>
-<script src="costumes.js?v=v282-r51"></script>
-<script src="cards.js?v=v282-r51"></script>
-<script src="coach-rules.js?v=v282-r51"></script>
-<script src="phrases.js?v=v282-r51"></script>
-<script src="dict.js?v=v282-r51"></script>
-<script src="banners.js?v=v282-r51"></script>
-<script src="social.js?v=v282-r51"></script>
-<script src="sfx.js?v=v282-r51"></script>
-<script src="config.js?v=v282-r51"></script>
-<script src="auth.js?v=v282-r51" defer></script>
-<script src="ai.js?v=v282-r51" defer></script>
-<script src="tts.js?v=v282-r51" defer></script>
-<script src="api.js?v=v282-r51" defer></script>
-<script src="sync.js?v=v282-r51" defer></script>
+<script src="questions.js?v=v282-r52"></script>
+<script src="question-keys.js?v=v282-r52"></script>
+<script src="items.js?v=v282-r52"></script>
+<script src="costumes.js?v=v282-r52"></script>
+<script src="cards.js?v=v282-r52"></script>
+<script src="coach-rules.js?v=v282-r52"></script>
+<script src="phrases.js?v=v282-r52"></script>
+<script src="dict.js?v=v282-r52"></script>
+<script src="banners.js?v=v282-r52"></script>
+<script src="social.js?v=v282-r52"></script>
+<script src="sfx.js?v=v282-r52"></script>
+<script src="config.js?v=v282-r52"></script>
+<script src="auth.js?v=v282-r52" defer></script>
+<script src="ai.js?v=v282-r52" defer></script>
+<script src="tts.js?v=v282-r52" defer></script>
+<script src="api.js?v=v282-r52" defer></script>
+<script src="sync.js?v=v282-r52" defer></script>
 <script>
 {
 // ================= data =================
@@ -9148,11 +9148,29 @@ function koMixResolve(ko){
  return null;
 }
 function koSegments(t){const out=[];const re=/[가-힣]+(?:[ \t]+[가-힣]+)*/g;let m;while((m=re.exec(t))){const ko=m[0].trim();if(ko)out.push({ko,i:m.index,len:m[0].length})}return out}
+const KO_FILL=/^(?:음+|어+|그+|저+|아+|막|뭐지|뭐더라|뭐였지|뭐라\s?하지|뭐라고\s?하지|영어로\s?뭐지|영어로\s?뭐더라|있잖아|잠깐만|잠시만|아니)$/;
+const KO_LINK={그냥:'just',이제:'now',근데:'but',그런데:'but',하지만:'but',그래서:'so',그러니까:'so',그리고:'and',왜냐하면:'because',진짜:'really',정말:'really',약간:'kind of',솔직히:'honestly',아무튼:'anyway',갑자기:'suddenly',어제:'yesterday',오늘:'today'};
+function koMixSay(ko){
+ let w=String(ko||'').trim().split(/\s+/).filter(Boolean),pre='';const src=w.join(' ');
+ if(KO_FILL.test(src))return {ko:src,en:'',drop:true};
+ for(let ch=true;ch&&w.length;){ch=false;
+  if(KO_FILL.test(w[0])){w.shift();ch=true}
+  else if(w.length>1&&KO_FILL.test(w.slice(-2).join(' '))){w=w.slice(0,-2);ch=true}
+  else if(w.length>1&&KO_FILL.test(w[w.length-1])){w.pop();ch=true}}
+ if(!w.length)return {ko:src,en:'',drop:true};
+ const link=x=>Object.prototype.hasOwnProperty.call(KO_LINK,x)?KO_LINK[x]:'';
+ if(w.every(link))return {ko:w.join(' '),en:w.map(link).join(' '),ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+ if(/^야근(?:했|해|하)/.test(w[w.length-1])&&w.slice(0,-1).every(link)){const t=w.slice(0,-1).filter(x=>/^(?:어제|오늘)$/.test(x)).map(link).join(' ');return {ko:w.join(' '),en:'I worked late'+(t?' '+t:''),ex:'',why:'야근하다 = work late',src:'mix'}}
+ let r=koMixResolve(w.join(' '));
+ if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
+ if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\/·;()~]+/).map(x=>x.trim().split(/\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
+ return r}
 function koMixApply(t){
  const segs=koSegments(t);if(!segs.length)return {out:t,parts:[]};
  let out="",at=0;const parts=[];
  segs.forEach(sg=>{
-  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);
+  const r=koMixSay(sg.ko);out+=t.slice(at,sg.i);
+  if(r&&r.drop){out=out.replace(/\s+$/,' ');at=sg.i+sg.len;while(/\s/.test(t[at]||''))at++;return}
   if(r&&r.en){
    const atStart=!out.trim()||/[.!?]\s*$/.test(out);
    let rep=r.en;
@@ -9169,7 +9187,7 @@ function koMixParts(text){
  const seen=new Set(),out=[];
  koSegments(String(text||"")).forEach(sg=>{
   const k=koMixNorm(sg.ko);if(!k||seen.has(k))return;seen.add(k);
-  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);
+  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);
  });
  return out;
 }
@@ -22024,9 +22042,9 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r51">
-<script src="redesign.js?v=v282-r51"></script>
-<script src="club.js?v=v282-r51"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r51">
+<link rel="stylesheet" href="toki-live.css?v=v282-r52">
+<script src="redesign.js?v=v282-r52"></script>
+<script src="club.js?v=v282-r52"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r52">
 </body>
 </html>
