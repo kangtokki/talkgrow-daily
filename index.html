@@ -15020,10 +15020,16 @@ const SV={'x':'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  up:'<svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg>',
  spk:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>'};
+// v276 (Q-124): 'I am sitting' ↔ 'I'm sitting' 처럼 아포스트로피 축약만 다른 표현인지 — 둘 다 맞는 영어라 빈칸 퀴즈 보기로 쓰면 안 된다
+const CONTR_EXPAND={"i'm":"i am","i've":"i have","i'll":"i will","i'd":"i would","you're":"you are","you've":"you have","you'll":"you will","you'd":"you would","we're":"we are","we've":"we have","we'll":"we will","we'd":"we would","they're":"they are","they've":"they have","they'll":"they will","they'd":"they would","he's":"he is","she's":"she is","it's":"it is","that's":"that is","there's":"there is","here's":"here is","what's":"what is","who's":"who is","where's":"where is","how's":"how is","let's":"let us","don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","can't":"cannot","couldn't":"could not","won't":"will not","wouldn't":"would not","shouldn't":"should not","mustn't":"must not","haven't":"have not","hasn't":"has not","hadn't":"had not","gonna":"going to","wanna":"want to","gotta":"got to","kinda":"kind of","sorta":"sort of"};
+function contrFlat(s){return String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean).join(' ')}
+function contrPlain(s){return contrFlat(s).split(' ').map(w=>CONTR_EXPAND[w]||w).join(' ').replace(/\bcan not\b/g,'cannot')}
+function contrSame(a,b){const r1=contrFlat(a),r2=contrFlat(b),x=contrPlain(a),y=contrPlain(b);return !!x&&x===y&&r1!==r2}
 function studioQuizItem(r){
  if(!r||!r.sent||!r.ans)return null;
  const ans=String(r.ans).replace(/\s+/g,' ').trim(),sent=String(r.sent).replace(/\s+/g,' ').trim();
  if(ans.length<2)return null;
+ if(r.alt&&contrSame(r.alt,ans))return null; // v276 (Q-124): 줄임말만 다른 보기는 둘 다 맞는 말이라 빈칸 퀴즈로 내지 않는다
  const at=sent.toLowerCase().replace(/[’‘]/g,"'").indexOf(ans.toLowerCase().replace(/[’‘]/g,"'"));
  if(at<0)return null;
  const ch=[ans];
@@ -15088,6 +15094,8 @@ function recentFixItems(days,max){
    for(const it of its){
     const ans=gexNorm(it.fix);if(!ans||ans.length<2)continue;
     const k=ans.toLowerCase();if(seen.has(k))continue;
+    // v276 (Q-124): I am↔I'm처럼 줄임말만 바뀐 교정(내 말과 코치가 아포스트로피 축약만 다름)은 둘 다 맞는 영어라 빈칸 퀴즈에서 빼고 문법 교정만 쓴다
+    if(contrSame(it.me,it.fix)){seen.add(k);continue}
     const al=k.replace(/[’‘]/g,"'");
     const sent=sents.find(x=>x.toLowerCase().replace(/[’‘]/g,"'").includes(al));
     if(!sent)continue;
@@ -15173,7 +15181,7 @@ function renderStudio(){
   body.append(chips);
   const note=mk('p','st-note');
   if(stu.checked){note.className='st-note '+(stu.pick===it.ans?'ok':'no');
-   note.textContent=stu.pick===it.ans?'정답이야! 이 문장 그대로 소리 내어 말해 봐':'정답은 ‘'+it.ans+'’야 · 한 번 더 보고 가자';}
+   note.textContent=stu.pick===it.ans?'정답이야! 이 문장 그대로 소리 내어 말해 봐':'정답: ‘'+it.ans+'’ · 한 번 더 보고 가자';}
   else note.textContent='정답을 골라 줘';
   body.append(note);
   /* 하단: 확인/다음 CTA + 문장 듣기 — 케이크처럼 손 닿는 아래쪽에 */
