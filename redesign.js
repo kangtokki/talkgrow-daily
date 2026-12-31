@@ -22,12 +22,14 @@
  }
 
 
- /* ===== 온보딩: 스프링이 맨 위에 있는 넘기는 노트. 세 장 모두 같은 크기이고, 위로 밀거나 버튼을 누르면 스프링을 축으로 넘어간다 ===== */
+ /* ===== 온보딩: 스프링이 맨 위에 있는 넘기는 노트. 네 장 모두 같은 크기이고, 위로 밀거나 버튼을 누르면 스프링을 축으로 넘어간다 ===== */
  var obN=0,obP=[];
  function onb(){
   var root=$('#onboarding');if(!root||root.querySelector('.ob'))return;
   var b=el('div','ob'),pg=function(c,html){var p=el('section','obp '+c);p.innerHTML=html+'<i class="obsh"></i>';b.append(p);obP.push(p);return p};
   var foot='<div class="obf"><button type="button" class="obn">넘기기</button></div>';
+  /* 첫 장: 질문으로 시작한다 (은진님 문구) */
+  pg('a n','<header class="obh"></header><div class="obsay"><h2 class="obq">영어로 1분 동안<br><mark>안 막히고</mark><br>말할 수 있어?</h2><p>여기는 나의 이야기를 쌓는 공간이야</p></div><div class="obm"><div class="obface"><img src="assets/v2/toki-close.webp" alt="" draggable="false"></div></div>'+foot).querySelector('.obh').prepend(logo());
   var p1=pg('a','<header class="obh"><span class="obs"></span></header><div class="obt"></div><div class="obm"><img class="obr" src="assets/v2/full4.webp" alt="" draggable="false"></div>'+foot);
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'
@@ -42,20 +44,20 @@
   pg('d','');
   sb.onclick=function(e){
    if(matchMedia('(prefers-reduced-motion:reduce)').matches){go0.call(sb,e);return}
-   if(sb.dataset.busy)return;sb.dataset.busy='1';obGo(3);
+   if(sb.dataset.busy)return;sb.dataset.busy='1';obGo(4);
    setTimeout(function(){delete sb.dataset.busy;go0.call(sb,e)},560)};
-  var lv=$('#levelDlg');if(lv)new MutationObserver(nameField).observe(lv,{attributes:true,attributeFilter:['open']});if(lv)lv.addEventListener('close',function(){setTimeout(function(){if(!root.hidden)obGo(2)},120)});
-  obP.slice(0,2).forEach(function(p){var k=el('button','obskip','건너뛰기');k.type='button';k.onclick=function(){obGo(2)};p.append(k)});
+  var lv=$('#levelDlg');if(lv)new MutationObserver(nameField).observe(lv,{attributes:true,attributeFilter:['open']});if(lv)lv.addEventListener('close',function(){setTimeout(function(){if(!root.hidden)obGo(3)},120)});
+  obP.slice(0,3).forEach(function(p){var k=el('button','obskip','건너뛰기');k.type='button';k.onclick=function(){obGo(3)};p.append(k)});
   b.append(el('i','obcoil'));
   var old=root.querySelector('.onb-wrap');if(old)old.hidden=true;root.append(b);
   b.querySelectorAll('.obn').forEach(function(x){x.onclick=function(){obGo(obN+1)}});
   var g=null;
   b.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;g={y:e.clientY,x:e.clientX,h:b.clientHeight,d:0};try{b.setPointerCapture(e.pointerId)}catch(z){}});
   b.addEventListener('pointermove',function(e){if(!g)return;var dy=g.y-e.clientY,dx=g.x-e.clientX;g.d=Math.abs(dy)>Math.abs(dx)?dy:dx;
-   var p=g.d>0?obP[obN]:obP[obN-1];if(!p||(g.d>0&&obN>1))return;b.classList.add('drag');var r=Math.min(1,Math.abs(g.d)/(g.h*.62));obA(p,g.d>0?r:1-r)});
-  var end=function(){if(!g)return;var d=g.d,h=g.h;g=null;b.classList.remove('drag');obGo(d>h*.12&&obN<2?obN+1:d<-h*.12?obN-1:obN)};
+   var p=g.d>0?obP[obN]:obP[obN-1];if(!p||(g.d>0&&obN>2))return;b.classList.add('drag');var r=Math.min(1,Math.abs(g.d)/(g.h*.62));obA(p,g.d>0?r:1-r)});
+  var end=function(){if(!g)return;var d=g.d,h=g.h;g=null;b.classList.remove('drag');obGo(d>h*.12&&obN<3?obN+1:d<-h*.12?obN-1:obN)};
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
-  document.addEventListener('keydown',function(e){if(root.hidden||document.querySelector('dialog[open]'))return;if(obN<2&&/ArrowRight|ArrowDown|PageDown/.test(e.key))obGo(obN+1);if(/ArrowLeft|ArrowUp|PageUp/.test(e.key))obGo(obN-1)});
+  document.addEventListener('keydown',function(e){if(root.hidden||document.querySelector('dialog[open]'))return;if(obN<3&&/ArrowRight|ArrowDown|PageDown/.test(e.key))obGo(obN+1);if(/ArrowLeft|ArrowUp|PageUp/.test(e.key))obGo(obN-1)});
   new MutationObserver(function(){if(!root.hidden)obStart()}).observe(root,{attributes:true,attributeFilter:['hidden']});
   obStart();
   /* auth.js는 defer라 이 파일보다 늦게 온다 */
@@ -80,7 +82,7 @@
  /* 서버가 연결된 뒤: 로그인하고 돌아왔는데 가입 정보가 없으면 바로 가입 장으로 */
  function signup(){
   var A=window.TGAUTH,root=$('#onboarding');if(!A||!A.ready()||!root||root.hidden)return;
-  A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(on&&!$('#levelDlg').open&&A.terms.accepted()){obGo(2);$('#onbStart').click()}});
+  A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(on&&!$('#levelDlg').open&&A.terms.accepted()){obGo(3);$('#onbStart').click()}});
  }
  /* 가입 장 맨 위의 이름 칸. 온보딩에서 열었을 때만 */
  function nameField(){
@@ -91,7 +93,7 @@
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
  function obA(p,r){p.style.setProperty('--r',r.toFixed(3))}
- function obGo(n){obN=Math.max(0,Math.min(3,n));obP.forEach(function(p,i){obA(p,i<obN?1:0);p.inert=i!==obN;p.classList.toggle('on',i===obN)})}
+ function obGo(n){obN=Math.max(0,Math.min(4,n));obP.forEach(function(p,i){obA(p,i<obN?1:0);p.inert=i!==obN;p.classList.toggle('on',i===obN)})}
  function obStart(){var b=$('.ob');if(!b)return;b.classList.add('drag');obGo(0);void b.offsetWidth;b.classList.remove('drag');obP[0].classList.remove('hint');void obP[0].offsetWidth;obP[0].classList.add('hint')}
 
 /* ===== 홈 스터디: 평소엔 한 줄, 누르면 우표. 혼자~5인 ===== */
