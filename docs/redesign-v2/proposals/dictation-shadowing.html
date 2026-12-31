@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>받아쓰기 확인 · 쉐도잉 — D안 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Black+Han+Sans&family=Caveat+Brush&family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<style>
+:root{
+  --pink:#F7CBD0; --pink-d:#F7A9B3; --carrot:#FF7A2F; --ink:#111827;
+  --mint:#BFE0D3; --lime:#C4F075; --milk:#FFFDF6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--mint)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.press:active{transform:translateY(2px)}
+
+.artboard{position:relative;width:100%;max-width:390px;margin:0 auto;background:var(--mint);color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;letter-spacing:-.02em;overflow:clip}
+
+/* 섹션 캡션 (민트 바탕) */
+.cap{display:flex;align-items:center;gap:8px;padding:18px 20px 38px}
+.cap .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 13px/1 'Lexend',sans-serif}
+.cap b{font-synthesis:none;font:400 18px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.cap .s{font:700 12px/1.2 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.screen{position:relative;background:var(--pink)}
+.coil{position:absolute;left:0;top:-30px;display:block;width:100%;height:58px;pointer-events:none}
+.pad{padding:46px 20px 20px}
+
+/* 상단 바 */
+.top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.iconbtn{width:44px;height:44px;padding:0;border:1.2px solid var(--ink);border-radius:12px;background:var(--milk);display:grid;place-items:center}
+.iconbtn svg{display:block}
+.rvtitle{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;white-space:nowrap;
+  font-synthesis:none;font:400 22px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+.rvtitle svg{flex:none;display:block}
+
+/* 카드 공통 */
+.card{position:relative;border:1.5px solid var(--ink);border-radius:18px;background:var(--milk)}
+.kh{margin:0;font-synthesis:none;font:400 20px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
+mark.dhl{background:linear-gradient(transparent 55%,var(--lime) 55% 94%,transparent 94%);color:var(--ink);font-weight:700;padding:0 1px;border-radius:2px}
+
+/* ── 1. 받아쓰기 확인 ── */
+.audio{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:14px;padding:12px 12px 11px}
+.rvplay{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.rvplay svg{display:block;margin-left:2px}
+.rvtrack{min-width:0}
+.albl{display:block;margin-bottom:4px;font:800 11px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.72)}
+.wave{display:flex;align-items:center;gap:2px;height:28px}
+.wave i{flex:1 1 0;min-width:0;max-height:26px;border-radius:3px;background:rgba(17,24,39,.26)}
+.wave i.on{background:var(--ink)}
+.rvtimes{display:flex;justify-content:space-between;margin-top:2px;font:700 11.5px/1 'Lexend','Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;color:rgba(17,24,39,.78)}
+.spd{display:inline-flex;align-items:center;height:34px;border:1.2px solid var(--ink);border-radius:10px;background:var(--milk);overflow:hidden}
+.spd button{width:25px;height:100%;padding:0;border:0;background:none;display:grid;place-items:center}
+.spd button svg{display:block}
+.spd output{padding:0 1px;font:700 12.5px/1 'Lexend','Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 오늘 인증 조건 — 25단어+ · 60초+ */
+.goal{display:flex;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.goal li{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;height:42px;padding:0 10px;border:1.3px solid var(--ink);border-radius:12px;background:var(--lime);
+  font:700 12px/1.2 'Noto Sans KR',sans-serif;white-space:nowrap}
+.goal li svg{flex:none;display:block}
+.goal li b{font:800 14px/1 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.goal li span{margin-left:auto;font-weight:700;color:rgba(17,24,39,.82)}
+
+/* 받아쓴 내용 */
+.edit{margin-top:12px;padding:13px 14px 14px}
+.ehead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ehead label{font:900 14px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
+.ehead .cnt{font:800 12.5px/1 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.74);white-space:nowrap}
+.tarea{margin-top:9px;min-height:148px;padding:12px 13px 14px;border:1.4px solid var(--ink);border-radius:18px;background:#fff;
+  font:500 16.5px/1.62 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere}
+.caret{display:inline-block;width:2px;height:1.02em;margin-left:2px;vertical-align:-.16em;background:var(--ink)}
+.kokwrap{margin-top:12px}
+.kog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--pink);font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.sw{position:relative;display:block;width:30px;height:18px;border:1.3px solid var(--ink);border-radius:999px;background:var(--lime)}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.kobox{margin-top:8px;padding:10px 12px;border:1.2px solid var(--ink);border-radius:12px;background:var(--pink)}
+.kobox p{margin:0;font:500 13.5px/1.6 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+
+/* 액션 */
+.lead{margin:14px 0 0;text-align:center;font:600 12.5px/1.5 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.82);word-break:keep-all}
+.actrow{display:flex;gap:8px;margin-top:10px}
+.again{flex:none;height:56px;padding:0 15px;border:1.4px solid var(--ink);border-radius:15px;background:var(--milk);font:900 16px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fb{flex:1;min-width:0;height:56px;border:0;border-radius:15px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-synthesis:none;font:400 22px/1 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.fb svg{flex:none;display:block}
+.post{display:block;margin:2px auto 0;padding:9px 8px;border:0;background:none;font:800 13px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.82);text-decoration:underline;text-underline-offset:3px}
+
+/* ── 2. 쉐도잉 연습 ── */
+.listenrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.allplay{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 13px;border:1.3px solid var(--ink);border-radius:12px;background:var(--milk);font:800 14px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.allplay svg{flex:none;display:block}
+.speed{display:inline-flex;align-items:center;gap:2px;padding:3px;height:44px;border:1.3px solid var(--ink);border-radius:12px;background:var(--milk)}
+.speed button{height:100%;padding:0 9px;border:0;border-radius:9px;background:none;font:700 13px/1 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.78);white-space:nowrap}
+.speed button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.shead{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:14px}
+.shadchip{flex:none;display:inline-flex;align-items:baseline;gap:4px;padding:5px 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--lime);font:800 12px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.shadchip b{font:800 13.5px/1 'Lexend','Noto Sans KR',sans-serif}
+.shead .kh{font-size:20px}
+
+.scard{margin-top:10px;padding:12px 13px 12px}
+.srow{display:flex;align-items:center;gap:10px}
+.sbody{flex:1;min-width:0}
+.sent{margin:0;font:700 16.5px/1.48 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.sko{margin:5px 0 0;font:600 13px/1.45 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.78);word-break:keep-all}
+
+.mic{flex:none;width:50px;height:50px;padding:0;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.mic.talk{background:var(--carrot);color:var(--ink)}
+.mic.talk.now{outline:2.5px solid var(--ink);outline-offset:2px}
+.mic.ok{display:flex;align-items:center;justify-content:center;gap:2px;background:var(--lime);color:var(--ink);font:800 15px/1 'Lexend',sans-serif;font-variant-numeric:tabular-nums}
+.mic svg{display:block}
+
+.sfoot{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1.2px dashed var(--ink)}
+.bt{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px;border:1.2px solid var(--ink);border-radius:10px;background:var(--milk);font:800 12.5px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.bt svg{display:block}
+.bt.plant img{display:block;width:16px;height:16px}
+.bt.plant.on{background:var(--lime)}
+.ico{width:36px;height:36px;padding:0;border:1.2px solid var(--ink);border-radius:10px;background:var(--milk);display:grid;place-items:center}
+.ico[aria-pressed="true"]{background:var(--lime)}
+.ico svg{display:block}
+.dots{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.3px solid rgba(17,24,39,.5);background:transparent}
+.dots i.on{border-color:var(--ink);background:var(--lime)}
+.dnum{margin-left:2px;font:800 11px/1 'Lexend','Noto Sans KR',sans-serif;letter-spacing:-.02em;color:rgba(17,24,39,.76);font-variant-numeric:tabular-nums}
+.note{margin:14px 0 0;text-align:center;font:700 12px/1.5 'Noto Sans KR',sans-serif;color:rgba(17,24,39,.74);word-break:keep-all}
+</style>
+</head>
+<body>
+<main class="artboard" aria-label="받아쓰기 확인 · 쉐도잉 연습 D안 시안">
+
+<!-- ══════════ 1 · 받아쓰기 확인 (녹음 직후, #review) ══════════ -->
+<div class="cap"><span class="n">1</span><b>받아쓰기 확인</b><span class="s">녹음 직후 · 내 말 확인</span></div>
+
+<section class="screen" aria-label="받아쓰기 확인">
+  <svg class="coil" aria-hidden="true"><defs><pattern id="coil1" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coil1)"></rect></svg>
+
+  <div class="pad">
+    <header class="top">
+      <button class="iconbtn press" type="button" aria-label="녹음 버리기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#111827" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"></path></svg></button>
+      <h1 class="rvtitle">내 말 확인</h1>
+      <span aria-hidden="true"></span>
+    </header>
+
+    <!-- 내 말 들어보기 -->
+    <div class="card audio">
+      <button class="rvplay press" type="button" aria-label="내 말 들어보기 · 내 목소리 재생"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"></path></svg></button>
+      <div class="rvtrack">
+        <span class="albl">내 말 들어보기</span>
+        <div class="wave" role="img" aria-label="내 목소리 파형, 1분 4초 중 22초 지점">
+          <i class="on" style="height:8px"></i><i class="on" style="height:16px"></i><i class="on" style="height:11px"></i><i class="on" style="height:22px"></i><i class="on" style="height:14px"></i><i class="on" style="height:28px"></i><i class="on" style="height:18px"></i><i class="on" style="height:10px"></i><i class="on" style="height:24px"></i><i class="on" style="height:15px"></i><i class="on" style="height:9px"></i><i style="height:19px"></i><i style="height:27px"></i><i style="height:13px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:21px"></i><i style="height:14px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:24px"></i><i style="height:10px"></i><i style="height:15px"></i>
+        </div>
+        <div class="rvtimes"><span>0:22</span><span>1:04</span></div>
+      </div>
+      <span class="spd" role="group" aria-label="재생 속도">
+        <button type="button" aria-label="속도 느리게"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M7 1 1 5l6 4z" fill="#111827"></path></svg></button>
+        <output aria-live="polite">1.0x</output>
+        <button type="button" aria-label="속도 빠르게"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1l6 4-6 4z" fill="#111827"></path></svg></button>
+      </span>
+    </div>
+
+    <!-- 오늘 인증 조건: 25단어+ · 60초+ -->
+    <ul class="goal" aria-label="오늘 인증 조건 충족">
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg><b>50단어</b><span>25단어+</span></li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg><b>1:04</b><span>60초+</span></li>
+    </ul>
+
+    <!-- 받아쓴 내용 편집 -->
+    <div class="card edit">
+      <div class="ehead"><label for="revTx">받아쓴 내용</label><span class="cnt">50단어</span></div>
+      <div class="tarea" id="revTx" role="textbox" aria-multiline="true" tabindex="0" aria-label="받아쓴 내용을 고쳐 줘">Last Monday I take a day off. I went to a hotel with my mom and we eat buffet. The room was so clean, and the bed was very comfortable. I think it was really good to rest before the new year. I want to go again with my family.<i class="caret" aria-hidden="true"></i></div>
+      <div class="kokwrap">
+        <button class="kog press" type="button" aria-expanded="true" aria-controls="revKo"><span class="sw" aria-hidden="true"></span>번역 보기</button>
+        <div class="kobox" id="revKo"><p lang="ko">지난 월요일에 연차를 냈어. 엄마랑 호텔에 가서 뷔페를 먹었어. 방이 정말 깨끗했고, 침대도 너무 편안했어. 새해 전에 푹 쉬기 정말 좋았던 것 같아. 가족이랑 또 가고 싶어.</p></div>
+      </div>
+    </div>
+
+    <!-- 액션: 다시 말하기(보조 잉크) · 교정 받기(주 버튼) -->
+    <div class="acts">
+      <p class="lead">녹음을 들으며 잘못 들은 부분을 고친 뒤, 교정을 받아 봐</p>
+      <div class="actrow">
+        <button class="again press" type="button">다시 말하기</button>
+        <button class="fb press" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4F075" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.2 12.6 4.4 4.4 9.2-10"></path></svg>교정 받기</button>
+      </div>
+      <button class="post press" type="button">교정 없이 저장</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 2 · 쉐도잉 연습 (교정본 확정 뒤, #shadowSheet) ══════════ -->
+<div class="cap"><span class="n">2</span><b>쉐도잉 연습</b><span class="s">교정본 확정 뒤 · 따라 말하기</span></div>
+
+<section class="screen" aria-label="쉐도잉 연습">
+  <svg class="coil" aria-hidden="true"><defs><pattern id="coil2" width="26" height="58" patternUnits="userSpaceOnUse"><rect x="7" y="4" width="11" height="9" rx="4" fill="#1B1B1D"></rect><rect x="7" y="45" width="11" height="9" rx="4" fill="#1B1B1D"></rect><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#4B4B55" stroke-width="4.5" stroke-linecap="round"></path><path d="M10 9c-5 12-5 28 0 40M15 9c-5 12-5 28 0 40" fill="none" stroke="#D9D6E0" stroke-width="2.6" stroke-linecap="round"></path></pattern></defs><rect width="100%" height="58" fill="url(#coil2)"></rect></svg>
+
+  <div class="pad">
+    <header class="top">
+      <button class="iconbtn press" type="button" aria-label="쉐도잉 연습 닫기"><svg width="16" height="16" viewBox="0 0 16 16" stroke="#111827" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"></path></svg></button>
+      <h1 class="rvtitle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 14v-2a7.4 7.4 0 0 1 14.8 0v2"></path><rect x="2.9" y="13" width="4.6" height="7" rx="2.2"></rect><rect x="16.5" y="13" width="4.6" height="7" rx="2.2"></rect></svg>쉐도잉 연습</h1>
+      <span aria-hidden="true"></span>
+    </header>
+
+    <div class="listenrow">
+      <button class="allplay press" type="button" aria-label="교정본 전체 듣기"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111827"></path></svg>전체 듣기</button>
+      <span class="speed" role="group" aria-label="재생 속도">
+        <button type="button" aria-pressed="false">0.8x</button>
+        <button type="button" aria-pressed="true">1.0x</button>
+        <button type="button" aria-pressed="false">1.2x</button>
+      </span>
+    </div>
+
+    <div class="shead">
+      <h2 class="kh">어려운 문장만 골라 따라 말해 봐</h2>
+      <span class="shadchip">따라 말하기 <b>2</b>/4</span>
+    </div>
+
+    <!-- 1번 문장 · 2회 완주 -->
+    <article class="card scard">
+      <div class="srow">
+        <div class="sbody">
+          <p class="sent">Last Monday I <mark class="dhl">took</mark> a day off.</p>
+          <p class="sko" lang="ko">지난 월요일에 연차를 냈어</p>
+        </div>
+        <button class="mic ok press" type="button" aria-label="1번 문장 다시 따라 말하기 · 2회 완주"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg><b>2</b></button>
+      </div>
+      <div class="sfoot">
+        <button class="bt press" type="button" aria-label="1번 문장 듣기"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111827"></path></svg>듣기</button>
+        <button class="ico press" type="button" aria-pressed="false" aria-label="1번 문장 반복 재생"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"></path></svg></button>
+        <button class="bt plant press" type="button" aria-pressed="false" aria-label="1번 문장 핵심 청크 당근밭에 심기"><img src="../assets/carrot.png" alt="">심기</button>
+        <span class="dots" role="img" aria-label="4회 중 2회 연습"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="dnum" aria-hidden="true">2/4</span>
+      </div>
+    </article>
+
+    <!-- 2번 문장 · 4회 완주 · 반복 켜짐 · 심음 -->
+    <article class="card scard">
+      <div class="srow">
+        <div class="sbody">
+          <p class="sent">I went to a hotel with my mom and we <mark class="dhl">had a buffet</mark>.</p>
+          <p class="sko" lang="ko">엄마랑 호텔에 가서 뷔페를 먹었어</p>
+        </div>
+        <button class="mic ok press" type="button" aria-label="2번 문장 다시 따라 말하기 · 4회 완주"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.6 12.8 4.6 4.6 10-11"></path></svg><b>4</b></button>
+      </div>
+      <div class="sfoot">
+        <button class="bt press" type="button" aria-label="2번 문장 듣기"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111827"></path></svg>듣기</button>
+        <button class="ico press" type="button" aria-pressed="true" aria-label="2번 문장 반복 중 (탭하여 끄기)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"></path><path d="M10.6 10.4 12.6 8.8v6.4M10.2 15.2h4.8"></path></svg></button>
+        <button class="bt plant on press" type="button" aria-pressed="true" aria-label="2번 문장 심은 핵심 청크 보기"><img src="../assets/carrot.png" alt="">✓ 심음</button>
+        <span class="dots" role="img" aria-label="4회 중 4회 연습"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="dnum" aria-hidden="true">4/4</span>
+      </div>
+    </article>
+
+    <!-- 3번 문장 · 지금 따라 말하는 중 (당근 마이크) -->
+    <article class="card scard">
+      <div class="srow">
+        <div class="sbody">
+          <p class="sent">The room was so clean, and the bed was <mark class="dhl">so comfortable</mark>.</p>
+          <p class="sko" lang="ko">방이 정말 깨끗했고, 침대도 너무 편안했어</p>
+        </div>
+        <button class="mic talk now press" type="button" aria-pressed="true" aria-label="3번 문장 1초 따라 말하기 · 듣는 중"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"></path></svg></button>
+      </div>
+      <div class="sfoot">
+        <button class="bt press" type="button" aria-label="3번 문장 듣기"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111827"></path></svg>듣기</button>
+        <button class="ico press" type="button" aria-pressed="false" aria-label="3번 문장 반복 재생"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"></path></svg></button>
+        <button class="bt plant press" type="button" aria-pressed="false" aria-label="3번 문장 핵심 청크 당근밭에 심기"><img src="../assets/carrot.png" alt="">심기</button>
+        <span class="dots" role="img" aria-label="4회 중 1회 연습"><i class="on"></i><i></i><i></i><i></i></span><span class="dnum" aria-hidden="true">1/4</span>
+      </div>
+    </article>
+
+    <!-- 4번 문장 · 아직 안 한 문장 -->
+    <article class="card scard">
+      <div class="srow">
+        <div class="sbody">
+          <p class="sent">I want to go again with my family.</p>
+          <p class="sko" lang="ko">가족이랑 또 가고 싶어</p>
+        </div>
+        <button class="mic talk press" type="button" aria-pressed="false" aria-label="4번 문장 1초 따라 말하기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5M8.5 21h7"></path></svg></button>
+      </div>
+      <div class="sfoot">
+        <button class="bt press" type="button" aria-label="4번 문장 듣기"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111827"></path></svg>듣기</button>
+        <button class="ico press" type="button" aria-pressed="false" aria-label="4번 문장 반복 재생"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M20.5 6H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21.5 3.5 18 7 14.5M3.5 18H16a4.5 4.5 0 0 0 4.5-4.5v-1"></path></svg></button>
+        <button class="bt plant press" type="button" aria-pressed="false" aria-label="4번 문장 핵심 청크 당근밭에 심기"><img src="../assets/carrot.png" alt="">심기</button>
+        <span class="dots" role="img" aria-label="4회 중 0회 연습"><i></i><i></i><i></i><i></i></span><span class="dnum" aria-hidden="true">0/4</span>
+      </div>
+    </article>
+
+    <p class="note">따라 말하기는 기기 안에서만 확인하고, 음성은 어디에도 저장하지 않아</p>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
