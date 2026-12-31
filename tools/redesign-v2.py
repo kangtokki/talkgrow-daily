@@ -391,6 +391,19 @@ one(" const all=sessions.filter(s=>s&&(s.takes||[]).length);\n // v264 (Q-106): 
 one(" if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}", " if(h.id==='hist')document.body.classList.toggle('norec',!sessions.some(s=>(s.takes||[]).length));\n if(!list.length){h.append(mk('div','card empty','첫 녹음을 하면 여기에 쌓여'));return}")
 one("$('#wReview').disabled=!rvN;", "$('#wReview').disabled=!rvN;$('#wReview').hidden=!rvN;$('#secPlanted').hidden=!all.length&&!rvN;")
 one("'피드·피드백·사전에서 '", "'교정본·피드·사전에서 '")
+# 첫 교정 뒤 난이도 묻기 시험판(?lab=1): 하나만 묻고, 답은 '한 단계 올려 말하기' 표현을 고르는 데만 쓴다. st.ui.lvAsk = 물어봤음
+one("function renderLevelUp(text){\n const box=$('#levelUpCard');if(!box)return;\n", """function lvAskCard(text){
+ const old=$('#lvAsk');if(old)old.remove();const box=$('#moreDet');
+ if(!/[?&]lab=1\\b/.test(location.search)||!ds||isSeeReal(ds)||doneIsPast()||st.ui.lvAsk||wordsOf(text||'').length<WORD_TARGET)return;
+ const w=mk('div','v2lvask'),r=mk('div','v2lvr');w.id='lvAsk';w.append(mk('b',null,'오늘 교정, 어땠어?'),r);
+ [['쉬워','high','알겠어. 다음엔 더 어려운 표현을 골라 줄게'],['딱 좋아','mid','좋아. 지금처럼 골라 줄게'],['어려워','low_mid','알겠어. 다음엔 더 쉬운 표현을 골라 줄게']].forEach(([t,lv,say])=>{
+  const b=mk('button',null,t);b.type='button';b.onclick=()=>{st.ui.lvAsk=1;const p=levelProfile();st.levelProfile={...p,currentLevel:lv,profileSet:true};saveSt();
+   w.textContent='';const m=mk('p',null,say);m.setAttribute('role','status');w.append(m)};r.append(b)});
+ box.before(w)}
+function renderLevelUp(text){
+ try{lvAskCard(text)}catch(e){}
+ const box=$('#levelUpCard');if(!box)return;
+""")
 # R-006: 원서읽기 카드의 인원은 지어낸 수라 빼고, 진짜 멤버는 방에서 보인다
 one(" mem.append(avs,ms);\n const jb=", " if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);\n const jb=")
 # 투데이토픽 공유: 자동으로 올리지 않고 저장할 때 고른다 (은진님)

@@ -11150,7 +11150,16 @@ function levelUpTips(corr){
  }
  return out;
 }
+function lvAskCard(text){
+ const old=$('#lvAsk');if(old)old.remove();const box=$('#moreDet');
+ if(!/[?&]lab=1\b/.test(location.search)||!ds||isSeeReal(ds)||doneIsPast()||st.ui.lvAsk||wordsOf(text||'').length<WORD_TARGET)return;
+ const w=mk('div','v2lvask'),r=mk('div','v2lvr');w.id='lvAsk';w.append(mk('b',null,'오늘 교정, 어땠어?'),r);
+ [['쉬워','high','알겠어. 다음엔 더 어려운 표현을 골라 줄게'],['딱 좋아','mid','좋아. 지금처럼 골라 줄게'],['어려워','low_mid','알겠어. 다음엔 더 쉬운 표현을 골라 줄게']].forEach(([t,lv,say])=>{
+  const b=mk('button',null,t);b.type='button';b.onclick=()=>{st.ui.lvAsk=1;const p=levelProfile();st.levelProfile={...p,currentLevel:lv,profileSet:true};saveSt();
+   w.textContent='';const m=mk('p',null,say);m.setAttribute('role','status');w.append(m)};r.append(b)});
+ box.before(w)}
 function renderLevelUp(text){
+ try{lvAskCard(text)}catch(e){}
  const box=$('#levelUpCard');if(!box)return;
  if(!ds){box.hidden=true;box.textContent='';return}
  const tk=ds.takes[ti]||{},A=aiOf(tk,text);

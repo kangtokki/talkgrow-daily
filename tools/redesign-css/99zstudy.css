@@ -828,3 +828,10 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 
 /* 기록이 없으면 찾기 칸도 없다 (R-029) */
 body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
+
+/* 난이도 묻기 시험판 */
+.v2lvask{margin:16px 0 0;padding:14px;background:#FFFDF6;border:1.4px solid #111827;border-radius:16px;color:#111827;text-align:center}
+.v2lvask b{display:block;font-size:16px;font-weight:800;margin-bottom:10px}
+.v2lvask p{margin:0;font-size:14px;font-weight:600}
+.v2lvr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v2lvr button{min-height:46px;background:#FFFDF6;border:1.4px solid #111827;border-radius:12px;box-shadow:none;color:#111827;font-family:inherit;font-size:15px;font-weight:700}

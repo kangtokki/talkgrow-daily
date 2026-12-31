@@ -1713,6 +1713,13 @@ body:has(#clubForm:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom)
 /* 기록이 없으면 찾기 칸도 없다 (R-029) */
 body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 
+/* 난이도 묻기 시험판 */
+.v2lvask{margin:16px 0 0!important;padding:14px!important;background:#FFFDF6!important;border:1.4px solid #111827!important;border-radius:16px!important;color:#111827!important;text-align:center!important}
+.v2lvask b{display:block!important;font-size:16px!important;font-weight:800!important;margin-bottom:10px!important}
+.v2lvask p{margin:0!important;font-size:14px!important;font-weight:600!important}
+.v2lvr{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+.v2lvr button{min-height:46px!important;background:#FFFDF6!important;border:1.4px solid #111827!important;border-radius:12px!important;box-shadow:none!important;color:#111827!important;font-family:inherit!important;font-size:15px!important;font-weight:700!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}
