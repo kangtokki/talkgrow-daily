@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r38">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r39">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1404,7 +1404,7 @@ body{padding-bottom:80px}
     <div class="card corr" id="corrCard">
      <div class="corhead">
       <b class="corh">교정본</b>
-      <button class="cpbtn" id="copyCorr" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
+      <button class="earsay" id="sayCorr" type="button" aria-label="교정본 듣기"></button><button class="cpbtn" id="copyCorr" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
      </div>
      <p class="ctext" id="corrText"></p>
      <p class="corrnote" id="corrNote" hidden></p>
@@ -1424,7 +1424,7 @@ body{padding-bottom:80px}
      <div class="card orig" id="origCard">
       <div class="corhead">
        <b class="corh">원본</b>
-       <button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
+       <button class="earsay" id="sayOrig" type="button" aria-label="원본 듣기"></button><button class="cpbtn" id="copyOrig" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>복사</span></button>
       </div>
       <div class="txwrap"><div class="txbg" id="txbg" aria-hidden="true"></div><textarea id="tx" placeholder="받아쓴 내용을 고쳐 줘"></textarea></div>
       <div class="stats ostatic">
@@ -3250,23 +3250,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r38"></script>
-<script src="question-keys.js?v=v282-r38"></script>
-<script src="items.js?v=v282-r38"></script>
-<script src="costumes.js?v=v282-r38"></script>
-<script src="cards.js?v=v282-r38"></script>
-<script src="coach-rules.js?v=v282-r38"></script>
-<script src="phrases.js?v=v282-r38"></script>
-<script src="dict.js?v=v282-r38"></script>
-<script src="banners.js?v=v282-r38"></script>
-<script src="social.js?v=v282-r38"></script>
-<script src="sfx.js?v=v282-r38"></script>
-<script src="config.js?v=v282-r38"></script>
-<script src="auth.js?v=v282-r38" defer></script>
-<script src="ai.js?v=v282-r38" defer></script>
-<script src="tts.js?v=v282-r38" defer></script>
-<script src="api.js?v=v282-r38" defer></script>
-<script src="sync.js?v=v282-r38" defer></script>
+<script src="questions.js?v=v282-r39"></script>
+<script src="question-keys.js?v=v282-r39"></script>
+<script src="items.js?v=v282-r39"></script>
+<script src="costumes.js?v=v282-r39"></script>
+<script src="cards.js?v=v282-r39"></script>
+<script src="coach-rules.js?v=v282-r39"></script>
+<script src="phrases.js?v=v282-r39"></script>
+<script src="dict.js?v=v282-r39"></script>
+<script src="banners.js?v=v282-r39"></script>
+<script src="social.js?v=v282-r39"></script>
+<script src="sfx.js?v=v282-r39"></script>
+<script src="config.js?v=v282-r39"></script>
+<script src="auth.js?v=v282-r39" defer></script>
+<script src="ai.js?v=v282-r39" defer></script>
+<script src="tts.js?v=v282-r39" defer></script>
+<script src="api.js?v=v282-r39" defer></script>
+<script src="sync.js?v=v282-r39" defer></script>
 <script>
 {
 // ================= data =================
@@ -7717,6 +7717,8 @@ function setFv(v){v=v==='orig'?'orig':'corr';st.ui=st.ui||{};if(st.ui.fbView!==v
  corrWhyHide();
  const h=$('#fvHint');if(h)h.textContent=v==='corr'?'형광펜 = 바뀐 부분':'녹음 듣고 고쳐';corHintPaint();if(orig)requestAnimationFrame(fitTx)}
 document.querySelectorAll('.fv button').forEach(b=>b.onclick=()=>setFv(b.dataset.fv));
+function earSay(b,t){const was=b.classList.contains('on');document.querySelectorAll('.earsay').forEach(x=>x.classList.remove('on'));try{stopSay()}catch(e){}try{socStop()}catch(e){}if(was)return;t=t.replace(/\s+/g,' ').trim();if(!t){toast('읽을 내용이 없어');return}b.classList.add('on');socSay(t,st.voice==='m'?'m':'f',()=>b.classList.remove('on'))}
+$('#sayCorr').onclick=e=>earSay(e.currentTarget,$('#corrText').innerText);$('#sayOrig').onclick=e=>earSay(e.currentTarget,$('#tx').value);
 $('#corrSay').onclick=cakePlayAll;
 // v214: 교정본 · 원본 복사 (navigator.clipboard + 실패 시 폴백)
 function copyDoneText(t,okMsg){const txt=String(t||'').trim();if(!txt){toast('복사할 내용이 없어');return}
@@ -10046,7 +10048,7 @@ function renderCoach(text,secs){
    li.append(document.createTextNode('말할 땐 줄여서: '));ex.forEach((x,k)=>{if(k)li.append(document.createTextNode(', '));li.append(mk('span','from',x.hit),document.createTextNode(' → '),mk('span','to',x.to))});
    li.append(mk('small',null,`안 줄인 곳 ${r.contr.length}군데. 줄여 말하면 훨씬 부드럽게 들려`));c.append(li)}
   if(r.polished&&r.polished.some(x=>x.mark)){const d=mk('div','cs');const hd=mk('div','hrow2');hd.append(mk('h4',null,'다듬은 버전'));
-   const say=mk('button','minibtn');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.append(document.createTextNode('듣기'));
+   const say=mk('button','minibtn');say.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';say.setAttribute('aria-label','듣기');
    const plain=r.polished.map(x=>x.t).join('');say.onclick=()=>sayUS(plain,undefined,say);hd.append(say);d.append(hd);
    const pb=mk('div','polish');r.polished.forEach(x=>pb.append(x.mark?mk('span','to',x.t):document.createTextNode(x.t)));d.append(pb);
    d.append(mk('small',null,'고친 곳은 초록색이야. um/uh와 반복한 단어는 뺐어. 소리 내어 따라 읽어 봐.'));box.append(d)}
@@ -21931,8 +21933,8 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r38">
-<script src="redesign.js?v=v282-r38"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r38">
+<link rel="stylesheet" href="toki-live.css?v=v282-r39">
+<script src="redesign.js?v=v282-r39"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r39">
 </body>
 </html>

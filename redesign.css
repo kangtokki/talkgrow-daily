@@ -1291,6 +1291,26 @@ html dialog#levelDlg.hello[id][id][open]{display:flex!important;flex-direction:c
 #vMy .hmon .tx .hsaid{-webkit-line-clamp:1!important}
 #vMy .hmon .hmain{padding-right:8px!important}
 
+/* 원본 | 교정본: 고른 쪽만 흰 폴더 + 토끼귀 */
+#done #fCorr .fvtabs{display:flex!important;gap:8px!important;align-items:flex-end!important;margin:34px 0 -1.5px!important;padding:0 14px!important;position:relative!important;z-index:2!important;overflow:visible!important}
+#done .fvtabs button{position:relative!important;overflow:visible!important;flex:1!important;margin:0!important}
+#done .fvtabs button[aria-pressed=true]{height:48px!important;background:var(--milk)!important;border:1.5px solid var(--ink)!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;font-size:17px!important;font-weight:800!important}
+#done .fvtabs button[aria-pressed=true]::before{content:""!important;position:absolute!important;left:50%!important;top:-29px!important;width:38px!important;height:31px!important;margin-left:-18px!important;background:url(assets/v2/ears.svg) center/contain no-repeat!important;border:0!important}
+#done .fvtabs button[aria-pressed=true]::after{bottom:-3px!important;height:6px!important}
+#done .fvtabs button[aria-pressed=false]{height:40px!important;background:none!important;border:0!important;font-size:15.5px!important;font-weight:600!important;color:#6B4A50!important}
+#done #corrCard,#done #origCard{margin-top:0!important;border-radius:22px!important}
+#done #fCorr{gap:0!important}
+/* 토끼귀 듣기 */
+.earsay{flex:none!important;width:46px!important;height:46px!important;margin-left:auto!important;margin-right:8px!important;border:1.4px solid var(--ink)!important;border-radius:14px!important;background:var(--milk) url(assets/v2/listen.svg) center/31px no-repeat!important;padding:0!important}
+.earsay.on,.earsay.playing,.earsay[aria-pressed=true]{background-color:var(--lime)!important}
+#done .corhead{display:flex!important;align-items:center!important}
+#shadowSheet .ckrow .ckplay svg{display:none!important}
+#shadowSheet .ckrow .ckplay::after{content:""!important;display:block!important;width:28px!important;height:28px!important;background:url(assets/v2/listen.svg) center/contain no-repeat!important}
+#shadowSheet .ckrow .ckplay{padding:0 9px!important}
+#done #fCorr>*:not(.fvtabs):not(#corrCard):not(#dpanes):not([hidden]){margin-top:14px!important}
+#shadowSheet #corrSay svg{display:none!important}
+#shadowSheet #corrSay::before{content:""!important;width:25px!important;height:25px!important;background:url(assets/v2/listen.svg) center/contain no-repeat!important;margin-right:3px!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}
