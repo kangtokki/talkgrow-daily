@@ -107,7 +107,7 @@
  function shut(lv){
   if(lv<2&&fm&&!fm.hidden){leaveForm();fm.hidden=true;if(lv===1)draw()}
   if(lv<2&&ad&&!ad.hidden){ad.hidden=true;if(lv===1)draw()}
-  if(lv<1&&room&&!room.hidden){stop();room.hidden=true;document.body.style.overflow=''}}
+  if(lv<1&&room&&!room.hidden){stop();room.hidden=true;document.body.style.overflow='';homeRow()}}
  function close(){var st=history.state&&history.state.club;if(st)history.back();else shut((fm&&!fm.hidden)||(ad&&!ad.hidden)?1:0)}
  addEventListener('popstate',function(e){shut((e.state&&e.state.club)||0)});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&room&&!room.hidden&&!document.querySelector('dialog[open]'))close()});
@@ -577,9 +577,32 @@
   s.append(im,c);b.append(s);o.append(b);document.body.append(o);
   try{if(!sessionStorage.getItem('tgclub-out')){sessionStorage.setItem('tgclub-out','1');go()}}catch(e){}
   return true}
- function boot(){if(!kakaoOut())waitInvite()}
+ function boot(){if(!kakaoOut())waitInvite();if(window.TGAUTH&&window.TGAUTH.onChange)window.TGAUTH.onChange(function(){hat=0;if(online())homeRow()})}
  if(document.readyState==='complete')setTimeout(boot,0);else addEventListener('load',function(){setTimeout(boot,0)});
 
- window.TGCLUB={id:CID,open:open,close:close,enter:function(joined,join){if(!joined)join();open()},
-  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
+ /* ===== 홈 한 줄: 원서읽기 멤버에게만. 오늘 분량을 보여 주고, 누르면 바로 인증하기 (R-023) ===== */
+ var hrow=null,hat=0;
+ function homeInfo(){
+  var on=online();if(on?!live():!(T().joined&&T().joined(CID)))return null;
+  var c=data().club,w=where(c),pg=function(n){return planOf(n).pages?planOf(n).pages+'쪽':''},j=function(a,b){return b?a+' · '+b:a};
+  if(w.p==='after')return null;
+  if(w.p==='before')return{t:j(md(c.starts_on)+' 시작',pg(1)&&'첫날 '+pg(1)),go:0};
+  if(w.p==='rest'){var m=0;for(var i=(w.week-1)*5+1;i<=w.day;i++)if(!entry('me',i))m++;return m?{t:'이번 주 '+m+'개 남았어',go:0,todo:true}:null}
+  return entry('me',w.day)?{t:'오늘 끝!'+(w.day<c.days&&pg(w.day+1)?(wd(today())===5?' 월요일은 ':' 내일은 ')+pg(w.day+1):''),go:0,ok:true}:{t:j('Day '+w.day,pg(w.day)),go:w.day,todo:true}}
+ function homeRow(){
+  /* 서버에서는 로그인한 사람만, 10분에 한 번까지만 불러온다 */
+  if(online()&&!(room&&!room.hidden)&&Date.now()-hat>6e5){hat=Date.now();
+   (mock?Promise.resolve({}):window.TGAUTH.user()).then(function(u){if(room&&!room.hidden)return;if(!u||u.guest){hat=0;if(live()){D=null;if(hrow)hrow.remove()}return}return load().then(function(d){if(!d&&live())D=null;homeRow()})}).catch(function(){hat-=54e4})}
+  var x=homeInfo(),done=$('#todayDone'),box=done&&!done.hidden?done:$('#todayBox');if(!box)return;
+  if(!x){if(hrow)hrow.remove();return}
+  if(!hrow)hrow=btn('cbhome');
+  hrow.textContent='';hrow.className='cbhome'+(x.ok?' ok':'');
+  hrow.append(el('b',null,'원서읽기'),el('span',null,x.t),el('i',null,x.go?'인증하기':'›'));hrow.lastChild.className=x.go?'go':'';
+  hrow.setAttribute('aria-label','원서읽기 '+x.t+(x.go?' 인증하기':' 방 열기'));
+  hrow.onclick=function(){open();if(x.go&&data()&&!entry('me',x.go))form(x.go)};
+  var q=box.id==='todayBox'&&box.querySelector('#shqChip');
+  if(q){if(q.previousElementSibling!==hrow)q.before(hrow)}else if(hrow.parentNode!==box)box.append(hrow)}
+
+ window.TGCLUB={id:CID,open:open,homeRow:homeRow,close:close,enter:function(joined,join){if(!joined)join();open()},
+  /* 시험용 */ _:{where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;hat=0;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
 })();
