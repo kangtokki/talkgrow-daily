@@ -254,7 +254,7 @@
  }
  function cosCard(c){
   var S=window.TGV2.shop,all=S.ownsSet(c),on=!!sel&&sel.c===c,b=el('button','icard v2cc'+(on?' on':''));b.type='button';b.dataset.cos=c.id;
-  var ds=el('span','v2dots');c.colors.forEach(function(k){var i=el('i');i.style.background=COL[k][1];ds.append(i)});
+  var ds=el('span','v2dots');(c.colors||[]).forEach(function(k){var i=el('i');i.style.background=COL[k][1];ds.append(i)});
   b.append(rab(setEq(S.parts(c)),'v2ccr'),el('b',null,c.name),ds,put(el('span','v2ccp'),S.parts(c).every(function(p){return has(S.eq(),p)})?'입는 중':all?'가지고 있어':'🥕'+S.payPrice(c)));
   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',c.name+' 입어 보기');
   b.onclick=function(){pickCos(c);focusTo('[data-cos="'+c.id+'"]');var v=$('#vShop .prev'),t=v.getBoundingClientRect().top;if(t<0||t>innerHeight*.4)window.scrollTo({top:Math.max(0,scrollY+t-12),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -281,8 +281,8 @@
   if(!sel)return;
   var c=sel.c,pk=sel.p,ps=S.parts(c),cs=pk&&pk.colors?pk:c,now=S.col(cs),wal=S.wallet(); /* 테 색처럼 따로 고르는 단품을 누르면 그 단품의 색이 나온다 */
   var ds=el('div','v2cd');ds.setAttribute('role','radiogroup');ds.setAttribute('aria-label',cs.name+' 색 고르기');
-  if(!(pk&&pk.one))cs.colors.forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(cs,k);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
-  $('#pBunny').prepend(ds);
+  if(!(pk&&pk.one))(cs.colors||[]).forEach(function(k){var i=el('button');i.type='button';i.dataset.c=k;i.style.setProperty('--d',COL[k][1]);i.setAttribute('role','radio');i.setAttribute('aria-checked',String(k===now));i.setAttribute('aria-label',COL[k][0]);i.onclick=function(){S.setCol(cs,k);soon();focusTo('[data-c="'+k+'"]')};ds.append(i)});
+  if(ds.firstChild)$('#pBunny').prepend(ds); /* 원컬러 옷은 색 동그라미가 없다 */
   info.textContent='';
   var g=el('div','v2cg');[null].concat(ps).forEach(function(p,i){
    var o=p?S.owns(p):S.ownsSet(c),b=el('button',pk===p?'on':'');b.type='button';b.dataset.p=i;b.setAttribute('aria-pressed',String(pk===p));

@@ -70,5 +70,8 @@
     // v278-r13: 수건은 귀를 안에 넣는다(noEars). 쓰면 토키 그림에서 귀를 가린다
     { id: 'cos-robe', v2: 'robe', colors: ['white', 'navy', 'black', 'red', 'orange', 'pink'], file: 'assets/v2/cos/robe.webp', name: '샤워가운', desc: '돌돌 감은 수건, 보들보들 가운, 오리', price: 50,
       parts: { hat: { ...V('돌돌 감은 수건', 14), noEars: true }, outfit: V('보들보들 가운', 30), prop: V('오리', 12, true) } },
+    // v278-r19: 원컬러 세트(colors 없음). 사원증은 옷 위에 거는 칸(badge)이라 다른 옷에도 걸 수 있다
+    { id: 'cos-office', v2: 'office', file: 'assets/v2/cos/office.webp', name: '회사원 토키', desc: '셔츠와 슬랙스, 사원증, 아이스 아메리카노', price: 50,
+      parts: { outfit: V('셔츠 + 슬랙스', 30, true), badge: V('사원증', 14, true), prop: V('아아', 12, true) } },
   ];
 })();
