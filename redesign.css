@@ -1062,16 +1062,17 @@ html dialog.v2ask .v2sub{border:1.4px solid var(--ink)!important;border-radius:1
 .obq mark{color:inherit!important;background:linear-gradient(transparent 58%,var(--lime) 58% 92%,transparent 92%)!important}
 .obp.n .obm{z-index:1!important;margin-top:0!important;overflow:visible!important;background:none!important}
 .obp.n .obf{position:relative!important;z-index:2!important;border-top:2px solid var(--ink)!important}
-.obface{position:absolute!important;left:-1.6%!important;bottom:-2px!important;width:108%!important;transform-origin:0 78%!important}
+.obface{position:absolute!important;left:-3%!important;bottom:-2px!important;width:106%!important;transform-origin:50% 100%!important}
 .obface img{display:block!important;width:100%!important;height:auto!important}
-.obp.n.on .obface{animation:obpeek .62s cubic-bezier(.22,1.1,.4,1) both,obsq 3.4s 1.1s ease-in-out infinite!important}
+.obp.n.on .obface{animation:obpeek .62s cubic-bezier(.22,1.1,.4,1) both,obsq 5s 1.2s ease-in-out infinite!important}
 .obp.n.on .obq{animation:obbub .42s .5s cubic-bezier(.3,1.5,.5,1) both!important}
 .obp.n.on .obsay p{animation:obbub .42s 1.35s cubic-bezier(.3,1.5,.5,1) both!important}
-@keyframes obpeek{0%{transform:translate(60%,46%) rotate(10deg)}70%{transform:scaleX(.95) scaleY(1.03)}100%{transform:none}}
-@keyframes obsq{0%,100%{transform:none}50%{transform:scaleX(.975) scaleY(1.012)}}
+@keyframes obpeek{0%{transform:translate(-30%,52%) rotate(-14deg)}100%{transform:none}}
+@keyframes obsq{0%,100%{transform:none}50%{transform:rotate(-1.3deg)}}
 @keyframes obbub{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.obp.n.on .obface,.obp.n.on .obq,.obp.n.on .obsay p{animation:none!important}}
 .obp.n .obh{position:relative!important;z-index:3!important}
+@media (max-height:720px){.obp.n .obh .v2logo{visibility:hidden!important}}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
