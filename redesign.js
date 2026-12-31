@@ -175,15 +175,13 @@
  /* 이번 주 말한 날만큼 당근 (주 5일) */
  function weekN(){var T=window.TGV2,done=T.doneDays(),n=new Date(),c=0;n.setDate(n.getDate()-((n.getDay()+6)%7));for(var i=0;i<7;i++){if(done.has(T.key(n)))c++;n.setDate(n.getDate()+1)}return c}
  function weekRow(){var c=weekN(),r=el('span','sqwk');for(var i=0;i<5;i++){var h=el('i');if(i<c){var im=new Image();im.src='assets/calendar/carrot-vivid.png';im.alt='';h.append(im)}r.append(h)}r.setAttribute('aria-label','이번 주 '+c+'일 말했어');return r}
- /* 마이 맨 위: 토키네 마당. 지금 입은 옷 그대로, 이번 주 말한 날만큼 당근이 자란다 */
+ /* 마이 맨 위: 샵과 같은 기본 배경에 지금 옷 그대로의 토키, 가운데 이름 */
  function yard(n,wal){
-  var T=window.TGV2,c=el('section','v2yd'),st=el('button','ydst');st.type='button';st.style.setProperty('--c',myBg());st.setAttribute('aria-label','토키 옷 갈아입히기');
-  var k=weekN(),cr='';for(var i=0;i<5;i++)cr+='<ellipse cx="'+(212+i*26)+'" cy="'+(228+(i%2)*9)+'" rx="11" ry="4.500" fill="#7A4E36"/>'+(i<k?'<image href="assets/calendar/carrot-vivid.png" x="'+(197+i*26)+'" y="'+(201+(i%2)*9)+'" width="30" height="30"/>':'');
-  st.innerHTML='<svg class="ydsc" viewBox="0 0 360 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111827" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+gs(52,44,1.35,CL)+gs(306,34,1.1,CL)+'<path d="M-10 196H370V260H-10Z" fill="#8CCB6A"/>'+gs(284,196,1.75,BR)+gs(30,218,1.2,SP)+gs(60,236,.9,SP)+cr+'</g></svg>';
-  var t=el('span','ydt');t.innerHTML=T.st.me();st.append(t);
-  var b=el('div','ydb'),nm=el('div','ydn');nm.append(el('b',null,T.getName()||'나'),window.TGV2_MIC(n,'mid'));var w=el('span','ydc');put(w,'🥕 '+wal);b.append(nm,w);
-  var g=el('button','ydg','옷 갈아입히기');g.type='button';st.onclick=g.onclick=function(){location.hash='#my/shop'};
-  c.append(st,b,g);return c}
+  var T=window.TGV2,c=el('section','v2yd'),st=el('button','ydst');st.type='button';st.style.setProperty('--c',myBg());st.setAttribute('aria-label','토키 옷장 열기');
+  var t=el('span','ydt');t.innerHTML=T.st.me();st.append(t,put(el('span','ydc'),'🥕 '+wal));
+  var nm=el('div','ydn');nm.append(el('b',null,T.getName()||'나'),window.TGV2_MIC(n,'mid'));
+  var g=el('button','ydg','옷장 열기');g.type='button';st.onclick=g.onclick=function(){location.hash='#my/shop'};
+  c.append(st,nm,g);return c}
  function tk(k,cls,ic,a,b,off,fn){var x=el('button','sqtk '+cls);x.type='button';x.dataset.k=k;x.disabled=!!off;var t=el('span');t.append(el('b',null,a),el('small',null,b));x.append(icon(ic,'sqti'),t);x.onclick=fn;return x}
  function restBtn(q,t){
   var S=window.TGV2.st;

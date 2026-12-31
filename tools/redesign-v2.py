@@ -179,7 +179,7 @@ one(" const meta=mk('div','g2meta');", " if(g.lock){top.append(mk('span','g2on',
 # 배너·좌우명은 없앴다 (저장된 값은 그대로). 친구 페이지에서도 뺀다
 one(" b.append(bannerEl(d.me?st.banner.on:(d.banner||'studio'),{motto:d.motto,cls:'friend center'}));\n", " // 배너·좌우명은 뺐다 (은진님)\n")
 # 마이 맨 위: 토키네 마당 (redesign.js yard)
-s = s.replace('내 토끼 꾸미기', '토키 옷 갈아입히기').replace("on.length?'지금 입은 옷':'내 토끼'", "on.length?'지금 입은 옷':'내 토키'")
+s = s.replace('내 토끼 꾸미기', '토키 옷장').replace("on.length?'지금 입은 옷':'내 토끼'", "on.length?'지금 입은 옷':'내 토키'")
 # 지난 기록: 달마다 한 장, 날짜 칸은 질문 종류 색, 내가 한 말 한 줄
 one(" let box=null,last='';\n list.forEach(g=>{\n  if(!rec)", " let box=null,last='',mon='',page=h;\n list.forEach(g=>{\n  if(!rec)")
 one("gr=mk('div','hgrp'),dt=mk('div','dt');dt.append(mk('small',null,(d.getMonth()+1)+'월'),document.createTextNode(d.getDate()));box=mk('div');gr.append(dt,box);h.append(gr)}", "gr=mk('div','hgrp'),dt=mk('div','dt'),mk0=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';if(mk0!==mon){mon=mk0;page=mk('div','hmon');page.append(mk('div','hmh',mk0));h.append(page)}\n   const c0=((g.rep||g.latest).s||{});dt.style.setProperty('--cat',isSeeReal(c0)?'#F7A9B3':({'Daily Life':'#F4E04D','Memories':'#F7A9B3','Hobbies & Free Time':'#C4F075','Work & Growth':'#A9CBEA','Values & Opinions':'#CDB9EC','What If':'#FFB98A'})[catEn(c0.c||'')]||'#BFE0D3');\n   dt.append(document.createTextNode(d.getDate()),mk('small',null,'일월화수목금토'[d.getDay()]));box=mk('div');gr.append(dt,box);page.append(gr)}")

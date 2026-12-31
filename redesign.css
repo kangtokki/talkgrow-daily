@@ -1243,16 +1243,14 @@ html dialog#levelDlg.hello[id][id][open]{display:flex!important;flex-direction:c
 /* 마이 */
 #secRabbit,#secBanner,#secBook,#vMy .mystats .mlinks{display:none!important}
 .v2yd{border:1.6px solid var(--ink)!important;border-radius:24px!important;background:var(--milk)!important;overflow:hidden!important;margin-bottom:22px!important}
-.ydst{position:relative!important;display:block!important;width:100%!important;height:250px!important;padding:0!important;border:0!important;border-bottom:1.6px solid var(--ink)!important;background:var(--c)!important;overflow:hidden!important;cursor:pointer!important}
-.ydsc{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important}
-.ydt{position:absolute!important;left:2%!important;bottom:8px!important;width:56%!important;height:222px!important;display:block!important}
+.ydst{position:relative!important;display:block!important;width:100%!important;height:290px!important;padding:0!important;border:0!important;border-bottom:1.6px solid var(--ink)!important;background:linear-gradient(var(--c) 0 82%,var(--ink) 82% calc(82% + 1.6px),#8CCB6A calc(82% + 1.6px))!important;overflow:hidden!important;cursor:pointer!important}
+.ydt{position:absolute!important;left:0!important;right:0!important;bottom:12px!important;height:264px!important;display:block!important}
 .ydt .rv{position:absolute!important;inset:0!important;--rs:1}
 .ydt .rv::before{display:none!important}
-.ydt .rv .rv-fig{height:96%!important;bottom:0!important;font-size:96cqh!important}
-.ydb{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:14px 16px 0!important}
-.ydn{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
-.ydn b{font-family:var(--kh)!important;font-weight:400!important;font-size:27px!important;line-height:1.2!important;color:var(--ink)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.ydc{flex:none!important;font:800 18px/1 Lexend,var(--font)!important;color:var(--ink)!important}
+.ydt .rv .rv-fig{height:98%!important;bottom:0!important;font-size:98cqh!important}
+.ydc{position:absolute!important;right:12px!important;top:12px!important;background:var(--milk)!important;border:1.5px solid var(--ink)!important;border-radius:99px!important;padding:8px 14px!important;font:800 16px/1 Lexend,var(--font)!important;color:var(--ink)!important}
+.ydn{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:15px 16px 0!important;min-width:0!important}
+.ydn b{font-family:var(--kh)!important;font-weight:400!important;font-size:29px!important;line-height:1.2!important;color:var(--ink)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .ydg{display:block!important;width:calc(100% - 32px)!important;margin:12px 16px 16px!important;min-height:52px!important;border:0!important;border-radius:16px!important;background:var(--ink)!important;color:#fff!important;font:800 17px/1 var(--font)!important}
 /* 지난 기록: 달마다 한 장 */
 #hist.grouped{display:grid!important;gap:16px!important;background:none!important;border:0!important;padding:0!important}
