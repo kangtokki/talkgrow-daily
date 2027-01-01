@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r72">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r73">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r72"></script>
-<script src="question-keys.js?v=v282-r72"></script>
-<script src="items.js?v=v282-r72"></script>
-<script src="costumes.js?v=v282-r72"></script>
-<script src="cards.js?v=v282-r72"></script>
-<script src="coach-rules.js?v=v282-r72"></script>
-<script src="phrases.js?v=v282-r72"></script>
-<script src="dict.js?v=v282-r72"></script>
-<script src="banners.js?v=v282-r72"></script>
-<script src="social.js?v=v282-r72"></script>
-<script src="sfx.js?v=v282-r72"></script>
-<script src="config.js?v=v282-r72"></script>
-<script src="auth.js?v=v282-r72" defer></script>
-<script src="ai.js?v=v282-r72" defer></script>
-<script src="tts.js?v=v282-r72" defer></script>
-<script src="api.js?v=v282-r72" defer></script>
-<script src="sync.js?v=v282-r72" defer></script>
+<script src="questions.js?v=v282-r73"></script>
+<script src="question-keys.js?v=v282-r73"></script>
+<script src="items.js?v=v282-r73"></script>
+<script src="costumes.js?v=v282-r73"></script>
+<script src="cards.js?v=v282-r73"></script>
+<script src="coach-rules.js?v=v282-r73"></script>
+<script src="phrases.js?v=v282-r73"></script>
+<script src="dict.js?v=v282-r73"></script>
+<script src="banners.js?v=v282-r73"></script>
+<script src="social.js?v=v282-r73"></script>
+<script src="sfx.js?v=v282-r73"></script>
+<script src="config.js?v=v282-r73"></script>
+<script src="auth.js?v=v282-r73" defer></script>
+<script src="ai.js?v=v282-r73" defer></script>
+<script src="tts.js?v=v282-r73" defer></script>
+<script src="api.js?v=v282-r73" defer></script>
+<script src="sync.js?v=v282-r73" defer></script>
 <script>
 {
 // ================= data =================
@@ -4159,7 +4159,7 @@ function renderHome(){
 
  guardStreak();const got=claimRewards();
  // v142: 전원 퀘스트 🥕 +2 — 피드 보드가 없어져도 홈을 그릴 때 자동으로 확인·지급한다
- if(questState().meWin&&grantQuest()){got.push('전원 퀘스트 달성 · 🥕 +2');setTimeout(()=>questToast(),450)}
+ if(questState().meWin&&grantQuest()){got.push(challengeOn()?'전원 퀘스트 달성 · 🥕 +2':'오늘 할 일 다 했어 · 보너스 🥕 +2');setTimeout(()=>questToast(),450)}
  // 이 버전을 처음 연 사람: 지난 기록으로 이미 넘은 마일스톤 보상을 한 번에 주고 카드로 보여 준다 (수정 요청 04 11.9)
  if(loaded&&st.mic==null){st.mic=window.TGV2_MICOF?window.TGV2_MICOF(streakInfo().best):0;saveSt()}
  if(loaded&&!st.longInit){st.longInit=true;const e0=econ();[14,50,200].forEach(r=>{if(e0.mile[r])got.push(`${r}일 연속 · 당근 +${MILE_CARROT[r]}`)});saveSt();if(got.length)pastGot=got}
@@ -4301,7 +4301,7 @@ const josaRo=n=>{const ch=String(n||'').trim().slice(-1),c=ch.charCodeAt(0);if(c
 function liveNotifs(){
  const out=[],q=questState(),me=q.me,tk=todayKey();
  // 1) 콕 찔림 — 오늘 아직 말하기 전인데 이미 인증한 멤버가 있으면 그 멤버가 콕 찌른 알림
- if(me&&!me.done&&!me.rest){
+ if(DEBUG&&me&&!me.done&&!me.rest){
   const m8=q.all.find(x=>!x.me&&x.done&&!x.rest&&!isSleeper(x));
   if(m8)out.push({id:'poke:'+tk+':'+m8.id,icon:'poke',tone:'orange',t:`${m8.name}${josaIga(m8.name)} 나를 콕 찔렀어!`,s:'오늘 1분 말하고 오라고',hot:true});
  }
@@ -4309,13 +4309,13 @@ function liveNotifs(){
  let ansN=0;try{ansN=sameQuestionData(currentQuestion()).list.length}catch(e){}
  if(DEBUG&&ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 Today's Topic에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
  // 3) 오늘 스터디 현황
- if(q.total>0){
+ if(DEBUG&&q.total>0){
   const left=q.total-q.done.length;
   if(q.meWin)out.push({id:'study:'+tk+':'+q.done.length+'/'+q.total+':win',icon:'carrot',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total} 완료! 전원 퀘스트 달성`,s:'모두 인증해서 🥕 +2 받았어'});
   else out.push({id:'study:'+tk+':'+q.done.length+'/'+q.total+':open',icon:'flame',tone:'lime',t:`오늘 스터디 ${q.done.length}/${q.total}${left===1?' · 한 명만 더 하면 🥕 +2!':''}`,s:left===1?'한 명만 더 인증하면 전원 퀘스트 달성!':'다 같이 인증하면 🥕 +2'});
  }
  // 4) 시리얼로그 24시간 내 올라온 장수
- let srN=0;try{srN=srLogAll().length}catch(e){}
+ let srN=0;try{srN=DEBUG||window.TGLIVE&&window.TGLIVE.on()?srLogAll().length:0}catch(e){}
  if(srN>0)out.push({id:'sr:'+tk+':'+srN,icon:'cam',tone:'blue',t:`시리얼로그 24시간 내 ${srN}장 올라왔어`,s:seeRealLocked()?'내 시리얼로그를 남기면 모두의 순간이 열려':'지금 보러 가기',go:()=>{closeBellBox();openFeedTab('sr')}});
  return out;
 }
@@ -7810,7 +7810,7 @@ function closeShadowSheet(){const sh=$('#shadowSheet');if(!sh||sh.hidden)return;
 $('#shadowBtn').onclick=openShadowSheet;$('#shClose').onclick=closeShadowSheet;
 // v243 (Q-032): 교정 화면에서 홈으로 나가지 않고 바로 쉐도잉으로 — 확정 버튼 바로 아래 보조 진입점
 {const sg=$('#shadowGo');if(sg)sg.onclick=()=>{if(ds)openShadowSheet()}}
-function closeDone(){try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig','is-complete');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}
+function closeDone(){if(doneRecent&&doneBefore&&doneIsPast())setTimeout(()=>toast('자정 전에 시작해서 어제 기록으로 저장했어',4500),60);try{closeShadowSheet()}catch(e){}pausePlayer(audio);cakeStop();try{shadowStop(false)}catch(e){}$('#done').hidden=true;document.body.style.overflow='';doneBrowse=false;doneRecent=false;doneBefore=null;dsGroup=null;try{corrWhyHide()}catch(e){}const md=$('#moreDet');if(md)md.open=false;$('#done').classList.remove('is-recent','done-orig','is-complete');if(fx){const f=fx;fx=null;if(f.w1>f.w0||f.s1>f.s0)setTimeout(()=>playFx(f),120)}
  // v250 (Q-080): 피드에서 연 상세면 닫을 때 피드 탭의 내 글로 스크롤·포커스
  if(doneFromFeed){doneFromFeed=false;const ff=feedFocus;feedFocus=null;if(tab==='feed'&&ff)setTimeout(()=>feedFocusMine(ff),90)}
  // v274 (Q-121): 마이 지난 기록에서 연 상세 → 닫으면 같은 검색 결과·스크롤 자리로
@@ -8426,7 +8426,7 @@ function snip(t,i,len){ // 틀린 부분 앞뒤로 몇 단어씩 보여 주기
 const enW=x=>String(x||'').match(/[A-Za-z']+/g)||[];
 const clauseLike=x=>/\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my|our|the|who|what)\b/i.test(x)&&(x.match(VERBISH)||[]).length>0||/^(?:(?:and|but|so|then|also|well)\s+)*(?:i|you|we|they|he|she|it)\s+[a-z']+/i.test(x);
 function joinBits(p){
- const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!')|than|then|with|for|to|of|in|on|at|from|about|like)\b/i,LEADS=/^(?:because|after|before|as soon as)\b[^,]{3,},/i;
+ const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!'| is (?:all|it|why)\b)|than|then|with|for|to|of|in|on|at|from|about|like)\b/i,LEADS=/^(?:because|after|before|as soon as)\b[^,]{3,},/i;
  p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
   const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
@@ -8452,7 +8452,7 @@ function shadowPick(all,phrases){
 function sentencesOf(text,segs){
  const norm=x=>x.replace(/\s+/g,' ').trim().toLowerCase();
  let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?joinBits(segs.map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)):[text];
- parts=parts.flatMap(x=>x.split(/(?<=[.!?])\s+/)).map(x=>x.trim()).filter(Boolean).flatMap(splitRun);
+ parts=parts.flatMap(x=>x.replace(/\b(that(?:['’]s| is) (?:all|it)(?: for (?:today|now))?) (?=(?:thank you|thanks|bye)\b)/i,'$1\n').split(/(?<=[.!?])\s+|\n/)).map(x=>x.trim()).filter(Boolean).flatMap(splitRun);
  let at=0;return parts.map(x=>{let i=text.indexOf(x,at);if(i<0)i=at;at=i+x.length;return{s:x,i,len:x.length}})}
 const UNF_END={conj:/^(and|but|or|so|because|if|when|while|that|which)$/,prep:/^(to|of|with|for|about|in|on|at|from)$/,det:/^(the|a|an|my|your|his|her|their|our)$/,fill:/^(um+|uh+|uhm)$/};
 const UNF_TAIL={because:' I was tired',so:' I stayed home',and:' it was really fun',but:' it was worth it',or:' I just stay home',if:' I have time',when:' I was a kid',while:' I was walking home',that:' I really liked',which:' was amazing',
@@ -9320,7 +9320,7 @@ function correctText(text,segs){
    if(z.to&&z.k!=='fill')pairs.push({me:s0.slice(z.i,z.i+z.len).trim(),fix:z.to,why:z.k==='rep'?'같은 단어를 두 번 말했어':z.why});
    why.push(z.k==='fill'?'um, uh 같은 군말은 빼도 돼':z.k==='rep'?'같은 단어를 두 번 말했어':z.why)});
   if(at<s0.length)segsOut.push({t:s0.slice(at)});
-  segsOut.forEach(z=>z.t=z.t.replace(/\s+/g,' ').replace(/\bi\b/g,'I'));segsOut=segsOut.filter(z=>z.t);
+  segsOut.forEach(z=>z.t=z.t.replace(/\s+/g,' ').replace(/\bi\b/g,'I').replace(CR_NAME,c=>c[0].toUpperCase()+c.slice(1)));segsOut=segsOut.filter(z=>z.t);
   if(!segsOut.length||!segsOut.map(z=>z.t).join('').trim())return;
   segsOut[0].t=segsOut[0].t.replace(/^\s+/,'').replace(/^[a-z]/,c=>c.toUpperCase());
   const L=segsOut[segsOut.length-1];L.t=L.t.replace(/[\s,]+$/,'');
@@ -10241,7 +10241,7 @@ function pickPhrases(s,text){
  const pref=a=>[...a.filter(x=>!st.words[x.id]),...a.filter(x=>st.words[x.id])];
  const mkP=p=>({...p,id:phId(p),src:'phrase'});
  const seen=new Set(),topAll=[];
- phraseTopicsFor(s,text).forEach(k=>((window.PHRASE_TOPICS||{})[k]||[]).forEach(p=>{const x=mkP(p);if(!seen.has(x.en)&&!used(x)){seen.add(x.en);topAll.push(x)}}));
+ phraseTopicsFor(s,text).forEach(k=>((window.PHRASE_TOPICS||{})[k]||[]).forEach(p=>{if(p.not&&p.not.test(s.q||''))return;const x=mkP(p);if(!seen.has(x.en)&&!used(x)){seen.add(x.en);topAll.push(x)}}));
  const top=pref(mix(topAll)).slice(0,4);
  const catAll=((window.PHRASES||{})[cat]||[]).map(mkP).filter(p=>!used(p)&&!seen.has(p.en));
  const ph=[...top,...pref(mix(catAll))];
@@ -22146,11 +22146,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r72">
-<script src="redesign.js?v=v282-r72"></script>
-<script src="live.js?v=v282-r72"></script>
-<script src="club.js?v=v282-r72"></script>
-<script src="unlock.js?v=v282-r72"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r72">
+<link rel="stylesheet" href="toki-live.css?v=v282-r73">
+<script src="redesign.js?v=v282-r73"></script>
+<script src="live.js?v=v282-r73"></script>
+<script src="club.js?v=v282-r73"></script>
+<script src="unlock.js?v=v282-r73"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r73">
 </body>
 </html>

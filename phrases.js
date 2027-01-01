@@ -99,6 +99,7 @@ window.PHRASE_MAP["SeeReal"] = "사진 일기";
 // v140 (2026-12-19): 질문 키워드·카테고리별 실전 표현 보강
 // pickPhrases()가 질문 문장과 카테고리를 보고 알맞은 주제 표현을 먼저 골라 준다
 // ============================================================================
+// not: 질문이 이것에 맞으면 권하지 않는다(겨울 질문에 humid 막기, R-073)
 window.PHRASE_TOPICS = {
   food: [
     { en: "grab a bite", ko: "간단히 뭐 좀 먹다", pos: "동사", kind: "숙어", ex: "I usually grab a bite near the office at noon." },
@@ -173,12 +174,12 @@ window.PHRASE_TOPICS = {
     { en: "early bird", ko: "아침형 인간", pos: "명사", kind: "구", ex: "I'm not really an early bird." }
   ],
   weather: [
-    { en: "chilly", ko: "쌀쌀한", pos: "형용사", kind: "단어", ex: "It's a bit chilly this morning." },
+    { en: "chilly", ko: "쌀쌀한", pos: "형용사", kind: "단어", ex: "It's a bit chilly this morning.", not: /summer|hot/i },
     { en: "pour", ko: "퍼붓다", pos: "동사", kind: "단어", ex: "It started to pour right after lunch." },
     { en: "clear up", ko: "(날씨가) 개다", pos: "동사", kind: "구", ex: "I hope the sky clears up this afternoon." },
-    { en: "bundle up", ko: "단단히 입다", pos: "동사", kind: "구", ex: "You should bundle up before going out." },
-    { en: "humid", ko: "습한", pos: "형용사", kind: "단어", ex: "Summer in Korea is hot and humid." },
-    { en: "soak up the sun", ko: "햇볕을 쐬다", pos: "동사", kind: "구", ex: "We soaked up the sun at the park." }
+    { en: "bundle up", ko: "단단히 입다", pos: "동사", kind: "구", ex: "You should bundle up before going out.", not: /summer|hot/i },
+    { en: "humid", ko: "습한", pos: "형용사", kind: "단어", ex: "Summer in Korea is hot and humid.", not: /winter|snow|cold|christmas/i },
+    { en: "soak up the sun", ko: "햇볕을 쐬다", pos: "동사", kind: "구", ex: "We soaked up the sun at the park.", not: /winter|snow|cold|christmas/i }
   ],
   health: [
     { en: "work out", ko: "운동하다", pos: "동사", kind: "구", ex: "I work out three times a week." },
@@ -247,6 +248,7 @@ window.PHRASE_TOPIC_RULES = [
   { re: /\b(trip|travel|traveling|travelling|vacation|holiday|flight|jeju|abroad)\b/i, keys: ['trip'] },
   { re: /\b(morning|wake up|alarm|routine)\b/i, keys: ['morning'] },
   { re: /\b(work|job|office|boss|coworker|colleague|meeting|overtime|commute|career)\b/i, keys: ['work'] },
+  { re: /\b(sports?|skiing)\b/i, keys: ['health'] },
   { re: /\b(weather|rain|rainy|snow|sunny|hot|cold|season|autumn|winter|summer|spring)\b/i, keys: ['weather'] },
   { re: /\b(exercise|work out|workout|run|running|health|diet|gym|walk)\b/i, keys: ['health'] },
   { re: /\b(hobby|hobbies|free time|fun|game|games|draw|drawing|music|movie|movies|drama|book|reading|guitar)\b/i, keys: ['hobby'] },

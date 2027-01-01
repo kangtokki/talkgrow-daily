@@ -316,7 +316,7 @@ one("  if(!w||SHORT_OK.test(s.trim()))return;\n  const add=", "  if(!w||SHORT_OK
 one("function sentencesOf(text,segs){", """const enW=x=>String(x||'').match(/[A-Za-z']+/g)||[];
 const clauseLike=x=>/\\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my|our|the|who|what)\\b/i.test(x)&&(x.match(VERBISH)||[]).length>0||/^(?:(?:and|but|so|then|also|well)\\s+)*(?:i|you|we|they|he|she|it)\\s+[a-z']+/i.test(x);
 function joinBits(p){
- const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!')|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i,LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},/i;
+ const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!'| is (?:all|it|why)\\b)|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i,LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},/i;
  p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
   const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
@@ -705,6 +705,17 @@ one("mk('small',null,'SeeReal · 최대 30초')", "mk('small',null,'시리얼로
 one("'SeeReal · 오늘의 순간 영어로'", "'시리얼로그 · 오늘의 순간 영어로'")
 one(" if(fb.plain===fb.raw&&!fb.items.length){", " const same=x=>x.toLowerCase().replace(/[^a-z0-9가-힣']+/g,' ').trim();\n if(!fb.items.length&&same(fb.plain)===same(fb.raw)){")
 one("ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(false)", "ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(true)")
+# 지어낸 친구 알림(콕·스터디·시리얼로그 장수)은 체험·시험 주소에서만. 진짜 멤버의 시리얼로그 장수는 서버가 있을 때(R-074)
+one(" if(me&&!me.done&&!me.rest){\n  const m8=", " if(DEBUG&&me&&!me.done&&!me.rest){\n  const m8=")
+one(" if(q.total>0){\n  const left=q.total-q.done.length;", " if(DEBUG&&q.total>0){\n  const left=q.total-q.done.length;")
+one("let srN=0;try{srN=srLogAll().length}catch(e){}\n if(srN>0)", "let srN=0;try{srN=DEBUG||" + LVON + "?srLogAll().length:0}catch(e){}\n if(srN>0)")
+# 23:58에 시작해 자정을 넘겨 끝내면 어제 기록이 된다고 말해 준다(R-076)
+one("function closeDone(){try{closeShadowSheet()}catch(e){}", "function closeDone(){if(doneRecent&&doneBefore&&doneIsPast())setTimeout(()=>toast('자정 전에 시작해서 어제 기록으로 저장했어',4500),60);try{closeShadowSheet()}catch(e){}")
+# 교정본(R-075): 요일·나라 이름은 조용히 대문자로, 마지막 인사 Thank you는 따로
+one(".replace(/\\bi\\b/g,'I'));segsOut=segsOut.filter(", ".replace(/\\bi\\b/g,'I').replace(CR_NAME,c=>c[0].toUpperCase()+c.slice(1)));segsOut=segsOut.filter(")
+one("parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/))", "parts=parts.flatMap(x=>x.replace(/\\b(that(?:['’]s| is) (?:all|it)(?: for (?:today|now))?) (?=(?:thank you|thanks|bye)\\b)/i,'$1\\n').split(/(?<=[.!?])\\s+|\\n/))")
+one("[k]||[]).forEach(p=>{const x=mkP(p);if(!seen.has(x.en)", "[k]||[]).forEach(p=>{if(p.not&&p.not.test(s.q||''))return;const x=mkP(p);if(!seen.has(x.en)")
+one("got.push('전원 퀘스트 달성 · 🥕 +2')", "got.push(challengeOn()?'전원 퀘스트 달성 · 🥕 +2':'오늘 할 일 다 했어 · 보너스 🥕 +2')")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:

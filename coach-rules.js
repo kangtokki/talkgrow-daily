@@ -18,6 +18,7 @@ const CR_ONE='mother|father|mom|dad|husband|wife|boss|brother|sister|son|daughte
 const CR_SKIP=['does','did',"doesn't","didn't",'do',"don't",'can',"can't",'could','will',"won't",'would','should','might','may','must','to','let','lets','make','makes','made','making','help','helps','helped','see','saw','watch','watched','hear','heard','have','had','has','if','is','was'];
 const CR_PL2=w=>({country:'countries',city:'cities',story:'stories',baby:'babies',family:'families',class:'classes',sandwich:'sandwiches'}[w.toLowerCase()]||w+'s');
 const cr2=x=>{try{return new RegExp(x,'gi')}catch(e){return /(?!)/g}}; // 뒤돌아보기를 모르는 옛 아이폰에서는 이 규칙만 쉰다
+window.CR_NAME=/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|september|october|november|december|korean?|japan|japanese|english|american?|chinese|seoul|busan|jeju|tokyo|london|paris|europe|christmas)(?=s?\b)/g; // 늘 대문자로 쓰는 이름(may·march·china처럼 다른 뜻이 있으면 뺌)
 window.COACH_RULES = [
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
@@ -94,6 +95,16 @@ window.COACH_RULES = [
  {re:/\bi and my (friends?|husband|wife|family|coworkers?|colleagues?|team|boyfriend|girlfriend|brother|sister|mom|dad)\b/gi,fix:m=>'my '+m[1]+' and I',ko:'나는 뒤에 말해: my friend and I'},
  // v282-r72 (R-070): 장소 앞의 a·the
  {re:/\b(go|goes|going|went|come|came) to (cafe|café|restaurant|hospital|gym|park|beach|mall|library|office|bank|market|supermarket|convenience store|movie theater|bathroom|dentist|airport)(?=\s*(?:$|[.,!?])|\s+(?:and|but|so|because|with|near|in|on|at|after|before|by|to|for|every|today|yesterday|tomorrow|last|then|when|i|we|he|she|they|together|alone|again|often|sometimes)\b)/gi,fix:m=>m[1]+' to '+(/^(?:cafe|café|restaurant)$/i.test(m[2])?'a ':'the ')+m[2],ko:'하나를 셀 수 있는 장소 앞에는 a나 the'},
+ // v282-r73 (R-075): 퇴근 뒤 하루 이야기에서 자주 나온 실수
+ {re:/\bmy (team|company|family|job|life|country|phone|apartment) (have|make|give|need|help|don't)(?= (?:a|an|the|my|me|us|many|much|some|to|two|three|four|five|six|seven|eight|nine|ten|\d+|so|very|good|have)\b)/gi,fix:m=>'my '+m[1]+' '+(/^don/i.test(m[2])?"doesn't":CR_3(m,m[2])),ko:'team, family는 하나로 봐서 has, makes처럼',skip:CR_SKIP.concat(['and','with','or'])},
+ {re:/\b(a lot of|lots of|so much|too much) works\b(?! (?:of|by|from)\b)/gi,fix:m=>m[1]+' work',ko:'"일"은 셀 수 없어서 work에 s를 붙이지 않아'},
+ {re:/\b(look|looking|looked) forward to (go|travel|eat|try|start|spend|have|take|get|read|learn|join|watch|play|meet up|come|be|do|make|relax|sleep|buy)\b(?! (?:time|day|menu)\b)/gi,fix:m=>m[1]+' forward to '+({get:'getting',be:'being',have:'having',take:'taking',come:'coming',make:'making','meet up':'meeting up'}[m[2].toLowerCase()]||m[2]+'ing'),ko:'look forward to 뒤에는 -ing'},
+ {re:/\bprefer (stay|go|eat|drink|watch|cook|read|listen|sleep|take|make|play|study|travel|meet|buy)\b(?: ([^.!?]{1,30}?) than (stay|go|eat|drink|watch|cook|read|listen|sleep|take|make|play|study|travel|meet|buy)\b)?/gi,fix:m=>'prefer to '+m[1]+(m[3]?' '+m[2]+' rather than '+m[3]:''),ko:'"~하는 게 더 좋아"는 prefer to + 동사, 비교할 때는 rather than'},
+ {re:cr2("(?<!(?:n['’]t|\\bnot|\\bnever)\\b[^.!?]{0,25})\\b(finish|submit|send|hand in)((?: (?:it|them|this|that|(?:the|my|a) [a-z]+))?) until (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|tonight|noon|next week|the end of)\\b"),fix:m=>m[1]+m[2]+' by '+m[3],ko:'"언제까지 끝내다"는 until이 아니라 by'},
+ {re:/\beveryday\b(?=\s*(?:$|[.,!?])|\s+(?:i|we|he|she|they|my|and|but|so|because|at|in|on|for|with|after|before|to)\b)/gi,fix:m=>(m[0][0]==='E'?'Every':'every')+' day',ko:'"매일"은 두 낱말로 every day'},
+ {re:/\b(watch|watched|watching|see|saw|movie|movies|drama|dramas|show|shows|fireworks|it) in (tv|television|youtube|netflix)\b/gi,fix:m=>m[1]+' on '+(/^tv$/i.test(m[2])?'TV':m[2]),ko:'TV, 유튜브, 넷플릭스는 on과 써',skip:['interested','invest']},
+ {re:/\bnew years? eve\b/gi,fix:"New Year's Eve",ko:'12월 31일은 New Year\'s Eve'},
+ {re:/\bmy parents (house|home|place|car|room|restaurant)\b/gi,fix:m=>"my parents' "+m[1],ko:"여럿의 것은 s 뒤에 '를 붙여: my parents' house"}
 ];
 }
 /* v282-r59 (R-027): 말하다 막혔을 때 가장 자주 나오는 한국어 마디(~해서, ~하고, ~에). 낱말만 겹쳐 뜻이 다른 영어(회의가 길어져서 → A meeting)로 바뀌던 것을 막는다.
