@@ -351,7 +351,7 @@
  function fitInit(){var s=$('#session');if(!s)return;new MutationObserver(fitSoon).observe(s,{attributes:true,attributeFilter:['class','hidden']});
   ['#kwChips','#kwStrip','#kwBox','#extBtn','#sTarget','#sph'].forEach(function(q){var e=$(q);if(e)new MutationObserver(fitSoon).observe(e,{attributes:true,attributeFilter:['class','hidden'],childList:true})});window.addEventListener('resize',fitSoon)}
 
- /* 토끼귀 마이크: [말한 날, 이름, 배경색]. 연속이 아니라 지금까지 말한 날을 모두 더해서 센다 (은진님 A안) */
+ /* 토끼귀 마이크: [연속 날, 이름, 배경색]. 연속으로 말해야 받는다(은진님 2027-01-01). 받은 마이크는 연속이 끊겨도 남는다 */
  var MIC=[[7,'동','#F7CBD0'],[30,'은','#A9CBEA'],[100,'금','#BFE0D3'],[200,'에메랄드','#FFD9C2'],[365,'루비','#FFF0CC'],[500,'다이아','#C4F075'],[800,'은하수','#F4E04D'],[1000,'레전드','#CDB9EC']];
  function micLv(n){return n>=2000?Math.floor(n/1000)*1000:MIC.reduce(function(a,m){return n>=m[0]?m[0]:a},0)}
  function micInfo(n){var v=micLv(n),m=MIC.filter(function(x){return x[0]===Math.min(v,1000)})[0];return m&&{v:v,d:m[0],name:m[1]+' 마이크',bg:m[2],star:v>=2000?v/1000:0}}
@@ -359,22 +359,25 @@
  function micImg(d,big){var i=new Image();i.src='assets/v2/mic/'+d+(big?'-big':'')+'.svg';i.alt='';i.draggable=false;return i}
  window.TGV2_MICOF=micLv;
  window.TGV2_MIC=function(n,cls){var m=micInfo(n);if(!m)return document.createTextNode('');var s=el('span','v2mc'+(cls?' '+cls:''));s.setAttribute('role','img');s.setAttribute('aria-label',m.name+(m.star?' 별 '+m.star+'개':''));s.append(micImg(m.d));if(m.star)s.append(el('i',null,'★'+m.star));return s};
+ function flame(){var x=el('span','v2fl');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg>';return x}
  function micCard(n){
-  var m=micInfo(n),x=micNext(n),from=m?m.v:0,sec=el('section','mysec v2mics'),h=el('div','sech');h.append(el('h3',null,'내 마이크'),el('span',null,'말한 날 '+n.toLocaleString()+'일'));
+  var k=window.TGV2.streak(),m=micInfo(n),x=micNext(n),left=Math.max(1,x[0]-k.cur),sec=el('section','mysec v2mics'),h=el('div','sech'),chip=el('span');
+  chip.append(flame(),k.cur.toLocaleString()+'일 연속');h.append(el('h3',null,'내 마이크'),chip);
   var c=el('div','card v2mcard'),top=el('div','v2mtop'),pic=el('div','v2mpic'+(m?'':' no')),t=el('div','v2mtx');
   pic.style.setProperty('--c',m?m.bg:'#E9E6DC');pic.append(micImg(m?m.d:7,!!m));
-  var bar=el('span','v2mbar'),f=el('i');f.style.width=Math.max(4,Math.min(100,(n-from)/(x[0]-from)*100))+'%';bar.append(f);
-  t.append(el('b',null,m?m.name+(m.star?' ★'+m.star:''):'첫 마이크까지'),el('p',null,x[1]+'까지 '+(x[0]-n).toLocaleString()+'일'),bar);top.append(pic,t);
-  var g=el('div','v2mg');MIC.forEach(function(k){var on=n>=k[0],d=el('div',on?'on':'');d.style.setProperty('--c',k[2]);d.append(micImg(k[0]),el('small',null,k[0].toLocaleString()+'일'));d.setAttribute('role','img');d.setAttribute('aria-label',k[1]+' 마이크, '+k[0]+'일'+(on?', 받았어':', 아직'));g.append(d)});
-  c.append(top,g,el('p','v2mnt','하루 쉬어도 줄지 않아. 말한 날을 모두 더해'));sec.append(h,c);return sec}
+  var bar=el('span','v2mbar'),f=el('i');f.style.width=Math.max(k.cur?4:0,Math.min(100,k.cur/x[0]*100))+'%';bar.append(f);
+  var b=el('b',null,m?m.name+(m.star?' ★'+m.star:''):'첫 마이크까지'),q=el('p');q.append(flame(),x[0].toLocaleString()+'일 연속이면 '+x[1]);
+  t.append(b,q,bar,el('small','v2mleft',k.cur?'앞으로 '+left.toLocaleString()+'일 더 이어 가':'오늘 말하면 1일째야'));top.append(pic,t);
+  var g=el('div','v2mg');MIC.forEach(function(k){var on=n>=k[0],d=el('div',on?'on':''),w=el('small');d.style.setProperty('--c',k[2]);w.append(flame(),k[0].toLocaleString()+'일');d.append(micImg(k[0]),w);d.setAttribute('role','img');d.setAttribute('aria-label',k[1]+' 마이크, '+k[0]+'일 연속'+(on?', 받았어':', 아직'));g.append(d)});
+  c.append(top,g,el('p','v2mnt','하루 빠지면 1일부터 다시. 받은 마이크는 계속 내 거야'));sec.append(h,c);return sec}
  /* 저장한 뒤 새 단계를 넘었을 때 딱 한 번. 닫아야 다음 화면으로 간다 */
  function micAward(){
-  var T=window.TGV2,n=T.doneDays().size,m=micInfo(n);if(!m||m.v<=T.mic())return Promise.resolve();
-  var ti=m.star?'별 '+m.star+'개 레전드 마이크':m.name;T.setMic(m.v,'말한 날 '+m.v.toLocaleString()+'일 · '+ti+(m.star?'':'')+' 받았어');
+  var T=window.TGV2,n=T.streak().best,m=micInfo(n);if(!m||m.v<=T.mic())return Promise.resolve();
+  var ti=m.star?'별 '+m.star+'개 레전드 마이크':m.name;T.setMic(m.v,m.v.toLocaleString()+'일 연속 · '+ti+(m.star?'':'')+' 받았어');
   return new Promise(function(done){
    var d=el('dialog','v2micd');d.id='v2MicDlg';d.style.setProperty('--c',m.bg);d.setAttribute('aria-labelledby','v2MicT');
    var x=micNext(n),h=el('h2',null,ti+(m.star?'':' 받았어'));h.id='v2MicT';var im=micImg(m.d,true),b=el('button','v2mok','좋아');b.type='button';b.onclick=function(){d.close()};
-   d.append(el('p','v2mday','말한 날 '+m.v.toLocaleString()+'일'),im,h,el('p','v2msub','이제 이름 옆에 붙어. 다음은 '+x[0].toLocaleString()+'일 '+x[1]),b);
+   d.append((function(){var p=el('p','v2mday');p.append(flame(),m.v.toLocaleString()+'일 연속');return p})(),im,h,el('p','v2msub','이제 이름 옆에 붙어. 다음은 '+x[0].toLocaleString()+'일 연속 '+x[1]),b);
    d.addEventListener('close',function(){d.remove();done()});document.body.append(d);d.showModal();b.focus({preventScroll:true})})}
 
  /* 체험 모드(?demo=1): 친구 넷과 지난 6일 기록을 예시로 채운다. 기록은 이 브라우저의 체험 저장소에만 */

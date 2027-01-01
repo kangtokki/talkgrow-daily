@@ -1741,6 +1741,12 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session #kwBox .kwh small,#session #kwBox:has(#kwChips>*) .kwh{display:none!important}
 #session #kwBox .kwchips{max-width:calc(100% - 158px)!important}
 @media (min-height:760px){#session.thinking:not(:has(#kwRecall:not([hidden]))) .tgt:not([hidden]){display:inline-flex!important;bottom:calc(var(--btn-b) + 132px)!important}}
+/* 마이크는 연속으로 받는다: 불꽃으로 알려 준다 (은진님 2027-01-01) */
+.v2fl{display:inline-flex!important;flex:none!important;vertical-align:-.16em!important;margin-right:3px!important;padding:0!important;border:0!important;background:none!important}
+.v2fl svg{width:1.1em!important;height:1.1em!important;display:block!important}
+.v2mics .sech span.v2fl{padding:0!important;border:0!important;background:none!important;border-radius:0!important}
+.v2mics .v2mleft{display:block!important;margin-top:7px!important;font:700 13.5px/1.3 var(--font)!important;color:#111827!important}
+.v2mics .v2mg small .v2fl{margin-right:1px!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

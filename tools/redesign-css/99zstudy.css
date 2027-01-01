@@ -857,3 +857,9 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session #kwBox .kwh small,#session #kwBox:has(#kwChips>*) .kwh{display:none}
 #session #kwBox .kwchips{max-width:calc(100% - 158px)}
 @media (min-height:760px){#session.thinking:not(:has(#kwRecall:not([hidden]))) .tgt:not([hidden]){display:inline-flex;bottom:calc(var(--btn-b) + 132px)}}
+/* 마이크는 연속으로 받는다: 불꽃으로 알려 준다 (은진님 2027-01-01) */
+.v2fl{display:inline-flex;flex:none;vertical-align:-.16em;margin-right:3px;padding:0;border:0;background:none}
+.v2fl svg{width:1.1em;height:1.1em;display:block}
+.v2mics .sech span.v2fl{padding:0;border:0;background:none;border-radius:0}
+.v2mics .v2mleft{display:block;margin-top:7px;font:700 13.5px/1.3 var(--font);color:#111827}
+.v2mics .v2mg small .v2fl{margin-right:1px}
