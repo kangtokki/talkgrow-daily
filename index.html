@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r67">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r68">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r67"></script>
-<script src="question-keys.js?v=v282-r67"></script>
-<script src="items.js?v=v282-r67"></script>
-<script src="costumes.js?v=v282-r67"></script>
-<script src="cards.js?v=v282-r67"></script>
-<script src="coach-rules.js?v=v282-r67"></script>
-<script src="phrases.js?v=v282-r67"></script>
-<script src="dict.js?v=v282-r67"></script>
-<script src="banners.js?v=v282-r67"></script>
-<script src="social.js?v=v282-r67"></script>
-<script src="sfx.js?v=v282-r67"></script>
-<script src="config.js?v=v282-r67"></script>
-<script src="auth.js?v=v282-r67" defer></script>
-<script src="ai.js?v=v282-r67" defer></script>
-<script src="tts.js?v=v282-r67" defer></script>
-<script src="api.js?v=v282-r67" defer></script>
-<script src="sync.js?v=v282-r67" defer></script>
+<script src="questions.js?v=v282-r68"></script>
+<script src="question-keys.js?v=v282-r68"></script>
+<script src="items.js?v=v282-r68"></script>
+<script src="costumes.js?v=v282-r68"></script>
+<script src="cards.js?v=v282-r68"></script>
+<script src="coach-rules.js?v=v282-r68"></script>
+<script src="phrases.js?v=v282-r68"></script>
+<script src="dict.js?v=v282-r68"></script>
+<script src="banners.js?v=v282-r68"></script>
+<script src="social.js?v=v282-r68"></script>
+<script src="sfx.js?v=v282-r68"></script>
+<script src="config.js?v=v282-r68"></script>
+<script src="auth.js?v=v282-r68" defer></script>
+<script src="ai.js?v=v282-r68" defer></script>
+<script src="tts.js?v=v282-r68" defer></script>
+<script src="api.js?v=v282-r68" defer></script>
+<script src="sync.js?v=v282-r68" defer></script>
 <script>
 {
 // ================= data =================
@@ -3588,7 +3588,10 @@ function draw(){const ev=eventNow(),ok=i=>QS[i].event?!!ev&&QS[i].event===ev.key
  const sp=pool.filter(i=>SHARED().some(sq=>sameQuestion(sq.q,sq.qid,{qid:i,q:QS[i].q})));
  if(sp.length)pool=sp;
  const i=pool[Math.floor(Math.random()*pool.length)];st.seen.push(i);return i}
-function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:draw(),rerolled:false,origQid:null,restored:false,freeTalk:false,freeMemo:''};saveSt()}
+function dayQ(k){const a=QS.map((_,i)=>i).filter(i=>!QS[i].pack&&!QS[i].event),ev=eventNow(k),e=ev?QS.map((_,i)=>i).filter(i=>QS[i].event===ev.key):[];
+ const d=Math.round(Date.parse(k+'T00:00:00Z')/864e5);if(e.length&&d%2===0)return e[(d/2)%e.length];return a[(d*47)%a.length]}
+function drawToday(){const C=window.TG_CONFIG||{};if(DEBUG||!C.supabaseUrl||!C.supabaseAnonKey)return draw();const i=dayQ(todayKey());if(!st.seen.includes(i))st.seen.push(i);return i}
+function ensureToday(){if(!st.today||st.today.date!==todayKey()){st.today={date:todayKey(),qid:drawToday(),rerolled:false,origQid:null,restored:false,freeTalk:false,freeMemo:''};saveSt()}
  else{if(st.today.origQid===undefined)st.today.origQid=null;if(st.today.restored===undefined)st.today.restored=false;if(st.today.freeTalk===undefined)st.today.freeTalk=false;if(typeof st.today.freeMemo!=='string')st.today.freeMemo=''}}
 // ================= v218: 자유 주제(자유 말하기) =================
 const FREE_MAX=1; // v222: 평생 3회 → 주 1회 무료 (매주 월요일 리셋 · ISO 주차 기준)
@@ -6213,7 +6216,7 @@ function delSession(s){
  const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
  tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록을 삭제할까?\n녹음 ${s.takes.length}개와 스크립트가 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();
+  if(window.TGLIVE)window.TGLIVE.gone(s);sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind==='seereal')loadPlan(true);renderHome();if(tab==='feed')renderFeed();
   delToast('기록을 삭제했어',()=>{
    shopRestore(sp0);
    if(!sessions.some(x=>x.id===s.id))sessions=[s,...sessions];
@@ -6231,7 +6234,7 @@ function delGroup(g){
  tgConfirm({title:'기록 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 기록 ${n}개를 삭제할까?\n녹음 ${n}개와 스크립트가 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   sessions=sessions.filter(x=>!ids.has(x.id));
-  ss.forEach(s=>idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?')));
+  ss.forEach(s=>{if(window.TGLIVE)window.TGLIVE.gone(s);});ss.forEach(s=>idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?')));
   renderHome();if(tab==='feed')renderFeed();
   delToast(`기록 ${n}개를 삭제했어`,()=>{
    shopRestore(sp0);
@@ -6249,8 +6252,8 @@ function delAttempt(s,ti,key,label){
  tgConfirm({title:'시도 삭제',msg:`${label||(ti+1)+'차 시도'}를 삭제할까?\n녹음과 받아쓰기, 교정이 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
   const prevPick=key?dqPick[key]:undefined;
-  if(n>1){s.takes.splice(ti,1);persist(s)}
-  else{sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'))}
+  if(n>1){if(window.TGLIVE)window.TGLIVE.cut(s,ti===n-1);s.takes.splice(ti,1);persist(s)}
+  else{if(window.TGLIVE)window.TGLIVE.gone(s);sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'))}
   if(key)delete dqPick[key];
   if(s.date===todayKey())againOpen=false;
   if(ds===s&&!$('#done').hidden)closeDone();
@@ -6271,7 +6274,7 @@ function delSeereal(s){
  const imp=delImpactLine(delPreview(list=>list.filter(x=>x.id!==s.id)),other);
  tgConfirm({title:'SeeReal 삭제',msg:`${d.getMonth()+1}월 ${d.getDate()}일 SeeReal을 삭제할까?\n사진과 영어 기록(녹음·받아쓰기)이 지워져.`+(imp?`\n${imp}`:''),ok:'삭제',danger:true}).then(ok=>{
   if(!ok)return;
-  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));
+  if(window.TGLIVE)window.TGLIVE.gone(s);sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));
   const u=photoUrls.get(s.id);if(u){URL.revokeObjectURL(u);photoUrls.delete(s.id)}
   Object.keys(srPick).forEach(k=>{if(/\|sr$/.test(k))delete srPick[k]});
   closeSrView();
@@ -8468,7 +8471,7 @@ function checkSentences(list){
    add('unf',k==='conj'?`${last} 뒤에 ${last==='because'?'이유가':'이어질 말이'} 빠졌어`:k==='prep'?`${last} 뒤에 올 말이 빠졌어`:`${last} 뒤에 명사가 빠졌어`,`${cap1(s)}${UNF_TAIL[last]||' ___'}.`);return}
   if(w>=2&&/^(i|we|they|he|she)$/.test(last)){add('unf',`${last==='i'?'I':last} 뒤에 할 말이 빠졌어`,`${cap1(s)} ${last==='i'?'loved it':'had a great time'}.`);return}
   if(SUB_START.test(first)){const c=s.lastIndexOf(','),after=c>=0?(s.slice(c+1).match(/[A-Za-z']+/g)||[]).length:0;
-   const verbs=nlp?nlp(s).verbs().length:(s.match(VERBISH)||[]).length;
+   const verbs=Math.max(nlp?nlp(s).verbs().length:0,(s.match(VERBISH)||[]).length,wordsOf(s).filter(x=>FRAG_VERBS.has(x.toLowerCase())).length);
    if(c>=0?after<2:verbs<2){add('unf',`${cap1(first)}로 시작했는데 뒷말(주절)이 없어`,`${cap1(s)}${SUB_MAIN[first]||', I ___'}.`);return}}
   if(!nlp||w<=3)return;
   const d=nlp(s);
@@ -9257,7 +9260,9 @@ function isFragmented(t){
  if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true; // 한국어 위주로 짧게 말한 경우
  if(!w.length)return false;
  const toks=t.split(/[\s,;/]+/).map(x=>x.trim()).filter(Boolean);
- const single=w.filter(x=>x.length===1);
+ const single=w.filter(x=>x.length===1&&!/^[ai]$/i.test(x));
+ const SUBJ=/^(?:i|we|they|he|she|it|you|this|that|there|these|those|let's|i'(?:m|d|ll|ve)|(?:it|that|he|she|there|what|who)'s|(?:we|they|you)'(?:re|ve|ll|d))$/i,GLUE=/^(?:a|an|the|to|of|in|on|at|for|with|from|by|about|than|as|if|when|because|what|how|don't|can't|didn't|doesn't|not)$/i;
+ if((w.length>2||w.length===2&&(hasVerb(w.slice(1))||/'/.test(w[0])))&&SUBJ.test(w[0])&&w.slice(1).some(x=>x.length>1)&&!/[,;]/.test(t.split(/\s+/)[0])||w.length>3&&(w.some((x,i)=>i&&i<w.length-1&&SUBJ.test(x))||new Set(w.filter(x=>GLUE.test(x)).map(x=>x.toLowerCase())).size>1)||w.length>4&&w.some(x=>GLUE.test(x)||/^(?:my|your|our|me|us|every)$/i.test(x))&&!/,.*,/.test(t)||w.length>1&&/^my$/i.test(w[0])&&hasVerb(w.slice(1)))return false; // 주어나 이어 주는 말이 있으면 낱말 나열이 아니다
  if(w.length<=3)return true;
  if(single.length>=2&&single.length/Math.max(1,w.length)>=0.4)return true;
  const chunks=t.split(/[,;]/).map(x=>x.trim()).filter(Boolean);
@@ -9308,7 +9313,7 @@ function correctText(text,segs){
   const L=segsOut[segsOut.length-1];L.t=L.t.replace(/[\s,]+$/,'');
   const u=U.get(x.i);
   if(u){const base=segsOut.map(z=>z.t).join(''),ex=u.ex.replace(/[.!?]$/,'');why.unshift(u.why+' · 예시로 이어 봤어');
-   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:tail.replace(/^\s*/,m=>m||' '),mark:true})}}
+   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:/^[\s,]/.test(tail)?tail:' '+tail,mark:true})}}
    else segsOut=[{t:ex,mark:true}];void base}
   if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
   sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u||gwhy.length?null:pairs})});
@@ -16307,7 +16312,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={dayQ:k=>({i:dayQ(k),q:QS[dayQ(k)].q}),opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -22127,11 +22132,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r67">
-<script src="redesign.js?v=v282-r67"></script>
-<script src="live.js?v=v282-r67"></script>
-<script src="club.js?v=v282-r67"></script>
-<script src="unlock.js?v=v282-r67"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r67">
+<link rel="stylesheet" href="toki-live.css?v=v282-r68">
+<script src="redesign.js?v=v282-r68"></script>
+<script src="live.js?v=v282-r68"></script>
+<script src="club.js?v=v282-r68"></script>
+<script src="unlock.js?v=v282-r68"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r68">
 </body>
 </html>

@@ -121,19 +121,23 @@
     const here = new Set(all.map((s) => String(s.id)));
     const gone = Object.keys(m.sigs).filter((id) => !here.has(String(id)));
     const known = Object.keys(m.sigs).length;
+    // 사용자가 휴지통으로 직접 지운 것(live.js에 적혀 있다)은 안전장치와 상관없이 지운다. 하나뿐인 기록을 지워도 되살아나지 않게
+    const told = new Set(window.TGLIVE && window.TGLIVE.dels ? window.TGLIVE.dels() : []);
+    const sure = gone.filter((id) => told.has(String(id))), rest = gone.filter((id) => !told.has(String(id)));
     // 안전장치: 이 계정으로 한 번도 내려받지 않았거나, 기기에 기록이 하나도 없거나, 한꺼번에 많이 사라졌으면
     // (브라우저가 저장소를 비운 경우) 서버 백업을 지우지 않는다. 다음 pull이 되살린다.
-    const holdDelete = gone.length && (!m.lastPull || all.length === 0 || (gone.length > DELETE_MAX && gone.length > known * DELETE_RATIO));
-    m.deleteHold = holdDelete ? gone.length : 0;
+    const holdDelete = rest.length && (!m.lastPull || all.length === 0 || (rest.length > DELETE_MAX && rest.length > known * DELETE_RATIO));
+    m.deleteHold = holdDelete ? rest.length : 0;
+    const wipe = holdDelete ? sure : gone;
     if (holdDelete) m.needPull = true;
-    if (gone.length && !holdDelete) {
-      for (let i = 0; i < gone.length; i += 100) {
-        const part = gone.slice(i, i + 100);
+    if (wipe.length) {
+      for (let i = 0; i < wipe.length; i += 100) {
+        const part = wipe.slice(i, i + 100);
         const rows = must(await sb.from('session_backups').delete().eq('user_id', uid).in('client_id', part).select('files')) || [];
         const paths = rows.flatMap((r) => (r.files || []).map((f) => f.path)).filter(Boolean);
         if (paths.length) await sb.storage.from('backup').remove(paths);
       }
-      gone.forEach((id) => delete m.sigs[id]); del = gone.length;
+      wipe.forEach((id) => delete m.sigs[id]); del = wipe.length;
     }
     // 앱 상태
     const raw = ls().getItem(LS);
@@ -188,7 +192,8 @@
       rows.push(...page);
       if (page.length < 1000) break;
     }
-    const missing = rows.filter((r) => !have.has(String(r.client_id))).map((r) => r.client_id);
+    const told = new Set(window.TGLIVE && window.TGLIVE.dels ? window.TGLIVE.dels() : []); // 이 폰에서 방금 지운 것은 되살리지 않는다
+    const missing = rows.filter((r) => !have.has(String(r.client_id)) && !told.has(String(r.client_id))).map((r) => r.client_id);
     const want = [];
     for (let i = 0; i < missing.length; i += 100) {
       want.push(...(must(await sb.from('session_backups').select('client_id,kind,date,meta,files,sig').eq('user_id', uid).in('client_id', missing.slice(i, i + 100))) || []));
@@ -286,6 +291,6 @@
     }
   }
 
-  window.TGSYNC = { push, pull, afterLogin, forget, status, auto, retryNow, _test: { strip, sigOf, hash, isHard, useIndexedDB(f) { idbOverride = f; } } };
+  window.TGSYNC = { push, pull, afterLogin, forget, status, auto, retryNow, has: (id) => !!(meta().sigs || {})[id], _test: { strip, sigOf, hash, isHard, useIndexedDB(f) { idbOverride = f; } } };
   if (typeof window !== 'undefined' && window.TGAUTH && window.TGAUTH.ready() && !window.__tgNoAuto) auto();
 })();

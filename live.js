@@ -50,6 +50,40 @@
    })})},Promise.resolve());
  }
 
+ /* ── 지우기: 되돌리기 5초가 지나면 서버의 글·사진·백업도 지운다. 끊겼으면 적어 뒀다가 다시 (R-053) ── */
+ var HOLD=7000,dt=0;
+ function plan(ms){clearTimeout(dt);dt=setTimeout(function(){chain=chain.then(sweep)},ms)}
+ function gone(s){ // 기록을 통째로 지움
+  if(!on()||!s)return;
+  keep(function(b){b.del=b.del||{};b.del[s.id]={k:T().isSeeReal(s)?'sr':'talk',at:Date.now(),vis:T().isSeeReal(s)||T().share.on(s)?1:0}});plan(HOLD+200);
+ }
+ function cut(s,last){ // 시도 하나만 지움(지우기 직전에 부른다). 서버에는 마지막 시도가 올라가 있다
+  if(!on()||!s||!T().share.on(s))return;
+  keep(function(b){b.del=b.del||{};var o=b.del[s.id];b.del[s.id]={k:'cut',n:o&&o.k==='cut'?o.n:s.takes.length,at:Date.now(),last:last||(o&&o.last)?1:0}});plan(HOLD+200);
+ }
+ function dels(){var d=box().del||{};return Object.keys(d).filter(function(i){return d[i].k!=='cut'})}
+ function sweep(){
+  if(!on()||!T()||!T().demo.ready())return Promise.resolve();
+  var d=box().del||{};
+  return Object.keys(d).reduce(function(p,id){return p.then(function(){
+   var x=d[id],s=T().share.find(id),age=Date.now()-x.at,drop=function(){keep(function(b){if(b.del&&b.del[id]&&b.del[id].at===x.at)delete b.del[id]})};
+   if(age>=0&&age<HOLD){plan(HOLD-age+200);return}
+   if(x.k==='cut'){
+    drop();if(!s||s.takes.length>=x.n||!T().share.on(s))return; // 되돌렸거나 이미 내린 글
+    if(s.date===T().todayKey())keep(function(b){b.q[id]=1});
+    else if(x.last){T().share.undo(s);keep(function(b){b.q[id]=0});toast('지운 시도는 멤버에게도 안 보이게 내렸어')}
+    else return;
+    redraw();return flush(id);
+   }
+   if(s){drop();return} // 되돌렸다
+   var bad=false,Y=!mock&&window.TGSYNC;
+   return (Y?Y.push().catch(function(){bad=true}):Promise.resolve()).then(function(){return (x.k==='sr'?api().seereal:api().talks).remove(id)}).then(function(){
+    cache={};keep(function(b){delete b.q[id]});
+    if(bad||Y&&Y.has(id))plan(30000);else drop();
+   }).catch(function(){if(x.vis&&!x.told){keep(function(b){if(b.del&&b.del[id])b.del[id].told=1});toast('멤버에게는 아직 보일 수 있어. 인터넷이 되면 바로 지울게')}});
+  })},Promise.resolve());
+ }
+
  /* ── 피드: 같은 질문에 답한 멤버 + 오늘 다른 질문에 답한 멤버 ── */
  function kst(){return new Date(Date.now()+324e5).toISOString().slice(0,10)}
  function when(ts){var d=new Date(ts),p=function(n){return ('0'+n).slice(-2)};return (d.toDateString()===new Date().toDateString()?'오늘':(d.getMonth()+1)+'월 '+d.getDate()+'일')+' '+p(d.getHours())+':'+p(d.getMinutes())}
@@ -116,8 +150,8 @@
  }
  function sent(){if(on()&&window.TGSYNC)setTimeout(function(){window.TGSYNC.push().catch(function(){})},800)}
 
- function wake(){if(!on()||!T())return;name().catch(function(){});chain=chain.then(function(){return flush()})}
- window.TGLIVE={on:on,name:name,share:share,opts:opts,same:same,state:state,note:note,card:card,menu:menu,sr:srList,srState:function(){return sr.state},sent:sent,wake:wake,
+ function wake(){if(!on()||!T())return;name().catch(function(){});chain=chain.then(function(){return flush()}).then(sweep)}
+ window.TGLIVE={on:on,name:name,share:share,gone:gone,cut:cut,dels:dels,opts:opts,same:same,state:state,note:note,card:card,menu:menu,sr:srList,srState:function(){return sr.state},sent:sent,wake:wake,
   _:{now:function(){return mock},api:function(m){mock=m;cache={};sr={at:0,list:[],state:''}},box:box,wait:function(){return chain}}};
  addEventListener('online',function(){setTimeout(wake,1500)});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)wake()});

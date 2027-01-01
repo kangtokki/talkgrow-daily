@@ -155,6 +155,23 @@ test('push: 기기 저장소가 비워진 것처럼 많이 사라지면 서버 �
   user = { id: 'U1', is_anonymous: false };
 });
 
+test('휴지통으로 지운 것(TGLIVE.dels)은 하나뿐이어도 서버에서 지우고, pull이 되살리지 않는다', async () => {
+  const E = device(); E.use();
+  user = { id: 'U8', is_anonymous: false };
+  await put(E, [{ id: 'only', date: '2026-12-20', takes: [{ text: 'a' }] }]);
+  await S.pull(); await S.push();
+  assert.equal(S.has('only'), true);
+  await put(E, [{ id: 'only', __del: true }]);
+  window.TGLIVE = { dels: () => ['only'], opts: () => ({}) };
+  assert.equal((await S.pull()).restored, 0, '지운 것을 되살리지 않는다');
+  const r = await S.push();
+  assert.deepEqual([r.deleted, r.deleteHold], [1, 0]);
+  assert.equal(server.tables.session_backups.filter((x) => x.user_id === 'U8').length, 0);
+  assert.equal(S.has('only'), false);
+  delete window.TGLIVE;
+  user = { id: 'U1', is_anonymous: false };
+});
+
 test('push: 한 세션이 실패해도 나머지는 올리고, 실패한 것은 나중에 다시', async () => {
   const D = device(); D.use();
   user = { id: 'U7', is_anonymous: false };
