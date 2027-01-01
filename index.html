@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r60">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r61">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r60"></script>
-<script src="question-keys.js?v=v282-r60"></script>
-<script src="items.js?v=v282-r60"></script>
-<script src="costumes.js?v=v282-r60"></script>
-<script src="cards.js?v=v282-r60"></script>
-<script src="coach-rules.js?v=v282-r60"></script>
-<script src="phrases.js?v=v282-r60"></script>
-<script src="dict.js?v=v282-r60"></script>
-<script src="banners.js?v=v282-r60"></script>
-<script src="social.js?v=v282-r60"></script>
-<script src="sfx.js?v=v282-r60"></script>
-<script src="config.js?v=v282-r60"></script>
-<script src="auth.js?v=v282-r60" defer></script>
-<script src="ai.js?v=v282-r60" defer></script>
-<script src="tts.js?v=v282-r60" defer></script>
-<script src="api.js?v=v282-r60" defer></script>
-<script src="sync.js?v=v282-r60" defer></script>
+<script src="questions.js?v=v282-r61"></script>
+<script src="question-keys.js?v=v282-r61"></script>
+<script src="items.js?v=v282-r61"></script>
+<script src="costumes.js?v=v282-r61"></script>
+<script src="cards.js?v=v282-r61"></script>
+<script src="coach-rules.js?v=v282-r61"></script>
+<script src="phrases.js?v=v282-r61"></script>
+<script src="dict.js?v=v282-r61"></script>
+<script src="banners.js?v=v282-r61"></script>
+<script src="social.js?v=v282-r61"></script>
+<script src="sfx.js?v=v282-r61"></script>
+<script src="config.js?v=v282-r61"></script>
+<script src="auth.js?v=v282-r61" defer></script>
+<script src="ai.js?v=v282-r61" defer></script>
+<script src="tts.js?v=v282-r61" defer></script>
+<script src="api.js?v=v282-r61" defer></script>
+<script src="sync.js?v=v282-r61" defer></script>
 <script>
 {
 // ================= data =================
@@ -3867,7 +3867,7 @@ function renderDex(){
  const top=$('#dexTop');top.textContent='';
  const sm=mk('div','dsum');sm.append(mk('b',null,`수집 ${have} / ${CARDS.length}`),mkH('span',null,st.claimed.sets.length?'칭호 · '+st.claimed.sets.map(t=>CSETS[t]+' 마스터').join(', '):`테마 세트를 모으면 ${TGI('carrot')} +${SET_BONUS}과 칭호`));top.append(sm);
  const act=mk('div','dact');
- if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderDex();renderChips()};act.append(b)}
+ if(st.cards.pending){const b=mk('button','btn pri',`받은 카드 ${st.cards.pending}장 열기`);b.onclick=()=>{const n=st.cards.pending;st.cards.pending=0;dexNew=grantCards(n);const g=claimSets();if(g.length)toast(g.join(' / '));renderWords(true);renderChips()};act.append(b)}
  if(dup){const b=mk('button','btn',`중복 ${dup}장 → 당근 ${dup}개`);b.onclick=()=>{for(const id in own)if(own[id]>1)own[id]=1;st.wallet.bonus.push({date:todayKey(),amount:dup,reason:'중복 카드 교환'});saveSt();toast(`중복 카드를 당근 ${dup}개로 바꿨어`);renderDex();renderChips()};act.append(b)}
  if(act.childNodes.length)top.append(act);
  if(dexNew.length){const w=mk('div','dnew');w.append(mk('h3',null,'방금 받은 카드'));const g=mk('div','xgrid');dexNew.forEach(c=>g.append(cardEl(c,'NEW')));w.append(g);top.append(w)}
@@ -3957,7 +3957,7 @@ function renderShop(){
   rows.forEach(x=>{const r=mk('div','lrow');const t=mk('div');t.append(mk('b',null,x.name),mk('span',null,x.desc+(x.have!=null?` · 보유 ${x.have}개`:'')));
    const b=mkH('button','iact',x.done?'보유 중':e.wallet<x.price?`당근 ${x.price-e.wallet}개 부족`:`사기 ${TGI('carrot')} ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{const lb=x.id&&x.id.indexOf('pack:')===0?'질문팩 구매 · '+x.name:x.id==='hint'?'힌트 구매':x.id==='reroll'?'다른 질문권 구매':x.id==='cardpack'?'표현 카드팩 구매':x.name;if(!spend(x.price,lb))return;
-    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('기록 탭의 카드 도감에서 열어 봐')}else st.shop.packs.push(x.id.slice(5));
+    if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('당근밭 맨 아래 모든 표현에서 열어 봐')}else st.shop.packs.push(x.id.slice(5));
     saveSt();renderShop()};
    r.append(t,b);if(e.wallet<x.price&&!x.done)r.append(mkH('p','shortcap',`${TGI('carrot')} ${x.price-e.wallet}개 더 모으면 살 수 있어`));box.append(r)});
   return}
@@ -4366,7 +4366,9 @@ function renderChips(e,k){e=e||econ();k=k||streakInfo();
  if(!fxOn){const tc=$('#topCarrot'),ts=$('#topStreak');if(tc.dataset.v!==undefined&&tc.dataset.v!==String(e.wallet))tgPop(tc);tc.dataset.v=String(e.wallet);if(ts.dataset.v!==undefined&&ts.dataset.v!==String(k.cur))tgPop(ts);ts.dataset.v=String(k.cur);tc.textContent=e.wallet;ts.textContent=k.cur;$('#chipFlame').className='fe emo f'+(k.cur>=100?100:k.cur>=30?30:k.cur>=7?7:k.cur>=3?3:k.cur?1:0)}
  $('#chipStreak').title=k.cur?`${k.cur}일 연속 말하는 중`:'오늘 말하면 1일 연속이 시작돼';
  $('#chipStreak').setAttribute('aria-label',k.cur?`연속 ${k.cur}일 · 마이 연속 기록 보기`:'연속 기록 없음');
- document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending})}
+ paintReady()}
+function paintReady(){let n=0;try{if(!GX.loaded)gexApplyLocal();n=(GX.active||[]).filter(e=>e.status==='used').length}catch(e){}
+ document.querySelectorAll('.dexn').forEach(x=>{x.textContent=n||'';x.hidden=!n;x.setAttribute('aria-label',n?'수확할 표현 '+n+'개':'')})}
 // 당근이 늘면 "+N 🥕" 동전이 헤더 당근 칩으로 날아가고 칩이 짤랑, 연속이 늘면 불꽃이 커지며 숫자 카운트업
 let fx=null,fxOn=false;
 function playFx(f){
@@ -5503,7 +5505,7 @@ function recHitRow(h){
 }
 function recSearchEmpty(q){
  const e=mk('div','gempty rhitz');
- e.append(mk('b',null,'"'+q+'"로 찾은 기록이 없어'),mk('p',null,'아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기'));
+ e.append(mk('b',null,'"'+q+'"에 맞는 기록이 없어'),mk('p',null,'다른 말로 찾아보거나 오늘 써 봐'));
  const gob=mk('button','gempty-go',"Today's Topic 말하기");gob.type='button';gob.onclick=()=>go('home');e.append(gob);
  return e;
 }
@@ -5511,7 +5513,7 @@ function recExprLink(text){
  const q=String(text||'').trim();if(!q)return null;
  const n=recSearchSessions(sessions,q).length;
  if(n>0){const b=mk('button','gexprec','내가 쓴 기록 '+n+'개 ›');b.type='button';b.setAttribute('aria-label',q+' 쓴 내 기록 '+n+'개 검색');b.onclick=()=>openRecSearch(q);return b}
- return mk('p','gexprecnone','아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기');
+ return mk('p','gexprecnone','아직 말할 때 써 본 적이 없어');
 }
 function recSyncInputs(from){['#histSearch','#listSearch'].forEach(sel=>{const el=$(sel);if(el&&el!==from&&el.value!==recQ)el.value=recQ})}
 function recSetQuery(q,from){recQ=String(q==null?'':q);recSyncInputs(from);renderHist();if(gardenView()==='list')renderGardenList()}
@@ -10507,7 +10509,7 @@ function renderExprGarden(){
  const put=(id,html)=>{const el=$('#'+id);if(el)el.innerHTML=html};
  put('gexChipPlot','밭 <b>'+active.length+'</b> / '+(GX.max||MAX_GARDEN_SLOTS));
  put('gexChipPouch','씨앗 주머니 <b>'+pUsed+'</b>');
- put('gexChipReady','수확 가능 <b>'+ready+'</b>');
+ put('gexChipReady','수확 가능 <b>'+ready+'</b>');paintReady();
  put('gexChipMaster','도감 <b>'+mastered.length+'</b>');
  const cp=$('#gexChipPouch');if(cp)cp.classList.toggle('has',pUsed>0);
  const cm=$('#gexChipMaster');if(cm)cm.classList.toggle('has',mastered.length>0);
@@ -10695,7 +10697,7 @@ function gexOpenUseSheet(it){
  const itq=QS[st.today.qid];
  let fl=0;try{fl=freeLeft()}catch(e){}
  const opts=[
-  {k:'topic',ic:'chat',t:"Today's Topic",sub:done?'오늘 완료됨 · 한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 완료됨':'',off:done},
+  {k:'topic',ic:'chat',t:"Today's Topic",sub:done?'한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 했어':'',off:false},
   {k:'free',ic:'pen',t:'자유 주제',sub:'1~2분 · 내 이야기',tag:fl>0?('이번 주 '+fl+'회 남음'):'이번 주 다 씀',off:fl<=0},
   {k:'sr',ic:'cam',t:'시리얼로그',sub:'사진 한 장 · 최대 30초',tag:'',off:false,cls:'seereal'}
  ];
@@ -10887,7 +10889,7 @@ function wordCard(w,opts={}){
  const d=mk('div','card pcard'+(opts.field?' cfcard':'')+(opts.dict?' cfdcard':'')),top=mk('div','ptop');
  if(opts.field||opts.dict){if(opts.web&&opts.web.pos)top.append(mk('span','pkind',({noun:'명사',verb:'동사',adjective:'형용사',adverb:'부사',interjection:'감탄사',preposition:'전치사'})[opts.web.pos]||opts.web.pos));else if(w.kind==='영영')top.append(mk('span','pkind','영영'))}
  else{if(w.pos)top.append(mk('span','pos '+(POS_CLS[w.pos]||''),w.pos));if(w.kind)top.append(mk('span','pkind',w.kind))}
- if(opts.bm!==false){const wm=mk('button','wspk');wm.innerHTML=TGI('mic')+' 써보기';wm.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');wm.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');top.append(wm)}
+ if(opts.bm!==false){const wm=mk('button','wspk');wm.innerHTML=TGI('mic')+' 써 보기';wm.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');wm.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');top.append(wm)}
  if(opts.bm!==false){const b=mk('button','bm');b.innerHTML=BM_SVG;b.setAttribute('aria-label',`${w.en} 당근밭에 심기`);b.setAttribute('aria-pressed',String(!!st.words[w.id]));b.onclick=()=>{gexThen(toggleWord(w,b),()=>{opts.after&&opts.after()})};top.append(b)}
  const en=mk('h4',null,w.en),ko=mk('b','pko',w.ko);
  if(opts.dict||opts.field){const sp=mk('button','ib cfsay');sp.innerHTML='<svg class="radio" viewBox="0 0 40 34" aria-hidden="true"><use href="#radio"/></svg>';sp.setAttribute('aria-label',w.en+' 발음 듣기');
@@ -11365,9 +11367,10 @@ function renderLevelRow(){
 const dayGap=ts=>ts?Math.max(0,Math.floor((dnum(todayKey())-dnum(key(new Date(ts))))) ):0;
 const mdKo=k=>{const[y,m,d]=String(k).split('-').map(Number);return m+'월 '+d+'일'};
 function cropLine(w){
- const k=cropOf(w),el=mk('div','cfline '+k);
- const ic=mk('span','cfic');ic.innerHTML=cropIcon(k);el.append(ic,mk('b',null,CROP[k].l));
+ const k=cropOf(w),el=mk('div','cfline '+k),hv=gardenItems().some(e=>e.status==='harvested'&&gexKey(e.text)===gexKey(w.en));
+ const ic=mk('span','cfic');ic.innerHTML=cropIcon(k);el.append(ic,mk('b',null,hv?'수확함':CROP[k].l));
  if(w.uses>0)el.append(mk('span','cfuse',w.uses+'번 써먹음 · 마지막 '+mdKo(w.lastUse)));
+ else if(hv||k==='harvest')el.append(mk('span','cfuse',hv?'마스터 도감에 있어':'말할 때 써먹었어'));
  else{const g=dayGap(w.ts);el.append(mk('span','cfuse'+(g>=3?' nudge':''),'아직 안 써먹었어'+(w.ts?(g>0?' · 주운 지 '+g+'일':' · 오늘 주움'):'')))}
  return el}
 // 말하기 사전: dict.js + 추천 표현 + 표현 카드에서 찾고, 없으면 무료 영영사전
@@ -11532,9 +11535,9 @@ function dictRow(w,opts={}){
   if(!exTx.childNodes.length)exTx.textContent=w.ex;
   ex.append(say,exTx);body.append(ex)}
  const acts=mk('div','dract');
- const spk=mk('button','dact spk');spk.type='button';spk.innerHTML=TGI('mic')+' 써보기';spk.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');spk.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');
+ const spk=mk('button','dact spk');spk.type='button';spk.innerHTML=TGI('mic')+' 써 보기';spk.setAttribute('aria-label',w.en+' 표현으로 바로 말해 보기');spk.onclick=()=>speakExpr(w.en,w.ko||'',null,'단어장');
  const sv=mk('button','dact sv');sv.type='button';
- const paintSv=()=>{const on=!!st.words[w.id];sv.classList.toggle('on',on);sv.setAttribute('aria-pressed',String(on));sv.innerHTML=(on?TGI('check'):TGI('bookmark'))+(on?' 저장됨':' 저장');sv.setAttribute('aria-label',w.en+(on?' 저장됨':' 저장'));};
+ const paintSv=()=>{const on=!!st.words[w.id];sv.classList.toggle('on',on);sv.setAttribute('aria-pressed',String(on));sv.innerHTML=(on?TGI('check'):TGI('bookmark'))+(on?' 심음':' 심기');sv.setAttribute('aria-label',w.en+(on?' 심음':' 심기'));};
  sv.onclick=()=>{gexThen(toggleWord(w,sv),()=>{paintSv();opts.after&&opts.after()})};
  const mm=mk('button','dact mm');mm.type='button';mm.innerHTML=TGI('pen')+' 메모';mm.setAttribute('aria-label',w.en+' 메모 추가/수정');
  acts.append(spk,sv,mm);body.append(acts);
@@ -11572,17 +11575,17 @@ function renderWords(keepDict){
  ['seed','sprout','harvest'].forEach(k=>{const b=mk('button','cfs '+k);b.type='button';b.setAttribute('aria-pressed',String(wFilter===k));
   const ic=mk('span','cfic');ic.innerHTML=cropIcon(k);b.append(ic,mk('b',null,String(cnt[k])),mk('span',null,CROP[k].l));
   b.onclick=()=>{wFilter=wFilter===k?'all':k;renderWords(true)};cs.append(b)});
- const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords(true)};ch.append(b)});
+ const ch=$('#wChips');ch.textContent='';W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l+(k==='card'&&st.cards.pending?' · 새 카드 '+st.cards.pending:''));b.setAttribute('aria-pressed',String(wFilter===k));b.onclick=()=>{wFilter=k;renderWords(true)};ch.append(b)});
  if(!keepDict)renderDict(q);
  let L=all.filter(w=>wFilter==='all'||(wFilter==='card'?w.src==='card':(!w.auto&&cropOf(w)===wFilter)));
  if(ql)L=L.filter(w=>(w.en+' '+w.ko+' '+(w.ex||'')+' '+(w.memo||'')).toLowerCase().includes(ql));
  L.sort((a,b)=>(b.ts||0)-(a.ts||0));
  $('#wCount').textContent=`누적 ${mine.length}개 심음`;
  const cardOnly=all.length-mine.length; // v282 (Q-130): wordsAll이 더하는 표현 카드 중 아직 안 심은 표현 수 — `모든 표현` 배지와 머리 `누적 N개 심음`의 차이
- {const an=$('#wAllN');if(an)an.textContent=String(all.length);const nt=$('#wAllNote');if(nt){nt.textContent=cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(cardOnly>0)}const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
+ {const an=$('#wAllN');if(an)an.textContent=String(all.length);const nt=$('#wAllNote');if(nt){const pd=st.cards.pending;nt.textContent=pd?`새 카드 ${pd}장`:cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(pd||cardOnly>0)}const wa=$('#wAll');if(wa&&(q||wFilter==='card'))wa.open=true;} // v239 (Q-008): 밭 현재 칸수(밭 N / 12)와 헷갈리지 않게 누적 값임을 명시
  const box=$('#wList');box.textContent='';
  if(q&&L.length)box.append(mk('div','cfmh','내 당근밭에서'));
- if(!L.length&&!q)box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'교정본·피드·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
+ if(!L.length&&!q&&wFilter!=='card')box.append(mkH('div','card empty',all.length?'이 칸에는 아직 없어':'교정본·피드·사전에서 '+TGI('bookmark')+'로 표현을 주워 심어 봐.<br>1분 말하기에서 실제로 쓰면 당근으로 자라.'));
  L.forEach(w=>box.append(wordCard(w,{bm:!w.auto,field:!w.auto,after:()=>renderWords(true)})));
  const rvN=reviewItems().length;$('#wReview').disabled=!rvN;$('#wReview').hidden=!rvN;$('#secPlanted').hidden=!all.length&&!rvN;$('#wReview').lastChild.textContent=rvN?` 소리 내 연습하기 · ${rvN}개`:' 소리 내 연습하기 (심은 표현이 없어)'; // v269 (Q-112): 최근 14일 교정 빈칸 카드도 함께 센다
  $('#secDex').hidden=wFilter!=='card';if(wFilter==='card')renderDex();renderSavedSent();renderGarden();renderExprGarden();gexRefresh()}
@@ -22112,10 +22115,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r60">
-<script src="redesign.js?v=v282-r60"></script>
-<script src="club.js?v=v282-r60"></script>
-<script src="unlock.js?v=v282-r60"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r60">
+<link rel="stylesheet" href="toki-live.css?v=v282-r61">
+<script src="redesign.js?v=v282-r61"></script>
+<script src="club.js?v=v282-r61"></script>
+<script src="unlock.js?v=v282-r61"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r61">
 </body>
 </html>

@@ -265,7 +265,7 @@ function certResume(){
 one("function closeCertGate(){certOpen=false;", "function closeCertGate(){certOpen=false;certLive=false;")
 one(" certOpen=false;\n closeMin1();", " certOpen=false;certLive=false;\n closeMin1();")
 one("function wordCutQuit(){certFresh=false;closeCertGate();cancel();", "function wordCutQuit(){const fresh=certFresh;certFresh=false;closeCertGate();if(!fresh&&saveShort())return;cancel();")
-one("   if(noCert){\n     if(daily){showWordCut(cur,certW);return}", """   if(cur._short){delete cur._short;cur.noCert=true;$('#session').hidden=true;document.body.style.overflow='';
+one("   if(noCert){\n     if(daily){showWordCut(cur,certW);return}", """   if(cur._short){dropRecDraft();delete cur._short;cur.noCert=true;$('#session').hidden=true;document.body.style.overflow='';
      cur.takes.push({blob:outBlob,mime:outMime,secs,text,segments:[...finals,interim].map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean),ts:Date.now(),wave:outWave});
      sessions=[cur,...sessions.filter(s=>s.id!==cur.id)];persist(cur);renderHome();toast('지금까지 한 말은 지난 기록에 남겼어',2600);return}
    if(noCert){
@@ -406,7 +406,6 @@ function record(){
 """)
 one("  if(!see){if(isRec&&!silPause){", "  if(isRec){const one=el>=CERT_SEC+.5&&!recDraft1;if(one)recDraft1=true;saveRecDraft(one)}\n  if(!see){if(isRec&&!silPause){")
 one("function cancel(){\n", "function cancel(){\n if(phase==='rec'||phase==='pause')dropRecDraft();\n")
-one("   if(cur._short){delete cur._short;", "   if(cur._short){dropRecDraft();delete cur._short;")
 one("sessions=all.filter(x=>x&&x.kind!=='srdraft'&&x.kind!=='revdraft');", "sessions=all.filter(x=>x&&x.kind!=='srdraft'&&x.kind!=='revdraft');keepCutDraft();")
 # 연속·주간 축하 카드: 말한 날은 당근(은진님 11번), 방금 말한 뒤라면 큰 단추는 늘 `교정본 보기` (R-033)
 one("const c=mk('span','c');if(on||today)c.innerHTML=CHEER_CHECK_SVG;", "const c=mk('span','c');if(on)c.append(carrotImg());")
@@ -534,6 +533,26 @@ one("function corrFixItemsOf(", "/* 고친 자리 짝: 같은 것은 한 번만,
 for ind, me in (('  ', 'x.me'), ('   ', "x.me||''")):
     q = f"{ind} const full=(x.coach||[]).map(y=>y.t).join('').replace(/\\s+/g,' ').trim();\n{ind} const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();\n{ind} return {{me:{me},fix:mkp||full,ko:(x.why||[]).join(' · ')}};\n{ind}}});\n"
     one(f"{ind}items=(r.items||[]).slice(0,2).map(x=>{{\n" + q, f"{ind}items=fixPairs(r.items);\n")
+
+# R-034: 당근밭 탭 배지는 수확할 수 있는 수. 안 연 표현 카드는 '모든 표현' 줄과 도감 단추에 적는다
+one("document.querySelectorAll('.dexn').forEach(x=>{x.textContent=st.cards.pending||'';x.hidden=!st.cards.pending})}", "paintReady()}\nfunction paintReady(){let n=0;try{if(!GX.loaded)gexApplyLocal();n=(GX.active||[]).filter(e=>e.status==='used').length}catch(e){}\n document.querySelectorAll('.dexn').forEach(x=>{x.textContent=n||'';x.hidden=!n;x.setAttribute('aria-label',n?'수확할 표현 '+n+'개':'')})}")
+one(" put('gexChipReady','수확 가능 <b>'+ready+'</b>');", " put('gexChipReady','수확 가능 <b>'+ready+'</b>');paintReady();")
+one("nt.textContent=cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(cardOnly>0)}", "const pd=st.cards.pending;nt.textContent=pd?`새 카드 ${pd}장`:cardOnly>0?`심은 ${mine.length} + 표현 카드 ${cardOnly}`:'';nt.hidden=!(pd||cardOnly>0)}")
+one("W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l);", "W_FILTERS.forEach(([k,l])=>{const b=mk('button',null,l+(k==='card'&&st.cards.pending?' · 새 카드 '+st.cards.pending:''));")
+one("if(g.length)toast(g.join(' / '));renderDex();renderChips()};act.append(b)}\n if(dup)", "if(g.length)toast(g.join(' / '));renderWords(true);renderChips()};act.append(b)}\n if(dup)")
+one("toast('기록 탭의 카드 도감에서 열어 봐')", "toast('당근밭 맨 아래 모든 표현에서 열어 봐')")
+# R-035: 수확한 표현은 '수확함', 다 자란 표현은 '써먹었어'
+one("const k=cropOf(w),el=mk('div','cfline '+k);", "const k=cropOf(w),el=mk('div','cfline '+k),hv=gardenItems().some(e=>e.status==='harvested'&&gexKey(e.text)===gexKey(w.en));")
+one("el.append(ic,mk('b',null,CROP[k].l));", "el.append(ic,mk('b',null,hv?'수확함':CROP[k].l));")
+one(" else{const g=dayGap(w.ts);el.append(mk('span','cfuse'", " else if(hv||k==='harvest')el.append(mk('span','cfuse',hv?'마스터 도감에 있어':'말할 때 써먹었어'));\n else{const g=dayGap(w.ts);el.append(mk('span','cfuse'")
+# R-036: 사전 단추도 심기. R-037: 조사가 틀리지 않는 말로. R-038: 오늘 말했어도 Today's Topic은 눌린다
+one("(on?' 저장됨':' 저장');sv.setAttribute('aria-label',w.en+(on?' 저장됨':' 저장'));", "(on?' 심음':' 심기');sv.setAttribute('aria-label',w.en+(on?' 심음':' 심기'));")
+s = s.replace("TGI('mic')+' 써보기'", "TGI('mic')+' 써 보기'")
+one("'\"'+q+'\"로 찾은 기록이 없어'),mk('p',null,'아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기')", "'\"'+q+'\"에 맞는 기록이 없어'),mk('p',null,'다른 말로 찾아보거나 오늘 써 봐')")
+one("'gexprecnone','아직 이 표현으로 말한 기록이 없어 · 오늘 써 보기'", "'gexprecnone','아직 말할 때 써 본 적이 없어'")
+one("sub:done?'오늘 완료됨 · 한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 완료됨':'',off:done}", "sub:done?'한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 했어':'',off:false}")
+# 표현 카드 도감을 볼 때는 '이 칸에는 아직 없어' 상자를 겹쳐 보이지 않는다(바로 아래에 도감이 있다)
+one(" if(!L.length&&!q)box.append(", " if(!L.length&&!q&&wFilter!=='card')box.append(")
 
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''

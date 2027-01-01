@@ -52,6 +52,13 @@ with sync_playwright() as p:
     for k in('sr','guild'):g.evaluate(f"document.querySelector('[data-fd={k}]').click()");g.wait_for_timeout(700);shot(g,'1-feed-'+k);ok('피드 '+k+' 넘침 없음',g.evaluate(OV)<=0)
     g.evaluate("location.hash='my'");g.wait_for_timeout(700);g.evaluate("document.querySelector('#hist .hmain').click()");g.wait_for_timeout(900);shot(g,'2-done');ok('교정 화면 넘침 없음',g.evaluate(OV)<=0)
     ok('명암비 4.5 이상(사진 위 글자 제외)',not[x for x in low if 'srFeed' not in x],low);ok('탭 오류 없음',not g.err,g.err)
+    # 2-0. 당근밭: 배지는 수확할 수, 수확한 뒤 이름표, 사전 단추 (R-034~R-038)
+    g=page('?debug=1&squad=3');g.evaluate("tgDebug.streak(8,true)");g.wait_for_timeout(800);g.evaluate(CL);bd="(e=>e.hidden?'':e.textContent)(document.querySelector('.tabbar .dexn'))";v=g.evaluate(bd);g.evaluate("location.hash='words'");g.wait_for_timeout(700)
+    ok('당근밭 배지는 수확할 수',v=='1' and g.inner_text('#gexChipReady b')=='1',v);ok('안 연 카드는 모든 표현 줄에','새 카드 2장' in g.inner_text('#wAll summary'))
+    g.locator('#wAll summary').click();g.locator('#wChips button').nth(1).click();g.locator('#dexTop button',has_text='받은 카드').click();g.wait_for_timeout(500);ok('카드를 열면 표시가 사라짐',g.inner_text('#wChips button:nth-child(2)')=='표현 카드 도감' and '새 카드' not in g.inner_text('#wAll summary'));g.locator('#wChips button').first.click()
+    g.locator('button:visible',has_text='수확하기').first.click();g.wait_for_timeout(900);c=g.locator('#wList .pcard',has_text='look forward to').inner_text();ok('수확하면 배지가 없어지고 수확함',g.evaluate(bd)=='' and '수확함' in c and '아직 안' not in c,c.replace('\n',' '));g.evaluate("document.querySelector('#wAll').scrollIntoView()");g.wait_for_timeout(300);shot(g,'4-words-all')
+    ok('표현 카드에서 글과 단추가 안 겹침',g.evaluate("[...document.querySelectorAll('#wList .cfcard')].every(c=>{const a=c.querySelector('h4').getBoundingClientRect(),b=c.querySelector('.ptop').getBoundingClientRect();return b.top>=a.bottom})"))
+    g.evaluate("scrollTo(0,0)");g.locator('#wSearch').fill('미루다');g.wait_for_timeout(1200);g.locator('#wDict .drow,#wDict [aria-expanded]').first.click();g.locator('.dact.sv:visible').click();g.wait_for_timeout(400);ok('사전에서 심기',g.locator('.dact.sv:visible').inner_text().strip()=='심음');ok('당근밭 오류·넘침 없음',not g.err and g.evaluate(OV)<=0,g.err)
     # 2-1. 토끼굴 원서읽기 방 (club.js)
     g=page('?debug=1');g.evaluate(CL);g.evaluate("location.hash='feed'");g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-fd=guild]').click()");g.wait_for_timeout(500)
     ju=g.locator('[data-gid=book-club-3] .g2join');ju.click();g.wait_for_timeout(600);ok('참여하면 방이 열림',g.locator('#clubRoom').is_visible());low=[]

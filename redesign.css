@@ -1731,6 +1731,10 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #cheerDlg .ch-list .row:last-child{border-bottom:0!important}
 /* 내 말 확인: 한국어 낱말이 줄 끝에서 잘리지 않게 */
 #revTx{word-break:keep-all!important;overflow-wrap:anywhere!important}
+/* R-040: 모든 표현 카드. 360px에서 영어가 단추에 닿고 듣기 귀가 혼자 아랫줄로 떨어졌다. 단추는 아래로 */
+#vWords .wlist .card.pcard.cfcard .ptop{position:static!important;order:5!important;margin:6px 0 0!important}
+#vWords .wlist .card.pcard.cfcard h4{margin-right:0!important}
+#vWords .wlist .card.pcard.cfcard .wspk{margin-left:0!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
