@@ -213,10 +213,10 @@
   const shapeSr = (x, names, urls, uid) => ({
     id: x.id, clientId: x.client_id, userId: x.user_id, nickname: names[x.user_id] || '멤버', mine: x.user_id === uid,
     photoUrl: urls[x.photo_path] || null, audioUrl: urls[x.audio_path] || null,
-    transcript: x.transcript, corrected: x.corrected, phrases: x.phrases, voice: x.voice, category: x.category,
+    transcript: x.transcript, corrected: x.corrected, phrases: x.phrases, voice: x.voice, category: x.category, secs: Number(x.secs) || 0,
     createdAt: Date.parse(x.created_at), expiresAt: Date.parse(x.expires_at), expired: !!x.purged_at || Date.parse(x.expires_at) <= Date.now(),
   });
-  const SR_COLS = 'id,client_id,user_id,photo_path,audio_path,transcript,corrected,phrases,voice,category,created_at,expires_at,purged_at';
+  const SR_COLS = 'id,client_id,user_id,photo_path,audio_path,transcript,corrected,phrases,voice,category,secs,created_at,expires_at,purged_at';
   const seereal = {
     // openSrSaved 뒤에 부른다. 하루 5장이 넘으면 reason 'sr_limit'. {id, expiresAt}
     async save(s, opts = {}) {

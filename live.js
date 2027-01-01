@@ -142,7 +142,7 @@
   if(sr.state!=='load'&&Date.now()-sr.at>TTL){
    sr.state='load';
    api().seereal.feed({limit:40}).then(function(r){sr.list=r.filter(function(x){return !x.mine&&x.photoUrl}).map(function(x){
-     return {id:x.id,uid:x.userId,live:true,name:x.nickname,photo:x.photoUrl,text:x.transcript||'',fix:x.corrected||'',ts:x.createdAt,at:when(x.createdAt),cat:x.category||'일상',secs:15,
+     return {id:x.id,uid:x.userId,live:true,name:x.nickname,photo:x.photoUrl,text:x.transcript||'',fix:x.corrected||'',ts:x.createdAt,at:when(x.createdAt),cat:x.category||'일상',audio:x.audioUrl||null,secs:x.audioUrl&&x.secs||Math.max(1,Math.round(((x.corrected||x.transcript||'').match(/[A-Za-z']+/g)||[]).length*.42+1)),
       ex:(Array.isArray(x.phrases)?x.phrases:[]).filter(function(p){return p&&p.en}).map(function(p){return {en:String(p.en),ko:String(p.ko||'')}})}});sr.state='ok'})
     .catch(function(e){sr.state=e&&e.reason==='offline'?'offline':'err'}).then(function(){sr.at=Date.now();redraw()});
   }

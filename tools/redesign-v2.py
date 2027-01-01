@@ -430,7 +430,7 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
    /* R-104: 앞에 이미 한 I hope·I don't know·when I는 두 번 하지 않는다 */
    const nx=t.slice(sg.i+sg.len),subj=/^\\s*(?:I|I'm|we|they|he|she|it|my)\\b/i.test(nx);
-   {const u=/\\b(I (?:hope|don't know|have|think|like|need))\\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
+   {const u=/\\b(I (?:hope|don't know|have|think|like|need|spend|spent))\\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
     if(r.and&&/^\\s*(?!(?:and|then|but|so|because)\\b)[a-z]/i.test(nx))rep+=' and';
     if(r.noun&&rep==='the trip'&&/\\b(?:like|love|enjoy)\\s*$/i.test(out))rep='traveling';
     const q=/\\b(when|if)\\s+(?:I\\s+)?$/i.exec(out);if(q&&/^(?:when|if) /i.test(rep)){out=out.slice(0,q.index);if(!out.trim())rep=cap1(rep);if(subj)rep+=','}
@@ -869,6 +869,40 @@ one("toast('당근밭에 심었어 · '+text+' · 1분 말하기에서 써먹으
 one("const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);", "const r=koMixSay(sg.ko,pres||/\\b(?:usually|always|often|sometimes)\\s*$/i.test(t.slice(at,sg.i)));out+=t.slice(at,sg.i);")
 # r81 (R-114): 알림 안내를 두 문장으로
 one("정확한 시간에 오는 알림은 앱 버전에서 줄게. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아 둘게.", "지금은 홈 화면에 둔 앱 아이콘에 배지로만 알려 줘. 시간 맞춰 울리는 알림은 앱 버전에서 줄게.")
+# r82 (R-116): 시리얼로그 길이는 실제로 말한 초. 내 목소리로 올린 것은 그 녹음을 튼다 (R-122)
+one(" const sec=+it.mode||+it.secs||15;\n return sec>15?'30초':'15초';", " const sec=Math.round(+it.secs||+it.mode||0);\n return sec?Math.max(1,sec)+'초':'';")
+one("((cur.mode||15)>15?'30초 녹음':'15초 녹음');dtop", "srDurLabel({secs:tkl0.secs,mode:cur.mode})+' 녹음';dtop")
+one("const lbl=(mine.srHow==='text'||tk.typed)?'글':((mine.mode||15)>15?'30초':'15초');", "const lbl=(mine.srHow==='text'||tk.typed)?'글':srDurLabel({secs:tk.secs,mode:mine.mode});")
+one(" const dur=+s.mode||+tk.secs||15;\n", "")
+one("'SEEREAL · '+(dur>15?'30초':'15초')+' · '+dstr", "'SEEREAL · '+srDurLabel({secs:tk.secs,mode:s.mode})+' · '+dstr")
+one("big.setAttribute('aria-label','시리얼로그 30초 재생');hero", "big.setAttribute('aria-label','시리얼로그 듣기');hero")
+one("S.playing?'일시정지':'시리얼로그 30초 재생'", "S.playing?'일시정지':'시리얼로그 듣기'")
+one("typed:!!(s.srHow==='text'||t.typed),\n   text:t.text||''", "typed:!!(s.srHow==='text'||t.typed),blob:s.srVoice==='mine'&&t.blob&&t.blob.size?t.blob:null,\n   text:t.text||''")
+one("function srSpeak(text,g,rate,ondone){", """// 올린 사람이 내 목소리를 골랐으면 그 녹음을 튼다. 못 틀면 앱 목소리로
+function srOwn(src,rate,ondone,fallback){
+ const u=typeof src==='string'?src:URL.createObjectURL(src),free=()=>{if(u!==src)URL.revokeObjectURL(u)};let over=false;
+ const fb=()=>{if(over)return;over=true;free();fallback()};
+ try{socAudio.pause()}catch(e){}
+ socAudio.onended=()=>{if(over)return;over=true;free();ondone&&ondone()};socAudio.onerror=fb;socAudio.src=u;
+ try{socAudio.playbackRate=rate||1}catch(e){}
+ socAudio.play().catch(e=>{if(e.name!=='AbortError')fb()});
+ return true}
+function srSpeak(text,g,rate,ondone){""")
+one("  socSay(it.fix||it.text,g.gender,()=>{if(!srv.playing)return;", "  const vend=()=>{if(!srv.playing)return;")
+one("play.setAttribute('aria-label','시리얼로그 듣기')});\n };", "play.setAttribute('aria-label','시리얼로그 듣기')},app=()=>socSay(it.fix||it.text,g.gender,vend);\n  if(it.blob){const tk0=sayTok;srOwn(it.blob,1,()=>{if(tk0===sayTok)vend()},()=>{if(tk0===sayTok)app()})}else app();\n };")
+one("const S={rate:1,loop:false,mode:hasFix?'c':'o',playing:false,tok:0};", "const S={rate:1,loop:false,mode:hasFix&&!c.audio?'c':'o',playing:false,tok:0};")
+one("const total=()=>Math.round(socSecs(txt())||c.secs||30);", "const total=()=>{const a=c.audio&&S.mode==='o',w=(txt().match(/[A-Za-z']+/g)||[]).length;return Math.max(1,Math.round((!a&&socSecs(txt()))||(!a&&c.live&&w*.42+1)||c.secs||30))};")
+one("if(!srSpeak(txt(),c.g||'f',S.rate,done)){", "const say=()=>srSpeak(txt(),c.g||'f',S.rate,done);\n   if(!(c.audio&&S.mode==='o'?srOwn(c.audio,S.rate,done,()=>{if(t===S.tok&&!say())stop()}):say())){")
+# r82 (R-117): 지난 날 내 글은 올린 때로
+one("const whenTxt=(x.n>=2&&s.ts)?whenOf(s.ts):'방금';", "const ts0=t.ts||s.ts,whenTxt=ts0&&(x.n>=2||Date.now()-ts0>6e5)?koWhen(whenOf(ts0)):'방금';")
+# r82 (R-119): 시리얼로그 교정 미리보기도 고친 자리만 짝으로
+one(" (c.items||[]).forEach(it=>{\n  const full=", " const prs=fixPairs(c.items).filter(p=>p.fix);\n if(prs.length)prs.forEach(p=>items.push({me:p.me,fix:p.fix,hp:[p.fix],ko:p.ko}));\n else (c.items||[]).forEach(it=>{\n  const full=")
+one("km.forEach(p=>{if(p.en&&!items.some(x=>x.fix===p.en))", "km.forEach(p=>{if(p.en&&!items.some(x=>x.fix===p.en||x.me===p.ko))")
+# r82 (R-123): 시리얼로그 교정도 말한 토막대로 문장을 나눈다. 글을 고쳤으면 토막을 안 쓴다
+one("function srFbCalc(text){\n const raw=String(text||'').replace(/\\s+/g,' ').trim();\n const c=correctText(raw,[]);", "function srFbCalc(text,segs){\n const raw=String(text||'').replace(/\\s+/g,' ').trim(),sg=segs&&segs.join(' ').replace(/\\s+/g,' ').trim()===raw?segs:[];\n const c=correctText(raw,sg);")
+one("const fb=srFbCalc(tk.text||'');", "const fb=srFbCalc(tk.text||'',tk.segments);")
+# r82 (R-115): 옷 색·단품·사기 단추는 코스튬 칸에서만
+one(" const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');\n", " const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#vShop').dataset.tab=shopTab;\n")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]

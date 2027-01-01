@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r81">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r82">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r81"></script>
-<script src="question-keys.js?v=v282-r81"></script>
-<script src="items.js?v=v282-r81"></script>
-<script src="costumes.js?v=v282-r81"></script>
-<script src="cards.js?v=v282-r81"></script>
-<script src="coach-rules.js?v=v282-r81"></script>
-<script src="phrases.js?v=v282-r81"></script>
-<script src="dict.js?v=v282-r81"></script>
-<script src="banners.js?v=v282-r81"></script>
-<script src="social.js?v=v282-r81"></script>
-<script src="sfx.js?v=v282-r81"></script>
-<script src="config.js?v=v282-r81"></script>
-<script src="auth.js?v=v282-r81" defer></script>
-<script src="ai.js?v=v282-r81" defer></script>
-<script src="tts.js?v=v282-r81" defer></script>
-<script src="api.js?v=v282-r81" defer></script>
-<script src="sync.js?v=v282-r81" defer></script>
+<script src="questions.js?v=v282-r82"></script>
+<script src="question-keys.js?v=v282-r82"></script>
+<script src="items.js?v=v282-r82"></script>
+<script src="costumes.js?v=v282-r82"></script>
+<script src="cards.js?v=v282-r82"></script>
+<script src="coach-rules.js?v=v282-r82"></script>
+<script src="phrases.js?v=v282-r82"></script>
+<script src="dict.js?v=v282-r82"></script>
+<script src="banners.js?v=v282-r82"></script>
+<script src="social.js?v=v282-r82"></script>
+<script src="sfx.js?v=v282-r82"></script>
+<script src="config.js?v=v282-r82"></script>
+<script src="auth.js?v=v282-r82" defer></script>
+<script src="ai.js?v=v282-r82" defer></script>
+<script src="tts.js?v=v282-r82" defer></script>
+<script src="api.js?v=v282-r82" defer></script>
+<script src="sync.js?v=v282-r82" defer></script>
 <script>
 {
 // ================= data =================
@@ -3930,7 +3930,7 @@ function itemThumb(it){
 const bunnyWave=el=>{const b=el&&el.querySelector('.rv');if(!b||b.classList.contains('wiggle'))return;b.classList.add('wiggle');setTimeout(()=>b.classList.remove('wiggle'),650)};
 const bunnyJump=el=>{const b=el&&el.querySelector('.rv');if(!b)return;b.classList.remove('jump');void b.getBoundingClientRect();b.classList.add('jump');setTimeout(()=>b.classList.remove('jump'),1100)};
 function renderShop(){
- const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');
+ const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#vShop').dataset.tab=shopTab;
  // v248 (Q-067): 보유 당근을 오렌지 동전 칩으로
  const wl=$('#shopWallet');wl.innerHTML=`${HV_CARROT}<b>${e.wallet}</b>`;wl.onclick=()=>{shopTab=shopTab==='history'?'costume':'history';renderShop()};wl.setAttribute('role','button');wl.tabIndex=0;wl.setAttribute('aria-label',`보유 당근 ${e.wallet}개`);
  box.textContent='';
@@ -4996,7 +4996,7 @@ function mineCard(x,noSay){
  const h=mk('div','fh'),av=mk('button','av');av.innerHTML=avHTML();av.setAttribute('aria-label','내 영어 페이지');av.onclick=()=>openMember('me');
  const who=mk('div','who'),nm=mk('b');nm.append(mk('span','nmtx',st.profile.name||'나'),micEl(micMine()));{const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(streakInfo().cur));nm.append(fs)}
  const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
- const whenTxt=(x.n>=2&&s.ts)?whenOf(s.ts):'방금';
+ const ts0=t.ts||s.ts,whenTxt=ts0&&(x.n>=2||Date.now()-ts0>6e5)?koWhen(whenOf(ts0)):'방금';
  who.append(nm,mk('small',null,whenTxt+(isSeeReal(s)?' · 내가 올린 시리얼로그':st.social.shared[s.id]?' · 멤버들과 나눴어':' · 나만 보는 중')));
  const go3=mk('button','go');go3.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go3.setAttribute('aria-label','내 영어 페이지');go3.onclick=()=>openMember('me');
  h.append(av,who,go3);
@@ -5924,7 +5924,7 @@ function dayDetail(el,k,nav,home){
    w.append(grid);
   }
   const cur=seereals[sel]||seereals[0],det=mk('div','srg-det');
-  const dtop=mk('div','srg-dtop');{const tkl0=(cur.takes&&cur.takes[0])||{},dl=(cur.srHow==='text'||tkl0.typed)?'글':((cur.mode||15)>15?'30초 녹음':'15초 녹음');dtop.append(mk('b',null,seereals.length>1?`${sel+1}번째 사진 · ${dl}`:dl))}
+  const dtop=mk('div','srg-dtop');{const tkl0=(cur.takes&&cur.takes[0])||{},dl=(cur.srHow==='text'||tkl0.typed)?'글':srDurLabel({secs:tkl0.secs,mode:cur.mode})+' 녹음';dtop.append(mk('b',null,seereals.length>1?`${sel+1}번째 사진 · ${dl}`:dl))}
   dtop.append(attDelBtn('시리얼로그',()=>delSeereal(cur)));
   det.append(dtop,dayAttemptBody(cur,cur.takes[0]||{},0,{}));
   w.append(det);
@@ -9269,7 +9269,7 @@ function koMixApply(t){
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
    /* R-104: 앞에 이미 한 I hope·I don't know·when I는 두 번 하지 않는다 */
    const nx=t.slice(sg.i+sg.len),subj=/^\s*(?:I|I'm|we|they|he|she|it|my)\b/i.test(nx);
-   {const u=/\b(I (?:hope|don't know|have|think|like|need))\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
+   {const u=/\b(I (?:hope|don't know|have|think|like|need|spend|spent))\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
     if(r.and&&/^\s*(?!(?:and|then|but|so|because)\b)[a-z]/i.test(nx))rep+=' and';
     if(r.noun&&rep==='the trip'&&/\b(?:like|love|enjoy)\s*$/i.test(out))rep='traveling';
     const q=/\b(when|if)\s+(?:I\s+)?$/i.exec(out);if(q&&/^(?:when|if) /i.test(rep)){out=out.slice(0,q.index);if(!out.trim())rep=cap1(rep);if(subj)rep+=','}
@@ -12324,7 +12324,7 @@ function renderSeeReal(){
  box.append(h);
  if(mine){
   const tk=(mine.takes&&mine.takes[0])||{};
-  const lbl=(mine.srHow==='text'||tk.typed)?'글':((mine.mode||15)>15?'30초':'15초');
+  const lbl=(mine.srHow==='text'||tk.typed)?'글':srDurLabel({secs:tk.secs,mode:mine.mode});
   box.append(mkH('p','srsub','오늘 올렸어 · '+lbl+' · '+srLeftLabel(srStamp(mine))+' · 친구들의 SeeReal이 열렸어 '+TGI('unlock')));
   const row=mk('div','srrow'), th=mk('div','srthumb'), im=new Image();
   im.src=photoUrl(mine); im.alt='오늘의 순간'; th.append(im);
@@ -12432,14 +12432,14 @@ function srWaitCard(m){
 let srv={deck:null,gi:0,ii:0,playing:false};
 function srDurLabel(it){
  if(it.typed)return '글';
- const sec=+it.mode||+it.secs||15;
- return sec>15?'30초':'15초';
+ const sec=Math.round(+it.secs||+it.mode||0);
+ return sec?Math.max(1,sec)+'초':'';
 }
 function srStoryDeck(){
  const deck=[];
  const mine=srTodayAll().map(s=>{
   const t=(s.takes&&s.takes[0])||{};
-  return{sid:s.id,photo:photoUrl(s),secs:t.secs||s.mode||15,mode:s.mode||15,typed:!!(s.srHow==='text'||t.typed),
+  return{sid:s.id,photo:photoUrl(s),secs:t.secs||s.mode||15,mode:s.mode||15,typed:!!(s.srHow==='text'||t.typed),blob:s.srVoice==='mine'&&t.blob&&t.blob.size?t.blob:null,
    text:t.text||'',fix:(t.ai&&t.ai.corrected)||'',ex:((t.ai&&t.ai.phrases)||[]).map(p=>({en:p.en,ko:p.ko})),ts:srStamp(s)};
  });
  if(mine.length)deck.push({id:'me',me:true,name:st.profile.name||'나',streak:streakInfo().cur,gender:st.voice,badge:null,items:mine});
@@ -12530,7 +12530,8 @@ function renderSrView(){
   ev.stopPropagation();
   if(srv.playing){srv.playing=false;socStop();play.classList.remove('on');play.innerHTML=IC.play;play.setAttribute('aria-label','시리얼로그 듣기');return}
   socStop();srv.playing=true;play.classList.add('on');play.innerHTML=IC.pause;play.setAttribute('aria-label','일시정지');
-  socSay(it.fix||it.text,g.gender,()=>{if(!srv.playing)return;srv.playing=false;play.classList.remove('on');play.innerHTML=IC.play;play.setAttribute('aria-label','시리얼로그 듣기')});
+  const vend=()=>{if(!srv.playing)return;srv.playing=false;play.classList.remove('on');play.innerHTML=IC.play;play.setAttribute('aria-label','시리얼로그 듣기')},app=()=>socSay(it.fix||it.text,g.gender,vend);
+  if(it.blob){const tk0=sayTok;srOwn(it.blob,1,()=>{if(tk0===sayTok)vend()},()=>{if(tk0===sayTok)app()})}else app();
  };
  ph.append(im,bars,lf,tl,prev,next,play);card.append(ph);
  // 3) 사진 아래 카드 — 영어 문장은 여기 한 곳에만 (사진 위에 또 겹쳐 쓰지 않는다)
@@ -12620,6 +12621,15 @@ function markPhrase(sent,ex){
 let srActiveStop=null;
 function srStopAll(){if(srActiveStop){const f=srActiveStop;srActiveStop=null;try{f()}catch(e){}}}
 // 실제 audio.playbackRate 배속 · 없으면 기기 TTS rate
+// 올린 사람이 내 목소리를 골랐으면 그 녹음을 튼다. 못 틀면 앱 목소리로
+function srOwn(src,rate,ondone,fallback){
+ const u=typeof src==='string'?src:URL.createObjectURL(src),free=()=>{if(u!==src)URL.revokeObjectURL(u)};let over=false;
+ const fb=()=>{if(over)return;over=true;free();fallback()};
+ try{socAudio.pause()}catch(e){}
+ socAudio.onended=()=>{if(over)return;over=true;free();ondone&&ondone()};socAudio.onerror=fb;socAudio.src=u;
+ try{socAudio.playbackRate=rate||1}catch(e){}
+ socAudio.play().catch(e=>{if(e.name!=='AbortError')fb()});
+ return true}
 function srSpeak(text,g,rate,ondone){
  if(!text||!text.trim()){ondone&&ondone();return false}
  const h=vhash(text);
@@ -12842,9 +12852,9 @@ function closeSrPlayer(){
 function srpCtl(c,big,pfill,ptime,subEl){
  const el=mk('div','srpctl');
  const hasFix=!!(c.fix&&c.fix!==c.text);
- const S={rate:1,loop:false,mode:hasFix?'c':'o',playing:false,tok:0};
+ const S={rate:1,loop:false,mode:hasFix&&!c.audio?'c':'o',playing:false,tok:0};
  const txt=()=>S.mode==='c'?(c.fix||c.text||''):(c.text||'');
- const total=()=>Math.round(socSecs(txt())||c.secs||30);
+ const total=()=>{const a=c.audio&&S.mode==='o',w=(txt().match(/[A-Za-z']+/g)||[]).length;return Math.max(1,Math.round((!a&&socSecs(txt()))||(!a&&c.live&&w*.42+1)||c.secs||30))};
  const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  let raf=0,t0=0,subWords=[],activeW=-1;
  const showT=s=>{ptime.textContent=fmtT(s)+' / '+fmtT(total())};
@@ -12879,7 +12889,7 @@ function srpCtl(c,big,pfill,ptime,subEl){
   bLoop.classList.toggle('on',S.loop);bLoop.setAttribute('aria-pressed',String(S.loop));
   bMode.classList.toggle('on',S.mode==='c');bMode.setAttribute('aria-pressed',String(S.mode==='c'));
   bMode.querySelector('span').textContent=hasFix?(S.mode==='c'?'교정본':'원음'):'원음';
-  big.innerHTML=S.playing?IC.pause:IC.play;big.classList.toggle('on',S.playing);big.setAttribute('aria-label',S.playing?'일시정지':'시리얼로그 30초 재생');
+  big.innerHTML=S.playing?IC.pause:IC.play;big.classList.toggle('on',S.playing);big.setAttribute('aria-label',S.playing?'일시정지':'시리얼로그 듣기');
  };
  const stop=()=>{S.tok++;sayTok++;S.playing=false;try{socAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}cancelAnimationFrame(raf);srActiveStop=null;sync()};
  const play=()=>{
@@ -12894,7 +12904,8 @@ function srpCtl(c,big,pfill,ptime,subEl){
     if(S.loop){setTimeout(()=>{if(t===S.tok){t0=performance.now();prep();tick();run()}},380)}
     else{S.playing=false;srActiveStop=null;cancelAnimationFrame(raf);pfill.style.width='100%';showT(total());paintProgress(1);sync()}
    };
-   if(!srSpeak(txt(),c.g||'f',S.rate,done)){S.playing=false;srActiveStop=null;sync()}
+   const say=()=>srSpeak(txt(),c.g||'f',S.rate,done);
+   if(!(c.audio&&S.mode==='o'?srOwn(c.audio,S.rate,done,()=>{if(t===S.tok&&!say())stop()}):say())){S.playing=false;srActiveStop=null;sync()}
   };
   run();
  };
@@ -12954,7 +12965,7 @@ function openSrPlayer(id){
  if(c.at)hwho.append(mk('span','srpat',c.at));
  hero.append(hwho);
  hero.append(mk('span','srpdur',c.secs+'초'));
- const big=mk('button','srpbig');big.type='button';big.innerHTML=IC.play;big.setAttribute('aria-label','시리얼로그 30초 재생');hero.append(big);
+ const big=mk('button','srpbig');big.type='button';big.innerHTML=IC.play;big.setAttribute('aria-label','시리얼로그 듣기');hero.append(big);
  const prog=mk('div','srpprog');const pfill=mk('i');prog.append(pfill);hero.append(prog);
  const ptime=mk('span','srptime');hero.append(ptime);
  // v227: 사진 위 라이브 자막 오버레이 제거(사진을 깨끗하게) — 문장은 사진 아래 '오늘의 한 문장'에 그대로
@@ -13071,20 +13082,22 @@ $('#srTxt').addEventListener('input',syncSrTxt);
 // ---- v198: 글로 쓰기·말로 하기 공통 피드백 미리보기 (#srFb) — v195 인라인 라임 하이라이트 + v196 잔잔한 한국어 번역 ----
 function syncSrFb(){syncSrMore();document.querySelectorAll('.srfbseg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fb||'')===srFbMode)))}
 document.querySelectorAll('.srfbseg button').forEach(b=>b.onclick=()=>{srFbMode=b.dataset.fb==='plain'?'plain':'fb';syncSrFb();toast(srFbMode==='fb'?'피드백을 고른 채로 올려 · 올리기 전에 교정본을 미리 보여 줘':'피드백 없이 그대로 올려')});
-function srFbCalc(text){
- const raw=String(text||'').replace(/\s+/g,' ').trim();
- const c=correctText(raw,[]);
+function srFbCalc(text,segs){
+ const raw=String(text||'').replace(/\s+/g,' ').trim(),sg=segs&&segs.join(' ').replace(/\s+/g,' ').trim()===raw?segs:[];
+ const c=correctText(raw,sg);
  const km=koMixParts(raw);
  const plain=String(c.plain||raw).replace(/\s+/g,' ').trim();
  const hl=[];(c.sents||[]).forEach(sent=>sent.forEach(y=>{if(y.mark&&String(y.t).trim())hl.push(y.t)}));
  km.forEach(p=>{if(p.en)hl.push(p.en)});
  const items=[];
- (c.items||[]).forEach(it=>{
+ const prs=fixPairs(c.items).filter(p=>p.fix);
+ if(prs.length)prs.forEach(p=>items.push({me:p.me,fix:p.fix,hp:[p.fix],ko:p.ko}));
+ else (c.items||[]).forEach(it=>{
   const full=(it.coach||[]).map(y=>y.t).join('').replace(/\s+/g,' ').trim();
   const hp=(it.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean);
   items.push({me:it.me,fix:full||hp.join(' '),hp,ko:(it.why||[]).join(' · ')});
  });
- km.forEach(p=>{if(p.en&&!items.some(x=>x.fix===p.en))items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 자연스러운 영어로 바꿨어',mix:true})});
+ km.forEach(p=>{if(p.en&&!items.some(x=>x.fix===p.en||x.me===p.ko))items.push({me:p.ko,fix:p.en,ko:'막힌 한국어를 자연스러운 영어로 바꿨어',mix:true})});
  const translations=koTranslations(plain,null);
  const norm=x=>x.toLowerCase().replace(/\s+/g,' ').trim();
  return{raw,plain,hl,items,translations,changed:norm(plain)!==norm(raw)||items.length>0};
@@ -13157,7 +13170,7 @@ function srBeginText(){
 }
 function srOpenFbTalk(r){
  const s=r.s,tk=s.takes[s.takes.length-1]||{};
- const fb=srFbCalc(tk.text||'');
+ const fb=srFbCalc(tk.text||'',tk.segments);
  openSrFb({mode:'talk',fb,s,take:tk,before:r.before,onPost:(txt)=>{
   if(txt&&txt!==tk.text){tk.text=txt;s.words=enWords(txt);persist(s)}
   openSrSaved(s,r.before);renderHome();
@@ -13244,7 +13257,7 @@ function openSrSaved(s,before){
  im.src=photoUrl(s); im.alt='오늘의 순간'; im.decoding='async'; matt.append(im);
  const dstr=new Date(s.ts||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
  const dur=+s.mode||+tk.secs||15;
- matt.append(mk('div','cap',isText?'SEEREAL · 글 · '+dstr:'SEEREAL · '+(dur>15?'30초':'15초')+' · '+dstr));
+ matt.append(mk('div','cap',isText?'SEEREAL · 글 · '+dstr:'SEEREAL · '+srDurLabel({secs:tk.secs,mode:s.mode})+' · '+dstr));
  mt.append(matt); c.append(mt);
  const shown=((tk.ai&&tk.ai.corrected)||tk.text||'').trim();
  if(shown)c.append(mk('p','srdone-tx',shown));
@@ -22223,11 +22236,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r81">
-<script src="redesign.js?v=v282-r81"></script>
-<script src="live.js?v=v282-r81"></script>
-<script src="club.js?v=v282-r81"></script>
-<script src="unlock.js?v=v282-r81"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r81">
+<link rel="stylesheet" href="toki-live.css?v=v282-r82">
+<script src="redesign.js?v=v282-r82"></script>
+<script src="live.js?v=v282-r82"></script>
+<script src="club.js?v=v282-r82"></script>
+<script src="unlock.js?v=v282-r82"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r82">
 </body>
 </html>
