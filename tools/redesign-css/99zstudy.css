@@ -949,3 +949,5 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session.thinking #kwBox.hinted .kc{padding:7px 8px;font-size:13px;letter-spacing:-.02em}
 /* 스스로 적기 시작하면 힌트는 다음으로 아껴 둔다 */
 #session.thinking #kwBox:has(#kwChips>*) #hintBtn{display:none}
+/* r72: 잠금 표시가 `시리얼로그`의 마지막 글자를 덮지 않게 탭 모서리 밖으로 (R-072) */
+.lk-sr #vFeed .feedtabs [data-fd=sr]::before,.lk-guild #vFeed .feedtabs [data-fd=guild]::before{top:-14px;right:-6px;width:22px;height:22px;background-size:13px}

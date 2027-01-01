@@ -290,12 +290,12 @@ one("if(dlg)dlg.addEventListener('close',()=>{lvDlgCtx=null", "if(dlg)dlg.addEve
 # 11·14: 끝난 화면 — 말하기 당근만(최대 2), 전원 퀘스트는 따로, 이번 주는 당근으로
 one(" const todayTotal=todayCarrot+questCarrot;", " const todayTotal=todayCarrot;")
 one("mk('span','lb','오늘 당근')", "mk('span','lb','말하기 당근')")
-one("qline.append(document.createTextNode(`말하기 🥕 ${todayCarrot} + `),mk('b',null,`전원 퀘스트 🥕 ${questCarrot}`))", "qline.append(document.createTextNode('스터디가 다 말했어! '),mk('b',null,`전원 퀘스트 🥕 ${questCarrot} 더`))")
+one("qline.append(document.createTextNode(`말하기 🥕 ${todayCarrot} + `),mk('b',null,`전원 퀘스트 🥕 ${questCarrot}`))", "qline.append(document.createTextNode(challengeOn()?'스터디가 다 말했어! ':'오늘 할 일 다 했어! '),mk('b',null,`${challengeOn()?'전원 퀘스트':'보너스'} 🥕 ${questCarrot} 더`))") # 혼자 하는 주에는 스터디라고 말하지 않는다(R-071)
 one("const c=mk('span','ck');if(on||today)c.innerHTML=CHEER_CHECK_SVG;\n  dy.append(", "const c=mk('span','ck');if(on)c.append(carrotImg());\n  dy.append(")
 one(" week.append(wh,track,days);", " week.append(wh,days);")
-one(" if(gain>0){const g=mk('span','drchip gain');g.innerHTML=TGI('carrot');g.append(document.createTextNode('+'+gain));box.append(g)}", " const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0;\n [[talk,'말하기'],[qb,'전원 퀘스트'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});")
+one(" if(gain>0){const g=mk('span','drchip gain');g.innerHTML=TGI('carrot');g.append(document.createTextNode('+'+gain));box.append(g)}", " const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0;\n [[talk,'말하기'],[qb,challengeOn()?'전원 퀘스트':'보너스'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});")
 s = s.replace("toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 +2')", "questToast()")
-one("const QUEST_BONUS=2;", "const questToast=()=>{if(window.__questShown!==todayKey())toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 2')}; // 끝난 화면에서 이미 보여 줬으면 알림은 뺀다\nconst QUEST_BONUS=2;")
+one("const QUEST_BONUS=2;", "const questToast=()=>{if(window.__questShown!==todayKey())toast(challengeOn()?'전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 2':'오늘 할 일 다 했어! 보너스 🥕 2')}; // 끝난 화면에서 이미 보여 줬으면 알림은 뺀다\nconst QUEST_BONUS=2;")
 one("qline.id='cheerQuest';", "window.__questShown=tk;qline.id='cheerQuest';")
 # 15: 같은 말이 화면에 있어서 알림은 뺀다
 one("ds.confirmedAt=Date.now();persist(ds);toast('교정본 저장 완료!')}", "ds.confirmedAt=Date.now();persist(ds)}")
@@ -318,7 +318,7 @@ const clauseLike=x=>/\\b(?:i|you|we|they|he|she|it|this|that|there|these|those|m
 function joinBits(p){
  const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!')|than|then|with|for|to|of|in|on|at|from|about|like)\\b/i,LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},/i;
  p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
-  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
+  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
   if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)&&!LEADS.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
  return out}
@@ -578,7 +578,7 @@ one("$('#doneClose').onclick=closeDone;", "$('#doneClose').onclick=()=>{closeDon
 # 고친 곳: 문장 전체가 아니라 고친 자리만 짝으로 보여 준다 (R-024). 군말을 뺀 것은 카드로 만들지 않는다
 one("  const taken=[];ed.forEach(z=>", "  const pairs=[];const taken=[];ed.forEach(z=>")
 one("   why.push(z.k==='fill'?", "   if(z.to&&z.k!=='fill')pairs.push({me:s0.slice(z.i,z.i+z.len).trim(),fix:z.to,why:z.k==='rep'?'같은 단어를 두 번 말했어':z.why});\n   why.push(z.k==='fill'?")
-one("if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});", "if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u||gwhy.length?null:pairs})});")
+one("if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2)})});", "if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u&&u.kind==='nosub'||gwhy.length?null:kh.map(h=>({me:h[0],fix:h[1],why:KO_WHY})).concat(pairs)})});")
 one("function corrFixItemsOf(", "/* 고친 자리 짝: 같은 것은 한 번만, 앞에서 셋까지 */\nfunction fixPairs(items){const seen=new Set(),out=[];(items||[]).forEach(x=>{\n if(x.pairs){x.pairs.forEach(p=>out.push({me:p.me,fix:p.fix,ko:p.why||''}));return}\n const full=(x.coach||[]).map(y=>y.t).join('').replace(/\\s+/g,' ').trim();out.push({me:x.me||'',fix:full,ko:(x.why||[]).join(' · ')})});\n return out.filter(p=>{const k=(p.me+'>'+p.fix).toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,3)}\nfunction corrFixItemsOf(")
 for ind, me in (('  ', 'x.me'), ('   ', "x.me||''")):
     q = f"{ind} const full=(x.coach||[]).map(y=>y.t).join('').replace(/\\s+/g,' ').trim();\n{ind} const mkp=(x.coach||[]).filter(y=>y.mark).map(y=>String(y.t).trim()).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();\n{ind} return {{me:{me},fix:mkp||full,ko:(x.why||[]).join(' · ')}};\n{ind}}});\n"
@@ -651,7 +651,33 @@ one("st.today={date:todayKey(),qid:draw(),rerolled:false,origQid:null,restored:f
 one("const verbs=nlp?nlp(s).verbs().length:(s.match(VERBISH)||[]).length;", "const verbs=Math.max(nlp?nlp(s).verbs().length:0,(s.match(VERBISH)||[]).length,wordsOf(s).filter(x=>FRAG_VERBS.has(x.toLowerCase())).length);")
 one(" if(w.length<=3)return true;\n", " const SUBJ=/^(?:i|we|they|he|she|it|you|this|that|there|these|those|let's|i'(?:m|d|ll|ve)|(?:it|that|he|she|there|what|who)'s|(?:we|they|you)'(?:re|ve|ll|d))$/i,GLUE=/^(?:a|an|the|to|of|in|on|at|for|with|from|by|about|than|as|if|when|because|what|how|don't|can't|didn't|doesn't|not)$/i;\n if((w.length>2||w.length===2&&(hasVerb(w.slice(1))||/'/.test(w[0])))&&SUBJ.test(w[0])&&w.slice(1).some(x=>x.length>1)&&!/[,;]/.test(t.split(/\\s+/)[0])||w.length>3&&(w.some((x,i)=>i&&i<w.length-1&&SUBJ.test(x))||new Set(w.filter(x=>GLUE.test(x)).map(x=>x.toLowerCase())).size>1)||w.length>4&&w.some(x=>GLUE.test(x)||/^(?:my|your|our|me|us|every)$/i.test(x))&&!/,.*,/.test(t)||w.length>1&&/^my$/i.test(w[0])&&hasVerb(w.slice(1)))return false; // 주어나 이어 주는 말이 있으면 낱말 나열이 아니다\n if(w.length<=3)return true;\n")
 one("const single=w.filter(x=>x.length===1);", "const single=w.filter(x=>x.length===1&&!/^[ai]$/i.test(x));")
-one("segsOut.push({t:tail.replace(/^\\s*/,m=>m||' '),mark:true})", "segsOut.push({t:/^[\\s,]/.test(tail)?tail:' '+tail,mark:true})")
+# 끝까지 한 말은 끝난 문장이다(R-068·R-069): so·that·her·with로 끝나도 뒷말을 붙이지 않는다. 정말 끊긴 문장은 지어내지 않고 …로 남긴다
+one("const SUB_START=/", """const endsDone=x=>{const s=String(x).replace(/[.!?,\\s]+$/,''),l=(/([A-Za-z']+)$/.exec(s)||['',''])[1].toLowerCase(),T=r=>r.test(s);
+ if(/^(?:her|his)$/.test(l))return true;
+ if(l==='so')return T(/\\b(?:think|thought|hope|guess|say|said|says|suppose|believe|told (?:me|him|her|us|them)|even|or|do|did|does|doing) so$/i);
+ if(l==='that')return !T(/\\b(?:i|we|they|he|she|you|also|really) (?:think|thought|believe|believed|hope|feel|felt|realized|guess|heard|found) that$|\\b(?:means?|meant|fact|so|such) that$|\\b(?:problem|thing|reason|point) is that$/i);
+ if(l==='when')return T(/\\b(?:know|remember|sure|say|ask|tell (?:me|him|her|you|us|them)) when$/i);
+ if(l==='which')return T(/\\b(?:know|remember|sure) which$/i);
+ if(!UNF_END.prep.test(l))return false;
+ if(l==='to'&&T(/\\b(?:want|wants|wanted|have|has|had|need|needs|needed|like|love|used|going|try|tried|able|supposed|plan|planned|hope|got|forgot|decided|prefer) to$/i))return true;
+ if(/^(?:on|in)$/.test(l)&&T(/\\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit)(?: (?:it|them|this|that|my \\w+|the \\w+))?) (?:on|in)$/i))return true;
+ return T(/\\b(?:what|who|whom|where|which)\\b|\\b(?:worth|care of)\\b|\\b(?:easy|hard|nice|fun|great|good|difficult|interesting|comfortable) to (?:[a-z]+ ){1,2}[a-z]+$/i)||/\\b(?:nothing|something|anything|everything|all|someone|anyone|everyone|(?:a|an|the|my|only|best|favorite|good|these|those|many|some|of) [a-z]+)(?: that)? (?:to|i|you|we|they|he|she|i'm|i've|we're) (?:[a-z']+ ){1,5}[a-z]+$/i.test(s)};
+const SUB_START=/""")
+one("  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)){", "  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)&&!endsDone(s)){")
+i, j = s.find("  if(u){const base=segsOut.map(z=>z.t).join('')"), s.find("  if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});")
+if i > 0:
+    s = s[:i] + """  if(u&&u.kind==='nosub'&&!/^(?:is|are|was|were|has|had|did|does|do)\\s+(?:there|it|he|she|they|you|we|i|the|that|this|my|your|his|her|our|their)\\b/i.test(s0)){segsOut[0].t=segsOut[0].t.replace(/^[A-Z](?![A-Z'])/,c=>c.toLowerCase());segsOut.unshift({t:'I ',mark:true});why.unshift(u.why)}
+  else if(u&&u.kind==='unf'&&!SUB_START.test(s0)){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\\s]+$/,'')+'…'}
+""" + s[j:]
+s = s.replace("  if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});", "  if(!/[.!?…]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});")
+one(" if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true;", " if(/^(?:because|so|and|but|if|when)$/i.test(w[0]||'')&&w.length>2&&/^(?:i|we|they|he|she|it|you|i'm|it's|he's|she's|we're|they're|the|my)$/i.test(w[1]))return false;\n if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true;")
+# 한국어 음식 이름(R-070). 조사가 붙어도 알아본다
+one("const KO_EN={", "const KO_EN={떡볶이:'tteokbokki',김밥:'gimbap',김치:'kimchi',김치찌개:'kimchi stew',된장찌개:'soybean paste stew',순두부찌개:'soft tofu stew',부대찌개:'army stew',찌개:'stew',삼겹살:'pork belly',불고기:'bulgogi',갈비:'galbi',비빔밥:'bibimbap',냉면:'cold noodles',국밥:'rice soup',칼국수:'knife-cut noodles',짜장면:'black bean noodles',짬뽕:'spicy seafood noodles',탕수육:'sweet and sour pork',만두:'dumplings',순대:'Korean blood sausage',족발:'pork trotters',보쌈:'boiled pork wraps',곱창:'grilled intestines',회:'raw fish',초밥:'sushi',돈까스:'pork cutlet',떡:'rice cakes',호떡:'sweet pancakes',붕어빵:'fish-shaped pastry',반찬:'side dishes',소주:'soju',막걸리:'makgeolli',")
+one("function koToEn(t){let n=0;", "function koToEn(t){let n=0;const hits=[];")
+one("return e});return{out,n}}", "return e});return{out,n,hits}}")
+one("const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];", "const gwhy=rude.n?[RUDE_WHY]:[];") # 한국어를 바꿨다는 까닭은 바꾼 문장에만
+one("why=gwhy.slice();let m;", "why=gwhy.slice(),kh=ko.hits.filter(h=>(' '+raw0.toLowerCase()+' ').includes(' '+h[1].toLowerCase()+' '));let m;if(kh.length)why.push(KO_WHY);")
+one("const e=KO_EN[w];if(!e)return w;", "const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:'',b=w.replace(/(?:을|를|이랑|랑|하고)$/,''),e=own(KO_EN,w)||own(KO_EN,b);if(!e)return w;hits.push([own(KO_EN,w)?w:b,e]);")
 # 지운 기록은 서버에서도 지운다 (live.js의 gone·cut, R-053)
 GONE = "if(window.TGLIVE)window.TGLIVE.gone(s);"
 one("  if(!ok)return;\n  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind", "  if(!ok)return;\n  " + GONE + "sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind")

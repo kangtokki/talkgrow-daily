@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r71">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r72">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r71"></script>
-<script src="question-keys.js?v=v282-r71"></script>
-<script src="items.js?v=v282-r71"></script>
-<script src="costumes.js?v=v282-r71"></script>
-<script src="cards.js?v=v282-r71"></script>
-<script src="coach-rules.js?v=v282-r71"></script>
-<script src="phrases.js?v=v282-r71"></script>
-<script src="dict.js?v=v282-r71"></script>
-<script src="banners.js?v=v282-r71"></script>
-<script src="social.js?v=v282-r71"></script>
-<script src="sfx.js?v=v282-r71"></script>
-<script src="config.js?v=v282-r71"></script>
-<script src="auth.js?v=v282-r71" defer></script>
-<script src="ai.js?v=v282-r71" defer></script>
-<script src="tts.js?v=v282-r71" defer></script>
-<script src="api.js?v=v282-r71" defer></script>
-<script src="sync.js?v=v282-r71" defer></script>
+<script src="questions.js?v=v282-r72"></script>
+<script src="question-keys.js?v=v282-r72"></script>
+<script src="items.js?v=v282-r72"></script>
+<script src="costumes.js?v=v282-r72"></script>
+<script src="cards.js?v=v282-r72"></script>
+<script src="coach-rules.js?v=v282-r72"></script>
+<script src="phrases.js?v=v282-r72"></script>
+<script src="dict.js?v=v282-r72"></script>
+<script src="banners.js?v=v282-r72"></script>
+<script src="social.js?v=v282-r72"></script>
+<script src="sfx.js?v=v282-r72"></script>
+<script src="config.js?v=v282-r72"></script>
+<script src="auth.js?v=v282-r72" defer></script>
+<script src="ai.js?v=v282-r72" defer></script>
+<script src="tts.js?v=v282-r72" defer></script>
+<script src="api.js?v=v282-r72" defer></script>
+<script src="sync.js?v=v282-r72" defer></script>
 <script>
 {
 // ================= data =================
@@ -4583,7 +4583,7 @@ function questState(){
  const meWin=win&&!!me&&me.done&&!me.rest;
  return {all,active,done,n:done.length,total:active.length,win,meWin,me}
 }
-const questToast=()=>{if(window.__questShown!==todayKey())toast('전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 2')}; // 끝난 화면에서 이미 보여 줬으면 알림은 뺀다
+const questToast=()=>{if(window.__questShown!==todayKey())toast(challengeOn()?'전원 퀘스트 달성! 오늘 인증한 사람 모두 🥕 2':'오늘 할 일 다 했어! 보너스 🥕 2')}; // 끝난 화면에서 이미 보여 줬으면 알림은 뺀다
 const QUEST_BONUS=2; // 전원 퀘스트 달성 보너스 당근 (쉬는 사람은 못 받는다)
 function grantQuest(){
  const k=todayKey();st.social.quest=st.social.quest||{};
@@ -7513,7 +7513,7 @@ function paintDoneReward(){
  box.hidden=false;
  const sc=mk('span','drchip','');sc.innerHTML=flameSvg(k.cur);sc.append(document.createTextNode(k.cur+'일 연속'));box.append(sc);
  const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0;
- [[talk,'말하기'],[qb,'전원 퀘스트'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});
+ [[talk,'말하기'],[qb,challengeOn()?'전원 퀘스트':'보너스'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});
 }
 function confirmCorrection(){
  if(!ds)return;
@@ -8428,7 +8428,7 @@ const clauseLike=x=>/\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my
 function joinBits(p){
  const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!')|than|then|with|for|to|of|in|on|at|from|about|like)\b/i,LEADS=/^(?:because|after|before|as soon as)\b[^,]{3,},/i;
  p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
-  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
+  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
   if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)&&!LEADS.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
  return out}
@@ -8457,6 +8457,16 @@ function sentencesOf(text,segs){
 const UNF_END={conj:/^(and|but|or|so|because|if|when|while|that|which)$/,prep:/^(to|of|with|for|about|in|on|at|from)$/,det:/^(the|a|an|my|your|his|her|their|our)$/,fill:/^(um+|uh+|uhm)$/};
 const UNF_TAIL={because:' I was tired',so:' I stayed home',and:' it was really fun',but:' it was worth it',or:' I just stay home',if:' I have time',when:' I was a kid',while:' I was walking home',that:' I really liked',which:' was amazing',
  to:' the park',of:' my friends',with:' my family',for:' a long time',about:' my job',in:' the morning',on:' the weekend',at:' home',from:' work',the:' movie',a:' good friend',an:' old friend',my:' best friend',your:' idea',his:' family',her:' family',their:' house',our:' team'};
+const endsDone=x=>{const s=String(x).replace(/[.!?,\s]+$/,''),l=(/([A-Za-z']+)$/.exec(s)||['',''])[1].toLowerCase(),T=r=>r.test(s);
+ if(/^(?:her|his)$/.test(l))return true;
+ if(l==='so')return T(/\b(?:think|thought|hope|guess|say|said|says|suppose|believe|told (?:me|him|her|us|them)|even|or|do|did|does|doing) so$/i);
+ if(l==='that')return !T(/\b(?:i|we|they|he|she|you|also|really) (?:think|thought|believe|believed|hope|feel|felt|realized|guess|heard|found) that$|\b(?:means?|meant|fact|so|such) that$|\b(?:problem|thing|reason|point) is that$/i);
+ if(l==='when')return T(/\b(?:know|remember|sure|say|ask|tell (?:me|him|her|you|us|them)) when$/i);
+ if(l==='which')return T(/\b(?:know|remember|sure) which$/i);
+ if(!UNF_END.prep.test(l))return false;
+ if(l==='to'&&T(/\b(?:want|wants|wanted|have|has|had|need|needs|needed|like|love|used|going|try|tried|able|supposed|plan|planned|hope|got|forgot|decided|prefer) to$/i))return true;
+ if(/^(?:on|in)$/.test(l)&&T(/\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit)(?: (?:it|them|this|that|my \w+|the \w+))?) (?:on|in)$/i))return true;
+ return T(/\b(?:what|who|whom|where|which)\b|\b(?:worth|care of)\b|\b(?:easy|hard|nice|fun|great|good|difficult|interesting|comfortable) to (?:[a-z]+ ){1,2}[a-z]+$/i)||/\b(?:nothing|something|anything|everything|all|someone|anyone|everyone|(?:a|an|the|my|only|best|favorite|good|these|those|many|some|of) [a-z]+)(?: that)? (?:to|i|you|we|they|he|she|i'm|i've|we're) (?:[a-z']+ ){1,5}[a-z]+$/i.test(s)};
 const SUB_START=/^(because|when|if|although|though|since|while)\b/i;
 const SUB_MAIN={because:', I stayed home',when:', I lived in a small town',if:', I will try it',although:', I still enjoyed it',though:', I still enjoyed it',since:', I have loved it',while:', I listened to music'};
 const SHORT_OK=/^(yes|yeah|yep|no|nope|okay|ok|sure|thanks|thank you|right|exactly|of course|me too|i see|good|great)[.!]?$/i;
@@ -8468,7 +8478,7 @@ function checkSentences(list){
  list.forEach(x=>{const s=x.s.replace(/[.!?,\s]+$/,''),words=s.match(/[A-Za-z']+/g)||[],w=words.length,last=(words[w-1]||'').toLowerCase(),first=(words[0]||'').toLowerCase();
   if(!w||SHORT_OK.test(s.trim())||/[가-힣]$/.test(s))return; // 한국어로 끝난 말은 끝난 말이다(went to 병원 + the park 막기)
   const add=(kind,why,ex)=>out.push({...x,kind,why,ex});
-  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)){
+  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)&&!endsDone(s)){
    if(k==='fill'){const base=s.replace(/(\s+(um+|uh+|uhm))+$/i,'');add('unf',`${last}로 끝나서 문장이 끝나지 않았어`,`${cap1(base)}${UNF_TAIL[(base.match(/(\w+)$/)||[])[1]?.toLowerCase()]||''}.`);return}
    add('unf',k==='conj'?`${last} 뒤에 ${last==='because'?'이유가':'이어질 말이'} 빠졌어`:k==='prep'?`${last} 뒤에 올 말이 빠졌어`:`${last} 뒤에 명사가 빠졌어`,`${cap1(s)}${UNF_TAIL[last]||' ___'}.`);return}
   if(w>=2&&/^(i|we|they|he|she)$/.test(last)){add('unf',`${last==='i'?'I':last} 뒤에 할 말이 빠졌어`,`${cap1(s)} ${last==='i'?'loved it':'had a great time'}.`);return}
@@ -8603,8 +8613,8 @@ const RUDE_MAP=[
  [/\bpiss(?:ed)\b/gi,'annoyed'],
 ];
 function softRude(t){let n=0,out=t;RUDE_MAP.forEach(([re,to])=>{out=out.replace(re,m=>{n++;return(/^[A-Z]/.test(m)?cap1:same=>same)(to)})});return{out,n}}
-const KO_EN={커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
-function koToEn(t){let n=0;const out=t.replace(/[가-힣]+/g,w=>{const e=KO_EN[w];if(!e)return w;n++;return e});return{out,n}}
+const KO_EN={떡볶이:'tteokbokki',김밥:'gimbap',김치:'kimchi',김치찌개:'kimchi stew',된장찌개:'soybean paste stew',순두부찌개:'soft tofu stew',부대찌개:'army stew',찌개:'stew',삼겹살:'pork belly',불고기:'bulgogi',갈비:'galbi',비빔밥:'bibimbap',냉면:'cold noodles',국밥:'rice soup',칼국수:'knife-cut noodles',짜장면:'black bean noodles',짬뽕:'spicy seafood noodles',탕수육:'sweet and sour pork',만두:'dumplings',순대:'Korean blood sausage',족발:'pork trotters',보쌈:'boiled pork wraps',곱창:'grilled intestines',회:'raw fish',초밥:'sushi',돈까스:'pork cutlet',떡:'rice cakes',호떡:'sweet pancakes',붕어빵:'fish-shaped pastry',반찬:'side dishes',소주:'soju',막걸리:'makgeolli',커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
+function koToEn(t){let n=0;const hits=[];const out=t.replace(/[가-힣]+/g,w=>{const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:'',b=w.replace(/(?:을|를|이랑|랑|하고)$/,''),e=own(KO_EN,w)||own(KO_EN,b);if(!e)return w;hits.push([own(KO_EN,w)?w:b,e]);n++;return e});return{out,n,hits}}
 // ===== v193: 한·영 혼용 받아쓰기 — 막힌 한국어를 자연스러운 영어로 바꾸고 당근밭에 심기 =====
 const KO_MIX_WHY="영어로 막혀 한국어로 적은 부분을 자연스러운 영어로 바꿨어";
 // [막힌 한국어, 자연스러운 영어, 예문, 짧은 풀이]
@@ -9259,6 +9269,7 @@ const wordsOf=t=>(t.match(/[A-Za-z']+/g)||[]);
 const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase()));
 function isFragmented(t){
  const w=wordsOf(t);
+ if(/^(?:because|so|and|but|if|when)$/i.test(w[0]||'')&&w.length>2&&/^(?:i|we|they|he|she|it|you|i'm|it's|he's|she's|we're|they're|the|my)$/i.test(w[1]))return false;
  if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true; // 한국어 위주로 짧게 말한 경우
  if(!w.length)return false;
  const toks=t.split(/[\s,;/]+/).map(x=>x.trim()).filter(Boolean);
@@ -9289,7 +9300,7 @@ function correctText(text,segs){
  const rude=softRude(same?cut.join('\u2028'):raw),km=koMixApply(rude.out),ko=koToEn(km.out);let t=ko.out;
  if(same){segs=t.split('\u2028').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);t=segs.join(' ')}
  // 전체 문장에서 먼저 다듬은 경우(비속어·한국어), 어느 문장이든 그 이유를 함께 보여 준다
- const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];
+ const gwhy=rude.n?[RUDE_WHY]:[];
  // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다 (한국어 구간이 영어 문장으로 바뀐 경우는 그대로 둔다)
  const hasEv=x=>hasVerb(wordsOf(x))||/\b(?:i'm|it's|that's|he's|she's|we're|they're|you're|there's)\b/i.test(x);
  if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\w+ )?(?:because|after) \w+ /i.test(p.en))))){
@@ -9300,7 +9311,7 @@ function correctText(text,segs){
   return{sents:[coach],items:[{me:raw,coach,why:[...new Set(why)].slice(0,2)}],plain:sug,frag:true}
  }
  const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
- sl.forEach(x=>{const raw0=x.s,s0=raw0,ed=[],why=gwhy.slice();let m;
+ sl.forEach(x=>{const raw0=x.s,s0=raw0,ed=[],why=gwhy.slice(),kh=ko.hits.filter(h=>(' '+raw0.toLowerCase()+' ').includes(' '+h[1].toLowerCase()+' '));let m;if(kh.length)why.push(KO_WHY);
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
@@ -9314,11 +9325,10 @@ function correctText(text,segs){
   segsOut[0].t=segsOut[0].t.replace(/^\s+/,'').replace(/^[a-z]/,c=>c.toUpperCase());
   const L=segsOut[segsOut.length-1];L.t=L.t.replace(/[\s,]+$/,'');
   const u=U.get(x.i);
-  if(u){const base=segsOut.map(z=>z.t).join(''),ex=u.ex.replace(/[.!?]$/,'');why.unshift(u.why+' · 예시로 이어 봤어');
-   if(u.kind==='unf'&&ex.toLowerCase().startsWith(cap1(s0.replace(/[.!?,\s]+$/,'')).toLowerCase())){const tail=ex.slice(s0.replace(/[.!?,\s]+$/,'').length);if(tail.trim()){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'');segsOut.push({t:/^[\s,]/.test(tail)?tail:' '+tail,mark:true})}}
-   else segsOut=[{t:ex,mark:true}];void base}
-  if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
-  sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u||gwhy.length?null:pairs})});
+  if(u&&u.kind==='nosub'&&!/^(?:is|are|was|were|has|had|did|does|do)\s+(?:there|it|he|she|they|you|we|i|the|that|this|my|your|his|her|our|their)\b/i.test(s0)){segsOut[0].t=segsOut[0].t.replace(/^[A-Z](?![A-Z'])/,c=>c.toLowerCase());segsOut.unshift({t:'I ',mark:true});why.unshift(u.why)}
+  else if(u&&u.kind==='unf'&&!SUB_START.test(s0)){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'')+'…'}
+  if(!/[.!?…]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
+  sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u&&u.kind==='nosub'||gwhy.length?null:kh.map(h=>({me:h[0],fix:h[1],why:KO_WHY})).concat(pairs)})});
  return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function koSeedBtn(p,opts={}){
  const id=phId({en:p.en});
@@ -16034,7 +16044,7 @@ function cheerBuildDaily(scr){
  stats.append(s1,s2,s3);
  // v280 (Q-127): 퀘스트 보너스가 함께 들어오면 통계 칸 아래 한 줄로 나눠 보여 준다 — 숫자 합(말하기 + 퀘스트) = 홈 머리 당근 증가분
  let qline=null;
- if(questCarrot){qline=cheerSetI(mk('div','ch-quest ch-in'),5);window.__questShown=tk;qline.id='cheerQuest';qline.append(document.createTextNode('스터디가 다 말했어! '),mk('b',null,`전원 퀘스트 🥕 ${questCarrot} 더`))}
+ if(questCarrot){qline=cheerSetI(mk('div','ch-quest ch-in'),5);window.__questShown=tk;qline.id='cheerQuest';qline.append(document.createTextNode(challengeOn()?'스터디가 다 말했어! ':'오늘 할 일 다 했어! '),mk('b',null,`${challengeOn()?'전원 퀘스트':'보너스'} 🥕 ${questCarrot} 더`))}
  const week=mk('div','ch-week ch-in');cheerSetI(week,6);
  const wh=mk('div','wk-h');const ws=mk('span');ws.append(mk('strong','ch-tn',String(doneN)),document.createTextNode('/7일'));wh.append(mk('b',null,'이번 주 말한 날'),ws);
  const track=mk('div','ch-track2');const fill=mk('span','ch-fill');fill.style.setProperty('--w',pct+'%');track.append(fill);
@@ -22136,11 +22146,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r71">
-<script src="redesign.js?v=v282-r71"></script>
-<script src="live.js?v=v282-r71"></script>
-<script src="club.js?v=v282-r71"></script>
-<script src="unlock.js?v=v282-r71"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r71">
+<link rel="stylesheet" href="toki-live.css?v=v282-r72">
+<script src="redesign.js?v=v282-r72"></script>
+<script src="live.js?v=v282-r72"></script>
+<script src="club.js?v=v282-r72"></script>
+<script src="unlock.js?v=v282-r72"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r72">
 </body>
 </html>
