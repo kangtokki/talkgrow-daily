@@ -768,6 +768,39 @@ one(" card.append(scriptToggle(otxt,ftxt));\n card.append(listenRow(y));", " car
 one(" const d0=secs0();time.textContent=d0?fmt(Math.round(d0)):fmt(30);", " const d0=secs0()||Math.max(2,socSecs(cTxt())||Math.round(((cTxt().match(/[A-Za-z']+/g)||[]).length)*.42+1));time.textContent=fmt(Math.round(d0));")
 one("say.innerHTML=TGI('mic')+' 나도 이 주제로 말하기'", "say.innerHTML=TGI('micw')+' 나도 이 주제로 말하기'")
 one("sp.innerHTML=TGI('mic')+' 이 표현으로 말하기'", "sp.innerHTML=TGI('micw')+' 이 표현으로 말하기'")
+# r78: 받아쓰기가 안 되는 브라우저(R-095). 목소리는 들렸는데 글이 한 자도 없으면 1분 뒤에 끝낼 수 있게 하고, 말한 것을 글로 적게 한다. 인증 기준(1분·25단어)은 적은 글로 그대로 본다
+one("function evaWords(){return ", "// 받아쓰기가 아예 없거나, 막혔거나, 20초 넘게 말했는데 한 자도 안 나왔을 때\nlet srBad=false;\nfunction noScript(){\n if(!cur||cur.kind==='seereal'||cur.kind==='photo'||cur.appendRun||(phase!=='rec'&&phase!=='pause')||silText()||!heardVoice)return false;\n if(srBad||(!SR&&!plug('SpeechRecognition')))return true;\n return (phase==='pause'?(certOpen?certPausedEl:silPausedEl):(performance.now()-t0)/1000)>=20;\n}\nfunction evaWords(){return ")
+one("if(e.error==='not-allowed'||e.error==='service-not-allowed')sr=null};", "if(e.error==='not-allowed'||e.error==='service-not-allowed'){sr=null;srBad=true}};")
+one("heardVoice=!!ap;silResetClock();", "heardVoice=!!ap;srBad=false;$('#session').classList.remove('noscr');silResetClock();")
+one(" const w=certWordCount(text);\n const okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET;\n if(okT&&okW)return true;", " const w=certWordCount(text),ns=noScript();\n const okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET||ns;\n if(okT&&ns&&cur)cur._typed=true;\n if(okT&&okW)return true;")
+one(" const w=evaWords(),okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET;\n if(okT&&okW){closeCertGate();return}", " const w=evaWords(),okT=el>=CERT_SEC-0.5,okW=w>=WORD_TARGET||noScript();\n if(okT&&okW){closeCertGate();return}")
+one(" if(tw)tw.textContent=w+' / '+WORD_TARGET+'단어';", " const typed=noScript();if(tw)tw.textContent=typed?'끝나고 적기':w+' / '+WORD_TARGET+'단어';")
+one("||rec.state==='inactive'||!evaWords())return false;\n cur._short=true;", "||rec.state==='inactive'||!(evaWords()||noScript()))return false;\n cur._short=true;")
+one("||!rec||!evaWords())return;\n const now=Date.now();", "||!rec||!(evaWords()||noScript()))return;\n const now=Date.now();")
+one(" if(p.secs>=CERT_SEC&&w>=WORD_TARGET){delete d.cut;", " if(p.secs>=CERT_SEC&&(w>=WORD_TARGET||!String(p.text||'').trim())){delete d.cut;")
+one("   if(noCert){\n     if(daily){showWordCut(cur,certW);return}", "   const typed=!!cur._typed&&!text;delete cur._typed;\n   if(noCert&&!typed){\n     if(daily){showWordCut(cur,certW);return}")
+one("ok=n>0&&evaWords()>=WORD_TARGET;g.dataset.end=", "ok=n>0&&(evaWords()>=WORD_TARGET||noScript());g.dataset.end=")
+one("ok=n>0&&evaWords()>=WORD_TARGET,sig=", "ns=noScript(),ok=n>0&&(evaWords()>=WORD_TARGET||ns),sig=")
+one(" const b=$('#sBtn');if(!b||(sig===talkBtnSig", " {const S=$('#session');if(S)S.classList.toggle('noscr',ns)}\n const b=$('#sBtn');if(!b||(sig===talkBtnSig")
+one("const talkGot=n=>!(cur&&(cur.appendRun||(cur.takes&&cur.takes.length)))&&talkBase<n&&evaWords()>=WORD_TARGET;", "const talkGot=n=>!(cur&&(cur.appendRun||(cur.takes&&cur.takes.length)))&&talkBase<n&&evaWords()>=WORD_TARGET;")
+one(" if(el<60)return '1분만 말해 봐';", " if(el<60)return noScript()?'받아쓰기가 안 되면 끝나고 적으면 돼':'1분만 말해 봐';")
+one("if(rw)rw.classList.toggle('ok',certSnap.okW);", "if(rw)rw.classList.toggle('ok',certSnap.okW&&!typed);")
+one("function fbGateApplies(s){return !!(s&&s.date===todayKey()", "function fbGateApplies(s){return !!(s&&!s.noCert&&s.date===todayKey()") # 글이 없거나 짧은 기록에는 `피드백 받기 광고` 칸이 필요 없다
+# 내 말 확인: 글이 없으면 적어 달라고 하고, 25단어 전에는 교정·인증으로 넘어가지 않는다
+one(" $('#revTx').value=revLines(p);revCount();\n", " $('#revTx').value=revLines(p);revCount();\n {const ty=!(p.segments||[]).length&&s.kind!=='seereal'&&s.kind!=='photo',R=$('#review');R.classList.toggle('typed',ty);$('#revTx').placeholder=ty?'기억나는 대로 영어로 적어 봐':'받아쓴 내용을 고쳐 줘';R.querySelector('.rvedithead label').textContent=ty?'내가 말한 것':'받아쓴 내용';R.querySelector('.rvlead').textContent=ty?'이번에는 받아쓰기가 안 됐어. 말한 것을 25단어만 적어 줘':'녹음을 들으며 잘못 들은 부분을 고친 뒤, 교정을 받아 봐'}\n")
+one("function reviewPost(){\n", """// 적은 글이 25단어가 안 되면: 교정은 더 적게 하고, 그냥 저장은 인증 없이 지난 기록에만
+function revNeed(save){
+ const s=cur,p=s&&s._pending,v=$('#revTx').value;if(!p||(p.segments||[]).length||s.kind==='seereal'||s.kind==='photo'||certWordCount(v)>=WORD_TARGET)return false;
+ if(!save){$('#review .rvlead').textContent=(WORD_TARGET-certWordCount(v))+'단어만 더 적으면 교정을 받을 수 있어';$('#revTx').focus();return true}
+ const t=v.replace(/\\s+/g,' ').trim(),old=!!(s.takes&&s.takes.length);if(!old)s.noCert=true;s._pending=null;
+ s.takes.push({blob:p.blob,mime:p.mime,secs:p.secs,text:t,segments:t?[t]:[],ts:Date.now(),wave:p.wave});
+ sessions=[s,...sessions.filter(x=>x.id!==s.id)];persist(s);clearRevDraft();revStop();$('#review').hidden=true;document.body.style.overflow='';renderHome();
+ toast(old?'지난 기록에 남겼어':'지난 기록에 남겼어. 오늘 인증은 25단어부터야',3200);return true;
+}
+function reviewPost(){
+ if(revNeed(true))return;
+""")
+one("function reviewFeedback(){\n", "function reviewFeedback(){\n if(revNeed(false))return;\n")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:

@@ -1903,6 +1903,9 @@ body:has(#vToday[hidden]) #micOn{display:none!important}
 /* 원서읽기 녹음 그만두기 (R-091) */
 .cbread .cbk{min-height:20px!important}
 .cbread .cbquit{position:absolute!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:16px!important;min-height:44px!important;padding:10px 6px!important;color:var(--ink)!important}
+/* 받아쓰기가 안 될 때: 0/25단어를 숨기고, 끝난 뒤 글로 적는다 (R-095) */
+#session.noscr #wChip{display:none!important}
+#review.typed #revKoWrap,#review.typed #revCount[data-w="0"]{display:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

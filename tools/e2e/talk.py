@@ -70,5 +70,22 @@ with sync_playwright() as p:
     talk(12,2);again();ok('12초에 닫히면 지난 기록에','지난 기록에 남겨 뒀어' in g.evaluate("[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent).join()") and not vis('#revDraft') and g.evaluate("TGV2.doneDays().size")==dn);shot('j-cut');g.evaluate("location.hash='my'");g.wait_for_timeout(700);ok('닫히기 전에 한 말이 보임','snowy day' in T('#hist'),T('#hist')[:80])
     acc.clear();talk(10,2);g.locator('#cancel').click();g.wait_for_timeout(400);g.locator('dialog[open] button:has-text("그만두기")').click();g.wait_for_timeout(500);n1=g.evaluate("document.querySelectorAll('#hist .hmain').length");again();ok('✕로 버린 말은 안 남음',not vis('#revDraft') and '남겨 뒀어' not in g.evaluate("[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent).join()"))
     acc.clear();talk(66,5);g.wait_for_timeout(500);again();ok('1분 넘게 말했으면 이어서 확인하기',vis('#revDraft'));g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");g.locator('#revDraftGo').click();g.wait_for_timeout(700);ok('글과 1분이 그대로','snowy day' in g.input_value('#revTx') and T('#revDur')>='1:00',T('#revDur'));shot('k-cutrev')
-    ok('끝난 화면 오류 없음',not g.err,g.err);b.close()
+    ok('끝난 화면 오류 없음',not g.err,g.err)
+    # 6. 받아쓰기가 없거나 막힌 폰(R-095): 1분 말하면 끝낼 수 있고, 25단어를 적으면 인증된다
+    NOSR={'없음':"delete window.SpeechRecognition;delete window.webkitSpeechRecognition",'막힘':"window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){setTimeout(()=>{this.onerror&&this.onerror({error:'service-not-allowed'});this.onend&&this.onend({})},80)}stop(){}abort(){}}"}
+    for nm,js in NOSR.items():
+        g=b.new_context(viewport={'width':W,'height':H},service_workers='block',permissions=['microphone'],device_scale_factor=1.5).new_page();g.err=[];g.on('pageerror',lambda e,g=g:g.err.append(str(e)[:200]))
+        g.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort());g.add_init_script(FAST+';'+js);g.goto(U+'?debug=1&squad=1',wait_until='domcontentloaded');g.wait_for_timeout(2200);g.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
+        def run(t):
+            g.evaluate('__fast(6)');n=0
+            while ck()<t and vis('#session') and n<300:g.wait_for_timeout(170);n+=1
+            g.evaluate('__fast(1)')
+        dn=g.evaluate("TGV2.doneDays().size");g.locator('#start').click();g.wait_for_timeout(500);g.locator('#sBtn').click();run(14);ok('받아쓰기 '+nm+': 단어 수 대신 안내','적으면 돼' in T('#tCap') and not vis('#wChip'),T('#tCap'))
+        g.locator('#sBtn').click();g.wait_for_timeout(300);ok('받아쓰기 '+nm+': 1분 전에는 그대로 경고','1분이 안 됐어' in T('#wordCutT') and '끝나고 적기' in T('#wordCutDlg'));run(62);ok('받아쓰기 '+nm+': 1분이면 창이 닫힘',not vis('#wordCutDlg') and T('#sBtn').startswith('여기까지'),T('#sBtn'))
+        g.locator('#sBtn').click();g.wait_for_timeout(1400);ok('받아쓰기 '+nm+': 내 말 확인에서 적기',vis('#review') and g.input_value('#revTx')=='' and '적어 줘' in T('.rvlead'),T('.rvlead'));shot('j-typed')
+        g.locator('#revFb').click();g.wait_for_timeout(300);ok('받아쓰기 '+nm+': 안 적으면 안 넘어감',vis('#review') and '25단어만 더' in T('.rvlead') and g.evaluate("TGV2.doneDays().size")==dn)
+        if nm=='없음':g.locator('#revTx').fill('I played in the snow with my brother every winter. We made a big snowman and my mother called us for dinner. It was so much fun and I miss those days.');g.locator('#revFb').click();g.wait_for_timeout(5000);ok('적으면 오늘 인증',vis('#cheerDlg') and g.evaluate("TGV2.doneDays().size")==dn+1)
+        else:g.locator('#revPost').click();g.wait_for_timeout(600);ok('안 적고 저장하면 인증 없이 기록만',not vis('#review') and g.evaluate("TGV2.doneDays().size")==dn and '지난 기록에' in g.evaluate("[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent).join()"))
+        ok('받아쓰기 '+nm+' 오류 없음',not g.err,g.err)
+    b.close()
 print('\n실패',len(bad),bad);sys.exit(1 if bad else 0)
