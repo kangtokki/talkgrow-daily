@@ -922,6 +922,32 @@ one("function srFbCalc(text){\n const raw=String(text||'').replace(/\\s+/g,' ').
 one("const fb=srFbCalc(tk.text||'');", "const fb=srFbCalc(tk.text||'',tk.segments);")
 # r82 (R-115): 옷 색·단품·사기 단추는 코스튬 칸에서만
 one(" const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');\n", " const e=econ(),si=stageOf(e.xp),lv=si+1,box=$('#shopItems');$('#vShop').dataset.tab=shopTab;\n")
+# r85 (R-136): 수를 나타내는 말 뒤의 막힌 이름은 여럿으로(a lot of 회의 → a lot of meetings)
+one("   else if((r.noun||/^(?:a|an|the|my) /i.test(rep))&&ART){", "   else if(r.noun&&/\\b(?:a lot of|lots of|so many|too many|many|a few|several|some|two|three|four|five|six|these|those|all the|other)\\s*$/i.test(out)){const c=/^an? /.test(rep)||/^(?:the|my) (?!subway|bus|train|air|weather|work|homework|health|beach|doctor|dentist|gym|UK|US|trip|Han|rain|snow)/.test(rep)&&!/(?:work|weather|s)$/.test(rep);rep=rep.replace(/^(?:a|an|the|my|some) /,'');if(c)rep=/[^aeiou]y$/.test(rep)?rep.slice(0,-1)+'ies':/(?:s|sh|ch|x)$/.test(rep)?rep+'es':rep+'s'}\n   else if((r.noun||/^(?:a|an|the|my) /i.test(rep))&&ART){")
+# r85 (R-137): my kid 아파서 I took … → my kid was sick, so I took … / 갑자기가 앞에 붙은 말도 주어 뒤에 잇는다
+one("&&/^(?:I|it)\\b/.test(rep)){const pl=", "&&/^(?:(?:because |suddenly )?(?:I|it))\\b/.test(rep)){const sd=/^suddenly /.test(rep),bc=/^because (?:I|it) (was|is) /.exec(rep)||/^because I('m) /.exec(rep);if(sd)rep=rep.slice(9);const pl=")
+one("    if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')", "    if(/^because /.test(rep)){if(!bc){out+=sg.ko;at=sg.i+sg.len;return}rep=(bc[1]==='was'?(pl?'were ':'was '):(pl?'are ':'is '))+rep.slice(bc[0].length)+(subj?', so':'')}\n    else if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')")
+one("else if(/^I /.test(rep)&&(r.past||pl))rep=rep.slice(2);", "else if(/^I /.test(rep)&&(r.past||pl))rep=(sd?'suddenly ':'')+rep.slice(2);")
+one("((?:my|our|his|her|the|this|these) [a-z]+|we|they|he|she|you)\\s*$/i.exec(out);", "((?:my|our|his|her|the|this|these) [a-z]+(?:-[a-z]+)*(?: (?:leaders?|members?|managers?|friends?|teachers?|mates?))?|we|they|he|she|you)\\s*$/i.exec(out)||(n=>n&&!/^(?:I|It|This|That|There|Yesterday|Today|Tomorrow|Tonight|Then|So|And|But|Because|Well|Also|Maybe|Actually|Honestly|Really|Now|Finally|Sometimes|Usually|Suddenly|After|Before|When|While|If|Just|Oh|Yes|No|Yeah|Okay|Ok|Um|Uh|Like|Or|Still|Later|Anyway|[A-Z][a-z]+day)$/.test(n[1].split(' ').pop())?n:null)(/(?:^|[.!?\\u2028,] *|\\b(?:and|but|so|because|then|when) )((?:my [a-z]+ )?[A-Z][a-z]+)\\s*$/.exec(out));\n   if(!SB&&/^I g[ai]ve me /.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}\n   /* we 싸웠어 but 화해했어 → we argued but we made up */\n   if(r.past&&/^I (?!was|had)/.test(rep)&&/\\bwe\\b(?:(?!\\b(?:i|he|she|they|you|my)\\b)[^.!?\\u2028])*\\b(?:and|but|so|then)\\s*$/i.test(out))rep='we'+rep.slice(1);")
+# r85 (R-140): 토막 앞이 때를 말하는 마디면(on weekends I …) 앞 문장에 붙이지 않는다
+one("LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},/i;", "LEADS=/^(?:because|after|before|as soon as)\\b[^,]{3,},|^(?:(?:on|in|at) (?:(?:the |my )?(?:weekends?|weekdays?|mornings?|evenings?|afternoons?|summer|winter|fall|spring|future)|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|night|first|that (?:day|time))) (?:i|i'm|we|they|he|she|it|it's|my|our|there)\\b/i;")
+one("SUB.test(t)&&!/^(?:my|this)$/i.test(t)&&c.length>=(/^(?:it|it's|there|there's)$/i.test(t)?8:12))", "SUB.test(t)&&!/^(?:my|this)$/i.test(t)&&c.length>=(/^(?:it|it's|there|there's)$/i.test(t)?8:12)&&!(/^it$/i.test(t)&&!FRAG_VERBS.has(n.toLowerCase())&&!/(?:ed|s|n't|ly)$/i.test(n))&&!/\\bafter (?:i|we) (?:[a-z']+ ){0,3}[a-z']+$/i.test(c.join(' '))||/^after$/i.test(t)&&c.length>=7&&/^after (?:i|we) (?:[a-z']+ ){1,4}(?:i|we) /i.test(w.slice(i).join(' ')))")
+# r85: what is it 뭐라고 하지 … 처럼 낱말을 찾던 말은 영어 쪽도 뺀다
+one(" if(r&&r.drop){out=out.replace(/ +$/,' ');", " if(r&&(r.drop||r.en)&&/^(?:영어로 )?(?:뭐지|뭐더라|뭐였지|뭐라고?\\s?하지|뭐라\\s?그러지|뭐였더라)/.test(sg.ko))out=out.replace(/(^|[\\s\\u2028])(?:what is it|what was it|what's it called|what do you call it|how do (?:i|you) say(?: it| that)?)\\s*$/i,'$1');\n  if(r&&r.drop){out=out.replace(/ +$/,' ');")
+one("has=c.length&&clauseLike(c.join(' '));", "cj=c.join(' '),has=c.length&&(clauseLike(cj)||/\\b(?:i|we|they|he|she|it|my|our|the)\\b/i.test(cj)&&hasVerb(wordsOf(cj)));")
+# r85 (R-138): I want to 아무것도 안 하고 싶어 → I don't want to do anything, feel like 답답해 → feel frustrated, I think 번아웃… 은 그대로 잇는다
+one("   const BEX=", "   {const w=/\\bI want to\\s*$/i.exec(out);if(w&&/^I don't want to /.test(rep))out=out.slice(0,w.index);const f=/\\b(feel|feels|felt) like\\s*$/i.exec(out);if(f&&/^I(?:'m| was) /.test(rep)&&r.adj)out=out.slice(0,f.index)+f[1]+' '}\n   const BEX=")
+# r85: 앞에 붙은 두세 낱말짜리 군말(뭐라고 하지 산 정상)도 뺀다
+one("  if(KO_FILL.test(w[0])){w.shift();ch=true}", "  const fn=[3,2].find(n=>w.length>n&&KO_FILL.test(w.slice(0,n).join(' ')));if(fn){w=w.slice(fn);ch=true}\n  else if(KO_FILL.test(w[0])){w.shift();ch=true}")
+# r85 (R-137): 쉐도잉에는 한국어가 남은 문장을 넣지 않는다. 영어 문장이 하나도 없을 때만 그대로
+one("  const ok=w.length>=5&&w.length<=22&&clauseLike(s)&&", "  const ok=w.length>=5&&w.length<=22&&!/[가-힣]/.test(s)&&clauseLike(s)&&")
+one(" if(!good.length)return all.map((s,i)=>i).filter(i=>enW(all[i]).length>=3).slice(0,5);", " if(!good.length){const a=all.map((s,i)=>i).filter(i=>enW(all[i]).length>=3),e=a.filter(i=>!/[가-힣]/.test(all[i]));return (e.length?e:a).slice(0,5)}")
+# r85: 마침표 없이 이어진 글에서 what is / it 사이를 자르지 않는다
+one("|like|believe|maybe|the|a|an)$/i;\n const out=[];let c=[];", "|like|believe|maybe|the|a|an|is|are|was|were|do|does|did|can|could|will|would|should|have|has)$/i;\n const out=[];let c=[];")
+# r85 (R-130): 어제 말하지 않았으면(쉬기권) 어제와 견주거나 하루도 안 빠졌다고 하지 않는다
+one(" let cand=all.filter(x=>!c.usedComments.includes(x.id));", " {const dd=doneDays(),n0=dnum(todayKey()),gap=s>1&&[...Array(Math.min(s,31))].some((_,i)=>!dd.has(kOf(n0-i))),f=gap?all.filter(x=>!/어제보다|안 빠지고|하루도|내내|동안 매일|안 끊기고/.test(x.text)):all;if(f.length)all.splice(0,all.length,...f)}\n let cand=all.filter(x=>!c.usedComments.includes(x.id));")
+# r85 (R-131): 이번 주에 시작한 사람에게는 지난주 기록이 없다고 하지 않는다
+one(" else chip.textContent=`${cmp} 기록이 없었어`;\n sub.append(chip);", " else if(isCur&&userStartDay()>=wk)chip.textContent='첫 주야. 잘 시작했어';\n else chip.textContent=`${cmp} 기록이 없었어`;\n sub.append(chip);")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]

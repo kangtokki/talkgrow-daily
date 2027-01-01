@@ -1929,6 +1929,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none!importa
 #vShop:not([data-tab=costume]) :is(.v2cd,#pInfo:has(.v2cw)){display:none!important}
 /* 피드 질문도 홈처럼 낱말 사이를 보통으로 (R-128) */
 #vFeed .shban .shq2{word-spacing:normal!important}
+/* 주간 리포트: 낮은 화면에서 작은 막대가 요일 글자를 덮지 않게 (R-141) */
+#cheerDlg .ch-mbars .mbc{grid-template-rows:100%!important}
+#cheerDlg .ch-mbars .mb{min-height:0!important}
+#cheerDlg .ch-mbars .mb i{max-height:100%!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
