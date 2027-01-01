@@ -161,7 +161,7 @@
         const mark = today + '|' + sigOf(s);
         if (m.social[s.id] === mark || (kindOf(s) === 'seereal' && m.social[s.id])) continue; // 시리얼로그는 한 번 올리면 끝
         try {
-          if (kindOf(s) === 'talk' && s.date === today) { await window.TGAPI.talks.save(s, { uploadAudio: false }); m.social[s.id] = mark; }
+          if (kindOf(s) === 'talk' && s.date === today) { await window.TGAPI.talks.save(s, { uploadAudio: false, ...(window.TGLIVE ? window.TGLIVE.opts(s) : {}) }); m.social[s.id] = mark; }
           else if (kindOf(s) === 'seereal' && s.date === today) { await window.TGAPI.seereal.save(s); m.social[s.id] = mark; }
         } catch (e) { if (e && ['sr_limit', 'talk_limit', 'bad_path', 'banned'].includes(e.reason)) m.social[s.id] = mark; }
       }

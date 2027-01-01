@@ -396,7 +396,8 @@
   if(on||mineOnly[s.id]){ /* 골랐으면 한 줄로 접고 쉐도잉·2차 도전이 나온다 */
    var l=el('p','v2shd'),n=on?S.count(s):0;l.append(el('b',null,on?'멤버들과 나눴어':'나만 보게 저장했어'));if(on&&w0===s.id)l.append(' ',cz(1));
    l.append(b('v2shl',on?'나만 보기':'나누기',function(){if(on){S.set(s,false);mineOnly[s.id]=1;w0=''}else if(S.set(s,true))w0=s.id;re()}));w.append(l);
-   if(on&&n)w.append(b('v2shl',(/[?&](debug|demo)=1\b/.test(location.search)?"멤버 답변 ":"예시 답 ")+n+"개 보기 ›",function(){S.open(s)}))}
+   if(on&&window.TGLIVE&&window.TGLIVE.on())w.append(b('v2shl','멤버 답 보러 가기 ›',function(){S.open(s)}));
+   else if(on&&n)w.append(b('v2shl',(/[?&](debug|demo)=1\b/.test(location.search)?"멤버 답변 ":"예시 답 ")+n+"개 보기 ›",function(){S.open(s)}))}
   else{
    var r=el('div','v2sh2r'),go=b('v2sh2 go','나누기',function(){if(S.set(s,true))w0=s.id;re()});if(S.gift(s))go.append(cz(1));
    r.append(b('v2sh2','나만 보기',function(){mineOnly[s.id]=1;re()}),go);
@@ -563,5 +564,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.shareRow=shareRow;window.TGV2.shareAsk=shareAsk;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.sheet=sheet;window.TGV2.shareRow=shareRow;window.TGV2.shareAsk=shareAsk;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
 })();

@@ -216,3 +216,28 @@ test('club.save: 녹음 먼저, 글 다음, 옛 녹음은 지운다', async () =
   await assert.rejects(API.club.save('c1', 3, e, { old: 'u-1/c1/3-1.webm' }), (x) => x.reason === 'closed');
   assert.equal(sb2.files.length, 0, '글이 안 올라가면 옛 녹음을 지우지 않는다');
 });
+
+test('talks: 나누기 — 확정한 교정본이 피드에 보이고, 서버에 없는 답은 false', async () => {
+  let rows = [{ id: 'row1' }];
+  const sb = fakeSb((calls) => (has(calls, 'update') ? { data: rows, error: null } : has(calls, 'single') ? { data: { id: 'row1', certified: true, day: 'd' }, error: null } : { data: [], error: null }));
+  API._test.inject(sb);
+  await API.talks.save({ id: 's1', mode: 60, takes: [{ text: 'i go', secs: 60 }] }, { share: true, uploadAudio: false, fix: 'I went.' });
+  const up = sb.log.map((l) => l.find((c) => c[0] === 'upsert')).find(Boolean);
+  assert.deepEqual([up[1].shared, up[1].corrected, up[1].audio_path], [true, { corrected: 'I went.' }, undefined]);
+  assert.equal(await API.talks.share('s1', false), true);
+  rows = [];
+  assert.equal(await API.talks.share('nope', true), false);
+});
+
+test('profile.save: 고치고, 줄이 없으면 만든다 (upsert는 서버 권한에 막힌다)', async () => {
+  let there = false;
+  const sb = fakeSb((calls) => (has(calls, 'update') ? { data: there ? [{ user_id: UID }] : [], error: null } : { data: null, error: null }));
+  API._test.inject(sb);
+  const seen = () => sb.log.map((l) => l.slice(1).map((c) => c[0])[0]);
+  await API.profile.save({ nickname: ' Jamie ' });
+  assert.deepEqual(seen(), ['update', 'insert']);
+  assert.deepEqual(sb.log[1][1], ['insert', { user_id: UID, nickname: 'Jamie' }]);
+  there = true;
+  await API.profile.save({ nickname: 'Jay' });
+  assert.deepEqual(seen(), ['update', 'insert', 'update']);
+});

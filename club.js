@@ -79,7 +79,8 @@
  var mock=null;
  function online(){return!!mock||!!(window.TGAPI&&window.TGAPI.club&&window.TGAPI.ready()&&!/[?&](debug|demo)=1/.test(location.search))}
  function live(){return!!(D&&!D.sample)}
- function api(){return Promise.resolve(mock||window.TGAPI.club)}
+ /* 방에 들어가기 전에 내 이름을 서버에 적는다. 안 그러면 출석표에 '멤버'로 보인다 */
+ function api(){return mock||!window.TGLIVE?Promise.resolve(mock||window.TGAPI.club):window.TGLIVE.name().catch(function(){}).then(function(){return window.TGAPI.club})}
  function load(){return api().then(function(a){return a.get(null)}).then(function(r){
   if(!r)return null;
   var me=(r.members.find(function(m){return m.me})||{}).id,id=function(u){return u===me?'me':u};

@@ -144,10 +144,14 @@
     async get() { const { sb, uid } = await ctx(); const r = must(await sb.from('profiles').select('nickname,motto').eq('user_id', uid).limit(1)); return r && r[0] || null; },
     async save({ nickname, motto } = {}) {
       const { sb, uid } = await ctx();
-      const row = { user_id: uid, updated_at: new Date().toISOString() };
+      const row = {};
       if (nickname != null) row.nickname = String(nickname).trim().slice(0, 20) || '나';
       if (motto != null) row.motto = String(motto).slice(0, 48) || null;
-      await retry(async () => must(await sb.from('profiles').upsert(row, { onConflict: 'user_id' })));
+      // upsert는 쓸 수 없다: 사용자는 user_id를 고칠 권한이 없어서 서버가 거절한다 (plans.sql). 고치고, 줄이 없으면 만든다
+      const put = () => retry(async () => must(await sb.from('profiles').update({ ...row, updated_at: new Date().toISOString() }).eq('user_id', uid).select('user_id')));
+      if ((await put() || []).length) return true;
+      const { error } = await sb.from('profiles').insert({ user_id: uid, ...row });
+      if (error) { if (String(error.code) !== '23505') throw fail(reasonOf(error), { cause: error }); await put(); }
       return true;
     },
   };
@@ -155,11 +159,12 @@
   // ── 데일리 1분 말하기 ──
   const talks = {
     // 저장 직후(openSaved 뒤) 부른다. 같은 세션을 다시 올려도 한 행. {id, certified, day}
-    async save(s, { share = false, uploadAudio = true, take, force = false } = {}) {
+    async save(s, { share = false, uploadAudio = true, take, force = false, fix = '' } = {}) { // fix: 화면에서 확정한 교정본. 피드에는 이 글이 보인다
       if (!s || s.kind === 'seereal' || s.kind === 'photo') throw fail('failed', { detail: 'not a daily talk' });
       const { sb, uid } = await ctx();
       const t = take || lastTake(s), row = talkRow(s, uid, t);
       row.shared = !!share;
+      if (fix) row.corrected = { ...(row.corrected || {}), corrected: String(fix).slice(0, 6000) };
       // 단어 수·날짜·당근은 서버가 받아쓰기와 시각으로 정한다. 같은 세션은 몇 번 올려도 한 행(user_id, client_id)
       if (uploadAudio && t.blob) {
         if (t.blob.size > MAX_AUDIO) throw fail('too_big');
@@ -173,7 +178,7 @@
       const r = await retry(async () => must(await sb.from('daily_talks').upsert(row, { onConflict: 'user_id,client_id' }).select('id,certified,day').single()));
       return { id: r.id, certified: r.certified, day: r.day };
     },
-    async share(clientId, on = true) { const { sb, uid } = await ctx(); must(await sb.from('daily_talks').update({ shared: !!on }).eq('user_id', uid).eq('client_id', String(clientId))); return true; },
+    async share(clientId, on = true) { const { sb, uid } = await ctx(); const r = must(await retry(async () => sb.from('daily_talks').update({ shared: !!on }).eq('user_id', uid).eq('client_id', String(clientId)).select('id'))); return !!(r && r.length); }, // 서버에 그 답이 없으면 false
     async remove(clientId) {
       const { sb, uid } = await ctx();
       const r = must(await sb.from('daily_talks').delete().eq('user_id', uid).eq('client_id', String(clientId)).select('audio_path'));
@@ -191,7 +196,7 @@
       const rows = must(await retry(async () => q)) || [];
       const names = await nicknames(sb, rows.map((x) => x.user_id));
       return rows.map((x) => ({ id: x.id, userId: x.user_id, nickname: names[x.user_id] || '멤버', question: x.question, qid: x.qid,
-        transcript: x.transcript, corrected: x.corrected, day: x.day, audioUrl: null, mine: x.user_id === uid })); // 목소리는 나누지 않는다 (은진님 2027-01-01)
+        transcript: x.transcript, corrected: x.corrected, day: x.day, at: Date.parse(x.created_at), audioUrl: null, mine: x.user_id === uid })); // 목소리는 나누지 않는다 (은진님 2027-01-01)
     },
     // 같은 질문 멤버 답변 (shared=true만). [{userId, nickname, transcript, corrected, day, audioUrl, mine}]
     async sameQuestion(qid, { limit = 20 } = {}) {
