@@ -851,3 +851,9 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #vWords .wlist .card.pcard.cfcard .ptop{position:static;order:5;margin:6px 0 0}
 #vWords .wlist .card.pcard.cfcard h4{margin-right:0}
 #vWords .wlist .card.pcard.cfcard .wspk{margin-left:0}
+/* 키워드 칸인 걸 바로 알게: 왼쪽에 이름표 (은진님 2027-01-01) */
+#session #kwBox .kwh{display:flex;flex:none;align-items:center;margin:0;padding:0 2px 0 6px}
+#session #kwBox .kwh b{font:800 15px/1 var(--font);color:var(--ink);white-space:nowrap}
+#session #kwBox .kwh small,#session #kwBox:has(#kwChips>*) .kwh{display:none}
+#session #kwBox .kwchips{max-width:calc(100% - 158px)}
+@media (min-height:760px){#session.thinking:not(:has(#kwRecall:not([hidden]))) .tgt:not([hidden]){display:inline-flex;bottom:calc(var(--btn-b) + 132px)}}
