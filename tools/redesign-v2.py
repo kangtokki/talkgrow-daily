@@ -371,6 +371,18 @@ function koMixSay(ko,pres){
 function koMixApply(t){
  const pres=/\\b(?:usually|always|often|sometimes|these days|every (?:day|morning|night|week|weekend))\\b/i.test(t)&&!/\\b(?:yesterday|last|ago|did|was|were|went)\\b/i.test(t);""")
 one("  const r=koMixResolve(sg.ko);out+=t.slice(at,sg.i);\n", "  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);\n  if(r&&r.drop){out=out.replace(/ +$/,' ');at=sg.i+sg.len;while(t[at]===' ')at++;return}\n")
+# R-077: 막힌 한국어가 다른 뜻으로 바뀌지 않게. 낱말 하나만 겹친 사전 뜻(사람이 많아 → picky eater)과 '에 있어'(집에 있었어 → I have home)를 막고, 못 알아들은 말 가운데 낱말 하나만 영어로 바꾸지 않는다
+one("return best&&best.cover>=0.5?", "return best&&best.cover>=.99?")
+one(' if(/없어|없다|없었/.test(txt)&&noun)return {en:"I don\'t have "+noun,', ' if(/있|없/.test(txt)&&nouns[0]&&/(?:에|에서)$/.test(nouns[0].t))return null;\n if(/없어|없다|없었/.test(txt)&&noun)return {en:(/없었/.test(txt)?"I didn\'t have ":"I don\'t have ")+noun,')
+one(' if(/있어|있다|있었/.test(txt)&&noun)return {en:"I have "+noun,', ' if(/있어|있다|있었/.test(txt)&&noun)return {en:(/있었/.test(txt)?"I had ":"I have ")+noun,')
+# 교정본에서 한국어를 바꾼 자리에도 형광펜과 이유 (R-078)
+one("out+=rep;parts.push({...sg,...r});", "out+=rep;parts.push({...sg,...r,rep});")
+one(" return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}", """ let kq=km.parts.filter(p=>p.rep&&p.rep.trim()).map(p=>({t:p.rep.replace(/[\\s,.…]+$/,''),why:'내가 한 말: '+p.ko}));
+ const ksents=sents.map(z=>z.flatMap(y=>{if(y.mark||!kq.length)return [y];const o=[];let t=y.t;while(kq.length){const k=kq[0],i=t.toLowerCase().indexOf(k.t.toLowerCase());if(i<0)break;kq.shift();if(i)o.push({t:t.slice(0,i)});o.push({t:t.slice(i,i+k.t.length),mark:true,why:k.why});t=t.slice(i+k.t.length)}if(t)o.push({t});return o}));
+ return{sents,items,ksents,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}""")
+one(" c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);z.forEach(y=>", " c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);(c.ksents?c.ksents[k]:z).forEach(y=>")
+# 내 말 확인: 위의 인증 칸은 실제 인증과 같은 셈(한국어도 영어로 바꿔 셈), 아래는 영어 낱말과 막힌 곳 수 (R-079)
+one("ko=(t.match(/[가-힣]+/g)||[]).length;$('#revCount').textContent=w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}", "ko=koSegments(t).filter(x=>!KO_FILL.test(x.ko)).length,c=$('#revCount');c.dataset.w=certWordCount(t);c.textContent=(ko?'영어 ':'')+w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}")
 one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
 # 내 말 확인: 말한 토막마다 줄을 바꿔 보여 주고, 고친 뒤에는 그 줄을 문장으로 본다 (R-032)
 one(" $('#revTx').value=nlSentences(p.text||'');revCount();", " $('#revTx').value=revLines(p);revCount();")
@@ -412,20 +424,35 @@ one("const c=mk('span','c');if(on||today)c.innerHTML=CHEER_CHECK_SVG;", "const c
 one("mkH('button','ch-btn-primary','오늘 기록 보기'+CHEER_ARROW_SVG)", "mkH('button','ch-btn-primary',(cheerPendingResolve?'교정본 보기':'오늘 기록 보기')+CHEER_ARROW_SVG)")
 one("pri.onclick=()=>cheerShareWeekly(a);\n", "pri.onclick=()=>cheerShareWeekly(a);\n if(cheerPendingResolve){pri.innerHTML='교정본 보기'+CHEER_ARROW_SVG;pri.onclick=()=>cheerClose('correct')}\n")
 one("gh.onclick=()=>cheerSwitchWeek(isCur?kOf(dnum(wk)-7):curWk);\n", "gh.onclick=()=>cheerSwitchWeek(isCur?kOf(dnum(wk)-7):curWk);\n if(cheerPendingResolve){gh.textContent='리포트 자랑하기';gh.onclick=()=>cheerShareWeekly(a)}\n")
-one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);\n", """else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
+one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);\n", """else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep)&&!r.noun)rep=rep[0].toLowerCase()+rep.slice(1);
    /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
+   const BEX=/\\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\\s*$/i,ART=/\\b(a|an|the|my|our|your|his|her|their|this|that)\\s*$/i.exec(out);let no=null;
+   /* was·very 뒤에서 막혔으면 형용사 꼴을 한 번 더 찾는다(very 피곤했어 → very tired, R-077) */
+   if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\\s+/),pres);if(q&&q.adj)r.adj=q.adj}
    if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
-    if(r.base)rep=r.base;else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
+    const mo=/\\b(can|can't|could|couldn't|will|don't|didn't)\\s*$/i.exec(out);
+    if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)||/\\b(?:is|was)\\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
-   }else if(r.adj&&/\\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)\\s*$/i.test(out))rep=r.adj;
+   }else if(r.adj&&BEX.test(out))rep=/\\b(?:so|very|really)\\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
+   else if(/^I(?:'m)? /.test(rep)&&(no=/(^|\\s)I(?:'m| am| was)(?: (?:so|very|really|always|just|still))*\\s*$/i.exec(out)))out=out.slice(0,no.index)+no[1];
+   else if(/^I(?:'m)? /.test(rep)&&/\\b(?:was|is|are|were)\\s*$/i.test(out))out=out.replace(/\\s+$/,'')+'… '; /* my weekend was… I stayed home */
+   else if(r.noun&&/\\b(?:have|has|had)(?: an?)?\\s*$/i.test(out)&&/plans$/.test(rep)){out=out.replace(/\\ban?\\s*$/i,'');rep='plans'}
+   else if(r.noun&&/^an? /.test(rep)&&/\\b(?:my|our) (?:team|company|family)\\s*$/i.test(out))rep=rep.replace(/^an? /,'');
+   else if(r.noun&&rep==='the doctor'&&/\\b(?:at|in|near)\\s*$/i.test(out))rep='the hospital';
+   else if((r.noun||/^(?:a|an|the|my) /i.test(rep))&&ART){const aan=/^an?$/i.test(ART[1]);rep=rep.replace(/^(?:a|an|the|my) /i,'');if(aan)out=out.slice(0,ART.index)+(/^(?:plans|clothes|shoes|people|foreigners)$|^[A-Z]/.test(rep)?'':(/^[aeio]/i.test(rep)?'an ':'a '))}
    if(/\\bbecause\\s*$/i.test(out))rep=rep.replace(/^because /,'');
+   /* 앞에 주어를 이미 말했으면 I·it을 또 붙이지 않는다(my friends 선물을 줬어 → my friends gave a gift). 맞는 꼴을 모르면 한국어 그대로 */
+   const SB=/(?:^|[.!?\\u2028,]|\\b(?:and|but|so|because|then|when|think|that))\\s*((?:my|our|his|her|the|this|these) [a-z]+|we|they|he|she|you)\\s*$/i.exec(out);
+   if(SB&&!/^(?:this|these|the) (?:morning|afternoon|evening|week|weekend|month|year|summer|winter|days|time|day)$/i.test(SB[1])&&/^(?:I|it)\\b/.test(rep)){const pl=/^(?:we|they|you)$/i.test(SB[1])||/[^s]s$/.test(SB[1]);
+    if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')+rep.replace(/^\\S+ /,'');else if(/^(?:I|it) was /.test(rep))rep=(pl?'were ':'was ')+rep.replace(/^\\w+ was /,'');
+    else if(/^I /.test(rep)&&(r.past||pl))rep=rep.slice(2);else if(/^I /.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}}
    const LEAD=/^(?:\\w+ )?(?:because|after|before|as soon as|on my way)\\b/i,I0=/(^|\\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\\s*$/.exec(out),more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len));
    if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
    else if(/\\bI(?: (?:usually|always|often|sometimes|also|just|never))?\\s*$/.test(out))rep=rep.replace(/^I /,'');
    else if((atStart||/\\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
 """)
-one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
+one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>p.verb||p.adj||/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
 # R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
 one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 못 했네. 연속은 오늘 1일부터'")
@@ -660,7 +687,7 @@ one("const SUB_START=/", """const endsDone=x=>{const s=String(x).replace(/[.!?,\
  if(l==='which')return T(/\\b(?:know|remember|sure) which$/i);
  if(!UNF_END.prep.test(l))return false;
  if(l==='to'&&T(/\\b(?:want|wants|wanted|have|has|had|need|needs|needed|like|love|used|going|try|tried|able|supposed|plan|planned|hope|got|forgot|decided|prefer) to$/i))return true;
- if(/^(?:on|in)$/.test(l)&&T(/\\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit)(?: (?:it|them|this|that|my \\w+|the \\w+))?) (?:on|in)$/i))return true;
+ if(/^(?:on|in)$/.test(l)&&T(/\\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit|sleep|slept|stay|stayed)(?: (?:it|them|this|that|my \\w+|the \\w+))?) (?:on|in)$/i))return true;
  return T(/\\b(?:what|who|whom|where|which)\\b|\\b(?:worth|care of)\\b|\\b(?:easy|hard|nice|fun|great|good|difficult|interesting|comfortable) to (?:[a-z]+ ){1,2}[a-z]+$/i)||/\\b(?:nothing|something|anything|everything|all|someone|anyone|everyone|(?:a|an|the|my|only|best|favorite|good|these|those|many|some|of) [a-z]+)(?: that)? (?:to|i|you|we|they|he|she|i'm|i've|we're) (?:[a-z']+ ){1,5}[a-z]+$/i.test(s)};
 const SUB_START=/""")
 one("  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)){", "  for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)&&!endsDone(s)){")
@@ -671,6 +698,7 @@ if i > 0:
 """ + s[j:]
 s = s.replace("  if(!/[.!?]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});", "  if(!/[.!?…]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});")
 one(" if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true;", " if(/^(?:because|so|and|but|if|when)$/i.test(w[0]||'')&&w.length>2&&/^(?:i|we|they|he|she|it|you|i'm|it's|he's|she's|we're|they're|the|my)$/i.test(w[1]))return false;\n if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true;")
+one(" if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true; // 한국어 위주로 짧게 말한 경우", " if(/[가-힣]/.test(t))return false; // 못 알아들은 한국어가 남았으면 그대로 둔다. 안 한 말을 지어내지 않는다 (R-077)")
 # 한국어 음식 이름(R-070). 조사가 붙어도 알아본다
 one("const KO_EN={", "const KO_EN={떡볶이:'tteokbokki',김밥:'gimbap',김치:'kimchi',김치찌개:'kimchi stew',된장찌개:'soybean paste stew',순두부찌개:'soft tofu stew',부대찌개:'army stew',찌개:'stew',삼겹살:'pork belly',불고기:'bulgogi',갈비:'galbi',비빔밥:'bibimbap',냉면:'cold noodles',국밥:'rice soup',칼국수:'knife-cut noodles',짜장면:'black bean noodles',짬뽕:'spicy seafood noodles',탕수육:'sweet and sour pork',만두:'dumplings',순대:'Korean blood sausage',족발:'pork trotters',보쌈:'boiled pork wraps',곱창:'grilled intestines',회:'raw fish',초밥:'sushi',돈까스:'pork cutlet',떡:'rice cakes',호떡:'sweet pancakes',붕어빵:'fish-shaped pastry',반찬:'side dishes',소주:'soju',막걸리:'makgeolli',")
 one("function koToEn(t){let n=0;", "function koToEn(t){let n=0;const hits=[];")
@@ -678,6 +706,7 @@ one("return e});return{out,n}}", "return e});return{out,n,hits}}")
 one("const gwhy=rude.n?[RUDE_WHY]:ko.n?[KO_WHY]:[];", "const gwhy=rude.n?[RUDE_WHY]:[];") # 한국어를 바꿨다는 까닭은 바꾼 문장에만
 one("why=gwhy.slice();let m;", "why=gwhy.slice(),kh=ko.hits.filter(h=>(' '+raw0.toLowerCase()+' ').includes(' '+h[1].toLowerCase()+' '));let m;if(kh.length)why.push(KO_WHY);")
 one("const e=KO_EN[w];if(!e)return w;", "const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:'',b=w.replace(/(?:을|를|이랑|랑|하고)$/,''),e=own(KO_EN,w)||own(KO_EN,b);if(!e)return w;hits.push([own(KO_EN,w)?w:b,e]);")
+one("out=t.replace(/[가-힣]+/g,w=>{const own=", "out=t.replace(/[가-힣]+/g,(w,at)=>{if(/[가-힣][ \\t]+$/.test(t.slice(0,at))||/^[ \\t]+[가-힣]/.test(t.slice(at+w.length)))return w;const own=")
 # 지운 기록은 서버에서도 지운다 (live.js의 gone·cut, R-053)
 GONE = "if(window.TGLIVE)window.TGLIVE.gone(s);"
 one("  if(!ok)return;\n  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind", "  if(!ok)return;\n  " + GONE + "sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));if(s.kind")

@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r73">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r74">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r73"></script>
-<script src="question-keys.js?v=v282-r73"></script>
-<script src="items.js?v=v282-r73"></script>
-<script src="costumes.js?v=v282-r73"></script>
-<script src="cards.js?v=v282-r73"></script>
-<script src="coach-rules.js?v=v282-r73"></script>
-<script src="phrases.js?v=v282-r73"></script>
-<script src="dict.js?v=v282-r73"></script>
-<script src="banners.js?v=v282-r73"></script>
-<script src="social.js?v=v282-r73"></script>
-<script src="sfx.js?v=v282-r73"></script>
-<script src="config.js?v=v282-r73"></script>
-<script src="auth.js?v=v282-r73" defer></script>
-<script src="ai.js?v=v282-r73" defer></script>
-<script src="tts.js?v=v282-r73" defer></script>
-<script src="api.js?v=v282-r73" defer></script>
-<script src="sync.js?v=v282-r73" defer></script>
+<script src="questions.js?v=v282-r74"></script>
+<script src="question-keys.js?v=v282-r74"></script>
+<script src="items.js?v=v282-r74"></script>
+<script src="costumes.js?v=v282-r74"></script>
+<script src="cards.js?v=v282-r74"></script>
+<script src="coach-rules.js?v=v282-r74"></script>
+<script src="phrases.js?v=v282-r74"></script>
+<script src="dict.js?v=v282-r74"></script>
+<script src="banners.js?v=v282-r74"></script>
+<script src="social.js?v=v282-r74"></script>
+<script src="sfx.js?v=v282-r74"></script>
+<script src="config.js?v=v282-r74"></script>
+<script src="auth.js?v=v282-r74" defer></script>
+<script src="ai.js?v=v282-r74" defer></script>
+<script src="tts.js?v=v282-r74" defer></script>
+<script src="api.js?v=v282-r74" defer></script>
+<script src="sync.js?v=v282-r74" defer></script>
 <script>
 {
 // ================= data =================
@@ -7218,7 +7218,7 @@ function initSpeedStepper(root,onChange){
 const revAudio=new Audio();let revUrl=null,revRate=1,revTk=null,revSpeedCtl=null;
 function revStop(){pausePlayer(revAudio);setRevIcon(false)}
 function setRevIcon(p){const i=$('#revPlayIcon');if(i)i.innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';const b=$('#revPlay');if(b)b.setAttribute('aria-label',p?'일시정지':'내 목소리 재생')}
-function revCount(){const t=$('#revTx')?$('#revTx').value:'';const w=(t.match(/[A-Za-z']+/g)||[]).length,ko=(t.match(/[가-힣]+/g)||[]).length;$('#revCount').textContent=w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}
+function revCount(){const t=$('#revTx')?$('#revTx').value:'';const w=(t.match(/[A-Za-z']+/g)||[]).length,ko=koSegments(t).filter(x=>!KO_FILL.test(x.ko)).length,c=$('#revCount');c.dataset.w=certWordCount(t);c.textContent=(ko?'영어 ':'')+w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}
 function fitRevTx(){
  const t=$('#revTx');if(!t||$('#review').hidden)return;
  const MAX=2000;
@@ -8465,7 +8465,7 @@ const endsDone=x=>{const s=String(x).replace(/[.!?,\s]+$/,''),l=(/([A-Za-z']+)$/
  if(l==='which')return T(/\b(?:know|remember|sure) which$/i);
  if(!UNF_END.prep.test(l))return false;
  if(l==='to'&&T(/\b(?:want|wants|wanted|have|has|had|need|needs|needed|like|love|used|going|try|tried|able|supposed|plan|planned|hope|got|forgot|decided|prefer) to$/i))return true;
- if(/^(?:on|in)$/.test(l)&&T(/\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit)(?: (?:it|them|this|that|my \w+|the \w+))?) (?:on|in)$/i))return true;
+ if(/^(?:on|in)$/.test(l)&&T(/\b(?:is|are|was|were|go|goes|going|went|move|moved|come|comes|came|hold|keep|early|later|now|(?:put|try|tried|turn|turned|have|had|get|got|log|logged|check|checked|join|joined|fit|sleep|slept|stay|stayed)(?: (?:it|them|this|that|my \w+|the \w+))?) (?:on|in)$/i))return true;
  return T(/\b(?:what|who|whom|where|which)\b|\b(?:worth|care of)\b|\b(?:easy|hard|nice|fun|great|good|difficult|interesting|comfortable) to (?:[a-z]+ ){1,2}[a-z]+$/i)||/\b(?:nothing|something|anything|everything|all|someone|anyone|everyone|(?:a|an|the|my|only|best|favorite|good|these|those|many|some|of) [a-z]+)(?: that)? (?:to|i|you|we|they|he|she|i'm|i've|we're) (?:[a-z']+ ){1,5}[a-z]+$/i.test(s)};
 const SUB_START=/^(because|when|if|although|though|since|while)\b/i;
 const SUB_MAIN={because:', I stayed home',when:', I lived in a small town',if:', I will try it',although:', I still enjoyed it',though:', I still enjoyed it',since:', I have loved it',while:', I listened to music'};
@@ -8614,7 +8614,7 @@ const RUDE_MAP=[
 ];
 function softRude(t){let n=0,out=t;RUDE_MAP.forEach(([re,to])=>{out=out.replace(re,m=>{n++;return(/^[A-Z]/.test(m)?cap1:same=>same)(to)})});return{out,n}}
 const KO_EN={떡볶이:'tteokbokki',김밥:'gimbap',김치:'kimchi',김치찌개:'kimchi stew',된장찌개:'soybean paste stew',순두부찌개:'soft tofu stew',부대찌개:'army stew',찌개:'stew',삼겹살:'pork belly',불고기:'bulgogi',갈비:'galbi',비빔밥:'bibimbap',냉면:'cold noodles',국밥:'rice soup',칼국수:'knife-cut noodles',짜장면:'black bean noodles',짬뽕:'spicy seafood noodles',탕수육:'sweet and sour pork',만두:'dumplings',순대:'Korean blood sausage',족발:'pork trotters',보쌈:'boiled pork wraps',곱창:'grilled intestines',회:'raw fish',초밥:'sushi',돈까스:'pork cutlet',떡:'rice cakes',호떡:'sweet pancakes',붕어빵:'fish-shaped pastry',반찬:'side dishes',소주:'soju',막걸리:'makgeolli',커피:'coffee',카페:'a café',아침:'the morning',점심:'lunch',저녁:'the evening',회사:'work',학교:'school',친구:'my friends',가족:'my family',운동:'exercise',산책:'a walk',날씨:'the weather',비:'the rain',눈:'the snow',여행:'a trip',음식:'food',영화:'a movie',책:'a book',음악:'music',고양이:'my cat',강아지:'my dog',주말:'the weekend',휴가:'a vacation',회의:'a meeting',시험:'the exam',공부:'studying',일:'work',잠:'sleep',피곤:'tired',행복:'happy',스트레스:'stressed',바쁘:'busy',배고프:'hungry',버스:'the bus',지하철:'the subway',택시:'a taxi',공원:'the park',바다:'the sea',산:'the mountain',노래:'a song',드라마:'a drama',요리:'cooking',청소:'cleaning',빨래:'the laundry',쇼핑:'shopping',커피숍:'a café',식사:'a meal',기분:'how I feel',생각:'what I think',계획:'my plan',목표:'my goal',연습:'practice',영어:'English',말하기:'speaking',토끼:'my rabbit',당근:'a carrot'};
-function koToEn(t){let n=0;const hits=[];const out=t.replace(/[가-힣]+/g,w=>{const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:'',b=w.replace(/(?:을|를|이랑|랑|하고)$/,''),e=own(KO_EN,w)||own(KO_EN,b);if(!e)return w;hits.push([own(KO_EN,w)?w:b,e]);n++;return e});return{out,n,hits}}
+function koToEn(t){let n=0;const hits=[];const out=t.replace(/[가-힣]+/g,(w,at)=>{if(/[가-힣][ \t]+$/.test(t.slice(0,at))||/^[ \t]+[가-힣]/.test(t.slice(at+w.length)))return w;const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k)?o[k]:'',b=w.replace(/(?:을|를|이랑|랑|하고)$/,''),e=own(KO_EN,w)||own(KO_EN,b);if(!e)return w;hits.push([own(KO_EN,w)?w:b,e]);n++;return e});return{out,n,hits}}
 // ===== v193: 한·영 혼용 받아쓰기 — 막힌 한국어를 자연스러운 영어로 바꾸고 당근밭에 심기 =====
 const KO_MIX_WHY="영어로 막혀 한국어로 적은 부분을 자연스러운 영어로 바꿨어";
 // [막힌 한국어, 자연스러운 영어, 예문, 짧은 풀이]
@@ -9142,7 +9142,7 @@ function koDictHint(seg){
    }
   });
  }catch(e){}
- return best&&best.cover>=0.5?{en:best.w.en,ko:best.w.ko,ex:best.w.ex||""}:null;
+ return best&&best.cover>=.99?{en:best.w.en,ko:best.w.ko,ex:best.w.ex||""}:null;
 }
 const KO_FEEL=/tired|hungry|full|sleepy|busy|happy|glad|sad|angry|annoyed|frustrated|nervous|excited|bored|sorry|awkward|shy|hurt|jealous|proud|stressed|sick|worried|comfortable/;
 const KO_TIME={주말:"on the weekend",아침:"in the morning",점심:"at lunch",저녁:"in the evening",밤:"at night",오늘:"today",어제:"yesterday",내일:"tomorrow",매일:"every day"};
@@ -9170,8 +9170,9 @@ function koCompose(seg){
   return {en:"I "+(neg?"don't want to":"want to")+" "+v+obj+(times.length?" "+times.join(" "):""),why:"want to + 동사 = ~하고 싶다"};
  }
  if(/남았|남아/.test(txt)&&noun)return /많이/.test(txt)?{en:"I have a lot of "+noun+" left",why:"have a lot of + 명사 + left = ~가 많이 남았어"}:{en:"I have some "+noun+" left",why:"have + 명사 + left = ~가 남았어"};
- if(/없어|없다|없었/.test(txt)&&noun)return {en:"I don't have "+noun,why:"don't have + 명사 = ~가 없어"};
- if(/있어|있다|있었/.test(txt)&&noun)return {en:"I have "+noun,why:"have + 명사 = ~가 있어"};
+ if(/있|없/.test(txt)&&nouns[0]&&/(?:에|에서)$/.test(nouns[0].t))return null;
+ if(/없어|없다|없었/.test(txt)&&noun)return {en:(/없었/.test(txt)?"I didn't have ":"I don't have ")+noun,why:"don't have + 명사 = ~가 없어"};
+ if(/있어|있다|있었/.test(txt)&&noun)return {en:(/있었/.test(txt)?"I had ":"I have ")+noun,why:"have + 명사 = ~가 있어"};
  if(/좋아|좋다|좋았/.test(txt)&&noun&&!KO_FEEL.test(adj))return {en:"I "+(past?"liked":"like")+" "+noun,why:"like + 명사 = ~가 좋아"};
  if(/싫어|싫다|싫었/.test(txt)&&noun)return {en:"I "+(past?"didn't like":"don't like")+" "+noun,why:"don't like + 명사 = ~가 싫어"};
  if(adj){
@@ -9235,19 +9236,34 @@ function koMixApply(t){
    const atStart=!out.trim()||/[.!?]\s*$/.test(out);
    let rep=r.en;
    if(atStart)rep=cap1(rep);
-   else if(/^[A-Z][a-z]/.test(rep)&&!/^I\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);
+   else if(/^[A-Z][a-z]/.test(rep)&&!/^I\b/.test(rep)&&!r.noun)rep=rep[0].toLowerCase()+rep.slice(1);
    /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
+   const BEX=/\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\s*$/i,ART=/\b(a|an|the|my|our|your|his|her|their|this|that)\s*$/i.exec(out);let no=null;
+   /* was·very 뒤에서 막혔으면 형용사 꼴을 한 번 더 찾는다(very 피곤했어 → very tired, R-077) */
+   if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\s+/),pres);if(q&&q.adj)r.adj=q.adj}
    if(/\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\s*$/i.test(out)){
-    if(r.base)rep=r.base;else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
+    const mo=/\b(can|can't|could|couldn't|will|don't|didn't)\s*$/i.exec(out);
+    if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\b/i.test(rep)||/\b(?:is|was)\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
-   }else if(r.adj&&/\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)\s*$/i.test(out))rep=r.adj;
+   }else if(r.adj&&BEX.test(out))rep=/\b(?:so|very|really)\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
+   else if(/^I(?:'m)? /.test(rep)&&(no=/(^|\s)I(?:'m| am| was)(?: (?:so|very|really|always|just|still))*\s*$/i.exec(out)))out=out.slice(0,no.index)+no[1];
+   else if(/^I(?:'m)? /.test(rep)&&/\b(?:was|is|are|were)\s*$/i.test(out))out=out.replace(/\s+$/,'')+'… '; /* my weekend was… I stayed home */
+   else if(r.noun&&/\b(?:have|has|had)(?: an?)?\s*$/i.test(out)&&/plans$/.test(rep)){out=out.replace(/\ban?\s*$/i,'');rep='plans'}
+   else if(r.noun&&/^an? /.test(rep)&&/\b(?:my|our) (?:team|company|family)\s*$/i.test(out))rep=rep.replace(/^an? /,'');
+   else if(r.noun&&rep==='the doctor'&&/\b(?:at|in|near)\s*$/i.test(out))rep='the hospital';
+   else if((r.noun||/^(?:a|an|the|my) /i.test(rep))&&ART){const aan=/^an?$/i.test(ART[1]);rep=rep.replace(/^(?:a|an|the|my) /i,'');if(aan)out=out.slice(0,ART.index)+(/^(?:plans|clothes|shoes|people|foreigners)$|^[A-Z]/.test(rep)?'':(/^[aeio]/i.test(rep)?'an ':'a '))}
    if(/\bbecause\s*$/i.test(out))rep=rep.replace(/^because /,'');
+   /* 앞에 주어를 이미 말했으면 I·it을 또 붙이지 않는다(my friends 선물을 줬어 → my friends gave a gift). 맞는 꼴을 모르면 한국어 그대로 */
+   const SB=/(?:^|[.!?\u2028,]|\b(?:and|but|so|because|then|when|think|that))\s*((?:my|our|his|her|the|this|these) [a-z]+|we|they|he|she|you)\s*$/i.exec(out);
+   if(SB&&!/^(?:this|these|the) (?:morning|afternoon|evening|week|weekend|month|year|summer|winter|days|time|day)$/i.test(SB[1])&&/^(?:I|it)\b/.test(rep)){const pl=/^(?:we|they|you)$/i.test(SB[1])||/[^s]s$/.test(SB[1]);
+    if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')+rep.replace(/^\S+ /,'');else if(/^(?:I|it) was /.test(rep))rep=(pl?'were ':'was ')+rep.replace(/^\w+ was /,'');
+    else if(/^I /.test(rep)&&(r.past||pl))rep=rep.slice(2);else if(/^I /.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}}
    const LEAD=/^(?:\w+ )?(?:because|after|before|as soon as|on my way)\b/i,I0=/(^|\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\s*$/.exec(out),more=/^\s*[a-z]/i.test(t.slice(sg.i+sg.len));
    if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
    else if(/\bI(?: (?:usually|always|often|sometimes|also|just|never))?\s*$/.test(out))rep=rep.replace(/^I /,'');
    else if((atStart||/\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
-   out+=rep;parts.push({...sg,...r});
+   out+=rep;parts.push({...sg,...r,rep});
   }else out+=sg.ko;
   at=sg.i+sg.len;
  });
@@ -9270,7 +9286,7 @@ const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase()));
 function isFragmented(t){
  const w=wordsOf(t);
  if(/^(?:because|so|and|but|if|when)$/i.test(w[0]||'')&&w.length>2&&/^(?:i|we|they|he|she|it|you|i'm|it's|he's|she's|we're|they're|the|my)$/i.test(w[1]))return false;
- if(/[가-힣]/.test(t)&&w.length<=6&&!hasVerb(w))return true; // 한국어 위주로 짧게 말한 경우
+ if(/[가-힣]/.test(t))return false; // 못 알아들은 한국어가 남았으면 그대로 둔다. 안 한 말을 지어내지 않는다 (R-077)
  if(!w.length)return false;
  const toks=t.split(/[\s,;/]+/).map(x=>x.trim()).filter(Boolean);
  const single=w.filter(x=>x.length===1&&!/^[ai]$/i.test(x));
@@ -9303,7 +9319,7 @@ function correctText(text,segs){
  const gwhy=rude.n?[RUDE_WHY]:[];
  // 1) 단어만 나열했거나 문장이 끊긴 경우: 쉬운 틀로 문장을 만들어 준다 (한국어 구간이 영어 문장으로 바뀐 경우는 그대로 둔다)
  const hasEv=x=>hasVerb(wordsOf(x))||/\b(?:i'm|it's|that's|he's|she's|we're|they're|you're|there's)\b/i.test(x);
- if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\w+ )?(?:because|after) \w+ /i.test(p.en))))){
+ if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>p.verb||p.adj||/^(?:\w+ )?(?:because|after) \w+ /i.test(p.en))))){
   const sug=fragSentence(t),why=[];
   if(rude.n)why.push(RUDE_WHY);else if(ko.n)why.push(KO_WHY);
   why.push(FRAG_WHY);
@@ -9329,7 +9345,9 @@ function correctText(text,segs){
   else if(u&&u.kind==='unf'&&!SUB_START.test(s0)){const Z=segsOut[segsOut.length-1];Z.t=Z.t.replace(/[.!?,\s]+$/,'')+'…'}
   if(!/[.!?…]$/.test(segsOut[segsOut.length-1].t))segsOut.push({t:'.'});
   sents.push(segsOut);if(why.length)items.push({me:rude.n?raw:raw0,coach:segsOut,why:[...new Set(why)].slice(0,2),pairs:u&&u.kind==='nosub'||gwhy.length?null:kh.map(h=>({me:h[0],fix:h[1],why:KO_WHY})).concat(pairs)})});
- return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
+ let kq=km.parts.filter(p=>p.rep&&p.rep.trim()).map(p=>({t:p.rep.replace(/[\s,.…]+$/,''),why:'내가 한 말: '+p.ko}));
+ const ksents=sents.map(z=>z.flatMap(y=>{if(y.mark||!kq.length)return [y];const o=[];let t=y.t;while(kq.length){const k=kq[0],i=t.toLowerCase().indexOf(k.t.toLowerCase());if(i<0)break;kq.shift();if(i)o.push({t:t.slice(0,i)});o.push({t:t.slice(i,i+k.t.length),mark:true,why:k.why});t=t.slice(i+k.t.length)}if(t)o.push({t});return o}));
+ return{sents,items,ksents,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}
 function koSeedBtn(p,opts={}){
  const id=phId({en:p.en});
  const b=mk('button','kokseed');b.type='button';
@@ -10110,7 +10128,7 @@ function renderFixCore(text){
  const km=koMixParts(text);
  const c=correctText(text,tk.segments);box.textContent='';
  const hl=[];
- c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);z.forEach(y=>{if(y.mark){hl.push(y.t);const mm=hlMark(y.t);if(y.why)mm.dataset.why=y.why;else if(it&&it.why&&it.why.length)mm.dataset.why=it.why.join(' · ');ln.append(mm)}else ln.append(document.createTextNode(y.t))});if(k<c.sents.length-1)ln.append(' ');box.append(ln)});
+ c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);(c.ksents?c.ksents[k]:z).forEach(y=>{if(y.mark){hl.push(y.t);const mm=hlMark(y.t);if(y.why)mm.dataset.why=y.why;else if(it&&it.why&&it.why.length)mm.dataset.why=it.why.join(' · ');ln.append(mm)}else ln.append(document.createTextNode(y.t))});if(k<c.sents.length-1)ln.append(' ');box.append(ln)});
  corrWhyAssign(box,[]);
  km.forEach(p=>{if(p.en)hl.push(p.en)});
  if(!c.plain)box.append(mk('span','small','받아쓰기가 없어. 원본에서 내가 한 말을 적으면 교정본이 나와.'));
@@ -22146,11 +22164,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r73">
-<script src="redesign.js?v=v282-r73"></script>
-<script src="live.js?v=v282-r73"></script>
-<script src="club.js?v=v282-r73"></script>
-<script src="unlock.js?v=v282-r73"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r73">
+<link rel="stylesheet" href="toki-live.css?v=v282-r74">
+<script src="redesign.js?v=v282-r74"></script>
+<script src="live.js?v=v282-r74"></script>
+<script src="club.js?v=v282-r74"></script>
+<script src="unlock.js?v=v282-r74"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r74">
 </body>
 </html>

@@ -428,7 +428,7 @@
  function cert(){
   var r=$('#review'),a=$('#review .rvaudio');if(!r||!a)return;
   var c=$('.v2cert');if(!c){c=el('div','v2cert');c.append(el('span'),el('span'));a.after(c)}
-  var d=($('#revDur').textContent||'').split(':'),sec=(+d[0]||0)*60+(+d[1]||0),w=parseInt($('#revCount').textContent,10)||0;
+  var d=($('#revDur').textContent||'').split(':'),sec=(+d[0]||0)*60+(+d[1]||0),w=+$('#revCount').dataset.w||0;
   c.hidden=sec<60;
   [[w>=25,w+'단어','25단어부터'],[sec>=60,$('#revDur').textContent,'1분부터']].forEach(function(x,i){var e=c.children[i];e.className=x[0]?'ok':'';e.textContent='';e.append(el('b',null,(x[0]?'✓ ':'')+x[1]),el('small',null,x[2]))});
  }
