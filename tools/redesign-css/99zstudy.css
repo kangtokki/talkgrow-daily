@@ -951,3 +951,37 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session.thinking #kwBox:has(#kwChips>*) #hintBtn{display:none}
 /* r72: 잠금 표시가 `시리얼로그`의 마지막 글자를 덮지 않게 탭 모서리 밖으로 (R-072) */
 .lk-sr #vFeed .feedtabs [data-fd=sr]::before,.lk-guild #vFeed .feedtabs [data-fd=guild]::before{top:-14px;right:-6px;width:22px;height:22px;background-size:13px}
+/* r75: 소리 내 연습하기 — 당근밭 색, 잉크 테두리, 12px 이상 글자 (R-083) */
+.studio{background:#BFE0D3!important;padding-left:16px!important;padding-right:16px!important}
+.studio .st-count{font-size:14px!important;color:var(--ink)!important}
+.studio .st-track{height:12px!important;background:var(--milk)!important;border:1.4px solid var(--ink)!important}
+.studio .st-track i{background:#C4F075!important;border-right:1.4px solid var(--ink)}
+.studio .st-x{width:44px!important;height:44px!important;border-radius:14px!important;background:var(--milk)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;color:var(--ink)!important}
+.studio .st-body{margin:16px 0!important;padding:24px 18px!important;background:var(--milk);border:1.5px solid var(--ink);border-radius:20px}
+.studio .st-kick{font-size:14px!important;letter-spacing:0!important;color:var(--ink)!important}
+.studio .st-word .st-kick{padding:6px 12px;border-radius:999px;background:#C4F075;border:1.4px solid var(--ink)}
+.studio .st-q{font-size:30px!important;text-wrap:balance}.studio .st-q.long{font-size:25px!important}
+.studio .st-ko{font-size:17px!important;color:#4A453C!important}
+.studio .st-note{font-size:14px!important;color:#4A453C!important;text-wrap:balance}
+.studio .st-note.ok{color:#166B43!important}.studio .st-note.no{color:#A93226!important}
+.studio .earsay{width:64px!important;height:64px!important;margin:4px 0!important;border-radius:20px!important;background-size:42px!important}
+.studio .earsay.on{background-color:#C4F075!important}
+.studio .st-wave i{background:#8C8576}
+.studio .st-foot{display:grid!important;grid-template-columns:1fr 1.35fr 1fr;gap:10px!important;align-items:end!important;padding:0!important}
+.studio .st-bottom .st-foot{grid-template-columns:1fr!important}
+.studio .st-act{width:100%;gap:6px!important;font-size:14px!important;font-weight:800!important;color:var(--ink)!important}
+.studio .st-act i{width:100%!important;height:56px!important;border-radius:18px!important;border:1.5px solid var(--ink)!important;box-shadow:none!important;color:var(--ink)!important}
+.studio .st-act.retry i{background:var(--milk)!important}
+.studio .st-act.done i{background:#C4F075!important}
+.studio .st-act.rec i{height:68px!important;background:#FF7A2F!important}
+.studio .st-done .st-big{color:var(--ink)!important;font-size:72px!important}
+.studio .st-done .st-q{font-size:24px!important}
+.studio .st-chips button{box-shadow:none!important;border:1.5px solid var(--ink)!important;background:var(--milk)!important;color:var(--ink)!important}
+.studio .st-chips button.go{background:var(--ink)!important;color:#fff!important}
+/* r75: 당근밭 사전·모든 표현 카드의 옛 그림자와 흐린 테두리 (R-084) */
+#vWords .dacc,#vWords .pex .ib,#vWords .wchips button,#vWords .pcard .ptop button,#vWords .cfsay{box-shadow:none!important;border:1.4px solid var(--ink)!important}
+#vWords .pcard .ptop button{font-size:13px!important}
+#vWords .gpbadge{box-shadow:none!important}
+#vWords .gexhb{font-size:12px!important;box-shadow:none!important}
+#vWords .dacc .drowspk,#vWords .dacc .dact{box-shadow:none!important;border:1.4px solid var(--ink)!important;background-color:var(--milk)!important;color:var(--ink)!important}
+.studio .st-act.rec.on i{background:#F4E04D!important}

@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r74">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r75">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r74"></script>
-<script src="question-keys.js?v=v282-r74"></script>
-<script src="items.js?v=v282-r74"></script>
-<script src="costumes.js?v=v282-r74"></script>
-<script src="cards.js?v=v282-r74"></script>
-<script src="coach-rules.js?v=v282-r74"></script>
-<script src="phrases.js?v=v282-r74"></script>
-<script src="dict.js?v=v282-r74"></script>
-<script src="banners.js?v=v282-r74"></script>
-<script src="social.js?v=v282-r74"></script>
-<script src="sfx.js?v=v282-r74"></script>
-<script src="config.js?v=v282-r74"></script>
-<script src="auth.js?v=v282-r74" defer></script>
-<script src="ai.js?v=v282-r74" defer></script>
-<script src="tts.js?v=v282-r74" defer></script>
-<script src="api.js?v=v282-r74" defer></script>
-<script src="sync.js?v=v282-r74" defer></script>
+<script src="questions.js?v=v282-r75"></script>
+<script src="question-keys.js?v=v282-r75"></script>
+<script src="items.js?v=v282-r75"></script>
+<script src="costumes.js?v=v282-r75"></script>
+<script src="cards.js?v=v282-r75"></script>
+<script src="coach-rules.js?v=v282-r75"></script>
+<script src="phrases.js?v=v282-r75"></script>
+<script src="dict.js?v=v282-r75"></script>
+<script src="banners.js?v=v282-r75"></script>
+<script src="social.js?v=v282-r75"></script>
+<script src="sfx.js?v=v282-r75"></script>
+<script src="config.js?v=v282-r75"></script>
+<script src="auth.js?v=v282-r75" defer></script>
+<script src="ai.js?v=v282-r75" defer></script>
+<script src="tts.js?v=v282-r75" defer></script>
+<script src="api.js?v=v282-r75" defer></script>
+<script src="sync.js?v=v282-r75" defer></script>
 <script>
 {
 // ================= data =================
@@ -15445,7 +15445,7 @@ function renderStudio(){
   const bottom=mk('div','st-bottom');bottom.append(cta,foot);
   box.append(bottom);
  }else{
-  body.append(mk('span','st-kick','표현 연습 · 소리 내어 말해 봐'));
+  body.classList.add('st-word');body.append(mk('span','st-kick','듣고 따라 말해 봐'));
   const q=mk('p','st-q'+(it.en.length>22?' long':''),it.en);
   body.append(q);
   if(it.ko)body.append(mk('p','st-ko',it.ko));
@@ -15457,8 +15457,9 @@ function renderStudio(){
    body.append(ex);
   }
   const wave=mk('div','st-wave');for(let i=0;i<15;i++){const b=mk('i');b.style.height=(5+(i*3)%13)+'px';wave.append(b)}
-  const note=mk('p','st-note','마이크를 눌러 따라 말해 봐');
-  body.append(wave,note);
+  const note=mk('p','st-note','토끼귀로 먼저 들어 봐');
+  const ear=mk('button','earsay');ear.type='button';ear.setAttribute('aria-label',it.en+' 듣기');ear.onclick=()=>{if(!rec.classList.contains('on'))earSay(ear,it.en)};
+  body.append(ear,wave,note);
   const foot=mk('div','st-foot');
   const retry=mk('button','st-act retry');retry.type='button';retry.setAttribute('aria-label','몰라');retry.innerHTML='<i>'+SV.x+'</i><span>몰라</span>';retry.onclick=()=>stuWordResult(false); // v269 (Q-113): 다시 → 몰라요 (누르면 몰라요로 세고 다음 카드)
   const rec=mk('button','st-act rec');rec.type='button';
@@ -15476,7 +15477,7 @@ function renderStuSummary(box){
  body.append(mk('p','st-q',stu.ok===total?'완벽해! 이 표현은 이제 내 거야':stu.ok>=Math.ceil(total/2)?'좋아. 몰랐던 표현은 다음 복습에 먼저 나와':'괜찮아. 한 번 더 보면 훨씬 쉬워져'));
  const row=mk('div','st-chips');
  const again=mk('button',null,'한 번 더');again.onclick=()=>{stu.i=0;stu.ok=0;stu.checked=false;stu.pick=null;stu.summary=false;renderStudio()};
- const close=mk('button',null,'닫기');close.onclick=closeStudio;
+ const close=mk('button','go','당근밭으로');close.onclick=closeStudio;
  row.append(again,close);body.append(row);
  box.append(body);
 }
@@ -15495,8 +15496,8 @@ async function stuRecord(btn,wave,note){
   return;
  }
  try{
-  const s=await navigator.mediaDevices.getUserMedia({audio:true});
-  stuRec.stream=s;stuRec.chunks=[];
+  try{stopSay();socStop()}catch(e){}document.querySelectorAll('#studio .earsay').forEach(x=>x.classList.remove('on'));
+  const s=await getMic();if(!btn.isConnected)return;stuRec.chunks=[];
   let mr;try{mr=new MediaRecorder(s,{audioBitsPerSecond:REC_BPS})}catch(e){mr=new MediaRecorder(s)}stuRec.mr=mr;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)stuRec.chunks.push(e.data)};
   mr.onstop=()=>{
@@ -15504,10 +15505,11 @@ async function stuRecord(btn,wave,note){
    btn.classList.remove('on');if(wave)wave.classList.remove('on');
    try{if(stuRec.stream)stuRec.stream.getTracks().forEach(t=>t.stop())}catch(e){}
    stuRec.stream=null;
+   if(!btn.isConnected)return;
    const blob=new Blob(stuRec.chunks,{type:(stuRec.chunks[0]&&stuRec.chunks[0].type)||'audio/webm'});
    if(!blob.size){if(note&&note.isConnected){note.className='st-note';note.textContent='녹음이 비었어 · 마이크를 다시 눌러 봐'}return}
-   if(note&&note.isConnected){note.className='st-note ok';note.textContent='잘했어! 내 목소리와 비교해 들어 봐'}
-   try{const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})}catch(e){}
+   if(note&&note.isConnected){note.className='st-note ok';note.textContent='잘했어! 내 목소리 다음에 원래 소리가 나와'}
+   try{const a=new Audio(URL.createObjectURL(blob)),ear=document.querySelector('#studio .earsay');a.onended=()=>{URL.revokeObjectURL(a.src);if(btn.isConnected&&!btn.classList.contains('on')&&ear&&!ear.classList.contains('on'))ear.click()};a.play().catch(()=>{})}catch(e){}
   };
   mr.start();
   btn.classList.add('on');if(wave)wave.classList.add('on');
@@ -22164,11 +22166,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r74">
-<script src="redesign.js?v=v282-r74"></script>
-<script src="live.js?v=v282-r74"></script>
-<script src="club.js?v=v282-r74"></script>
-<script src="unlock.js?v=v282-r74"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r74">
+<link rel="stylesheet" href="toki-live.css?v=v282-r75">
+<script src="redesign.js?v=v282-r75"></script>
+<script src="live.js?v=v282-r75"></script>
+<script src="club.js?v=v282-r75"></script>
+<script src="unlock.js?v=v282-r75"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r75">
 </body>
 </html>

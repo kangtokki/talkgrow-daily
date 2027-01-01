@@ -115,7 +115,11 @@ window.COACH_RULES = [
  {re:/\b(go|goes|went|going) (ski|hike|camp|fish|swim|jog|snowboard)\b(?! (?:resort|trip|camp|class|pool|suit)\b)/gi,fix:m=>m[1]+' '+({swim:'swimming',jog:'jogging'}[m[2].toLowerCase()]||m[2].toLowerCase()+'ing'),ko:'"~하러 가다"는 go 뒤에 -ing: go skiing'},
  {re:/(^|\b(?:because|but|so|and|that|think) )small (habit|change|step) (make|bring|help)\b/gi,fix:m=>m[1]+(m[1]?'small ':'Small ')+m[2]+'s '+m[3],ko:'하나가 아니라 두루 말할 때는 small habits'},
  {re:/\b(my|a|this|that|one) (small |little |good |bad |new )?(habit|change|step) (make|bring|help)\b/gi,fix:m=>m[1]+' '+(m[2]||'')+m[3]+' '+m[4]+'s',ko:'하나일 때는 동사에 -s: a small habit makes'},
- {re:/\b(because|and|but|so|that) my (family|sister|brother|friend|daughter|son|mom|dad|husband|wife) live (in|near|with|far)\b/gi,fix:m=>m[1]+' my '+m[2]+' lives '+m[3],ko:'family, friend가 한 사람이나 한 묶음이면 lives'}
+ {re:/\b(because|and|but|so|that) my (family|sister|brother|friend|daughter|son|mom|dad|husband|wife) live (in|near|with|far)\b/gi,fix:m=>m[1]+' my '+m[2]+' lives '+m[3],ko:'family, friend가 한 사람이나 한 묶음이면 lives'},
+ // v282-r75 (R-081)
+ {re:/\b(ha(?:ve|d|s)|having) meeting(?= all (?:day|morning|afternoon|week)\b)/gi,fix:m=>m[1]+' meetings',ko:'종일 회의였다면 여러 개라서 meetings'},
+ {re:/(^|\b(?:because|but|and|so|that|think|when|if) )(ticket|weather|traffic|subway|hotel) (is|was|isn['’]t|wasn['’]t)\b/gi,fix:m=>m[1]+(m[1]?'the ':'The ')+m[2].toLowerCase()+' '+m[3],ko:'서로 아는 그것을 말할 때는 앞에 the'},
+ {re:/(?<!\b(?:what|how|why|when|where|which) )\b(do|did|does|doing) (working out|cooking|cleaning|studying|shopping)\b(?! (?:the|my|for|with my kids)\b)/gi,fix:m=>{const d=m[1].toLowerCase(),v=m[2].toLowerCase();if(d==='doing')return v;const k={'working out':['work out','worked out','works out'],cooking:['cook','cooked','cooks'],cleaning:['clean','cleaned','cleans'],studying:['study','studied','studies'],shopping:['go shopping','went shopping','goes shopping']}[v];return k[d==='do'?0:d==='did'?1:2]},ko:'운동하다, 요리하다는 do 없이 한 단어로: work out, cook'},
 ];
 }
 /* v282-r59 (R-027): 말하다 막혔을 때 가장 자주 나오는 한국어 마디(~해서, ~하고, ~에). 낱말만 겹쳐 뜻이 다른 영어(회의가 길어져서 → A meeting)로 바뀌던 것을 막는다.
@@ -232,8 +236,11 @@ window.KO_SAY=(function(){
  [[A,0],[F,1]].forEach(function(y){y[0].split('|').forEach(function(x){var c=x.split(','),k=function(s,past,bec){(X.get(s)||X.set(s,{}).get(s))[y[1]?'f':'a']={en:c[2],past:past,bec:bec}};k(c[0],0,0);k(c[0]+'요',0,0);k(c[0]+'서',1,1);['어','다','어요'].forEach(function(e){k(c[1]+e,1,0)})})});
  var has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)},ME=/^(?:나|나는|난|내가|저|저는|제가)$/,SO=/^(?:너무|진짜|정말|엄청|되게|완전)$/,JOSA=/(?:이랑|에서|에게|한테|하고|을|를|이|가|은|는|랑|와|과|에|도)$/;
  function noun(t){if(has(N,t))return {n:t,j:''};var m=JOSA.exec(t);if(m){var s=t.slice(0,-m[0].length);if(has(N,s))return {n:s,j:m[0]}}return null}
+ var HOB={사진:'taking pictures',사진찍:'taking pictures',요리:'cooking',등산:'hiking',독서:'reading',책읽:'reading',운동:'working out',여행:'traveling',영화:'watching movies',영화보:'watching movies',영화감상:'watching movies',음악듣:'listening to music',음악감상:'listening to music',게임:'playing games',산책:'taking walks',그림그리:'drawing',수영:'swimming',요가:'yoga',쇼핑:'shopping',캠핑:'camping',달리:'running',러닝:'running',낚시:'fishing',골프:'golf',드라마보:'watching dramas',노래부르:'singing'};
  return function(w,pres){
-  var all=w.join('');if(has(FIX,all))return {en:FIX[all],ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
+  var all=w.join(''),hb=/^(?:제|내|나의|저의)?취미(?:는|가)?([가-힣]+?)(?:하기|기)?(?:예요|에요|이에요|입니다|이야|야|이다|다)?$/.exec(all);if(hb&&has(HOB,hb[1]))return {en:'my hobby is '+HOB[hb[1]],ex:'',why:'취미는 my hobby is + -ing',src:'mix',verb:1};
+  if(/^(?:독서|등산|캠핑|러닝|낚시)$/.test(all))return {en:HOB[all],ex:'',why:'취미를 말할 때는 -ing',src:'mix',noun:1};
+  if(has(FIX,all))return {en:FIX[all],ex:'',why:'이럴 때 쓰는 말이야',src:'mix'};
   if(w.length===1){var o=noun(w[0]);if(o&&N[o.n]&&!/^(?:이|가|은|는)$/.test(o.j)&&!X.has(w[0])&&!M.has(w[0]))return {en:(o.j==='에서'?'at ':/랑|하고|와|과/.test(o.j)?'with ':'')+N[o.n],ex:'',why:'이럴 때 쓰는 말이야',src:'mix',noun:true}}
   var out=function(en,x){x.en=en;x.ex='';x.why=x.why||'이럴 때 쓰는 말이야';x.src='mix';return x},i,t;
   for(var n=Math.min(3,w.length);n;n--){var tail=w.slice(-n).join(''),head=w.slice(0,-n),v=M.get(tail),x=X.get(tail);

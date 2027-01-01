@@ -745,6 +745,13 @@ one(".replace(/\\bi\\b/g,'I'));segsOut=segsOut.filter(", ".replace(/\\bi\\b/g,'I
 one("parts=parts.flatMap(x=>x.split(/(?<=[.!?])\\s+/))", "parts=parts.flatMap(x=>x.replace(/\\b(that(?:['’]s| is) (?:all|it)(?: for (?:today|now))?) (?=(?:thank you|thanks|bye)\\b)/i,'$1\\n').split(/(?<=[.!?])\\s+|\\n/))")
 one("[k]||[]).forEach(p=>{const x=mkP(p);if(!seen.has(x.en)", "[k]||[]).forEach(p=>{if(p.not&&p.not.test(s.q||''))return;const x=mkP(p);if(!seen.has(x.en)")
 one("got.push('전원 퀘스트 달성 · 🥕 +2')", "got.push(challengeOn()?'전원 퀘스트 달성 · 🥕 +2':'오늘 할 일 다 했어 · 보너스 🥕 +2')")
+# 소리 내 연습하기(R-082): 들을 수 있는 토끼귀 단추, 녹음은 이미 켠 마이크로(아이폰이 표현마다 허용을 묻지 않게), 내 목소리 다음에 원래 소리
+one("  body.append(mk('span','st-kick','표현 연습 · 소리 내어 말해 봐'));", "  body.classList.add('st-word');body.append(mk('span','st-kick','듣고 따라 말해 봐'));")
+one("  const note=mk('p','st-note','마이크를 눌러 따라 말해 봐');\n  body.append(wave,note);", "  const note=mk('p','st-note','토끼귀로 먼저 들어 봐');\n  const ear=mk('button','earsay');ear.type='button';ear.setAttribute('aria-label',it.en+' 듣기');ear.onclick=()=>{if(!rec.classList.contains('on'))earSay(ear,it.en)};\n  body.append(ear,wave,note);")
+one("  const s=await navigator.mediaDevices.getUserMedia({audio:true});\n  stuRec.stream=s;stuRec.chunks=[];", "  try{stopSay();socStop()}catch(e){}document.querySelectorAll('#studio .earsay').forEach(x=>x.classList.remove('on'));\n  const s=await getMic();if(!btn.isConnected)return;stuRec.chunks=[];")
+one("   const blob=new Blob(stuRec.chunks,{type:(stuRec.chunks[0]&&stuRec.chunks[0].type)||'audio/webm'});\n   if(!blob.size)", "   if(!btn.isConnected)return;\n   const blob=new Blob(stuRec.chunks,{type:(stuRec.chunks[0]&&stuRec.chunks[0].type)||'audio/webm'});\n   if(!blob.size)")
+one("note.textContent='잘했어! 내 목소리와 비교해 들어 봐'}\n   try{const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})}catch(e){}", "note.textContent='잘했어! 내 목소리 다음에 원래 소리가 나와'}\n   try{const a=new Audio(URL.createObjectURL(blob)),ear=document.querySelector('#studio .earsay');a.onended=()=>{URL.revokeObjectURL(a.src);if(btn.isConnected&&!btn.classList.contains('on')&&ear&&!ear.classList.contains('on'))ear.click()};a.play().catch(()=>{})}catch(e){}")
+one("const close=mk('button',null,'닫기');close.onclick=closeStudio;\n row.append(again,close);", "const close=mk('button','go','당근밭으로');close.onclick=closeStudio;\n row.append(again,close);")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:
