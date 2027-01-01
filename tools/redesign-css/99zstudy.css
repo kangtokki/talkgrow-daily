@@ -1016,3 +1016,6 @@ body:has(#vToday[hidden]) #micOn{display:none!important}
 #vFeed .srFeed .srgridwrap.locked{min-height:232px}
 #vFeed .srFeed .srgridwrap.locked .srlockin b{text-wrap:balance}
 #vFeed .fcard .fact2 .act{min-height:36px;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+/* 원서읽기 녹음 그만두기 (R-091) */
+.cbread .cbk{min-height:20px!important}
+.cbread .cbquit{position:absolute!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:16px!important;min-height:44px!important;padding:10px 6px!important;color:var(--ink)!important}

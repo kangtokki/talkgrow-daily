@@ -1900,6 +1900,9 @@ body:has(#vToday[hidden]) #micOn{display:none!important}
 #vFeed .srFeed .srgridwrap.locked{min-height:232px!important}
 #vFeed .srFeed .srgridwrap.locked .srlockin b{text-wrap:balance!important}
 #vFeed .fcard .fact2 .act{min-height:36px!important;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+/* 원서읽기 녹음 그만두기 (R-091) */
+.cbread .cbk{min-height:20px!important}
+.cbread .cbquit{position:absolute!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:16px!important;min-height:44px!important;padding:10px 6px!important;color:var(--ink)!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

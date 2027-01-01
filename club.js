@@ -87,7 +87,7 @@
   clapped={};
   r.entries.forEach(function(e){e.user_id=id(e.user_id);e.blob=!!e.audio_path;if(e.clapped){e.claps--;clapped[e.user_id+'-'+e.day_no]=true}});
   D={club:r.club,plan:r.plan,role:r.role,uid:me,entries:r.entries,members:r.members.map(function(m){return{id:id(m.id),name:m.name,role:m.role}})};return D})}
- function why(e){return({auth:'로그인하면 볼 수 있어',offline:'인터넷이 끊겼어',too_early:'아직 안 온 날이야',closed:'이번 기수는 끝나서 더 올릴 수 없어',not_member:'이 방의 멤버가 아니야',banned:'지금은 올릴 수 없어',too_big:'녹음이 너무 커. 조금 짧게 다시 녹음해 줘'})[e&&e.reason]||''}
+ function why(e,act){return({auth:act?'로그인이 풀렸어':'로그인하면 볼 수 있어',offline:'인터넷이 끊겼어',too_early:'아직 안 온 날이야',closed:'이번 기수는 끝나서 더 올릴 수 없어',not_member:'이 방의 멤버가 아니야',banned:'지금은 올릴 수 없어',too_big:'녹음이 너무 커. 조금 짧게 다시 녹음해 줘'})[e&&e.reason]||''}
  /* 서버는 받아들여진 뒤에 화면을 바꾸고, 예시는 바꾸고 저장한다 */
  function saveRoom0(k,v,fn){if(live())return saveRoom(k,v).then(fn);fn();return saveRoom()}
  function owner(){return data().sample||data().role==='owner'}
@@ -108,8 +108,9 @@
   else{if(D&&!D.sample)D=null;if(!fake&&today()<data().club.starts_on)fake=DAYNOW;view=Math.max(1,where(data().club).day);draw()}
   room.scrollTop=0;
   try{if(!(history.state&&history.state.club))history.pushState({club:1},'')}catch(e){}}
- /* 뒤로 가기: 인증 쓰는 화면 → 방 → 피드 */
+ /* 뒤로 가기: 녹음 → 인증 쓰는 화면 → 방 → 피드 */
  function shut(lv){
+  if(lv<3&&R)endRec();
   if(lv<2&&fm&&!fm.hidden){leaveForm();fm.hidden=true;if(lv===1)draw()}
   if(lv<2&&ad&&!ad.hidden){ad.hidden=true;if(lv===1)draw()}
   if(lv<1&&room&&!room.hidden){stop();room.hidden=true;document.body.style.overflow='';homeRow()}}
@@ -243,7 +244,7 @@
   else if(e.audio_secs){var pl=btn('cbplay',null,function(){var on=playing===id;stop();paint();if(on)return;playing=id;paint();play(e,function(){if(playing===id){playing=null;paint()}})});pl.dataset.id=id;
    var sec=Math.round(e.audio_secs);pl.append(el('i'),el('span',null,'녹음 듣기'),el('small',null,Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)));pl.setAttribute('aria-pressed',String(playing===id));f.append(pl)}
   else f.append(el('small','cbno','녹음 없음'));
-  var n=(e.claps||0)+(clapped[id]?1:0),cl=btn('cbclap',null,function(){if(me)return;clapped[id]=!clapped[id];var v=(e.claps||0)+(clapped[id]?1:0);cl.lastChild.textContent=v||'';cl.setAttribute('aria-pressed',String(!!clapped[id]));if(live())api().then(function(a){return a.clap(c.id,m.id,e.day_no,!!clapped[id])}).catch(function(x){clapped[id]=!clapped[id];if(!room.hidden)draw();T().toast(why(x)||'박수를 못 보냈어')})});
+  var n=(e.claps||0)+(clapped[id]?1:0),cl=btn('cbclap',null,function(){if(me)return;clapped[id]=!clapped[id];var v=(e.claps||0)+(clapped[id]?1:0);cl.lastChild.textContent=v||'';cl.setAttribute('aria-pressed',String(!!clapped[id]));if(live())api().then(function(a){return a.clap(c.id,m.id,e.day_no,!!clapped[id])}).catch(function(x){clapped[id]=!clapped[id];if(!room.hidden)draw();T().toast(why(x,1)||'박수를 못 보냈어')})});
   cl.append(el('span','emo','👏'),el('b',null,n||''));cl.setAttribute('aria-label',nameOf(m)+'에게 박수');cl.setAttribute('aria-pressed',String(!!clapped[id]));cl.disabled=me;if(!me||n)f.append(cl);
   a.append(f);return a}
  function paint(){room.querySelectorAll('.cbplay').forEach(function(k){k.setAttribute('aria-pressed',String(k.dataset.id===playing));k.children[1].textContent=k.dataset.id===playing?'멈추기':'녹음 듣기'})}
@@ -357,7 +358,7 @@
   touch();drawForm();T().toast(o.left.length?'칸에 나눠 넣었어. 못 넣은 줄은 맨 위에 있어':'칸에 나눠 넣었어. 한번 훑어봐 줘',5000,{label:'되돌리기',ms:5000,fn:function(){if(fm.hidden)return;F=JSON.parse(was);touch();drawForm()}})}
 
  /* ===== 녹음: 방금 쓴 글을 크게 보고 읽는다 ===== */
- var R=null,MAX=180;
+ var R=null,MAX=180,cut=0;
  function mmss(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
  function drawRec(){
   var s=$('#cbRecS');if(!s)return;while(s.children.length>1)s.lastChild.remove();
@@ -375,19 +376,21 @@
    var ty=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)}),m;
    try{m=new MediaRecorder(st,Object.assign(ty?{mimeType:ty}:{},{audioBitsPerSecond:32000}))}catch(e){m=new MediaRecorder(st)}
    var v=el('div','cbread'),tx=el('div','cbtx'),tm=el('b','cbtm','0:00'),ft=el('div','cbrf');
-   L.forEach(function(l){var e=el(l[0],null,l[1]);e.lang='en';tx.append(e)});
-   var bar=el('i','cbbar');ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),tx,ft);fm.append(v);fm.classList.add('rec');
+   L.forEach(function(l){var e=el(l[0],null,l[1]);if(!/[가-힣]/.test(l[1]))e.lang='en';tx.append(e)});
+   var bar=el('i','cbbar');ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),tx,ft);fm.append(v);fm.classList.add('rec');
    R={m:m,ch:[],t0:performance.now(),v:v};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
+   try{history.pushState({club:3},'')}catch(e){}
    m.start(1000);R.iv=setInterval(function(){var s=(performance.now()-R.t0)/1000;tm.textContent=mmss(s);bar.style.setProperty('--p',Math.min(100,s/MAX*100)+'%');if(s>=MAX)endRec()},250);
    v.querySelector('.cbgo').focus({preventScroll:true})
   }).catch(function(e){T().micErr(e,openRec)})}
- function endRec(){
-  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
-  r.m.onstop=function(){var b=new Blob(r.ch,{type:r.m.mimeType||'audio/webm'});R=null;r.v.remove();fm.classList.remove('rec');T().releaseMic();
+ /* drop이면 이번 녹음만 버린다. 전에 해 둔 녹음은 그대로 */
+ function endRec(drop){
+  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
+  r.m.onstop=function(){var b=new Blob(r.ch,{type:r.m.mimeType||'audio/webm'});R=null;r.v.remove();fm.classList.remove('rec');T().releaseMic();if(drop==='drop')return;
    if(secs<1||!b.size){T().toast('녹음이 너무 짧아. 다시 해 볼까?');return}
    setA('d-'+ak(n),b).then(function(){f.audio_secs=Math.round(secs);f.blob=true;f.fresh=true;f.dirty=true;var cur=F;F=f;save();F=cur;if(cur===f&&!fm.hidden){drawRec();$('#cbRecS').scrollIntoView({block:'center'})}},function(){T().toast('녹음을 저장하지 못했어. 폰에 남은 공간을 봐 줘',4000)})};
   try{r.m.stop()}catch(e){r.m.onstop()}}
- document.addEventListener('visibilitychange',function(){if(document.hidden){save();if(R)endRec()}});
+ document.addEventListener('visibilitychange',function(){if(document.hidden){save();if(R){cut=(performance.now()-R.t0)/1000;endRec()}}else if(cut){var s=cut;cut=0;if(s>=1&&fm&&!fm.hidden)T().toast('녹음이 '+mmss(s)+'에서 멈췄어. 덜 읽었으면 다시 녹음해 줘',5000)}});
 
  /* 꼭 써야 하는 칸이 비었으면 그 칸으로 간다 */
  function missing(){
@@ -403,7 +406,7 @@
   var e={user_id:'me',day_no:F.n,pages:tr(F.pages),exprs:F.exprs.map(function(x){return{en:tr(x.en),ko:tr(x.ko),ex:tr(x.ex),exKo:tr(x.exKo),memo:tr(x.memo)}}).filter(function(x){return x.en}),sentence:tr(F.sentence),sentence_ko:tr(F.sentence_ko),thought:tr(F.thought),audio_secs:F.audio_secs,blob:F.blob,created_at:old?old.created_at:now(),claps:old?old.claps:0};
   save();busy=true;var k=$('#cbSend');k.disabled=true;k.textContent='올리는 중…';
   send(e,f).then(function(){busy=false;try{localStorage.removeItem(dk(f.n))}catch(x){}f.dirty=false;setA('d-'+ak(f.n),null).catch(function(){});view=f.n;if(old){T().toast('고쳤어');close()}else yay(f.n)},
-   function(x){busy=false;f.dirty=true;var cur=F;F=f;save();F=cur;k.disabled=false;k.textContent='다시 올리기';var s=$('#cbSaved');if(s)s.textContent=(why(x)||'못 올렸어')+'. 글과 녹음은 이 폰에 그대로 있어'})}
+   function(x){busy=false;f.dirty=true;var cur=F;F=f;save();F=cur;k.disabled=false;k.textContent='다시 올리기';var s=$('#cbSaved');if(s)s.textContent=(why(x,1)||'못 올렸어')+'. 글과 녹음은 이 폰에 그대로 있어'})}
  function send(e,f){
   if(window.TGCLUB._.fail)return Promise.reject(new Error('test'));
   var bl=f.fresh?getA('d-'+ak(f.n)).then(function(b){if(!b)throw new Error('audio');return b}):Promise.resolve(null);
@@ -495,6 +498,7 @@
    var m=/^[^\dA-Za-z가-힣]*(?:day\s*(\d+)|(\d+)\s*일\s*차)\s*(?:[(（]\s*(?:\d+\s*(?:[\/.]|월)\s*\d+\s*일?\s*)?(?:[월화수목금](?:요일)?)?\s*[)）]|\d+\/\d+(?:\s*[(（]?[월화수목금](?:요일)?[)）]?)?(?=\s))?\s*[:：.)\-]?\s*(.*)$/i.exec(t),n=m&&+(m[1]||m[2]);
    /* '1주차 분량' 같은 제목 줄은 못 읽은 줄이 아니다 */
    if(!m&&/주차|week|분량|일정/i.test(t)&&!/\d\s*(?:쪽|p)?\s*[-–—~～]\s*\d/.test(t))return;
+   if(!m&&!/\d/.test(t))return; /* 인사말 */
    if(!m){bad.push([t,'며칠째인지 못 찾았어']);return}
    if(n<1||n>days){bad.push([t,'Day '+days+'까지만 있어']);return}
    var p=/^(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?\s*(?:(?:[-–—~～]|부터|에서)\s*(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?(?:\s*까지)?)?\s*(.*)$/i.exec(m[3]);
@@ -521,17 +525,19 @@
   var s2=el('section','cbs');s2.append(head('지금 분량',c.days+'일'),table(data().plan,c));b.append(s2)}
 
  function about(b,c){
-  var s=el('section','cbs'),v={book:c.book,author:c.author,notice:c.notice,links:(c.links||[]).map(function(l){return{name:l.name,url:l.url}})};
-  var f=function(o,k,label,max,rows){var id='cbf'+(++fid),w=el('div','cbf'),l=el('label',null,label),t=el('textarea');l.htmlFor=id;t.id=id;t.rows=rows||1;t.maxLength=max;t.value=o[k]||'';t.oninput=function(){if(!rows&&/\n/.test(t.value))t.value=t.value.replace(/\s*\n\s*/g,' ');o[k]=t.value;grow(t);say(w,'')};w.append(l,t);return w};
+  var s=el('section','cbs'),v=A.room||{book:c.book,author:c.author,notice:c.notice,links:(c.links||[]).map(function(l){return{name:l.name,url:l.url}})};
+  /* 저장하기 전에 다른 탭에 다녀와도 쓰던 글이 남는다 (R-092) */
+  var un=el('p','cbnote','아직 저장 안 했어'),ch=function(){A.room=v;un.hidden=false};un.hidden=!A.room;
+  var f=function(o,k,label,max,rows){var id='cbf'+(++fid),w=el('div','cbf'),l=el('label',null,label),t=el('textarea');l.htmlFor=id;t.id=id;t.rows=rows||1;t.maxLength=max;t.value=o[k]||'';t.oninput=function(){if(!rows&&/\n/.test(t.value))t.value=t.value.replace(/\s*\n\s*/g,' ');o[k]=t.value;grow(t);say(w,'');ch()};w.append(l,t);return w};
   s.append(head('책과 공지'),f(v,'book','책 제목',80),f(v,'author','지은이',60),f(v,'notice','공지',2000,3));
-  var box=el('div'),add=btn('cbadd','+ 자료 링크',function(){v.links.push({name:'',url:''});li()});
-  function li(){box.textContent='';v.links.forEach(function(l,i){var g=el('div','cbxp'),h=el('div','cbxh');h.append(el('b',null,'자료 '+(i+1)),btn('cbedit','빼기',function(){v.links.splice(i,1);li()}));var u=f(l,'url','https 주소',500);u.dataset.url=i;g.append(h,f(l,'name','이름',40),u);box.append(g)});add.hidden=v.links.length>=10;box.querySelectorAll('textarea').forEach(grow)}
-  li();s.append(box,add,btn('cbgo','저장하기',function(){
+  var box=el('div'),add=btn('cbadd','+ 자료 링크',function(){v.links.push({name:'',url:''});ch();li()});
+  function li(){box.textContent='';v.links.forEach(function(l,i){var g=el('div','cbxp'),h=el('div','cbxh');h.append(el('b',null,'자료 '+(i+1)),btn('cbedit','빼기',function(){v.links.splice(i,1);ch();li()}));var u=f(l,'url','https 주소',500);u.dataset.url=i;g.append(h,f(l,'name','이름',40),u);box.append(g)});add.hidden=v.links.length>=10;box.querySelectorAll('textarea').forEach(grow)}
+  li();s.append(box,add,un,btn('cbgo','저장하기',function(){
    var L=v.links.filter(function(l){return l.url.trim()||l.name.trim()}),bad=v.links.findIndex(function(l){return(l.url.trim()||l.name.trim())&&!/^https:\/\/[^\s]+$/.test(l.url.trim())});
    if(bad>=0){var w=box.querySelector('[data-url="'+bad+'"]');say(w,'https://로 시작하는 주소를 넣어 줘');w.querySelector('textarea').focus();return}
    if(!v.book.trim()){T().toast('책 제목을 적어 줘');return}
    var pt={book:v.book.trim(),author:v.author.trim(),notice:v.notice.trim(),links:L.map(function(l){return{name:l.name.trim(),url:l.url.trim()}})};
-   saveRoom0('update',pt,function(){Object.assign(c,pt)}).then(function(){T().toast('저장했어');drawAd()},function(){T().toast('저장하지 못했어. 다시 눌러 줘')})}));
+   saveRoom0('update',pt,function(){Object.assign(c,pt)}).then(function(){A.room=null;T().toast('저장했어');drawAd()},function(){T().toast('저장하지 못했어. 다시 눌러 줘')})}));
   b.append(s);
   var s2=el('section','cbs');s2.append(head('초대 링크'));
   if(c.code)s2.append(el('p','cbq',invite(c)),btn('cbadd','복사하기',function(){copy(invite(c),'초대 링크를 복사했어')}));else s2.append(el('p','cbnote','서버에 연결하면 여기에 링크가 생겨'));b.append(s2);
@@ -638,5 +644,5 @@
   if(q){if(q.previousElementSibling!==hrow)q.before(hrow)}else if(hrow.parentNode!==box)box.append(hrow)}
 
  window.TGCLUB={id:CID,open:open,homeRow:homeRow,close:close,enter:function(joined,join){if(!joined)join();open()},
-  /* 시험용 */ _:{stat:function(n,t){var c=data().club;return stat(c,n,t?{day_no:n,created_at:Date.parse(t)}:null)},where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;hat=0;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
+  /* 시험용 */ _:{stat:function(n,t){var c=data().club;return stat(c,n,t?{day_no:n,created_at:Date.parse(t)}:null)},where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;A.room=null;hat=0;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
 })();
