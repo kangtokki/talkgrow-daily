@@ -840,6 +840,35 @@ if(tab==='my')renderMy();
     if 'src="redesign.js"' not in s:
         i = s.rindex('<link rel="stylesheet" href="redesign.css">')
         s = s[:i] + '<link rel="stylesheet" href="toki-live.css">\n<script src="redesign.js"></script>\n<script src="live.js"></script>\n<script src="club.js"></script>\n<script src="unlock.js"></script>\n' + s[i:]
+# r81 (R-109): 사전에 없던 말 묶음을 더하고, 한국어는 낱말 첫머리부터 맞는 것을 먼저 보여 준다(책 → 산책로, 아내 → 알아내다 막기)
+one("'drama','life','hobby'];let dictMoreP", "'drama','life','hobby','need'];let dictMoreP")
+one(" return dictAll().map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}", """ const KQ=/[가-힣]/.test(q),hd=(k=>w=>{const s=w.ko.toLowerCase().replace(/^[~(\\s]+/,'');return s===q?0:s.split(/[,;]\\s*/).some(x=>x.replace(/^[~(\\s]+/,'')===q)?1:new RegExp(k+'(?:[을를이가은는에도로와과]|에서)?(?=$|[\\\\s,;)!?.])').test(s)?2:s.startsWith(q)?3:new RegExp(k).test(s)?4:5})('(?:^|[\\\\s,;~(·/])'+esc(q));
+ const L=dictAll().map(w=>[sc(w),w,KQ?hd(w):0]).filter(x=>x[0]<9&&x[2]<5);
+ if(KQ&&!L.length&&!again)for(const v of koForms(q)){const r=dictFind(v,1);if(r.length)return r}
+ return L.sort((a,b)=>a[0]-b[0]||a[2]-b[2]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}""")
+one("function dictFind(q){", """// 말하는 꼴로 찾아도 나오게: 외로워·외롭다 → 외로운, 졸려 → 졸린, 피곤해 → 피곤
+function koForms(q){
+ const k=q.replace(/\\s+$/,'').replace(/(?:요|서)$/,''),o=[];
+ const b=/([가-힣])다?$/.exec(k);if(b){const c=b[1].charCodeAt(0)-0xAC00,h=k.slice(0,b.index);if(c%28===17)o.push(h+String.fromCharCode(0xAC00+c-17)+'운');if(c%28===0)o.push(h+String.fromCharCode(0xAC00+c+4))}
+ if(/워$/.test(k))o.push(k.slice(0,-1)+'운');if(/려$/.test(k))o.push(k.slice(0,-1)+'린');if(/파$/.test(k))o.push(k.slice(0,-1)+'픈');
+ const st=k.replace(/(?:했어|했다|하다|하고|하는|해|됐어|되다|돼|이다|났어|나다|나|다)$/,'');if(st!==k&&st.length>1)o.push(st);
+ const fw=k.split(' ')[0];if(fw!==k&&fw.length>1)o.push(fw);
+ return o}
+function dictFind(q,again){""")
+# r81 (R-111): 스킨과 질문팩·힌트도 잘못 사면 5초 안에 되돌릴 수 있다
+one("function buyItem(it){if(owns(it)||!spend(", "function buyItem(it){shopUndo(it.name,()=>buyItem0(it))}\nfunction buyItem0(it){if(owns(it)||!spend(")
+one("else st.shop.packs.push(x.id.slice(5));\n    saveSt();renderShop()};", """else st.shop.packs.push(x.id.slice(5));
+    saveSt();renderShop();
+    if(x.id!=='cardpack')toast(x.name+' 샀어 · 당근 -'+x.price,5000,{label:'되돌리기',ms:5000,fn(){const S0=st.shop;if(x.id==='hint'){if(S0.hints<1)return;S0.hints--}else if(x.id==='reroll'){if(S0.rerolls<1)return;S0.rerolls--}else{const i=S0.packs.indexOf(x.id.slice(5));if(i<0)return;S0.packs.splice(i,1)}
+     st.wallet.spent=Math.max(0,st.wallet.spent-x.price);const LG=st.carrotLog||[],j=LG.map(y=>y.label).lastIndexOf(lb);if(j>=0)LG.splice(j,1);saveSt();renderChips();if(tab==='shop')renderShop();toast('되돌렸어 · 당근 +'+x.price)}})};""")
+# r81 (R-112): 추천 표현을 하나 심어도 나머지 둘은 그 자리에 남는다. 당근밭을 나갔다 오면 사라진다
+one(" box.textContent='';{const o=$('#gpSugs');if(o)o.remove()}", " box.textContent='';{const o=$('#gpSugs');if(o&&!(order.length&&o.dataset.keep))o.remove()}")
+one("b.onclick=()=>gexThen(toggleWord(p),()=>{if(tab==='words')renderWords()});r.append(tx,b);g.append(r)});", "b.onclick=()=>{if(b.disabled)return;const g0=b.closest('#gpSugs');if(!g0.dataset.keep)addEventListener('hashchange',()=>g0.remove(),{once:true});g0.dataset.keep='1';b.disabled=true;b.textContent='심음';gexThen(toggleWord(p),()=>{if(tab==='words')renderWords();if([...g0.querySelectorAll('button')].every(x=>x.disabled))g0.remove()})};r.append(tx,b);g.append(r)});")
+one("toast('당근밭에 심었어 · '+text+' · 1분 말하기에서 써먹으면 자라')", "toast(text+' 심었어. 1분 말하기에서 쓰면 자라')")
+# r81 (R-107): 바로 앞말이 usually·always면 글 다른 곳에 was가 있어도 늘 하는 일로 본다
+one("const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);", "const r=koMixSay(sg.ko,pres||/\\b(?:usually|always|often|sometimes)\\s*$/i.test(t.slice(at,sg.i)));out+=t.slice(at,sg.i);")
+# r81 (R-114): 알림 안내를 두 문장으로
+one("정확한 시간에 오는 알림은 앱 버전에서 줄게. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아 둘게.", "지금은 홈 화면에 둔 앱 아이콘에 배지로만 알려 줘. 시간 맞춰 울리는 알림은 앱 버전에서 줄게.")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]

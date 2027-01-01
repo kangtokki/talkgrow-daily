@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r80">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r81">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -931,7 +931,7 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
    </div>
    <div class="srow"><div class="st"><b>알림</b><span>오늘 아직 안 했으면 앱 아이콘에 배지</span></div><label class="sw"><input type="checkbox" id="nfOn" role="switch"><i aria-hidden="true"></i><span class="sr">알림 켜기</span></label></div>
    <div class="srow sub" id="nfTimeRow"><span>알림 시간</span><input type="time" id="nfTime" value="20:30" aria-label="알림 시간"></div>
-   <p class="small snote">정확한 시간에 오는 알림은 앱 버전에서 줄게. 지금은 앱을 열었을 때 알림 시간이 지났고 오늘 아직 안 했으면 홈 화면 아이콘에 배지를 달아 둘게.</p>
+   <p class="small snote">지금은 홈 화면에 둔 앱 아이콘에 배지로만 알려 줘. 시간 맞춰 울리는 알림은 앱 버전에서 줄게.</p>
    <div class="srow" id="aiRow" hidden><div class="st"><b>AI 코치</b><span>말한 내용(글자)만 AI 교정을 위해 보내</span></div><span class="small ailt" id="aiLeftTxt"></span></div>
    <button class="srow acctrow" id="acctRow" type="button" hidden><div class="st"><b>로그인·계정</b><span id="acctTxt">기기를 바꿔도 기록이 이어져</span></div><span class="chev" aria-hidden="true">›</span></button>
    <div class="srow" id="bkRow"><div class="st"><b>데이터 백업</b><span id="bkSub">기록, 녹음, 사진, 토끼, 당근을 파일 하나로</span></div><div class="sbtns"><button class="minibtn" id="bkOut">내보내기</button><button class="minibtn" id="bkIn">가져오기</button><input type="file" id="bkFile" accept=".zip,application/zip" hidden></div></div>
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r80"></script>
-<script src="question-keys.js?v=v282-r80"></script>
-<script src="items.js?v=v282-r80"></script>
-<script src="costumes.js?v=v282-r80"></script>
-<script src="cards.js?v=v282-r80"></script>
-<script src="coach-rules.js?v=v282-r80"></script>
-<script src="phrases.js?v=v282-r80"></script>
-<script src="dict.js?v=v282-r80"></script>
-<script src="banners.js?v=v282-r80"></script>
-<script src="social.js?v=v282-r80"></script>
-<script src="sfx.js?v=v282-r80"></script>
-<script src="config.js?v=v282-r80"></script>
-<script src="auth.js?v=v282-r80" defer></script>
-<script src="ai.js?v=v282-r80" defer></script>
-<script src="tts.js?v=v282-r80" defer></script>
-<script src="api.js?v=v282-r80" defer></script>
-<script src="sync.js?v=v282-r80" defer></script>
+<script src="questions.js?v=v282-r81"></script>
+<script src="question-keys.js?v=v282-r81"></script>
+<script src="items.js?v=v282-r81"></script>
+<script src="costumes.js?v=v282-r81"></script>
+<script src="cards.js?v=v282-r81"></script>
+<script src="coach-rules.js?v=v282-r81"></script>
+<script src="phrases.js?v=v282-r81"></script>
+<script src="dict.js?v=v282-r81"></script>
+<script src="banners.js?v=v282-r81"></script>
+<script src="social.js?v=v282-r81"></script>
+<script src="sfx.js?v=v282-r81"></script>
+<script src="config.js?v=v282-r81"></script>
+<script src="auth.js?v=v282-r81" defer></script>
+<script src="ai.js?v=v282-r81" defer></script>
+<script src="tts.js?v=v282-r81" defer></script>
+<script src="api.js?v=v282-r81" defer></script>
+<script src="sync.js?v=v282-r81" defer></script>
 <script>
 {
 // ================= data =================
@@ -3908,7 +3908,8 @@ function eqWith(t){const e={...st.shop.equipped};for(const sl in t){if(sl==='set
 function openShop(t){t=t==='deco'?'costume':t;if(t)shopTab=t;go('shop')}
 function spend(n,label){const e=econ();if(e.wallet<n)return false;st.wallet.spent+=n;logCarrot(-n,label);saveSt();toast(`${label} · 당근 -${n}`);renderChips();return true}
 function wear(it,on){if(it.slot==='fur')st.shop.equipped.fur=on?it.fur:'white';else st.shop.equipped[it.slot]=on?it.id:null;delete tryOn[it.slot];saveSt();renderShop()}
-function buyItem(it){if(owns(it)||!spend(it.price,'아이템 구매 · '+it.name))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
+function buyItem(it){shopUndo(it.name,()=>buyItem0(it))}
+function buyItem0(it){if(owns(it)||!spend(it.price,'아이템 구매 · '+it.name))return;st.shop.owned.push(it.id);jumpNext=true;wear(it,true)}
 function tryItem(it){if(!wearReady(it)){toast('새 그림을 준비 중이야');return}const k=it.slot;delete tryOn.set;if(tryOn[k]===it.id)delete tryOn[k];else tryOn[k]=it.id;renderShop()}
 // 아이템 상태: [버튼 글자, 누르면 할 일, 카드 상태, 버튼 아래 한 줄 캡션]
 function itemAct(it,lv,wallet){
@@ -3963,7 +3964,9 @@ function renderShop(){
    const b=mkH('button','iact',x.done?'보유 중':e.wallet<x.price?`당근 ${x.price-e.wallet}개 부족`:`사기 ${TGI('carrot')} ${x.price}`);b.disabled=x.done||e.wallet<x.price;
    b.onclick=()=>{const lb=x.id&&x.id.indexOf('pack:')===0?'질문팩 구매 · '+x.name:x.id==='hint'?'힌트 구매':x.id==='reroll'?'다른 질문권 구매':x.id==='cardpack'?'표현 카드팩 구매':x.name;if(!spend(x.price,lb))return;
     if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('당근밭 맨 아래 모든 표현에서 열어 봐')}else st.shop.packs.push(x.id.slice(5));
-    saveSt();renderShop()};
+    saveSt();renderShop();
+    if(x.id!=='cardpack')toast(x.name+' 샀어 · 당근 -'+x.price,5000,{label:'되돌리기',ms:5000,fn(){const S0=st.shop;if(x.id==='hint'){if(S0.hints<1)return;S0.hints--}else if(x.id==='reroll'){if(S0.rerolls<1)return;S0.rerolls--}else{const i=S0.packs.indexOf(x.id.slice(5));if(i<0)return;S0.packs.splice(i,1)}
+     st.wallet.spent=Math.max(0,st.wallet.spent-x.price);const LG=st.carrotLog||[],j=LG.map(y=>y.label).lastIndexOf(lb);if(j>=0)LG.splice(j,1);saveSt();renderChips();if(tab==='shop')renderShop();toast('되돌렸어 · 당근 +'+x.price)}})};
    r.append(t,b);box.append(r)});
   return}
  if(shopTab==='guard'){
@@ -9255,7 +9258,7 @@ function koMixApply(t){
  const segs=koSegments(t);if(!segs.length)return {out:t,parts:[]};
  let out="",at=0;const parts=[];
  segs.forEach(sg=>{
-  const r=koMixSay(sg.ko,pres);out+=t.slice(at,sg.i);
+  const r=koMixSay(sg.ko,pres||/\b(?:usually|always|often|sometimes)\s*$/i.test(t.slice(at,sg.i)));out+=t.slice(at,sg.i);
   if(r&&r.drop){out=out.replace(/ +$/,' ');at=sg.i+sg.len;while(t[at]===' ')at++;return}
   if(r&&r.en){
    const atStart=!out.trim()||/[.!?]\s*$/.test(out);
@@ -10544,7 +10547,7 @@ function tryAddExpression(expr,opts){
    sfxPlay('plant'); // v246: 표현을 당근밭에 심을 때 (모든 심기 버튼 공통)
    if(!opts.quiet){
     if(r.queued){const cap=r.pouchCap||GX.pouchCap||gexPouchCap(),q=r.pouchUsed||(GX.queued||[]).length;toast('밭이 꽉 차서 씨앗 주머니에 넣어 뒀어 ('+q+'/'+cap+') · 수확하면 바로 심어져!',3400)}
-    else toast('당근밭에 심었어 · '+text+' · 1분 말하기에서 써먹으면 자라');
+    else toast(text+' 심었어. 1분 말하기에서 쓰면 자라');
    }
    renderExprGarden();
    return {ok:true,queued:!!r.queued,item:r.item};
@@ -10659,13 +10662,13 @@ function renderPlanted(){
  const map=gexDisplayMap();
  const order=[...map.keys()].sort((a,b)=>GEX_ORDER.indexOf(a)-GEX_ORDER.indexOf(b));
  const sub=$('#gpSub');
- box.textContent='';{const o=$('#gpSugs');if(o)o.remove()}
+ box.textContent='';{const o=$('#gpSugs');if(o&&!(order.length&&o.dataset.keep))o.remove()}
  if(sub)sub.textContent=order.length?'탭해서 써 보거나 수확해':'아직 심은 표현이 없어';
  if(!order.length){
   const e=mk('div','gpempty');e.append(mk('p',null,'표현을 심고 말할 때 쓰면 쑥쑥 자라.'));box.append(e);
   const q0=currentQuestion()||{},s0=sessions.find(s=>s.date===todayKey()&&isDailySess(s))||{id:'q'+q0.qid,c:q0.c,q:q0.q};let L=[];try{L=pickPhrases(s0,'').slice(0,3)}catch(x){}
   if(L.length){const g=mk('section','gmiss');g.id='gpSugs';g.append(mk('b','gpsugt','하나 골라 심어 봐'),mk('p',null,'오늘 질문에 쓰기 좋은 표현이야'));
-   L.forEach(p=>{const r=mk('div','gpsug'),tx=mk('div');tx.append(mk('b',null,p.en),mk('span',null,p.ko||''));const b=mk('button',null,'심기');b.type='button';b.setAttribute('aria-label',p.en+' 심기');b.onclick=()=>gexThen(toggleWord(p),()=>{if(tab==='words')renderWords()});r.append(tx,b);g.append(r)});$('#secExprGarden').before(g)}
+   L.forEach(p=>{const r=mk('div','gpsug'),tx=mk('div');tx.append(mk('b',null,p.en),mk('span',null,p.ko||''));const b=mk('button',null,'심기');b.type='button';b.setAttribute('aria-label',p.en+' 심기');b.onclick=()=>{if(b.disabled)return;const g0=b.closest('#gpSugs');if(!g0.dataset.keep)addEventListener('hashchange',()=>g0.remove(),{once:true});g0.dataset.keep='1';b.disabled=true;b.textContent='심음';gexThen(toggleWord(p),()=>{if(tab==='words')renderWords();if([...g0.querySelectorAll('button')].every(x=>x.disabled))g0.remove()})};r.append(tx,b);g.append(r)});$('#secExprGarden').before(g)}
   return;
  }
  const badge={saved:'새싹',practiced:'성장',used:'수확 가능'}; // v247: 단계 이름 하나로 (새싹 · 성장 · 수확 가능)
@@ -11451,7 +11454,7 @@ function cropLine(w){
 // 말하기 사전: dict.js + 추천 표현 + 표현 카드에서 찾고, 없으면 무료 영영사전
 let DICT=null;
 // v186 테마별 사전 묶음(dict/*.js): 검색할 때만 불러온다. 한 번 받으면 서비스 워커 캐시로 오프라인에서도 된다. 새 묶음은 이 목록 끝에 붙인다
-const DICT_PACKS=['opic','phrasal','work','feel','idiom','flow','ask','daily','past','mood','drama','life','hobby'];let dictMoreP=null,dictReady=false;
+const DICT_PACKS=['opic','phrasal','work','feel','idiom','flow','ask','daily','past','mood','drama','life','hobby','need'];let dictMoreP=null,dictReady=false;
 function dictLoad(){
  if(dictMoreP)return dictMoreP;
  dictMoreP=Promise.all(DICT_PACKS.map(n=>new Promise(r=>{const sc=document.createElement('script');sc.src='dict/'+n+'.js';sc.onload=sc.onerror=r;document.head.append(sc)}))).then(()=>{dictReady=true;DICT=null});
@@ -11464,10 +11467,21 @@ function dictAll(){
  Object.values(window.PHRASE_TOPICS||{}).forEach(L=>(L||[]).forEach(p=>add({...p,src:'phrase'})));
  (window.CARDS||[]).forEach(c=>{try{const w=cardWord(c);add({...w,src:'dict'})}catch(e){}});
  return DICT=[...m.values()]}
-function dictFind(q){
+// 말하는 꼴로 찾아도 나오게: 외로워·외롭다 → 외로운, 졸려 → 졸린, 피곤해 → 피곤
+function koForms(q){
+ const k=q.replace(/\s+$/,'').replace(/(?:요|서)$/,''),o=[];
+ const b=/([가-힣])다?$/.exec(k);if(b){const c=b[1].charCodeAt(0)-0xAC00,h=k.slice(0,b.index);if(c%28===17)o.push(h+String.fromCharCode(0xAC00+c-17)+'운');if(c%28===0)o.push(h+String.fromCharCode(0xAC00+c+4))}
+ if(/워$/.test(k))o.push(k.slice(0,-1)+'운');if(/려$/.test(k))o.push(k.slice(0,-1)+'린');if(/파$/.test(k))o.push(k.slice(0,-1)+'픈');
+ const st=k.replace(/(?:했어|했다|하다|하고|하는|해|됐어|되다|돼|이다|났어|나다|나|다)$/,'');if(st!==k&&st.length>1)o.push(st);
+ const fw=k.split(' ')[0];if(fw!==k&&fw.length>1)o.push(fw);
+ return o}
+function dictFind(q,again){
  q=q.toLowerCase().trim();if(!q)return[];
  const sc=w=>{const en=w.en.toLowerCase(),ko=w.ko.toLowerCase();if(en===q)return 0;if(en.startsWith(q))return 1;if(new RegExp('\\b'+esc(q)).test(en))return 2;if(ko.includes(q))return 3;if(en.includes(q)||(w.ex||'').toLowerCase().includes(q))return 4;return 9};
- return dictAll().map(w=>[sc(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}
+ const KQ=/[가-힣]/.test(q),hd=(k=>w=>{const s=w.ko.toLowerCase().replace(/^[~(\s]+/,'');return s===q?0:s.split(/[,;]\s*/).some(x=>x.replace(/^[~(\s]+/,'')===q)?1:new RegExp(k+'(?:[을를이가은는에도로와과]|에서)?(?=$|[\\s,;)!?.])').test(s)?2:s.startsWith(q)?3:new RegExp(k).test(s)?4:5})('(?:^|[\\s,;~(·/])'+esc(q));
+ const L=dictAll().map(w=>[sc(w),w,KQ?hd(w):0]).filter(x=>x[0]<9&&x[2]<5);
+ if(KQ&&!L.length&&!again)for(const v of koForms(q)){const r=dictFind(v,1);if(r.length)return r}
+ return L.sort((a,b)=>a[0]-b[0]||a[2]-b[2]||a[1].en.length-b[1].en.length).slice(0,6).map(x=>x[1])}
 const webDict={},koDict={},mmCache={},koExtMem={};let koExtLSok=false;
 // v250 (Q-079): 무료 한→영·영→한 번역(MyMemory) + 영영사전(dictionaryapi.dev) — AI 토큰 0원 · 3초 타임아웃 · 캐시
 const DICT_TMO=3000,DICT_KO_KEY='tgdaily-dict-ko-v1';
@@ -22209,11 +22223,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r80">
-<script src="redesign.js?v=v282-r80"></script>
-<script src="live.js?v=v282-r80"></script>
-<script src="club.js?v=v282-r80"></script>
-<script src="unlock.js?v=v282-r80"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r80">
+<link rel="stylesheet" href="toki-live.css?v=v282-r81">
+<script src="redesign.js?v=v282-r81"></script>
+<script src="live.js?v=v282-r81"></script>
+<script src="club.js?v=v282-r81"></script>
+<script src="unlock.js?v=v282-r81"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r81">
 </body>
 </html>
