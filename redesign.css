@@ -1869,6 +1869,37 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #vWords .gexhb{font-size:12px!important;box-shadow:none!important}
 #vWords .dacc .drowspk,#vWords .dacc .dact{box-shadow:none!important;border:1.4px solid var(--ink)!important;background-color:var(--milk)!important;color:var(--ink)!important}
 .studio .st-act.rec.on i{background:#F4E04D!important}
+/* r76: 피드 카드도 새 그림체로(R-087), 답 전체 읽기(R-086), 시리얼로그 남은 시간(R-090), 마이크 동그라미는 홈에서만(R-085) */
+#vFeed .fcard{background:var(--milk)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;color:var(--ink)!important}
+#vFeed .fcard .fh .av{border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--pink)!important}
+#vFeed .fcard .fh .who small{font-size:12px!important;color:#5E584B!important}
+#vFeed .fcard .go{width:36px!important;height:36px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)!important}
+#vFeed .fcard .lisrow{background:var(--mint)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .fcard .lisrow .lpp{width:38px!important;height:38px!important;border:0!important;box-shadow:none!important}
+#vFeed .fcard .lisrow .lbars i{background:#4F7466!important}
+#vFeed .fcard .lisrow .lmode{min-height:32px!important;font-size:12px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)!important}
+#vFeed .fcard .lisrow .ltime{font-size:12px!important;color:var(--ink)!important}
+#vFeed .fcard .fact .react{min-height:36px!important;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)!important}
+#vFeed .fcard .fact .react.on{background:var(--lime,#C4F075)!important}
+#vFeed .fcard .fsay{min-height:36px!important;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .fullt:empty{display:none!important}
+#vFeed .fullt .fullx{margin:0!important;font-size:16px!important;font-weight:600!important;line-height:1.6!important;color:var(--ink)!important;overflow-wrap:anywhere!important}
+#vFeed .fullt .fullx mark{background:linear-gradient(180deg,transparent 52%,#DCFF7A 52%)!important;color:inherit!important}
+#vFeed .fullt .fullo{margin:12px 0 0!important;padding-top:10px!important;border-top:1.4px dashed var(--ink)!important;font-size:14px!important;line-height:1.55!important;color:#4A453C!important;overflow-wrap:anywhere!important}
+#vFeed .fullt .fullo b{display:block!important;font-size:12px!important;font-weight:800!important;color:var(--ink)!important;margin-bottom:2px!important}
+#vFeed .fullt .origt{justify-self:start!important;min-height:32px!important;font-size:13px!important;font-weight:800!important;color:var(--ink)!important}
+#vFeed .srlogmine .srleft{display:inline-flex!important;align-items:center!important;gap:4px!important;font-size:12px!important;font-weight:700!important;color:var(--ink)!important}
+#vFeed .srlogmine .srleft .tgi{width:13px!important;height:13px!important;color:var(--ink)!important}
+#vFeed .srlogmine .srminelb{font-size:13px!important}
+#micOn::after{content:none!important}
+body:has(#vToday[hidden]) #micOn{display:none!important}
+#vFeed .fcard:not(.mine) .fqmin .mtag{display:none!important}
+#vFeed .fcard .fqmin b{font-size:14px!important;line-height:1.45!important;white-space:normal!important;overflow:visible!important}
+#vFeed #chkMode .cmode{border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .srFeed .srgridwrap.locked{overflow:hidden!important;border-radius:16px!important}
+#vFeed .srFeed .srgridwrap.locked{min-height:232px!important}
+#vFeed .srFeed .srgridwrap.locked .srlockin b{text-wrap:balance!important}
+#vFeed .fcard .fact2 .act{min-height:36px!important;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

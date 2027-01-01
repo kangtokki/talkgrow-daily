@@ -485,7 +485,7 @@ function renderLevelUp(text){
 # R-044: 내 스터디 방/전체가 Today's Topic에서는 아무것도 안 바꿨다. 나만 말한 날에 '먼저 답변을 남겨 봐'라고 하지 않는다
 one("function renderSharedList(box,inline){\n const {sq,list,mine,total}=sharedFeed();", "function renderSharedList(box,inline){\n const {sq,list:listAll,mine,total}=sharedFeed(),LV=window.TGLIVE&&window.TGLIVE.on(),roomV=!LV&&feedMode==='room'&&challengeOn(),roomI=roomV?new Set(boardMembers().map(m=>m.id)):null,list=roomV?listAll.filter(x=>roomI.has(x.m.id)):listAll;")
 one("if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));", "if(!locked&&list.length)sub.append(mk('p',null,DEBUG||LV?`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`:`아직은 예시 답 ${list.length}개야. 마음에 드는 표현은 심어 봐`));")
-one("isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));", "isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));\n if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}")
+one("isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));", "isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 나눴어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));\n if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}")
 # R-042: 아래 안내 글(.fend)은 99zstudy.css에서 감춘다
 # R-041: 숫자만 가는 시계 대신 홈과 같은 '22:40 남음'. 잠금 글도 고른 범위에 맞춘다
 one("return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+':'+pad(Math.floor(ms%6e4/1e3)) };", "return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+' 남음' };")
@@ -752,6 +752,22 @@ one("  const s=await navigator.mediaDevices.getUserMedia({audio:true});\n  stuRe
 one("   const blob=new Blob(stuRec.chunks,{type:(stuRec.chunks[0]&&stuRec.chunks[0].type)||'audio/webm'});\n   if(!blob.size)", "   if(!btn.isConnected)return;\n   const blob=new Blob(stuRec.chunks,{type:(stuRec.chunks[0]&&stuRec.chunks[0].type)||'audio/webm'});\n   if(!blob.size)")
 one("note.textContent='잘했어! 내 목소리와 비교해 들어 봐'}\n   try{const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})}catch(e){}", "note.textContent='잘했어! 내 목소리 다음에 원래 소리가 나와'}\n   try{const a=new Audio(URL.createObjectURL(blob)),ear=document.querySelector('#studio .earsay');a.onended=()=>{URL.revokeObjectURL(a.src);if(btn.isConnected&&!btn.classList.contains('on')&&ear&&!ear.classList.contains('on'))ear.click()};a.play().catch(()=>{})}catch(e){}")
 one("const close=mk('button',null,'닫기');close.onclick=closeStudio;\n row.append(again,close);", "const close=mk('button','go','당근밭으로');close.onclick=closeStudio;\n row.append(again,close);")
+# r76: 피드 카드에서 답 전체 읽기(교정본, 그 아래 원문)와 읽는 데 걸리는 시간 (R-086, R-087)
+one("function scriptToggle(text,fix){", """function fullToggle(text,fix,hl){
+ const w=mk('div','scripts fullt'),full=(fix&&fix!==text?fix:text||'').trim(),has=!!(fix&&text&&fix!==text),sent=hl.textContent.trim(),more=full&&full!==sent;
+ if(!more&&!has)return w;
+ const p=mk('div','fullp'),b=mk('button','moret origt');p.hidden=true;b.type='button';
+ if(more){const i=full.indexOf(sent),f=mk('p','fullx');if(i<0||!sent)f.textContent=full;else f.append(full.slice(0,i),mk('mark',null,sent),full.slice(i+sent.length));p.append(f)}
+ if(has){const o=mk('p','fullo');o.append(mk('b',null,'원문'),document.createTextNode(text));p.append(o)}
+ const put=()=>{b.textContent=p.hidden?(more?'전체 보기 ▾':'원문 보기 ▾'):'접기 ▴';b.setAttribute('aria-expanded',String(!p.hidden));if(more)hl.hidden=!p.hidden};
+ b.onclick=()=>{p.hidden=!p.hidden;put()};put();w.append(p,b);return w;
+}
+function scriptToggle(text,fix){""")
+one(" card.append(scriptToggle(e.text,e.fix));\n card.append(listenRow(y));", " card.append(fullToggle(e.text,e.fix,hl));\n card.append(listenRow(y));")
+one(" card.append(scriptToggle(otxt,ftxt));\n card.append(listenRow(y));", " card.append(fullToggle(otxt,ftxt,hl));\n card.append(listenRow(y));")
+one(" const d0=secs0();time.textContent=d0?fmt(Math.round(d0)):fmt(30);", " const d0=secs0()||Math.max(2,socSecs(cTxt())||Math.round(((cTxt().match(/[A-Za-z']+/g)||[]).length)*.42+1));time.textContent=fmt(Math.round(d0));")
+one("say.innerHTML=TGI('mic')+' 나도 이 주제로 말하기'", "say.innerHTML=TGI('micw')+' 나도 이 주제로 말하기'")
+one("sp.innerHTML=TGI('mic')+' 이 표현으로 말하기'", "sp.innerHTML=TGI('micw')+' 이 표현으로 말하기'")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:

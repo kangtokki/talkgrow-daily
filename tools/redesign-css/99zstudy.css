@@ -985,3 +985,34 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #vWords .gexhb{font-size:12px!important;box-shadow:none!important}
 #vWords .dacc .drowspk,#vWords .dacc .dact{box-shadow:none!important;border:1.4px solid var(--ink)!important;background-color:var(--milk)!important;color:var(--ink)!important}
 .studio .st-act.rec.on i{background:#F4E04D!important}
+/* r76: 피드 카드도 새 그림체로(R-087), 답 전체 읽기(R-086), 시리얼로그 남은 시간(R-090), 마이크 동그라미는 홈에서만(R-085) */
+#vFeed .fcard{background:var(--milk)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;color:var(--ink)}
+#vFeed .fcard .fh .av{border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--pink)!important}
+#vFeed .fcard .fh .who small{font-size:12px!important;color:#5E584B!important}
+#vFeed .fcard .go{width:36px!important;height:36px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)!important}
+#vFeed .fcard .lisrow{background:var(--mint)!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .fcard .lisrow .lpp{width:38px!important;height:38px!important;border:0!important;box-shadow:none!important}
+#vFeed .fcard .lisrow .lbars i{background:#4F7466!important}
+#vFeed .fcard .lisrow .lmode{min-height:32px;font-size:12px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)!important}
+#vFeed .fcard .lisrow .ltime{font-size:12px!important;color:var(--ink)!important}
+#vFeed .fcard .fact .react{min-height:36px;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important;background:var(--milk)}
+#vFeed .fcard .fact .react.on{background:var(--lime,#C4F075)!important}
+#vFeed .fcard .fsay{min-height:36px;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .fullt:empty{display:none}
+#vFeed .fullt .fullx{margin:0;font-size:16px;font-weight:600;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+#vFeed .fullt .fullx mark{background:linear-gradient(180deg,transparent 52%,#DCFF7A 52%);color:inherit}
+#vFeed .fullt .fullo{margin:12px 0 0;padding-top:10px;border-top:1.4px dashed var(--ink);font-size:14px;line-height:1.55;color:#4A453C;overflow-wrap:anywhere}
+#vFeed .fullt .fullo b{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:2px}
+#vFeed .fullt .origt{justify-self:start;min-height:32px;font-size:13px!important;font-weight:800!important;color:var(--ink)!important}
+#vFeed .srlogmine .srleft{display:inline-flex;align-items:center;gap:4px;font-size:12px!important;font-weight:700!important;color:var(--ink)!important}
+#vFeed .srlogmine .srleft .tgi{width:13px;height:13px;color:var(--ink)}
+#vFeed .srlogmine .srminelb{font-size:13px!important}
+#micOn::after{content:none!important}
+body:has(#vToday[hidden]) #micOn{display:none!important}
+#vFeed .fcard:not(.mine) .fqmin .mtag{display:none!important}
+#vFeed .fcard .fqmin b{font-size:14px!important;line-height:1.45!important;white-space:normal!important;overflow:visible!important}
+#vFeed #chkMode .cmode{border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vFeed .srFeed .srgridwrap.locked{overflow:hidden!important;border-radius:16px!important}
+#vFeed .srFeed .srgridwrap.locked{min-height:232px}
+#vFeed .srFeed .srgridwrap.locked .srlockin b{text-wrap:balance}
+#vFeed .fcard .fact2 .act{min-height:36px;font-size:13px!important;border:1.4px solid var(--ink)!important;box-shadow:none!important}

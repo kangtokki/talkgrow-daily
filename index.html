@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r75">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r76">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r75"></script>
-<script src="question-keys.js?v=v282-r75"></script>
-<script src="items.js?v=v282-r75"></script>
-<script src="costumes.js?v=v282-r75"></script>
-<script src="cards.js?v=v282-r75"></script>
-<script src="coach-rules.js?v=v282-r75"></script>
-<script src="phrases.js?v=v282-r75"></script>
-<script src="dict.js?v=v282-r75"></script>
-<script src="banners.js?v=v282-r75"></script>
-<script src="social.js?v=v282-r75"></script>
-<script src="sfx.js?v=v282-r75"></script>
-<script src="config.js?v=v282-r75"></script>
-<script src="auth.js?v=v282-r75" defer></script>
-<script src="ai.js?v=v282-r75" defer></script>
-<script src="tts.js?v=v282-r75" defer></script>
-<script src="api.js?v=v282-r75" defer></script>
-<script src="sync.js?v=v282-r75" defer></script>
+<script src="questions.js?v=v282-r76"></script>
+<script src="question-keys.js?v=v282-r76"></script>
+<script src="items.js?v=v282-r76"></script>
+<script src="costumes.js?v=v282-r76"></script>
+<script src="cards.js?v=v282-r76"></script>
+<script src="coach-rules.js?v=v282-r76"></script>
+<script src="phrases.js?v=v282-r76"></script>
+<script src="dict.js?v=v282-r76"></script>
+<script src="banners.js?v=v282-r76"></script>
+<script src="social.js?v=v282-r76"></script>
+<script src="sfx.js?v=v282-r76"></script>
+<script src="config.js?v=v282-r76"></script>
+<script src="auth.js?v=v282-r76" defer></script>
+<script src="ai.js?v=v282-r76" defer></script>
+<script src="tts.js?v=v282-r76" defer></script>
+<script src="api.js?v=v282-r76" defer></script>
+<script src="sync.js?v=v282-r76" defer></script>
 <script>
 {
 // ================= data =================
@@ -4882,6 +4882,15 @@ function hlSentence(text,ex){
  if(!pick)pick=sents[0];
  return {hl:pick.trim()};
 }
+function fullToggle(text,fix,hl){
+ const w=mk('div','scripts fullt'),full=(fix&&fix!==text?fix:text||'').trim(),has=!!(fix&&text&&fix!==text),sent=hl.textContent.trim(),more=full&&full!==sent;
+ if(!more&&!has)return w;
+ const p=mk('div','fullp'),b=mk('button','moret origt');p.hidden=true;b.type='button';
+ if(more){const i=full.indexOf(sent),f=mk('p','fullx');if(i<0||!sent)f.textContent=full;else f.append(full.slice(0,i),mk('mark',null,sent),full.slice(i+sent.length));p.append(f)}
+ if(has){const o=mk('p','fullo');o.append(mk('b',null,'원문'),document.createTextNode(text));p.append(o)}
+ const put=()=>{b.textContent=p.hidden?(more?'전체 보기 ▾':'원문 보기 ▾'):'접기 ▴';b.setAttribute('aria-expanded',String(!p.hidden));if(more)hl.hidden=!p.hidden};
+ b.onclick=()=>{p.hidden=!p.hidden;put()};put();w.append(p,b);return w;
+}
 function scriptToggle(text,fix){
  // v128: 피드 카드는 교정본을 메인으로 띄우고, 여기서는 '원문 보기' 작은 토글만 둔다
  const wrap=mk('div','scripts');
@@ -4925,7 +4934,7 @@ function listenRow(x){
   }else socSay(txt,m2==='c'?st.voice:socGender(x),done);
  };
  mode.onclick=()=>{m2=m2==='o'?'c':'o';modeTxt();mode.dataset.m=m2;socStop();stop()};
- const d0=secs0();time.textContent=d0?fmt(Math.round(d0)):fmt(30);
+ const d0=secs0()||Math.max(2,socSecs(cTxt())||Math.round(((cTxt().match(/[A-Za-z']+/g)||[]).length)*.42+1));time.textContent=fmt(Math.round(d0));
  box.append(pp,bars,mode,time);
  return box;
 }
@@ -4938,7 +4947,7 @@ function pickExprOne(x){
  const b=mk('button','act pick');const pickTxt=()=>{const on=!!st.words[id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.innerHTML=on?(TGI('check')+' 당근밭에 심음'):(TGI('spark')+' + 당근밭에 심기')};pickTxt();
  b.onclick=()=>{gexThen(toggleWord({id,en:e0.en,ko:e0.ko,pos:e0.pos||'',kind:e0.kind||'',ex:e0.ex||'',src:'friend'}),r=>{
   pickTxt();if(r==='added')toast('당근밭에 심었어 · '+e0.en+' ('+e0.ko+')');else if(r==='removed')toast('당근밭에서 뺐어')})};
- const sp=mk('button','act say');sp.innerHTML=TGI('mic')+' 이 표현으로 말하기';
+ const sp=mk('button','act say');sp.innerHTML=TGI('micw')+' 이 표현으로 말하기';
  sp.onclick=()=>speakExpr(e0.en,e0.ko,x.mine?(x.q||(x.s&&x.s.q)):(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
  return {b,sp};
 }
@@ -4966,7 +4975,7 @@ function feedCard(x,noSay){
  const sent=hlSentence(mainTx,(e.ex||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||''));
  card.append(hl);
- card.append(scriptToggle(e.text,e.fix));
+ card.append(fullToggle(e.text,e.fix,hl));
  card.append(listenRow(y));
  const pe=pickExprOne(y);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
@@ -5006,7 +5015,7 @@ function mineCard(x,noSay){
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||'녹음만 저장했어'));
  card.append(hl);
  const y=Object.assign({},x,{s,ti,tk:t});
- card.append(scriptToggle(otxt,ftxt));
+ card.append(fullToggle(otxt,ftxt,hl));
  card.append(listenRow(y));
  const pe=pickExprOne(y);
  if(pe){const acts=mk('div','fact2');acts.append(pe.b,pe.sp);card.append(acts)}
@@ -5089,7 +5098,7 @@ function footEl(x,noSay){
   b.onclick=()=>{const r=st.social.reactions[id]=st.social.reactions[id]||{};if(r[k])delete r[k];else r[k]=1;saveSt();const on=!!r[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=String((base[k]||0)+(on?1:0))};
   f.append(b);
  });
- if(!noSay){const say=mk('button','fsay');say.innerHTML=TGI('mic')+' 나도 이 주제로 말하기';
+ if(!noSay){const say=mk('button','fsay');say.innerHTML=TGI('micw')+' 나도 이 주제로 말하기';
   say.onclick=()=>{feedTopic={q:x.mine?x.s.q:x.e.q,c:x.mine?'내 기록':(x.m.name+' 피드')};pmode='q';startFlow(false)};
   f.append(say)}
  return f;
@@ -13412,7 +13421,7 @@ function renderSharedList(box,inline){
  if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
  if(!locked&&list.length)sub.append(mk('p',null,DEBUG||LV?`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`:`아직은 예시 답 ${list.length}개야. 마음에 드는 표현은 심어 봐`));
- else if(!locked&&!(LV&&window.TGLIVE.state(sq).state!=='ok'))sub.append(mk('p',null,isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));
+ else if(!locked&&!(LV&&window.TGLIVE.state(sq).state!=='ok'))sub.append(mk('p',null,isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 나눴어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));
  if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}
  if(sub.childNodes.length)b.append(sub);box.append(b);
  if(locked){
@@ -22166,11 +22175,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r75">
-<script src="redesign.js?v=v282-r75"></script>
-<script src="live.js?v=v282-r75"></script>
-<script src="club.js?v=v282-r75"></script>
-<script src="unlock.js?v=v282-r75"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r75">
+<link rel="stylesheet" href="toki-live.css?v=v282-r76">
+<script src="redesign.js?v=v282-r76"></script>
+<script src="live.js?v=v282-r76"></script>
+<script src="club.js?v=v282-r76"></script>
+<script src="unlock.js?v=v282-r76"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r76">
 </body>
 </html>
