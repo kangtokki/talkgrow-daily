@@ -1779,6 +1779,16 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #vFeed .shall{height:40px!important;margin-top:10px!important;padding:0 14px!important;border:1.5px solid var(--ink)!important;border-radius:12px!important;background:var(--milk)!important;color:var(--ink)!important;font:700 14px/1 var(--font)!important}
 /* 탭 설명과 겹치는 아래 안내 글은 뺀다 (R-042) */
 #vFeed .fend{display:none!important}
+/* 쉬기 없음 · 주 7일 챌린지: 칸 수는 --n */
+#vFeed .cmode .cmweek{grid-template-columns:repeat(var(--n,7),minmax(0,1fr))!important;gap:5px!important}
+.cmweek i.on{background-size:min(36px,92%),auto!important}
+.sqwk{gap:3px!important}
+.sqwk i,.sqwk i img{min-width:0!important}
+.sqwk i img{width:min(24px,100%)!important;height:auto!important}
+/* 단추가 하나뿐이라 한 줄로 낮춘다 */
+.sqtks .sqtk{min-height:48px!important;padding:6px 14px!important}
+.sqtks .sqtk>span:not(.sqti){flex:1!important;display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:8px!important;min-width:0!important}
+.sqtks .sqtk small{margin:0!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

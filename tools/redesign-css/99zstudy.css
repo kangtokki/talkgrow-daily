@@ -895,3 +895,13 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #vFeed .shall{height:40px;margin-top:10px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--milk);color:var(--ink);font:700 14px/1 var(--font)}
 /* 탭 설명과 겹치는 아래 안내 글은 뺀다 (R-042) */
 #vFeed .fend{display:none}
+/* 쉬기 없음 · 주 7일 챌린지: 칸 수는 --n */
+#vFeed .cmode .cmweek{grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:5px}
+.cmweek i.on{background-size:min(36px,92%),auto}
+.sqwk{gap:3px}
+.sqwk i,.sqwk i img{min-width:0}
+.sqwk i img{width:min(24px,100%);height:auto}
+/* 단추가 하나뿐이라 한 줄로 낮춘다 */
+.sqtks .sqtk{min-height:48px;padding:6px 14px}
+.sqtks .sqtk>span:not(.sqti){flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.sqtks .sqtk small{margin:0}

@@ -95,6 +95,7 @@
   if(!f){f=el('div','lvsec v2name');var l=el('label','lvq','토키의 영어 이름'),i=el('input');i.id='v2Name';i.type='text';i.maxLength=20;i.placeholder='예: Jamie';i.autocomplete='nickname';l.htmlFor='v2Name';f.append(l,i);$('#levelLead').after(f);
    ['#lvSave','#lvSkip'].forEach(function(q){$(q).addEventListener('click',function(e){if(f.hidden)return;i.value=enName(i.value);if(!i.value.trim()){e.stopImmediatePropagation();say('영어 이름을 적어 줘');i.focus();return}window.TGV2.setName(i.value)},true)});
    var hint=el('p','v2nh');hint.setAttribute('role','status');f.append(hint);function say(t){hint.textContent=t}
+   i.enterKeyHint='go';i.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&!f.hidden){e.preventDefault();$('#lvSave').click()}});
    enOnly(i,function(bad){say(bad?'영어로만 적을 수 있어':'');var b=$('.v2hb');if(b)b.textContent="Hi, I'm "+(i.value.trim()||'...')})}
   f.hidden=!first;$('#levelT').textContent=first?'너의 토키야':'내 스피킹 레벨 · 목표';
   /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
@@ -128,9 +129,9 @@
  }
  function mem(){
   var T=window.TGV2,box=$('#v2Sq');if(!T||!box)return;
-  var S=T.st,on=T.challengeOn(),q=T.questState(),M=on?[q.me].concat(q.all.filter(function(m){return !m.me})).slice(0,5):[q.me],t=S.restTickets(),ph=S.chPhase(),rs=S.reserved();
+  var S=T.st,on=T.challengeOn(),q=T.questState(),M=on?[q.me].concat(q.all.filter(function(m){return !m.me})).slice(0,5):[q.me],ph=S.chPhase(),rs=S.reserved();
   if(on&&q.meWin&&S.grantQuest())S.toast('다 말했어! 오늘 말한 사람 모두 당근 '+S.bonus+'개');
-  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,m.me?micLv(T.micMine()):0,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),t,ph,rs,S.isResting(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
+  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,m.me?micLv(T.micMine()):0,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),ph,rs,S.weekGoal(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
   if(sig===sqSig)return;sqSig=sig;
   var keep=box.contains(document.activeElement)&&document.activeElement.dataset.k;
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
@@ -143,8 +144,8 @@
   var p=el('div','sqp');p.id='v2SqP';
   var row=el('div','sqsts');M.forEach(function(m){row.append(stamp(m,M.length))});p.append(row);
   if(on){var qs=el('div','sqq'),pg=el('span','sqpg'),f=el('i');f.style.width=(q.total?q.n/q.total*100:0)+'%';pg.append(f);
-   qs.append(put(el('span'),S.isResting()?'오늘 말한 친구만 🥕'+S.bonus:q.win?'모두 🥕'+S.bonus+' 받았어':'다 말하면 모두 🥕'+S.bonus),pg);p.append(qs)}
-  var tk=el('div','sqtks');if(on)tk.append(restBtn(q,t));tk.append(resBtn(ph,rs));p.append(tk);box.append(p);
+   qs.append(put(el('span'),q.win?'모두 🥕'+S.bonus+' 받았어':'다 말하면 모두 🥕'+S.bonus),pg);p.append(qs)}
+  var tk=el('div','sqtks');tk.append(resBtn(ph,rs));p.append(tk);box.append(p);
   if(keep){var k=box.querySelector('[data-k="'+keep+'"]');if(k)k.focus({preventScroll:true})}
  }
  function stamp(m,n){
@@ -172,9 +173,9 @@
   else if(n===3)o=gs(f?20:84,20,.72,CL)+gs(f?88:15,g+13,.8,SP);
   else o=gs(f?14:W-14,16,.5,CL);
   return '<svg class="sqsc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#111827" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+o+'</g></svg>'}
- /* 이번 주 말한 날만큼 당근 (주 5일) */
+ /* 이번 주 말한 날만큼 당근 (챌린지 칸 수와 같다) */
  function weekN(){var T=window.TGV2,done=T.doneDays(),n=new Date(),c=0;n.setDate(n.getDate()-((n.getDay()+6)%7));for(var i=0;i<7;i++){if(done.has(T.key(n)))c++;n.setDate(n.getDate()+1)}return c}
- function weekRow(){var c=weekN(),r=el('span','sqwk');for(var i=0;i<5;i++){var h=el('i');if(i<c){var im=new Image();im.src='assets/calendar/carrot-vivid.png';im.alt='';h.append(im)}r.append(h)}r.setAttribute('aria-label','이번 주 '+c+'일 말했어');return r}
+ function weekRow(){var c=weekN(),r=el('span','sqwk');r.style.setProperty('--n',window.TGV2.st.weekGoal());for(var i=0;i<window.TGV2.st.weekGoal();i++){var h=el('i');if(i<c){var im=new Image();im.src='assets/calendar/carrot-vivid.png';im.alt='';h.append(im)}r.append(h)}r.setAttribute('aria-label','이번 주 '+c+'일 말했어');return r}
  /* 마이 맨 위: 샵과 같은 기본 배경에 지금 옷 그대로의 토키, 가운데 이름 */
  function yard(n,wal){
   var T=window.TGV2,c=el('section','v2yd'),st=el('button','ydst');st.type='button';st.style.setProperty('--c',myBg());st.setAttribute('aria-label','토키 옷장 열기');
@@ -183,33 +184,16 @@
   var g=el('button','ydg','옷장 열기');g.type='button';st.onclick=g.onclick=function(){location.hash='#my/shop'};
   c.append(st,nm,g);return c}
  function tk(k,cls,ic,a,b,off,fn){var x=el('button','sqtk '+cls);x.type='button';x.dataset.k=k;x.disabled=!!off;var t=el('span');t.append(el('b',null,a),el('small',null,b));x.append(icon(ic,'sqti'),t);x.onclick=fn;return x}
- function restBtn(q,t){
-  var S=window.TGV2.st;
-  if(S.isResting())return tk('rest','r on','moon','쉬는 중','누르면 다시 참여 가능해',false,function(){if(S.setRest(false)){S.after();mem();S.toast('다시 함께해! 쉬기 1번은 돌려받았어')}});
-  if(q.me.done)return tk('rest','r','moon','오늘은 말했어','쉬기는 아껴 뒀어',true);
-  if(!t.left)return tk('rest','r','moon','쉬기 다 썼어','월요일에 2번 채워져',true);
-  return tk('rest','r','moon','오늘 쉬기','이번 주 '+t.left+'번 남았어',false,function(){restSheet(t)});
- }
  function rows(l){var u=el('ul','sqrows');l.forEach(function(x){var i=el('li');i.append(put(el('span'),x[0]),put(el('b'),x[1]));u.append(i)});return u}
- /* 챌린지는 일주일에 2번 쉴 수 있지만 불꽃(연속)은 꺼진다. 방패가 있으면 앱이 다음 날 방패로 메운다 (index.html guardStreak) */
- function restSheet(t){
-  var S=window.TGV2.st,cur=S.streak(),sh=S.shields()>0&&cur>0,w=el('div'),f=el('div','sqfl');
-  var a=el('span','sqf1');a.innerHTML=IC.fl;a.append(el('b',null,String(cur)));var z=el('span',sh?'sqf1':'sqf0');z.innerHTML=sh?IC.sh:IC.fl;z.append(el('b',null,sh?String(cur):'0'));
-  f.append(a,el('i',null,'→'),z);f.setAttribute('role','img');f.setAttribute('aria-label',sh?'불꽃 '+cur+'일, 방패로 지킴':'불꽃 '+cur+'일이 0이 됨');
-  if(cur>0)w.append(f);
-  var p=el('p','sqp2');p.append(el('span',null,'챌린지는 일주일에 2번 쉴 수 있어.'),el('span',null,'대신 쉬는 날은 불꽃 유지가 안 돼.'));w.append(p,
-   rows([[sh||cur>0?'오늘 쉬면':'불꽃',sh?'방패 1개를 써서 지켜':cur>0?'불꽃이 사라져':'아직 없어'],['다 말하면 받는 🥕'+S.bonus,'말한 친구만 받아'],['이번 주 남은 쉬기',String(t.left)]]));
-  var d=sheet('오늘은 쉴까?',w,[['말할래'],['오늘 쉬기',function(){if(S.setRest(true)){S.after();mem();S.toast('오늘은 쉬어. 내일 다시 만나')}}]]);d.classList.add('sqdlg');
- }
  function resBtn(ph,on){
   var S=window.TGV2.st,mt=ph==='matched'&&on?S.ensureMatch():null;
   if(mt)return tk('res','n on','calok','친구가 정해졌어','월요일에 만나',false,function(){var l=mt.members.map(function(id){return(S.memberById(id)||{}).name}).filter(Boolean);sheet('다음 주에 같이 말할 친구',l.join(', '),[['좋아']]).classList.add('sqdlg')});
   if(ph!=='open')return on?tk('res','n on','calok','예약했어','밤 10시에 친구가 정해져',true):tk('res','n','cal','예약 마감','월요일에 다시 열려',true);
-  return on?tk('res','n on','calok','예약했어','월요일에 만나',false,function(){resSheet(true)}):tk('res','n','cal','다음 주 같이하기','일요일 밤 8시까지',false,function(){resSheet(false)});
+  return on?tk('res','n on','calok','예약했어','월요일에 만나',false,function(){resSheet(true)}):tk('res','n','cal','다음 주 같이하기','매일 1분 · 쉬기 없음',false,function(){resSheet(false)});
  }
  function resSheet(on){
   var S=window.TGV2.st,w=el('div');w.append(el('p',null,on?'월요일부터 친구들과 같이 말해':'2명에서 5명을 무작위로 묶어 줘'),
-   rows([['신청 마감','일요일 밤 8시'],['친구 발표','일요일 밤 10시'],['약속','한 주에 5번 말하기'],['쉬기','2번까지, 불꽃은 꺼져']]));
+   rows([['신청 마감','일요일 밤 8시'],['친구 발표','일요일 밤 10시'],['약속','월~일 매일 1분'],['쉬기','없음. 하루 빠지면 연속은 1일부터']]));
   var go=function(v){return function(){if(S.reserve(v)){S.after();mem();S.toast(v?'예약했어! 일요일 밤 10시에 친구가 정해져':'예약을 취소했어. 다음 주는 혼자모드야')}}};
   sheet(on?'다음 주 예약 끝':'다음 주에 같이 말할래?',w,on?[['좋아'],['예약 취소',go(false)]]:[['예약하기',go(true)],['나중에']]).classList.add('sqdlg');
  }

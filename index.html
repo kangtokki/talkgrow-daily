@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r64">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r65">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1607,7 +1607,7 @@ body{padding-bottom:80px}
 <dialog class="vdlg chruledlg" id="chRuleDlg" aria-labelledby="chRuleT" tabindex="-1">
  <div class="vdh"><b id="chRuleT">다음 주 챌린지 규칙</b><button class="minibtn" data-x="chRuleDlg" type="button">닫기</button></div>
  <ul class="chrulelist">
-  <li><b>월요일 시작</b><span>최소 주 5회 인증 · 최대 쉬기 2회</span></li>
+  <li><b>월요일부터 일요일까지 매일 1분</b><span>쉬기 없음. 하루 빠지면 연속은 1일부터</span></li>
   <li><b>매주 월~일 밤 8시까지 예약</b><span>밤 10시에 랜덤 매칭 · 2~5명</span></li>
   <li><b>취소는 일요일 밤 8시 전까지</b><span>예약을 취소할 수 있어</span></li>
   <li><b>예약 안 하면 혼자 하기</b><span>혼자서도 매일 말하기는 계속돼</span></li>
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r64"></script>
-<script src="question-keys.js?v=v282-r64"></script>
-<script src="items.js?v=v282-r64"></script>
-<script src="costumes.js?v=v282-r64"></script>
-<script src="cards.js?v=v282-r64"></script>
-<script src="coach-rules.js?v=v282-r64"></script>
-<script src="phrases.js?v=v282-r64"></script>
-<script src="dict.js?v=v282-r64"></script>
-<script src="banners.js?v=v282-r64"></script>
-<script src="social.js?v=v282-r64"></script>
-<script src="sfx.js?v=v282-r64"></script>
-<script src="config.js?v=v282-r64"></script>
-<script src="auth.js?v=v282-r64" defer></script>
-<script src="ai.js?v=v282-r64" defer></script>
-<script src="tts.js?v=v282-r64" defer></script>
-<script src="api.js?v=v282-r64" defer></script>
-<script src="sync.js?v=v282-r64" defer></script>
+<script src="questions.js?v=v282-r65"></script>
+<script src="question-keys.js?v=v282-r65"></script>
+<script src="items.js?v=v282-r65"></script>
+<script src="costumes.js?v=v282-r65"></script>
+<script src="cards.js?v=v282-r65"></script>
+<script src="coach-rules.js?v=v282-r65"></script>
+<script src="phrases.js?v=v282-r65"></script>
+<script src="dict.js?v=v282-r65"></script>
+<script src="banners.js?v=v282-r65"></script>
+<script src="social.js?v=v282-r65"></script>
+<script src="sfx.js?v=v282-r65"></script>
+<script src="config.js?v=v282-r65"></script>
+<script src="auth.js?v=v282-r65" defer></script>
+<script src="ai.js?v=v282-r65" defer></script>
+<script src="tts.js?v=v282-r65" defer></script>
+<script src="api.js?v=v282-r65" defer></script>
+<script src="sync.js?v=v282-r65" defer></script>
 <script>
 {
 // ================= data =================
@@ -4434,7 +4434,7 @@ function setNudge(id,on){const k=todayKey(),n=st.social.nudges[k]=st.social.nudg
 function toggleFollow(id){const a=st.social.follow,i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);saveSt()}
 const isFollowed=id=>st.social.follow.includes(id);
 // 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명 (기본 5인 방 — v160)
-const isResting=()=>st.restToday===todayKey();
+const isResting=()=>REST_MAX>0&&st.restToday===todayKey();
 // v98 → v128: 주간 랜덤 챌린지 매칭 (ON, 참여 인원 2~5명 유동) / 혼자 모드 (OFF). 기본은 도전(ON)
 // v191: 이번 주 매칭이 있어야 챌린지 모드. 예약 안 하면 자동으로 혼자 하기, 매칭 중에는 혼자 하기로 못 바꾼다(다음 주부터)
 const challengeOn=()=>!!weekMatch();
@@ -4491,7 +4491,7 @@ function challengeReserveRow(){
  const info=mk('button','chri');info.type='button';info.textContent='i';info.setAttribute('aria-label','다음 주 챌린지 규칙 보기');info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls','chRuleDlg');
  info.onclick=ev=>{ev.stopPropagation();openChRule(info)};
  top.append(info);
- box.append(top,mk('span','chrsum','주 5회 · 일 20:00 마감'));
+ box.append(top,mk('span','chrsum','매일 · 쉬기 없음 · 일 20:00 마감'));
  const b=mk('button','chresbtn'+(on?' on':''));b.type='button';
  if(ph==='open'){
   b.setAttribute('aria-pressed',String(on));
@@ -4520,7 +4520,8 @@ function challengeReserveRow(){
 const idleOf=m=>+((m&&m.idle)||0);
 const isSleeper=m=>idleOf(m)>=2;
 // v95: 😴 쉬어가기 주간 티켓 — 월~일 기준 2장. 다 쓰면 그날은 인증해야 한다 (광고·Plus 충전은 다음 단계)
-const REST_MAX=2;
+const REST_MAX=0;
+const weekGoal=()=>weekKey(todayKey())>='2027-01-04'?7:5;
 function restWeek(){const w=st.restWeeks=st.restWeeks||{week:null,used:0,days:[]};if(!Array.isArray(w.days))w.days=[];const wk=weekKey(todayKey());
  if(w.week!==wk){w.week=wk;w.used=0;w.days=[]}return w}
 // v146: 잠수(예전 이름 쉬어가기 티켓) — 쓴 날을 st.restLog에도 남겨서 주가 바뀌어도 지난주 사용 수를 안다
@@ -4553,9 +4554,9 @@ function autoDive(){
  if(usedW<REST_MAX){
   st.restLog[y]='auto';dv[y]='auto';
   const w=st.restWeeks;if(w&&w.week===wk){if(!w.days.includes(y))w.days.push(y);w.used=Math.min(REST_MAX,usedW+1)}
-  saveSt();setTimeout(()=>toast((n=>'어제는 챌린지 쉬기로 처리했어'+(n?' · 이번 주 '+n+'번 남았어':''))(Math.max(0,REST_MAX-usedW-1))),600);
+  saveSt();setTimeout(()=>toast('어제는 쉬는 날로 처리했어 · 이번 주 남은 쉬기 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
  }else{
-  dv[y]='fail';saveSt();setTimeout(()=>toast('어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'),600);
+  dv[y]='fail';saveSt();if(!(st.shop.shieldDays||[]).includes(y))setTimeout(()=>toast('어제는 못 했네. 연속은 오늘 1일부터'),600);
  }
 }
 function boardMembers(){
@@ -4750,7 +4751,6 @@ function renderSolo(){
  row.append(fl,mk('b',null,k.doneToday?'오늘 인증 완료':'오늘 아직'));
  card.append(row);
  card.append(mk('p','solonote','이번 주는 혼자 하기야 · 다음 주 챌린지를 예약하면 월요일부터 같이 해'));
- card.append(ticketEl());
  card.append(challengeReserveRow());
  return card;
 }
@@ -4768,18 +4768,18 @@ function renderChkMode(){
  const live=mk('span','cmlive');live.setAttribute('aria-hidden','true');
  b.append(live,document.createTextNode(on?'랜덤 챌린지 진행 중':'혼자 모드 진행 중'));
  ct.append(b);
- const wd=Math.min(5,weekDone()),t=restTickets();
+ const wg=weekGoal(),wd=Math.min(wg,weekDone());
  if(on){const n=q.all.filter(x=>!isSleeper(x)).length;
-  const sub=mk('small','cmsub');sub.append(document.createTextNode(`${n}명 · 이번 주 ${wd}/5 · `),mk('span','nw',`쉬기 ${t.left}/${t.max}`));ct.append(sub)}
+  const sub=mk('small','cmsub');sub.append(document.createTextNode(`${n}명 · 매일 1분 · `),mk('span','nw','쉬기 없음'));ct.append(sub)}
  else ct.append(mk('small','cmsub',`압박 없이 내 기록만 · 이번 주 ${wd}일 말했어`));
  head.append(ic,ct);
  if(on){const sw=mk('button','sw lock');sw.type='button';sw.innerHTML=TGI('lock');sw.append(' 이번 주 고정');
   sw.setAttribute('aria-label','이번 주 챌린지 진행 중 · 혼자 하기는 다음 주부터');
   sw.onclick=()=>toast('챌린지 중에는 혼자 하기로 못 바꿔 · 다음 주 예약을 안 하면 자동으로 혼자 하기야');head.append(sw)}
  card.append(head);
- if(on){const dots=mk('div','cmweek');dots.setAttribute('aria-label',`이번 주 인증 ${wd}/5`);
-  for(let i=0;i<5;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');else d.textContent=String(i+1);dots.append(d)}
-  const wl=mk('p','cmweekl');wl.append(mk('b',null,'이번 주 인증'),mk('span',null,`${wd}/5 · 5칸 채우면 성공`));
+ if(on){const dots=mk('div','cmweek');dots.setAttribute('aria-label',`이번 주 말한 날 ${wd}/${wg}`);dots.style.setProperty('--n',wg);
+  for(let i=0;i<wg;i++){const d=mk('i',i<wd?'on':null);if(i<wd)d.innerHTML=TGI('check');else d.textContent=String(i+1);dots.append(d)}
+  const wl=mk('p','cmweekl');wl.append(mk('b',null,'이번 주 말한 날'),mk('span',null,`${wd}/${wg}일`));
   card.append(wl,dots);
   const meta=mk('p','cmeta');meta.innerHTML=TGI('flame');meta.append(document.createTextNode(` 오늘 ${q.done.length}/${q.total}명 인증`));card.append(meta)}
  card.append(challengeReserveRow());
@@ -4791,7 +4791,6 @@ function renderCheckin(){
  // v163: 인증 보드도 홈 드로어와 같은 통합 스쿼드 카드를 쓴다
  const q=questState(),card=mk('div','hchk schk sqcard n'+sqCount(q));
  squadNodes(q,null).forEach(el=>card.append(el));
- card.append(ticketEl());
  box.append(card);
  if(q.meWin&&grantQuest())questToast();
 }
@@ -4816,8 +4815,7 @@ function renderHomeChk(){
   const fl=mk('span','schfire');fl.innerHTML=TGI('flame');fl.append(String(k.cur));note.append(' ',fl);
   card.append(note);
   card.append(mk('p','solonote','이번 주는 혼자 하기야 · 다음 주 챌린지를 예약하면 월요일부터 같이 해'));
-  card.append(ticketEl());
-  card.append(challengeReserveRow());
+   card.append(challengeReserveRow());
   box.append(card);return;
  }
  const q=questState(),n=sqCount(q);
@@ -4825,7 +4823,6 @@ function renderHomeChk(){
  const card=mk('div','hchk schk sqcard n'+n);
  squadNodes(q,x).forEach(el=>card.append(el));
  if(DEBUG)card.append(squadDebugBar());
- card.append(ticketEl());
  card.append(challengeReserveRow());
  box.append(card);
  if(q.meWin&&grantQuest())questToast();
@@ -16299,7 +16296,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,restTickets,setRest,isResting,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -22119,10 +22116,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r64">
-<script src="redesign.js?v=v282-r64"></script>
-<script src="club.js?v=v282-r64"></script>
-<script src="unlock.js?v=v282-r64"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r64">
+<link rel="stylesheet" href="toki-live.css?v=v282-r65">
+<script src="redesign.js?v=v282-r65"></script>
+<script src="club.js?v=v282-r65"></script>
+<script src="unlock.js?v=v282-r65"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r65">
 </body>
 </html>
