@@ -377,14 +377,28 @@ one("return best&&best.cover>=0.5?", "return best&&best.cover>=.99?")
 one(' if(/없어|없다|없었/.test(txt)&&noun)return {en:"I don\'t have "+noun,', ' if(/있|없/.test(txt)&&nouns[0]&&/(?:에|에서)$/.test(nouns[0].t))return null;\n if(/없어|없다|없었/.test(txt)&&noun)return {en:(/없었/.test(txt)?"I didn\'t have ":"I don\'t have ")+noun,')
 one(' if(/있어|있다|있었/.test(txt)&&noun)return {en:"I have "+noun,', ' if(/있어|있다|있었/.test(txt)&&noun)return {en:(/있었/.test(txt)?"I had ":"I have ")+noun,')
 # 교정본에서 한국어를 바꾼 자리에도 형광펜과 이유 (R-078)
-one("out+=rep;parts.push({...sg,...r});", "out+=rep;parts.push({...sg,...r,rep});")
+one("out+=rep;parts.push({...sg,...r});", "out+=rep;parts.push({...sg,...r,rep,say});")
 one(" return{sents,items,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}", """ let kq=km.parts.filter(p=>p.rep&&p.rep.trim()).map(p=>({t:p.rep.replace(/[\\s,.…]+$/,''),why:'내가 한 말: '+p.ko}));
  const ksents=sents.map(z=>z.flatMap(y=>{if(y.mark||!kq.length)return [y];const o=[];let t=y.t;while(kq.length){const k=kq[0],i=t.toLowerCase().indexOf(k.t.toLowerCase());if(i<0)break;kq.shift();if(i)o.push({t:t.slice(0,i)});o.push({t:t.slice(i,i+k.t.length),mark:true,why:k.why});t=t.slice(i+k.t.length)}if(t)o.push({t});return o}));
  return{sents,items,ksents,plain:sents.map(z=>z.map(y=>y.t).join('')).join(' ')}}""")
 one(" c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);z.forEach(y=>", " c.sents.forEach((z,k)=>{const ln=mk('span','tline');const it=c.items.find(x=>x.coach===z);(c.ksents?c.ksents[k]:z).forEach(y=>")
+# R-132: hanged out → hung out, very fun and exciting trip을 반만 바꾸지 않기
+one("'hang'+({ed:'ed',ing:'ing',s:'s'}[(m[1]||'').toLowerCase()]||'')+' out with '", "({ed:'hung',ing:'hanging',s:'hangs'}[(m[1]||'').toLowerCase()]||'hang')+' out with '")
+one(r"[/\bit was very fun\b/gi,", r"[/\bit was very fun\b(?! and \w+ (?:time|day|experience|trip|weekend|week|memory|movie|place)\b)/gi,")
+# 고친 곳이 한 문장 가까이 길면(last month I went … and we eat) 바뀐 자리만 남긴다 (R-134)
+one("taken.sort((a,b)=>a.i-b.i);\n  let segsOut=[]", """taken.sort((a,b)=>a.i-b.i);
+  taken.forEach(z=>{if(z.k!=='rule'||!z.to)return;const A=s0.slice(z.i,z.i+z.len).split(' '),B=z.to.split(' ');if(A.length<7||B.length<3)return;let p=0,q=0;const e=(x,y)=>x.toLowerCase()===y.toLowerCase();
+   while(p<A.length-1&&p<B.length-1&&e(A[p],B[p]))p++;while(q<A.length-1-p&&q<B.length-1-p&&e(A[A.length-1-q],B[B.length-1-q]))q++;
+   p=Math.max(0,p-1);q=Math.max(0,q-1);if(p+q<3)return;const h=A.slice(0,p).join(' ').length+(p?1:0),me=A.slice(p,A.length-q).join(' ');z.i+=h;z.len=me.length;z.hit=me;z.to=B.slice(p,B.length-q).join(' ')});
+  let segsOut=[]""")
+# 고친 곳은 넷까지만 보여 준다. 더 있으면 `4곳` 대신 `먼저 볼 4곳` (R-135)
+one(" if(n)n.textContent=items.length+'곳 · 내 말 → 코치';", " let all=0;if(!(toneLive&&tk.tone)&&!aiOf(tk,cur))try{all=correctText(cur,tk.segments||[]).ksents.flat().filter(y=>y.mark).length}catch(e){}\n if(n)n.textContent=(all>items.length?'먼저 볼 ':'')+items.length+'곳 · 내 말 → 코치';")
+# didn't·don't가 있으면 낱말만 늘어놓은 것이 아니다(my boss didn't angry → I'd like to talk about boss 막기, R-132)
+one("w.some(x=>FRAG_VERBS.has(x.toLowerCase()))", "w.some(x=>FRAG_VERBS.has(x.toLowerCase())||/n't$/i.test(x))")
 # 내 말 확인: 위의 인증 칸은 실제 인증과 같은 셈(한국어도 영어로 바꿔 셈), 아래는 영어 낱말과 막힌 곳 수 (R-079)
 one("ko=(t.match(/[가-힣]+/g)||[]).length;$('#revCount').textContent=w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}", "ko=koSegments(t).filter(x=>!KO_FILL.test(x.ko)).length,c=$('#revCount');c.dataset.w=certWordCount(t);c.textContent=(ko?'영어 ':'')+w+'단어'+(ko?' · 한국어 '+ko+'곳':'')}")
-one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);")
+one("  const r=koMixResolve(sg.ko);if(r&&r.en)out.push(r);", "  let r=koMixSay(sg.ko);const c=r&&r.en&&(ap=ap||koMixApply(String(text||'')).parts).find(x=>x.say&&x.ko===sg.ko);if(c)r={...r,en:c.say};if(r&&r.en)out.push(r);")
+one(" const seen=new Set(),out=[];\n koSegments(", " const seen=new Set(),out=[];let ap=null;\n koSegments(")
 # 내 말 확인: 말한 토막마다 줄을 바꿔 보여 주고, 고친 뒤에는 그 줄을 문장으로 본다 (R-032)
 one(" $('#revTx').value=nlSentences(p.text||'');revCount();", " $('#revTx').value=revLines(p);revCount();")
 one("function openTranscriptReview(s){", """function revLines(p){const g=(p.segments||[]).map(x=>String(x).replace(/\\s+/g,' ').trim()).filter(Boolean),t=flatText(p.text);
@@ -438,7 +452,10 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
    const BEX=/\\b(?:(?:makes?|made|making) (?:me|us|him|her|them|you)|i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\\s*$/i,ART=/\\b(a|an|the|my|our|your|his|her|their|this|that)\\s*$/i.exec(out);let no=null;
    /* was·very 뒤에서 막혔으면 형용사 꼴을 한 번 더 찾는다(very 피곤했어 → very tired, R-077) */
    if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\\s+/),pres);if(q&&q.adj)r.adj=q.adj}
-   if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
+   /* so·too·very 뒤에서 막혀 '~해서'라고 하면 because를 빼고 이어 붙인다(so 피곤해서 I went… → so tired that I went…, R-133) */
+   let say='';const sz=/\\b(so|too|very|really)\\s*$/i.exec(out),sj=sz&&/서$/.test(sg.ko.trim())&&/^because (?:I|it|traffic|(?:the|my) \\w+)(?: was| is|'m|'s) (?:so |very |really )?([a-z][a-z ]*)$/i.exec(r.en);
+   if(sj){rep=sj[1]+(subj?(/^so$/i.test(sz[1])?' that':', so'):'');say=sz[1].toLowerCase()+' '+rep.replace(/, so$/,'')}
+   else if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
     const mo=/\\b(can|can't|could|couldn't|will|don't|didn't)\\s*$/i.exec(out);
     if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)||/\\b(?:is|was)\\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}

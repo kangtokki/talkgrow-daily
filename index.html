@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r83">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r84">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r83"></script>
-<script src="question-keys.js?v=v282-r83"></script>
-<script src="items.js?v=v282-r83"></script>
-<script src="costumes.js?v=v282-r83"></script>
-<script src="cards.js?v=v282-r83"></script>
-<script src="coach-rules.js?v=v282-r83"></script>
-<script src="phrases.js?v=v282-r83"></script>
-<script src="dict.js?v=v282-r83"></script>
-<script src="banners.js?v=v282-r83"></script>
-<script src="social.js?v=v282-r83"></script>
-<script src="sfx.js?v=v282-r83"></script>
-<script src="config.js?v=v282-r83"></script>
-<script src="auth.js?v=v282-r83" defer></script>
-<script src="ai.js?v=v282-r83" defer></script>
-<script src="tts.js?v=v282-r83" defer></script>
-<script src="api.js?v=v282-r83" defer></script>
-<script src="sync.js?v=v282-r83" defer></script>
+<script src="questions.js?v=v282-r84"></script>
+<script src="question-keys.js?v=v282-r84"></script>
+<script src="items.js?v=v282-r84"></script>
+<script src="costumes.js?v=v282-r84"></script>
+<script src="cards.js?v=v282-r84"></script>
+<script src="coach-rules.js?v=v282-r84"></script>
+<script src="phrases.js?v=v282-r84"></script>
+<script src="dict.js?v=v282-r84"></script>
+<script src="banners.js?v=v282-r84"></script>
+<script src="social.js?v=v282-r84"></script>
+<script src="sfx.js?v=v282-r84"></script>
+<script src="config.js?v=v282-r84"></script>
+<script src="auth.js?v=v282-r84" defer></script>
+<script src="ai.js?v=v282-r84" defer></script>
+<script src="tts.js?v=v282-r84" defer></script>
+<script src="api.js?v=v282-r84" defer></script>
+<script src="sync.js?v=v282-r84" defer></script>
 <script>
 {
 // ================= data =================
@@ -8383,9 +8383,9 @@ const CASUAL=[
  [/\bskinship\b/gi,'physical affection','skinship은 콩글리시'],
  [/\bself ?camera\b/gi,'selfie','셀카는 selfie'],
  [/\bSNS\b/g,'social media','SNS보다 social media라고 말해'],
- [/\bplay(ed|ing|s)? with (my )?(friends?|coworkers|colleagues)\b/gi,m=>'hang'+({ed:'ed',ing:'ing',s:'s'}[(m[1]||'').toLowerCase()]||'')+' out with '+(m[2]||'')+m[3],'어른이 친구랑 "논다"는 hang out'],
+ [/\bplay(ed|ing|s)? with (my )?(friends?|coworkers|colleagues)\b/gi,m=>({ed:'hung',ing:'hanging',s:'hangs'}[(m[1]||'').toLowerCase()]||'hang')+' out with '+(m[2]||'')+m[3],'어른이 친구랑 "논다"는 hang out'],
  [/\bgo to the hospital\b/gi,'go see a doctor','go to the hospital은 입원·응급 느낌. 가벼운 진료는 see a doctor'],
- [/\bit was very fun\b/gi,'it was so much fun','"very fun"보다 "so much fun", "a blast"가 자연스러워'],
+ [/\bit was very fun\b(?! and \w+ (?:time|day|experience|trip|weekend|week|memory|movie|place)\b)/gi,'it was so much fun','"very fun"보다 "so much fun", "a blast"가 자연스러워'],
  [/\bvery fun\b/gi,'really fun','"very fun"보다 "really fun"'],
  [/\b(furthermore|moreover|in addition)\b/gi,'plus','글에서 쓰는 말. 대화에선 "Plus," "Also,"'],
  [/\bhowever\b/gi,'but','However는 글 느낌. 말할 땐 "But"'],
@@ -9277,7 +9277,10 @@ function koMixApply(t){
    const BEX=/\b(?:(?:makes?|made|making) (?:me|us|him|her|them|you)|i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\s*$/i,ART=/\b(a|an|the|my|our|your|his|her|their|this|that)\s*$/i.exec(out);let no=null;
    /* was·very 뒤에서 막혔으면 형용사 꼴을 한 번 더 찾는다(very 피곤했어 → very tired, R-077) */
    if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\s+/),pres);if(q&&q.adj)r.adj=q.adj}
-   if(/\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\s*$/i.test(out)){
+   /* so·too·very 뒤에서 막혀 '~해서'라고 하면 because를 빼고 이어 붙인다(so 피곤해서 I went… → so tired that I went…, R-133) */
+   let say='';const sz=/\b(so|too|very|really)\s*$/i.exec(out),sj=sz&&/서$/.test(sg.ko.trim())&&/^because (?:I|it|traffic|(?:the|my) \w+)(?: was| is|'m|'s) (?:so |very |really )?([a-z][a-z ]*)$/i.exec(r.en);
+   if(sj){rep=sj[1]+(subj?(/^so$/i.test(sz[1])?' that':', so'):'');say=sz[1].toLowerCase()+' '+rep.replace(/, so$/,'')}
+   else if(/\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\s*$/i.test(out)){
     const mo=/\b(can|can't|could|couldn't|will|don't|didn't)\s*$/i.exec(out);
     if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\b/i.test(rep)||/\b(?:is|was)\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
@@ -9300,7 +9303,7 @@ function koMixApply(t){
    if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\s*$/.test(out))rep=cap1(rep);rep+=','+(subj?'':' '+I0[2])}
    else if(/\bI(?: (?:usually|always|often|sometimes|also|just|never))?\s*$/.test(out))rep=rep.replace(/^I /,'');
    else if((atStart||/\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
-   out+=rep;parts.push({...sg,...r,rep});
+   out+=rep;parts.push({...sg,...r,rep,say});
   }else out+=sg.ko;
   at=sg.i+sg.len;
  });
@@ -9308,10 +9311,10 @@ function koMixApply(t){
  return {out,parts};
 }
 function koMixParts(text){
- const seen=new Set(),out=[];
+ const seen=new Set(),out=[];let ap=null;
  koSegments(String(text||"")).forEach(sg=>{
   const k=koMixNorm(sg.ko);if(!k||seen.has(k))return;seen.add(k);
-  const r=koMixSay(sg.ko);if(r&&r.en)out.push(r);
+  let r=koMixSay(sg.ko);const c=r&&r.en&&(ap=ap||koMixApply(String(text||'')).parts).find(x=>x.say&&x.ko===sg.ko);if(c)r={...r,en:c.say};if(r&&r.en)out.push(r);
  });
  return out;
 }
@@ -9319,7 +9322,7 @@ const FRAG_VERBS=new Set('am is are was were be been being have has had do does 
 const FRAG_STOP=new Set('um uh hmm a an the my our your his her their its this that these those some any very really so too and or but i me we you it is am are was were be to of in on at for with about from as by not no yes what on earth forget stuff darn heck shoot nonsense jerk butt mess messed annoyed'.split(' '));
 const FRAG_ADJ=new Set('tired happy busy sad hungry sleepy stressed excited nervous angry bored thirsty lonely proud grateful ready late early sick worried confused relaxed'.split(' '));
 const wordsOf=t=>(t.match(/[A-Za-z']+/g)||[]);
-const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase()));
+const hasVerb=w=>w.some(x=>FRAG_VERBS.has(x.toLowerCase())||/n't$/i.test(x));
 function isFragmented(t){
  const w=wordsOf(t);
  if(/^(?:because|so|and|but|if|when)$/i.test(w[0]||'')&&w.length>2&&/^(?:i|we|they|he|she|it|you|i'm|it's|he's|she's|we're|they're|the|my)$/i.test(w[1]))return false;
@@ -9369,6 +9372,9 @@ function correctText(text,segs){
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
   const pairs=[];const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
+  taken.forEach(z=>{if(z.k!=='rule'||!z.to)return;const A=s0.slice(z.i,z.i+z.len).split(' '),B=z.to.split(' ');if(A.length<7||B.length<3)return;let p=0,q=0;const e=(x,y)=>x.toLowerCase()===y.toLowerCase();
+   while(p<A.length-1&&p<B.length-1&&e(A[p],B[p]))p++;while(q<A.length-1-p&&q<B.length-1-p&&e(A[A.length-1-q],B[B.length-1-q]))q++;
+   p=Math.max(0,p-1);q=Math.max(0,q-1);if(p+q<3)return;const h=A.slice(0,p).join(' ').length+(p?1:0),me=A.slice(p,A.length-q).join(' ');z.i+=h;z.len=me.length;z.hit=me;z.to=B.slice(p,B.length-q).join(' ')});
   let segsOut=[],at=0;taken.forEach(z=>{if(z.i>at)segsOut.push({t:s0.slice(at,z.i)});if(z.to)segsOut.push({t:/^[A-Z]/.test(z.hit||'')&&!/^I\b/.test(z.hit||'')?cap1(z.to):z.to,mark:true});at=z.i+z.len;
    if(z.to&&z.k!=='fill')pairs.push({me:s0.slice(z.i,z.i+z.len).trim(),fix:z.to,why:z.k==='rep'?'같은 단어를 두 번 말했어':z.why});
    why.push(z.k==='fill'?'um, uh 같은 군말은 빼도 돼':z.k==='rep'?'같은 단어를 두 번 말했어':z.why)});
@@ -10152,7 +10158,8 @@ function renderCorrCompare(text){
  else{try{items=corrFixItemsOf(ds,tk,cur)}catch(e){}}
  items=items.filter(x=>x&&x.fix&&(x.me||x.fix)).slice(0,4);
  if(!items.length)return;
- if(n)n.textContent=items.length+'곳 · 내 말 → 코치';
+ let all=0;if(!(toneLive&&tk.tone)&&!aiOf(tk,cur))try{all=correctText(cur,tk.segments||[]).ksents.flat().filter(y=>y.mark).length}catch(e){}
+ if(n)n.textContent=(all>items.length?'먼저 볼 ':'')+items.length+'곳 · 내 말 → 코치';
  list.append(bfxList(items));
  box.hidden=false;
 }
@@ -22236,11 +22243,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r83">
-<script src="redesign.js?v=v282-r83"></script>
-<script src="live.js?v=v282-r83"></script>
-<script src="club.js?v=v282-r83"></script>
-<script src="unlock.js?v=v282-r83"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r83">
+<link rel="stylesheet" href="toki-live.css?v=v282-r84">
+<script src="redesign.js?v=v282-r84"></script>
+<script src="live.js?v=v282-r84"></script>
+<script src="club.js?v=v282-r84"></script>
+<script src="unlock.js?v=v282-r84"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r84">
 </body>
 </html>
