@@ -801,6 +801,15 @@ function reviewPost(){
  if(revNeed(true))return;
 """)
 one("function reviewFeedback(){\n", "function reviewFeedback(){\n if(revNeed(false))return;\n")
+# v282-r79: 없는 광고를 기다리게 하지 않는다(R-097) · 첫날이 일요일이면 주간 리포트 대신 평소 화면(R-099) · 연속 보너스 이름(R-100) · 적게 말한 날은 비교하지 않기(R-102)
+one(" const locked=fbGateLocked();\n done.classList.toggle('fb-locked',locked);", " if(fbGateLocked()){st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[ds.id]=Date.now();saveSt()}\n const locked=false;\n done.classList.toggle('fb-locked',locked);")
+one(" if(mile)type='streak';\n else if(", " const firstDay=doneDays().size<=1;if(firstDay&&cheerDow(tk)===0)c.lastWeeklyCheerKey=weekKey(tk);\n if(mile)type='streak';\n else if(")
+one("?QUEST_BONUS:0;\n [[talk,'말하기']", "?QUEST_BONUS:0,np=newParts(doneBefore),sumOf=re=>np.reduce((a,x)=>a+(re.test(x[0])?x[1]:0),0),sk=sumOf(/연속/),wk=sumOf(/주간/);\n [[talk,'말하기']")
+one("[more-qb,'보너스']]", "[sk,'연속 보너스'],[wk,'주간 보너스'],[more-qb-sk-wk,'보너스']]")
+one("subTxt=d>0?`어제보다 ${d}단어 더 길게 말했어.`:d===0?`어제랑 같은 ${day.words}단어 말했어.`:`오늘은 ${day.words}단어, 어제보다 ${-d}단어 짧게 말했어.`", "subTxt=d>0?`어제보다 ${d}단어 더 길게 말했어.`:`오늘 ${day.words}단어 · ${fmt(day.secs)} 말했어.`")
+# R-103: 뒤돌아보기 정규식은 iOS 16.3까지 글로 적기만 해도 앱 전체가 안 열린다. 같은 뜻으로 바꾼다
+one(".split(/(?<=[.!?])\\s+|\\n/)", ".replace(/([.!?])\\s+/g,'$1\\n').split(/\\n+/)")
+one("text.split(/(?<=[.!?])\\s+/)", "text.replace(/([.!?])\\s+/g,'$1\\n').split(/\\n+/)")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:

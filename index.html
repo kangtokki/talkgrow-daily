@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r78">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r79">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r78"></script>
-<script src="question-keys.js?v=v282-r78"></script>
-<script src="items.js?v=v282-r78"></script>
-<script src="costumes.js?v=v282-r78"></script>
-<script src="cards.js?v=v282-r78"></script>
-<script src="coach-rules.js?v=v282-r78"></script>
-<script src="phrases.js?v=v282-r78"></script>
-<script src="dict.js?v=v282-r78"></script>
-<script src="banners.js?v=v282-r78"></script>
-<script src="social.js?v=v282-r78"></script>
-<script src="sfx.js?v=v282-r78"></script>
-<script src="config.js?v=v282-r78"></script>
-<script src="auth.js?v=v282-r78" defer></script>
-<script src="ai.js?v=v282-r78" defer></script>
-<script src="tts.js?v=v282-r78" defer></script>
-<script src="api.js?v=v282-r78" defer></script>
-<script src="sync.js?v=v282-r78" defer></script>
+<script src="questions.js?v=v282-r79"></script>
+<script src="question-keys.js?v=v282-r79"></script>
+<script src="items.js?v=v282-r79"></script>
+<script src="costumes.js?v=v282-r79"></script>
+<script src="cards.js?v=v282-r79"></script>
+<script src="coach-rules.js?v=v282-r79"></script>
+<script src="phrases.js?v=v282-r79"></script>
+<script src="dict.js?v=v282-r79"></script>
+<script src="banners.js?v=v282-r79"></script>
+<script src="social.js?v=v282-r79"></script>
+<script src="sfx.js?v=v282-r79"></script>
+<script src="config.js?v=v282-r79"></script>
+<script src="auth.js?v=v282-r79" defer></script>
+<script src="ai.js?v=v282-r79" defer></script>
+<script src="tts.js?v=v282-r79" defer></script>
+<script src="api.js?v=v282-r79" defer></script>
+<script src="sync.js?v=v282-r79" defer></script>
 <script>
 {
 // ================= data =================
@@ -7535,8 +7535,8 @@ function paintDoneReward(){
  const k=streakInfo(),gain=carrotsTotal()-(doneBefore.carrots||0);
  box.hidden=false;
  const sc=mk('span','drchip','');sc.innerHTML=flameSvg(k.cur);sc.append(document.createTextNode(k.cur+'일 연속'));box.append(sc);
- const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0;
- [[talk,'말하기'],[qb,challengeOn()?'전원 퀘스트':'보너스'],[more-qb,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});
+ const talk=Math.min(gain,((econ().rec||{})[todayKey()]||{}).base||0),more=gain-talk,qb=more>=QUEST_BONUS&&(st.social.quest||{})[todayKey()]?QUEST_BONUS:0,np=newParts(doneBefore),sumOf=re=>np.reduce((a,x)=>a+(re.test(x[0])?x[1]:0),0),sk=sumOf(/연속/),wk=sumOf(/주간/);
+ [[talk,'말하기'],[qb,challengeOn()?'전원 퀘스트':'보너스'],[sk,'연속 보너스'],[wk,'주간 보너스'],[more-qb-sk-wk,'보너스']].forEach(([n,l])=>{if(n>0){const g=mk('span','drchip gain');g.append(document.createTextNode(l+' '),carrotImg(),document.createTextNode(String(n)));box.append(g)}});
 }
 function confirmCorrection(){
  if(!ds)return;
@@ -7583,7 +7583,8 @@ function fbGateLocked(){return !!(ds&&!ds.confirmedAt&&fbGateApplies(ds)&&!(st.u
 let fbAdTimer=null;
 function fbUpdateGate(){
  const gate=$('#fbGate'),done=$('#done'); if(!gate||!done)return;
- const locked=fbGateLocked();
+ if(fbGateLocked()){st.ui.fbUnlocked=st.ui.fbUnlocked||{};st.ui.fbUnlocked[ds.id]=Date.now();saveSt()}
+ const locked=false;
  done.classList.toggle('fb-locked',locked);
  gate.hidden=!locked;
  if(locked&&ds){
@@ -8475,7 +8476,7 @@ function shadowPick(all,phrases){
 function sentencesOf(text,segs){
  const norm=x=>x.replace(/\s+/g,' ').trim().toLowerCase();
  let parts=segs&&segs.length&&norm(segs.join(' '))===norm(text)?joinBits(segs.map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)):[text];
- parts=parts.flatMap(x=>x.replace(/\b(that(?:['’]s| is) (?:all|it)(?: for (?:today|now))?) (?=(?:thank you|thanks|bye)\b)/i,'$1\n').split(/(?<=[.!?])\s+|\n/)).map(x=>x.trim()).filter(Boolean).flatMap(splitRun);
+ parts=parts.flatMap(x=>x.replace(/\b(that(?:['’]s| is) (?:all|it)(?: for (?:today|now))?) (?=(?:thank you|thanks|bye)\b)/i,'$1\n').replace(/([.!?])\s+/g,'$1\n').split(/\n+/)).map(x=>x.trim()).filter(Boolean).flatMap(splitRun);
  let at=0;return parts.map(x=>{let i=text.indexOf(x,at);if(i<0)i=at;at=i+x.length;return{s:x,i,len:x.length}})}
 const UNF_END={conj:/^(and|but|or|so|because|if|when|while|that|which)$/,prep:/^(to|of|with|for|about|in|on|at|from)$/,det:/^(the|a|an|my|your|his|her|their|our)$/,fill:/^(um+|uh+|uhm)$/};
 const UNF_TAIL={because:' I was tired',so:' I stayed home',and:' it was really fun',but:' it was worth it',or:' I just stay home',if:' I have time',when:' I was a kid',while:' I was walking home',that:' I really liked',which:' was amazing',
@@ -13145,7 +13146,7 @@ function srPostText(textArg){
  if(n<5){toast('영어로 5단어 이상 써 줘');$('#srTxt').focus();return}
  const e0=econ(),before={streak:streakInfo(),carrots:e0.xp,wallet:e0.wallet,parts:(e0.parts[todayKey()]||[]).map(x=>x.join())};
  const secs=Math.max(5,Math.min(30,Math.round(n/2.3))),now=Date.now();
- const segs=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const segs=text.replace(/([.!?])\s+/g,'$1\n').split(/\n+/).filter(Boolean);
  const s={mission:'',id:'s'+now,date:todayKey(),ts:now,qid:null,kind:'seereal',photo:srPhoto.blob,srSrc:srSrc||'gallery',srVoice:'ai',srHow:'text',prompts:[],c:'SeeReal',q:'SeeReal · 오늘의 순간',mode:secs<=15?15:30,
   takes:[{blob:null,mime:'',secs,text,segments:segs,ts:now,typed:true}],words:n,noCert:false,target:null};
  sessions=[s,...sessions];persist(s);
@@ -16082,7 +16083,7 @@ function cheerBuildDaily(scr){
  const kick=mk('div','ch-kicker ch-in');cheerSetI(kick,1);kick.append(mk('i'),document.createTextNode('Today · 완료'));
  const h=document.createElement('h2');h.className='ch-title ch-in';h.id='cheerT';cheerSetI(h,2);h.dataset.cid=cmt.id;h.textContent=cmt.text;
  let subTxt;
- if(yd.n>0){const d=day.words-yd.words;subTxt=d>0?`어제보다 ${d}단어 더 길게 말했어.`:d===0?`어제랑 같은 ${day.words}단어 말했어.`:`오늘은 ${day.words}단어, 어제보다 ${-d}단어 짧게 말했어.`}
+ if(yd.n>0){const d=day.words-yd.words;subTxt=d>0?`어제보다 ${d}단어 더 길게 말했어.`:`오늘 ${day.words}단어 · ${fmt(day.secs)} 말했어.`}
  else subTxt=`오늘 ${day.words}단어 · ${fmt(day.secs)} 말했어.`;
  const sub=cheerSetI(mk('p','ch-sub ch-in',subTxt),3);
  head.append(kick,h,sub);
@@ -16291,6 +16292,7 @@ function cheerAfterSave(r){
  c.lastDailyKey=tk;
  const mile=CHEER_MILES.includes(k.cur)&&k.cur>b.cur;
  let type='daily',opts={};
+ const firstDay=doneDays().size<=1;if(firstDay&&cheerDow(tk)===0)c.lastWeeklyCheerKey=weekKey(tk);
  if(mile)type='streak';
  else if(cheerDow(tk)===0&&c.lastWeeklyCheerKey!==weekKey(tk)&&cheerWeekAgg(weekKey(tk)).tot.n>0){
   type='weekly';opts.wk=weekKey(tk);c.lastWeeklyCheerKey=opts.wk;
@@ -22197,11 +22199,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r78">
-<script src="redesign.js?v=v282-r78"></script>
-<script src="live.js?v=v282-r78"></script>
-<script src="club.js?v=v282-r78"></script>
-<script src="unlock.js?v=v282-r78"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r78">
+<link rel="stylesheet" href="toki-live.css?v=v282-r79">
+<script src="redesign.js?v=v282-r79"></script>
+<script src="live.js?v=v282-r79"></script>
+<script src="club.js?v=v282-r79"></script>
+<script src="unlock.js?v=v282-r79"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r79">
 </body>
 </html>
