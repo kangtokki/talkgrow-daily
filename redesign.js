@@ -38,7 +38,7 @@
    +'<li><b>3</b><div><small>자연스럽게 고쳐 줘</small><p lang="en">My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
   var p3=pg('c','<h2>말한 날엔<br>당근이 꽂혀</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm"><img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
-  $('#onbHead').innerHTML='TALK<br>MORE,<br><span class="onb-lime">GROW<br>MORE.</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
+  $('#onbHead').innerHTML='TALK<br><span class="onb-lime">MORE</span><br>GROW<br><span class="onb-lime">MORE</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
   var f=p3.querySelector('.obf'),sb=$('#onbStart'),go0=sb.onclick;var lg=$('#onbLogin');f.append(sb,lg);lg.hidden=true;
   var au=el('div','obau');['apple','google'].forEach(function(p){var k=el('button','obp-'+p);k.type='button';k.append(el('span',null,(p==='apple'?'Apple':'Google')+'로 계속하기'));k.onclick=function(){login(p)};au.append(k)});f.append(au);
   pg('d','');
@@ -189,11 +189,11 @@
   var S=window.TGV2.st,mt=ph==='matched'&&on?S.ensureMatch():null;
   if(mt)return tk('res','n on','calok','친구가 정해졌어','월요일에 만나',false,function(){var l=mt.members.map(function(id){return(S.memberById(id)||{}).name}).filter(Boolean);sheet('다음 주에 같이 말할 친구',l.join(', '),[['좋아']]).classList.add('sqdlg')});
   if(ph!=='open')return on?tk('res','n on','calok','예약했어','밤 10시에 친구가 정해져',true):tk('res','n','cal','예약 마감','월요일에 다시 열려',true);
-  return on?tk('res','n on','calok','예약했어','월요일에 만나',false,function(){resSheet(true)}):tk('res','n','cal','다음 주 같이하기','매일 1분 · 쉬기 없음',false,function(){resSheet(false)});
+  return on?tk('res','n on','calok','예약했어','월요일에 만나',false,function(){resSheet(true)}):tk('res','n','cal','다음 주 같이하기','매일 1분',false,function(){resSheet(false)});
  }
  function resSheet(on){
   var S=window.TGV2.st,w=el('div');w.append(el('p',null,on?'월요일부터 친구들과 같이 말해':'2명에서 5명을 무작위로 묶어 줘'),
-   rows([['신청 마감','일요일 밤 8시'],['친구 발표','일요일 밤 10시'],['약속','월~일 매일 1분'],['쉬기','없음. 하루 빠지면 연속은 1일부터']]));
+   rows([['신청 마감','일요일 밤 8시'],['친구 발표','일요일 밤 10시'],['약속','월~일 매일 1분'],['못 한 날','쉬기권이 있으면 연속이 안 끊겨']]));
   var go=function(v){return function(){if(S.reserve(v)){S.after();mem();S.toast(v?'예약했어! 일요일 밤 10시에 친구가 정해져':'예약을 취소했어. 다음 주는 혼자모드야')}}};
   sheet(on?'다음 주 예약 끝':'다음 주에 같이 말할래?',w,on?[['좋아'],['예약 취소',go(false)]]:[['예약하기',go(true)],['나중에']]).classList.add('sqdlg');
  }
@@ -215,7 +215,7 @@
    var k=T.key(d),ok=done.has(k),sd=!ok&&sh.indexOf(k)>=0,miss=!ok&&!sd&&k<tk&&k>=start,e=el('i',(ok?'on':'')+(sd?'sd':'')+(miss?'miss':'')+(k===tk?' now':''));
    if(ok||miss){var im=new Image();im.src='assets/calendar/'+(ok?'carrot-vivid':'carrot-ghost')+'.png';im.alt='';e.append(im);if(ok)c++;else m++}
    else e.textContent=x;
-   e.title=x+'요일'+(ok?' 말했어':sd?' 방패로 지켰어':miss?' 못 했어':'');
+   e.title=x+'요일'+(ok?' 말했어':sd?' 쉬기권을 쓴 날':miss?' 못 했어':'');
    w.append(e);d.setDate(d.getDate()+1)});
   w.setAttribute('aria-label','이번 주 '+c+'일 말했어'+(m?', '+m+'일은 못 했어':''));
  }
@@ -344,16 +344,27 @@
  window.TGV2_MICOF=micLv;
  window.TGV2_MIC=function(n,cls){var m=micInfo(n);if(!m)return document.createTextNode('');var s=el('span','v2mc'+(cls?' '+cls:''));s.setAttribute('role','img');s.setAttribute('aria-label',m.name+(m.star?' 별 '+m.star+'개':''));s.append(micImg(m.d));if(m.star)s.append(el('i',null,'★'+m.star));return s};
  function flame(){var x=el('span','v2fl');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-flame"/></svg>';return x}
+ /* 쉬기권: 처음 2장은 선물, 그 뒤로는 당근으로 산다. 못 한 날에 저절로 쓰인다 (은진님 2027-01-01) */
+ function restRow(){
+  var R=window.TGV2.rest,n=R.n(),w=R.wallet(),box=el('div','v2rest'),t=el('div'),ic=el('span','v2rmoon'),full=n>=R.max,b=el('button','v2rbuy');
+  ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-moon"/></svg>';
+  t.append(el('b',null,'쉬기권 '+n+'장'),el('small',null,n?'하루 못 해도 연속은 그대로':'하루 못 하면 1일부터 다시'));
+  b.type='button';
+  if(full){box.append(ic,t);return box}
+  else if(w<R.price){b.append('당근 '+(R.price-w)+'개 더');b.disabled=true}
+  else{var i=new Image();i.src='assets/calendar/carrot-vivid.png';i.alt='당근';i.className='hvcarrot';b.append('1장 사기',i,String(R.price));b.onclick=function(){R.buy()}}
+  box.append(ic,t,b);return box}
  function micCard(n){
   var k=window.TGV2.streak(),m=micInfo(n),x=micNext(n),left=Math.max(1,x[0]-k.cur),sec=el('section','mysec v2mics'),h=el('div','sech'),chip=el('span');
   chip.append(flame(),k.cur.toLocaleString()+'일 연속');h.append(el('h3',null,'내 마이크'),chip);
   var c=el('div','card v2mcard'),top=el('div','v2mtop'),pic=el('div','v2mpic'+(m?'':' no')),t=el('div','v2mtx');
   pic.style.setProperty('--c',m?m.bg:'#E9E6DC');pic.append(micImg(m?m.d:7,!!m));
   var bar=el('span','v2mbar'),f=el('i');f.style.width=Math.max(k.cur?4:0,Math.min(100,k.cur/x[0]*100))+'%';bar.append(f);
-  var b=el('b',null,m?m.name+(m.star?' ★'+m.star:''):'첫 마이크까지'),q=el('p');q.append(flame(),x[0].toLocaleString()+'일 연속이면 '+x[1]);
-  t.append(b,q,bar,el('small','v2mleft',k.cur?'앞으로 '+left.toLocaleString()+'일 더 이어 가':'오늘 말하면 1일째야'));top.append(pic,t);
+  /* 글은 두 줄만: 무엇까지 며칠, 어떻게 받는지 (은진님 2027-01-01 '멘트수정') */
+  var to=x[1]+'까지 '+left.toLocaleString()+'일',b=el('b',null,m?m.name+(m.star?' ★'+m.star:''):to);
+  t.append(b,bar,el('small','v2mleft',m?'다음 '+to:'매일 1분, '+x[0]+'일 연속이면 받아'));top.append(pic,t);
   var g=el('div','v2mg');MIC.forEach(function(k){var on=n>=k[0],d=el('div',on?'on':''),w=el('small');d.style.setProperty('--c',k[2]);w.append(flame(),k[0].toLocaleString()+'일');d.append(micImg(k[0]),w);d.setAttribute('role','img');d.setAttribute('aria-label',k[1]+' 마이크, '+k[0]+'일 연속'+(on?', 받았어':', 아직'));g.append(d)});
-  c.append(top,g,el('p','v2mnt','하루 빠지면 1일부터 다시. 받은 마이크는 계속 내 거야'));sec.append(h,c);return sec}
+  c.append(top,g,restRow());sec.append(h,c);return sec}
  /* 저장한 뒤 새 단계를 넘었을 때 딱 한 번. 닫아야 다음 화면으로 간다 */
  function micAward(){
   var T=window.TGV2,n=T.streak().best,m=micInfo(n);if(!m||m.v<=T.mic())return Promise.resolve();

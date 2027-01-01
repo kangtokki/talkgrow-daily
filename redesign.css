@@ -1795,6 +1795,18 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .lvnote{margin:12px 0!important;padding:16px!important;border:1.5px dashed var(--ink)!important;border-radius:16px!important;text-align:center!important}
 .lvnote p{margin:0 0 12px!important;font-size:14px!important;font-weight:500!important}
 .srptop .lvrep{margin-left:auto!important}
+/* 쉬기권 줄 */
+.v2rest{display:flex!important;align-items:center!important;gap:10px!important;margin:16px 0 0!important;padding:12px 12px!important;background:#FFF!important;border:1.4px solid #111827!important;border-radius:16px!important}
+.v2rest .v2rmoon{flex:none!important;width:38px!important;height:38px!important;border-radius:50%!important;background:#F4E04D!important;border:1.4px solid #111827!important;display:grid!important;place-items:center!important}
+.v2rest .v2rmoon svg{width:20px!important;height:20px!important;color:#111827!important}
+.v2rest>div{flex:1!important;min-width:0!important}
+.v2rest b{display:block!important;font:800 15.5px/1.25 var(--font)!important;color:#111827!important}
+.v2rest small{display:block!important;margin-top:2px!important;font:600 12.5px/1.35 var(--font)!important;color:#4B4638!important;word-break:keep-all!important}
+.v2rest .v2rbuy{flex:none!important;min-height:44px!important;padding:0 13px!important;border-radius:13px!important;border:1.4px solid #111827!important;background:#111827!important;color:#fff!important;font:800 13.5px/1 var(--font)!important;display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important}
+.v2rest .v2rbuy .hvcarrot{width:16px!important;height:16px!important;margin:0 0 0 3px!important}
+.v2rest .v2rbuy:disabled{background:#F1EFE6!important;color:#5B5646!important;border-style:dashed!important;opacity:1!important}
+.v2mtx .v2mbar{margin-top:10px!important}
+.v2mtx .v2mleft{margin-top:8px!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

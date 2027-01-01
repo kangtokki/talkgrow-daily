@@ -911,3 +911,15 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .lvnote{margin:12px 0;padding:16px;border:1.5px dashed var(--ink);border-radius:16px;text-align:center}
 .lvnote p{margin:0 0 12px;font-size:14px;font-weight:500}
 .srptop .lvrep{margin-left:auto}
+/* 쉬기권 줄 */
+.v2rest{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 12px;background:#FFF;border:1.4px solid #111827;border-radius:16px}
+.v2rest .v2rmoon{flex:none;width:38px;height:38px;border-radius:50%;background:#F4E04D;border:1.4px solid #111827;display:grid;place-items:center}
+.v2rest .v2rmoon svg{width:20px;height:20px;color:#111827}
+.v2rest>div{flex:1;min-width:0}
+.v2rest b{display:block;font:800 15.5px/1.25 var(--font);color:#111827}
+.v2rest small{display:block;margin-top:2px;font:600 12.5px/1.35 var(--font);color:#4B4638;word-break:keep-all}
+.v2rest .v2rbuy{flex:none;min-height:44px;padding:0 13px;border-radius:13px;border:1.4px solid #111827;background:#111827;color:#fff;font:800 13.5px/1 var(--font);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.v2rest .v2rbuy .hvcarrot{width:16px;height:16px;margin:0 0 0 3px}
+.v2rest .v2rbuy:disabled{background:#F1EFE6;color:#5B5646;border-style:dashed;opacity:1}
+.v2mtx .v2mbar{margin-top:10px}
+.v2mtx .v2mleft{margin-top:8px}
