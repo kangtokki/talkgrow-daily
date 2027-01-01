@@ -190,6 +190,9 @@
     k.disabled=d>t||(w.p==='after'&&!e);g.append(k)})(n)}
   s.append(g);
   s.append(legend());
+  /* 살구색 칸을 눌러 채울 수 있다는 것을 적어 둔다. 주말에는 이번 주 것이 위에 단추로 있어서 지난주 것만 (R-067) */
+  var miss=0,upto=w.p==='rest'?(w.week-1)*5:w.p==='day'?w.day-1:0;for(var i=1;i<=upto;i++)if(!entry('me',i))miss++;
+  if(miss)s.append(el('p','cbnote','밀린 날은 칸을 눌러서 채우면 돼'));
   return s}
  function go(n){if(!entry('me',n)){form(n);return}view=n;draw();var f=room.querySelector('.cbfr');if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  function head(a,b){var h=el('div','cbhd');h.append(el('h3',null,a));if(b)h.append(el('span',null,b));return h}
@@ -302,6 +305,7 @@
   var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,'Day '+F.n+' 인증'),el('i'));h.firstChild.setAttribute('aria-label','닫기');fm.append(h);
   var b=el('div','cbb');fm.append(b);
   b.append(el('p','cbtip','카톡에 쓰던 글이 있으면 통째로 붙여 넣어. 칸에 나눠 줄게'));
+  if(F.left&&F.left.length){var lx=el('div','cbbad');lx.append(el('b',null,'못 넣은 줄 '+F.left.length+'개'));F.left.forEach(function(l){lx.append(el('p',null,l))});lx.append(el('small',null,'필요하면 아래 칸에 직접 넣어 줘'));b.append(lx)}
   var s=step('읽은 쪽'),p=field(F,'pages','쪽','');p.classList.add('one');s.append(p);b.append(s);
   s=step('새 표현',F.exprs.length+'/5');
   F.exprs.forEach(function(x,i){
@@ -321,27 +325,36 @@
 
  /* 카톡 글 나누기: 📖 📝 ✍️ 💭 를 보고 칸에 넣는다 */
  function split(txt){
-  var o={exprs:[]},ps=String(txt).replace(/\r/g,'').split(/(📖|📝|✍️?|💭|🎙️?)/u),ko=/[가-힣]/;
-  var strip=function(l){return l.replace(/^[\s\-•·*]*(?:\d+[.)]\s*)?/,'').replace(/^(?:새 ?표현|표현|오늘의 ?문장|문장|한 ?줄 ?생각|오늘의 ?생각|생각|예문|해석|뜻|읽은 ?(?:쪽|분량|곳)|오늘의? ?분량|분량)\s*(?:\d+\s*)?[:：]?\s*/,'').trim()};
+  var o={exprs:[],left:[]},ps=String(txt).replace(/\r/g,'').split(/(📖|📝|✍️?|💭|🎙️?)/u),ko=/[가-힣]/;
+  /* 이름표만 뗀다. '생각보다 좋았어'의 '생각'처럼 글의 앞머리면 그대로 둔다 */
+  var LB=/^(?:(?:(?:오늘의?|새로운|새|내|한 ?줄|책 ?속|읽은) ?(?:한 ?줄 ?)?(?:표현|단어|문장|생각|느낀 ?점|예문|해석|뜻|쪽|분량|곳)|느낀 ?점)(?:\s*\d+(?=\s*(?:[:：.)\]]|$)))?(?:\s*[:：)\]】\-–—]\s*|\s+(?=[^가-힣\s])|\s*$)|(?:표현|단어|문장|생각|예문|예시|해석|번역|뜻|의미|분량|예)(?:\s*\d+(?=\s*(?:[:：.)\]]|$)))?(?:\s*[:：)\]】]\s*|\s+[\-–—]\s+|\s*$)|(?:ex|e\.g|example)\s*[.:：)]+\s*)/i;
+  var bul=function(l){return l.replace(/^[\s\-–—•·*→➡▶▷>\[【\uFE0F]+/u,'')},num=/^(?:\d+[.)]|[①-⑤])\s*/;
+  var strip=function(l){return bul(bul(bul(l).replace(num,'')).replace(LB,'')).trim()};
+  var par=function(l){return l.replace(/^[(（]([^()（）]+)[)）]$/,'$1').trim()};
+  /* 한 줄에 영어 문장과 뜻이 같이 있으면 나눈다 */
+  var two=function(l){var m=/^([^가-힣]*?[A-Za-z][^가-힣]*?)\s*(?:[:：=\-–—→\/]\s*|(?=[(（]))?([(（]?["“'‘]?[가-힣].*)$/.exec(l);return m&&m[1].trim().split(/\s+/).length>=3?[m[1].trim(),par(m[2])]:null};
   for(var i=1;i<ps.length;i+=2){
-   var k=ps[i],raw=ps[i+1]||'',L=raw.split('\n').map(strip).filter(Boolean);
-   if(k==='📖'){var m=/(\d+)\s*[-–—~]\s*(\d+)/.exec(raw);if(m)o.pages=m[1]+'–'+m[2];else if(L[0])o.pages=L[0].slice(0,LIM.pages)}
-   else if(k==='📝'){var x=null;L.forEach(function(l){
-     var z=/^([^가-힣]*?[A-Za-z][^가-힣]*?)\s*(?:[:：=\-–—]\s*|\(\s*|\s)(?=[^A-Za-z]*[가-힣])(.+?)\)?$/.exec(l);
+   var k=ps[i],raw=ps[i+1]||'',R1=raw.split('\n').map(function(l){return{t:strip(l),n:num.test(bul(l)),ex:/^(?:내 ?)?(?:예문|예시|예|ex|e\.g|example)\s*\d*\s*[.:：)\]]/i.test(bul(bul(l).replace(num,'')))}}).filter(function(l){return l.t}),L=R1.map(function(l){return l.t});
+   if(k==='📖'){var m=/(\d+)\s*(?:쪽|p\.?)?\s*[-–—~]\s*(?:p\.?)?\s*(\d+)/i.exec(raw);if(m)o.pages=m[1]+'–'+m[2];else if(L[0])o.pages=L[0].slice(0,LIM.pages)}
+   else if(k==='📝'){var x=null;R1.forEach(function(q){
+     var l=q.t,z=/^([^가-힣]*?[A-Za-z][^가-힣]*?)\s*(?:[:：=\-–—→]\s*|\(\s*|\s)(?=[^A-Za-z]*[가-힣])(.+?)\)?$/.exec(l),t=two(l);
+     /* 온점으로 끝나는 영어와 뜻이 한 줄이면 예문이다 */
+     if(t&&x&&!x.ex&&(q.ex||(!q.n&&/[.!?]["”'’]?$/.test(t[0])))){x.ex=t[0];x.exKo=t[1];return}
      /* 영어와 한국어가 한 줄이면 '표현 : 뜻'. 예문까지 다 찬 뒤이거나 뜻이 찬 뒤면 새 표현 */
-     if(z&&(!x||x.ko)&&z[1].length<=LIM.en){x=blank();x.en=z[1].trim();x.ko=z[2].trim();o.exprs.push(x);return}
-     if(!ko.test(l)){if(!x||(x.ex&&x.exKo)){x=blank();x.en=l;o.exprs.push(x)}else if(!x.ex)x.ex=l;else x.ex+=' '+l;return}
-     if(!x)return;if(!x.ko)x.ko=l;else if(x.ex&&!x.exKo)x.exKo=l;else x.memo=(x.memo?x.memo+' ':'')+l})}
-   else if(k[0]==='✍'){L.forEach(function(l){var q=ko.test(l)?'sentence_ko':'sentence';o[q]=o[q]?o[q]+' '+l:l})}
+     if(z&&!q.ex&&(!x||x.ko||q.n)&&z[1].length<=LIM.en){x=blank();x.en=z[1].trim();x.ko=z[2].trim();o.exprs.push(x);return}
+     if(!ko.test(l)){if(!x||(x.ex&&x.exKo)||(q.n&&!(x.ko&&!x.ex&&/[.!?]$/.test(l)))){x=blank();x.en=l;o.exprs.push(x)}else if(!x.ex)x.ex=l;else x.ex+=' '+l;return}
+     if(!x){o.left.push(l);return}if(!x.ko)x.ko=par(l);else if(x.ex&&!x.exKo)x.exKo=par(l);else x.memo=(x.memo?x.memo+' ':'')+l})}
+   else if(k[0]==='✍'){L.forEach(function(l){var t=two(l),add=function(q,v){o[q]=o[q]?o[q]+' '+v:v};if(t){add('sentence',t[0]);add('sentence_ko',t[1])}else if(ko.test(l))add('sentence_ko',par(l));else add('sentence',l)})}
    else if(k==='💭')o.thought=raw.split('\n').map(function(l,i){return i?l:strip(l)}).join('\n').trim()}
+  o.exprs.slice(5).forEach(function(x){o.left.push([x.en,x.ko,x.ex,x.exKo].filter(Boolean).join(' · '))});
   o.exprs=o.exprs.slice(0,5);o.exprs.forEach(function(x){Object.keys(x).forEach(function(k){x[k]=x[k].slice(0,LIM[k])})});
   ['sentence','sentence_ko','thought'].forEach(function(k){if(o[k])o[k]=o[k].slice(0,LIM[k])});
   return o}
  function onPaste(ev){
   var t=(ev.clipboardData||{getData:function(){return''}}).getData('text');if((t.match(/📖|📝|✍|💭/gu)||[]).length<2)return;
   ev.preventDefault();var o=split(t),was=JSON.stringify(F);
-  if(o.pages)F.pages=o.pages;if(o.exprs.length)F.exprs=o.exprs;['sentence','sentence_ko','thought'].forEach(function(k){if(o[k])F[k]=o[k]});
-  touch();drawForm();T().toast('칸에 나눠 넣었어. 한번 훑어봐 줘',5000,{label:'되돌리기',ms:5000,fn:function(){if(fm.hidden)return;F=JSON.parse(was);touch();drawForm()}})}
+  if(o.pages)F.pages=o.pages;if(o.exprs.length)F.exprs=o.exprs;['sentence','sentence_ko','thought'].forEach(function(k){if(o[k])F[k]=o[k]});F.left=o.left;
+  touch();drawForm();T().toast(o.left.length?'칸에 나눠 넣었어. 못 넣은 줄은 맨 위에 있어':'칸에 나눠 넣었어. 한번 훑어봐 줘',5000,{label:'되돌리기',ms:5000,fn:function(){if(fm.hidden)return;F=JSON.parse(was);touch();drawForm()}})}
 
  /* ===== 녹음: 방금 쓴 글을 크게 보고 읽는다 ===== */
  var R=null,MAX=180;
@@ -479,10 +492,12 @@
   var ok=[],bad=[],seen={};
   String(txt).split(/\r?\n/).forEach(function(l){
    var t=l.trim();if(!t)return;
-   var m=/^[^\dA-Za-z가-힣]*(?:day\s*(\d+)|(\d+)\s*일\s*차)\s*[:：.)\-]?\s*(.*)$/i.exec(t),n=m&&+(m[1]||m[2]);
+   var m=/^[^\dA-Za-z가-힣]*(?:day\s*(\d+)|(\d+)\s*일\s*차)\s*(?:[(（]\s*(?:\d+\s*(?:[\/.]|월)\s*\d+\s*일?\s*)?(?:[월화수목금](?:요일)?)?\s*[)）]|\d+\/\d+(?:\s*[(（]?[월화수목금](?:요일)?[)）]?)?(?=\s))?\s*[:：.)\-]?\s*(.*)$/i.exec(t),n=m&&+(m[1]||m[2]);
+   /* '1주차 분량' 같은 제목 줄은 못 읽은 줄이 아니다 */
+   if(!m&&/주차|week|분량|일정/i.test(t)&&!/\d\s*(?:쪽|p)?\s*[-–—~～]\s*\d/.test(t))return;
    if(!m){bad.push([t,'며칠째인지 못 찾았어']);return}
    if(n<1||n>days){bad.push([t,'Day '+days+'까지만 있어']);return}
-   var p=/^(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?\s*(?:[-–—~～]\s*(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?)?\s*(.*)$/i.exec(m[3]);
+   var p=/^(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?\s*(?:(?:[-–—~～]|부터|에서)\s*(?:p\.?\s*)?(\d+)\s*(?:쪽|p\b\.?)?(?:\s*까지)?)?\s*(.*)$/i.exec(m[3]);
    if(!p){bad.push([t,'쪽수를 못 찾았어']);return}
    if(p[2]&&+p[2]<+p[1]){bad.push([t,'쪽수가 거꾸로야']);return}
    if(seen[n]){bad.push([t,'Day '+n+'이 두 번 있어']);return}seen[n]=1;
@@ -495,7 +510,11 @@
   s.append(head('분량 넣기','한 주치만 넣어도 돼'));w.append(l,t);s.append(w);var o=el('div');s.append(o);b.append(s);
   var show=function(){o.textContent='';if(!A.text.trim())return;var r=readPlan(A.text,c.days);
    if(r.bad.length){var x=el('div','cbbad');x.append(el('b',null,'못 읽은 줄 '+r.bad.length+'개'));r.bad.forEach(function(z){var q=el('p',null,z[0]);q.append(el('small',null,z[1]));x.append(q)});o.append(x)}
-   if(r.ok.length){o.append(table(r.ok,c));var g=btn('cbgo',r.ok.length+'일 저장하기',function(){
+   if(r.ok.length){o.append(table(r.ok,c));
+    /* 한 주치만 넣으면 다음 날 초안과 쪽이 어긋날 수 있다 */
+    var la=r.ok[r.ok.length-1],nx=la.day_no<c.days&&planOf(la.day_no+1).pages,e1=+la.pages.split('–').pop(),s1=parseInt(nx,10);
+    if(s1&&s1!==e1&&s1!==e1+1)o.append(el('p','cbnote','Day '+(la.day_no+1)+'은 아직 '+nx+'쪽으로 되어 있어. 다음 주 분량도 넣으면 맞춰져'));
+    var g=btn('cbgo',r.ok.length+'일 저장하기',function(){
      var hit=r.ok.filter(function(p){return planOf(p.day_no).pages!==p.pages&&entries().some(function(e){return e.day_no===p.day_no})}),go=function(){saveRoom0('plan',r.ok,function(){r.ok.forEach(setPlan)}).then(function(){A.text='';T().toast(r.ok.length+'일 분량을 저장했어');drawAd()},function(){T().toast('저장하지 못했어. 다시 눌러 줘')})};
      if(!hit.length)go();else Promise.resolve(T().confirm({title:'분량을 바꿀까?',msg:hit.map(function(p){return'Day '+p.day_no}).join(', ')+'은 이미 올린 인증이 있어. 올린 글은 그대로 남아.',ok:'바꾸기'})).then(function(y){if(y)go()})});g.id='cbPlanSave';o.append(g)}};
   t.oninput=function(){A.text=t.value;grow(t);show()};show();
