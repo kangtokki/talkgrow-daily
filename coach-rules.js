@@ -8,6 +8,16 @@ const CR_AN='apple|hour|honest|idea|interesting|important|old|amazing|easy|engli
 const CR_NUM='one|two|three|four|five|six|seven|eight|nine|ten|\\d+',CR_NUM2='two|three|four|five|six|seven|eight|nine|ten|many|several';
 const CR_END="\\s*(?:$|[.,!?])|\\s+(?:and|but|so|because|with|at|in|on|to|today|yesterday|tomorrow|every|per|for|from|about|ago|i|we|he|she|they|then|when|this|last|of|right now)\\b";
 const CR_PL=(w,n)=>/^(?:one|1)$/i.test(n||'')?w:({child:'children',person:'people',glass:'glasses'}[w.toLowerCase()]||w+'s');
+/* r66: 지난 일 표시가 같은 문장 앞쪽에 있으면 과거형, 아니면 -s */
+const CR_WHEN="(?:yesterday|last (?:night|week|weekend|month|year|summer|winter|spring|fall)|(?:a|two|three|four|five|few|\\d+) (?:days?|weeks?|months?|years?) ago)";
+const CR_ED={go:'went',have:'had',do:'did',eat:'ate',see:'saw',make:'made',take:'took',get:'got',buy:'bought',meet:'met',feel:'felt',watch:'watched',play:'played',study:'studied',drink:'drank',come:'came',talk:'talked',walk:'walked',sleep:'slept',cook:'cooked',give:'gave',tell:'told',say:'said',think:'thought',know:'knew',call:'called',ask:'asked',start:'started',look:'looked',want:'wanted',like:'liked',live:'lived',work:'worked',speak:'spoke',cost:'cost',sound:'sounded',taste:'tasted',happen:'happened',seem:'seemed',"don't":"didn't"};
+const CR_V='go|have|eat|see|make|take|get|buy|meet|feel|watch|play|study|drink|come|talk|walk|sleep|cook',CR_VS=CR_V+'|goes|has|eats|sees|makes|takes|gets|buys|meets|feels|watches|plays|studies|drinks|comes|talks|walks|sleeps|cooks';
+const CR_PAST=v=>{const k=v.toLowerCase(),b={goes:'go',has:'have',watches:'watch',studies:'study'}[k]||k;return CR_ED[b]||CR_ED[b.replace(/s$/,'')]||v};
+const CR_3=(m,v)=>{const k=v.toLowerCase();if(new RegExp('\\b'+CR_WHEN+'\\b[^.!?]*$','i').test(m.input.slice(0,m.index)))return CR_PAST(k);return {go:'goes',have:'has',watch:'watches',"don't":"doesn't"}[k]||k+'s'};
+const CR_ONE='mother|father|mom|dad|husband|wife|boss|brother|sister|son|daughter|friend|boyfriend|girlfriend|teacher|coworker|colleague|manager|dog|cat|baby|grandmother|grandfather|grandma|grandpa|roommate';
+const CR_SKIP=['does','did',"doesn't","didn't",'do',"don't",'can',"can't",'could','will',"won't",'would','should','might','may','must','to','let','lets','make','makes','made','making','help','helps','helped','see','saw','watch','watched','hear','heard','have','had','has','if','is','was'];
+const CR_PL2=w=>({country:'countries',city:'cities',story:'stories',baby:'babies',family:'families',class:'classes',sandwich:'sandwiches'}[w.toLowerCase()]||w+'s');
+const cr2=x=>{try{return new RegExp(x,'gi')}catch(e){return /(?!)/g}}; // 뒤돌아보기를 모르는 옛 아이폰에서는 이 규칙만 쉰다
 window.COACH_RULES = [
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
@@ -22,7 +32,7 @@ window.COACH_RULES = [
  {re:/\bpeople is\b/gi,fix:'people are',ko:'people은 복수라 are'},
  {re:/\b(he|she|it) don't\b/gi,fix:m=>m[1]+" doesn't",ko:"3인칭 단수(he, she, it)는 doesn't"},
  {re:/\b(he|she|it) have\b/gi,fix:m=>m[1]+' has',ko:'3인칭 단수(he, she, it)는 has',skip:['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','let','make','made']},
- {re:/\b(he|she|it) (help|like|want|go|make|work|live|need|say|think|know|love|watch|study|play|try|do)\b/gi,fix:m=>m[1]+' '+({go:'goes',do:'does',watch:'watches',study:'studies',try:'tries',say:'says'}[m[2].toLowerCase()]||m[2]+'s'),ko:'3인칭 단수(he, she, it) 현재형은 동사에 -s',skip:['does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','is','was','isn\'t','wasn\'t','let','make','made','makes','have','has','had','help','helped','see','saw','watch','watched','hear','heard','feel','felt','get','got','seeing','watching']},
+ {re:/\b(he|she|it) (help|like|want|go|make|work|live|need|say|think|know|love|watch|study|play|try|do)\b/gi,fix:m=>m[1]+' '+({go:'goes',do:'does',watch:'watches',study:'studies',try:'tries',say:'says'}[m[2].toLowerCase()]||m[2]+'s'),ko:'3인칭 단수(he, she, it) 현재형은 동사에 -s',skip:['what\'s','does','did','doesn\'t','didn\'t','can','will','would','should','could','to','may','might','must','is','was','isn\'t','wasn\'t','let','make','made','makes','have','has','had','help','helped','see','saw','watch','watched','hear','heard','feel','felt','get','got','seeing','watching']},
  {re:/\b(i|you|we|they) has\b/gi,fix:m=>m[1]+' have',ko:'I, you, we, they 뒤에는 have'},
  {re:/\b(we|they|you) was\b/gi,fix:m=>m[1]+' were',ko:'we, they, you 뒤에는 were'},
  {re:/\b(did|didn't|did not) (went|saw|ate|came|made|took|got|bought|had|met|left|felt|told|said|found|gave|thought)\b/gi,fix:m=>m[1]+' '+CR_BASE[m[2].toLowerCase()],ko:'did/didn\'t 뒤에는 동사원형'},
@@ -43,8 +53,8 @@ window.COACH_RULES = [
  {re:/\b(listen|listens|listened|listening) (music|the radio|podcasts?|songs?)\b/gi,fix:m=>m[1]+' to '+m[2],ko:'listen 뒤에는 to가 와'},
  {re:/\b(enter|entered) into (the|a|my) (room|building|office|house|company|school|university)\b/gi,fix:m=>m[1]+' '+m[2]+' '+m[3],ko:'장소에 들어갈 때 enter는 into 없이'},
  // v81 (은진님 피드백): 시제 어긋남, 소리로 보는 a/an, so fun
- {re:/\b(yesterday|last night|last week|last weekend|last month|last year|this morning)\b([^.!?]{0,40}?)\b(i|we|they|he|she|you)\s+(go|goes|have|has|do|does|eat|eats|see|sees|make|makes|take|takes|get|gets|buy|buys|meet|meets|feel|feels|watch|watches|play|plays|study|studies|work|works|am|is|are)\b/gi,
-  fix:m=>{const subj=m[3].toLowerCase(),v=m[4].toLowerCase();const P={go:'went',goes:'went',have:'had',has:'had',do:'did',does:'did',eat:'ate',eats:'ate',see:'saw',sees:'saw',make:'made',makes:'made',take:'took',takes:'took',get:'got',gets:'got',buy:'bought',buys:'bought',meet:'met',meets:'met',feel:'felt',feels:'felt',watch:'watched',watches:'watched',play:'played',plays:'played',study:'studied',studies:'studied',work:'worked',works:'worked'};let p=P[v];if(!p){if(v==='am'||v==='is')p='was';else if(v==='are')p=subj==='i'?'was':'were'}return m[1]+m[2]+m[3]+' '+p},
+ {re:/(?:^(?:in|on|at) )?\b(yesterday|last night|last week|last weekend|last month|last year|this morning)\b((?:(?!\b(?:made|make|let|help|helped|did|do|does) (?:you|we|they|he|she|i) )[^.!?]){0,40}?)\b(i|we|they|he|she|you)\s+(go|goes|have|has|do|does|eat|eats|see|sees|make|makes|take|takes|get|gets|buy|buys|meet|meets|feel|feels|watch|watches|play|plays|study|studies|work|works|drink|drinks|come|comes|talk|talks|sleep|sleeps|cook|cooks|call|calls|give|gives|tell|tells|am|is|are)\b(?![^.!?]{0,40}\b(?:every|now|usually|always|often|these days|tomorrow|next)\b)/gi,
+  fix:m=>{const subj=m[3].toLowerCase(),v=m[4].toLowerCase();const P={go:'went',goes:'went',have:'had',has:'had',do:'did',does:'did',eat:'ate',eats:'ate',see:'saw',sees:'saw',make:'made',makes:'made',take:'took',takes:'took',get:'got',gets:'got',buy:'bought',buys:'bought',meet:'met',meets:'met',feel:'felt',feels:'felt',watch:'watched',watches:'watched',play:'played',plays:'played',study:'studied',studies:'studied',work:'worked',works:'worked'};let p=P[v];if(!p){if(v==='am'||v==='is')p='was';else if(v==='are')p=subj==='i'?'was':'were';else p=CR_PAST(v)}return m[1]+m[2]+m[3]+' '+p},
   ko:'yesterday, last week 같은 과거 시점 이야기라서 동사도 과거형으로 맞춰'},
  {re:/\ban (university|uniform|user|european|one|young|useful|usual|unique|unit)\b/gi,fix:m=>'a '+m[1],ko:'소리가 자음으로 시작하면 an 대신 a를 써요 (a university)'},
  {re:/\bso (fun)\b/gi,fix:'so much fun',ko:'"재미있다"는 so much fun (또는 so fun은 회화에서 가끔)'},
@@ -56,6 +66,22 @@ window.COACH_RULES = [
  {re:/\bmy hobby is (watch|read|play|listen|cook|run|travel|swim|take|draw|make|walk|sing|dance|bake)\b/gi,fix:m=>"I'm really into "+({run:'running',swim:'swimming',take:'taking',make:'making',dance:'dancing',bake:'baking'}[m[1].toLowerCase()]||m[1].toLowerCase()+'ing'),ko:'취미는 I\'m really into 뒤에 -ing'},
  {re:/\b(go|goes|went|going) to (shopping|hiking|camping|swimming|fishing|jogging|skiing)\b(?! (mall|malls|center|centre|street|site|pool|class|lesson|area|club))/gi,fix:m=>m[1]+' '+m[2],ko:'go 뒤에 -ing가 오면 to를 빼'},
  {re:/\bthere (is|was) (many|several|two|three|four|five|six|a lot of people)\b/gi,fix:m=>'there '+(m[1].toLowerCase()==='is'?'are':'were')+' '+m[2],ko:'여럿이면 there are'},
+ // v282-r66 (R-047): 직장인이 가장 자주 하는 실수. 앞 문장까지 짐작해서 고치지 않고, 같은 문장 안에서 확실한 것만 고친다
+ {re:cr2(`(?<=\\b${CR_WHEN}\\b[^.!?]{0,160}\\b(?:and|but|so|then|because)(?: then| also)? (?:i|we|they|he|she) |\\b${CR_WHEN}\\b(?:(?!\\b(?:to|can|could|would|should|will|did|didn't|let|let's) (?:${CR_V}|work|call|ask|stay|wake|wait|leave|help|clean|finish|visit|order|pay|use|put|run|read|write|wear|stop)\\b)[^.!?]){0,160}\\b(?:and|then) )(${CR_VS})\\b(?![^.!?]{0,40}\\b(?:every|now|usually|always|often|these days|tomorrow|next)\\b)`),fix:m=>CR_PAST(m[1]),ko:'어제, 지난주 이야기면 뒤에 이어지는 동사도 과거형이야'},
+ {re:new RegExp(`\\bmy (${CR_ONE}) (give|want|go|make|live|say|think|know|tell|get|take|have|eat|come|buy|cook|sleep|speak|ask|feel|look|don't|like(?! (?:me|you|him|her|us|them|this|that)\\b)|work(?= (?:at|in|for|from|hard|late|every)\\b))\\b`,'gi'),fix:m=>'my '+m[1]+' '+CR_3(m,m[2]),ko:'내 친구, 엄마처럼 한 사람이면 동사에 -s (지난 일이면 과거형)',skip:CR_SKIP.concat(['and','with','than','or'])},
+ {re:/\b(he|she|it) (give|take|get|come|buy|tell|eat|sleep|cook|call|ask|cost|start|feel|look|sound|taste|happen|seem|speak)\b/gi,fix:m=>m[1]+' '+CR_3(m,m[2]),ko:'he, she, it 뒤에는 동사에 -s (지난 일이면 과거형)',skip:CR_SKIP.concat(['with','than','or'])},
+ {re:new RegExp(`\\bmany (homework|work|stress|money|information|advice|food|water|rain|snow|traffic|fun|sleep|furniture|luggage)(?=${CR_END}|\\s+(?:these|it|my)\\b)`,'gi'),fix:m=>'a lot of '+m[1],ko:'셀 수 없는 말 앞에는 many 대신 a lot of',skip:['how','so','too','as','not','that']},
+ {re:/\bthese day\b/gi,fix:'these days',ko:'"요즘"은 these days'},
+ {re:new RegExp(`\\b(${CR_NUM2}) (apple|orange|banana|egg|cookie|burger|sandwich|drink|coffee|place|country|city|game|photo|picture|question|problem|reason|email|class|room|car|bag|shirt|brother|sister|son|daughter|language|job|restaurant|cafe|page|word|lesson|test|story|baby|family|student|team|project|report|trip|habit|song|show|episode)(?=${CR_END}|\\s+(?:it|my|these)\\b)`,'gi'),fix:m=>m[1]+' '+CR_PL2(m[2]),ko:'둘 이상이면 뒤에 -s를 붙여'},
+ {re:/\b(they|my friends|my parents|my coworkers|my colleagues|my kids) is\b/gi,fix:m=>m[1]+' are',ko:'여럿이면 is 대신 are'},
+ {re:/\b(go|goes|went|going|come|came|get|got) to (there|here|abroad|downtown|upstairs|downstairs)\b/gi,fix:m=>m[1]+' '+m[2],ko:'there, here, abroad 앞에는 to를 쓰지 않아'},
+ {re:/\b(go|goes|went|going) to gym\b(?! (?:class|wear|clothes))/gi,fix:m=>m[1]+' to the gym',ko:'헬스장은 the gym'},
+ {re:/\bby (?:walk|foot)\b/gi,fix:'on foot',ko:'"걸어서"는 on foot'},
+ {re:/\b(want|wants|wanted) (go|buy|eat|see|meet|learn|take|get|make|become|be|sleep|have|study|know|try|visit|travel|change|talk|speak)\b/gi,fix:m=>m[1]+' to '+m[2],ko:'want 뒤에 동사가 오면 to를 넣어'},
+ {re:/\b(do|does|did|doing) (a|many|some|the same|a lot of|lots of) (mistakes?)\b/gi,fix:m=>({do:'make',does:'makes',did:'made',doing:'making'}[m[1].toLowerCase()])+' '+m[2]+' '+m[3],ko:'실수는 do가 아니라 make a mistake'},
+ {re:/\b(?:in|on) (yesterday|tomorrow|this (?:morning|afternoon|evening|week|weekend|month|year)|last (?:night|week|weekend|month|year)|next (?:week|weekend|month|year))\b(?!['’]s| (?:class|meeting|party|event))/gi,fix:m=>m[1],ko:'yesterday, this morning, last week 앞에는 in이나 on을 쓰지 않아',skip:['come','came','be','is','was','get','got','log','logged','sign','signed']},
+ {re:/\b(?:on|in|at) weekend\b/gi,fix:'on weekends',ko:'"주말에"는 on weekends'},
+ {re:/\bi and my (friends?|husband|wife|family|coworkers?|colleagues?|team|boyfriend|girlfriend|brother|sister|mom|dad)\b/gi,fix:m=>'my '+m[1]+' and I',ko:'나는 뒤에 말해: my friend and I'},
 ];
 }
 /* v282-r59 (R-027): 말하다 막혔을 때 가장 자주 나오는 한국어 마디(~해서, ~하고, ~에). 낱말만 겹쳐 뜻이 다른 영어(회의가 길어져서 → A meeting)로 바뀌던 것을 막는다.

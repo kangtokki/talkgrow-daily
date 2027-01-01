@@ -396,7 +396,7 @@
   if(on||mineOnly[s.id]){ /* 골랐으면 한 줄로 접고 쉐도잉·2차 도전이 나온다 */
    var l=el('p','v2shd'),n=on?S.count(s):0;l.append(el('b',null,on?'멤버들과 나눴어':'나만 보게 저장했어'));if(on&&w0===s.id)l.append(' ',cz(1));
    l.append(b('v2shl',on?'나만 보기':'나누기',function(){if(on){S.set(s,false);mineOnly[s.id]=1;w0=''}else if(S.set(s,true))w0=s.id;re()}));w.append(l);
-   if(on&&n)w.append(b('v2shl',"멤버 답변 "+n+"개 보기 ›",function(){S.open(s)}))}
+   if(on&&n)w.append(b('v2shl',(/[?&](debug|demo)=1\b/.test(location.search)?"멤버 답변 ":"예시 답 ")+n+"개 보기 ›",function(){S.open(s)}))}
   else{
    var r=el('div','v2sh2r'),go=b('v2sh2 go','나누기',function(){if(S.set(s,true))w0=s.id;re()});if(S.gift(s))go.append(cz(1));
    r.append(b('v2sh2','나만 보기',function(){mineOnly[s.id]=1;re()}),go);
@@ -407,7 +407,7 @@
  function shareAsk(s){
   var S=window.TGV2.share,n=0;if(!S.can(s)||S.on(s))return;
   (function go(){if(document.querySelector('dialog[open]')){if(n++<20)setTimeout(go,500);return}
-   sheet('멤버들과 나눌까?','글만 보여. 목소리는 나만 들을 수 있어. 언제든 나만 보기로 바꿀 수 있어.',[['멤버들과 나누기',function(){S.set(s,true);S.open(s);window.TGV2.st.toast(S.count(s)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}],['나만 보기',function(){window.TGV2.st.toast('나만 보게 저장했어')}]]).classList.add('v2ask')})();
+   sheet('멤버들과 나눌까?','글만 보여. 목소리는 나만 들을 수 있어. 언제든 나만 보기로 바꿀 수 있어.',[['멤버들과 나누기',function(){S.set(s,true);S.open(s);window.TGV2.st.toast(S.count(s)&&/[?&](debug|demo)=1\b/.test(location.search)?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}],['나만 보기',function(){window.TGV2.st.toast('나만 보게 저장했어')}]]).classList.add('v2ask')})();
  }
 
  /* 내 말 확인: 인증 조건 두 칸 (PR #4 시안). 1분을 채운 녹음에서만 보인다 */

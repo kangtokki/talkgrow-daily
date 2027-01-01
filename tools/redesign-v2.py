@@ -428,7 +428,7 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
 one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
 # R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
-one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'")
+one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 못 했네. 연속은 오늘 1일부터'")
 one("(gain>0?`저장 완료! 당근 +${gain} · 피드백은 마이 → 지난 기록에서 볼 수 있어`:'저장 완료! 피드백은 마이 → 지난 기록에서 볼 수 있어')", "'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어'")
 s = s.replace("'이 브라우저는 녹음을 지원하지 않아'", "'여기서는 녹음이 안 돼. Safari나 Chrome에서 열어 줘'")
 s = s.replace("'이 브라우저에선 음성 인식이 지원되지 않아'", "'여기서는 내 말을 알아듣지 못해. 듣고 따라 말해 봐'")
@@ -457,7 +457,7 @@ function renderLevelUp(text){
 """)
 # R-044: 내 스터디 방/전체가 Today's Topic에서는 아무것도 안 바꿨다. 나만 말한 날에 '먼저 답변을 남겨 봐'라고 하지 않는다
 one("function renderSharedList(box,inline){\n const {sq,list,mine,total}=sharedFeed();", "function renderSharedList(box,inline){\n const {sq,list:listAll,mine,total}=sharedFeed(),roomV=feedMode==='room'&&challengeOn(),roomI=roomV?new Set(boardMembers().map(m=>m.id)):null,list=roomV?listAll.filter(x=>roomI.has(x.m.id)):listAll;")
-one("if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));", "if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`));")
+one("if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));", "if(!locked&&list.length)sub.append(mk('p',null,DEBUG?`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`:`아직은 예시 답 ${list.length}개야. 마음에 드는 표현은 심어 봐`));")
 one("isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));", "isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));\n if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}")
 # R-042: 아래 안내 글(.fend)은 99zstudy.css에서 감춘다
 # R-041: 숫자만 가는 시계 대신 홈과 같은 '22:40 남음'. 잠금 글도 고른 범위에 맞춘다
@@ -466,7 +466,7 @@ one("mk('b',null,'오늘 내 시리얼로그를 남기면 모두의 진짜 일�
 # 쉬기 없음 · 주 7일 챌린지 (은진님 2027-01-01, R-043). 지난 쉬기 기록(restWeeks, restLog)은 지우지 않고 셈에만 안 쓴다. 7칸은 공평하게 1/4(월) 주부터
 one("const REST_MAX=2;", "const REST_MAX=0;\nconst weekGoal=()=>weekKey(todayKey())>='2027-01-04'?7:5;")
 one("const isResting=()=>st.restToday===todayKey();", "const isResting=()=>REST_MAX>0&&st.restToday===todayKey();")
-one("dv[y]='fail';saveSt();setTimeout(()=>toast('어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'),600);", "dv[y]='fail';saveSt();if(!(st.shop.shieldDays||[]).includes(y))setTimeout(()=>toast('어제는 못 했네. 연속은 오늘 1일부터'),600);")
+one("dv[y]='fail';saveSt();setTimeout(()=>toast('어제는 못 했네. 연속은 오늘 1일부터'),600);", "dv[y]='fail';saveSt();if(!(st.shop.shieldDays||[]).includes(y))setTimeout(()=>toast('어제는 못 했네. 연속은 오늘 1일부터'),600);")
 s = s.replace(' card.append(ticketEl());\n', '')
 one("const wd=Math.min(5,weekDone()),t=restTickets();", "const wg=weekGoal(),wd=Math.min(wg,weekDone());")
 one("`${n}명 · 이번 주 ${wd}/5 · `),mk('span','nw',`쉬기 ${t.left}/${t.max}`)", "`${n}명 · 매일 1분 · `),mk('span','nw','쉬기 없음')")
@@ -489,7 +489,7 @@ one("sh.textContent='그냥 올리기';", "sh.textContent='그냥 저장';")
 one(" if(full)paintDoneReward();else{", " if(window.TGV2&&window.TGV2.shareRow)window.TGV2.shareRow(full?ds:null);\n if(full)paintDoneReward();else{")
 one("const locked=isToday&&!todayDailyDone();", "const dDone=todayDailyDone(),mySay=sessions.filter(s=>s.date===todayKey()&&isDailySess(s)).sort((a,b)=>b.ts-a.ts),locked=isToday&&!(dDone&&mySay.some(s=>st.social.shared[s.id])); // 오늘 말하고 나누면 멤버 답변이 열린다")
 one("'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'", "dDone?'내 답변을 나누면 멤버들 답변이 열려!':'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'")
-one("  cap.append(goB);lk.append(cap);box.append(lk);", "  if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast('나눴어! 멤버 답변이 열렸어')}}\n  cap.append(goB);lk.append(cap);box.append(lk);if(dDone)mine.forEach(x2=>box.append(mineCard(x2,true)));")
+one("  cap.append(goB);lk.append(cap);box.append(lk);", "  if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast(DEBUG?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}}\n  cap.append(goB);lk.append(cap);box.append(lk);if(dDone)mine.forEach(x2=>box.append(mineCard(x2,true)));")
 one("who.append(nm,mk('small',null,whenTxt+' · 내가 피드에 공유한 말하기'));", "who.append(nm,mk('small',null,whenTxt+(isSeeReal(s)?' · 내가 올린 시리얼로그':st.social.shared[s.id]?' · 멤버들과 나눴어':' · 나만 보는 중')));")
 one("h.append(av,who,go3);\n card.append(h);\n // v241 (Q-022): 1차/2차/… 회차 전환 칩\n const chips=feedRoundChips(x,i=>{x.sel=i;card.replaceWith(mineCard(x,noSay))});", "h.append(av,who,go3);\n card.append(h);\n if(window.TGV2.share.can(s)){const sw=mk('button','v2shsw',st.social.shared[s.id]?'나만 보기로 바꾸기':'멤버들과 나누기');sw.type='button';sw.onclick=()=>{const on=!st.social.shared[s.id];window.TGV2.share.set(s,on);toast(on?'멤버들과 나눴어':'이제 나만 볼 수 있어')};card.append(sw)}\n // v241 (Q-022): 1차/2차/… 회차 전환 칩\n const chips=feedRoundChips(x,i=>{x.sel=i;card.replaceWith(mineCard(x,noSay))});")
 one("function qMagHtml(q){\n", "function qMagHtml(q){\n {const t=String(q==null?'':q).trim(),k=(window.QUESTION_KEYS||{})[t],i=k?t.indexOf(k):-1;return i<0?escQ(t):escQ(t.slice(0,i))+'<span class=\"mq-hl\">'+escQ(k)+'</span>'+escQ(t.slice(i+k.length))} // 핵심에만 밑줄 (question-keys.js)\n")
@@ -498,7 +498,7 @@ one("packs:[],hints:0,rerolls:0},st.shop);", "packs:[],hints:0,rerolls:0,colors:
 one("function setCard(c,wallet){\n", "function setCard(c,wallet){\n if(c.v2&&window.TGV2&&window.TGV2.cosCard)return window.TGV2.cosCard(c);\n")
 s = s.replace("list:COSTUMES().map(c=>", "list:COSTUMES().filter(c=>!c.soon||ownsSet(c)).map(c=>")
 
-one("const txt=`같은 질문 멤버 답변 ${n}개 보기`;", "const txt=n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';")
+one("const txt=`같은 질문 멤버 답변 ${n}개 보기`;", "const txt=!DEBUG?'같은 질문 예시 답 보기':n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';")
 s = s.replace('<p class="onb-sub">오늘 1분 말하고, 당근 하나 챙겨</p>', '<p class="onb-sub">머릿속 영어, 오늘은 입 밖으로</p>')
 
 # R-015: 피드 탭 셋이 무엇인지 처음 봐도 알게. 탭 아래 작은 글씨 + 한 줄 설명. 챌린지 칸은 탭 위에서 Today's Topic 맨 아래로 옮겨 탭 자리가 움직이지 않는다
@@ -577,6 +577,23 @@ one("'gexprecnone','아직 이 표현으로 말한 기록이 없어 · 오늘 �
 one("sub:done?'오늘 완료됨 · 한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 완료됨':'',off:done}", "sub:done?'한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 했어':'',off:false}")
 # 표현 카드 도감을 볼 때는 '이 칸에는 아직 없어' 상자를 겹쳐 보이지 않는다(바로 아래에 도감이 있다)
 one(" if(!L.length&&!q)box.append(", " if(!L.length&&!q&&wFilter!=='card')box.append(")
+
+# 진짜 주소에서는 지어낸 친구를 진짜 멤버처럼 말하지 않는다(R-048). 체험·시험 주소는 그대로. 서버 피드를 이으면 이 줄들을 뺀다
+one("koWhen(e.when)+' · '+e.tag));", "(DEBUG?koWhen(e.when):'예시')+' · '+e.tag));")
+one("  shq.append(mk('b',null,`같은 질문 멤버 답변 ${n}개 보기`)", "  shq.append(mk('b',null,DEBUG?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 예시 답 보기')")
+one("document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`)", "document.createTextNode(DEBUG?` · 오늘 ${all.length}명이 남긴 순간`:' · 지금은 예시야')")
+one(" if(ansN>0)out.push({id:'answers:'", " if(DEBUG&&ansN>0)out.push({id:'answers:'")
+# 피드의 내 글은 확정한 교정본으로(R-046). AI가 없을 때는 앱이 고친 글이 확정본이다
+one("function mineCard(x,noSay){", """const fixMemo=new Map();
+function feedFixOf(s,t){
+ if(!t||!t.text)return '';if(t.ai&&t.ai.corrected)return t.ai.corrected;if(!s||!s.confirmedAt)return '';if(toneLive&&t.toneFix)return t.toneFix;
+ const k=t.text+'|'+(t.segments||[]).length;if(!fixMemo.has(k)){let f='';try{f=correctText(t.text,t.segments).plain}catch(e){}fixMemo.set(k,f)}return fixMemo.get(k)}
+function mineCard(x,noSay){""")
+one("const otxt=t.text||'',ftxt=(t.ai&&t.ai.corrected)||'';", "const otxt=t.text||'',ftxt=feedFixOf(s,t);")
+one(" const cTxt=()=>mine?((tk.ai&&tk.ai.corrected)||tk.text||''):(x.e.fix||x.e.text||'');", " const cTxt=()=>mine?(feedFixOf(x.s,tk)||tk.text||''):(x.e.fix||x.e.text||'');")
+# 말투 바꾸기도 규칙의 '앞 단어가 이것이면 건너뜀'을 지킨다(does he go → goes로 바뀌던 것)
+one(" for(const [re0,to,why] of rules){", " for(const [re0,to,why,skip] of rules){")
+one("    let rep;try{rep=typeof to==='function'?to(m):to}catch(e){rep=m[0]}\n    if(rep!==m[0]){", "    let rep;try{rep=typeof to==='function'?to(m):to}catch(e){rep=m[0]}\n    if(skip){const pv=(out.slice(0,m.index).match(/([\\w']+)\\s*$/)||[])[1];if(pv&&skip.includes(pv.toLowerCase()))rep=m[0]}\n    if(rep!==m[0]){")
 
 HEAD = '''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:wght@800&family=Caveat+Brush&display=swap">
 '''

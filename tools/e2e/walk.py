@@ -203,6 +203,18 @@ with sync_playwright() as p:
     # 막혔을 때 나오는 한국어 마디(R-027)
     kc=[('회의가 길어져서 I was very tired','Because the meeting ran long, I was very tired.'),("I'm tired because 야근해서","I'm tired because I worked late."),('I 집에 가서 slept','After I got home, I slept.'),('I 친구 만나서 had dinner','I met my friend and had dinner.'),('I usually 퇴근하고 go home','After work, I usually go home.'),('I had lunch 회사에서','I had lunch at work.')]
     df=[(k,o) for k,w in kc for o in [g.evaluate("t=>TGV2.correctText(t,null).plain",k)] if o!=w];ok('막힌 한국어 마디를 통째로',not df,df)
+    # 진짜 주소에서 처음 온 사람이 1분 말하고 나누기: 내 글은 확정한 교정본(R-046), 지어낸 친구는 예시라고 말한다(R-048)
+    RL="""(()=>{const o=performance.now.bind(performance);let k=1,b=0,a=0;performance.now=()=>a+(o()-b)*k;window.__fast=n=>{a=performance.now();b=o();k=n};const L=['yesterday I go to the market with my friend','and we buy three apple','my boss give me many work these day'];
+    window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){this.r=[];let i=0;this.t=setInterval(()=>{const x=[{transcript:(i?' ':'')+L[i++%3],confidence:.9}];x.isFinal=true;this.r.push(x);this.onresult&&this.onresult({resultIndex:this.r.length-1,results:this.r})},700)}stop(){clearInterval(this.t);setTimeout(()=>this.onend&&this.onend(),30)}abort(){this.stop()}}})()"""
+    g=page('',RL)
+    for k in range(3):g.locator('.obp.on .obn').click();g.wait_for_timeout(700)
+    g.evaluate("[...document.querySelectorAll('.obp.on .obf button')].filter(e=>e.offsetParent)[0].click()");g.wait_for_timeout(900);g.locator('#v2Name').fill('Jamie');g.keyboard.press('Enter');g.wait_for_timeout(1500)
+    g.locator('#sBtn').click();g.wait_for_timeout(1500);g.evaluate('__fast(5)');g.wait_for_timeout(12500);g.evaluate('__fast(1)');g.locator('#sBtn').click();g.wait_for_timeout(1800);g.locator('#revFb').click();g.locator('#cheerPrimary').click(timeout=15000);g.wait_for_timeout(1500);g.locator('#confirmBtn').click();g.wait_for_timeout(500)
+    g.locator('.v2sh2.go').click();g.wait_for_timeout(300);g.locator('#doneFinish').click();g.wait_for_timeout(900);g.evaluate("location.hash='feed'");g.wait_for_timeout(900)
+    g.evaluate("""()=>{const Q=document.querySelector('.shq2').textContent.trim(),T=window.SOCIAL_SHARED;T.length=0;const a={};window.SOCIAL_MEMBERS.forEach(m=>a[m.id]={text:'I like it.',when:'오늘'});T.push({id:'t',q:Q,answers:a})}""");g.evaluate("location.hash='home'");g.wait_for_timeout(300);g.evaluate("location.hash='feed'");g.wait_for_timeout(700)
+    h=g.inner_text('#feedList .fcard.mine .hl');v=g.inner_text('#vFeed');ok('피드의 내 글은 교정본',h.startswith('Yesterday I went to the market') and 'three apples' in h,h);import re as _r
+    ok('진짜 주소에서는 예시라고 말함','아직은 예시 답' in v and not _r.search(r'멤버 \d+명도',v) and g.locator('#feedList .fcard:not(.mine) .who small').first.inner_text().startswith('예시'));shot(g,'1-feed-real')
+    g.locator('#vFeed [data-fd=sr]').click();g.wait_for_timeout(500);ok('시리얼로그도 예시라고','지금은 예시야' in g.inner_text('#vFeed') and not g.err and g.evaluate(OV)<=0,g.err)
     # 기록이 하나도 없는 사람(R-029): 찾기 칸·못 누르는 단추가 없고, 말하면 다시 생긴다
     g=page('?debug=1&lab=1&club=ABC234');g.evaluate(CL);g.locator('#clubRoom .cbx').first.click();g.wait_for_timeout(300)
     g.evaluate("location.hash='my'");g.wait_for_timeout(600);z0=g.locator('#secHist .hsearch').is_visible();g.evaluate("location.hash='words'");g.wait_for_timeout(600);ok('빈 화면에 필요 없는 칸 없음',not z0 and not g.locator('#secPlanted').is_visible() and g.locator('#gpSugs').is_visible());shot(g,'9-empty')

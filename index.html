@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r65">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r66">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r65"></script>
-<script src="question-keys.js?v=v282-r65"></script>
-<script src="items.js?v=v282-r65"></script>
-<script src="costumes.js?v=v282-r65"></script>
-<script src="cards.js?v=v282-r65"></script>
-<script src="coach-rules.js?v=v282-r65"></script>
-<script src="phrases.js?v=v282-r65"></script>
-<script src="dict.js?v=v282-r65"></script>
-<script src="banners.js?v=v282-r65"></script>
-<script src="social.js?v=v282-r65"></script>
-<script src="sfx.js?v=v282-r65"></script>
-<script src="config.js?v=v282-r65"></script>
-<script src="auth.js?v=v282-r65" defer></script>
-<script src="ai.js?v=v282-r65" defer></script>
-<script src="tts.js?v=v282-r65" defer></script>
-<script src="api.js?v=v282-r65" defer></script>
-<script src="sync.js?v=v282-r65" defer></script>
+<script src="questions.js?v=v282-r66"></script>
+<script src="question-keys.js?v=v282-r66"></script>
+<script src="items.js?v=v282-r66"></script>
+<script src="costumes.js?v=v282-r66"></script>
+<script src="cards.js?v=v282-r66"></script>
+<script src="coach-rules.js?v=v282-r66"></script>
+<script src="phrases.js?v=v282-r66"></script>
+<script src="dict.js?v=v282-r66"></script>
+<script src="banners.js?v=v282-r66"></script>
+<script src="social.js?v=v282-r66"></script>
+<script src="sfx.js?v=v282-r66"></script>
+<script src="config.js?v=v282-r66"></script>
+<script src="auth.js?v=v282-r66" defer></script>
+<script src="ai.js?v=v282-r66" defer></script>
+<script src="tts.js?v=v282-r66" defer></script>
+<script src="api.js?v=v282-r66" defer></script>
+<script src="sync.js?v=v282-r66" defer></script>
 <script>
 {
 // ================= data =================
@@ -4302,7 +4302,7 @@ function liveNotifs(){
  }
  // 2) 같은 질문 멤버 답변
  let ansN=0;try{ansN=sameQuestionData(currentQuestion()).list.length}catch(e){}
- if(ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 Today's Topic에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
+ if(DEBUG&&ansN>0)out.push({id:'answers:'+tk+':'+ansN,icon:'chat',tone:'blue',t:`멤버 ${ansN}명이 Today's Topic에 답변을 올렸어`,s:'표현을 심고 바로 말해 봐',go:()=>{closeBellBox();openShqSheet()}});
  // 3) 오늘 스터디 현황
  if(q.total>0){
   const left=q.total-q.done.length;
@@ -4893,7 +4893,7 @@ function scriptToggle(text,fix){
 function listenRow(x){
  const mine=!!x.mine,tk=mine?feedTkOf(x):null;
  const oTxt=()=>mine?(tk.text||''):(x.e.text||'');
- const cTxt=()=>mine?((tk.ai&&tk.ai.corrected)||tk.text||''):(x.e.fix||x.e.text||'');
+ const cTxt=()=>mine?(feedFixOf(x.s,tk)||tk.text||''):(x.e.fix||x.e.text||'');
  const secs0=()=>mine?(tk.secs||0):(x.e.secs||0);
  const box=mk('div','lisrow');
  const pp=mk('button','lpp');pp.innerHTML=PLAY_SVG;pp.setAttribute('aria-label','바로 듣기');
@@ -4946,7 +4946,7 @@ function feedCard(x,noSay){
  if(m.badge){const bd=badgeEl(m.badge,'sm');if(bd)nm.append(bd)}
  if(m.streak){const fs=mk('span','fs');fs.innerHTML=TGI('flame');fs.append(String(m.streak));nm.append(fs)}
  const nb=feedRoundBadge(x.n);if(nb)nm.append(nb);
- who.append(nm,mk('small',null,koWhen(e.when)+' · '+e.tag));
+ who.append(nm,mk('small',null,(DEBUG?koWhen(e.when):'예시')+' · '+e.tag));
  const go2=mk('button','go');go2.innerHTML='<svg class="arwsvg" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';go2.setAttribute('aria-label',m.name+' 영어 페이지');go2.onclick=()=>openMember(m.id);
  h.append(av,who,go2);
  // v99: Today's Topic·추가 콘텐츠 카드는 사진 없이 (사진은 SeeReal 카드에만)
@@ -4968,6 +4968,10 @@ function feedCard(x,noSay){
  card.append(footEl(y,noSay));
  return card;
 }
+const fixMemo=new Map();
+function feedFixOf(s,t){
+ if(!t||!t.text)return '';if(t.ai&&t.ai.corrected)return t.ai.corrected;if(!s||!s.confirmedAt)return '';if(toneLive&&t.toneFix)return t.toneFix;
+ const k=t.text+'|'+(t.segments||[]).length;if(!fixMemo.has(k)){let f='';try{f=correctText(t.text,t.segments).plain}catch(e){}fixMemo.set(k,f)}return fixMemo.get(k)}
 function mineCard(x,noSay){
  const at=feedAttOf(x)||{s:x.s,tk:x.tk,ti:x.ti||0};
  const s=at.s||x.s,ti=at.ti||0,t=at.tk||feedTkOf(x)||{},card=mk('article','fcard mine');
@@ -4991,7 +4995,7 @@ function mineCard(x,noSay){
   const qmin=mk('div','fqmin');qmin.append(mk('span','mtag',kick),mkH('b',null,qtxt));card.append(qmin)}
  // v220: 사진이 있는 기록은 모두 사진을 보여 준다 (예전 SeeReal·Photo Journal, 통합 시리얼로그)
  if(s.photo){const hero=mk('div','fhero'),im=new Image();im.src=photoUrl(s);im.alt='';hero.append(im);card.append(hero)}
- const otxt=t.text||'',ftxt=(t.ai&&t.ai.corrected)||'';
+ const otxt=t.text||'',ftxt=feedFixOf(s,t);
  const mainTx=ftxt||otxt;
  const sent=hlSentence(mainTx,((t.ai&&t.ai.phrases)||[])[0]);
  const hl=mk('p','hl');if(sent.hl)hl.append(mk('mark',null,sent.hl));else hl.append(document.createTextNode(mainTx||'녹음만 저장했어'));
@@ -5858,7 +5862,7 @@ function dayDetail(el,k,nav,home){
   const shq=mk('button','shq day-shq');shq.type='button';
   const n=sameQuestionData(currentQuestion()).total;
   shq.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 3.6V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg></span>';
-  shq.append(mk('b',null,`같은 질문 멤버 답변 ${n}개 보기`),mk('span','arw','›'));shq.onclick=openShqSheet;return shq;
+  shq.append(mk('b',null,DEBUG?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 예시 답 보기'),mk('span','arw','›'));shq.onclick=openShqSheet;return shq;
  };
  let shqPlaced=false,hasQGrp=false,hasJGrp=false;
  groups.forEach(grp=>{
@@ -9814,13 +9818,14 @@ const TONE_NATIVE_EXTRA=[
 ];
 function toneExecAll(text,rules){
  let out=String(text||'');const changes=[],seen=new Set();
- for(const [re0,to,why] of rules){
+ for(const [re0,to,why,skip] of rules){
   if(!re0)continue;let re;try{re=new RegExp(re0.source,re0.flags.includes('g')?re0.flags:re0.flags+'g')}catch(e){continue}
   let m,next='',last=0,hit=false;
   try{
    while((m=re.exec(out))){
     if(re.lastIndex===m.index)re.lastIndex++;
     let rep;try{rep=typeof to==='function'?to(m):to}catch(e){rep=m[0]}
+    if(skip){const pv=(out.slice(0,m.index).match(/([\w']+)\s*$/)||[])[1];if(pv&&skip.includes(pv.toLowerCase()))rep=m[0]}
     if(rep!==m[0]){
      next+=out.slice(last,m.index)+rep;last=m.index+m[0].length;hit=true;
      const k=(m[0]+'→'+rep).toLowerCase();
@@ -12693,7 +12698,7 @@ function renderSeeRealFeed(){
  // 안내 한 줄은 탭 설명으로 옮겼다
  // 3) 전체 공개 통계 + 안 읽은 개수
  const sub=mk('p','srlogsub');
- sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':roomView?'내 스터디 방':'전체 공개'),document.createTextNode(` · 오늘 ${all.length}명이 남긴 순간`));
+ sub.append(mk('span','srpub'+(locked?' lock':''),locked?'잠금':roomView?'내 스터디 방':'전체 공개'),document.createTextNode(DEBUG?` · 오늘 ${all.length}명이 남긴 순간`:' · 지금은 예시야'));
  if(unread){const u=mk('span','srunread');u.append(mk('i'),document.createTextNode(`안 읽은 ${unread}개`));sub.append(u)}
  box.append(sub);
  // 4) 내 오늘의 시리얼로그 슬롯 (하루 최대 5장 · 올린 뒤 24시간 동안만 유효)
@@ -13329,7 +13334,7 @@ function renderDayPick(sel){
 function renderShqChip(){
  const chip=$('#shqChip'),b=chip&&chip.querySelector('b'); if(!b||!QS[st.today.qid])return;
  const n=sameQuestionData(currentQuestion()).total;
- const txt=n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';
+ const txt=!DEBUG?'같은 질문 예시 답 보기':n?`같은 질문 멤버 답변 ${n}개 보기`:'같은 질문 멤버 답변 보기';
  b.textContent=txt; chip.setAttribute('aria-label',txt);
 }
 // v139: 오늘 데일리 말하기(질문 답변)를 인증 완료했는지 — 멤버 답변은 오늘 내가 먼저 말해야 열린다
@@ -13365,7 +13370,7 @@ function renderSharedList(box,inline){
  b.append(top,mk('span','shkick',isToday?"Today's Topic":"That Day's Topic"),mk('p','shq2',sq.q));
  if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
- if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`));
+ if(!locked&&list.length)sub.append(mk('p',null,DEBUG?`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`:`아직은 예시 답 ${list.length}개야. 마음에 드는 표현은 심어 봐`));
  else if(!locked)sub.append(mk('p',null,isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));
  if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}
  if(sub.childNodes.length)b.append(sub);box.append(b);
@@ -13378,7 +13383,7 @@ function renderSharedList(box,inline){
   cap.append(ic,mk('b',null,dDone?'내 답변을 나누면 멤버들 답변이 열려!':'오늘 내 답변을 먼저 말하면 멤버들 답변이 열려!'));
   const goB=mk('button','btn pri');goB.type='button';goB.innerHTML=TGI('mic');goB.append(' 오늘 내 답변 먼저 말하기');
   goB.onclick=()=>{ feedQ=null; go('home'); setTimeout(()=>{ pmode='q'; againOpen=true; renderRec(); startFlow(false) },200) };
-  if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast('나눴어! 멤버 답변이 열렸어')}}
+  if(dDone&&mySay[0]){goB.textContent='멤버들과 나누기';goB.onclick=()=>{window.TGV2.share.set(mySay[0],true);toast(DEBUG?'나눴어! 멤버 답변이 열렸어':'멤버들과 나눴어')}}
   cap.append(goB);lk.append(cap);box.append(lk);if(dDone)mine.forEach(x2=>box.append(mineCard(x2,true)));
   if(inline)return;
   const end=mk('button','btn ghost block shclose',"Today's Topic 전체 보기");
@@ -22116,10 +22121,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r65">
-<script src="redesign.js?v=v282-r65"></script>
-<script src="club.js?v=v282-r65"></script>
-<script src="unlock.js?v=v282-r65"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r65">
+<link rel="stylesheet" href="toki-live.css?v=v282-r66">
+<script src="redesign.js?v=v282-r66"></script>
+<script src="club.js?v=v282-r66"></script>
+<script src="unlock.js?v=v282-r66"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r66">
 </body>
 </html>
