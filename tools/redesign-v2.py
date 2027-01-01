@@ -365,6 +365,7 @@ function koMixSay(ko,pres){
  if((!r||r.src!=='mix')&&window.KO_SAY){const j=link(w[0])&&w.length>1&&!/^(?:어제|오늘|진짜|정말|그냥)$/.test(w[0])?1:0,c=window.KO_SAY(w.slice(j),pres);if(c){if(j)c.en=link(w[0])+' '+c.en;c.ko=w.join(' ');return c}}
  if(link(w[0])&&w.length>1&&(!r||r.src!=='mix')){const q=koMixResolve(w.slice(1).join(' '));if(q&&q.src==='mix'){pre=link(w[0]);r={...q,ko:w.join(' '),en:pre+' '+(/^I\\b/.test(q.en)?q.en:q.en[0].toLowerCase()+q.en.slice(1))}}}
  if(r&&r.src==='dict'){const n=String(r.why||'').replace(/^사전 뜻: /,'').split(/[,\\/·;()~]+/).map(x=>x.trim().split(/\\s+/).filter(Boolean).length).filter(Boolean);if(n.length&&Math.min(...n)>w.length)r=null}
+ if(r&&r.src==='word'&&/(?:^| )(?:있|없)는 /.test(w.join(' ')))r=null; // 혼자 있는 시간 → I there is time 막기 (R-104)
  if(r&&r.src==='word'&&/(?:서|고|면|지만|니까|는데|려고)$/.test(w[w.length-1])&&!koWord(w[w.length-1]))r=null; // 뜻이 반만 남는 것보다 한국어 그대로가 낫다
  if(r&&r.src==='word'&&w.some(x=>!link(x)&&!KO_FILL.test(x)&&!koWord(x)))r=null; // 모르는 낱말이 섞였으면 한국어 그대로(약속을 취소했어 → Plans 막기, R-031)
  return r}
@@ -427,7 +428,14 @@ one("gh.onclick=()=>cheerSwitchWeek(isCur?kOf(dnum(wk)-7):curWk);\n", "gh.onclic
 one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase()+rep.slice(1);\n", """else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep)&&!r.noun)rep=rep[0].toLowerCase()+rep.slice(1);
    /* 앞에 이미 한 말(because, I)은 두 번 하지 않는다. I 다음에 막혔으면 마디를 I 앞으로 옮긴다 */
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
-   const BEX=/\\b(?:i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\\s*$/i,ART=/\\b(a|an|the|my|our|your|his|her|their|this|that)\\s*$/i.exec(out);let no=null;
+   /* R-104: 앞에 이미 한 I hope·I don't know·when I는 두 번 하지 않는다 */
+   const nx=t.slice(sg.i+sg.len),subj=/^\\s*(?:I|I'm|we|they|he|she|it|my)\\b/i.test(nx);
+   {const u=/\\b(I (?:hope|don't know|have|think|like|need))\\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
+    if(r.and&&/^\\s*(?!(?:and|then|but|so|because)\\b)[a-z]/i.test(nx))rep+=' and';
+    if(r.noun&&rep==='the trip'&&/\\b(?:like|love|enjoy)\\s*$/i.test(out))rep='traveling';
+    const q=/\\b(when|if)\\s+(?:I\\s+)?$/i.exec(out);if(q&&/^(?:when|if) /i.test(rep)){out=out.slice(0,q.index);if(!out.trim())rep=cap1(rep);if(subj)rep+=','}
+    const d=/\\bI (?:didn't|couldn't|don't|can't)\\s*$/i.exec(out);if(d&&/^I (?:didn't|couldn't|don't|can't) /.test(rep)||/\\bI have\\s*$/i.test(out)&&/^I (?:don't|didn't) have /.test(rep))out=out.replace(/I (?:\\S+)\\s*$/i,'')}
+   const BEX=/\\b(?:(?:makes?|made|making) (?:me|us|him|her|them|you)|i'm|am|was|is|it's|were|are|feel|felt|so|very|really)(?: (?:always|usually|often|sometimes|still|also|really|very|so|just))*\\s*$/i,ART=/\\b(a|an|the|my|our|your|his|her|their|this|that)\\s*$/i.exec(out);let no=null;
    /* was·very 뒤에서 막혔으면 형용사 꼴을 한 번 더 찾는다(very 피곤했어 → very tired, R-077) */
    if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\\s+/),pres);if(q&&q.adj)r.adj=q.adj}
    if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
@@ -436,9 +444,11 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
     else if(/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)||/\\b(?:is|was)\\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
    }else if(r.adj&&BEX.test(out))rep=/\\b(?:so|very|really)\\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
    else if(/^I(?:'m)? /.test(rep)&&(no=/(^|\\s)I(?:'m| am| was)(?: (?:so|very|really|always|just|still))*\\s*$/i.exec(out)))out=out.slice(0,no.index)+no[1];
-   else if(/^I(?:'m)? /.test(rep)&&/\\b(?:was|is|are|were)\\s*$/i.test(out))out=out.replace(/\\s+$/,'')+'… '; /* my weekend was… I stayed home */
+   else if(subj&&/\\b(?:was|is)\\s*$/i.test(out)&&!/\\bI was\\s*$/i.test(out)&&/^(?:because|after|when) /.test(rep)){out=out.replace(/\\s+$/,'')+'… ';rep+=','} /* my weekend was… because I'm so busy, I can't … */
+   else if(/^(?:I(?:'m)?|(?:the|my) \\w+ (?:is|was|ran)) /.test(rep)&&/\\b(?:was|is|are|were)\\s*$/i.test(out))out=out.replace(/\\s+$/,'')+'… '; /* my weekend was… I stayed home */
    else if(r.noun&&/\\b(?:have|has|had)(?: an?)?\\s*$/i.test(out)&&/plans$/.test(rep)){out=out.replace(/\\ban?\\s*$/i,'');rep='plans'}
    else if(r.noun&&/^an? /.test(rep)&&/\\b(?:my|our) (?:team|company|family)\\s*$/i.test(out))rep=rep.replace(/^an? /,'');
+   else if(r.noun&&/\\bby\\s*$/i.test(out)&&/^(?:an?|the) (?:subway|bus|taxi|train|plane)$/.test(rep))rep=rep.replace(/^\\w+ /,'');
    else if(r.noun&&rep==='the doctor'&&/\\b(?:at|in|near)\\s*$/i.test(out))rep='the hospital';
    else if((r.noun||/^(?:a|an|the|my) /i.test(rep))&&ART){const aan=/^an?$/i.test(ART[1]);rep=rep.replace(/^(?:a|an|the|my) /i,'');if(aan)out=out.slice(0,ART.index)+(/^(?:plans|clothes|shoes|people|foreigners)$|^[A-Z]/.test(rep)?'':(/^[aeio]/i.test(rep)?'an ':'a '))}
    if(/\\bbecause\\s*$/i.test(out))rep=rep.replace(/^because /,'');
@@ -448,7 +458,7 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
     if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')+rep.replace(/^\\S+ /,'');else if(/^(?:I|it) was /.test(rep))rep=(pl?'were ':'was ')+rep.replace(/^\\w+ was /,'');
     else if(/^I /.test(rep)&&(r.past||pl))rep=rep.slice(2);else if(/^I /.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}}
    const LEAD=/^(?:\\w+ )?(?:because|after|before|as soon as|on my way)\\b/i,I0=/(^|\\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\\s*$/.exec(out),more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len));
-   if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\\s*$/.test(out))rep=cap1(rep);rep+=', '+I0[2]}
+   if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\\s*$/.test(out))rep=cap1(rep);rep+=','+(subj?'':' '+I0[2])}
    else if(/\\bI(?: (?:usually|always|often|sometimes|also|just|never))?\\s*$/.test(out))rep=rep.replace(/^I /,'');
    else if((atStart||/\\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
 """)
