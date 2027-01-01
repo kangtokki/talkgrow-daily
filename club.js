@@ -167,14 +167,14 @@
    var miss=[];for(var i=(w.week-1)*5+1;i<=w.day;i++)if(!me(i))miss.push(i);
    kick('Week '+w.week+' · 주말');
    if(!miss.length){big('이번 주 다 했어');sub('푹 쉬어. '+(w.day<c.days?'월요일은 '+planOf(w.day+1).pages+'쪽부터야':'마지막 주까지 고생했어'));return s}
-   big('이번 주 '+miss.length+'개 남았어');sub('일요일까지 하면 돼');
-   var r=el('div','cbmiss');miss.forEach(function(n){var k=btn('',null,function(){form(n)});k.append(el('b',null,'Day '+n),el('small',null,planOf(n).pages+'쪽'));r.append(k)});x.append(r);return s}
+   big('이번 주 '+miss.length+'개 남았어');sub(wd(today())===0?'오늘까지 하면 돼':'일요일까지 하면 돼');
+   var r=el('div','cbmiss');miss.forEach(function(n){var k=btn('',null,function(){form(n)});k.append(el('b',null,'Day '+n),el('small',null,draft(n)?'이어서 쓰기':planOf(n).pages+'쪽'));r.append(k)});x.append(r);return s}
   var e=me(w.day),p=planOf(w.day);
   kick('Week '+w.week+' · Day '+w.day+' · '+md(dateOf(c,w.day),true));
   if(e){big('오늘 끝!');sub(w.day<c.days?(wd(today())===5?'월요일은 ':'내일은 ')+planOf(w.day+1).pages+'쪽':'마지막 날까지 다 왔어');x.append(btn('cbgo sub','내 인증 고치기',function(){form(w.day)}));return s}
   var g=el('h2','cbbig pg');g.append(el('small',null,'오늘 읽을 곳'),document.createTextNode(p.pages+'쪽'));x.append(g);
   if(p.note)sub(p.note);
-  x.append(btn('cbgo','오늘 인증하기',function(){form(w.day)}));
+  x.append(btn('cbgo',draft(w.day)?'이어서 쓰기':'오늘 인증하기',function(){form(w.day)}));
   return s}
 
  function myDone(){return entries().filter(function(e){return e.user_id==='me'}).length}
@@ -192,8 +192,8 @@
   s.append(g);
   s.append(legend());
   /* 살구색 칸을 눌러 채울 수 있다는 것을 적어 둔다. 주말에는 이번 주 것이 위에 단추로 있어서 지난주 것만 (R-067) */
-  var miss=0,upto=w.p==='rest'?(w.week-1)*5:w.p==='day'?w.day-1:0;for(var i=1;i<=upto;i++)if(!entry('me',i))miss++;
-  if(miss)s.append(el('p','cbnote','밀린 날은 칸을 눌러서 채우면 돼'));
+  var miss=0,half=0,upto=w.p==='rest'?(w.week-1)*5:w.p==='day'?w.day-1:0;for(var i=1;i<=upto;i++)if(!entry('me',i)){miss++;if(draft(i))half=i}
+  if(miss)s.append(el('p','cbnote',half?'Day '+half+'에 쓰던 글이 있어. 칸을 눌러서 이어서 써':'밀린 날은 칸을 눌러서 채우면 돼'));
   return s}
  function go(n){if(!entry('me',n)){form(n);return}view=n;draw();var f=room.querySelector('.cbfr');if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  function head(a,b){var h=el('div','cbhd');h.append(el('h3',null,a));if(b)h.append(el('span',null,b));return h}
@@ -275,6 +275,11 @@
  function dk(n){return'tgclub-draft-'+ak(n)}
  /* 한 폰에서 계정을 바꿔도 쓰던 글이 섞이지 않게 */
  function ak(n){var d=data();return d.club.id+(d.uid?'-'+d.uid:'')+'-'+n}
+ /* 올리지 않고 나간 글이 이 폰에 남아 있는지 (R-124) */
+ function draft(n){
+  if(entry('me',n))return false;
+  try{var d=JSON.parse(localStorage.getItem(dk(n))||'null');if(!d)return false;
+   var t=[d.sentence,d.sentence_ko,d.thought];(d.exprs||[]).forEach(function(x){t.push(x.en,x.ko,x.ex,x.exKo,x.memo)});return!!d.audio_secs||!!t.join('').trim()}catch(x){return false}}
  function blank(){return{en:'',ko:'',ex:'',exKo:'',memo:''}}
  function form(n){
   var e=entry('me',n),d=null;stop();
@@ -438,9 +443,12 @@
  /* 출석: 지난 날 가운데 몇 개를 했는지. 이름 옆 숫자가 %의 근거다 */
  function count(id,n){var k=0;for(var i=1;i<=n;i++)if(entry(id,i))k++;return k}
  function kakao(c,w){
-  var ms=data().members;
-  if(w.p==='day')return'Day '+w.day+' · '+ms.filter(function(m){return entry(m.id,w.day)}).length+'/'+ms.length+'명 인증! 아직이면 주말까지 하면 돼 🥕';
-  if(w.p==='rest'){var f=(w.week-1)*5+1;return'Week '+w.week+' · '+ms.filter(function(m){for(var i=f;i<=w.day;i++)if(!entry(m.id,i))return false;return true}).length+'/'+ms.length+'명이 이번 주를 다 읽었어! 남은 건 일요일까지 하면 돼 🥕'}
+  /* 아무도 안 했거나 모두 했을 때도 그대로 붙일 수 있게 (R-125) */
+  var ms=data().members,all=ms.length,k,sun=wd(today())===0?'오늘':'일요일';
+  if(w.p==='day'){k=ms.filter(function(m){return entry(m.id,w.day)}).length;
+   return'Day '+w.day+' · '+(k===all?k+'/'+all+'명 인증! 오늘 다 같이 읽었어 🥕':k?k+'/'+all+'명 인증! 아직이면 주말까지 하면 돼 🥕':(planOf(w.day).pages?planOf(w.day).pages+'쪽! ':'')+'오늘 못 하면 주말까지 하면 돼 🥕')}
+  if(w.p==='rest'){var f=(w.week-1)*5+1;k=ms.filter(function(m){for(var i=f;i<=w.day;i++)if(!entry(m.id,i))return false;return true}).length;
+   return'Week '+w.week+' · '+(k===all?'이번 주 모두 다 읽었어! 푹 쉬어 🥕':(k?k+'/'+all+'명이 이번 주를 다 읽었어! ':'')+'남은 건 '+sun+'까지 하면 돼 🥕')}
   return''}
  /* 도장판: 평일에는 오늘, 주말에는 이번 주를 다 한 사람에게 도장이 찍힌다. 카톡으로 하던 출석 인증 자리 */
  function stamps(c,w,ms){
@@ -636,13 +644,14 @@
   var x=homeInfo(),done=$('#todayDone'),box=done&&!done.hidden?done:$('#todayBox');if(!box)return;
   if(!x){if(hrow)hrow.remove();return}
   if(!hrow)hrow=btn('cbhome');
+  var go=x.go&&draft(x.go)?'이어서 쓰기':'인증하기';
   hrow.textContent='';hrow.className='cbhome'+(x.ok?' ok':'');
-  hrow.append(el('b',null,'원서읽기'),el('span',null,x.t),el('i',null,x.go?'인증하기':'›'));hrow.lastChild.className=x.go?'go':'';
-  hrow.setAttribute('aria-label','원서읽기 '+x.t+(x.go?' 인증하기':' 방 열기'));
+  hrow.append(el('b',null,'원서읽기'),el('span',null,x.t),el('i',null,x.go?go:'›'));hrow.lastChild.className=x.go?'go':'';
+  hrow.setAttribute('aria-label','원서읽기 '+x.t+(x.go?' '+go:' 방 열기'));
   hrow.onclick=function(){open();if(x.go&&data()&&!entry('me',x.go))form(x.go)};
   var q=box.id==='todayBox'&&box.querySelector('#shqChip');
   if(q){if(q.previousElementSibling!==hrow)q.before(hrow)}else if(hrow.parentNode!==box)box.append(hrow)}
 
- window.TGCLUB={id:CID,open:open,homeRow:homeRow,close:close,enter:function(joined,join){if(!joined)join();open()},
+ window.TGCLUB={id:CID,/* 서버에서 확인한 멤버인지. 저장하지 않아서 로그아웃하면 사라진다 (R-126) */member:live,open:open,homeRow:homeRow,close:close,enter:function(joined,join){if(!joined)join();open()},
   /* 시험용 */ _:{stat:function(n,t){var c=data().club;return stat(c,n,t?{day_no:n,created_at:Date.parse(t)}:null)},where:where,dateOf:dateOf,late:late,sunday:sunday,sample:sample,split:split,readPlan:readPlan,csv:csv,kakao:function(){return kakao(data().club,where(data().club))},fail:false,invite:function(c){inv=c;showInvite()},api:function(a){mock=a;D=null;A.room=null;hat=0;fetchRoom.seen=false},at:function(d){fake=d;view=Math.max(1,where(data().club).day);if(room&&!room.hidden)draw()}}};
 })();

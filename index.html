@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r82">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r83">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r82"></script>
-<script src="question-keys.js?v=v282-r82"></script>
-<script src="items.js?v=v282-r82"></script>
-<script src="costumes.js?v=v282-r82"></script>
-<script src="cards.js?v=v282-r82"></script>
-<script src="coach-rules.js?v=v282-r82"></script>
-<script src="phrases.js?v=v282-r82"></script>
-<script src="dict.js?v=v282-r82"></script>
-<script src="banners.js?v=v282-r82"></script>
-<script src="social.js?v=v282-r82"></script>
-<script src="sfx.js?v=v282-r82"></script>
-<script src="config.js?v=v282-r82"></script>
-<script src="auth.js?v=v282-r82" defer></script>
-<script src="ai.js?v=v282-r82" defer></script>
-<script src="tts.js?v=v282-r82" defer></script>
-<script src="api.js?v=v282-r82" defer></script>
-<script src="sync.js?v=v282-r82" defer></script>
+<script src="questions.js?v=v282-r83"></script>
+<script src="question-keys.js?v=v282-r83"></script>
+<script src="items.js?v=v282-r83"></script>
+<script src="costumes.js?v=v282-r83"></script>
+<script src="cards.js?v=v282-r83"></script>
+<script src="coach-rules.js?v=v282-r83"></script>
+<script src="phrases.js?v=v282-r83"></script>
+<script src="dict.js?v=v282-r83"></script>
+<script src="banners.js?v=v282-r83"></script>
+<script src="social.js?v=v282-r83"></script>
+<script src="sfx.js?v=v282-r83"></script>
+<script src="config.js?v=v282-r83"></script>
+<script src="auth.js?v=v282-r83" defer></script>
+<script src="ai.js?v=v282-r83" defer></script>
+<script src="tts.js?v=v282-r83" defer></script>
+<script src="api.js?v=v282-r83" defer></script>
+<script src="sync.js?v=v282-r83" defer></script>
 <script>
 {
 // ================= data =================
@@ -13585,7 +13585,7 @@ function toggleGuildJoin(id){
  st.guilds[id]={joined:true,ts:Date.now()}; saveSt(); renderGuild(); toast(g.name+'에 참여했어');
 }
 function guildCard(g){
- const joined=!g.lock&&guildJoined(g.id);
+ const joined=!g.lock&&(guildJoined(g.id)||!!(window.TGCLUB&&g.id===window.TGCLUB.id&&window.TGCLUB.member()));
  const card=mk('article','g2card '+(g.theme||'book')+(g.lock?' lock':''));
  card.dataset.gid=g.id;
  const hero=mk('div','g2hero'), top=mk('div','g2top');
@@ -16416,7 +16416,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={guard:()=>{guardStreak();renderHome()},give:n=>{if(DEBUG){st.wallet.bonus.push({date:todayKey(),amount:n,reason:'검사'});saveSt();renderHome()}},shieldClear:()=>{if(DEBUG){st.shop.shieldDays=[];if(st.social.dive)st.social.dive={};saveSt()}},rest:{n:()=>st.shop.shields,max:SHIELD_MAX,price:SHIELD_PRICE,wallet:()=>econ().wallet,buy:buyShield},dayQ:k=>({i:dayQ(k),q:QS[dayQ(k)].q}),opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={guard:()=>{guardStreak();renderHome()},give:n=>{if(DEBUG){st.wallet.bonus.push({date:todayKey(),amount:n,reason:'검사'});saveSt();renderHome()}},shieldClear:()=>{if(DEBUG){st.shop.shieldDays=[];if(st.social.dive)st.social.dive={};saveSt()}},rest:{n:()=>st.shop.shields,max:SHIELD_MAX,price:SHIELD_PRICE,wallet:()=>econ().wallet,buy:buyShield},dayQ:k=>({i:dayQ(k),q:QS[dayQ(k)].q}),opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')||!!(window.TGCLUB&&window.TGCLUB.member())}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -22236,11 +22236,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r82">
-<script src="redesign.js?v=v282-r82"></script>
-<script src="live.js?v=v282-r82"></script>
-<script src="club.js?v=v282-r82"></script>
-<script src="unlock.js?v=v282-r82"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r82">
+<link rel="stylesheet" href="toki-live.css?v=v282-r83">
+<script src="redesign.js?v=v282-r83"></script>
+<script src="live.js?v=v282-r83"></script>
+<script src="club.js?v=v282-r83"></script>
+<script src="unlock.js?v=v282-r83"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r83">
 </body>
 </html>
