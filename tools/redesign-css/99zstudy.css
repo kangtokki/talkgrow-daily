@@ -863,3 +863,35 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .v2mics .sech span.v2fl{padding:0;border:0;background:none;border-radius:0}
 .v2mics .v2mleft{display:block;margin-top:7px;font:700 13.5px/1.3 var(--font);color:#111827}
 .v2mics .v2mg small .v2fl{margin-right:1px}
+/* 원서읽기 출석: 평일·주말·늦게·아직을 색으로 가른다. 도장판 (은진님 2027-01-01) */
+.cbroom{--cok:var(--pinks);--cwk:#F4E04D;--clt:#BFE0D3;--cms:#FFE3D1}
+.cbgrid button.ok,.cblg .ok,.cblate.ok{background:var(--cok)}
+.cbgrid button.wknd,.cblg .wknd,.cblate.wknd{background:var(--cwk)}
+.cbgrid button.late,.cblg .late,.cblate.late{background:var(--clt)}
+.cbgrid button.miss,.cblg .miss{background:var(--cms);border-style:dashed}
+.cbroom .late .cbc{opacity:1}
+.cblg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12.5px;font-weight:600;color:#4B4638}
+.cblg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cblg i{width:15px;height:15px;box-sizing:border-box;border:1.4px solid var(--ink);border-radius:5px}
+.cbcrew{column-gap:5px;row-gap:5px}
+.cbcrew span{height:34px;box-sizing:border-box;border:1.4px solid transparent;border-radius:9px}
+.cbcrew span.ok,.cbatt td.ok span{background:var(--cok);border-color:var(--ink)}
+.cbcrew span.wknd,.cbatt td.wknd span{background:var(--cwk);border-color:var(--ink)}
+.cbcrew span.late,.cbatt td.late span{background:var(--clt);border-color:var(--ink)}
+.cbcrew span.miss,.cbatt td.miss span{background:var(--cms);border:1.4px dashed var(--ink)}
+.cbcrew span.now:not(.ok){border-color:var(--ink)}
+.cbcrew span.miss:empty::before{display:none}
+.cbatt td span{display:grid;place-items:center;width:30px;height:32px;margin:0 auto;box-sizing:border-box;border:1.4px solid transparent;border-radius:8px}
+.cbatt td span:empty::before{content:"";width:6px;height:6px;border-radius:50%;background:#D9D2BF}
+.cbatt td.miss span:empty::before{display:none}
+.cbatt .cbc{height:22px}
+.cbst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;margin-top:14px;text-align:center}
+.cbst span{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;box-sizing:border-box;border:1.5px dashed #8C846C;border-radius:50%}
+.cbst .on span{background:var(--lime);border:1.5px solid var(--ink);box-shadow:inset 0 0 0 3px var(--lime),inset 0 0 0 4.4px var(--ink);transform:rotate(-6deg)}
+.cbst .cbc{height:28px;width:auto}
+.cbst b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbst small{font-size:12px;font-weight:500;color:#4B4638}
+#vFeed .shsub{flex-wrap:wrap}
+#vFeed .shall{height:40px;margin-top:10px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--milk);color:var(--ink);font:700 14px/1 var(--font)}
+/* 탭 설명과 겹치는 아래 안내 글은 뺀다 (R-042) */
+#vFeed .fend{display:none}

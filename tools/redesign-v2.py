@@ -455,6 +455,19 @@ function renderLevelUp(text){
  try{lvAskCard(text)}catch(e){}
  const box=$('#levelUpCard');if(!box)return;
 """)
+# R-044: 내 스터디 방/전체가 Today's Topic에서는 아무것도 안 바꿨다. 나만 말한 날에 '먼저 답변을 남겨 봐'라고 하지 않는다
+one("function renderSharedList(box,inline){\n const {sq,list,mine,total}=sharedFeed();", "function renderSharedList(box,inline){\n const {sq,list:listAll,mine,total}=sharedFeed(),roomV=feedMode==='room'&&challengeOn(),roomI=roomV?new Set(boardMembers().map(m=>m.id)):null,list=roomV?listAll.filter(x=>roomI.has(x.m.id)):listAll;")
+one("if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));", "if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`));")
+one("isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));", "isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));\n if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}")
+# R-042: 아래 안내 글(.fend)은 99zstudy.css에서 감춘다
+# R-041: 숫자만 가는 시계 대신 홈과 같은 '22:40 남음'. 잠금 글도 고른 범위에 맞춘다
+one("return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+':'+pad(Math.floor(ms%6e4/1e3)) };", "return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+' 남음' };")
+one("mk('b',null,'오늘 내 시리얼로그를 남기면 모두의 진짜 일상이 열려')", "mk('b',null,roomView?'오늘 내 시리얼로그를 남기면 스터디 멤버들 것도 열려':'오늘 내 시리얼로그를 남기면 모두의 것이 열려')")
+# R-043: 챌린지 쉬기라고 분명히 (불꽃은 따로 센다)
+one("toast('어제는 쉬는 날로 처리했어 · 이번 주 남은 쉬기 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX)", "toast((n=>'어제는 챌린지 쉬기로 처리했어'+(n?' · 이번 주 '+n+'번 남았어':''))(Math.max(0,REST_MAX-usedW-1)))")
+# R-039: 잘못 눌러 산 옷은 5초 안에 되돌릴 수 있다 (당근, 쿠폰, 입던 옷까지 그대로)
+one("function buySet(c){const cp=", "function shopUndo(name,go){const sh=st.shop,w0=st.wallet.spent,o0=[...sh.owned],e0={...sh.equipped},c0=st.coupons,l0=(st.carrotLog||[]).length;if(go()===false||st.wallet.spent===w0)return;const cost=st.wallet.spent-w0,cp=Math.max(0,(c0||0)-(st.coupons||0)),got=sh.owned.filter(x=>!o0.includes(x));\n toast(name+' 샀어 · 당근 -'+cost,5000,{label:'되돌리기',ms:5000,fn(){const S0=st.shop;if(!got.length||!got.every(x=>S0.owned.includes(x)))return;S0.owned=S0.owned.filter(x=>!got.includes(x));Object.keys(S0.equipped).forEach(k=>{if(got.includes(S0.equipped[k]))S0.equipped[k]=o0.includes(e0[k])?e0[k]:null});st.wallet.spent=Math.max(0,st.wallet.spent-cost);if(cp)st.coupons+=cp;const L=st.carrotLog||[],i=L.map(x=>x.amt).lastIndexOf(-cost);if(i>=l0)L.splice(i,1);tryOn={};saveSt();renderChips();renderShop();toast('되돌렸어 · 당근 +'+cost)}})}\nfunction buySet(c){shopUndo(c.name,()=>buySet0(c))}\nfunction buyPart(p){shopUndo(p.name,()=>buyPart0(p))}\nfunction buySet0(c){const cp=")
+one("function buyPart(p){if(owns(p)", "function buyPart0(p){if(owns(p)")
 # R-006: 원서읽기 카드의 인원은 지어낸 수라 빼고, 진짜 멤버는 방에서 보인다
 one(" mem.append(avs,ms);\n const jb=", " if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);\n const jb=")
 # 빈칸 문제는 뺀다: 무슨 기능인지 모르겠고 글이 많다 (은진님 2027-01-01). 심은 표현 연습만 남긴다
@@ -497,7 +510,7 @@ one(""" if(allView){
   const soft=""")
 one(" box.append(gd);\n // 3) 전체 공개", " // 안내 한 줄은 탭 설명으로 옮겼다\n // 3) 전체 공개")
 # R-016: 혼자 하는 주에는 스터디 방이 없으니 '내 스터디 방 | 전체'를 고르게 하지 않고 전체를 보여 준다
-one(" if(feedMode!=='room'&&feedMode!=='all')feedMode='room';", " if(feedMode!=='room'&&feedMode!=='all')feedMode='room';\n const solo=!challengeOn();if(solo)feedMode='all';")
+one(" if(feedMode!=='room'&&feedMode!=='all')feedMode='room';", " if(feedMode!=='room'&&feedMode!=='all')feedMode='room';\n const solo=!challengeOn();if(solo){if(feedMode==='room')renderFeed.auto=1;feedMode='all'}else if(renderFeed.auto){renderFeed.auto=0;feedMode='room'}")
 one("el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ);", "el.hidden=feedTab==='guild'||(feedTab==='quest'&&!!feedQ)||!challengeOn();")
 # R-017: 시리얼로그 당근은 하루 첫 장에만 준다(econ v224). 한 장마다 준다고 적혀 있었다
 one('<li>한 장 올릴 때마다 <b class="cr">당근 1개!</b> <small>무료 하루 3장 · PRO 5장</small></li>', '<li>오늘 첫 장에 <b class="cr">당근 1개</b> <small>하루 3장까지</small></li>')

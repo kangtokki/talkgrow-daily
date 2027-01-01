@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r63">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r64">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3254,23 +3254,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r63"></script>
-<script src="question-keys.js?v=v282-r63"></script>
-<script src="items.js?v=v282-r63"></script>
-<script src="costumes.js?v=v282-r63"></script>
-<script src="cards.js?v=v282-r63"></script>
-<script src="coach-rules.js?v=v282-r63"></script>
-<script src="phrases.js?v=v282-r63"></script>
-<script src="dict.js?v=v282-r63"></script>
-<script src="banners.js?v=v282-r63"></script>
-<script src="social.js?v=v282-r63"></script>
-<script src="sfx.js?v=v282-r63"></script>
-<script src="config.js?v=v282-r63"></script>
-<script src="auth.js?v=v282-r63" defer></script>
-<script src="ai.js?v=v282-r63" defer></script>
-<script src="tts.js?v=v282-r63" defer></script>
-<script src="api.js?v=v282-r63" defer></script>
-<script src="sync.js?v=v282-r63" defer></script>
+<script src="questions.js?v=v282-r64"></script>
+<script src="question-keys.js?v=v282-r64"></script>
+<script src="items.js?v=v282-r64"></script>
+<script src="costumes.js?v=v282-r64"></script>
+<script src="cards.js?v=v282-r64"></script>
+<script src="coach-rules.js?v=v282-r64"></script>
+<script src="phrases.js?v=v282-r64"></script>
+<script src="dict.js?v=v282-r64"></script>
+<script src="banners.js?v=v282-r64"></script>
+<script src="social.js?v=v282-r64"></script>
+<script src="sfx.js?v=v282-r64"></script>
+<script src="config.js?v=v282-r64"></script>
+<script src="auth.js?v=v282-r64" defer></script>
+<script src="ai.js?v=v282-r64" defer></script>
+<script src="tts.js?v=v282-r64" defer></script>
+<script src="api.js?v=v282-r64" defer></script>
+<script src="sync.js?v=v282-r64" defer></script>
 <script>
 {
 // ================= data =================
@@ -4014,9 +4014,13 @@ function renderCarrotHistory(box){
 // 단품 탭에는 단품 그림이 있는(ready) 것만 나온다. 그림이 없는 세트는 세트로만 판다
 const setOn=c=>st.shop.equipped.outfit===c.id+':outfit';
 function wearSet(c,on){const E=st.shop.equipped;setParts(c).forEach(p=>{if(on)E[p.slot]=p.id;else if(E[p.slot]===p.id)E[p.slot]=null});tryOn={};saveSt();renderShop()}
-function buySet(c){const cp=couponFor(c),n=payPrice(c);if(!spend(n,'코스튬 구매 · '+c.name+(cp?' (쿠폰)':'')))return;if(cp)st.coupons--;setParts(c).forEach(p=>{if(!owns(p))st.shop.owned.push(p.id)});jumpNext=true;wearSet(c,true)}
+function shopUndo(name,go){const sh=st.shop,w0=st.wallet.spent,o0=[...sh.owned],e0={...sh.equipped},c0=st.coupons,l0=(st.carrotLog||[]).length;if(go()===false||st.wallet.spent===w0)return;const cost=st.wallet.spent-w0,cp=Math.max(0,(c0||0)-(st.coupons||0)),got=sh.owned.filter(x=>!o0.includes(x));
+ toast(name+' 샀어 · 당근 -'+cost,5000,{label:'되돌리기',ms:5000,fn(){const S0=st.shop;if(!got.length||!got.every(x=>S0.owned.includes(x)))return;S0.owned=S0.owned.filter(x=>!got.includes(x));Object.keys(S0.equipped).forEach(k=>{if(got.includes(S0.equipped[k]))S0.equipped[k]=o0.includes(e0[k])?e0[k]:null});st.wallet.spent=Math.max(0,st.wallet.spent-cost);if(cp)st.coupons+=cp;const L=st.carrotLog||[],i=L.map(x=>x.amt).lastIndexOf(-cost);if(i>=l0)L.splice(i,1);tryOn={};saveSt();renderChips();renderShop();toast('되돌렸어 · 당근 +'+cost)}})}
+function buySet(c){shopUndo(c.name,()=>buySet0(c))}
+function buyPart(p){shopUndo(p.name,()=>buyPart0(p))}
+function buySet0(c){const cp=couponFor(c),n=payPrice(c);if(!spend(n,'코스튬 구매 · '+c.name+(cp?' (쿠폰)':'')))return;if(cp)st.coupons--;setParts(c).forEach(p=>{if(!owns(p))st.shop.owned.push(p.id)});jumpNext=true;wearSet(c,true)}
 function wearPart(p,on){const E=st.shop.equipped;if(on)E[p.slot]=p.id;else if(E[p.slot]===p.id)E[p.slot]=null;delete tryOn[p.slot];delete tryOn.set;saveSt();renderShop()}
-function buyPart(p){if(owns(p)||!spend(p.price,'코스튬 구매 · '+p.name))return;st.shop.owned.push(p.id);jumpNext=true;wearPart(p,true)}
+function buyPart0(p){if(owns(p)||!spend(p.price,'코스튬 구매 · '+p.name))return;st.shop.owned.push(p.id);jumpNext=true;wearPart(p,true)}
 function trySet(c){if(tryOn.set===c.id){setParts(c).forEach(p=>{if(tryOn[p.slot]===p.id)delete tryOn[p.slot]});delete tryOn.set}else{tryOn.set=c.id;setParts(c).forEach(p=>tryOn[p.slot]=p.id)}renderShop()}
 function tryPart(p){delete tryOn.set;if(tryOn[p.slot]===p.id)delete tryOn[p.slot];else tryOn[p.slot]=p.id;renderShop()}
 function cosThumb(src,label,onclick,pressed){const th=mk('button','ith');th.setAttribute('aria-label',`${label} 입어 보기`);th.setAttribute('aria-pressed',String(pressed));
@@ -4549,7 +4553,7 @@ function autoDive(){
  if(usedW<REST_MAX){
   st.restLog[y]='auto';dv[y]='auto';
   const w=st.restWeeks;if(w&&w.week===wk){if(!w.days.includes(y))w.days.push(y);w.used=Math.min(REST_MAX,usedW+1)}
-  saveSt();setTimeout(()=>toast('어제는 쉬는 날로 처리했어 · 이번 주 남은 쉬기 '+Math.max(0,REST_MAX-usedW-1)+'/'+REST_MAX),600);
+  saveSt();setTimeout(()=>toast((n=>'어제는 챌린지 쉬기로 처리했어'+(n?' · 이번 주 '+n+'번 남았어':''))(Math.max(0,REST_MAX-usedW-1))),600);
  }else{
   dv[y]='fail';saveSt();setTimeout(()=>toast('어제는 말하기를 쉬어 갔네. 괜찮아, 오늘 1분이면 돼'),600);
  }
@@ -4843,7 +4847,7 @@ function renderFeedScope(){
 function renderFeed(){
  if(!['quest','sr','guild'].includes(feedTab))feedTab='quest';
  if(feedMode!=='room'&&feedMode!=='all')feedMode='room';
- const solo=!challengeOn();if(solo)feedMode='all';
+ const solo=!challengeOn();if(solo){if(feedMode==='room')renderFeed.auto=1;feedMode='all'}else if(renderFeed.auto){renderFeed.auto=0;feedMode='room'}
  document.querySelectorAll('.feedtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fd===feedTab)));
  const sub=$('#feedHeadSub');
  if(sub)sub.textContent='';
@@ -12222,7 +12226,7 @@ function renderSrEntry(){
  b.setAttribute('aria-label',n>0?`시리얼로그 ${n}장 유효 · ${left} · 보기`:'시리얼로그 오늘의 순간 남기기');
 }
 const srLeftTxt=()=>{ const n=new Date(),e=new Date(n); e.setHours(24,0,0,0); const ms=Math.max(0,e-n);
- return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+':'+pad(Math.floor(ms%6e4/1e3)) };
+ return pad(Math.floor(ms/36e5))+':'+pad(Math.floor(ms%36e5/6e4))+' 남음' };
 const SR_PROMPT="Right now, what can you see? Describe it and say how you feel.";
 function renderSeeReal(){
  const box=$('#srHome'); if(!box)return; box.textContent='';
@@ -12717,7 +12721,7 @@ function renderSeeRealFeed(){
  const cards=all;
  const lockBox=()=>{
   const lk=mk('div','srlock'), inr=mk('div','srlockin');
-  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,'오늘 내 시리얼로그를 남기면 모두의 진짜 일상이 열려'));
+  const lkic=mk('span','lk');lkic.innerHTML=TGI('lock');inr.append(lkic,mk('b',null,roomView?'오늘 내 시리얼로그를 남기면 스터디 멤버들 것도 열려':'오늘 내 시리얼로그를 남기면 모두의 것이 열려'));
   const btns=mk('div','srlockbtns');
   const b=mk('button','btn pri srlockcta');b.type='button';b.innerHTML=TGI('cam');b.append(document.createTextNode(' 내 시리얼로그 남기고 열기'));b.onclick=srGo;btns.append(b);
   inr.append(btns);lk.append(inr);return lk;
@@ -13341,7 +13345,7 @@ function openShqSheet(){
 }
 // v153: inline=true면 데일리 퀘스트 탭 맨 위 '오늘의 질문' 섹션(닫기·전체 보기 버튼 없음)으로 그린다
 function renderSharedList(box,inline){
- const {sq,list,mine,total}=sharedFeed();
+ const {sq,list:listAll,mine,total}=sharedFeed(),roomV=feedMode==='room'&&challengeOn(),roomI=roomV?new Set(boardMembers().map(m=>m.id)):null,list=roomV?listAll.filter(x=>roomI.has(x.m.id)):listAll;
  const dk0=feedDayKey(),isToday0=dk0===todayKey();
  if(!sq){
   if(inline&&isToday0){ box.append(mk('p','fempty','아직 같은 질문 답변이 없어')); return }
@@ -13364,8 +13368,9 @@ function renderSharedList(box,inline){
  b.append(top,mk('span','shkick',isToday?"Today's Topic":"That Day's Topic"),mk('p','shq2',sq.q));
  if(!isToday&&!mine.length){const miss=mk('span','shdaymiss');miss.innerHTML='<i aria-hidden="true"></i>미완료 · 이 날은 내가 말하지 않았어';b.append(miss)}
  const sub=mk('div','shsub');
- if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명이 이 질문으로 말했어 · 표현을 심고 바로 말해 봐!`));
- else if(!locked)sub.append(mk('p',null,isToday?'아직 이 질문으로 말한 멤버가 없어. 먼저 답변을 남겨 봐!':'이 질문으로 말한 멤버는 없었어'));
+ if(!locked&&list.length)sub.append(mk('p',null,`멤버 ${list.length}명도 말했어. 마음에 드는 표현은 심어 봐`));
+ else if(!locked)sub.append(mk('p',null,isToday?mine.length?(roomV?'우리 방에서는 ':'')+'아직 나만 말했어. 친구가 나누면 여기에 보여':'이 질문으로 말한 멤버는 아직 없어':'이 질문으로 말한 멤버는 없었어'));
+ if(!locked&&roomV&&!list.length&&listAll.length){const al=mk('button','shall',`전체 답변 ${listAll.length}개 보기`);al.type='button';al.onclick=()=>{feedMode='all';renderFeed()};sub.append(al)}
  if(sub.childNodes.length)b.append(sub);box.append(b);
  if(locked){
   // v139: 오늘 내 답변 전에는 멤버 답변을 잠가 둔다 (블러 미리보기 + 잠금 안내)
@@ -22114,10 +22119,10 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r63">
-<script src="redesign.js?v=v282-r63"></script>
-<script src="club.js?v=v282-r63"></script>
-<script src="unlock.js?v=v282-r63"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r63">
+<link rel="stylesheet" href="toki-live.css?v=v282-r64">
+<script src="redesign.js?v=v282-r64"></script>
+<script src="club.js?v=v282-r64"></script>
+<script src="unlock.js?v=v282-r64"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r64">
 </body>
 </html>
