@@ -658,6 +658,27 @@ one("  if(!ok)return;\n  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).
 one("  if(!ok)return;\n  sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));\n  const u=", "  if(!ok)return;\n  " + GONE + "sessions=sessions.filter(x=>x.id!==s.id);idb.del(s.id).catch(()=>toast('못 지웠어. 다시 눌러 볼래?'));\n  const u=")
 one("  sessions=sessions.filter(x=>!ids.has(x.id));\n  ss.forEach(s=>idb.del(s.id)", "  sessions=sessions.filter(x=>!ids.has(x.id));\n  ss.forEach(s=>{" + GONE + "});ss.forEach(s=>idb.del(s.id)")
 one("  if(n>1){s.takes.splice(ti,1);persist(s)}\n  else{sessions", "  if(n>1){if(window.TGLIVE)window.TGLIVE.cut(s,ti===n-1);s.takes.splice(ti,1);persist(s)}\n  else{" + GONE + "sessions")
+# 힌트 키워드(R-057): 말하기 단추 위에 겹치던 단추를 키워드 칸 안으로. 누르면 힌트 셋이 키워드로 들어간다
+s = s.replace('\n  <button class="hintbtn" id="hintBtn" hidden></button>\n </div>', '\n </div>')
+one('aria-label="키워드 입력"><button type="submit"', 'aria-label="키워드 입력"><button type="button" class="hintbtn" id="hintBtn" hidden></button><button type="submit"')
+one("hb.textContent=`힌트 키워드 보기 · ${st.shop.hints}개 남음`;", "hb.textContent=`힌트 ${st.shop.hints}`;$('#kwBox').classList.remove('hinted');hb.setAttribute('aria-label',`힌트 키워드 넣기, ${st.shop.hints}개 남음`);")
+one("st.shop.hints--;saveSt();$('#hintBtn').hidden=true;\n const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent=`힌트 · ${catEn(cur.c)}: `+h.join('  ·  ')};",
+    "const kw=cur.kw=cur.kw||[],h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].filter(x=>!kw.includes(x)).sort(()=>Math.random()-.5).slice(0,Math.min(3,6-kw.length));\n if(!h.length){toast('키워드는 6개까지');return}\n st.shop.hints--;saveSt();$('#hintBtn').hidden=true;kw.push(...h);kwRender();$('#kwBox').classList.add('hinted');setTimeout(()=>{$('#kwChips').scrollLeft=0},30)};")
+# 지난 기록은 무슨 질문에 답했는지 펼쳐서 보여 준다(R-059)
+one("$('.fq').open=false;\n const isFT=isFreeTopic(s),isSr=isSeeReal(s);", "\n const isFT=isFreeTopic(s),isSr=isSeeReal(s),oldQ=!isFT&&!isSr&&s.date<todayKey();$('.fq').open=oldQ;")
+one("(isFT?'자유 주제 보기':'이날의 질문 보기')", "(isFT?'자유 주제 보기':oldQ?'이날의 질문':'이날의 질문 보기')")
+# 문구(R-060·R-063), 고친 곳이 없으면 올리기 단추 하나(R-064)
+one("t:'자유 주제',sub:'1~2분 · 내 이야기'", "t:'자유 주제',sub:'1분부터 · 내 이야기'")
+one("r.append(t,b);if(e.wallet<x.price&&!x.done)r.append(mkH('p','shortcap',`${TGI('carrot')} ${x.price-e.wallet}개 더 모으면 살 수 있어`));box.append(r)});", "r.append(t,b);box.append(r)});")
+one("일 교정본 저장 완료`", "일\\n교정본 저장 완료`")
+one('</svg> SeeReal · 오늘의 순간</b>', '</svg> 시리얼로그 · 오늘의 순간</b>')
+one('</svg> SeeReal 피드백 미리보기</b>', '</svg> 시리얼로그 미리보기</b>')
+one("'사진 한 장 + 최대 30초 말해 봐':'SeeReal · 오늘의 순간'", "'사진 한 장 + 최대 30초 말해 봐':'시리얼로그 · 오늘의 순간'")
+one("sg.textContent='SeeReal 피드 보기'", "sg.textContent='시리얼로그 보기'")
+one("mk('small',null,'SeeReal · 최대 30초')", "mk('small',null,'시리얼로그 · 최대 30초')")
+one("'SeeReal · 오늘의 순간 영어로'", "'시리얼로그 · 오늘의 순간 영어로'")
+one(" if(fb.plain===fb.raw&&!fb.items.length){", " const same=x=>x.toLowerCase().replace(/[^a-z0-9가-힣']+/g,' ').trim();\n if(!fb.items.length&&same(fb.plain)===same(fb.raw)){")
+one("ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(false)", "ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(true)")
 if 'family=Lexend' not in s:
     s = s.replace('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', HEAD + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard', 1)
 if 'redesign.css' not in s:

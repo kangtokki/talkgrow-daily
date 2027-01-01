@@ -322,7 +322,7 @@
  /* 녹음 화면: 질문 아래부터 단추 위까지 남는 만큼 토키를 크게. 음파 자리가 양옆에 남는 폭까지만 */
  function fitToki(){
   var s=$('#session'),f=$('#tFig'),a=$('#sAbove'),b=$('#sBtn');if(!s||s.hidden||!f||!a||!b||!$('#sph').hidden)return;
-  var ki=$('#kwIn'),tg=$('#sTarget');if(ki&&!ki._ph){ki._ph=1;var kc=$('#kwChips'),kp=function(){ki.placeholder=kc.children.length?'하나 더':'예: 친구, 공원';kc.scrollLeft=9999};kp();new MutationObserver(kp).observe(kc,{childList:true})}
+  var ki=$('#kwIn'),tg=$('#sTarget');if(ki&&!ki._ph){ki._ph=1;var kc=$('#kwChips'),kp=function(){if(kc.children.length<3)$('#kwBox').classList.remove('hinted');ki.placeholder=kc.children.length?'하나 더':'예: 친구, 공원';kc.scrollLeft=9999};kp();new MutationObserver(kp).observe(kc,{childList:true})}
   var q=$('#sq');if(q){var n=q.textContent.length;q.classList.toggle('q2',n>58&&n<=88);q.classList.toggle('q3',n>88)}
   var h=$('#silHint'),rec=s.classList.contains('recording'),top=f.getBoundingClientRect().top,bot=b.getBoundingClientRect().top-10;
   [].forEach.call(a.children,function(c){if(c!==h&&c.offsetHeight)bot=Math.min(bot,c.getBoundingClientRect().top)});
@@ -332,7 +332,9 @@
   f.style.setProperty('--rh',Math.floor(rh)+'px','important')}
  var TOKW=.8,fitT=0,thinkRh={};
  function fitSoon(){cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitToki)}
- function fitInit(){var s=$('#session');if(!s)return;new MutationObserver(fitSoon).observe(s,{attributes:true,attributeFilter:['class','hidden']});
+ /* 써 볼 표현: 준비 때는 키워드 칸 안에, 녹음 때는 제자리에 (R-058) */
+ function tgtPlace(){var t=$('#sTarget'),k=$('#kwBox'),p=$('#sTop');if(!t||!k||!p)return;var on=$('#session').classList.contains('thinking')&&!k.hidden;if(on!==(t.parentNode===k)){if(on)k.prepend(t);else p.before(t)}}
+ function fitInit(){var s=$('#session');if(!s)return;var tp=new MutationObserver(tgtPlace);tp.observe(s,{attributes:true,attributeFilter:['class','hidden']});tp.observe($('#kwBox'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(fitSoon).observe(s,{attributes:true,attributeFilter:['class','hidden']});
   ['#kwChips','#kwStrip','#kwBox','#extBtn','#sTarget','#sph'].forEach(function(q){var e=$(q);if(e)new MutationObserver(fitSoon).observe(e,{attributes:true,attributeFilter:['class','hidden'],childList:true})});window.addEventListener('resize',fitSoon)}
 
  /* 토끼귀 마이크: [연속 날, 이름, 배경색]. 연속으로 말해야 받는다(은진님 2027-01-01). 받은 마이크는 연속이 끊겨도 남는다 */

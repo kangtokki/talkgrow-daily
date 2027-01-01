@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r69">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r70">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1060,14 +1060,13 @@ p.sleft{margin:4px 0 0;font-size:13px;color:var(--ink);font-weight:700;line-heig
     <button type="button" class="kwrecall" id="kwRecall" hidden></button>
     <div class="kwh"><b>내 키워드</b><small>영어·한국어 다 OK</small></div>
     <div class="kwchips" id="kwChips"></div>
-    <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="submit" aria-label="키워드 추가">+</button></form>
+    <form class="kwin" id="kwForm" autocomplete="off"><input id="kwIn" maxlength="20" enterkeyhint="done" placeholder="키워드 입력 후 Enter" aria-label="키워드 입력"><button type="button" class="hintbtn" id="hintBtn" hidden></button><button type="submit" aria-label="키워드 추가">+</button></form>
    </div>
    <div class="kwstrip" id="kwStrip" hidden></div>
    <button class="extbtn" id="extBtn" type="button" hidden aria-label="1분 더 말하기, 2분 완주하면 당근 1개 더 · 총 2개"><span class="extm"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-timer"/></svg>1분 더</span><span class="extr"><img class="hvcarrot" src="assets/calendar/carrot-vivid.png" alt="" aria-hidden="true">+1</span></button>
   </div>
   <button class="btn pri" id="sBtn"></button>
   <p class="shint" id="shint"></p>
-  <button class="hintbtn" id="hintBtn" hidden></button>
  </div>
 </section>
 
@@ -1640,7 +1639,7 @@ body{padding-bottom:80px}
 
 <!-- ===== v74 SeeReal · 시험 D-Day · 성적 배지 · 주간 리포트 · 보이스룸 ===== -->
 <dialog class="vdlg srpredlg" id="srPre" aria-labelledby="srPreT">
- <div class="vdh"><b id="srPreT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bolt"/></svg> SeeReal · 오늘의 순간</b><button class="minibtn" data-x="srPre">닫기</button></div>
+ <div class="vdh"><b id="srPreT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-bolt"/></svg> 시리얼로그 · 오늘의 순간</b><button class="minibtn" data-x="srPre">닫기</button></div>
  <div class="srpre" id="srPreShow"></div>
  <p class="v2srn">올리면 멤버 모두에게 24시간 동안 보여</p>
  <div class="srseg srhow" role="group" aria-label="올리는 방식">
@@ -1693,7 +1692,7 @@ body{padding-bottom:80px}
  <div class="srvw" id="srViewBox"></div>
 </dialog>
 <dialog class="vdlg srfbdlg" id="srFb" aria-labelledby="srFbT">
- <div class="vdh"><b id="srFbT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> SeeReal 피드백 미리보기</b><button class="minibtn" data-x="srFb">닫기</button></div>
+ <div class="vdh"><b id="srFbT"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-sparkle"/></svg> 시리얼로그 미리보기</b><button class="minibtn" data-x="srFb">닫기</button></div>
  <div class="srfb" id="srFbBox"></div>
 </dialog>
 <dialog class="vdlg srpdlg" id="srPlayer" aria-labelledby="srpT" tabindex="-1">
@@ -3254,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r69"></script>
-<script src="question-keys.js?v=v282-r69"></script>
-<script src="items.js?v=v282-r69"></script>
-<script src="costumes.js?v=v282-r69"></script>
-<script src="cards.js?v=v282-r69"></script>
-<script src="coach-rules.js?v=v282-r69"></script>
-<script src="phrases.js?v=v282-r69"></script>
-<script src="dict.js?v=v282-r69"></script>
-<script src="banners.js?v=v282-r69"></script>
-<script src="social.js?v=v282-r69"></script>
-<script src="sfx.js?v=v282-r69"></script>
-<script src="config.js?v=v282-r69"></script>
-<script src="auth.js?v=v282-r69" defer></script>
-<script src="ai.js?v=v282-r69" defer></script>
-<script src="tts.js?v=v282-r69" defer></script>
-<script src="api.js?v=v282-r69" defer></script>
-<script src="sync.js?v=v282-r69" defer></script>
+<script src="questions.js?v=v282-r70"></script>
+<script src="question-keys.js?v=v282-r70"></script>
+<script src="items.js?v=v282-r70"></script>
+<script src="costumes.js?v=v282-r70"></script>
+<script src="cards.js?v=v282-r70"></script>
+<script src="coach-rules.js?v=v282-r70"></script>
+<script src="phrases.js?v=v282-r70"></script>
+<script src="dict.js?v=v282-r70"></script>
+<script src="banners.js?v=v282-r70"></script>
+<script src="social.js?v=v282-r70"></script>
+<script src="sfx.js?v=v282-r70"></script>
+<script src="config.js?v=v282-r70"></script>
+<script src="auth.js?v=v282-r70" defer></script>
+<script src="ai.js?v=v282-r70" defer></script>
+<script src="tts.js?v=v282-r70" defer></script>
+<script src="api.js?v=v282-r70" defer></script>
+<script src="sync.js?v=v282-r70" defer></script>
 <script>
 {
 // ================= data =================
@@ -3965,7 +3964,7 @@ function renderShop(){
    b.onclick=()=>{const lb=x.id&&x.id.indexOf('pack:')===0?'질문팩 구매 · '+x.name:x.id==='hint'?'힌트 구매':x.id==='reroll'?'다른 질문권 구매':x.id==='cardpack'?'표현 카드팩 구매':x.name;if(!spend(x.price,lb))return;
     if(x.id==='hint')st.shop.hints++;else if(x.id==='reroll')st.shop.rerolls++;else if(x.id==='cardpack'){st.cards.pending+=3;toast('당근밭 맨 아래 모든 표현에서 열어 봐')}else st.shop.packs.push(x.id.slice(5));
     saveSt();renderShop()};
-   r.append(t,b);if(e.wallet<x.price&&!x.done)r.append(mkH('p','shortcap',`${TGI('carrot')} ${x.price-e.wallet}개 더 모으면 살 수 있어`));box.append(r)});
+   r.append(t,b);box.append(r)});
   return}
  if(shopTab==='guard'){
   box.append(mk('h3','shoph','쉬기권'));
@@ -6624,7 +6623,7 @@ function prep(){
  phase='prep';$('#extBtn').hidden=true;extReset();$('#phase').textContent='생각하는 중';$('#clockSub').textContent='말할 내용을 떠올려';
  $('#sBtn').textContent='준비 끝, 바로 말하기';$('#shint').textContent='';
  showTrig("Let's",'Think!','think');kwOpen(true);
- const hb=$('#hintBtn');hb.hidden=!st.shop.hints;hb.textContent=`힌트 키워드 보기 · ${st.shop.hints}개 남음`;
+ const hb=$('#hintBtn');hb.hidden=!st.shop.hints;hb.textContent=`힌트 ${st.shop.hints}`;$('#kwBox').classList.remove('hinted');hb.setAttribute('aria-label',`힌트 키워드 넣기, ${st.shop.hints}개 남음`);
  meter.hidden=true;$('#ring').classList.remove('hot');
  // v96: 정적인 원 대신 고개를 까딱이는 생각하는 토끼 + 떠다니는 물음표
  const S=$('#session');S.classList.add('thinking');S.classList.remove('recording');
@@ -7498,7 +7497,7 @@ function setDoneStep(step){
  // v263 (Q-100): 지난 날 확정 완료 화면 — '오늘 고생했어!'·'2차 도전' 숨김 · 제목 'M월 D일 교정본 저장 완료'
  const t1=$('#doneStep2 .donet1'),t2=$('#doneStep2 .donet2'),lead=$('#doneStep2 .donelead'),rb=$('#retryBtn'),zone=$('#doneStep2 .d2row');
  if(t1)t1.hidden=full&&past;
- if(t2)t2.textContent=(full&&past&&ds&&ds.date)?`${kd(ds.date).getMonth()+1}월 ${kd(ds.date).getDate()}일 교정본 저장 완료`:'교정본 저장 완료';
+ if(t2)t2.textContent=(full&&past&&ds&&ds.date)?`${kd(ds.date).getMonth()+1}월 ${kd(ds.date).getDate()}일\n교정본 저장 완료`:'교정본 저장 완료';
  if(lead)lead.textContent=(full&&past)?'지난 기록의 교정본을 저장했어.':'여기서 끝내도 괜찮아. 한 번 더 말해 보고 싶으면 아래에서 골라.';
  if(rb)rb.hidden=full&&past;
  if(zone)zone.classList.toggle('single',full&&past);
@@ -7530,12 +7529,12 @@ function openDone(s,fresh,before,takeIdx,opts){
  doneRecent=!!(opts&&opts.recent&&!doneBrowse&&!fresh);doneBefore=before||null;
  $('#done').classList.toggle('is-recent',doneRecent);
  dsGroup=(opts&&'group' in opts)?opts.group:(!fresh?recGroupForSession(s):null);
- const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;$('.fq').open=false;
- const isFT=isFreeTopic(s),isSr=isSeeReal(s);
+ const d=new Date(s.ts);$('#doneDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+ const isFT=isFreeTopic(s),isSr=isSeeReal(s),oldQ=!isFT&&!isSr&&s.date<todayKey();$('.fq').open=oldQ;
  const dtl=$('#doneTLbl');if(dtl)dtl.textContent=isSr?'시리얼로그':"Today's Topic";
  const dts=$('#doneTSub');if(dts)dts.hidden=!isFT;
  const dti=document.querySelector('#doneT img');if(dti)dti.src=isSr?'assets/v2/seereal.webp':'assets/brand/icon-carrot-eq.png';
- const fqs=document.querySelector('#done .fq summary');if(fqs)fqs.textContent=isSr?'시리얼로그 보기':(isFT?'자유 주제 보기':'이날의 질문 보기');
+ const fqs=document.querySelector('#done .fq summary');if(fqs)fqs.textContent=isSr?'시리얼로그 보기':(isFT?'자유 주제 보기':oldQ?'이날의 질문':'이날의 질문 보기');
  if(fresh){openSaved(s,before);return}
  const hasPh=!!(s.photo),dph=$('#dph'),dp=$('#dphoto');if(dph)dph.hidden=!hasPh;if(dp)dp.hidden=!hasPh;if(hasPh&&dp)dp.src=photoUrl(s);
  {$('#dq').textContent='';if(isSr){$('#dq').textContent='시리얼로그'+(s.memo?' · '+s.memo:' · 오늘의 순간')}else if(isFT){$('#dq').textContent='자유 주제 · 오늘 하루를 자유롭게'}else $('#dq').textContent=s.q}
@@ -10712,7 +10711,7 @@ function gexOpenUseSheet(it){
  let fl=0;try{fl=freeLeft()}catch(e){}
  const opts=[
   {k:'topic',ic:'chat',t:"Today's Topic",sub:done?'한 번 더 말해도 돼':(itq?itq.q:''),tag:done?'오늘 했어':'',off:false},
-  {k:'free',ic:'pen',t:'자유 주제',sub:'1~2분 · 내 이야기',tag:fl>0?('이번 주 '+fl+'회 남음'):'이번 주 다 씀',off:fl<=0},
+  {k:'free',ic:'pen',t:'자유 주제',sub:'1분부터 · 내 이야기',tag:fl>0?('이번 주 '+fl+'회 남음'):'이번 주 다 씀',off:fl<=0},
   {k:'sr',ic:'cam',t:'시리얼로그',sub:'사진 한 장 · 최대 30초',tag:'',off:false,cls:'seereal'}
  ];
  opts.forEach(o=>{
@@ -11930,8 +11929,9 @@ $('#freeLimitDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)cl
 $('#rerollDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDlg('rerollDlg')});
 $('#hearQ').onclick=()=>sayUS(QS[st.today.qid].q);
 $('#start').onclick=()=>startFlow(false);
-$('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;st.shop.hints--;saveSt();$('#hintBtn').hidden=true;
- const h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].sort(()=>Math.random()-.5).slice(0,3);$('#shint').textContent=`힌트 · ${catEn(cur.c)}: `+h.join('  ·  ')};
+$('#hintBtn').onclick=()=>{if(!st.shop.hints||phase!=='prep')return;const kw=cur.kw=cur.kw||[],h=[...((window.HINTS||{})[cur.c]||(window.HINTS||{})['나와 일상']||[])].filter(x=>!kw.includes(x)).sort(()=>Math.random()-.5).slice(0,Math.min(3,6-kw.length));
+ if(!h.length){toast('키워드는 6개까지');return}
+ st.shop.hints--;saveSt();$('#hintBtn').hidden=true;kw.push(...h);kwRender();$('#kwBox').classList.add('hinted');setTimeout(()=>{$('#kwChips').scrollLeft=0},30)};
 $('#sBtn').onclick=()=>{if(phase==='prep')record();else if(phase==='rec')appendEndGate()};
 $('#cancel').onclick=()=>{if(phase!=='rec'){cancel();return}tgConfirm({title:'녹음을 그만둘까?',msg:'지금까지 말한 건 저장되지 않아',ok:'그만두기',danger:true}).then(ok=>{if(ok)cancel()})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.today&&st.today.date!==todayKey())renderHome()});
@@ -12243,7 +12243,7 @@ function renderSeeReal(){
  const mine=srToday();
  const h=mk('div','srh');
  const ic=mk('span','sleo'),icim=new Image();icim.src='assets/v2/seereal.webp';icim.alt='';ic.append(icim);
- h.append(ic,mk('b',null,'SeeReal · 오늘의 순간 영어로'));
+ h.append(ic,mk('b',null,'시리얼로그 · 오늘의 순간 영어로'));
  const cl=mk('span','srclock'); cl.id='srClock'; cl.textContent=srLeftTxt(); h.append(cl);
  box.append(h);
  if(mine){
@@ -12338,7 +12338,7 @@ function srWaitCard(m){
  const glass=mk('div','srmyst');
  glass.append(mk('i','srmb b1'),mk('i','srmb b2'));
  const orb=mk('span','srmorb');orb.innerHTML=TGI('hourglass');
- const tx=mk('div','srmtx');tx.append(mk('b',null,'아직 안 올렸어'),mk('small',null,'SeeReal · 최대 30초'));
+ const tx=mk('div','srmtx');tx.append(mk('b',null,'아직 안 올렸어'),mk('small',null,'시리얼로그 · 최대 30초'));
  glass.append(orb,tx);
  const nr=mk('div','srmname');
  const fav=mk('span','srmav');fav.innerHTML=avHTML();
@@ -12389,7 +12389,7 @@ function srViewWait(m){
  top.append(av,who,close);card.append(top);
  const wait=mk('div','srvwait');
  const orb=mk('span','srmorb big');orb.innerHTML=TGI('hourglass');
- wait.append(orb,mk('b','srvwt',m.me?'오늘 내 시리얼로그가 없어':'아직 안 올렸어'),mk('small','srvws',m.me?'사진 한 장 + 최대 30초 말해 봐':'SeeReal · 오늘의 순간'));
+ wait.append(orb,mk('b','srvwt',m.me?'오늘 내 시리얼로그가 없어':'아직 안 올렸어'),mk('small','srvws',m.me?'사진 한 장 + 최대 30초 말해 봐':'시리얼로그 · 오늘의 순간'));
  if(m.me){
   const go=mk('button','pokeb');go.type='button';go.innerHTML=TGI('cam');go.append(document.createTextNode(' SeeReal 올리기'));
   go.onclick=()=>{closeSrView();srGo()};wait.append(go);
@@ -13040,8 +13040,9 @@ function renderSrFb(c){
   box.append(list);
  }
  const acts=mk('div','srfb-acts');
- if(fb.plain===fb.raw&&!fb.items.length){
-  const ok=mk('button','btn pri');ok.id='srFbOk';ok.type='button';ok.innerHTML=TGI('check');ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(false);acts.append(ok);
+ const same=x=>x.toLowerCase().replace(/[^a-z0-9가-힣']+/g,' ').trim();
+ if(!fb.items.length&&same(fb.plain)===same(fb.raw)){
+  const ok=mk('button','btn pri');ok.id='srFbOk';ok.type='button';ok.innerHTML=TGI('check');ok.append(' 이대로 올리기');ok.onclick=()=>srFbPost(true);acts.append(ok);
  }else{
   const og=mk('button','btn ghost','원문으로 올리기');og.id='srFbOrig';og.type='button';og.onclick=()=>srFbPost(false);
   const fx=mk('button','btn pri');fx.id='srFbFix';fx.type='button';fx.innerHTML=TGI('sparkle');fx.append(' 교정본으로 올리기');fx.onclick=()=>srFbPost(true);
@@ -13176,7 +13177,7 @@ function openSrSaved(s,before){
  const got=claimRewards(); if(got.length){got.forEach(addNote);saveSt()}
  st.ui.srPeek=false;
  saveSt();
- const sg=$('#savedGo'); sg.textContent='SeeReal 피드 보기';
+ const sg=$('#savedGo'); sg.textContent='시리얼로그 보기';
  sg.onclick=()=>{ sv.hidden=true; sv.classList.remove('seereal-done'); document.body.style.overflow=''; renderHome(); openFeedTab('sr') };
  const sh=$('#savedShare');
  if(sh){sh.hidden=false;sh.disabled=false;
@@ -22135,11 +22136,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r69">
-<script src="redesign.js?v=v282-r69"></script>
-<script src="live.js?v=v282-r69"></script>
-<script src="club.js?v=v282-r69"></script>
-<script src="unlock.js?v=v282-r69"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r69">
+<link rel="stylesheet" href="toki-live.css?v=v282-r70">
+<script src="redesign.js?v=v282-r70"></script>
+<script src="live.js?v=v282-r70"></script>
+<script src="club.js?v=v282-r70"></script>
+<script src="unlock.js?v=v282-r70"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r70">
 </body>
 </html>

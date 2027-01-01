@@ -856,7 +856,6 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session #kwBox .kwh b{font:800 15px/1 var(--font);color:var(--ink);white-space:nowrap}
 #session #kwBox .kwh small,#session #kwBox:has(#kwChips>*) .kwh{display:none}
 #session #kwBox .kwchips{max-width:calc(100% - 158px)}
-@media (min-height:760px){#session.thinking:not(:has(#kwRecall:not([hidden]))) .tgt:not([hidden]){display:inline-flex;bottom:calc(var(--btn-b) + 132px)}}
 /* 마이크는 연속으로 받는다: 불꽃으로 알려 준다 (은진님 2027-01-01) */
 .v2fl{display:inline-flex;flex:none;vertical-align:-.16em;margin-right:3px;padding:0;border:0;background:none}
 .v2fl svg{width:1.1em;height:1.1em;display:block}
@@ -923,3 +922,30 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .v2rest .v2rbuy:disabled{background:#F1EFE6;color:#5B5646;border-style:dashed;opacity:1}
 .v2mtx .v2mbar{margin-top:10px}
 .v2mtx .v2mleft{margin-top:8px}
+/* 준비 화면의 키워드 칸 한 줄에 써 볼 표현과 힌트까지 (R-057·R-058) */
+#session.thinking #kwBox .kwchips{flex:0 1 auto;min-width:0;max-width:none}
+#session.thinking #kwBox .kwin{flex:1 0 118px}
+#session.thinking #kwBox .kwin:has(#hintBtn:not([hidden])){flex-basis:166px}
+#session.thinking #kwBox #kwIn{flex:1;width:0;padding:0 8px}
+#session #kwBox #hintBtn{position:static;transform:none;flex:none;width:auto;height:38px;min-height:38px;margin:0;padding:0 9px;border:1.4px solid var(--ink);border-radius:11px;background:#F4E04D;color:var(--ink);font:800 14px/1 var(--font);white-space:nowrap}
+#session #kwBox #hintBtn[hidden]{display:none}
+#session.thinking #kwBox>.tgt:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;position:static;flex:0 0 auto;width:auto;max-width:46%;height:38px;margin:0;padding:0 9px;border-radius:11px;text-align:left}
+#session #kwBox>.tgt .lb{display:flex;align-items:center;gap:2px;font:700 12px/1 var(--font)}
+#session #kwBox>.tgt .lb svg,#session #kwBox>.tgt .lb img{width:12px;height:12px}
+#session #kwBox>.tgt b{display:block;max-width:100%;font:800 14px/1.15 Lexend,var(--font);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#session #kwBox:has(>.tgt:not([hidden])) .kwh{display:none}
+/* 잉크 선이 빠져 있던 칸, 낱말 가운데서 끊기던 줄 (R-060·R-061) */
+#vShop .lrow,.cfinfo .cfsteps li{border:1.4px solid var(--ink);box-shadow:none}
+#vShop .lrow span{word-break:keep-all}
+#done .donet2{white-space:pre-line}
+#srFb .srfb-acts .btn{padding-left:8px;padding-right:8px;white-space:nowrap}
+#srFb .srfb-acts .btn+.btn .tgi{display:none}
+#hist .hhit,.hhit{border:1.4px solid var(--ink);box-shadow:none}
+#session.thinking #kwBox .kwchips .kc{flex:none;white-space:nowrap}
+/* 힌트를 넣으면 셋이 한 줄에 다 보이게 입력칸을 잠깐 비킨다 */
+#session.thinking #kwBox.hinted>.tgt:not([hidden]),#session #kwBox.hinted .kwin{display:none}
+#session.thinking #kwBox.hinted{padding:4px 6px}
+#session.thinking #kwBox.hinted .kwchips{flex:1;justify-content:safe center;height:38px;align-items:center}
+#session.thinking #kwBox.hinted .kc{padding:7px 8px;font-size:13px;letter-spacing:-.02em}
+/* 스스로 적기 시작하면 힌트는 다음으로 아껴 둔다 */
+#session.thinking #kwBox:has(#kwChips>*) #hintBtn{display:none}

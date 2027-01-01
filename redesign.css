@@ -1740,7 +1740,6 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 #session #kwBox .kwh b{font:800 15px/1 var(--font)!important;color:var(--ink)!important;white-space:nowrap!important}
 #session #kwBox .kwh small,#session #kwBox:has(#kwChips>*) .kwh{display:none!important}
 #session #kwBox .kwchips{max-width:calc(100% - 158px)!important}
-@media (min-height:760px){#session.thinking:not(:has(#kwRecall:not([hidden]))) .tgt:not([hidden]){display:inline-flex!important;bottom:calc(var(--btn-b) + 132px)!important}}
 /* 마이크는 연속으로 받는다: 불꽃으로 알려 준다 (은진님 2027-01-01) */
 .v2fl{display:inline-flex!important;flex:none!important;vertical-align:-.16em!important;margin-right:3px!important;padding:0!important;border:0!important;background:none!important}
 .v2fl svg{width:1.1em!important;height:1.1em!important;display:block!important}
@@ -1807,6 +1806,33 @@ body.norec .hsearch,#wReview[hidden],#secPlanted[hidden]{display:none!important}
 .v2rest .v2rbuy:disabled{background:#F1EFE6!important;color:#5B5646!important;border-style:dashed!important;opacity:1!important}
 .v2mtx .v2mbar{margin-top:10px!important}
 .v2mtx .v2mleft{margin-top:8px!important}
+/* 준비 화면의 키워드 칸 한 줄에 써 볼 표현과 힌트까지 (R-057·R-058) */
+#session.thinking #kwBox .kwchips{flex:0 1 auto!important;min-width:0!important;max-width:none!important}
+#session.thinking #kwBox .kwin{flex:1 0 118px!important}
+#session.thinking #kwBox .kwin:has(#hintBtn:not([hidden])){flex-basis:166px!important}
+#session.thinking #kwBox #kwIn{flex:1!important;width:0!important;padding:0 8px!important}
+#session #kwBox #hintBtn{position:static!important;transform:none!important;flex:none!important;width:auto!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0 9px!important;border:1.4px solid var(--ink)!important;border-radius:11px!important;background:#F4E04D!important;color:var(--ink)!important;font:800 14px/1 var(--font)!important;white-space:nowrap!important}
+#session #kwBox #hintBtn[hidden]{display:none!important}
+#session.thinking #kwBox>.tgt:not([hidden]){display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;position:static!important;flex:0 0 auto!important;width:auto!important;max-width:46%!important;height:38px!important;margin:0!important;padding:0 9px!important;border-radius:11px!important;text-align:left!important}
+#session #kwBox>.tgt .lb{display:flex!important;align-items:center!important;gap:2px!important;font:700 12px/1 var(--font)!important}
+#session #kwBox>.tgt .lb svg,#session #kwBox>.tgt .lb img{width:12px!important;height:12px!important}
+#session #kwBox>.tgt b{display:block!important;max-width:100%!important;font:800 14px/1.15 Lexend,var(--font)!important;letter-spacing:-.02em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#session #kwBox:has(>.tgt:not([hidden])) .kwh{display:none!important}
+/* 잉크 선이 빠져 있던 칸, 낱말 가운데서 끊기던 줄 (R-060·R-061) */
+#vShop .lrow,.cfinfo .cfsteps li{border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#vShop .lrow span{word-break:keep-all!important}
+#done .donet2{white-space:pre-line!important}
+#srFb .srfb-acts .btn{padding-left:8px!important;padding-right:8px!important;white-space:nowrap!important}
+#srFb .srfb-acts .btn+.btn .tgi{display:none!important}
+#hist .hhit,.hhit{border:1.4px solid var(--ink)!important;box-shadow:none!important}
+#session.thinking #kwBox .kwchips .kc{flex:none!important;white-space:nowrap!important}
+/* 힌트를 넣으면 셋이 한 줄에 다 보이게 입력칸을 잠깐 비킨다 */
+#session.thinking #kwBox.hinted>.tgt:not([hidden]),#session #kwBox.hinted .kwin{display:none!important}
+#session.thinking #kwBox.hinted{padding:4px 6px!important}
+#session.thinking #kwBox.hinted .kwchips{flex:1!important;justify-content:safe center!important;height:38px!important;align-items:center!important}
+#session.thinking #kwBox.hinted .kc{padding:7px 8px!important;font-size:13px!important;letter-spacing:-.02em!important}
+/* 스스로 적기 시작하면 힌트는 다음으로 아껴 둔다 */
+#session.thinking #kwBox:has(#kwChips>*) #hintBtn{display:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
