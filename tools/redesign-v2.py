@@ -948,6 +948,24 @@ one("|like|believe|maybe|the|a|an)$/i;\n const out=[];let c=[];", "|like|believe
 one(" let cand=all.filter(x=>!c.usedComments.includes(x.id));", " {const dd=doneDays(),n0=dnum(todayKey()),gap=s>1&&[...Array(Math.min(s,31))].some((_,i)=>!dd.has(kOf(n0-i))),f=gap?all.filter(x=>!/어제보다|안 빠지고|하루도|내내|동안 매일|안 끊기고/.test(x.text)):all;if(f.length)all.splice(0,all.length,...f)}\n let cand=all.filter(x=>!c.usedComments.includes(x.id));")
 # r85 (R-131): 이번 주에 시작한 사람에게는 지난주 기록이 없다고 하지 않는다
 one(" else chip.textContent=`${cmp} 기록이 없었어`;\n sub.append(chip);", " else if(isCur&&userStartDay()>=wk)chip.textContent='첫 주야. 잘 시작했어';\n else chip.textContent=`${cmp} 기록이 없었어`;\n sub.append(chip);")
+# r86 (R-149): 보상 칩에 같은 이름의 `보너스`가 둘 나오지 않게 무엇으로 받았는지 적는다 (당근 수는 그대로)
+one("[more-qb-sk-wk,'보너스']]", "[dx,'모으기 보너스'],[cd,'표현 카드'],[om,'표현 미션'],[more-qb-sk-wk-dx-cd-om,'선물']]")
+one("wk=sumOf(/주간/);", "wk=sumOf(/주간/),dx=sumOf(/도감/),cd=sumOf(/카드 표현/),om=sumOf(/표현 미션/);")
+# r86 (R-151): 지난 기록 목록의 한 줄은 확정한 교정본으로. 긴 글을 다 고치지 않고 앞 토막만 본다
+one("function histGroupCard(g,rec){", """const saidMemo=new Map();
+function saidLine(s,tk){
+ if(!tk||!tk.text)return '';if(tk.ai&&tk.ai.corrected)return tk.ai.corrected;if(!s||!s.confirmedAt)return tk.text;if(toneLive&&tk.toneFix)return tk.toneFix;
+ const a=(tk.segments||[]).length>3?tk.segments.slice(0,3):null,x=a?a.join(' '):tk.text;
+ if(!saidMemo.has(x)){let f='';try{f=correctText(x,a||tk.segments).plain}catch(e){}saidMemo.set(x,f||x)}return saidMemo.get(x)}
+function histGroupCard(g,rec){""")
+one("said=((tk.ai&&tk.ai.corrected)||tk.text||'').replace(", "said=saidLine(s,tk).replace(")
+one("mk('span','gp',g.preview||'녹음만 있어')", "mk('span','gp',saidLine(s,g.rep.tk).replace(/\\s+/g,' ').trim()||g.preview||'녹음만 있어')")
+# r86 (R-152): 마이 지난 기록에서 열면 오늘 것도 질문이 펼쳐져 있다
+one("oldQ=!isFT&&!isSr&&s.date<todayKey();", "oldQ=!isFT&&!isSr&&(s.date<todayKey()||doneFrom==='hist');")
+# r86 (R-153): 이미 수확한 표현이면 `당근밭에서 수확하기`를 보이지 않는다
+one(" const goB=mk('button','mw-go','당근밭에서 수확하기');", " if(!gardenItems().some(e=>e.status==='used'&&gexKey(e.text)===gexKey(en)))return;\n const goB=mk('button','mw-go','당근밭에서 수확하기');")
+# r86 (R-154): 낱말이 맞는 표현이 있으면 예문에만 나오는 것(wake up → envy)은 뺀다
+one(" if(KQ&&!L.length&&!again)", " if(!KQ&&L.some(x=>x[0]<3))for(let i=L.length;i--;)if(L[i][0]>3)L.splice(i,1);\n if(KQ&&!L.length&&!again)")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
