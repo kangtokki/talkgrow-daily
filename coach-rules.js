@@ -333,7 +333,16 @@ window.CR_CARRY=(prev,s)=>{
   if(new RegExp('\\b(?:was|were|'+CR_EVT+'|[a-z]{3,}ed)\\b|\\b'+CR_WHEN+',? (?:i|we|my [a-z]+|he|she|they) ','i').test(L)){const q=new RegExp("^(?:and |then |so )?(?:we (?:also |just )?(go)(?= to an? )|(?:my (?:"+CR_ONE+")|he|she) (take|pay|buy|cook|bring|give|order|make|tell|drive|come|go)\\b)",'i').exec(s);
    if(q){const v=q[1]||q[2],i=q[0].length-v.length;return [{i,len:v.length,hit:v,to:CR_PAST(v),first:true,why:'앞이 지난 일이면 이어지는 동사도 과거형'}]}}}
  return out.filter(z=>z.i<40&&/^(?:after|then|later|(?:and|so|but) (?:then|after))\b/i.test(s)||past.test(s.slice(0,z.i)))};
-window.COACH_RULES = CR_R94.concat(CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
+const CR_R95=[
+ {re:/\b(i['’]?m|i am|i was) (very|really|totally|completely|strongly) agree\b/gi,fix:m=>/was/i.test(m[1])?'I '+(m[2].toLowerCase()==='very'?'really':m[2].toLowerCase())+' agreed':'I '+(m[2].toLowerCase()==='very'?'really':m[2].toLowerCase())+' agree',ko:'agree는 동사라 am 없이 I really agree'},
+ {re:/\b(many|several|two|three|four|five|six|lots of|a lot of) (new|good|great|useful|interesting|different|small|big|important|helpful|favorite|difficult|easy) (word|book|page|thing|friend|place|idea|reason|question|problem|habit|lesson|story|sentence|expression|regret)(?=\s*(?:$|[.,!?])|\s+(?:and|but|so|because|today|yesterday|from|in|about|that|which|to)\b)/gi,fix:m=>m[1]+' '+m[2]+' '+CR_PL2(m[3]),ko:'여럿이면 뒤에 -s를 붙여'},
+ {re:/\bevery (moment|day|week|month|year|time|thing|book|page|word|sentence|friend|place|lesson|story|reason|problem|question|minute|hour|morning|night|weekend)s\b(?!['’])/gi,fix:m=>'every '+m[1],ko:'every 뒤에는 하나만 써: every moment'},
+ {re:new RegExp(`\\b(${CR_WHEN},? (?:i|we|they|he|she)) (?:don['’]t|doesn['’]t)\\b`,'gi'),fix:m=>CR_TELL(m)?m[0]:m[1]+" didn't",ko:'지난 일이면 didn\'t'},
+ {re:/\b(is|was|seems|seemed) ((?:very|so|really) )?touched to (me|us)\b/gi,fix:m=>m[1]+' '+(m[2]||'')+'touching to '+m[3],ko:'감동을 주는 쪽은 touching, 받은 내가 touched'},
+ {re:/\b(reading|writing|buying|collecting) book(?=\s*(?:$|[.,!?])|\s+(?:and|but|so|because|is|was|every|before|after)\b)/gi,fix:m=>m[1]+' books',ko:'하나가 아니라 두루 말할 때는 reading books'},
+ {re:/\bwithout any regret(?=\s*(?:$|[.,!?])|\s+(?:and|but|so|because)\b)/gi,fix:'without any regrets',ko:'"후회 없이"는 without any regrets'},
+];
+window.COACH_RULES = CR_R95.concat(CR_R94,CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
  {re:/\bi very (like|love|enjoy|want|hate)\b/gi,fix:m=>'I really '+m[1],ko:'very는 동사를 꾸미지 못해. really나 a lot을 써'},
