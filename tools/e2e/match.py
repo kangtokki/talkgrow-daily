@@ -46,5 +46,18 @@ with sync_playwright() as p:
         for t in('home','words','feed','my','my/shop'):g.evaluate(f"location.hash='{t}'");g.wait_for_timeout(300);o.append(g.evaluate(OV))
         g.evaluate("location.hash='home'");g.wait_for_timeout(300);g.evaluate("startFlow(false)") if False else g.locator('#start').click();g.wait_for_timeout(900)
         z=g.evaluate("(()=>{const r=document.querySelector('#session').getBoundingClientRect();return [Math.round(r.x+r.width/2-innerWidth/2),r.width<=520]})()");ok(f'{w}x{h} 넘침 없음, 가운데 한 줄',max(o)<=0 and abs(z[0])<=1 and z[1] and not g.err,(o,z,g.err))
+    # 뜻 채우기(R-161): 표현은 앱 사전에서 저절로, 문장은 눌러서. 번역 서비스는 가짜로
+    g=fresh('?debug=1&squad=5');g.unroute('**/*');HIT=[]
+    def rt(r):
+        u=r.request.url
+        if 'mymemory' in u:HIT.append(u);r.fulfill(json={'responseStatus':200,'responseData':{'translatedText':'나는 &quot;모리&quot;를 매주 만났다.'},'matches':[]},headers={'access-control-allow-origin':'*'})
+        elif '127.0.0.1' in u:r.continue_()
+        else:r.abort()
+    g.route('**/*',rt);g.wait_for_timeout(1500);g.evaluate(CL);g.evaluate("TGCLUB.open();TGCLUB._.at('2027-01-13')");g.wait_for_timeout(300);g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(400)
+    fld=lambda k:g.locator('#clubForm textarea').nth(g.evaluate("k=>[...document.querySelectorAll('#clubForm textarea')].findIndex(t=>t._k===k)",k))
+    ok('빈 칸이면 단추 없음',g.locator('.cbfill:visible').count()==0);fld('en').fill('figure out');fld('ex').fill('I figured it out.');fld('en').focus();fld('ex').focus();g.wait_for_timeout(900);ok('표현 뜻은 사전에서 저절로',fld('ko').input_value().startswith('알아내다') and not HIT,(fld('ko').input_value(),HIT))
+    fld('en').fill('run out of');fld('ex').focus();g.wait_for_timeout(400);ok('표현을 바꾸면 뜻도 바뀜','떨어지다' in fld('ko').input_value());fld('ko').fill('다 쓰다');fld('en').fill('put off');fld('ex').focus();g.wait_for_timeout(400);ok('직접 쓴 뜻은 그대로',fld('ko').input_value()=='다 쓰다')
+    fld('sentence').fill('I met Morrie every week.');g.wait_for_timeout(200);g.locator('.cbfill:visible').last.scroll_into_view_if_needed();shot(g,'fill');g.locator('.cbfill:visible').last.click();g.wait_for_timeout(500);ok('문장 뜻은 눌러서',fld('sentence_ko').input_value()=='나는 "모리"를 매주 만났다.' and len(HIT)==1 and g.locator('.cbfill:visible').count()==1,(fld('sentence_ko').input_value(),HIT));shot(g,'filled')
+    g.unroute('**/*');g.route('**/*',lambda r:r.continue_() if '127.0.0.1' in r.request.url else r.abort());g.locator('.cbfill:visible').first.click();g.wait_for_timeout(500);ok('못 가져오면 그렇게 말함','직접 적어도 돼' in g.inner_text('#toast') and not g.err,(g.inner_text('#toast'),g.err))
     b.close()
 print('실패',bad)

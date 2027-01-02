@@ -1979,6 +1979,9 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 @media (min-width:500px){#session,#review,#saved,#done,#shadowSheet,#memPage{box-shadow:0 0 0 100vmax #F7CBD0!important}}
 @media (min-width:720px){.feedtabs{max-width:none!important}body:has(#session[hidden]) .toast{bottom:calc(env(safe-area-inset-bottom) + 104px)!important}}
 @media (min-width:500px){.cbroom{box-shadow:0 0 0 100vmax #BFE0D3!important}}
+.cbfill{display:block!important;margin-top:6px!important;min-height:40px!important;padding:0 14px!important;border:1.4px solid var(--ink)!important;border-radius:12px!important;background:var(--lime)!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:700!important}
+.cbfill[hidden]{display:none!important}
+.cbfill:disabled{opacity:.6!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

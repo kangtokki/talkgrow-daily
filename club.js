@@ -293,7 +293,7 @@
   fm.hidden=false;drawForm();fm.scrollTop=0;
   try{history.pushState({club:2},'')}catch(x){}}
  function save(){clearTimeout(timer);timer=0;if(!F||!F.dirty)return;try{localStorage.setItem(dk(F.n),JSON.stringify({pages:F.pages,exprs:F.exprs,sentence:F.sentence,sentence_ko:F.sentence_ko,thought:F.thought,audio_secs:F.audio_secs,blob:F.blob,fresh:F.fresh}));var t=$('#cbSaved');if(t)t.textContent='이 폰에 저장됨'}catch(e){}}
- function touch(){F.dirty=true;var t=$('#cbSaved');if(t)t.textContent='';if(!timer)timer=setTimeout(save,800)}
+ function touch(){fills.forEach(function(f){f()});F.dirty=true;var t=$('#cbSaved');if(t)t.textContent='';if(!timer)timer=setTimeout(save,800)}
  addEventListener('pagehide',save);
  function leaveForm(){hush();save();stop();if(R)endRec()}
 
@@ -304,13 +304,29 @@
   t._o=o;t._k=k;
   t.oninput=function(){if(k!=='thought'&&/\n/.test(t.value))t.value=t.value.replace(/\s*\n\s*/g,' ');o[k]=t.value;grow(t);say(w,'');touch()};
   w.append(l,t);return w}
- var fid=0;
+ var fid=0,fills=[];
+ /* 뜻 채우기(R-161): 영어를 쓰고 누르면 무료 번역으로 뜻을 넣는다. 누를 때만 그 글을 번역 서비스에 보낸다. 넣은 뜻은 그대로 고칠 수 있다 */
+ function auto(w,o,from,to){
+  var t=w.querySelector('textarea'),f=F,b=btn('cbfill','뜻 채우기',function(){
+   var src=o[from].trim();if(!src||b.disabled)return;b.disabled=true;b.textContent='찾는 중…';
+   T().trans(src).catch(function(){return ''}).then(function(k){
+    b.disabled=false;b.textContent='뜻 채우기';if(o[from].trim()!==src||o[to].trim()){show();return}
+    if(!k){T().toast(navigator.onLine===false?'인터넷이 끊겼어. 직접 적어도 돼':'뜻을 못 가져왔어. 직접 적어도 돼');return}
+    o[to]=k.slice(0,LIM[to]);t.value=o[to];grow(t);say(w,'');f.dirty=true;if(f===F)touch();if(t.isConnected)T().toast('뜻을 넣었어. 어색하면 고쳐 줘')})});
+  function show(){b.hidden=!/[A-Za-z]{2}/.test(o[from]||'')||!!(o[to]||'').trim()}
+  w.append(b);fills.push(show);show();return w}
+ /* 표현은 앱 사전에 있으면 저절로. 직접 쓴 뜻은 안 건드린다 */
+ function look(w,kw,x){
+  var t=w.querySelector('textarea'),kt=kw.querySelector('textarea'),f=F;
+  t.addEventListener('blur',function(){var q=x.en.trim();if(!q||x.ko.trim()&&x.ko!==x._au)return;
+   T().dictKo(q).then(function(k){if(!k||x.en.trim()!==q||x.ko.trim()&&x.ko!==x._au)return;x.ko=x._au=k.slice(0,LIM.ko);kt.value=x.ko;grow(kt);say(kw,'');f.dirty=true;if(f===F)touch()},function(){})});
+  return w}
  function grow(t){t.style.setProperty('height','auto','important');t.style.setProperty('height',(t.scrollHeight+3)+'px','important')}
  function say(w,x){var m=w.querySelector('.cbmsg');if(!x){if(m)m.remove();w.classList.remove('need');return}if(!m){m=el('p','cbmsg');m.setAttribute('role','alert');w.append(m)}m.textContent=x;w.classList.add('need')}
  function step(t,s){var x=el('section','cbs'),h=head(t,s);x.append(h);return x}
 
  function drawForm(){
-  var y=fm.scrollTop,c=data().club,fri=wd(dateOf(c,F.n))===5;fm.textContent='';
+  fills=[];var y=fm.scrollTop,c=data().club,fri=wd(dateOf(c,F.n))===5;fm.textContent='';
   var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,'Day '+F.n+' 인증'),el('i'));h.firstChild.setAttribute('aria-label','닫기');fm.append(h);
   var b=el('div','cbb');fm.append(b);
   b.append(el('p','cbtip','카톡에 쓰던 글이 있으면 통째로 붙여 넣어. 칸에 나눠 줄게'));
@@ -319,12 +335,12 @@
   s=step('새 표현',F.exprs.length+'/5');
   F.exprs.forEach(function(x,i){
    var g=el('div','cbxp');if(i){var hd=el('div','cbxh');hd.append(el('b',null,'표현 '+(i+1)),btn('cbedit','빼기',function(){F.exprs.splice(i,1);touch();drawForm()}));g.append(hd)}
-   g.append(field(x,'en','표현'),field(x,'ko','뜻'),field(x,'ex','내 예문',i?'안 써도 돼':''),field(x,'exKo','예문 뜻','안 써도 돼'));
+   var kw=auto(field(x,'ko','뜻'),x,'en','ko');g.append(look(field(x,'en','표현'),kw,x),kw,field(x,'ex','내 예문',i?'안 써도 돼':''),auto(field(x,'exKo','예문 뜻','안 써도 돼'),x,'ex','exKo'));
    if(x.memo||x._m)g.append(field(x,'memo','메모','안 써도 돼'));else g.append(btn('cbmore','메모 더하기',function(){x._m=1;drawForm();foc(x,'memo')}));
    s.append(g)});
   if(F.exprs.length<5)s.append(btn('cbadd','+ 표현 더하기',function(){var n=blank();F.exprs.push(n);touch();drawForm();foc(n,'en')}));
   b.append(s);
-  s=step('오늘의 문장','쉐도잉');var sf=field(F,'sentence','책에서 고른 문장','',2);s.append(sf);if(SR)s.append(mouth(sf));s.append(field(F,'sentence_ko','뜻','안 써도 돼'));b.append(s);
+  s=step('오늘의 문장','쉐도잉');var sf=field(F,'sentence','책에서 고른 문장','',2);s.append(sf);if(SR)s.append(mouth(sf));s.append(auto(field(F,'sentence_ko','뜻','안 써도 돼'),F,'sentence','sentence_ko'));b.append(s);
   s=step('한 줄 생각',fri?'금요일엔 꼭':'안 써도 돼');s.append(field(F,'thought','오늘의 생각','',3));s.lastChild.firstChild.className='vh';b.append(s);
   s=step('녹음','최대 3분');s.id='cbRecS';b.append(s);drawRec();
   b.append(el('p','cbtip','틀려도 괜찮아. 나중에 고칠 수 있어'));
