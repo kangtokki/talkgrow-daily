@@ -1,7 +1,7 @@
 // 수정 요청 06: Edge Function `correct`. 받아쓰기 글자를 AI(Gemini 또는 Claude)로 교정한다.
 // 글자와 결과는 저장하지 않는다. 횟수만 ai_usage에 남긴다.
 // 비밀값: GEMINI_API_KEY(우선) 또는 ANTHROPIC_API_KEY (`supabase secrets set`).
-// 선택: AI_PROVIDER(gemini|claude), GEMINI_MODEL(기본 gemini-2.5-flash), DAILY_CAP(기본 2000), FREE_PER_DAY(무료 하루, 기본 1), PRO_PER_DAY(PRO 하루, 기본 20), AI_MODEL, AI_MAX_TOKENS, EXTRA_ORIGINS(쉼표로)
+// 선택: AI_PROVIDER(gemini|claude), GEMINI_MODEL(기본 gemini-flash-lite-latest), DAILY_CAP(기본 2000), FREE_PER_DAY(무료 하루, 기본 1), PRO_PER_DAY(PRO 하루, 기본 20), AI_MODEL, AI_MAX_TOKENS, EXTRA_ORIGINS(쉼표로)
 import Anthropic from 'npm:@anthropic-ai/sdk@1';
 import { callClaude, callGemini } from './ai.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -12,7 +12,7 @@ const DAILY_CAP = Number(env('DAILY_CAP', '2000'));
 const FREE_PER_DAY = Number(env('FREE_PER_DAY', '1')), PRO_PER_DAY = Number(env('PRO_PER_DAY', '20'));
 const PROVIDER = env('AI_PROVIDER', env('GEMINI_API_KEY') ? 'gemini' : 'claude').toLowerCase();
 const GEMINI_KEY = env('GEMINI_API_KEY');
-const GEMINI_MODEL = env('GEMINI_MODEL', 'gemini-2.5-flash');
+const GEMINI_MODEL = env('GEMINI_MODEL', 'gemini-flash-lite-latest');
 const MODEL = env('AI_MODEL', 'claude-haiku-5-5');
 // 생각(thinking)도 max_tokens 안에 들어가서, 답이 잘리지 않게 조금 여유를 둔다
 const MAX_TOKENS = Number(env('AI_MAX_TOKENS', '1500'));
