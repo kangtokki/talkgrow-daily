@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r93">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r94">
 </head>
 <body>
 <div id="v2Splash" aria-hidden="true"><b>TALK<br><mark>MORE</mark><br>GROW<br><mark>MORE</mark></b><img src="assets/v2/toki-peek.webp" alt=""></div>
@@ -3255,23 +3255,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r93"></script>
-<script src="question-keys.js?v=v282-r93"></script>
-<script src="items.js?v=v282-r93"></script>
-<script src="costumes.js?v=v282-r93"></script>
-<script src="cards.js?v=v282-r93"></script>
-<script src="coach-rules.js?v=v282-r93"></script>
-<script src="phrases.js?v=v282-r93"></script>
-<script src="dict.js?v=v282-r93"></script>
-<script src="banners.js?v=v282-r93"></script>
-<script src="social.js?v=v282-r93"></script>
-<script src="sfx.js?v=v282-r93"></script>
-<script src="config.js?v=v282-r93"></script>
-<script src="auth.js?v=v282-r93" defer></script>
-<script src="ai.js?v=v282-r93" defer></script>
-<script src="tts.js?v=v282-r93" defer></script>
-<script src="api.js?v=v282-r93" defer></script>
-<script src="sync.js?v=v282-r93" defer></script>
+<script src="questions.js?v=v282-r94"></script>
+<script src="question-keys.js?v=v282-r94"></script>
+<script src="items.js?v=v282-r94"></script>
+<script src="costumes.js?v=v282-r94"></script>
+<script src="cards.js?v=v282-r94"></script>
+<script src="coach-rules.js?v=v282-r94"></script>
+<script src="phrases.js?v=v282-r94"></script>
+<script src="dict.js?v=v282-r94"></script>
+<script src="banners.js?v=v282-r94"></script>
+<script src="social.js?v=v282-r94"></script>
+<script src="sfx.js?v=v282-r94"></script>
+<script src="config.js?v=v282-r94"></script>
+<script src="auth.js?v=v282-r94" defer></script>
+<script src="ai.js?v=v282-r94" defer></script>
+<script src="tts.js?v=v282-r94" defer></script>
+<script src="api.js?v=v282-r94" defer></script>
+<script src="sync.js?v=v282-r94" defer></script>
 <script>
 {
 // ================= data =================
@@ -9400,7 +9400,7 @@ function correctText(text,segs){
  const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
  sl.forEach(x=>{const raw0=x.s,s0=raw0,ed=[],why=gwhy.slice(),kh=ko.hits.filter(h=>(' '+raw0.toLowerCase()+' ').includes(' '+h[1].toLowerCase()+' '));let m;if(kh.length)why.push(KO_WHY);
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
-  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed.push({...z,k:'rule'}));
+  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed[z.first?'unshift':'push']({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
   const pairs=[];const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
@@ -12969,7 +12969,7 @@ function srpCtl(c,big,pfill,ptime,subEl){
  bSay.onclick=()=>{const t0x=e0||{en:txt(),ko:''};closeSrPlayer();speakExpr(t0x.en,t0x.ko||'',c.text||'시리얼로그',c.name+' 시리얼로그')};
  big.onclick=play;
  el._stop=stop;el._play=play;
- el.append(bSpd,bLoop,bMode,bPick,bSay);
+ el.append(bSpd,bLoop,...(hasFix?[bMode]:[]),...(e0?[bPick,bSay]:[]));
  sync();syncPick();resetProg();srpSyncPick=syncPick;
  return el;
 }
@@ -13013,14 +13013,14 @@ function openSrPlayer(id){
  box.append(hero);
  // 오늘의 한 문장 — 핵심 표현 하이라이트 + 원문 보기 토글
  const quote=mk('div','srpquote');
- quote.append(mk('span','srpqk','오늘의 한 문장'));
+ const qk=mk('span','srpqk','오늘의 한 문장');quote.append(qk);
  const mainTx=(c.fix&&c.fix!==c.text)?c.fix:(c.text||'');
  const exPick=srPickEx(mainTx,c.ex);
- const sent=hlSentence(mainTx,exPick);
- const ln=mk('p','srpln');const mp=markPhrase(sent.hl,exPick);
+ const sent={hl:mainTx.trim()},many=(sent.hl.match(/[.!?](?=\s|$)/g)||[]).length>1;if(many)qk.textContent='오늘의 이야기';
+ const ln=mk('p','srpln'+(sent.hl.length>90?' long':''));const mp=markPhrase(sent.hl,exPick);
  if(mp)ln.append(document.createTextNode(mp.sent.slice(0,mp.at)),mk('mark',null,mp.sent.substr(mp.at,mp.len)),document.createTextNode(mp.sent.slice(mp.at+mp.len)));
  else ln.append(document.createTextNode(sent.hl||mainTx||'녹음만 저장했어'));
- quote.append(ln,scriptToggle(c.text,c.fix));
+ quote.append(ln);if(c.fix&&c.text&&c.fix!==c.text)quote.append(scriptToggle(c.text,c.fix));
  box.append(quote);
  // 표현 목록 — 단어장에 담기
  if((c.ex||[]).length){
@@ -22279,11 +22279,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r93">
-<script src="redesign.js?v=v282-r93"></script>
-<script src="live.js?v=v282-r93"></script>
-<script src="club.js?v=v282-r93"></script>
-<script src="unlock.js?v=v282-r93"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r93">
+<link rel="stylesheet" href="toki-live.css?v=v282-r94">
+<script src="redesign.js?v=v282-r94"></script>
+<script src="live.js?v=v282-r94"></script>
+<script src="club.js?v=v282-r94"></script>
+<script src="unlock.js?v=v282-r94"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r94">
 </body>
 </html>

@@ -999,7 +999,7 @@ one("mkBtn('pick',IC.plus,'+ 표현 줍기')", "mkBtn('pick',IC.plus,'+ 표현 �
 one("mk('span','kr-k','어제 막힌 표현: ')", "mk('span','kr-k','지난번에 막힌 말')")
 s = s.replace("`어제 막힌 표현 ${recallCur.ko}", "`지난번에 막힌 말 ${recallCur.ko}").replace("'어제 막힌 표현을 키워드에 담았어'", "'지난번에 막힌 말을 키워드에 담았어'")
 # r92 (R-170): 앞 문장이 지난 일이면 이어지는 문장도 과거형
-one("  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))", "  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed.push({...z,k:'rule'}));\n  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))")
+one("  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))", "  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed[z.first?'unshift':'push']({...z,k:'rule'}));\n  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))")
 # r92 (R-174): 숫자로 끝난 말(woke up at 6)은 끝난 말이다
 one("/[가-힣]$/.test(s))return; // 한국어로", "/[가-힣\\d]$/.test(s))return; // 숫자나 한국어로")
 one("last=/[가-힣]\\s*$/.test(l||'')?''", "last=/[가-힣\\d]\\s*$/.test(l||'')?''")
@@ -1024,6 +1024,12 @@ one(" if(w.length<=3)return true;\n", " if(w.length>1&&(/^please$/i.test(w[0])||
 one("   out+=rep;parts.push({...sg,...r,rep,say});", "   if((r.verb||/^(?:I|it|we)\\b/i.test(r.en||''))&&/(?:어|아|다|요|해)$/.test(sg.ko.trim())&&/^ +(?:I|we|tomorrow|today) [a-z]/i.test(t.slice(sg.i+sg.len))&&!/\\b(?:when|if|because|after|before|that|while)\\b[^.!?\\u2028]*$/i.test(out)&&!/[.!?]$/.test(rep))rep+='.';\n   out+=rep;parts.push({...sg,...r,rep,say});")
 # r93 (R-180): 찾은 기록 한 줄도 확정한 교정본으로
 one(" const snip=A.find(x=>{const lx=x.toLowerCase();return toks.some(t=>lx.includes(t))})||A[0]||'';", " const ltk=(s.takes||[]).slice(-1)[0]||{};let sl='';try{sl=(ltk.ai&&ltk.ai.corrected)||(s.confirmedAt&&ltk.text?ltk.toneFix||correctText(ltk.text,ltk.segments).plain:'')}catch(e){}\n const snip=[sl].concat(A).find(x=>{const lx=String(x||'').toLowerCase();return toks.some(t=>lx.includes(t))})||A[0]||'';")
+# r94 (R-182): 멤버 시리얼로그는 읽어 주는 글을 다 보여 준다. 고친 것이 없으면 원문 보기도 없다
+one("quote.append(mk('span','srpqk','오늘의 한 문장'));", "const qk=mk('span','srpqk','오늘의 한 문장');quote.append(qk);")
+one(" const sent=hlSentence(mainTx,exPick);\n const ln=mk('p','srpln');", " const sent={hl:mainTx.trim()},many=(sent.hl.match(/[.!?](?=\\s|$)/g)||[]).length>1;if(many)qk.textContent='오늘의 이야기';\n const ln=mk('p','srpln'+(sent.hl.length>90?' long':''));")
+one(" quote.append(ln,scriptToggle(c.text,c.fix));\n box.append(quote);", " quote.append(ln);if(c.fix&&c.text&&c.fix!==c.text)quote.append(scriptToggle(c.text,c.fix));\n box.append(quote);")
+# r94 (R-183): 누를 것이 없는 단추는 안 보인다. 표현이 없으면 심기·따라 말하기, 고친 글이 없으면 교정본
+one(" el.append(bSpd,bLoop,bMode,bPick,bSay);\n sync();syncPick();resetProg()", " el.append(bSpd,bLoop,...(hasFix?[bMode]:[]),...(e0?[bPick,bSay]:[]));\n sync();syncPick();resetProg()")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]

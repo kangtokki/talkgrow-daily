@@ -1990,6 +1990,15 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 #session #kwBox .kwrecall .kr-go,#session.thinking #kwBox .kwrecall.added,#session.thinking #kwBox:has(#kwChips>*) .kwrecall,#session.thinking #kwBox:has(>.tgt:not([hidden])) .kwrecall,#session.thinking #kwBox.hinted .kwrecall{display:none!important}
 #session #kwBox:has(>.kwrecall:not([hidden])) .kwh{display:none!important}
 
+/* v282-r94 · 멤버 시리얼로그 글 전부(R-182), 쓸 단추만(R-183), 사진 고른 창의 흰 띠와 딱지 빼기(R-184) */
+#srPlayer .srpln.long{font-size:17px!important;line-height:1.5!important;font-weight:700!important}
+#srPlayer .srpctl{display:flex!important;justify-content:space-evenly!important}
+#srPlayer .srpctl .srpbtn{flex:0 1 20%!important}
+#vFeed .srlogttl em{border:0!important;box-shadow:none!important}
+#srPre .vdh{background:none!important}
+#srPreShow .srbadge{display:none!important}
+#srPlayer .srpctl{position:sticky!important;bottom:calc(-10px - env(safe-area-inset-bottom))!important;background:#F7CBD0!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

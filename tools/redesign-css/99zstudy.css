@@ -1105,3 +1105,12 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 #session #kwBox .kwrecall .kr-v{display:block;max-width:100%;font:800 14px/1.15 var(--font);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #session #kwBox .kwrecall .kr-go,#session.thinking #kwBox .kwrecall.added,#session.thinking #kwBox:has(#kwChips>*) .kwrecall,#session.thinking #kwBox:has(>.tgt:not([hidden])) .kwrecall,#session.thinking #kwBox.hinted .kwrecall{display:none}
 #session #kwBox:has(>.kwrecall:not([hidden])) .kwh{display:none}
+
+/* v282-r94 · 멤버 시리얼로그 글 전부(R-182), 쓸 단추만(R-183), 사진 고른 창의 흰 띠와 딱지 빼기(R-184) */
+#srPlayer .srpln.long{font-size:17px;line-height:1.5;font-weight:700}
+#srPlayer .srpctl{display:flex;justify-content:space-evenly}
+#srPlayer .srpctl .srpbtn{flex:0 1 20%}
+#vFeed .srlogttl em{border:0;box-shadow:none}
+#srPre .vdh{background:none}
+#srPreShow .srbadge{display:none}
+#srPlayer .srpctl{position:sticky;bottom:calc(-10px - env(safe-area-inset-bottom));background:#F7CBD0}
