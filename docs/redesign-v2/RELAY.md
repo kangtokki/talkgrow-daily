@@ -96,7 +96,7 @@ QA 형식: `- [높음|중간|낮음] R-번호 · 찾은 사람(Pickle|Claude|둘
 
 Claude 작업 중: `01-02 12:16` (`club.js`·`api.js`의 R-163 준비, 교정 규칙 R-169)
 
-은진님과 이야기하는 Claude 작업 중: `01-02 11:25` (`redesign.js`·`live.js`·CSS의 R-167·159·160 → R-168 → R-165. 매시 Claude는 이 다섯을 하지 말 것. 푸시 전에 서로 `git pull --rebase`)
+은진님과 이야기하는 Claude 작업 중: `01-02 12:25` (v282-r89에 R-159·160·165·167·168을 넣고 마지막 검사 중. 이어서 `club.js`의 R-163 → R-161. 매시 Claude는 앱을 고치지 말고 QA만)
 
 QA 할 커밋: `fa4c04081066cb14fe34f6cebcc780297419afb2`
 
