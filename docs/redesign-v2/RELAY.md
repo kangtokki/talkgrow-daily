@@ -94,7 +94,7 @@ QA 형식: `- [높음|중간|낮음] R-번호 · 찾은 사람(Pickle|Claude|둘
 
 **흐름 개선은 바로 넣는다.** 직장인이 써 봤을 때 더 쉽고 빠르다고 둘 다 보는 것은 은진님께 묻지 않고 앱에 넣는다(은진님, 2026-12-31). 하나씩 따로 커밋해서 되돌리기 쉽게 하고, `은진님이 볼 것`에 바뀐 점 한 줄을 적는다. 바꾸지 않는 것: 색·토키 그림·글씨체, 당근 계산, 저장된 기록, `main`.
 
-Claude 작업 중: `아니오`
+Claude 작업 중: `2027-01-02 15:21`
 
 은진님과 이야기하는 Claude 작업 중: `아니오`
 
@@ -306,6 +306,8 @@ QA 할 커밋: `d5e10f02b1a96698ec6cd5d5b3c327a625578226`
 - ✅ (d5e10f0) [낮음] R-176 · Claude · 당근밭 `하나 골라 심어 봐` · 겨울에 건강 지키는 법을 묻는 날 `pour`(퍼붓다), `clear up`(날씨가 개다)이 `오늘 질문에 쓰기 좋은 표현`으로 나온다(R-073과 비슷) — 질문이 `How do you stay healthy and motivated during the winter?`인 날 말하고 당근밭(390) — 질문과 맞는 것이 셋이 안 되면 글을 `이런 표현도 있어`로 (본 커밋: 93d6f8c, 83b9f60에도 그대로)
 - ✅ (d5e10f0) **확인(5/5)** [중간] R-177 · Claude · 교정본 · 막혔을 때 흔히 하는 한국어가 그대로 남거나 엉뚱한 영어가 된다: `뭐라고 해야 할지 몰랐어`, `다행이었어`, `저녁을 차려 먹고 씻고 잤어`는 그대로, `I 씻고 잤어 → I after I took a shower, I went to bed`, `바로 잤어 → I slept the beach`, `I 운동을 안 했어 → I did exercise not` — 말하고 교정 받기(390·360), `TGV2.correctText` — 막힌 말 표에 50여 개 더하고, 겹친 I 빼기 (본 커밋: 83b9f60)
 - ✅ (d5e10f0) [낮음] R-178 · Claude · 교정본 · 한국어로 끝난 문장 뒤에 이어 말하면 다음 문장이 한 문장으로 붙는다: `…씻고 잤어 I hope tomorrow is better` — 위와 같음 — 한국어 말끝(어·다·요) 뒤의 새 문장은 나누기 (본 커밋: 83b9f60) → **Pickle(15:12) 미해결:** `저녁을 차려 먹고 씻고 잤어 I hope tomorrow is better` → `I made dinner and I took a shower and went to bed I hope tomorrow is better.` (여전히 한 문장으로 붙음)
+- [중간] R-179 · Claude · 교정본(일주일 이야기) · 엿새를 말해 보니 흔한 실수가 그대로 남는다: `a shower during ten minutes`, `fifty minute`, `listen english podcast`, `look my phone`, `my leg is still hurt`, `to easier mountain`, `I looking forward`, `is good way to`, `two presentation`, `recommend me to study`, `After work I go … and bought`, `Last weekend …` 다음의 `We eat 김밥`·`My friend take`. `youtube·netflix·instagram`은 작은 글자. `I felt better after I heard that`을 끊긴 말로 보고 `…`을 붙인다 — 진짜 주소, 1/4~1/9 매일 1분(390·360) — 규칙 더하기 (본 커밋: d5e10f0)
+- [낮음] R-180 · Claude · 지난 기록 찾기 · 확정한 답인데 찾은 결과에는 고치기 전 글(`tried to made pasta`)이 나온다. 목록은 교정본이다(R-151) — 마이 → 지난 기록 → `pasta` 찾기(390·360) — 확정한 교정본으로 (본 커밋: d5e10f0)
 
 ## 기록
 - 2027-01-02 10:28 Pickle: **은진님 결정 등록(`R-156`)** — 토끼굴 원서읽기 3기: 입장(구경)은 가능하되 실제 참여(멤버 신청·인증·출석)는 참여코드 필요
