@@ -355,7 +355,17 @@ const CR_R98=[
  {re:new RegExp(`\\b(is|was) (${CR_JOB})(?=\\s*(?:$|[.,!?])|\\s+(?:and|but|so|because|who|at|in|from|for)\\b)`,'gi'),fix:m=>m[1]+' '+CR_A(m[2]),ko:'직업 앞에는 a나 an: is a professor',skip:['a','an','the','my','his','her','our','their']},
  {re:/\bso i start (this|my) (app|book|diary|journal|habit|challenge|class|course) today\b/gi,fix:m=>'so I started '+m[1]+' '+m[2]+' today',ko:'오늘 이미 시작한 일이면 started'},
 ];
-window.COACH_RULES = CR_R98.concat(CR_R95,CR_R94,CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
+const CR_R99=[
+ {re:/\b(work|works|working|worked) (?:in|at) (IT|tech|software|small|big|new|foreign|global|local) company\b/gi,fix:m=>m[1]+' at '+CR_A(m[2])+' company',ko:'회사 이름 앞에는 at과 a/an: working at an IT company'},
+ {re:/\btoday weather (is|was)\b/gi,fix:m=>"today's weather "+m[1],ko:'오늘의 날씨는 today\'s weather'},
+ {re:/\b(woke up|got up|overslept|missed (?:the|my) (?:bus|train|subway|alarm)) ([^.!?,]{0,25}?)so i am late\b/gi,fix:m=>m[1]+' '+m[2]+'so I was late',ko:'앞이 지난 일이면 뒤도 과거형: so I was late'},
+ {re:/\blike native\b(?! (?:speakers?|english|korean|japanese|chinese|people)\b)/gi,fix:'like a native speaker',ko:'원어민처럼은 like a native speaker'},
+ {re:/\brecommend me (some|a) (good|nice|great|fun|easy|short|interesting) (book|movie|cafe|restaurant|song|drama|podcast|place)(?=\s*(?:$|[.,!?]))/gi,fix:m=>'recommend '+m[1]+' '+m[2]+' '+(/^some$/i.test(m[1])?CR_PL2(m[3]):m[3]),ko:'recommend 뒤에는 me 없이 쓰고, some 뒤에는 -s: recommend some good books'},
+ {re:/\b(my|his|her) (favorite )?hobby is (play|watch|read|cook|listen|swim|run|walk|draw|sing|dance|travel|hike|bike|bake|clean|write|drink|eat|shop)\b/gi,fix:m=>m[1]+' '+(m[2]||'')+'hobby is '+CR_ING(m[3]),ko:'취미를 말할 때는 -ing: my favorite hobby is playing'},
+ {re:/\b(am|is|are|was|were|got) married with\b/gi,fix:m=>m[1]+' married to',ko:'"~와 결혼하다"는 married to'},
+ {re:/\b(discuss|discussed|discussing|discusses) about\b/gi,fix:m=>m[1],ko:'discuss 뒤에는 about 없이 바로 말해'},
+];
+window.COACH_RULES = CR_R99.concat(CR_R98,CR_R95,CR_R94,CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
  {re:/\bi very (like|love|enjoy|want|hate)\b/gi,fix:m=>'I really '+m[1],ko:'very는 동사를 꾸미지 못해. really나 a lot을 써'},
