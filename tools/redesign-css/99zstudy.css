@@ -1142,3 +1142,26 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cblive{margin:10px 0;flex:none;border-color:var(--ink);background:#FFFDF6;color:var(--ink)}
 .cbstamp-pop{background:#FFFDF6;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.cbstamp-pop{animation:none}}
+
+/* v282-r101 · AI 한도 안내는 겁주지 않게 잉크색, 복사 링크는 눌리는 것처럼 (R-200) */
+#aiBox .aierr{color:var(--ink);font-weight:600;margin-top:10px}
+#aiBox .flink{color:var(--ink);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+
+/* v282-r102 · 원서읽기 인증을 세 장으로: 한 장에 꼭 쓸 칸만 (R-201). 글자는 16px 이상이라 아이폰이 화면을 키우지 않는다 */
+.cbform .cbleaf[hidden],.cbfoot .cbgo[hidden]{display:none}
+.cbjump .cbjb[aria-current]{background:var(--ink);color:#FFFDF6}
+.cbfttl{margin:10px 0 0;font-size:22px}
+.cbpg{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 auto;padding:0 10px;border:0;background:none;color:var(--ink);font:700 16px/1 var(--font)}
+.cbpg small{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cbf.pg{max-width:200px;margin:8px auto 0}
+#clubForm .cbf textarea{font-size:17px;min-height:50px;padding:12px 13px}
+.cbform .cbleaf>.cbs:first-of-type{margin-top:8px}
+#cbS2>.cbs:first-of-type,.cbform .cbleaf:last-child>.cbs{margin-top:14px}
+.cbpls{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px}
+.cbopt{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:700 14px/1 var(--font);white-space:nowrap}
+.cbroom .cbadd.hot{height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--milk);font-size:17px;font-weight:800}
+.cbpv{margin-top:14px;padding-top:12px;border-top:1.4px solid var(--ink)}
+.cbpv p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.cbpv b{font-size:17px;font-weight:800;margin-right:7px}.cbpv span{font-size:14px;font-weight:500}
+.cbpv blockquote{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--pinks);font-size:15px;line-height:1.5;font-weight:500}
+.cbpv .th{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}

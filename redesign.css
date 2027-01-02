@@ -2027,6 +2027,29 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 .cbstamp-pop{background:#FFFDF6!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.cbstamp-pop{animation:none!important}}
 
+/* v282-r101 · AI 한도 안내는 겁주지 않게 잉크색, 복사 링크는 눌리는 것처럼 (R-200) */
+#aiBox .aierr{color:var(--ink)!important;font-weight:600!important;margin-top:10px!important}
+#aiBox .flink{color:var(--ink)!important;font-size:14px!important;font-weight:700!important;text-decoration:underline!important;text-underline-offset:3px!important;min-height:44px!important}
+
+/* v282-r102 · 원서읽기 인증을 세 장으로: 한 장에 꼭 쓸 칸만 (R-201). 글자는 16px 이상이라 아이폰이 화면을 키우지 않는다 */
+.cbform .cbleaf[hidden],.cbfoot .cbgo[hidden]{display:none!important}
+.cbjump .cbjb[aria-current]{background:var(--ink)!important;color:#FFFDF6!important}
+.cbfttl{margin:10px 0 0!important;font-size:22px!important}
+.cbpg{display:flex!important;align-items:center!important;gap:8px!important;min-height:44px!important;margin:0 auto!important;padding:0 10px!important;border:0!important;background:none!important;color:var(--ink)!important;font:700 16px/1 var(--font)!important}
+.cbpg small{font-size:13px!important;font-weight:600!important;text-decoration:underline!important;text-underline-offset:3px!important}
+.cbf.pg{max-width:200px!important;margin:8px auto 0!important}
+#clubForm .cbf textarea{font-size:17px!important;min-height:50px!important;padding:12px 13px!important}
+.cbform .cbleaf>.cbs:first-of-type{margin-top:8px!important}
+#cbS2>.cbs:first-of-type,.cbform .cbleaf:last-child>.cbs{margin-top:14px!important}
+.cbpls{display:flex!important;flex-wrap:wrap!important;gap:0 16px!important;margin-top:8px!important}
+.cbopt{min-height:44px!important;padding:0!important;border:0!important;background:none!important;color:var(--ink)!important;font:700 14px/1 var(--font)!important;white-space:nowrap!important}
+.cbroom .cbadd.hot{height:56px!important;border:0!important;border-radius:16px!important;background:var(--ink)!important;color:var(--milk)!important;font-size:17px!important;font-weight:800!important}
+.cbpv{margin-top:14px!important;padding-top:12px!important;border-top:1.4px solid var(--ink)!important}
+.cbpv p{margin:6px 0 0!important;font-size:15px!important;line-height:1.5!important}
+.cbpv b{font-size:17px!important;font-weight:800!important;margin-right:7px!important}.cbpv span{font-size:14px!important;font-weight:500!important}
+.cbpv blockquote{margin:12px 0 0!important;padding:11px 13px!important;border-radius:12px!important;background:var(--pinks)!important;font-size:15px!important;line-height:1.5!important;font-weight:500!important}
+.cbpv .th{white-space:pre-wrap!important;display:-webkit-box!important;-webkit-line-clamp:4!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

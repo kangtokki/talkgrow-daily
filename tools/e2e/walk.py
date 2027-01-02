@@ -25,6 +25,11 @@ with sync_playwright() as p:
         if init:g.add_init_script(init)
         g.goto(U+q,wait_until='domcontentloaded');g.wait_for_timeout(2500);return g
     shot=lambda g,n:g.screenshot(path=f'{OUT}/{W}-{n}.png')
+    # 원서읽기 인증은 세 장(R-201): 그 칸이 있는 장으로 가고, 접힌 칸이면 연 뒤 적는다
+    JB=lambda p,i:p.evaluate("i=>document.querySelectorAll('.cbjb')[i].click()",i);SEND=lambda p:(JB(p,2),p.locator('#cbSend').click())
+    OPENF="""([k,i])=>{const S=/^(sentence|sentence_ko|thought)$/.test(k)?1:0;document.querySelectorAll('.cbjb')[S].click();const L=()=>[...document.querySelectorAll('#clubForm textarea')].filter(t=>t._k===k),has=()=>{const g=document.querySelectorAll('.cbxp')[i];return S||k==='pages'?L().length:g&&[...g.querySelectorAll('textarea')].some(t=>t._k===k)};
+     if(!has()){if(k==='pages')document.querySelector('.cbpg').click();else{const n={exKo:'+ 예문 뜻',memo:'+ 메모',ex:'+ 예문',sentence_ko:'+ 뜻',thought:'+ 한 줄 생각'}[k],w=S?document.querySelector('#cbS2'):document.querySelectorAll('.cbxp')[i];[...w.querySelectorAll('.cbopt')].find(b=>b.textContent===n).click()}}
+     const t=S||k==='pages'?L()[0]:[...document.querySelectorAll('.cbxp')[i].querySelectorAll('textarea')].find(t=>t._k===k);return t.id}"""
     # 1. 처음 온 사람
     g=page('?demo=1');shot(g,'01-onb')
     for k in range(3):g.locator('.obp.on .obn').click();g.wait_for_timeout(1000)
@@ -50,6 +55,8 @@ with sync_playwright() as p:
     ok('탭을 바꿔도 탭 자리는 그대로',len(set(fy))==1,fy);fd('quest');ok('스터디 방 고르기는 같이 할 때만',g.locator('#feedScope').is_visible())
     g1=page('?debug=1&squad=1');g1.evaluate(CL);g1.wait_for_function('!TGV2.challengeOn()',timeout=15000,polling=200);g1.evaluate("location.hash='feed'");g1.wait_for_timeout(500);ok('혼자 하는 주에는 스터디 방 고르기가 없음',not g1.locator('#feedScope').is_visible() and not g1.err,g1.err);shot(g1,'1-feed-solo');g1.close()
     v=g.evaluate("document.querySelector('#aiDlg').textContent");ok('AI 동의 창이 받는 곳을 바르게 말함 (R-198)','Google Gemini' in v and 'Anthropic' not in v)
+    for k,t in(('busy','네 횟수는 그대로야'),('limit','내일 다시 받을 수 있어')):
+        ga=page('?debug=1');ga.evaluate("k=>{window.TGAI={ready:()=>true,warm(){},day:()=>'d',remaining:()=>Promise.resolve({left:1}),ask:()=>Promise.reject(Object.assign(new Error(k),{reason:k}))};tgDebug.streak(8,true)}",k);ga.wait_for_timeout(800);ga.evaluate(CL);ga.evaluate("location.hash='my'");ga.wait_for_timeout(700);ga.evaluate("document.querySelector('#hist .hmain').click()");ga.wait_for_timeout(1200);ga.locator('#aiGo').click();ga.wait_for_timeout(400);ga.locator('#aiYes').click();ga.wait_for_timeout(600);v=ga.inner_text('#aiBox');ok('AI 한도 안내 '+k+' (R-200)',t in v and ga.evaluate(OV)<=0 and not ga.err,(v.replace('\n',' '),ga.err));ga.close()
     for k in('sr','guild'):g.evaluate(f"document.querySelector('[data-fd={k}]').click()");g.wait_for_timeout(700);shot(g,'1-feed-'+k);ok('피드 '+k+' 넘침 없음',g.evaluate(OV)<=0)
     g.evaluate("location.hash='my'");g.wait_for_timeout(700);g.evaluate("document.querySelector('#hist .hmain').click()");g.wait_for_timeout(900);shot(g,'2-done');ok('교정 화면 넘침 없음',g.evaluate(OV)<=0)
     ok('명암비 4.5 이상(사진 위 글자 제외)',not[x for x in low if 'srFeed' not in x],low);ok('탭 오류 없음',not g.err,g.err)
@@ -96,23 +103,24 @@ with sync_playwright() as p:
     g.evaluate("TGCLUB._.at('2027-01-12')");g.locator('.cbgrid button').nth(1).click();g.wait_for_timeout(900);ok('칸을 누르면 그날 인증',g.inner_text('.cbday b')=='Day 2');ok('같은 방 녹음 듣기 (R-163, 예시)',g.locator('.cbcard .cbplay').count()>2 and g.locator('.cbno.rec').count()==0);shot(g,'5-club-friends')
     # 2-2. 인증 쓰기
     r2="document.querySelector('#clubForm')";ta=lambda k,i=0:g.locator('#clubForm textarea').evaluate_all("(L,[k,i])=>{const t=L.filter(t=>t._k===k)[i];return t?t.id:''}",[k,i])
-    put=lambda k,v,i=0:g.locator('#'+ta(k,i)).fill(v);val=lambda k,i=0:g.locator('#'+ta(k,i)).input_value()
+    put=lambda k,v,i=0:g.locator('#'+g.evaluate(OPENF,[k,i])).fill(v);val=lambda k,i=0:g.evaluate("([k,i])=>{const t=[...document.querySelectorAll('#clubForm textarea')].filter(t=>t._k===k)[i];return t?t.value:k==='pages'?document.querySelector('.cbpg').firstChild.data.replace('쪽',''):''}",[k,i])
     fnow="document.activeElement&&document.activeElement._k"
     g.evaluate("TGCLUB._.at('2027-01-15')");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(400);shot(g,'6-form');ok('쪽이 채워져 있음',val('pages')=='91–100',val('pages'))
-    g.locator('#cbSend').click();g.wait_for_timeout(300);ok('빈 칸으로 옮겨 감',g.evaluate(fnow)=='en',g.inner_text('.cbmsg'));shot(g,'6-need')
+    ok('처음에는 칸이 셋만 (R-201)',g.locator('#clubForm textarea:visible').count()==3 and g.evaluate("document.querySelector('#clubForm').scrollHeight-document.querySelector('#clubForm').clientHeight")<=60,g.evaluate("document.querySelector('#clubForm').scrollHeight-document.querySelector('#clubForm').clientHeight"))
+    g.locator('#cbNext').click();g.wait_for_timeout(300);ok('빈 칸으로 옮겨 감',g.evaluate(fnow)=='en',g.inner_text('.cbmsg'));shot(g,'6-need')
     put('en','on <b>edge</b>');put('ko','불안한');put('ex','I was on edge all day.');put('exKo','하루 종일 불안했어.')
-    for i,(e,k) in enumerate((('put off','미루다'),('by heart','외워서')),1):g.locator('.cbadd',has_text='표현 더하기').click();put('en',e,i);put('ko',k,i)
+    for i,(e,k) in enumerate((('put off','미루다'),('by heart','외워서')),1):JB(g,0);g.locator('.cbopt',has_text='표현 더하기').click();put('en',e,i);put('ko',k,i)
     put('sentence','We kept the window open.');put('sentence_ko','창문을 열어 두었다.')
-    g.locator('#cbSend').click();ok('금요일은 생각이 꼭',g.evaluate(fnow)=='thought',g.inner_text('.cbmsg'));long='오래 남는 문장이었어. '*115;put('thought',long);g.wait_for_timeout(1100)
+    JB(g,0);g.locator('#cbNext').click();ok('다음을 누르면 문장으로',g.locator('#cbS2').is_visible() and not g.locator('#cbS1').is_visible());g.locator('#cbNext').click();ok('금요일은 생각이 꼭',g.evaluate(fnow)=='thought',g.inner_text('.cbmsg'));long='오래 남는 문장이었어. '*115;put('thought',long);g.wait_for_timeout(1100)
     ok('쓰는 화면 넘침 없음',g.evaluate(f"{r2}.scrollWidth<={r2}.clientWidth"));low=[x for x in g.evaluate(JS).split('\n') if 'cb' in x];ok('쓰는 화면 명암비',not low,low)
     # 새로고침해도 그대로
     g.goto(U+'?debug=1');g.wait_for_timeout(2500);g.evaluate(CL);g.evaluate("TGCLUB.open();TGCLUB._.at('2027-01-15')");g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300)
     ok('새로고침해도 글이 그대로',val('en',2)=='by heart' and val('thought')==long)
-    g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(2500);shot(g,'6-rec');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(900);ok('녹음이 붙음','0:0' in g.inner_text('#cbRecS'),g.inner_text('#cbRecS').replace('\n',' '));shot(g,'6-recd')
-    g.evaluate("TGCLUB._.fail=true");g.locator('#cbSend').click();g.wait_for_timeout(500);ok('실패하면 글이 남고 다시 올리기',g.inner_text('#cbSend')=='다시 올리기' and val('en',1)=='put off',g.inner_text('#cbSaved'));shot(g,'6-fail')
-    g.evaluate("TGCLUB._.fail=false");g.locator('#cbSend').click();g.wait_for_timeout(900);shot(g,'6-yay');g.wait_for_timeout(1800)
+    JB(g,2);ok('녹음 장에 읽을 글이 미리 보임',all(x in g.inner_text('.cbpv') for x in('by heart','We kept the window open.')));shot(g,'6-step3');g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(2500);shot(g,'6-rec');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(900);ok('녹음이 붙음','0:0' in g.inner_text('#cbRecS'),g.inner_text('#cbRecS').replace('\n',' '));shot(g,'6-recd')
+    g.evaluate("TGCLUB._.fail=true");SEND(g);g.wait_for_timeout(500);ok('실패하면 글이 남고 다시 올리기',g.inner_text('#cbSend')=='다시 올리기' and val('en',1)=='put off',g.inner_text('#cbSaved'));shot(g,'6-fail')
+    g.evaluate("TGCLUB._.fail=false");SEND(g);g.wait_for_timeout(900);shot(g,'6-yay');g.wait_for_timeout(1800)
     ok('올리면 방으로',not g.locator('#clubForm').is_visible() and g.locator('#clubRoom').is_visible(),g.inner_text('#clubRoom .cbbig'));ok('<b>는 글자로',g.inner_text('.cbcard .cbex b')=='on <b>edge</b>');shot(g,'6-room');g.evaluate("document.querySelector('.cbfr').scrollIntoView()");g.wait_for_timeout(300);shot(g,'6-card')
-    g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300);put('ko','초조한');g.locator('#cbSend').click();g.wait_for_timeout(700);ok('고치기',g.inner_text('.cbcard .cbex span')=='초조한' and '녹음 듣기' in g.inner_text('.cbcard'))
+    g.locator('#clubRoom .cbgo').click();g.wait_for_timeout(300);put('ko','초조한');SEND(g);g.wait_for_timeout(700);ok('고치기',g.inner_text('.cbcard .cbex span')=='초조한' and '녹음 듣기' in g.inner_text('.cbcard'))
     # 카톡 글 붙여 넣기
     g.evaluate("TGCLUB._.at('2027-01-14')");g.locator('.cbgrid button').nth(8).click();g.wait_for_timeout(300)
     g.evaluate("""x=>{const d=new DataTransfer();d.setData('text',x);document.querySelector('#clubForm textarea').dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))}""","📖 읽은 쪽 : 81 ~ 90\n📝 새 표현\n1. on edge : 불안한, 곤두선\nI was on edge all day.\n하루 종일 불안했어.\n2. put off - 미루다\n✍️ 오늘의 문장\nHe smiled first.\n그가 먼저 웃었다.\n💭 짧지만 좋았어.\n내일도 읽자.")
@@ -137,12 +145,12 @@ with sync_playwright() as p:
     # 말로 받아쓰고 고치기, 다 적은 뒤 한 번에 녹음, 뜻은 선택 (R-157·R-158·R-161·R-162)
     SRS="""window.webkitSpeechRecognition=window.SpeechRecognition=class{start(){const E=(...a)=>this.onresult&&this.onresult({results:a.map(t=>[{transcript:t}])});setTimeout(()=>E('the quite'),200);setTimeout(()=>E('the quite days','the quite days were long'),500)}stop(){setTimeout(()=>this.onend&&this.onend(),50)}}"""
     e=page('?debug=1',SRS);e.evaluate(CL);e.evaluate("TGCLUB.open();TGCLUB._.at('2027-01-15')");e.locator('#clubRoom .cbt>.cbgo').click();e.wait_for_timeout(300)
-    eg=lambda k:e.evaluate("k=>[...document.querySelectorAll('#clubForm textarea')].find(t=>t._k===k).value",k);ep=lambda k,v:e.evaluate("([k,v])=>{const t=[...document.querySelectorAll('#clubForm textarea')].find(t=>t._k===k);t.value=v;t.oninput()}",[k,v]);em=lambda:e.locator('.cbmsg').last.inner_text();rb=e.locator('#cbRecS .cbadd');mb=e.locator('.cbear .cbadd');q=[]
+    eg=lambda k:e.evaluate("k=>[...document.querySelectorAll('#clubForm textarea')].find(t=>t._k===k).value",k);ep=lambda k,v:e.evaluate("([k,v])=>{const t=[...document.querySelectorAll('#clubForm textarea')].find(t=>t._k===k);t.value=v;t.oninput()}",[k,v]);em=lambda:e.locator('.cbmsg').last.inner_text();rb=type('X',(),{'click':lambda s:(JB(e,2),e.locator('#cbRecS .cbadd').click())})();mb=e.locator('.cbear .cbadd');q=[]
     ep('en','on edge');ep('ko','불안한');rb.click();q.append('예문까지' in em());ep('ex','I was on edge.');rb.click();q.append('문장까지' in em())
-    mb.click();e.wait_for_timeout(800);shot(e,'6-ear');ok('듣는 동안 글로 보임','듣는 중' in mb.inner_text() and eg('sentence')=='The quite days were long');mb.click();e.wait_for_timeout(300);ok('받아쓴 글은 되풀이 없이 한 문장',eg('sentence')=='The quite days were long.' and mb.inner_text()=='말로 다시 받아쓰기',eg('sentence'))
+    JB(e,1);mb.click();e.wait_for_timeout(800);shot(e,'6-ear');ok('듣는 동안 글로 보임','듣는 중' in mb.inner_text() and eg('sentence')=='The quite days were long');mb.click();e.wait_for_timeout(300);ok('받아쓴 글은 되풀이 없이 한 문장',eg('sentence')=='The quite days were long.' and mb.inner_text()=='말로 다시 받아쓰기',eg('sentence'))
     ep('sentence','The quiet days were long.');mb.click();e.wait_for_timeout(800);mb.click();e.wait_for_timeout(300);e.locator('.toast .tundo').click();ok('다시 받아써도 고친 글로 되돌리기',eg('sentence')=='The quiet days were long.',eg('sentence'))
     rb.click();q.append('생각까지' in em());ep('thought','좋았어.');ok('다 적기 전에는 빠진 칸으로',q==[True]*3,q);rb.click();e.wait_for_timeout(1700);v=e.inner_text('.cbread .cbtx');ok('표현, 예문, 문장, 생각이 한 번에',[x for x in v.split('\n') if x.strip()]==['새 표현','on edge','I was on edge.','오늘의 문장','The quiet days were long.','오늘의 생각','좋았어.'],v.replace('\n',' '));shot(e,'6-once');e.locator('.cbrf .cbgo').click();e.wait_for_timeout(700)
-    e.locator('#cbSend').click();e.wait_for_timeout(2700);ok('뜻 없이도 올라감',not e.locator('#clubForm').is_visible() and '오늘 끝' in e.inner_text('#clubRoom .cbbig') and not e.err,e.err);e.close()
+    SEND(e);e.wait_for_timeout(2700);ok('뜻 없이도 올라감',not e.locator('#clubForm').is_visible() and '오늘 끝' in e.inner_text('#clubRoom .cbbig') and not e.err,e.err);e.close()
     # 2-3. 운영
     g.evaluate("TGCLUB._.at('2027-01-13')");g.evaluate(r+".scrollTop=0");g.locator('.cbh .ops').click();g.wait_for_timeout(500);r3="document.querySelector('#clubAdmin')";low=[]
     def chk(n):
@@ -163,7 +171,7 @@ with sync_playwright() as p:
     def fill(en):
         g.wait_for_timeout(300)
         for k,v in(('en',en),('ko','뜻'),('ex','My example.'),('exKo','내 예문.'),('sentence','He smiled.'),('sentence_ko','웃었다.'),('thought','좋았어.')):put(k,v)
-        g.locator('#cbSend').click();g.wait_for_timeout(2700)
+        SEND(g);g.wait_for_timeout(2700)
     st=lambda n:g.evaluate("n=>document.querySelectorAll('.cbgrid button')[n-1].className",n)
     g.evaluate("TGCLUB._.at('2027-01-23')");left=big();shot(g,'7-sat')
     for i in range(4):g.locator('.cbmiss button').first.click();fill('=1+1')
@@ -186,7 +194,7 @@ with sync_playwright() as p:
     g.evaluate("M.none=false;TGCLUB.open()");g.wait_for_timeout(400);g.locator('.cbday button').first.click() if g.locator('.cbcard').count()==0 else 0;ok('서버가 같이 듣기를 켜기 전에는 멤버 녹음은 했다는 것만 (R-163)',g.locator('.cbcard .cbplay').count()==0 and g.locator('.cbno.rec').count()>1);ok('서버 방: 예시 표시와 운영 없음',g.locator('.cbtag,.cbwhen,.cbh .ops').count()==0 and 'EJ' in g.inner_text('.cbcrew'),g.inner_text('#clubRoom .cbk'));shot(g,'8-live')
     g.evaluate("document.querySelectorAll('.cbgrid button')[0].click()");g.wait_for_timeout(300)
     put('en','on edge');put('ko','불안한');put('ex','I was on edge.');put('exKo','불안했어.');put('sentence','He smiled.');put('sentence_ko','웃었다.')
-    g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(1800);ok('켜기 전에 한 녹음은 나만 듣는다고 말함',g.inner_text('.cbwho')=='녹음은 나만 들을 수 있어');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(700)
+    JB(g,2);g.locator('.cbadd',has_text='녹음하기').click();g.wait_for_timeout(1800);ok('켜기 전에 한 녹음은 나만 듣는다고 말함',g.inner_text('.cbwho')=='녹음은 나만 들을 수 있어');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(700)
     # 녹음: 그만두기는 버리고 전 녹음을 지킨다, 뒤로 가면 쓰던 화면, 전화가 오면 어디서 멈췄는지 (R-091)
     rec=lambda ms:(g.locator('#cbRecS button',has_text='녹음').last.click(),g.wait_for_timeout(ms));rs=lambda:g.inner_text('#cbRecS').replace('\n',' ');fo=lambda:g.locator('#clubForm').is_visible() and g.locator('.cbread').count()==0;r0=rs()
     g.evaluate("document.querySelector('#clubForm').scrollTop=900");g.wait_for_timeout(200);top=lambda q:g.evaluate("q=>{const e=document.querySelector(q),r=e.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!x&&(e===x||e.contains(x))}",q);ok('내려가도 ✕와 단계 단추가 보임',top('#clubForm .cbx') and top('.cbjump button:last-child'))
@@ -194,16 +202,16 @@ with sync_playwright() as p:
     rec(3600);g.go_back();g.wait_for_timeout(600);ok('녹음 중 뒤로 가면 쓰던 화면',fo() and rs()!=r0,rs())
     hid=lambda v:g.evaluate("v=>{Object.defineProperty(document,'hidden',{get:()=>v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}",v)
     rec(2200);hid(True);g.wait_for_timeout(400);hid(False);g.wait_for_timeout(400);ok('끊긴 녹음은 어디서 멈췄는지',fo() and '에서 멈췄어' in g.inner_text('body'));shot(g,'8-cut')
-    g.evaluate("M.err='auth'");g.locator('#cbSend').click();g.wait_for_timeout(400);ok('올리다 로그인이 풀리면 (R-094)','로그인이 풀렸어' in g.inner_text('#cbSaved'),g.inner_text('#cbSaved'));shot(g,'8-auth')
-    g.evaluate("M.err='offline'");g.locator('#cbSend').click();g.wait_for_timeout(400);ok('끊기면 까닭을 알려 주고 남긴다','인터넷이 끊겼어' in g.inner_text('#cbSaved') and g.inner_text('#cbSend')=='다시 올리기')
-    g.evaluate("M.err=null");g.locator('#cbSend').click();g.wait_for_timeout(2600);sv=g.evaluate("(()=>{const c=M.calls.filter(x=>x[0]==='save').pop();return [c[1],c[2],c[3].exprs[0].en,!!c[4].blob&&c[4].blob.size>0,c[4].share]})()");ok('다시 올리면 글과 녹음이 간다',sv==['c1',1,'on edge',True,False] and g.locator('.cbgrid .ok,.cbgrid .late').count()==1,sv)
+    g.evaluate("M.err='auth'");SEND(g);g.wait_for_timeout(400);ok('올리다 로그인이 풀리면 (R-094)','로그인이 풀렸어' in g.inner_text('#cbSaved'),g.inner_text('#cbSaved'));shot(g,'8-auth')
+    g.evaluate("M.err='offline'");SEND(g);g.wait_for_timeout(400);ok('끊기면 까닭을 알려 주고 남긴다','인터넷이 끊겼어' in g.inner_text('#cbSaved') and g.inner_text('#cbSend')=='다시 올리기')
+    g.evaluate("M.err=null");SEND(g);g.wait_for_timeout(2600);sv=g.evaluate("(()=>{const c=M.calls.filter(x=>x[0]==='save').pop();return [c[1],c[2],c[3].exprs[0].en,!!c[4].blob&&c[4].blob.size>0,c[4].share]})()");ok('다시 올리면 글과 녹음이 간다',sv==['c1',1,'on edge',True,False] and g.locator('.cbgrid .ok,.cbgrid .late').count()==1,sv)
     cl=g.locator('.cbclap[aria-pressed=true]').first;cl.click();g.wait_for_timeout(200);ok('박수 되돌리기가 서버로',g.evaluate("M.calls.filter(x=>x[0]==='clap').pop().slice(3)")==[1,False])
     # 같은 방 녹음 듣기 (R-163): 서버가 켜면 r- 이름만 멤버에게 들린다. 안내를 보고 한 녹음만 share로 올라간다
     g.locator('#clubRoom .cbx').click();g.wait_for_timeout(300);g.evaluate("""()=>{M.es.forEach((e,i)=>{if(e.audio_path)e.audio_path=i%2?'x/c1/r-1.wav':'x/c1/1.webm'});const n=8000,b=new Uint8Array(44+n*2).fill(128),d=new DataView(b.buffer),S=(i,s)=>[...s].forEach((c,k)=>b[i+k]=c.charCodeAt(0));S(0,'RIFF');d.setUint32(4,36+n*2,true);S(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,n,true);d.setUint32(28,n,true);d.setUint16(32,1,true);d.setUint16(34,8,true);S(36,'data');d.setUint32(40,n*2,true);M.wav=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));M.api.hear=()=>Promise.resolve(true);M.api.audioUrl=p=>{M.calls.push(['audioUrl',p]);return Promise.resolve(M.bad?'data:audio/wav;base64,AAAA':M.wav)};TGCLUB.open()}""");g.wait_for_timeout(500);g.locator('.cbday button').first.click()
     pl=g.locator('.cbcard .cbplay');np=pl.count();nr=g.locator('.cbno.rec').count();ok('켜지면 안내를 보고 한 녹음만 들린다',np>0 and nr>0,(np,nr));pl.first.click();g.wait_for_timeout(600);ok('누르면 그 녹음을 틀고 멈추기로 바뀜',g.evaluate("M.calls[M.calls.length-1]")==['audioUrl','x/c1/r-1.wav'] and '멈추기' in pl.first.inner_text());shot(g,'8-hear');g.wait_for_timeout(2200);ok('끝나면 저절로 돌아옴','녹음 듣기' in pl.first.inner_text())
     g.evaluate("M.bad=1");pl.first.click();g.wait_for_timeout(700);ok('못 트는 녹음이면 말해 줌','못 듣는 녹음' in g.inner_text('body') and '녹음 듣기' in pl.first.inner_text())
     fm1="(()=>{const a=[...document.querySelectorAll('.cbgrid button')];a[0].click()})()";g.evaluate("M.es=M.es.filter(e=>e.user_id!=='me').concat([{...M.es[0],user_id:'u9',day_no:1,audio_path:'u9/c1/1-1.webm',audio_secs:9,clapped:false}]);M.bad=0;TGCLUB.open()");g.wait_for_timeout(500);g.evaluate(fm1);g.wait_for_timeout(300);own=g.locator('.cbcard').first;ok('전에 혼자 들으려고 한 녹음에는 나만 들려','나만 들려' in own.inner_text(),own.inner_text().replace('\n',' '));shot(g,'8-own');own.locator('.cbedit').click();g.wait_for_timeout(400)
-    g.locator('#cbRecS .cbedit').click();g.wait_for_timeout(1900);ok('녹음 화면에서 같이 듣는다고 알림',g.inner_text('.cbwho')=='같은 방 멤버도 들을 수 있어');shot(g,'8-rec2');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(700);g.locator('#cbSend').click();g.wait_for_timeout(900);ok('새 녹음은 같이 듣기로 올라감',g.evaluate("M.calls.filter(x=>x[0]==='save').pop()[4].share")==True);g.wait_for_timeout(1500)
+    JB(g,2);g.locator('#cbRecS .cbedit').click();g.wait_for_timeout(1900);ok('녹음 화면에서 같이 듣는다고 알림',g.inner_text('.cbwho')=='같은 방 멤버도 들을 수 있어');shot(g,'8-rec2');g.locator('.cbrf .cbgo').click();g.wait_for_timeout(700);SEND(g);g.wait_for_timeout(900);ok('새 녹음은 같이 듣기로 올라감',g.evaluate("M.calls.filter(x=>x[0]==='save').pop()[4].share")==True);g.wait_for_timeout(1500)
     g.locator('#clubRoom .cbx').click();g.wait_for_timeout(300);g.evaluate("M.role='owner';TGCLUB.open()");g.wait_for_timeout(500);g.locator('.cbh .ops').click();g.wait_for_timeout(300);g.locator('.cbtabs button').nth(1).click();g.locator('#cbPlanT').fill('20일차 198-208 (끝까지)');g.evaluate("M.err='offline'");g.locator('#cbPlanSave').click();g.wait_for_timeout(300);ok('분량 저장이 안 되면 화면도 그대로','끝까지' not in g.inner_text('.cbpl >> nth=-1'));g.evaluate("M.err=null");g.locator('#cbPlanSave').click();g.wait_for_timeout(300)
     ok('방장: 분량 저장','끝까지' in g.inner_text('.cbpl') and g.evaluate("JSON.stringify(M.calls.filter(x=>x[0]==='plan').pop())")=='["plan","c1",[{"day_no":20,"pages":"198–208","note":"끝까지"}]]');g.locator('.cbtabs button').nth(2).click();g.wait_for_timeout(200);ok('초대 링크','?club=ABC234' in g.inner_text('#clubAdmin'))
     nt=lambda:g.locator('#clubAdmin textarea').nth(2);tab=lambda n:(g.locator('.cbtabs button').nth(n).click(),g.wait_for_timeout(200));un=lambda:g.locator('#clubAdmin .cbnote',has_text='아직 저장 안 했어').is_visible();u0=un();nt().fill('내일부터 시작!');shot(g,'8-notice');tab(0);tab(2);ok('탭을 바꿔도 쓰던 공지가 남음 (R-092)',not u0 and un() and nt().input_value()=='내일부터 시작!')
@@ -278,7 +286,7 @@ with sync_playwright() as p:
     for k,v in(('en','let go of'),('ko','놓아주다'),('ex','I let go of my old phone.'),('sentence','He waved at me.')):g.evaluate(PUT,[k,v])
     g.wait_for_timeout(1300);rl();ok('새로 열려도 쓰던 글이 그대로',fv() and g.evaluate("[...document.querySelectorAll('#clubForm textarea')].find(t=>t._k==='ex').value")=='I let go of my old phone.');g.locator('#clubForm .cbx').click();g.wait_for_timeout(400);ok('새로 열린 뒤 ✕ 한 번에 방으로',not fv() and g.locator('#clubRoom').is_visible())
     g.go_back();g.wait_for_timeout(400);g.go_back();g.wait_for_timeout(500);ok('홈에서 더 뒤로 가도 방이 안 열림',not g.locator('#clubRoom').is_visible());g.evaluate("TGCLUB.homeRow()");g.locator('.cbhome').click();g.wait_for_timeout(300);g.locator('#clubForm .cbx').click();g.wait_for_timeout(400);ok('그 뒤에도 ✕ 한 번에 방으로',not fv());g.go_back();g.wait_for_timeout(300)
-    g.evaluate("TGCLUB.homeRow()");g.locator('.cbhome').click();g.wait_for_timeout(300);rl();g.locator('#cbSend').click();g.wait_for_timeout(2900);ok('새로 열린 뒤 올려도 방으로 (R-186)',not fv() and '오늘 끝' in g.inner_text('#clubRoom .cbbig'));shot(g,'9-reload-sent');g.locator('#clubRoom .cbx').first.click();g.wait_for_timeout(300)
+    g.evaluate("TGCLUB.homeRow()");g.locator('.cbhome').click();g.wait_for_timeout(300);rl();SEND(g);g.wait_for_timeout(2900);ok('새로 열린 뒤 올려도 방으로 (R-186)',not fv() and '오늘 끝' in g.inner_text('#clubRoom .cbbig'));shot(g,'9-reload-sent');g.locator('#clubRoom .cbx').first.click();g.wait_for_timeout(300)
     g.evaluate("TGCLUB._.at('2027-01-16');TGCLUB.homeRow()");ok('주말에는 남은 수','개 남았어' in g.evaluate(HR),g.evaluate(HR));g.evaluate("TGCLUB._.at('2027-02-02');TGCLUB.homeRow()");ok('끝나면 사라짐',g.evaluate(HR)=='' and not g.err,g.err)
     # 고친 자리만 짝으로(R-024), 자주 하는 실수(R-026)
     pr=g.evaluate("t=>TGV2.correctText(t,null).items.flatMap(i=>i.pairs||[]).map(p=>p.me+'>'+p.fix)",'I drink coffee three cup and I have meeting with my boss so I am stress');ok('고친 자리만 짝으로',pr==['coffee three cup>three cups of coffee','have meeting>have a meeting','I am stress>I am stressed'],pr)
