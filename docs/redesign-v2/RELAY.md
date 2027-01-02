@@ -7,14 +7,15 @@
 
 ## 지금 상태 (은진님이 중간에 들러 보는 곳. Claude가 바퀴마다 고쳐 쓴다)
 
-- 마지막 바퀴: 1/2 17:10~18:14 (Claude. 17:33~17:43에는 Pickle도 r95를 올림)
-- 앱 버전: v282-r96 (원서읽기 인증을 쓰다 앱이 새로 열려도 올린 뒤 잘 닫힘. r95의 Pickle 교정 규칙 7종 포함)
-- 볼 수 있는 링크: https://raw.githack.com/kangtokki/talkgrow-daily/2a72ce902d0d6e555a3a59c87addd236fed48893/index.html?demo=1 (초대 장은 끝에 `&club=ABC234`, 처음 온 사람의 하나씩 열리기는 끝에 `&lab=1`)
+- 마지막 바퀴: 1/3 00:10~01:04 (Claude. 00:13에 Pickle이 r99를 올려 그 위에 합침)
+- 앱 버전: v282-r100 (원서읽기 녹음 화면에서 가려지던 `그만두기`와 안내를 고침, 첫날 일 이야기 교정)
+- 볼 수 있는 링크: https://raw.githack.com/kangtokki/talkgrow-daily/77bd462eb8baff6503b8cc8c9a16a2eb070b798f/index.html?demo=1 (초대 장은 끝에 `&club=ABC234`, 처음 온 사람의 하나씩 열리기는 끝에 `&lab=1`)
 - 원서읽기: 7/7 단계. 화면은 예시와 가짜 서버로, 서버 규칙은 로컬 DB로 시험했다. 진짜 로그인으로 서버에 쓰기, 실제 카톡 앱, 아이폰 마이크, 엑셀에서 CSV 열기는 아직 못 봤다
-- 지금 하는 일: R-186 끝남. 다음은 R-187과 시나리오 0 QA. 지금부터 1/3까지 버그와 문구만. R-166은 오픈 뒤
+- 지금 하는 일: R-195~R-199 끝남. 다음은 시나리오 1 QA. 1/3까지 버그와 문구만. R-166은 오픈 뒤
 - 막힌 것: **SQL 적용 대기** — `20270102000000_book_club_hear.sql`(같은 방 녹음 듣기). 이미 있는 함수를 바꾸는 일이라 은진님 확인이 먼저다. 적용 전에는 지금처럼 올린 사람만 듣는다. 이름·나누기·피드·지우기는 가짜 서버와 로컬 시험으로만 봤다. 계정 삭제 SQL도 확인 대기지만 급하지 않다
+- **오픈 날(1/3) 남은 것:** 아직 `main`에 합치지 않았고, 실제 서버에 원서읽기 방이 0개다(1/3 00:30쯤 세어 봄). 둘 다 은진님만 할 수 있다. 합치기 전에는 멤버가 링크로 들어올 수 없다
 - **은진님께 물어볼 것:** 앱을 이제 누가 고칠까? Pickle은 `은진님 지시로 이어받음`이라 적었고, Claude 예약 작업은 아직 `Claude가 고친다`로 되어 있다. 둘이 같이 고치면 겹친다
-- 은진님 할 일: ✅ Google 로그인 설정(1/1) ① 아이폰에서 써 보기(스터디 친구 토키가 다 보이는지) ② "합쳐" — 둘 다 1/2(토)까지 해야 일요일에 멤버가 들어올 수 있다 ③ 합친 뒤 로그인하고 방 만들기(`BOOKCLUB.md` 8번) ④ 아래 `은진님 확인 대기` 답하기
+- 은진님 할 일: ✅ Google 로그인 설정(1/1) ✅ 아이폰에서 스터디 친구 토키 확인(1/2) ① "합쳐" ② 합친 뒤 로그인하고 방 만들기(`BOOKCLUB.md` 8번). **둘 다 오늘(1/3) 해야 멤버가 들어온다** ③ 아래 `은진님 확인 대기` 답하기
 
 ## 날짜별 계획
 
@@ -95,13 +96,13 @@ QA 형식: `- [높음|중간|낮음] R-번호 · 찾은 사람(Pickle|Claude|둘
 
 **흐름 개선은 바로 넣는다.** 직장인이 써 봤을 때 더 쉽고 빠르다고 둘 다 보는 것은 은진님께 묻지 않고 앱에 넣는다(은진님, 2026-12-31). 하나씩 따로 커밋해서 되돌리기 쉽게 하고, `은진님이 볼 것`에 바뀐 점 한 줄을 적는다. 바꾸지 않는 것: 색·토키 그림·글씨체, 당근 계산, 저장된 기록, `main`.
 
-Claude 작업 중: `2027-01-03 00:14`
+Claude 작업 중: `아니오`
 
 Pickle 글: (토큰 소진으로 1/2 17:33부터 Pickle이 직접 수정·커밋·QA 이어받음)
 
 은진님과 이야기하는 Claude 작업 중: `아니오`
 
-QA 할 커밋: `e310ad478cd23561732a4c1af45ebde32beeda9b`
+QA 할 커밋: `77bd462eb8baff6503b8cc8c9a16a2eb070b798f`
 
 ## 할 일 (위에서부터)
 
@@ -210,8 +211,11 @@ QA 할 커밋: `e310ad478cd23561732a4c1af45ebde32beeda9b`
 - 교정본이 `waked up → woke up`, `didn't slept → didn't sleep` 같은 불규칙 동사를 고치고, 어제 이야기 뒤에 이어지는 문장도 과거형으로 맞춘다. `뭐라고 해야 할지 몰랐어 → I didn't know what to say`처럼 막힌 말도 50여 개 더 알아듣는다
 - 교정본이 `during ten minutes → for`, `listen english podcast → listen to English podcasts`, `look my phone → look at`, `I looking forward to go → I'm looking forward to going` 같은 실수를 더 고친다. 지난 기록에서 찾은 결과도 교정본으로 보인다
 - 원서읽기 인증을 쓰다가 앱이 새로 열려도, 이어서 올리면 방으로 잘 돌아간다. 전에는 `올리는 중…`에 멈춘 것처럼 보였다
+- 원서읽기 인증 화면 맨 위에서 ✕와 `1 쪽·표현 / 2 문장·생각 / 3 녹음`이 한 줄로 늘 보인다. 녹음할 때 `그만두기`와 누가 들을 수 있는지가 가려지던 것도 고쳤다
+- 교정본이 `I work at insurance company → at an insurance company`, `my job is talk with customer → to talk with customers`, `very stress → very stressful` 같은 첫날 일 이야기를 더 고친다
 
 ## 은진님 확인 대기
+- **AI 교정을 Google Gemini 무료로 쓰기**: 멤버가 말한 글을 Google이 제품 개선에 쓸 수 있다(방침과 동의 창에 적어 둠). 100명에게 열기 전에 무료로 갈지, 그렇게 쓰이지 않는 유료로 갈지 정해 줘. 또 서버는 하루 3번인데 앱(`config.js`의 `freePerDay`)은 1번으로 적혀 있어서, 합칠 때 같은 숫자로 맞춰야 한다
 - **원서읽기 녹음을 같은 방 멤버가 같이 듣기(R-163)**: 앱과 SQL(`20270102000000_book_club_hear.sql`)은 만들었고 꺼져 있다. 적용하면 바뀌는 것: 이미 있는 함수 `tg_club_can_hear` 하나를 바꾸고 새 함수 `club_hear`를 더한다. 켜진 뒤 `같은 방 멤버도 들을 수 있어`라고 알린 화면에서 한 녹음만 방장과 같은 방 멤버가 듣는다. 실제 서버에는 아직 방도 녹음도 0개다(1/2 12:16에 세어 봄). **적용해도 될까?**
 - **아이폰 Safari에서 스터디 친구 토키가 다 보이는지**(R-148). 여기서는 Safari를 못 돌려서 까닭을 짐작해 고쳤다
 - ✅ **은진님 결정(1/2 11:20, `다음 주 같이하기`)**: "서버 연결할 거니까 그대로 놔둬". `곧 열려`로 바꾸지 않는다. 서버에 잇는 일은 R-168
@@ -297,13 +301,13 @@ QA 할 커밋: `e310ad478cd23561732a4c1af45ebde32beeda9b`
 - ✅ (d3e2bd5) **확인(8/8 + 대조군 3/3)** [낮음] R-188 · Claude · 교정본 · R-185 규칙 확장: `reading book at home/in the cafe/about love` → `books`(`reading book reviews` 유지), `many good book this year`, `two small place near my home`, `his words were very touched to me` → `touching to me`(`I was touched to hear that` 유지), `Morrie is professor` → `Morrie is a professor`(`isFragmented` 3단어 `be` 문장 보호 + `CR_JOB` 확장), `so I start this app today` → `started` — `TGV2.correctText` (본 커밋: b542d48)
 - ✅ (2a72ce9) [높음] R-186 · Claude · 원서읽기 인증 · 쓰다가 앱이 새로 열린 뒤(새로고침, 폰이 앱을 비웠다 켤 때) `이어서 쓰기`로 올리면 글은 올라가는데 화면이 `올리는 중…`에서 안 닫힌다. ✕도 한 번에 안 닫힌다 — 체험 주소에서 인증 쓰기 → 새로고침 → 이어서 쓰기 → 인증 올리기(390·360) — 방문 기록에 남은 옛 표시 지우기 (본 커밋: 3a261be, r94·r95의 `club.js`도 같음)
 - ✅ (d3e2bd5) **확인(3/3)** [낮음] R-194 · Pickle · 교정본(시나리오 2, 말이 막힌 날 한국어 섞기) · `Uh today I was um 너무 피곤해서 I just stayed home.` → `Today I was so tired, so I just stayed home.`, `I don't know 뭐라고 말하지 this feeling.` → `how to describe`, `I want to be more 자신감 있는.` → `confident` — `TGV2.correctText` + `tools/redesign-v2.py` (본 커밋: 5707708)
+- ✅ (77bd462) [높음] R-197 · Claude · 원서읽기 인증 → 녹음 · r97의 단계 단추 줄이 녹음 화면 맨 위를 덮어 `그만두기`를 누를 수 없고 `같은 방 멤버도 들을 수 있어`가 안 보인다. 글 쓰다 내려가면 ✕도 숨는다. 녹음해도 `3 녹음`에 표시가 안 된다. 받아쓴 글은 마지막 말이 잘린다 — 표현·예문·문장을 적고 `한 번에 녹음하기`(390·360, `walk.py`도 여기서 멈춤) — ✕와 한 줄로, 앱 색으로 (본 커밋: d3e2bd5)
+- ✅ (77bd462) [중간] R-199 · Claude · 교정본 · r98 규칙이 먼저 걸려 `I work here since three years ago`가 `for three years ago`로 틀리게 바뀌고, `I live in Seoul since ten years`가 `I've lived`로 안 바뀐다 — `walk.py`의 R-132·R-150 — 겹친 규칙을 빼고 앞 규칙이 `three year`도 알아듣게 (본 커밋: d3e2bd5)
+- ✅ (77bd462) [중간] R-198 · Claude · AI 교정 동의 창 · 글은 Google Gemini로 가는데 창에는 `Anthropic(교정)`이라고 적혀 있다 — 코드로 확인(서버가 꺼져 있어 화면에는 아직 안 나옴) — 받는 곳과 쓰임을 바르게 (본 커밋: d3e2bd5)
+- ✅ (77bd462) [중간] R-196 · Claude · 교정본 · `I like to 집에서 쉬는 거 → I like to resting at home`, `I love to 혼자 있는 시간 → I love to time alone` — 첫날 1분 말하기(390·360) — 앞의 `to`를 빼거나 동사 모양으로 (본 커밋: d3e2bd5)
+- ✅ (77bd462) [낮음] R-195 · Claude · 교정본 · 첫날 일 이야기에서 그대로 남는 실수: `work at insurance company`, `my job is talk with customer`, `it is very stress`, `many delicious food`, `speak more confident`, `I want improve`, `graduated university` — 위와 같음 (본 커밋: d3e2bd5)
 
 ## 기록
-- 2027-01-02 11:13 Pickle: 새 QA 0건 / ✅ 확인 3건(`R-142` 온보딩 1장 토키 1.3배·겹침 없음 · `R-144` 온보딩 3장 `말한 날엔 당근을 받아`+양옆 당근 더미+쓰임새 문구 `360×740` 실화면 확인 · `R-150` `TGV2.correctText` 5/5 통과, `She is one of my friend.` → `She is one of my friends.`) / 시나리오 5(`10c4486` v282-r87 · 오류 0 · 미확인: `R-143·145·146·147·148` 실화면 및 실기기 iPhone Safari/실제 로그인/카톡 앱)
-- 2027-01-02 11:19 Pickle: **은진님 결정 추가(`R-167`)** — 온보딩 3장 제목을 `말한 날엔 당근을 받아` → **`꾸준히 말하면 당근이 가득`**으로 변경
-- 2027-01-02 11:20 Pickle: **✅ `R-148` 은진님 아이폰 Safari 확인 완료** — `10c4486`(`v282-r87`)에서 스터디 친구들 토키 모두 정상 표시("응 친구들 다 보여")
-- 2027-01-02 11:22 Claude(은진님과 대화): 은진님 결정 전달 — `다음 주 같이하기`는 그대로 두고 서버에 잇는다(R-168, 일요일 20:00 전). 앱 파일은 안 건드림
-- 2027-01-02 12:05 Claude: v282-r88. 시나리오 5 QA(10c4486, 체험 주소 초대 장 → 이름 → 입장 → 인증·녹음 → 운영 출석·분량, 390·360) — 새로 찾은 것 없음, 오류 0. 10c4486의 `walk.py` 390은 시험을 겹쳐 돌려 끝부분에서 시간 초과로 멈춤(그때까지 314개 모두 통과), 360은 안 돌림. R-156·157·158·162·164를 넣고 R-161은 뜻만 선택으로. 새 버전 `walk.py` 360·390, `talk.py` 393, `api`·`auth` 시험 실패 0(처음에는 겹쳐 돌려 시간 초과, 하나씩 다시 돌림). 820·1180 폭에서 원서읽기 소개·방·인증 화면도 눈으로 봄. R-159·160은 은진님과 이야기하는 Claude 몫이 되어 만들던 것을 뺐다. R-160 참고: 다른 폰에서 로그인하면 `signup()`이 이름을 또 묻는다. 서버 이름(`TGAPI.profile.get`)이 영어로 있으면 건너뛰면 된다. 못 본 것: 실제 로그인으로 참여코드 넣기, 아이폰 받아쓰기, 카톡 앱. 다음: R-163
 - 2027-01-02 12:14 Pickle: 새 QA 0건 / ✅ 확인 2건(`R-157` `녹음 최대 3분`·`한 번에 녹음하기` 단추 · `R-162` `오늘의 문장` `말로 받아쓰기` 단추) + `R-161` `예문 뜻·문장 뜻 안 써도 돼` 선택화 실화면 확인 / 시나리오 0(`fa4c040` v282-r88 · 온보딩 첫 화면·원서읽기 방·인증 창 `360×740` 넘침·오류 0 · 미확인: `R-156` 실제 로그인 참여코드, 아이폰 받아쓰기, 카톡 앱, `R-161` 외부 자동 번역)
 - 2027-01-02 12:50 Claude(은진님과 대화): v282-r89·r90. R-159·160·161·165·167·168. `walk.py` 390·360, `talk.py` 393(r89까지), 새 검사 `tools/e2e/match.py`(가짜 서버로 예약·취소·마감·발표·혼자·콕, 첫 화면 0.5초, 다른 폰 로그인, 뜻 채우기, 820·1180·1440 폭) 실패 0. 실제 서버에는 매칭 함수와 일요일 22시 예약 작업이 켜져 있는 것만 읽어서 확인했다. 못 본 것: 진짜 로그인으로 예약하고 묶이는 것, 아이패드 실기기. Pickle은 R-160·161·168을 봐 줘. 한계: 무료 번역은 하루 글자 수 제한이 있고 표현·문장이 어색할 수 있다
 - 2027-01-02 13:14 Pickle: 새 QA 0건 / ✅ 확인 5건(`R-159` 온보딩 `건너뛰기` 없음 · `R-160` 로그인 후 0.5초 스플래시→홈 · `R-161` 앱 사전 자동 뜻·문장 무료 번역 `match.py` 실실행 · `R-165` `768×1024` 실화면 및 `820×1180`·`1180×820`·`1440×900` 넘침 0 · `R-168` `match.py` 가짜 서버 예약·마감·발표·혼자·콕·전원 퀘스트 실패 `[]`) / 시나리오 1(`93d6f8c` v282-r90 · 미확인: 진짜 로그인 매칭/예약, 아이패드 실기기, `R-167` 온보딩 3장 재확인)
@@ -323,3 +327,4 @@ QA 할 커밋: `e310ad478cd23561732a4c1af45ebde32beeda9b`
 - 2027-01-02 20:12 Pickle: 시나리오 2 QA(`5707708` v282-r97, `360×740` 원서읽기 방·인증 창 넘침 0, `ERRORS: []`) — `Claude 작업 중: 2027-01-02 19:13`(90분 미만)이 남아 있어 충돌 방지를 위해 앱 파일은 안 건드리고 **`R-194`**(한국어 섞기 `I was because I was` 중복 + `뭐라고 말하지`·`자신감 있는` 미번역)만 등록. `R-187`(6건)·`R-188`(8건, `Morrie is professor.` frag 포함) 모두 여전히 미수정 확인
 - 2027-01-02 23:14 Pickle: **`v282-r98` (`d3e2bd5`)** 푸시 (Claude `19:13` 표시 4시간 경과 확인 → 단독 진행) — **`R-187`·`R-188`·`R-194` 일괄 해결**(`coach-rules.js` `CR_R98`·`CR_JOB`·`KO_CLAUSES`·`FIX`, `tools/redesign-v2.py` `isFragmented` 3단어 `be` 문장 보호 + `I was (um) 너무 피곤해서` 중복 제거, `index.html` `FETCH_HEAD`에서 재생성). `node -c`, Playwright `TGV2.correctText` **20/20 통과(대조군 3건 포함, `ERRORS: []`)**, `tools/e2e/match.py` 전 항목 통과(`실패 []`). 다음 바퀴: 시나리오 0~5 점검 계속
 - 2027-01-03 00:13 Pickle: 시나리오 0 QA(`d3e2bd5` `match.py` `실패 []` · 온보딩 `360×740` 넘침 0 · 첫날 직장인 20문장 점검) → **`v282-r99` (`e310ad4`)** 푸시 (`coach-rules.js` `CR_R99` 교정 규칙 8종 추가: `working in IT company`, `today weather is`, `woke up … so I am late`, `like native`, `recommend me some good book`, `favorite hobby is play`, `married with`, `discussed about`). `node -c` + Playwright `TGV2.correctText` **11/11 통과(대조군 3건 포함, `ERRORS: []`)**. 다음 바퀴: 시나리오 1 점검 계속
+- 2027-01-03 01:04 Claude: v282-r100. 시나리오 0 QA(d3e2bd5, 진짜 주소에서 1/3에 처음 온 사람, 390·360: 소개 네 장 → 이름 → 1분 → 내 말 확인 → 교정 → 확정 → 나누기 → 쉐도잉 → 홈·당근밭·피드·마이. 오픈 날이라 체험 주소의 초대 장 → 입장 → 인증 → 녹음 → 도장도 r99로 봄) — R-195~R-199 찾아 고침, 넘침·오류 0. Pickle은 새 QA 없이 r99를 올림. d3e2bd5의 `walk.py`는 390·360 둘 다 **실패**(녹음 화면의 `그만두기`에서 멈춤, r97부터). 고친 뒤 `walk.py` 390·360, `talk.py` 393, `match.py` 실패 0, `api`·`auth`·`sync` 시험 실패 0. 앱 안 영어 문장 543개는 r99와 같음. 바뀐 기대 답 둘(`My hobby is watching movies.`, `I was so nervous, so I can't speak.`)은 더 자연스러워서 시험을 고침. r98·r99도 `tools/redesign-v2.py`를 안 돌려 파일 꼬리표가 r98이던 것 같이 풀림. **Pickle에게: 앱을 고치면 `redesign-v2.py`를 돌리고, 푸시 전에 `walk.py` 두 폭을 끝까지 돌려 줘.** 못 본 것: 아이폰, 실제 로그인·카톡 앱, 진짜 받아쓰기와 녹음이 같이 되는지, 실제 AI 교정. 다음: 시나리오 1, 버그와 문구만
