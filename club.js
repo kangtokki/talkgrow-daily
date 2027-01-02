@@ -332,31 +332,44 @@
   t.addEventListener('blur',function(){var q=x.en.trim();if(!q||x.ko.trim()&&x.ko!==x._au)return;
    T().dictKo(q).then(function(k){if(!k||x.en.trim()!==q||x.ko.trim()&&x.ko!==x._au)return;x.ko=x._au=k.slice(0,LIM.ko);kt.value=x.ko;grow(kt);say(kw,'');f.dirty=true;if(f===F)touch()},function(){})});
   return w}
- function grow(t){t.style.setProperty('height','auto','important');t.style.setProperty('height',(t.scrollHeight+3)+'px','important')}
+ function grow(t){t.style.setProperty('height','auto','important');t.style.setProperty('height',Math.max(44,t.scrollHeight+6)+'px','important')}
  function say(w,x){var m=w.querySelector('.cbmsg');if(!x){if(m)m.remove();w.classList.remove('need');return}if(!m){m=el('p','cbmsg');m.setAttribute('role','alert');w.append(m)}m.textContent=x;w.classList.add('need')}
- function step(t,s){var x=el('section','cbs'),h=head(t,s);x.append(h);return x}
+ function step(t,s,id){var x=el('section','cbs'),h=head(t,s);if(id)x.id=id;x.append(h);return x}
+ function navMarks(){
+  var nav=fm.querySelector('.cbjump');if(!nav)return;
+  var ok1=!!(String(F.pages||'').trim()&&F.exprs[0]&&F.exprs[0].en.trim()&&F.exprs[0].ko.trim());
+  var ok2=!!String(F.sentence||'').trim()&&(!friday()||!!String(F.thought||'').trim());
+  var ok3=!!F.audio_secs;
+  [ok1,ok2,ok3].forEach(function(ok,i){var b=nav.children[i];if(b)b.classList.toggle('done',ok)})}
 
  function drawForm(){
   fills=[];var y=fm.scrollTop,c=data().club,fri=wd(dateOf(c,F.n))===5;fm.textContent='';
   var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,'Day '+F.n+' 인증'),el('i'));h.firstChild.setAttribute('aria-label','닫기');fm.append(h);
+  var nav=el('nav','cbjump');nav.setAttribute('aria-label','인증 단계 이동');
+  [['1 쪽·표현','cbS1'],['2 문장·생각','cbS2'],['3 녹음','cbRecS']].forEach(function(it){
+   nav.append(btn('cbjb',it[0],function(){var el0=fm.querySelector('#'+it[1]);if(el0)el0.scrollIntoView({behavior:'smooth',block:'start'})}))});
+  fm.append(nav);
   var b=el('div','cbb');fm.append(b);
   b.append(el('p','cbtip','카톡에 쓰던 글이 있으면 통째로 붙여 넣어. 칸에 나눠 줄게'));
   if(F.left&&F.left.length){var lx=el('div','cbbad');lx.append(el('b',null,'못 넣은 줄 '+F.left.length+'개'));F.left.forEach(function(l){lx.append(el('p',null,l))});lx.append(el('small',null,'필요하면 아래 칸에 직접 넣어 줘'));b.append(lx)}
-  var s=step('읽은 쪽'),p=field(F,'pages','쪽','');p.classList.add('one');s.append(p);b.append(s);
+  var s=step('읽은 쪽','', 'cbS1'),p=field(F,'pages','쪽','');p.classList.add('one');s.append(p);b.append(s);
   s=step('새 표현',F.exprs.length+'/5');
   F.exprs.forEach(function(x,i){
    var g=el('div','cbxp');if(i){var hd=el('div','cbxh');hd.append(el('b',null,'표현 '+(i+1)),btn('cbedit','빼기',function(){F.exprs.splice(i,1);touch();drawForm()}));g.append(hd)}
-   var kw=auto(field(x,'ko','뜻'),x,'en','ko');g.append(look(field(x,'en','표현'),kw,x),kw,field(x,'ex','내 예문',i?'안 써도 돼':''),auto(field(x,'exKo','예문 뜻','안 써도 돼'),x,'ex','exKo'));
+   var kw=auto(field(x,'ko','뜻'),x,'en','ko');g.append(look(field(x,'en','표현'),kw,x),kw,field(x,'ex','내 예문',i?'안 써도 돼':'',2),auto(field(x,'exKo','예문 뜻','안 써도 돼'),x,'ex','exKo'));
    if(x.memo||x._m)g.append(field(x,'memo','메모','안 써도 돼'));else g.append(btn('cbmore','메모 더하기',function(){x._m=1;drawForm();foc(x,'memo')}));
    s.append(g)});
   if(F.exprs.length<5)s.append(btn('cbadd','+ 표현 더하기',function(){var n=blank();F.exprs.push(n);touch();drawForm();foc(n,'en')}));
   b.append(s);
-  s=step('오늘의 문장','쉐도잉');var sf=field(F,'sentence','책에서 고른 문장','',2);s.append(sf);if(SR)s.append(mouth(sf));s.append(auto(field(F,'sentence_ko','뜻','안 써도 돼'),F,'sentence','sentence_ko'));b.append(s);
+  s=step('오늘의 문장','쉐도잉','cbS2');var sf=field(F,'sentence','책에서 고른 문장','',2);s.append(sf);if(SR)s.append(mouth(sf));s.append(auto(field(F,'sentence_ko','뜻','안 써도 돼'),F,'sentence','sentence_ko'));b.append(s);
   s=step('한 줄 생각',fri?'금요일엔 꼭':'안 써도 돼');s.append(field(F,'thought','오늘의 생각','',3));s.lastChild.firstChild.className='vh';b.append(s);
-  s=step('녹음','최대 3분');s.id='cbRecS';b.append(s);drawRec();
+  s=step('녹음','최대 3분','cbRecS');b.append(s);drawRec();
   b.append(el('p','cbtip','틀려도 괜찮아. 나중에 고칠 수 있어'));
   var f=el('footer','cbfoot'),m=el('small');m.id='cbSaved';m.setAttribute('aria-live','polite');var go=btn('cbgo',F.edit?'고쳐서 올리기':'인증 올리기',submit);go.id='cbSend';f.append(m,go);fm.append(f);
-  fm.querySelectorAll('textarea').forEach(grow);fm.scrollTop=y}
+  navMarks();
+  fm.querySelectorAll('textarea').forEach(function(t){grow(t);t.addEventListener('input',navMarks);t.addEventListener('focus',function(){grow(t)})});
+  requestAnimationFrame(function(){fm.querySelectorAll('textarea').forEach(grow)});
+  fm.scrollTop=y}
  /* 말로 받아쓰기: 책을 보고 읽으면 글로 적힌다. 적힌 글은 칸에서 바로 고친다 (R-158·162).
     안드로이드는 앞말까지 다시 보내기도 해서 매번 통째로 다시 만든다 */
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,ear=null;
@@ -441,15 +454,18 @@
    try{m=new MediaRecorder(st,Object.assign(ty?{mimeType:ty}:{},{audioBitsPerSecond:32000}))}catch(e){m=new MediaRecorder(st)}
    var v=el('div','cbread'),tx=el('div','cbtx'),tm=el('b','cbtm','0:00'),ft=el('div','cbrf');
    L.forEach(function(l){var e=el(l[0],null,l[1]);if(l[0]!=='h4'&&!/[가-힣]/.test(l[1]))e.lang='en';tx.append(e)});
-   var bar=el('i','cbbar');ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),el('small','cbwho',hearOn()?'같은 방 멤버도 들을 수 있어':'녹음은 나만 들을 수 있어'),tx,ft);fm.append(v);fm.classList.add('rec');
-   R={m:m,ch:[],t0:performance.now(),v:v,share:hearOn()};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
+   var bar=el('i','cbbar'),liveTx=el('p','cblive');liveTx.setAttribute('aria-live','polite');liveTx.hidden=!SR;
+   if(SR)liveTx.textContent='받아쓰기 준비 중…';
+   ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),el('small','cbwho',hearOn()?'같은 방 멤버도 들을 수 있어':'녹음은 나만 들을 수 있어'),tx,liveTx,ft);fm.append(v);fm.classList.add('rec');
+   var recSr=null;if(SR){try{recSr=new SR();recSr.lang='en-US';recSr.continuous=true;recSr.interimResults=true;recSr.onresult=function(e){var txt=heard(e.results);if(txt){liveTx.textContent=txt;liveTx.classList.add('has')}};recSr.onerror=function(){liveTx.hidden=true};recSr.start()}catch(e){recSr=null;liveTx.hidden=true}}
+   R={m:m,ch:[],t0:performance.now(),v:v,share:hearOn(),sr:recSr};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
    try{history.pushState({club:3},'')}catch(e){}
    m.start(1000);R.iv=setInterval(function(){var s=(performance.now()-R.t0)/1000;tm.textContent=mmss(s);bar.style.setProperty('--p',Math.min(100,s/MAX*100)+'%');if(s>=MAX)endRec()},250);
    v.querySelector('.cbgo').focus({preventScroll:true})
   }).catch(function(e){T().micErr(e,openRec)})}
  /* drop이면 이번 녹음만 버린다. 전에 해 둔 녹음은 그대로 */
  function endRec(drop){
-  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
+  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(r.sr){try{r.sr.onresult=r.sr.onerror=null;r.sr.stop()}catch(e){}}if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
   r.m.onstop=function(){var b=new Blob(r.ch,{type:r.m.mimeType||'audio/webm'});R=null;r.v.remove();fm.classList.remove('rec');T().releaseMic();if(drop==='drop')return;
    if(secs<1||!b.size){T().toast('녹음이 너무 짧아. 다시 해 볼까?');return}
    setA('d-'+ak(n),b).then(function(){f.audio_secs=Math.round(secs);f.blob=true;f.fresh=true;f.share=!!r.share;f.dirty=true;var cur=F;F=f;save();F=cur;if(cur===f&&!fm.hidden){drawRec();$('#cbRecS').scrollIntoView({block:'center'})}},function(){T().toast('녹음을 저장하지 못했어. 폰에 남은 공간을 봐 줘',4000)})};
@@ -480,8 +496,10 @@
   return bl.then(function(b){return b?setA('e-'+ak(f.n),b):null}).then(function(){
    var L=mineSaved().filter(function(x){return x.day_no!==e.day_no});L.push(e);localStorage.setItem(LSK,JSON.stringify(L));put(e)})}
  function yay(n){
-  var v=el('button','cbyay');v.type='button';v.append(el('span','cbhole'),carrot(''),el('b',null,'Day '+n+' 끝!'),el('small',null,'당근 하나 꽂았어'));fm.append(v);v.focus({preventScroll:true});
-  var done=false,go=function(){if(done)return;done=true;v.remove();close()};v.onclick=go;setTimeout(go,1700)}
+  var v=el('button','cbyay');v.type='button';
+  var st=el('span','cbstamp-pop');st.append(el('b',null,'완료!'),el('small',null,'DAY '+n));
+  v.append(st,el('span','cbhole'),carrot(''),el('b',null,'Day '+n+' 출석 도장 쾅!'),el('small',null,'당근 하나 꽂았어'));fm.append(v);v.focus({preventScroll:true});
+  var done=false,go=function(){if(done)return;done=true;v.remove();close()};v.onclick=go;setTimeout(go,2100)}
 
 
  /* ===== 운영 (방장만): 출석 · 분량 · 방 정보 ===== */

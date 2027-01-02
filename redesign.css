@@ -1999,6 +1999,23 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 #srPreShow .srbadge{display:none!important}
 #srPlayer .srpctl{position:sticky!important;bottom:calc(-10px - env(safe-area-inset-bottom))!important;background:#F7CBD0!important}
 
+/* v282-r97 · 원서읽기 Day 인증 단계 이동 바·칸 여백·녹음 받아쓰기·완료 도장 쾅(R-189~R-193) */
+.cbjump{position:sticky!important;top:0!important;z-index:4!important;display:flex!important;gap:6px!important;padding:8px 16px!important;background:rgba(182,226,199,.96)!important;backdrop-filter:blur(6px)!important}
+.cbjump .cbjb{flex:1 1 0!important;min-height:36px!important;padding:0 6px!important;border:1.4px solid var(--ink)!important;border-radius:12px!important;background:#fff!important;color:var(--ink)!important;font:700 13px/1 var(--font)!important;cursor:pointer!important;white-space:nowrap!important}
+.cbjump .cbjb.done{background:#1F2232!important;color:#fff!important}
+.cbjump .cbjb.done::after{content:" ✓"!important;font-weight:800!important}
+#clubForm .cbs{scroll-margin-top:58px!important}
+#clubForm .cbf textarea{min-height:46px!important;padding:11px 13px!important;line-height:1.45!important;font-size:15px!important}
+.cblive{margin:10px 18px 0!important;padding:10px 13px!important;border:1.4px dashed rgba(26,29,46,.38)!important;border-radius:14px!important;background:rgba(255,255,255,.85)!important;color:#5A6072!important;font:600 14px/1.45 var(--font)!important;max-height:92px!important;overflow-y:auto!important}
+.cblive.has{border-style:solid!important;border-color:var(--ink)!important;color:var(--ink)!important;background:#fff!important}
+.cbstamp-pop{order:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:112px!important;height:112px!important;margin:0 auto 12px!important;border:5px solid #E24B3B!important;border-radius:50%!important;color:#E24B3B!important;background:rgba(255,248,245,.96)!important;box-shadow:inset 0 0 0 2px rgba(226,75,59,.35),0 8px 24px rgba(226,75,59,.18)!important;transform:rotate(-10deg)!important;animation:cbstampSlam .42s cubic-bezier(.18,1.5,.4,1) both!important;flex:none!important}
+.cbyay .cbhole{display:none!important}
+.cbyay .cbstamp-pop b{order:0!important;margin:0!important;font:900 24px/1 var(--font)!important;letter-spacing:-.02em!important}
+.cbyay .cbstamp-pop small{order:0!important;margin:5px 0 0!important;font:800 12px/1 var(--font)!important;letter-spacing:.08em!important}
+.cbstamp-pop b{font:900 24px/1 var(--font)!important;letter-spacing:-.02em!important}
+.cbstamp-pop small{margin-top:4px!important;font:800 12px/1 var(--font)!important;letter-spacing:.08em!important}
+@keyframes cbstampSlam{0%{opacity:0;transform:scale(2.5) rotate(-26deg)}60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}
