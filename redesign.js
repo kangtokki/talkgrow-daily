@@ -38,7 +38,7 @@
    +'<li><b>1</b><div><small>오늘의 질문을 받고</small><p lang="en">What made you smile today?</p></div></li>'
    +'<li><b>2</b><div><small>영어로 1분 말하면</small><span class="obtm"><i></i><em>0:42</em></span></div><img src="assets/v2/head1.webp" alt="" draggable="false"></li>'
    +'<li><b>3</b><div><small>구어체로 자연스럽게 고쳐 줘</small><p class="obbf" lang="en"><em>내 말</em>My dog <s>make me laugh</s>.</p><p class="obaf" lang="en"><em>교정</em>My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
-  var p3=pg('c','<h2>말한 날엔<br>당근을 받아</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm">'+pile('l')+pile('r')+'<img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><p class="obuse">모은 당근으로 토키 옷이랑 쉬기권을 살 수 있어</p><div class="obf"></div>');
+  var p3=pg('c','<h2>꾸준히 말하면<br>당근이 가득</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm">'+pile('l')+pile('r')+'<img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><p class="obuse">모은 당근으로 토키 옷이랑 쉬기권을 살 수 있어</p><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
   $('#onbHead').innerHTML='TALK<br><span class="onb-lime">MORE</span><br>GROW<br><span class="onb-lime">MORE</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));(function(e){e.textContent=e.textContent.trim().replace(/, /,',\n')})(p1.querySelector('.onb-sub'));
   var f=p3.querySelector('.obf'),sb=$('#onbStart'),go0=sb.onclick;var lg=$('#onbLogin');f.append(sb,lg);lg.hidden=true;
@@ -49,7 +49,6 @@
    if(sb.dataset.busy)return;sb.dataset.busy='1';obGo(4);
    setTimeout(function(){delete sb.dataset.busy;go0.call(sb,e)},560)};
   var lv=$('#levelDlg');if(lv)new MutationObserver(nameField).observe(lv,{attributes:true,attributeFilter:['open']});nameField();if(lv)lv.addEventListener('close',function(){setTimeout(function(){if(!root.hidden)obGo(3)},120)});
-  obP.slice(0,3).forEach(function(p){var k=el('button','obskip','건너뛰기');k.type='button';k.onclick=function(){obGo(3)};p.append(k)});
   b.append(el('i','obcoil'));
   var old=root.querySelector('.onb-wrap');if(old)old.hidden=true;root.append(b);
   b.querySelectorAll('.obn').forEach(function(x){x.onclick=function(){obGo(obN+1)}});
@@ -85,7 +84,11 @@
  /* 서버가 연결된 뒤: 로그인하고 돌아왔는데 가입 정보가 없으면 바로 가입 장으로 */
  function signup(){
   var A=window.TGAUTH,root=$('#onboarding');if(!A||!A.ready()||!root||root.hidden)return;
-  A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(on&&!$('#levelDlg').open&&A.terms.accepted()){obGo(3);$('#onbStart').click()}});
+  A.user().then(function(u){var on=!!(u&&!u.guest);root.classList.toggle('in',on);if(!on||$('#levelDlg').open||!A.terms.accepted())return;
+   /* 전에 이름까지 지은 사람이 다른 폰에서 로그인하면 바로 홈으로. 기록은 동기화가 가져온다 (R-160) */
+   var next=function(){if(root.hidden||$('#levelDlg').open)return;obGo(3);$('#onbStart').click()},P=window.TGAPI&&window.TGAPI.ready()&&window.TGAPI.profile.get();
+   if(!P){next();return}
+   P.then(function(r){var n=r&&r.nickname||'';if(!/[A-Za-z]/.test(n)){next();return}if(root.hidden)return;window.TGV2.setName(n);window.TGV2.onbDone()},next)});
  }
  /* 가입 장 맨 위의 이름 칸. 온보딩에서 열었을 때만 */
  /* 이름 칸은 영어만: 글자, 띄어쓰기, ' - . 한글 자판은 글자를 다 만든 뒤에 거른다 */
@@ -133,7 +136,7 @@
   var T=window.TGV2,box=$('#v2Sq');if(!T||!box)return;
   var S=T.st,on=T.challengeOn(),q=T.questState(),M=on?[q.me].concat(q.all.filter(function(m){return !m.me})).slice(0,5):[q.me],ph=S.chPhase(),rs=S.reserved();
   if(on&&q.meWin&&S.grantQuest())S.toast('다 말했어! 오늘 말한 사람 모두 당근 '+S.bonus+'개');
-  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,m.me?micLv(T.micMine()):0,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),ph,rs,S.weekGoal(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
+  var E=T.shop.eq(),sig=JSON.stringify([sqOpen,on,q.n,q.total,M.map(function(m){return[m.id,m.name,m.me?micLv(T.micMine()):0,sqState(m),T.chkSrDone(m),S.nudged(m.id)]}),ph,rs,ph==='matched'&&rs?S.ensureMatch():0,S.weekGoal(),E,T.shop.list().map(function(c){return c.v2?[T.shop.col(c)].concat(T.shop.parts(c).map(function(p){return p.colors?T.shop.col(p):0})):0}),myBg()]);
   if(sig===sqSig)return;sqSig=sig;
   var keep=box.contains(document.activeElement)&&document.activeElement.dataset.k;
   box.textContent='';box.className='v2sq n'+M.length+(sqOpen?' open':'');
@@ -191,6 +194,7 @@
  function rows(l){var u=el('ul','sqrows');l.forEach(function(x){var i=el('li');i.append(put(el('span'),x[0]),put(el('b'),x[1]));u.append(i)});return u}
  function resBtn(ph,on){
   var S=window.TGV2.st,mt=ph==='matched'&&on?S.ensureMatch():null;
+  if(mt&&mt.solo)return tk('res','n','cal','다음 주는 혼자 하기','예약한 사람이 모자랐어',true);
   if(mt)return tk('res','n on','calok','친구가 정해졌어','월요일에 만나',false,function(){var l=mt.members.map(function(id){return(S.memberById(id)||{}).name}).filter(Boolean);sheet('다음 주에 같이 말할 친구',l.join(', '),[['좋아']]).classList.add('sqdlg')});
   if(ph!=='open')return on?tk('res','n on','calok','예약했어','밤 10시에 친구가 정해져',true):tk('res','n','cal','예약 마감','월요일에 다시 열려',true);
   return on?tk('res','n on','calok','예약했어','월요일에 만나',false,function(){resSheet(true)}):tk('res','n','cal','다음 주 같이하기','매일 1분',false,function(){resSheet(false)});
@@ -198,7 +202,8 @@
  function resSheet(on){
   var S=window.TGV2.st,w=el('div');w.append(el('p',null,on?'월요일부터 친구들과 같이 말해':'2명에서 5명을 무작위로 묶어 줘'),
    rows([['신청 마감','일요일 밤 8시'],['친구 발표','일요일 밤 10시'],['약속','월~일 매일 1분'],['못 한 날','쉬기권이 있으면 연속이 안 끊겨']]));
-  var go=function(v){return function(){if(S.reserve(v)){S.after();mem();S.toast(v?'예약했어! 일요일 밤 10시에 친구가 정해져':'예약을 취소했어. 다음 주는 혼자모드야')}}};
+  /* 서버가 있으면 약속(Promise)이 온다. 서버에 적힌 뒤에만 예약했다고 말한다 */
+  var go=function(v){return function(){Promise.resolve(S.reserve(v)).then(function(ok){if(ok){S.after();mem();S.toast(v?'예약했어! 일요일 밤 10시에 친구가 정해져':'예약을 취소했어. 다음 주는 혼자모드야')}})}};
   sheet(on?'다음 주 예약 끝':'다음 주에 같이 말할래?',w,on?[['좋아'],['예약 취소',go(false)]]:[['예약하기',go(true)],['나중에']]).classList.add('sqdlg');
  }
  function study(f){sqOpen=typeof f==='boolean'?f:!sqOpen;mem()}
@@ -581,5 +586,5 @@
   return c;
  }
 
- if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.sheet=sheet;window.TGV2.shareRow=shareRow;window.TGV2.shareAsk=shareAsk;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
+ if(window.TGV2){window.TGV2.card=card;window.TGV2.cosSoon=cosSoon;window.TGV2.study=study;window.TGV2.askRes=resSheet;window.TGV2.signup=signup;window.TGV2.sheet=sheet;window.TGV2.shareRow=shareRow;window.TGV2.shareAsk=shareAsk;window.TGV2.cosCard=cosCard;window.TGV2.shopInfo=shopInfo;window.TGV2.shopTab=shopTab;window.TGV2_INIT()}
 })();

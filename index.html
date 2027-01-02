@@ -110,9 +110,11 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r88">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r89">
 </head>
 <body>
+<div id="v2Splash" aria-hidden="true"><b>TALK<br><mark>MORE</mark><br>GROW<br><mark>MORE</mark></b><img src="assets/v2/toki-peek.webp" alt=""></div>
+<script>(function(){var q=location.search,s=null;try{s=JSON.parse(localStorage.getItem(/[?&]demo=1/.test(q)?'tgdaily-demo':'tgdaily-v1'))}catch(e){}if(/[?&]splash=1/.test(q)||s&&s.onboardingSeen&&!/[?&](debug|onboarding)=1/.test(q))document.documentElement.classList.add('sp')})()</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
   <linearGradient id="tgiFlameGrad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFA24B"/><stop offset=".48" stop-color="#FF7A2F"/><stop offset="1" stop-color="#FFC94D"/></linearGradient>
@@ -3253,23 +3255,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r88"></script>
-<script src="question-keys.js?v=v282-r88"></script>
-<script src="items.js?v=v282-r88"></script>
-<script src="costumes.js?v=v282-r88"></script>
-<script src="cards.js?v=v282-r88"></script>
-<script src="coach-rules.js?v=v282-r88"></script>
-<script src="phrases.js?v=v282-r88"></script>
-<script src="dict.js?v=v282-r88"></script>
-<script src="banners.js?v=v282-r88"></script>
-<script src="social.js?v=v282-r88"></script>
-<script src="sfx.js?v=v282-r88"></script>
-<script src="config.js?v=v282-r88"></script>
-<script src="auth.js?v=v282-r88" defer></script>
-<script src="ai.js?v=v282-r88" defer></script>
-<script src="tts.js?v=v282-r88" defer></script>
-<script src="api.js?v=v282-r88" defer></script>
-<script src="sync.js?v=v282-r88" defer></script>
+<script src="questions.js?v=v282-r89"></script>
+<script src="question-keys.js?v=v282-r89"></script>
+<script src="items.js?v=v282-r89"></script>
+<script src="costumes.js?v=v282-r89"></script>
+<script src="cards.js?v=v282-r89"></script>
+<script src="coach-rules.js?v=v282-r89"></script>
+<script src="phrases.js?v=v282-r89"></script>
+<script src="dict.js?v=v282-r89"></script>
+<script src="banners.js?v=v282-r89"></script>
+<script src="social.js?v=v282-r89"></script>
+<script src="sfx.js?v=v282-r89"></script>
+<script src="config.js?v=v282-r89"></script>
+<script src="auth.js?v=v282-r89" defer></script>
+<script src="ai.js?v=v282-r89" defer></script>
+<script src="tts.js?v=v282-r89" defer></script>
+<script src="api.js?v=v282-r89" defer></script>
+<script src="sync.js?v=v282-r89" defer></script>
 <script>
 {
 // ================= data =================
@@ -4432,13 +4434,14 @@ function go(t,anchor){t=ALIAS[t]||t;const h=t==='shop'?'my/shop':anchor&&anchor!
 let feedTab='quest',feedMode='room',feedTopic=null,memId=null,feedFilter='new';
 function openFeedTab(t,scope){if(t==='sr'&&feedTab!=='sr')st.ui.srPeek=false;feedTab=t;if(scope)feedMode=scope;if(t!=='quest')feedQ=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}
 const SOC=()=>window.SOCIAL_MEMBERS||[];
-const memberById=id=>SOC().find(m=>m.id===id)||null;
+const chLive=()=>window.TGLIVE&&window.TGLIVE.on()?window.TGLIVE.ch():window.TG_CONFIG&&window.TG_CONFIG.supabaseUrl&&!DEBUG&&!DEMO&&!window.TGLIVE?{list:[],all:[]}:null;
+const memberById=id=>SOC().find(m=>m.id===id)||((chLive()||{}).all||[]).find(m=>m.id===id)||null;
 const AV_IMG='assets/rabbit/talky-a.webp'; // v273 (은진님 #23461): 친구·멤버 기본 토끼도 토키 A 전신(투명 배경)
 const PLAY_SVG='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE_SVG='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const avHTML=()=>`<img src="${AV_IMG}" alt="" loading="lazy">`;
 const socNudged=id=>!!((st.social.nudges[todayKey()]||{})[id]);
-function setNudge(id,on){const k=todayKey(),n=st.social.nudges[k]=st.social.nudges[k]||{};if(on)n[id]=1;else delete n[id];saveSt()}
+function setNudge(id,on){if(on&&chLive()&&window.TGLIVE)window.TGLIVE.poke(id);const k=todayKey(),n=st.social.nudges[k]=st.social.nudges[k]||{};if(on)n[id]=1;else delete n[id];saveSt()}
 function toggleFollow(id){const a=st.social.follow,i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);saveSt()}
 const isFollowed=id=>st.social.follow.includes(id);
 // 오늘 인증 보드에 세울 사람: 나(실시간) + 스터디 친구 4명 (기본 5인 방 — v160)
@@ -4448,13 +4451,14 @@ const isResting=()=>REST_MAX>0&&st.restToday===todayKey();
 const challengeOn=()=>!!weekMatch();
 // v128: 주간 랜덤 챌린지 (참여 인원 2~5명 유동) + 다음 주 참가 사전 예약
 const nextWeekKey=()=>weekKey(kOf(dnum(todayKey())+7));
-const challengeReserved=()=>{const c=(st.social&&st.social.challenge)||{};return !!(c.reserve&&c.reserve.week===nextWeekKey()&&c.reserve.on)};
+const challengeReserved=()=>{const L=chLive();if(L)return !!L.reserved;const c=(st.social&&st.social.challenge)||{};return !!(c.reserve&&c.reserve.week===nextWeekKey()&&c.reserve.on)};
 // v146: 주간 랜덤 챌린지 일정 — 일요일 밤 8시(로컬)까지 예약 → 밤 10시 랜덤 매칭 → 월요일 시작
 //  서버가 없어서 매칭은 기기에서 예시로: 예약했으면 social.js 멤버 중 1~4명과 매칭 → st.social.challenge.match={week,members}
 let chPhaseForce=null; // ?debug=1 확인용 ('open'|'closed'|'matched')
-function chPhase(){if(chPhaseForce)return chPhaseForce;const n=new Date(),dw=n.getDay(),h=n.getHours();if(dw===0&&h>=22)return 'matched';if(dw===0&&h>=20)return 'closed';return 'open'}
+function chPhase(){if(chPhaseForce)return chPhaseForce;const z=new Date(),n=chLive()?new Date(z.getTime()+(540+z.getTimezoneOffset())*6e4):z,dw=n.getDay(),h=n.getHours();if(dw===0&&h>=22)return 'matched';if(dw===0&&h>=20)return 'closed';return 'open'}
 const chMatchAt=wk=>{const[y,m,d]=wk.split('-').map(Number);return new Date(y,m-1,d,0,0,0).getTime()-2*36e5}; // 그 주 월요일 0시 - 2시간 = 일요일 밤 10시
 function ensureMatch(){
+ const L=chLive();if(L)return L.next||null;
  const c=st.social.challenge||{},r=c.reserve;
  if(!r||!r.on)return null;
  if(c.match&&c.match.week===r.week)return c.match;
@@ -4464,8 +4468,9 @@ function ensureMatch(){
  c.match={week:r.week,members:pool.slice(0,n),ts:Date.now()};st.social.challenge=c;saveSt();return c.match;
 }
 // 이번 주 매칭된 멤버 id (없으면 null = 예시 스터디 방 전원)
-function weekMatch(){ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
+function weekMatch(){const L=chLive();if(L)return L.match||null;ensureMatch();const c=st.social.challenge||{};return c.match&&c.match.week===weekKey(todayKey())?c.match:null}
 function toggleChallengeReserve(){
+ if(chLive()&&chPhase()==='open'&&window.TGV2&&window.TGV2.askRes){window.TGV2.askRes(challengeReserved());return}
  if(chPhase()!=='open'){toast(chPhase()==='closed'?'지금은 예약 마감이야 · 밤 10시에 매칭되고, 월요일부터 다음 주 챌린지 예약을 받아!':'월요일부터 다음 주 챌린지 예약을 받아! · 일요일 밤 8시 전까지 눌러 줘');return}
  const c=st.social.challenge=Object.assign({on:true},st.social.challenge);
  const wk=nextWeekKey();
@@ -4512,6 +4517,7 @@ function challengeReserveRow(){
  b.classList.add('state');b.disabled=true;
  const mt=ph==='matched'&&on?ensureMatch():null;
  if(mt){const names=mt.members.map(id=>(memberById(id)||{}).name).filter(Boolean);
+  if(mt.solo){b.append(document.createTextNode('다음 주는 혼자 하기'));box.append(b,mk('p','chwhen','이번에는 예약한 사람이 모자랐어'));return box}
   b.classList.add('on');b.innerHTML=TGI('check');b.append(document.createTextNode(' 매칭 완료 · 월요일 시작'));
   box.append(b,mk('p','chmatch','나 + '+names.join(', ')+' · '+(names.length+1)+'명'));
   return box;
@@ -4571,7 +4577,7 @@ function boardMembers(){
  const k=streakInfo();
  const me={id:'me',me:true,name:st.profile.name||'나',level:stageOf(carrotsTotal()),streak:k.cur,done:k.doneToday,rest:isResting()};
  const mt=challengeOn()?weekMatch():null; // v146: 이번 주 랜덤 매칭이 있으면 매칭된 멤버만
- let others=SOC().filter(m=>!mt||mt.members.includes(m.id)).map(m=>({...m,me:false}));
+ const L=chLive();let others=(L?L.list:SOC().filter(m=>!mt||mt.members.includes(m.id))).map(m=>({...m,me:false}));
  // v163: ?debug=1 스쿼드 인원 테스트 (1~5명) — tgDebug.setSquadSize(n)
  if(DEBUG&&+st.dbgSquad>=1&&+st.dbgSquad<=5)others=others.slice(0,Math.max(0,+st.dbgSquad-1));
  const all=[me,...others];
@@ -4600,7 +4606,8 @@ const socLeft=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const m
 //  탭 구분: 시리얼로그 뱃지·아바타 = 오늘 시리얼로그가 있으면 시리얼로그 뷰어/플레이어(#srPlayer/#srView), 없으면 프로필 · 이름 = 항상 프로필(openMember)
 function chkSrDone(m){return m&&m.me?!!srToday():isSrAlive(m&&m.seereal)}
 function openMemberSeeReal(m){
- const id=m.me?'me':m.id;
+ if(m.live&&!chkSrDone(m)){openMember(m.id);return}
+ const id=m.me?'me':m.srId||m.id;
  // v225: Give-to-Get — 오늘 내 시리얼로그를 아직 올리지 않았으면 멤버 시리얼로그는 잠김
  if(!m.me&&chkSrDone(m)&&srUploadedToday()===0){openSrLockDlg();return}
  if(chkSrDone(m)){if(!m.me&&srLogById(id))openSrPlayer(id);else openSrView(id)}
@@ -5227,7 +5234,7 @@ function closePhotoView(){const v=$('#photoView');if(!v)return;v.hidden=true;$('
 $('#pvX').onclick=closePhotoView;
 $('#photoView').onclick=e=>{if(e.target.id==='photoView')closePhotoView()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#photoView')&&!$('#photoView').hidden)closePhotoView()});
-function openMember(id){memId=id;renderMember();$('#memPage').hidden=false;$('#memPage').scrollTop=0;document.body.style.overflow='hidden'}
+function openMember(id){const lv=((chLive()||{}).all||[]).find(m=>m.id===id);if(lv){window.TGLIVE.person(lv);return}memId=id;renderMember();$('#memPage').hidden=false;$('#memPage').scrollTop=0;document.body.style.overflow='hidden'}
 function closeMember(){$('#memPage').hidden=true;document.body.style.overflow='';memId=null}
 $('#memX').onclick=closeMember;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#memPage')&&!$('#memPage').hidden)closeMember()});
@@ -16442,7 +16449,7 @@ if(window.tgDebug){
  };
 }
 /* 리디자인 v2 연결 (tools/redesign-v2.py가 넣는다) */
-window.TGV2={guard:()=>{guardStreak();renderHome()},give:n=>{if(DEBUG){st.wallet.bonus.push({date:todayKey(),amount:n,reason:'검사'});saveSt();renderHome()}},shieldClear:()=>{if(DEBUG){st.shop.shieldDays=[];if(st.social.dive)st.social.dive={};saveSt()}},rest:{n:()=>st.shop.shields,max:SHIELD_MAX,price:SHIELD_PRICE,wallet:()=>econ().wallet,buy:buyShield},dayQ:k=>({i:dayQ(k),q:QS[dayQ(k)].q}),opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')||!!(window.TGCLUB&&window.TGCLUB.member())}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
+window.TGV2={onbDone:()=>hideOnboarding(true),note:t=>{addNote(t);saveSt()},guard:()=>{guardStreak();renderHome()},give:n=>{if(DEBUG){st.wallet.bonus.push({date:todayKey(),amount:n,reason:'검사'});saveSt();renderHome()}},shieldClear:()=>{if(DEBUG){st.shop.shieldDays=[];if(st.social.dive)st.social.dive={};saveSt()}},rest:{n:()=>st.shop.shields,max:SHIELD_MAX,price:SHIELD_PRICE,wallet:()=>econ().wallet,buy:buyShield},dayQ:k=>({i:dayQ(k),q:QS[dayQ(k)].q}),opened:()=>({old:sessions.some(s=>s.date<todayKey()&&s.takes&&s.takes.length&&!/^demo-/.test(s.id)),say:todayDailyDone(),plant:Object.keys(st.words).length>0,share:Object.keys(st.social.shared).length>0,sr:sessions.some(isSeeReal),club:!!guildJoined('book-club-3')||!!(window.TGCLUB&&window.TGCLUB.member())}),questState,challengeOn,doneDays,todayKey,key,chkSrDone,openMemberSeeReal,isSleeper,avHTML,aiOf,correctText,koMixParts,hlRanges,isSeeReal,streakInfo,rrect,userStartDay,shieldDays:()=>st.shop.shieldDays||[],getName:()=>st.profile.name||'',setName:v=>{st.profile.name=String(v).replace(/\s+/g,' ').trim().slice(0,20)||'나';saveSt();if(window.TGLIVE)window.TGLIVE.name().catch(()=>{});renderHome()},loadImg,micMine,streak:()=>{const i=streakInfo();return{cur:i.cur,best:i.best}},mic:()=>+st.mic||0,setMic:(n,t)=>{st.mic=n;addNote(t);saveSt()},demo:{on:DEMO,ready:()=>loaded,seed:L=>{L.forEach(o=>{const d=kOf(dnum(todayKey())-o.ago),ts=kd(d).getTime()+(o.h||20)*36e5,id='demo-'+d+'-'+(o.h||20);if(sessions.some(s=>s.id===id))return;const i=QS.findIndex(x=>x.q===o.q),t={blob:null,mime:'audio/webm',secs:o.secs,text:o.text,segments:[],ts,ai:{text:o.text,corrected:o.fix,items:o.items||[],translations:[],phrases:o.phrases||[],praise:'',ts}},s={id,qid:i<0?null:i,c:i<0?'Daily Life':QS[i].c,q:o.q,mode:o.secs>=120?120:60,date:d,ts,takes:[t],words:attWords(t),noCert:false,confirmedAt:ts};sessions=[s,...sessions];persist(s)});st.wallet.bonus.push({date:todayKey(),amount:100,reason:'체험 당근'});saveSt();renderHome()}},share:{fix:s=>{const t=s.takes&&s.takes[s.takes.length-1];return t?feedFixOf(s,t):''},find:id=>sessions.find(s=>s.id===id)||null,undo:s=>{delete st.social.shared[s.id];saveSt()},can:s=>!!(s&&s.takes&&s.takes.length&&!s.noCert&&!isSeeReal(s)&&s.kind!=='photo'),on:s=>!!st.social.shared[s.id],gift:s=>s.date===todayKey()&&!(st.social.shareC||{})[todayKey()],set:(s,on)=>{let got=false;if(on)st.social.shared[s.id]=Date.now();else delete st.social.shared[s.id];if(window.TGLIVE)window.TGLIVE.share(s,on);if(on&&window.TGV2.share.gift(s)){(st.social.shareC=st.social.shareC||{})[todayKey()]=1;st.wallet.bonus.push({date:todayKey(),amount:1,reason:'멤버들과 나누기'});got=true}saveSt();if(got)try{renderHome()}catch(e){}if(tab==='feed')renderFeed();return got},count:s=>s.date===todayKey()&&s.qid!=null?sameQuestionData({qid:s.qid,q:s.q,c:s.c}).list.length:0,open:s=>{closeDone();const t=s.date===todayKey()&&s.qid!=null;feedQ=t?{qid:s.qid,q:s.q,c:s.c}:null;feedTab='quest';feedMode='room';feedDay=null;if(tab==='feed')renderFeed();go('feed');setTimeout(()=>window.scrollTo({top:0,behavior:'auto'}),60)}},st:{openMember,weekGoal,chPhase,reserved:challengeReserved,ensureMatch,memberById,nudged:socNudged,setNudge,toast,grantQuest,srGo,srToday,ig:josaIga,eul:josaEulReul,jong:nameHasJong,bonus:QUEST_BONUS,shields:()=>st.shop.shields,streak:()=>streakInfo().cur,after:()=>{renderFriendPill();renderCheckin();if(tab==='feed')renderFeed()},reserve:on=>{if(chPhase()!=='open')return false;if(chLive())return window.TGLIVE.reserve(on);const c=st.social.challenge=Object.assign({on:true},st.social.challenge);c.reserve={week:nextWeekKey(),on};saveSt();return true},me:()=>rabbitView({level:stageOf(carrotsTotal()),outfit:st.shop.equipped,plain:true,eyes:true})},club:{toast,getMic,releaseMic,micErr:handleMicError,plant:toggleWord,planted:en=>!!gexBookmarked(en),say:socSay,stop:socStop,confirm:tgConfirm,leave:toggleGuildJoin,joined:guildJoined},myChar:()=>myRabbit(stageOf(carrotsTotal()),{still:true}),shop:{parts:setParts,owns,ownsSet,setOn,payPrice,setFull,partNm:PART_NM,buySet,buyPart,wearSet,wearPart,forSale,col:cosCol,wallet:()=>econ().wallet,eq:()=>st.shop.equipped,stamp:l=>{if(!st.shop.stampBg){st.shop.stampBg=l[Math.floor(Math.random()*l.length)];saveSt()}return st.shop.stampBg},list:COSTUMES,trying:()=>tryOn,tryOn:(o,jump)=>{tryOn=o;jumpNext=!!jump;renderShop()},setCol:(c,v)=>{st.shop.colors=Object.assign({},st.shop.colors,{[c.id]:v});saveSt();renderShop()},view:o=>rabbitView({level:STAGES.length-2,outfit:o,still:true,plain:true}),live:o=>rabbitView({level:STAGES.length-2,outfit:o,plain:true,eyes:true})}};
 const drawTalkCard0=drawTalkCard;
 drawTalkCard=async s=>{try{if(window.TGV2.card)return await window.TGV2.card(s)}catch(e){console.warn('card',e)}return drawTalkCard0(s)};
 if(window.TGV2_INIT)window.TGV2_INIT();
@@ -22262,11 +22269,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r88">
-<script src="redesign.js?v=v282-r88"></script>
-<script src="live.js?v=v282-r88"></script>
-<script src="club.js?v=v282-r88"></script>
-<script src="unlock.js?v=v282-r88"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r88">
+<link rel="stylesheet" href="toki-live.css?v=v282-r89">
+<script src="redesign.js?v=v282-r89"></script>
+<script src="live.js?v=v282-r89"></script>
+<script src="club.js?v=v282-r89"></script>
+<script src="unlock.js?v=v282-r89"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r89">
 </body>
 </html>

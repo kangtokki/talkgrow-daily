@@ -400,7 +400,7 @@ with sync_playwright() as p:
     for k in range(3):
         if k==2:v=g.inner_text('.obp.b');ok('고치기 전과 후가 같이 보임(R-143)','make me laugh' in v and 'made me laugh' in v and '구어체' in v,v[-90:].replace('\n',' '))
         g.locator('.obp.on .obn').click();g.wait_for_timeout(1000)
-    v=g.inner_text('.obp.c');ok('당근을 받고 어디에 쓰는지(R-144)','당근을 받아' in v and '쉬기권' in v and g.evaluate("(a=>a[0].bottom<=a[1].top+1)(['.obuse','#onbStart'].map(q=>document.querySelector(q).getBoundingClientRect()))"),v.replace('\n',' '));shot(g,'9-onb3')
+    v=g.inner_text('.obp.c');ok('당근을 받고 어디에 쓰는지(R-144)','당근이 가득' in v and '쉬기권' in v and g.evaluate("(a=>a[0].bottom<=a[1].top+1)(['.obuse','#onbStart'].map(q=>document.querySelector(q).getBoundingClientRect()))"),v.replace('\n',' '));shot(g,'9-onb3')
     g.evaluate("[...document.querySelectorAll('.obp.on .obf button')].filter(e=>e.offsetParent)[0].click()");g.wait_for_timeout(1000);g.locator('#v2Name').fill('Jamie');g.keyboard.press('Enter');g.wait_for_timeout(1500)
     ok('안내 단추는 마이크 허용하기',g.inner_text('#mdlgGo')=='마이크 허용하기');g.locator('#mdlgGo').click();g.wait_for_timeout(1200);ok('처음 허용하면 홈에 머묾(R-146)',not g.locator('#session').is_visible() and g.locator('#start').is_visible() and not g.locator('#onboarding').is_visible());shot(g,'9-micfirst')
     g.locator('#start').click();g.wait_for_timeout(1000);ok('다시 누르면 말하기 준비',g.locator('#session').is_visible() and not g.err,g.err);c.close()

@@ -297,6 +297,19 @@
     board: () => rpcSafe('challenge_board'),              // {week, day, mode:'random'|'solo'|'none', restUsed, restMax, members:[…]}
     rest: (on = true) => rpc('challenge_rest', { p_on: !!on }), // {resting, used, max}
     poke: (userId) => rpc('poke', { p_to: userId }),  // true(찔렀음) | false(오늘 이미)
+    // 오늘 나를 찌른 사람 id
+    async pokes(day) {
+      const { sb, uid } = await ctx();
+      return (must(await sb.from('nudges').select('from_user').eq('to_user', uid).eq('day', day)) || []).map((r) => r.from_user);
+    },
+    // 그 주 내 그룹의 다른 사람 [{userId, nickname}]. 내 그룹만 읽힌다(RLS)
+    async people(week) {
+      const { sb, uid } = await ctx();
+      const ids = (must(await sb.from('challenge_members').select('user_id').eq('week', week)) || []).map((r) => r.user_id).filter((x) => x !== uid);
+      if (!ids.length) return [];
+      const n = {}; (must(await sb.from('profiles').select('user_id,nickname').in('user_id', ids)) || []).forEach((r) => { n[r.user_id] = r.nickname; });
+      return ids.map((x) => ({ userId: x, nickname: n[x] || '친구' }));
+    },
   };
 
   // ── 길드 (고정 방, 초대 코드) ──

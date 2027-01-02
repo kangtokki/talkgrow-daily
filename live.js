@@ -148,12 +148,66 @@
   }
   return sr.list;
  }
+ /* ── 다음 주 같이하기 (R-168). 예약·매칭·오늘 말했는지는 서버가 정한다: challenge_status, challenge_board.
+    마지막으로 받은 것을 적어 두고 그린다. 끊겼을 때도 지어낸 친구는 나오지 않는다 ── */
+ var ct={at:0,busy:null,gen:0};
+ function addDay(k,n){var d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+ function monday(){var k=kst();return addDay(k,-((new Date(k+'T00:00:00Z').getUTCDay()+6)%7))}
+ function chLoad(){
+  var A=api().challenge,gen=ct.gen;if(!A)return Promise.resolve();
+  if(ct.busy)return ct.busy;ct.at=Date.now();
+  return ct.busy=api().session().then(function(s){return Promise.all([A.status(),A.board()]).then(function(r){
+    var g=r[0].nextGroup,a=g&&!g.solo?A.people(r[0].nextWeek).catch(function(){return []}):[];
+    return Promise.all([a,r[1].mode==='random'?A.pokes(kst()).catch(function(){return []}):[]]).then(function(x){
+     if(gen!==ct.gen)return;
+     var was=JSON.stringify(box().ch||null),now={uid:s.userId,st:{nextWeek:r[0].nextWeek,reserved:!!r[0].reserved,group:g||null},bd:{week:r[1].week,day:r[1].day,mode:r[1].mode,members:r[1].members||[]},np:x[0]};
+     if(was!==JSON.stringify(now)){keep(function(b){b.ch=now});redraw()}
+     poked(x[1]);
+    })})}).catch(function(){}).then(function(){ct.busy=null});
+ }
+ function ch(){
+  if(!api().challenge)return null;
+  if(Date.now()-ct.at>TTL)setTimeout(chLoad,0);
+  var c=box().ch,o={reserved:false,match:null,next:null,list:[],all:[]};if(!c)return o;
+  var mon=monday(),today=c.bd.day===kst(),srs={},nx=c.st.nextWeek===addDay(mon,7);
+  if(c.bd.week===mon&&c.bd.mode==='random'){
+   srList().forEach(function(x){if(!srs[x.uid])srs[x.uid]=x});
+   o.list=c.bd.members.filter(function(m){return !m.me}).map(function(m){var s=srs[m.userId];
+    return {id:m.userId,name:m.nickname,live:true,done:today&&!!m.done,week:m.weekDone||0,days:0,entries:[],seereal:s?{ts:s.ts}:null,srId:s?s.id:null}});
+   o.match={week:mon,members:o.list.map(function(m){return m.id})};
+  }
+  if(nx){o.reserved=c.st.reserved;if(c.st.group)o.next={week:c.st.nextWeek,solo:!!c.st.group.solo,members:c.np.map(function(p){return p.userId})}}
+  o.all=o.list.concat(nx?c.np.filter(function(p){return !o.list.some(function(m){return m.id===p.userId})}).map(function(p){return {id:p.userId,name:p.nickname,live:true,soon:true,days:0,entries:[]}}):[]);
+  return o;
+ }
+ function reserve(v){
+  return api().challenge.reserve(v).then(function(){ct.gen++;ct.busy=null;return chLoad()}).then(function(){var c=box().ch;if(c&&c.st.reserved!==!!v)keep(function(b){b.ch.st.reserved=!!v});return true})
+   .catch(function(e){var r=e&&e.reason;toast(r==='closed'?'예약이 끝났어. 월요일에 다시 열려':r==='auth'||r==='guest'?'로그인하면 예약할 수 있어':r==='offline'?'인터넷이 끊겼어. 연결되면 다시 눌러 줘':'못 보냈어. 조금 뒤에 다시 눌러 줘');return false});
+ }
+ function poke(id){
+  api().challenge.poke(id).catch(function(e){
+   if(e&&e.reason==='already_done'){ct.at=0;chLoad();toast('벌써 말했대!');return}
+   T().st.setNudge(id,false);redraw();toast('콕을 못 보냈어. 조금 뒤에 다시 눌러 줘')});
+ }
+ function poked(ids){ // 오늘 나를 찌른 친구는 알림함에 한 번
+  var k=kst(),b=box(),old=b.pk&&b.pk.d===k?b.pk.l:[],add=ids.filter(function(i){return old.indexOf(i)<0});if(!add.length)return;
+  keep(function(b){b.pk={d:k,l:old.concat(add)}});
+  add.forEach(function(i){var m=(ch()||{all:[]}).all.find(function(m){return m.id===i});if(m){var t=m.name+(T().st.jong(m.name)?'이':'가')+' 나를 콕 찔렀어! 오늘 1분 말해 볼까?';T().note(t);toast(t)}});
+ }
+ function person(m){
+  var S=T().st,l=[];
+  if(!m.soon&&!m.done&&!S.nudged(m.id))l.push(['콕 찌르기',function(){S.setNudge(m.id,true);toast(m.name+'에게 콕! 말하러 오라고 했어');redraw()}]);
+  l.push(['닫기'],[m.name+' 차단하기',function(){T().club.confirm({title:m.name+'의 글을 안 볼까?',msg:'서로의 글과 시리얼로그가 안 보이고, 다음 주부터 같이 묶이지 않아.',ok:'차단하기',danger:true}).then(function(y){if(y)api().safety.block(m.id,true).then(function(){toast('차단했어');again()},function(){toast('못 보냈어. 조금 뒤에 다시 눌러 줘')})})}]);
+  T().sheet(m.name,m.soon?'월요일부터 같이 말할 친구야':(m.done?'오늘 말했어':'오늘은 아직이야')+'. 이번 주 '+m.week+'일 말했어',l);
+ }
+ function chReset(){ct={at:0,busy:null,gen:ct.gen+1}}
+
  function sent(){if(on()&&window.TGSYNC)setTimeout(function(){window.TGSYNC.push().catch(function(){})},800)}
 
- function wake(){if(!on()||!T())return;name().catch(function(){});chain=chain.then(function(){return flush()}).then(sweep)}
- window.TGLIVE={on:on,name:name,share:share,gone:gone,cut:cut,dels:dels,opts:opts,same:same,state:state,note:note,card:card,menu:menu,sr:srList,srState:function(){return sr.state},sent:sent,wake:wake,
-  _:{now:function(){return mock},api:function(m){mock=m;cache={};sr={at:0,list:[],state:''}},box:box,wait:function(){return chain}}};
+ function wake(){if(!on()||!T())return;if(api().challenge&&Date.now()-ct.at>5000)chLoad();name().catch(function(){});chain=chain.then(function(){return flush()}).then(sweep)}
+ window.TGLIVE={on:on,name:name,share:share,gone:gone,cut:cut,dels:dels,opts:opts,same:same,state:state,note:note,card:card,menu:menu,sr:srList,srState:function(){return sr.state},sent:sent,wake:wake,ch:ch,reserve:reserve,poke:poke,person:person,
+  _:{now:function(){return mock},load:function(){ct.at=0;return chLoad()},api:function(m){mock=m;chReset();cache={};sr={at:0,list:[],state:''}},box:box,wait:function(){return chain}}};
  addEventListener('online',function(){setTimeout(wake,1500)});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)wake()});
- addEventListener('load',function(){if(window.TGAUTH&&window.TGAUTH.onChange)window.TGAUTH.onChange(function(){cache={};sr={at:0,list:[],state:''};wake()});var n=0,t=setInterval(function(){if(T()&&T().demo.ready()){clearInterval(t);setTimeout(wake,2500)}else if(n++>60)clearInterval(t)},500)});
+ addEventListener('load',function(){if(window.TGAUTH&&window.TGAUTH.onChange)window.TGAUTH.onChange(function(){cache={};sr={at:0,list:[],state:''};chReset();api().session().then(function(s){var c=box().ch;if(c&&c.uid!==s.userId){keep(function(b){delete b.ch});redraw()}},function(){keep(function(b){delete b.ch})}).then(wake)});var n=0,t=setInterval(function(){if(T()&&T().demo.ready()){clearInterval(t);setTimeout(wake,2500)}else if(n++>60)clearInterval(t)},500)});
 })();

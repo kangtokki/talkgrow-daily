@@ -1968,6 +1968,17 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none!importa
 .cbtx h4{margin:26px 0 8px!important;padding-top:14px!important;border-top:1.5px solid var(--ink)!important;font-size:14px!important;font-weight:800!important}
 .cbtx h4:first-child{margin-top:0!important;padding-top:0!important;border-top:0!important}
 .cbtx h4+b{margin-top:0!important}
+/* 앱을 열 때 첫 화면 0.5초 (R-160) */
+#v2Splash{display:none!important}
+html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!important;z-index:9999!important;background:#F7CBD0!important;overflow:hidden!important;pointer-events:none!important;animation:v2sp .7s linear forwards!important}
+#v2Splash b{position:absolute!important;left:max(24px,calc(50vw - 191px))!important;top:clamp(70px,13dvh,128px)!important;font:800 min(27.5vw,18dvh,120px)/.98 var(--font)!important;letter-spacing:-.06em!important;color:#111827!important}
+#v2Splash mark{color:inherit!important;padding-right:.06em!important;background:linear-gradient(transparent 62%,#C4F075 62% 90%,transparent 90%)!important}
+#v2Splash img{position:absolute!important;right:max(0px,calc(50vw - 215px))!important;bottom:0!important;width:min(46vw,200px)!important;height:auto!important}
+@keyframes v2sp{0%,72%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+/* 아이패드·PC (R-165): 가운데 한 줄 폭은 그대로 두고, 위에 뜨는 화면 옆으로 아래 화면이 비치지 않게 */
+@media (min-width:500px){#session,#review,#saved,#done,#shadowSheet,#memPage{box-shadow:0 0 0 100vmax #F7CBD0!important}}
+@media (min-width:720px){.feedtabs{max-width:none!important}body:has(#session[hidden]) .toast{bottom:calc(env(safe-area-inset-bottom) + 104px)!important}}
+@media (min-width:500px){.cbroom{box-shadow:0 0 0 100vmax #BFE0D3!important}}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
