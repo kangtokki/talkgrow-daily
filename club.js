@@ -107,7 +107,7 @@
  var room=null,view=1,clapped={};
  function open(){
   if(!room){room=el('section','cbroom');room.id='clubRoom';room.setAttribute('aria-label','원서읽기 방');document.body.append(room)}
-  room.hidden=false;document.body.style.overflow='hidden';
+  room.hidden=false;document.body.style.overflow='hidden';rtab='now';qz=null;vweek=0;
   if(online()){fake=null;if(!live())D=null;fetchRoom()}
   else{if(D&&!D.sample)D=null;if(!fake&&today()<data().club.starts_on)fake=DAYNOW;view=Math.max(1,where(data().club).day);draw()}
   room.scrollTop=0;
@@ -147,11 +147,71 @@
   room.append(h);
   if(d.sample)room.append(when());
   var b=el('div','cbb');room.append(b);
-  b.append(top(c,w),weeks(c,w));
-  if(w.p==='before')b.append(people());
-  else b.append(crew(c,w),friends(c,w));
-  b.append(info(c));
+  if(w.p==='before')b.append(top(c,w),weeks(c,w),people(),info(c));
+  else{
+   /* 방은 세 장: 오늘(할 일과 친구들 인증) · 우리(출석과 공지) · 표현(단어장과 퀴즈) (R-202) */
+   var nv=el('nav','cbtabs cbrt');nv.setAttribute('aria-label','방 메뉴');
+   [['now','오늘'],['we','우리'],['exp','표현']].forEach(function(t){var k=btn('',t[1],function(){stop();qz=null;rtab=t[0];draw();room.scrollTop=0});k.setAttribute('aria-pressed',String(rtab===t[0]));nv.append(k)});
+   h.after(nv);
+   if(rtab==='we')b.append(weeks(c,w),crew(c,w),info(c));
+   else if(rtab==='exp')b.append(qz?quiz():words(c));
+   else b.append(top(c,w),friends(c,w))}
   room.scrollTop=y}
+ var rtab='now',qz=null,vweek=0;
+
+ /* ===== 표현: 같은 방이 올린 표현이 저절로 모이는 단어장과 빈칸 퀴즈 (R-166, 은진님) ===== */
+ function vocab(wk){
+  var seen={},L=[];entries().filter(function(e){return!wk||Math.ceil(e.day_no/5)===wk}).sort(function(a,b){return b.day_no-a.day_no||a.created_at-b.created_at}).forEach(function(e){
+   e.exprs.forEach(function(x){var k=x.en.trim().toLowerCase();if(!k)return;var o=seen[k];if(!o){o=seen[k]={en:x.en.trim(),ko:x.ko,ex:x.ex,exKo:x.exKo,day:e.day_no,who:[]};L.push(o)}
+    if(!o.ex&&x.ex){o.ex=x.ex;o.exKo=x.exKo}if(o.who.indexOf(e.user_id)<0)o.who.push(e.user_id)})});return L}
+ function plantBtn(x){
+  var on=T().planted&&T().planted(x.en),k=btn('cbplant',on?'심었어':'심기',function(){if(!T().plant)return;Promise.resolve(T().plant({en:x.en,ko:x.ko,ex:x.ex||'',pos:'',kind:'표현',src:'club'},k)).then(function(){var o=T().planted(x.en);k.textContent=o?'심었어':'심기';k.setAttribute('aria-pressed',String(!!o))})});
+  k.setAttribute('aria-pressed',String(!!on));k.setAttribute('aria-label',x.en+' 당근밭에 심기');return k}
+ function words(c){
+  var w=el('div'),all=vocab(),s=el('section','cbs'),q=quizOf(all),wk=Math.ceil(Math.max(1,where(c).day)/5);
+  s.append(head('우리 단어장',all.length+'개'));
+  if(!all.length){s.append(el('p','cbnote','인증을 올리면 표현이 여기에 저절로 모여'));w.append(s);return w}
+  if(q.length>=4)s.append(btn('cbgo','빈칸 퀴즈 풀기',function(){startQuiz()}));
+  else s.append(el('p','cbnote','예문이 있는 표현이 4개 모이면 빈칸 퀴즈가 열려'));
+  w.append(s);
+  if(wk>1){var f=el('div','cbwf');f.setAttribute('role','group');f.setAttribute('aria-label','주 고르기');for(var i=0;i<=wk;i++)(function(i){var k=btn('',i?i+'주':'전체',function(){vweek=i;var y=room.scrollTop;draw();room.scrollTop=y});k.setAttribute('aria-pressed',String(vweek===i));f.append(k)})(i);w.append(f)}else vweek=0;
+  var day=0,box=null;(vweek?vocab(vweek):all).forEach(function(x){
+   if(x.day!==day){day=x.day;box=el('section','cbs cbvoc');box.append(head('Day '+day,md(dateOf(c,day),true)));w.append(box)}
+   var o=el('div','cbex'),t=el('div');t.append(el('b',null,x.en),el('span',null,x.ko));if(x.ex){var p=el('p',null,x.ex);p.lang='en';t.append(p)}if(x.exKo)t.append(el('small',null,x.exKo));
+   o.append(t,plantBtn(x));box.append(o)});
+  if(!box)w.append(el('p','cbempty','이 주에 모인 표현이 아직 없어'));
+  return w}
+ /* 예문에서 그 표현이 있는 자리. 꼴이 바뀐 동사(run into → ran into)와 it·one's 자리의 다른 말까지 찾고, 못 찾으면 퀴즈에 안 낸다 */
+ function spot(x){
+  var esc=function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')},W=x.en.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[~…]+\s*(?:ing\b)?/g,' ').replace(/’/g,"'").replace(/[^a-z' -]/g,' ').trim().replace(/^be (?=\S)/,'').trim().split(/\s+/).filter(Boolean);if(!x.ex||!W.length)return null;
+  var any=/^(?:it|one's|someone|something|somebody|sb|sth|my|your|one|oneself|myself|yourself)$/,tail=W.slice(1).map(function(w){return any.test(w)?"(?:[a-z']+ ){1,2}":esc(w)+' '}).join(''),
+   h=W[0],heads=[esc(h),esc(h.slice(0,Math.max(3,h.length-1)))+"[a-z']*"];if(/[^aeiou]y$/.test(h))heads.push(esc(h.slice(0,-1))+'i[a-z]*');if(h==='go')heads.push('(?:went|gone|going|goes)');else if(W.length>1)heads.push(h.charAt(0)+"[a-z']*");
+  for(var i=0;i<heads.length;i++){var m=new RegExp('\\b'+(heads[i]+' '+tail).trim()+'\\b','i').exec(x.ex);if(m)return{at:m.index,hit:m[0].trim()}}return null}
+ function quizOf(L){return L.filter(function(x){return x.ko.trim()&&spot(x)})}
+ function mix(L){L=L.slice();for(var i=L.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=L[i];L[i]=L[j];L[j]=t}return L}
+ function startQuiz(){
+  var all=quizOf(vocab()),L=mix(all).slice(0,5);if(all.length<4)return;
+  qz={i:0,ok:0,bad:[],L:L.map(function(x){return{x:x,c:mix([x].concat(mix(all.filter(function(y){return y!==x&&y.ko!==x.ko})).slice(0,3)))}})};draw();room.scrollTop=0}
+ function quiz(){
+  var s=el('section','cbs cbqz'),q=qz.L[qz.i];
+  if(!q){
+   s.append(el('p','cbk','빈칸 퀴즈'),el('h2','cbbig',qz.ok===qz.L.length?'다 맞혔어!':qz.L.length+'개 중 '+qz.ok+'개 맞혔어'));
+   if(qz.bad.length){s.append(el('p','cbsub','다시 볼 표현'));qz.bad.forEach(function(x){var o=el('div','cbex'),t=el('div');t.append(el('b',null,x.en),el('span',null,x.ko),el('p',null,x.ex));o.append(t,plantBtn(x));s.append(o)})}
+   s.append(btn('cbgo','한 번 더',startQuiz),btn('cbgo sub','단어장 보기',function(){qz=null;draw();room.scrollTop=0}));return s}
+  var sp=spot(q.x),p=el('p','cbqs'),gap=el('span','cbgap','\u00a0'),done=false;p.lang='en';gap.setAttribute('aria-label','빈칸');
+  p.append(document.createTextNode(q.x.ex.slice(0,sp.at)),gap,document.createTextNode(q.x.ex.slice(sp.at+sp.hit.length)));
+  var hd=head('빈칸에 들어갈 말은?',(qz.i+1)+'/'+qz.L.length),bx=el('div','cbqc');s.append(hd,p,el('p','cbsub',q.x.ko));
+  q.c.forEach(function(y){var k=btn('',y.en,function(){
+    if(done)return;done=true;var good=y===q.x;if(good)qz.ok++;else qz.bad.push(q.x);
+    gap.textContent=sp.hit;gap.classList.add('on');[].forEach.call(bx.children,function(z,i){z.disabled=true;if(q.c[i]===q.x)z.className='yes';else if(z===k)z.className='no'});
+    msg.textContent=good?'맞았어!':'아쉽다. 답은 '+q.x.en;
+    var n=btn('cbgo',qz.i+1<qz.L.length?'다음':'결과 보기',function(){qz.i++;draw();room.scrollTop=0});s.append(n);n.focus({preventScroll:true})});k.lang='en';bx.append(k)});
+  var msg=el('p','cbqm');msg.setAttribute('role','status');s.append(bx,msg);return s}
+ /* 오늘 카드 아래의 이번 주 다섯 칸. 누르면 그날로 */
+ function strip(c,w){
+  var g=el('div','cbgrid cbwkc'),f=(w.week-1)*5+1,t=today();
+  for(var n=f;n<f+5&&n<=c.days;n++)(function(n){var e=entry('me',n),d=dateOf(c,n),q=stat(c,n,e),k=btn(q+(d===t?' now':'')+(d>t?' yet':''),null,function(){go(n)});
+   k.append(e?carrot(''):el('span',null,WD[wd(d)]));k.disabled=d>t;k.setAttribute('aria-label',WD[wd(d)]+'요일 Day '+n+' '+(q==='miss'?'아직 안 함':q?ST[q]:d>t?'아직 안 온 날':'오늘'));g.append(k)})(n);return g}
 
  /* 예시에서만: 다른 날에는 어떻게 보이는지 */
  function when(){
@@ -163,7 +223,7 @@
  /* 밀린 날: 맨 위에 늘 보이고, 누르면 바로 그날 인증하기 (R-164). 주말에는 이번 주 것이 큰 단추로 따로 있다 */
  function owed(w){var L=[],to=w.p==='rest'?(w.week-1)*5:w.p==='day'?w.day-1:0;for(var i=1;i<=to;i++)if(!entry('me',i))L.push(i);return L}
  function dayBtns(L,cls){var r=el('div',cls);L.forEach(function(n){var k=btn('',null,function(){form(n)});k.append(el('b',null,'Day '+n),el('small',null,draft(n)?'이어서 쓰기':planOf(n).pages+'쪽'));r.append(k)});return r}
- function top(c,w){var s=top0(c,w),L=owed(w);if(!L.length)return s;
+ function top(c,w){var s=top0(c,w),L=owed(w);if(w.p==='day')s.querySelector('.cbt').append(strip(c,w));if(!L.length)return s;
   var o=el('div','cbowe');o.append(el('p',null,'밀린 날 '+L.length+'개'),dayBtns(L.slice(-6),'cbmiss'));if(L.length>6)o.append(el('small',null,'그 전 날은 아래 칸을 눌러서 채우면 돼'));s.querySelector('.cbt').append(o);return s}
  function top0(c,w){
   var s=el('section','cbtop'),me=function(n){return entry('me',n)},im=new Image();im.src='assets/v2/guild/book.webp';im.alt='';im.className='cbart';
@@ -204,7 +264,7 @@
   s.append(g);
   s.append(legend());
   return s}
- function go(n){if(!entry('me',n)){form(n);return}view=n;draw();var f=room.querySelector('.cbfr');if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ function go(n){if(!entry('me',n)){form(n);return}view=n;rtab='now';draw();var f=room.querySelector('.cbfr');if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  function head(a,b){var h=el('div','cbhd');h.append(el('h3',null,a));if(b)h.append(el('span',null,b));return h}
 
  function crew(c,w){
@@ -223,7 +283,7 @@
 
  function friends(c,w){
   var s=el('section','cbs cbfr'),max=w.day;view=Math.min(Math.max(1,view),max);
-  s.append(head('친구들 인증'));
+  s.append(head('친구들 인증',data().members.filter(function(m){return entry(m.id,view)}).length+'/'+data().members.length+'명'));
   var n=el('div','cbday'),a=btn('','‹',function(){stop();view--;draw()}),z=btn('','›',function(){stop();view++;draw()});
   a.setAttribute('aria-label','전날');z.setAttribute('aria-label','다음 날');a.disabled=view<=1;z.disabled=view>=max;
   var m=el('div');m.append(el('b',null,'Day '+view),el('small',null,md(dateOf(c,view),true)+' · '+planOf(view).pages+'쪽'));n.append(a,m,z);s.append(n);
@@ -242,8 +302,7 @@
   e.exprs.forEach(function(x){
    var r=el('div','cbex'),t=el('div');t.append(el('b',null,x.en),el('span',null,x.ko));
    if(x.ex){var q=el('p',null,x.ex);q.lang='en';t.append(q)}if(x.exKo)t.append(el('small',null,x.exKo));if(x.memo)t.append(el('small','memo',x.memo));r.append(t);
-   if(!me){var on=T().planted&&T().planted(x.en),k=btn('cbplant',on?'심었어':'심기',function(){if(!T().plant)return;Promise.resolve(T().plant({en:x.en,ko:x.ko,ex:x.ex||'',pos:'',kind:'표현',src:'club'},k)).then(function(){var o=T().planted(x.en);k.textContent=o?'심었어':'심기';k.setAttribute('aria-pressed',String(!!o))})});
-    k.setAttribute('aria-pressed',String(!!on));k.setAttribute('aria-label',x.en+' 당근밭에 심기');r.append(k)}
+   if(!me)r.append(plantBtn(x));
    a.append(r)});
   var s=el('blockquote'),q=el('p',null,e.sentence);q.lang='en';s.append(q);if(e.sentence_ko)s.append(el('small',null,e.sentence_ko));a.append(s);
   if(e.thought){var p=el('p','cbth',e.thought);a.append(p);if(e.thought.length>120){p.classList.add('cut');var mo=btn('cbmore','더 보기',function(){p.classList.remove('cut');mo.remove()});a.append(mo)}}
@@ -330,7 +389,7 @@
  function look(w,kw,x){
   var t=w.querySelector('textarea'),kt=kw.querySelector('textarea'),f=F;
   t.addEventListener('blur',function(){var q=x.en.trim();if(!q||x.ko.trim()&&x.ko!==x._au)return;
-   T().dictKo(q).then(function(k){if(!k||x.en.trim()!==q||x.ko.trim()&&x.ko!==x._au)return;x.ko=x._au=k.slice(0,LIM.ko);kt.value=x.ko;grow(kt);say(kw,'');f.dirty=true;if(f===F)touch()},function(){})});
+   T().dictKo(q).then(function(k){if(!k||x.en.trim()!==q||x.ko.trim()&&x.ko!==x._au)return;x.ko=x._au=k.slice(0,LIM.ko);kt.value=x.ko;grow(kt);say(kw,'');if(document.activeElement===kt)kt.select();f.dirty=true;if(f===F)touch()},function(){})});
   return w}
  function grow(t){t.style.setProperty('height','auto','important');t.style.setProperty('height',Math.max(44,t.scrollHeight+6)+'px','important')}
  function say(w,x){var m=w.querySelector('.cbmsg');if(!x){if(m)m.remove();w.classList.remove('need');return}if(!m){m=el('p','cbmsg');m.setAttribute('role','alert');w.append(m)}m.textContent=x;w.classList.add('need')}
@@ -513,7 +572,7 @@
   var tr=function(s){return String(s||'').trim()},old=entry('me',F.n),f=F;
   var e={user_id:'me',day_no:F.n,pages:tr(F.pages),exprs:F.exprs.map(function(x){return{en:tr(x.en),ko:tr(x.ko),ex:tr(x.ex),exKo:tr(x.exKo),memo:tr(x.memo)}}).filter(function(x){return x.en}),sentence:tr(F.sentence),sentence_ko:tr(F.sentence_ko),thought:tr(F.thought),audio_secs:F.audio_secs,blob:F.blob,created_at:old?old.created_at:now(),claps:old?old.claps:0};
   save();busy=true;var k=$('#cbSend');k.disabled=true;k.textContent='올리는 중…';
-  send(e,f).then(function(){busy=false;try{localStorage.removeItem(dk(f.n))}catch(x){}f.dirty=false;setA('d-'+ak(f.n),null).catch(function(){});view=f.n;if(old){T().toast('고쳤어');close()}else yay(f.n)},
+  send(e,f).then(function(){busy=false;try{localStorage.removeItem(dk(f.n))}catch(x){}f.dirty=false;setA('d-'+ak(f.n),null).catch(function(){});view=f.n;rtab='now';if(old){T().toast('고쳤어');close()}else yay(f.n)},
    function(x){busy=false;f.dirty=true;var cur=F;F=f;save();F=cur;k.disabled=false;k.textContent='다시 올리기';var s=$('#cbSaved');if(s)s.textContent=(why(x,1)||'못 올렸어')+'. 글과 녹음은 이 폰에 그대로 있어'})}
  function send(e,f){
   if(window.TGCLUB._.fail)return Promise.reject(new Error('test'));
@@ -524,9 +583,10 @@
   return bl.then(function(b){return b?setA('e-'+ak(f.n),b):null}).then(function(){
    var L=mineSaved().filter(function(x){return x.day_no!==e.day_no});L.push(e);localStorage.setItem(LSK,JSON.stringify(L));put(e)})}
  function yay(n){
+  var f0=(Math.ceil(n/5)-1)*5,wa=Math.min(5,data().club.days-f0),wn=0,wk5;for(var i=1;i<=wa;i++)if(entry('me',f0+i))wn++;wk5=wn===wa;
   var v=el('button','cbyay');v.type='button';
   var st=el('span','cbstamp-pop');st.append(el('b',null,'완료!'),el('small',null,'DAY '+n));
-  v.append(st,el('span','cbhole'),carrot(''),el('b',null,'Day '+n+' 출석 도장 쾅!'),el('small',null,'당근 하나 꽂았어'));fm.append(v);v.focus({preventScroll:true});
+  v.append(st,el('span','cbhole'),carrot(''),el('b',null,'Day '+n+' 출석 도장 쾅!'),el('small',null,wk5?'Week '+Math.ceil(n/5)+' 다 읽었어!':'이번 주 '+wn+'/'+wa));fm.append(v);v.focus({preventScroll:true});
   var done=false,go=function(){if(done)return;done=true;v.remove();close()};v.onclick=go;setTimeout(go,2100)}
 
 

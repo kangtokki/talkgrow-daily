@@ -1165,3 +1165,21 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cbpv b{font-size:17px;font-weight:800;margin-right:7px}.cbpv span{font-size:14px;font-weight:500}
 .cbpv blockquote{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--pinks);font-size:15px;line-height:1.5;font-weight:500}
 .cbpv .th{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+
+/* v282-r103 · 원서읽기 방 세 장(오늘·우리·표현), 우리 단어장과 빈칸 퀴즈 (R-166, R-202) */
+.cbrt{position:sticky;top:calc(env(safe-area-inset-top) + 55px);margin-top:-1px;z-index:1;background:var(--pink);padding:2px 16px 10px}
+.cbroom .cbb{display:flow-root}
+.cbwkc{grid-template-columns:repeat(5,1fr);margin-top:16px}
+.cbfr{scroll-margin-top:calc(env(safe-area-inset-top) + 112px)}
+.cbwf{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.cbwf button{min-height:44px;padding:0 15px;border:1.4px solid var(--ink);border-radius:12px;background:var(--milk);color:var(--ink);font-size:14px;font-weight:700}
+.cbwf button[aria-pressed=true]{background:var(--ink);color:var(--milk)}
+.cbqs{margin:16px 0 0;font:600 21px/1.55 Lexend,var(--font)}
+.cbgap{display:inline-block;min-width:84px;border-bottom:2.5px solid var(--ink);text-align:center}
+.cbgap.on{display:inline;min-width:0;border:0;background:linear-gradient(transparent 58%,var(--lime) 58%);font-weight:800}
+.cbqc{display:grid;gap:9px;margin-top:16px}
+.cbqc button{min-height:52px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:14px;background:var(--milk);color:var(--ink);font:700 16px/1.3 Lexend,var(--font);text-align:left}
+.cbqc button:disabled{opacity:1}
+.cbqc .yes{background:var(--lime)}.cbqc .no{background:var(--pinks)}
+.cbqm{min-height:22px;margin:12px 0 0;font-size:15px;font-weight:700;text-align:center}
+.cbqm:empty{min-height:0;margin:0}
