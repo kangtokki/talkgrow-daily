@@ -344,12 +344,12 @@
 
  function drawForm(){
   fills=[];var y=fm.scrollTop,c=data().club,fri=wd(dateOf(c,F.n))===5;fm.textContent='';
-  var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}),el('b',null,'Day '+F.n+' 인증'),el('i'));h.firstChild.setAttribute('aria-label','닫기');fm.append(h);
+  var h=el('header','cbh');h.append(btn('cbx','✕',function(){close()}));h.firstChild.setAttribute('aria-label','닫기');fm.append(h);
   var nav=el('nav','cbjump');nav.setAttribute('aria-label','인증 단계 이동');
   [['1 쪽·표현','cbS1'],['2 문장·생각','cbS2'],['3 녹음','cbRecS']].forEach(function(it){
    nav.append(btn('cbjb',it[0],function(){var el0=fm.querySelector('#'+it[1]);if(el0)el0.scrollIntoView({behavior:'smooth',block:'start'})}))});
-  fm.append(nav);
-  var b=el('div','cbb');fm.append(b);
+  h.append(nav); /* ✕와 한 줄. 내려가도 둘 다 보인다 (R-195) */
+  var b=el('div','cbb');fm.append(b);b.append(el('h2','cbfttl','Day '+F.n+' 인증'));
   b.append(el('p','cbtip','카톡에 쓰던 글이 있으면 통째로 붙여 넣어. 칸에 나눠 줄게'));
   if(F.left&&F.left.length){var lx=el('div','cbbad');lx.append(el('b',null,'못 넣은 줄 '+F.left.length+'개'));F.left.forEach(function(l){lx.append(el('p',null,l))});lx.append(el('small',null,'필요하면 아래 칸에 직접 넣어 줘'));b.append(lx)}
   var s=step('읽은 쪽','', 'cbS1'),p=field(F,'pages','쪽','');p.classList.add('one');s.append(p);b.append(s);
@@ -440,7 +440,8 @@
     if(!F.fresh&&F.path){play({user_id:'me',audio_path:F.path},end);return}
     getA((F.fresh?'d-':'e-')+ak(F.n)).then(function(b){if(playing!=='draft')return;if(b)listen(b,end);else end()})}),lab=function(){p.setAttribute('aria-pressed',String(playing==='draft'));p.children[1].textContent=playing==='draft'?'멈추기':'다시 듣기'};
    p.append(el('i'),el('span',null,'다시 듣기'),el('small',null,mmss(F.audio_secs)));r.append(p,btn('cbedit','다시 녹음',openRec));s.append(r)}
-  else{s.append(el('p','cbnote','위에 적은 표현, 예문, 문장'+(friday()?', 생각':'')+'이 크게 나와. 이어서 쭉 읽으면 돼. 마이크가 안 되면 글만 올려도 괜찮아. 녹음은 '+(hearOn()?'같은 방 멤버도 들을 수 있어':'나만 들을 수 있어')),btn('cbadd','한 번에 녹음하기',openRec))}}
+  else{s.append(el('p','cbnote','위에 적은 표현, 예문, 문장'+(friday()?', 생각':'')+'이 크게 나와. 이어서 쭉 읽으면 돼. 마이크가 안 되면 글만 올려도 괜찮아. 녹음은 '+(hearOn()?'같은 방 멤버도 들을 수 있어':'나만 들을 수 있어')),btn('cbadd','한 번에 녹음하기',openRec))}
+  navMarks()}
  function friday(){return wd(dateOf(data().club,F.n))===5}
  function lines(){var L=[];L.push(['h4','새 표현']);F.exprs.forEach(function(x){if(x.en.trim())L.push(['b',x.en]);if(x.ex.trim())L.push(['p',x.ex])});L.push(['h4','오늘의 문장'],['p',F.sentence]);if(friday())L.push(['h4','오늘의 생각'],['p',F.thought]);return L}
  function openRec(){
@@ -454,10 +455,10 @@
    try{m=new MediaRecorder(st,Object.assign(ty?{mimeType:ty}:{},{audioBitsPerSecond:32000}))}catch(e){m=new MediaRecorder(st)}
    var v=el('div','cbread'),tx=el('div','cbtx'),tm=el('b','cbtm','0:00'),ft=el('div','cbrf');
    L.forEach(function(l){var e=el(l[0],null,l[1]);if(l[0]!=='h4'&&!/[가-힣]/.test(l[1]))e.lang='en';tx.append(e)});
-   var bar=el('i','cbbar'),liveTx=el('p','cblive');liveTx.setAttribute('aria-live','polite');liveTx.hidden=!SR;
+   var bar=el('i','cbbar'),liveTx=el('p','cblive');liveTx.hidden=!SR;
    if(SR)liveTx.textContent='받아쓰기 준비 중…';
    ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),el('small','cbwho',hearOn()?'같은 방 멤버도 들을 수 있어':'녹음은 나만 들을 수 있어'),tx,liveTx,ft);fm.append(v);fm.classList.add('rec');
-   var recSr=null;if(SR){try{recSr=new SR();recSr.lang='en-US';recSr.continuous=true;recSr.interimResults=true;recSr.onresult=function(e){var txt=heard(e.results);if(txt){liveTx.textContent=txt;liveTx.classList.add('has')}};recSr.onerror=function(){liveTx.hidden=true};recSr.start()}catch(e){recSr=null;liveTx.hidden=true}}
+   var recSr=null;if(SR){try{recSr=new SR();recSr.lang='en-US';recSr.continuous=true;recSr.interimResults=true;recSr.onresult=function(e){var txt=heard(e.results);if(txt){liveTx.textContent=txt;liveTx.classList.add('has');liveTx.scrollTop=liveTx.scrollHeight}};recSr.onerror=recSr.onend=function(){if(!liveTx.classList.contains('has'))liveTx.hidden=true};recSr.start()}catch(e){recSr=null;liveTx.hidden=true}}
    R={m:m,ch:[],t0:performance.now(),v:v,share:hearOn(),sr:recSr};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
    try{history.pushState({club:3},'')}catch(e){}
    m.start(1000);R.iv=setInterval(function(){var s=(performance.now()-R.t0)/1000;tm.textContent=mmss(s);bar.style.setProperty('--p',Math.min(100,s/MAX*100)+'%');if(s>=MAX)endRec()},250);
@@ -465,7 +466,7 @@
   }).catch(function(e){T().micErr(e,openRec)})}
  /* drop이면 이번 녹음만 버린다. 전에 해 둔 녹음은 그대로 */
  function endRec(drop){
-  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(r.sr){try{r.sr.onresult=r.sr.onerror=null;r.sr.stop()}catch(e){}}if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
+  var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(r.sr){try{r.sr.onresult=r.sr.onerror=r.sr.onend=null;r.sr.stop()}catch(e){}}if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
   r.m.onstop=function(){var b=new Blob(r.ch,{type:r.m.mimeType||'audio/webm'});R=null;r.v.remove();fm.classList.remove('rec');T().releaseMic();if(drop==='drop')return;
    if(secs<1||!b.size){T().toast('녹음이 너무 짧아. 다시 해 볼까?');return}
    setA('d-'+ak(n),b).then(function(){f.audio_secs=Math.round(secs);f.blob=true;f.fresh=true;f.share=!!r.share;f.dirty=true;var cur=F;F=f;save();F=cur;if(cur===f&&!fm.hidden){drawRec();$('#cbRecS').scrollIntoView({block:'center'})}},function(){T().toast('녹음을 저장하지 못했어. 폰에 남은 공간을 봐 줘',4000)})};

@@ -459,7 +459,12 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
    else if(wj){out=out.slice(0,wz.index)+wz[1]+' '+wz[2]+' ';rep=wj[1]+(subj?', so':'');say=wz[1]+' '+wz[2]+' '+rep.replace(/, so$/,'')}
    else if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
     const mo=/\\b(can|can't|could|couldn't|will|don't|didn't)\\s*$/i.exec(out);
-    if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
+    /* like to 집에서 쉬는 거 → like resting at home, want to 집에서 쉬는 거 → want to rest at home (R-196) */
+    const lt=/\\b(like|love|hate|prefer|want|need)s?\\s+to\\s*$/i.exec(out),gr=/^([a-z]{2,})ing\\b/.exec(rep);
+    if(lt&&!r.base&&(r.noun||gr||/^time\\b/.test(rep))&&!/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)){
+     if(gr&&/^(?:want|need)$/i.test(lt[1])){const q=gr[1];rep=(/([bgmnpt])\\1$/.test(q)?q.slice(0,-1):/^(?:tak|mak|hav|writ|driv|danc|hik|bak|us|com|rid|clos|chang|leav|mov|liv)$/.test(q)?q+'e':q)+rep.slice(gr[0].length)}
+     else out=out.replace(/to\\s*$/i,'')}
+    else if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\\b/i.test(rep)||/\\b(?:is|was)\\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
    }else if(r.adj&&BEX.test(out))rep=/\\b(?:so|very|really)\\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
    else if(/^I(?:'m)? /.test(rep)&&(no=/(^|\\s)I(?:'m| am| was)(?: (?:so|very|really|always|just|still))*\\s*$/i.exec(out)))out=out.slice(0,no.index)+no[1];
@@ -484,6 +489,8 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
 one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>p.verb||p.adj||/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
 one("if(w.length<=3)return true;", "if(w.length===3&&/^(?:is|was|are|were|am)$/i.test(w[1])&&/^[a-z]+$/i.test(w[0])&&/^[a-z]+$/i.test(w[2]))return false;\n if(w.length<=3)return true;")
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
+# R-198: AI 교정은 이제 Google Gemini로 간다. 동의 창이 받는 곳을 바르게 말하게
+one("보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Anthropic(교정). 로그인 없이 익명 계정으로 하루 1회 무료야.", "보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Google Gemini(교정). 보낸 글은 Google이 제품 개선에 쓸 수 있으니 개인정보는 빼고 말해 줘.")
 # R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
 one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 못 했네. 연속은 오늘 1일부터'")
 one("(gain>0?`저장 완료! 당근 +${gain} · 피드백은 마이 → 지난 기록에서 볼 수 있어`:'저장 완료! 피드백은 마이 → 지난 기록에서 볼 수 있어')", "'저장했어. 교정은 마이의 지난 기록에서 볼 수 있어'")

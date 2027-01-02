@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r98">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r100">
 </head>
 <body>
 <div id="v2Splash" aria-hidden="true"><b>TALK<br><mark>MORE</mark><br>GROW<br><mark>MORE</mark></b><img src="assets/v2/toki-peek.webp" alt=""></div>
@@ -1552,7 +1552,7 @@ body{padding-bottom:80px}
  <div class="vdh"><b id="aiDT">AI 코치 교정</b></div>
  <p>AI 코치가 오늘 답변을 문장 단위로 고치고, 이 질문에 쓸 만한 표현을 골라 줘.</p>
  <p class="aiwho">말한 내용(글자)만 AI 교정을 위해 보내고, 녹음 파일과 기록은 서버에 저장하지 않아.</p>
- <p class="small">보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Anthropic(교정). 로그인 없이 익명 계정으로 하루 1회 무료야. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>
+ <p class="small">보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Google Gemini(교정). 보낸 글은 Google이 제품 개선에 쓸 수 있으니 개인정보는 빼고 말해 줘. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>
  <div class="rvbtns"><button class="btn ghost" id="aiNo">취소</button><button class="btn pri" id="aiYes">동의하고 교정 받기</button></div>
 </dialog>
 <dialog class="vdlg fbadlg" id="fbAdDlg" aria-labelledby="fbAdT">
@@ -3255,23 +3255,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r98"></script>
-<script src="question-keys.js?v=v282-r98"></script>
-<script src="items.js?v=v282-r98"></script>
-<script src="costumes.js?v=v282-r98"></script>
-<script src="cards.js?v=v282-r98"></script>
-<script src="coach-rules.js?v=v282-r98"></script>
-<script src="phrases.js?v=v282-r98"></script>
-<script src="dict.js?v=v282-r98"></script>
-<script src="banners.js?v=v282-r98"></script>
-<script src="social.js?v=v282-r98"></script>
-<script src="sfx.js?v=v282-r98"></script>
-<script src="config.js?v=v282-r98"></script>
-<script src="auth.js?v=v282-r98" defer></script>
-<script src="ai.js?v=v282-r98" defer></script>
-<script src="tts.js?v=v282-r98" defer></script>
-<script src="api.js?v=v282-r98" defer></script>
-<script src="sync.js?v=v282-r98" defer></script>
+<script src="questions.js?v=v282-r100"></script>
+<script src="question-keys.js?v=v282-r100"></script>
+<script src="items.js?v=v282-r100"></script>
+<script src="costumes.js?v=v282-r100"></script>
+<script src="cards.js?v=v282-r100"></script>
+<script src="coach-rules.js?v=v282-r100"></script>
+<script src="phrases.js?v=v282-r100"></script>
+<script src="dict.js?v=v282-r100"></script>
+<script src="banners.js?v=v282-r100"></script>
+<script src="social.js?v=v282-r100"></script>
+<script src="sfx.js?v=v282-r100"></script>
+<script src="config.js?v=v282-r100"></script>
+<script src="auth.js?v=v282-r100" defer></script>
+<script src="ai.js?v=v282-r100" defer></script>
+<script src="tts.js?v=v282-r100" defer></script>
+<script src="api.js?v=v282-r100" defer></script>
+<script src="sync.js?v=v282-r100" defer></script>
 <script>
 {
 // ================= data =================
@@ -9304,7 +9304,12 @@ function koMixApply(t){
    else if(wj){out=out.slice(0,wz.index)+wz[1]+' '+wz[2]+' ';rep=wj[1]+(subj?', so':'');say=wz[1]+' '+wz[2]+' '+rep.replace(/, so$/,'')}
    else if(/\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\s*$/i.test(out)){
     const mo=/\b(can|can't|could|couldn't|will|don't|didn't)\s*$/i.exec(out);
-    if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
+    /* like to 집에서 쉬는 거 → like resting at home, want to 집에서 쉬는 거 → want to rest at home (R-196) */
+    const lt=/\b(like|love|hate|prefer|want|need)s?\s+to\s*$/i.exec(out),gr=/^([a-z]{2,})ing\b/.exec(rep);
+    if(lt&&!r.base&&(r.noun||gr||/^time\b/.test(rep))&&!/^(?:I|I'm|it|it's|because|after|before)\b/i.test(rep)){
+     if(gr&&/^(?:want|need)$/i.test(lt[1])){const q=gr[1];rep=(/([bgmnpt])\1$/.test(q)?q.slice(0,-1):/^(?:tak|mak|hav|writ|driv|danc|hik|bak|us|com|rid|clos|chang|leav|mov|liv)$/.test(q)?q+'e':q)+rep.slice(gr[0].length)}
+     else out=out.replace(/to\s*$/i,'')}
+    else if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\b/i.test(rep)||/\b(?:is|was)\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
    }else if(r.adj&&BEX.test(out))rep=/\b(?:so|very|really)\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
    if(r.adj&&/\b(?:it|that)(?: was|'s| is)(?: (?:so|very|really))?\s*$/i.test(out)){const IT={relieved:'a relief',flustered:'embarrassing',surprised:'surprising',bored:'boring',frustrated:'frustrating',annoyed:'annoying',disappointed:'disappointing',scared:'scary',exhausted:'exhausting',excited:'exciting'}[rep.replace(/^so /,'')],so=/^so /.test(rep);if(IT)rep=IT==='a relief'?(so?'such ':'')+(/\b(?:so|very|really)\s*$/i.test(out)?'relieving':IT):(so?'so ':'')+IT}
@@ -22282,11 +22287,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r98">
-<script src="redesign.js?v=v282-r98"></script>
-<script src="live.js?v=v282-r98"></script>
-<script src="club.js?v=v282-r98"></script>
-<script src="unlock.js?v=v282-r98"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r98">
+<link rel="stylesheet" href="toki-live.css?v=v282-r100">
+<script src="redesign.js?v=v282-r100"></script>
+<script src="live.js?v=v282-r100"></script>
+<script src="club.js?v=v282-r100"></script>
+<script src="unlock.js?v=v282-r100"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r100">
 </body>
 </html>

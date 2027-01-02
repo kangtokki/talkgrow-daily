@@ -1131,3 +1131,14 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cbstamp-pop b{font:900 24px/1 var(--font);letter-spacing:-.02em}
 .cbstamp-pop small{margin-top:4px;font:800 12px/1 var(--font);letter-spacing:.08em}
 @keyframes cbstampSlam{0%{opacity:0;transform:scale(2.5) rotate(-26deg)}60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+
+/* v282-r100 · 인증 단계 바를 ✕와 한 줄로(내려가도 나가기가 보임, 녹음 화면을 안 가림), 앱 색으로, 그림자 빼기 (R-197) */
+.cbform .cbh{grid-template-columns:44px minmax(0,1fr);gap:10px}
+.cbjump{position:static;z-index:auto;padding:0;background:none;backdrop-filter:none}
+.cbjump .cbjb{min-height:44px;padding:0 2px;font-size:13px;letter-spacing:-.02em;background:#FFFDF6}
+.cbjump .cbjb.done{background:#C4F075;color:var(--ink)}
+.cbfttl{margin:6px 0 2px;text-align:center;font:800 19px/1.3 var(--font);color:var(--ink)}
+#clubForm .cbs{scroll-margin-top:calc(env(safe-area-inset-top) + 68px)}
+.cblive{margin:10px 0;flex:none;border-color:var(--ink);background:#FFFDF6;color:var(--ink)}
+.cbstamp-pop{background:#FFFDF6;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.cbstamp-pop{animation:none}}

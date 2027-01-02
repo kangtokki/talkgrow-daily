@@ -2016,6 +2016,17 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 .cbstamp-pop small{margin-top:4px!important;font:800 12px/1 var(--font)!important;letter-spacing:.08em!important}
 @keyframes cbstampSlam{0%{opacity:0;transform:scale(2.5) rotate(-26deg)}60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
 
+/* v282-r100 · 인증 단계 바를 ✕와 한 줄로(내려가도 나가기가 보임, 녹음 화면을 안 가림), 앱 색으로, 그림자 빼기 (R-197) */
+.cbform .cbh{grid-template-columns:44px minmax(0,1fr)!important;gap:10px!important}
+.cbjump{position:static!important;z-index:auto!important;padding:0!important;background:none!important;backdrop-filter:none!important}
+.cbjump .cbjb{min-height:44px!important;padding:0 2px!important;font-size:13px!important;letter-spacing:-.02em!important;background:#FFFDF6!important}
+.cbjump .cbjb.done{background:#C4F075!important;color:var(--ink)!important}
+.cbfttl{margin:6px 0 2px!important;text-align:center!important;font:800 19px/1.3 var(--font)!important;color:var(--ink)!important}
+#clubForm .cbs{scroll-margin-top:calc(env(safe-area-inset-top) + 68px)!important}
+.cblive{margin:10px 0!important;flex:none!important;border-color:var(--ink)!important;background:#FFFDF6!important;color:var(--ink)!important}
+.cbstamp-pop{background:#FFFDF6!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.cbstamp-pop{animation:none!important}}
+
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}
 #review .app,#saved .app,#done .app,#shadowSheet .app,#memPage .app{background:none!important;box-shadow:none!important}

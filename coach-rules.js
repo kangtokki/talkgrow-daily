@@ -44,7 +44,7 @@ const CR_R84=[
  {re:/\bmy weight (is|was) (increase|increasing|increased|decrease|decreasing|decreased)\b/gi,fix:m=>(/^was/i.test(m[1])?'I was ':"I'm ")+(/^inc/i.test(m[2])?'gaining':'losing')+' weight',ko:'살이 찌다는 gain weight, 빠지다는 lose weight'},
  {re:/\b(lost|lose|losing|gained|gain) (?:my )?weight (?:about )?(\w+) (?:kilograms?|kg|kilos?)\b/gi,fix:m=>m[1]+' '+m[2]+(/^(?:one|1)$/i.test(m[2])?' kilo':' kilos'),ko:'"5킬로 빠졌어"는 I lost five kilos'},
  {re:/\b(it|that|this) (was|is) (?:(very|really|so) )?(fun|good|great|nice|exciting|interesting|long|hard|special|amazing|beautiful|happy) and (fun|good|great|nice|exciting|interesting|long|hard|special|amazing|beautiful|happy|memorable|relaxing) (time|day|experience|trip|weekend|week|memory|movie|place)\b/gi,fix:m=>{const d=m[3]?(/very/i.test(m[3])&&/^fun/i.test(m[4])||/so/i.test(m[3])?'really':m[3])+' ':'';return m[1]+' '+m[2]+' '+CR_A(d+m[4])+' and '+m[5]+' '+m[6]},ko:'하나를 셀 수 있는 말 앞에는 a나 an: a fun and exciting trip'},
- {re:/\b(i|we) (live|work|study) ((?:(?!\b(?:and|but|so|because|when|if|that|every|i|we|to)\b)[^.!?,]){0,30}?)(?:since|for) ((?:about |over |almost )?(?:\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) (?:years|months))\b(?! (?:old|ago|before|later|and then))/gi,fix:m=>m[1]+"'ve "+({live:'lived',work:'worked',study:'studied'})[m[2].toLowerCase()]+' '+m[3]+'for '+m[4],ko:'예전부터 지금까지면 have + 과거분사: I\'ve lived here for ten years',skip:['did','to','can','will','when','if','would','should','and']},
+ {re:/\b(i|we) (live|work|study) ((?:(?!\b(?:and|but|so|because|when|if|that|every|i|we|to)\b)[^.!?,]){0,30}?)(?:since|for) ((?:about |over |almost )?(?:\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) (?:years?|months?))\b(?! (?:old|ago|before|later|and then))/gi,fix:m=>m[1]+"'ve "+({live:'lived',work:'worked',study:'studied'})[m[2].toLowerCase()]+' '+m[3]+'for '+m[4].replace(/(year|month)$/i,'$1s'),ko:'예전부터 지금까지면 have + 과거분사: I\'ve lived here for ten years',skip:['did','to','can','will','when','if','would','should','and']},
  {re:/\b(i|we) (learn|study|live|work) ((?:(?!\b(?:and|but|so|because|when|if|that|every|i|we|to)\b)[^.!?,]){0,30}?)since ((?:19|20)\d\d|last (?:year|month|week|summer|winter|spring|fall)|i was)\b/gi,fix:m=>m[1]+"'ve been "+CR_ING(m[2])+' '+m[3]+'since '+m[4],ko:'예전부터 지금까지 하고 있으면 have been -ing',skip:['did','to','can','will']},
  {re:cr2(`\\b(enjoy|enjoys|enjoyed|finish|finished|avoid) to (${CR_BV})\\b`),fix:m=>m[1]+' '+CR_ING(m[2]),ko:'enjoy, finish 뒤에는 -ing: enjoy playing'},
  {re:cr2(`\\b(like|likes|liked|love|loves|loved|hate|hates) to (${CR_INGS})( music)?\\b`),fix:m=>m[1]+' '+m[2]+(m[3]?(/^listening/i.test(m[2])?' to':'')+m[3]:''),ko:'like 뒤에는 listening이나 to listen 중 하나만'},
@@ -343,7 +343,6 @@ const CR_R95=[
  {re:/\bwithout any regret(?=\s*(?:$|[.,!?])|\s+(?:and|but|so|because)\b)/gi,fix:'without any regrets',ko:'"후회 없이"는 without any regrets'},
 ];
 const CR_R98=[
- {re:/\bsince (\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) years?\b/gi,fix:m=>'for '+m[1]+' years',ko:'기간은 for, 시작 시점은 since: for three years'},
  {re:/\b(watching|like|love|enjoy) (movie)s? and listen(?: to)? music\b/gi,fix:m=>m[1]+' movies and listening to music',ko:'and로 이을 때도 짝을 맞춰: watching movies and listening to music'},
  {re:/\b(feel|feels|felt|feeling)( so| very| really| a bit| kind of)? (exciting|boring|tiring|confusing|annoying|surprising|touching)(?=\s*(?:$|[.,!?])|\s+(?:to|about|because|and|but|so|that|for)\b)/gi,fix:m=>m[1]+(m[2]||'')+' '+({exciting:'excited',boring:'bored',tiring:'tired',confusing:'confused',annoying:'annoyed',surprising:'surprised',touching:'touched'})[m[3].toLowerCase()],ko:'내 기분은 -ed: feel very excited'},
  {re:/\b(went|came|drove|walked) ([^.!?,]{1,35}?) and drink\b/gi,fix:m=>m[1]+' '+m[2]+' and drank',ko:'앞이 지난 일이면 뒤 동사도 과거형: went … and drank'},
@@ -365,7 +364,21 @@ const CR_R99=[
  {re:/\b(am|is|are|was|were|got) married with\b/gi,fix:m=>m[1]+' married to',ko:'"~와 결혼하다"는 married to'},
  {re:/\b(discuss|discussed|discussing|discusses) about\b/gi,fix:m=>m[1],ko:'discuss 뒤에는 about 없이 바로 말해'},
 ];
-window.COACH_RULES = CR_R99.concat(CR_R98,CR_R95,CR_R94,CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
+/* v282-r100 (R-195): 첫날 일 이야기. 뒤에 다른 명사가 붙으면(food truck, customer service) 건드리지 않는다 */
+const CR_END100='(?=\\s*(?:$|[.,!?\\u2028])|\\s+(?:and|but|so|because|on|in|at|by|with|from|there|every|when|who|that|today|yesterday|these|with|i|we)\\b)';
+const CR_R100=[
+ {re:/\b(work|works|worked|working) (?:at|in|for) (insurance|trading|law|construction|food|game|marketing|design|travel|publishing|cosmetics|pharmaceutical|logistics|advertising|finance|fashion|shipping|electronics) (company|firm|agency)\b/gi,fix:m=>m[1]+' at '+CR_A(m[2])+' '+m[3],ko:'하나를 말할 때는 앞에 a나 an: work at an insurance company'},
+ {re:/\b(my (?:main )?job is) (talk(?= (?:with|to|about)\b)|(?:work|deal)(?= with\b)|(?:meet|call|manage|sell|check|answer)(?= (?!center)[a-z]))/gi,fix:m=>m[1]+' to '+m[2],ko:'하는 일을 말할 때는 is 뒤에 to: My job is to talk with …'},
+ {re:new RegExp(`\\b(with|to|for|help|helps|meet|meets|call|calls|many|several) (customer|client)${CR_END100}`,'gi'),fix:m=>m[1]+' '+m[2]+'s',ko:'여러 사람을 말할 때는 -s: customers'},
+ {re:new RegExp(`\\b(it is|it was|it['’]s|work is|work was|job is|job was|that is|that was|that['’]s) (very|so|really|too) stress${CR_END100}`,'gi'),fix:m=>m[1]+' '+m[2]+' stressful',ko:'일이 힘들 때는 stressful, 내가 힘들 때는 stressed'},
+ {re:new RegExp(`\\b(there (?:is|are|was|were) )?((?:so|too|how) )?many ((?:(?:delicious|good|great|nice|healthy|spicy|tasty|yummy|different|korean|new) )?)(food|homework|work|information|advice|music)${CR_END100}`,'gi'),fix:m=>(m[1]?'there '+(/was|were/i.test(m[1])?'was ':'is '):'')+(m[2]?m[2]+'much ':'a lot of ')+m[3]+m[4],ko:'food처럼 못 세는 말 앞에는 many 대신 a lot of'},
+ {re:new RegExp(`\\b((?:speak|speaks|speaking|talk|talking|answer|present)(?: (?:in )?english| in public| in meetings)?) (more|very|so|really) confident${CR_END100}`,'gi'),fix:m=>m[1]+' '+m[2]+' confidently',ko:'어떻게 말하는지 꾸밀 때는 -ly: confidently'},
+ {re:/\bso (i|we) decide to\b/gi,fix:m=>CR_HABIT.test(m.input.slice(0,m.index).split(/[.!?\u2028]/).pop())?m[0]:'so '+m[1]+' decided to',ko:'이미 마음먹은 일이면 decided'},
+ {re:new RegExp(`\\b(${CR_WHEN},? (?:i|we)) decide\\b`,'gi'),fix:m=>CR_TELL(m)?m[0]:m[1]+' decided',ko:'지난 일이니까 decided'},
+ {re:/\b((?:i|we) (?:really )?want) (improve|speak|learn|go|become|study|buy|travel|visit)\b/gi,fix:m=>m[1]+' to '+m[2],ko:'want 뒤에 동사가 오면 to를 넣어: want to improve'},
+ {re:/\bgraduated university\b/gi,fix:'graduated from university',ko:'학교를 졸업했다는 graduated from'},
+];
+window.COACH_RULES = CR_R100.concat(CR_R99,CR_R98,CR_R95,CR_R94,CR_R93,CR_R92,CR_R89,CR_R86,CR_R85,CR_R84,[
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
  {re:/\bi very (like|love|enjoy|want|hate)\b/gi,fix:m=>'I really '+m[1],ko:'very는 동사를 꾸미지 못해. really나 a lot을 써'},
@@ -384,7 +397,7 @@ window.COACH_RULES = CR_R99.concat(CR_R98,CR_R95,CR_R94,CR_R93,CR_R92,CR_R89,CR_
  {re:/\b(we|they|you) was\b/gi,fix:m=>m[1]+' were',ko:'we, they, you 뒤에는 were'},
  {re:/\b(did|didn't|did not) (went|saw|ate|came|made|took|got|bought|had|met|left|felt|told|said|found|gave|thought)\b/gi,fix:m=>m[1]+' '+CR_BASE[m[2].toLowerCase()],ko:'did/didn\'t 뒤에는 동사원형'},
  {re:/\bin the weekend\b/gi,fix:'on the weekend',ko:'미국식으로는 on the weekend'},
- {re:/\bsince (\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) years\b/gi,fix:m=>`for ${m[1]} years`,ko:'기간은 for, 시작 시점은 since'},
+ {re:/\bsince (\d+|two|three|four|five|six|seven|eight|nine|ten|many|several) years?\b(?! (?:ago|old))/gi,fix:m=>`for ${m[1]} years`,ko:'기간은 for, 시작 시점은 since'},
  {re:/\b(informations|advices|furnitures|homeworks|equipments|luggages|baggages)\b/gi,fix:m=>m[1].replace(/s$/i,''),ko:'셀 수 없는 명사라 s를 붙이지 않아'},
  {re:/\balmost (people|students|koreans|workers|my friends|everybody's)\b/gi,fix:m=>'most '+m[1],ko:'almost는 "거의"라 명사 앞에는 most(대부분)'},
  {re:/\balmost of\b/gi,fix:'most of',ko:'"대부분의"는 most of'},
