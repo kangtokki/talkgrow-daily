@@ -1983,6 +1983,12 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 .cbfill[hidden]{display:none!important}
 .cbfill:disabled{opacity:.6!important}
 .cbwho{display:block!important;text-align:center!important;font-size:13px!important;font-weight:600!important;margin:6px 60px 0!important;color:var(--ink)!important}
+/* r92 (R-171): 지난번에 막힌 말은 키워드 칸 안, 써 볼 표현과 같은 모양. 둘 다 있으면 써 볼 표현만 */
+#session.thinking #kwBox .kwrecall:not([hidden]){display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;position:static!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:46%!important;height:38px!important;margin:0!important;padding:0 9px!important;border:1.4px solid var(--ink)!important;border-radius:11px!important;background:#F4E04D!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;flex-wrap:nowrap!important}
+#session #kwBox .kwrecall .kr-k{font:700 12px/1 var(--font)!important;color:var(--ink)!important}
+#session #kwBox .kwrecall .kr-v{display:block!important;max-width:100%!important;font:800 14px/1.15 var(--font)!important;letter-spacing:-.02em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#session #kwBox .kwrecall .kr-go,#session.thinking #kwBox .kwrecall.added,#session.thinking #kwBox:has(#kwChips>*) .kwrecall,#session.thinking #kwBox:has(>.tgt:not([hidden])) .kwrecall,#session.thinking #kwBox.hinted .kwrecall{display:none!important}
+#session #kwBox:has(>.kwrecall:not([hidden])) .kwh{display:none!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

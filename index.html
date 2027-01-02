@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r91">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r92">
 </head>
 <body>
 <div id="v2Splash" aria-hidden="true"><b>TALK<br><mark>MORE</mark><br>GROW<br><mark>MORE</mark></b><img src="assets/v2/toki-peek.webp" alt=""></div>
@@ -3255,23 +3255,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r91"></script>
-<script src="question-keys.js?v=v282-r91"></script>
-<script src="items.js?v=v282-r91"></script>
-<script src="costumes.js?v=v282-r91"></script>
-<script src="cards.js?v=v282-r91"></script>
-<script src="coach-rules.js?v=v282-r91"></script>
-<script src="phrases.js?v=v282-r91"></script>
-<script src="dict.js?v=v282-r91"></script>
-<script src="banners.js?v=v282-r91"></script>
-<script src="social.js?v=v282-r91"></script>
-<script src="sfx.js?v=v282-r91"></script>
-<script src="config.js?v=v282-r91"></script>
-<script src="auth.js?v=v282-r91" defer></script>
-<script src="ai.js?v=v282-r91" defer></script>
-<script src="tts.js?v=v282-r91" defer></script>
-<script src="api.js?v=v282-r91" defer></script>
-<script src="sync.js?v=v282-r91" defer></script>
+<script src="questions.js?v=v282-r92"></script>
+<script src="question-keys.js?v=v282-r92"></script>
+<script src="items.js?v=v282-r92"></script>
+<script src="costumes.js?v=v282-r92"></script>
+<script src="cards.js?v=v282-r92"></script>
+<script src="coach-rules.js?v=v282-r92"></script>
+<script src="phrases.js?v=v282-r92"></script>
+<script src="dict.js?v=v282-r92"></script>
+<script src="banners.js?v=v282-r92"></script>
+<script src="social.js?v=v282-r92"></script>
+<script src="sfx.js?v=v282-r92"></script>
+<script src="config.js?v=v282-r92"></script>
+<script src="auth.js?v=v282-r92" defer></script>
+<script src="ai.js?v=v282-r92" defer></script>
+<script src="tts.js?v=v282-r92" defer></script>
+<script src="api.js?v=v282-r92" defer></script>
+<script src="sync.js?v=v282-r92" defer></script>
 <script>
 {
 // ================= data =================
@@ -6610,8 +6610,8 @@ function renderRecallChip(){
  if(!recallCur){chip.hidden=true;chip.textContent='';chip.classList.remove('added');chip.setAttribute('aria-pressed','false');return}
  const added=(cur.kw||[]).some(w=>koMixNorm(w)===koMixNorm(recallCur.ko));
  chip.hidden=false;chip.classList.toggle('added',added);chip.setAttribute('aria-pressed',String(added));chip.textContent='';
- chip.append(mk('span','kr-k','어제 막힌 표현: '),mk('b','kr-v',recallCur.ko),mk('span','kr-go',added?'✓ 담았어':'+ 키워드 담기'));
- chip.setAttribute('aria-label',`어제 막힌 표현 ${recallCur.ko}${added?' · 키워드에 담음':' · 키워드에 담기'}`);
+ chip.append(mk('span','kr-k','지난번에 막힌 말'),mk('b','kr-v',recallCur.ko),mk('span','kr-go',added?'✓ 담았어':'+ 키워드 담기'));
+ chip.setAttribute('aria-label',`지난번에 막힌 말 ${recallCur.ko}${added?' · 키워드에 담음':' · 키워드에 담기'}`);
  chip.title=recallCur.en?`${recallCur.ko} → ${recallCur.en}`:'';
 }
 function addRecallKeyword(){
@@ -6620,7 +6620,7 @@ function addRecallKeyword(){
  if(cur.kw.some(x=>koMixNorm(x)===k)){toast('이미 키워드에 담았어');renderRecallChip();return true}
  if(cur.kw.length>=6){toast('키워드는 6개까지');return false}
  cur.kw.push(w);kwRender();renderRecallChip();
- toast(recallCur.en?`키워드에 담았어 · ${recallCur.en}`:'어제 막힌 표현을 키워드에 담았어',2600);
+ toast(recallCur.en?`키워드에 담았어 · ${recallCur.en}`:'지난번에 막힌 말을 키워드에 담았어',2600);
  return true;
 }
 $('#kwRecall').onclick=()=>addRecallKeyword();
@@ -8468,8 +8468,8 @@ const enW=x=>String(x||'').match(/[A-Za-z']+/g)||[];
 const clauseLike=x=>/\b(?:i|you|we|they|he|she|it|this|that|there|these|those|my|our|the|who|what)\b/i.test(x)&&(x.match(VERBISH)||[]).length>0||/^(?:(?:and|but|so|then|also|well)\s+)*(?:i|you|we|they|he|she|it)\s+[a-z']+/i.test(x);
 function joinBits(p){
  const out=[],LINK=/^(?:and|but|so|or|because|which|who|that(?!'| is (?:all|it|why)\b)|than|then|with|for|to|of|in|on|at|from|about|like)\b/i,LEADS=/^(?:because|after|before|as soon as)\b[^,]{3,},|^(?:(?:on|in|at) (?:(?:the |my )?(?:weekends?|weekdays?|mornings?|evenings?|afternoons?|summer|winter|fall|spring|future)|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|night|first|that (?:day|time))) (?:i|i'm|we|they|he|she|it|it's|my|our|there)\b/i;
- p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣]\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
-  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));
+ p.forEach(x=>{const l=out[out.length-1],a=enW(l),b=String(x).match(/[A-Za-z']+|[가-힣]+/g)||[],last=/[가-힣\d]\s*$/.test(l||'')?'':(a[a.length-1]||'').toLowerCase();
+  const open=l&&(Object.values(UNF_END).some(r=>r.test(last))&&!(clauseLike(x)&&last!=='to'&&endsDone(l)&&!/(?:^|\b(?:and|but|so|then) )(?:(?:and|but|so|then) )*after that$/i.test(l))||/^(?:i|we|they|he|she|is|are|was|were|am|very|really)$/.test(last)||(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)&&!(/[가-힣](?:어|다|요)\s*$/.test(l)&&clauseLike(x))));
   const tail=b.length<=3&&!SHORT_OK.test(x)&&!clauseLike(x);
   if(l&&!/[.!?]$/.test(l)&&a.length+b.length<=26&&(open||tail||LINK.test(x)&&!LEADS.test(x)))out[out.length-1]=l+' '+x;else out.push(x)});
  return out}
@@ -8479,7 +8479,8 @@ function splitRun(x){
  const SUB=/^(?:i|we|they|he|she|it|you|it's|i'm|i've|we're|they're|he's|she's|there|there's|my|this)$/i,HOLD=/^(?:because|that|if|when|while|as|than|and|but|so|then|or|think|thought|know|knew|say|said|hope|guess|feel|felt|before|after|since|what|where|how|why|who|which|whether|until|to|of|for|with|in|on|at|from|about|like|believe|maybe|the|a|an|is|are|was|were|do|does|did|can|could|will|would|should|have|has)$/i;
  const out=[];let c=[];
  w.forEach((t,i)=>{const n=w[i+1]||'',rest=w.length-i,cj=c.join(' '),has=c.length&&(clauseLike(cj)||/\b(?:i|we|they|he|she|it|my|our|the)\b/i.test(cj)&&hasVerb(wordsOf(cj)));
-  const link=/^(?:then|so|but|and|also|however|because)$/i.test(t)&&(SUB.test(n)||(/^(?:and|so|but)$/i.test(t)&&/^(?:then|so|also)$/i.test(n)))&&!/^because$/i.test(t);
+  const TM='(?:(?:every|last|this|next|one) [a-z]+|yesterday|today|tomorrow|(?:on|in) (?:the )?[a-z]+|at night|these days|after (?:that|work|school|class|lunch|dinner|breakfast))';if(new RegExp('\\b(?:so|and|but|then|because|when|if|that) '+TM+'$','i').test(cj)){c.push(t);return}
+  const link=/^(?:then|so|but|and|also|however|because)$/i.test(t)&&(SUB.test(n)||/^(?:so|but|and)$/i.test(t)&&new RegExp('^'+TM+' (?:i|we|they|he|she|it|my)\\b','i').test(w.slice(i+1,i+6).join(' '))||(/^(?:and|so|but)$/i.test(t)&&/^(?:then|so|also)$/i.test(n)))&&!/^because$/i.test(t);
   if(has&&rest>=4&&!HOLD.test(c[c.length-1])&&((link&&c.length>=7)||(SUB.test(t)&&!/^(?:my|this)$/i.test(t)&&c.length>=(/^(?:it|it's|there|there's)$/i.test(t)?8:12)&&!(/^it$/i.test(t)&&!FRAG_VERBS.has(n.toLowerCase())&&!/(?:ed|s|n't|ly)$/i.test(n))&&!/\bafter (?:i|we) (?:[a-z']+ ){0,3}[a-z']+$/i.test(c.join(' '))||/^after$/i.test(t)&&c.length>=7&&/^after (?:i|we) (?:[a-z']+ ){1,4}(?:i|we) /i.test(w.slice(i).join(' '))))){out.push(c.join(' '));c=[]}
   c.push(t)});
  if(c.length)out.push(c.join(' '));return out}
@@ -8517,7 +8518,7 @@ const cap1=x=>x.replace(/^[a-z]/,c=>c.toUpperCase());
 function checkSentences(list){
  const nlp=window.nlp,out=[];
  list.forEach(x=>{const s=x.s.replace(/[.!?,\s]+$/,''),words=s.match(/[A-Za-z']+/g)||[],w=words.length,last=(words[w-1]||'').toLowerCase(),first=(words[0]||'').toLowerCase();
-  if(!w||SHORT_OK.test(s.trim())||/[가-힣]$/.test(s))return; // 한국어로 끝난 말은 끝난 말이다(went to 병원 + the park 막기)
+  if(!w||SHORT_OK.test(s.trim())||/[가-힣\d]$/.test(s))return; // 숫자나 한국어로 끝난 말은 끝난 말이다(went to 병원 + the park 막기)
   const add=(kind,why,ex)=>out.push({...x,kind,why,ex});
   for(const k in UNF_END)if(w>=2&&UNF_END[k].test(last)&&!endsDone(s)){
    if(k==='fill'){const base=s.replace(/(\s+(um+|uh+|uhm))+$/i,'');add('unf',`${last}로 끝나서 문장이 끝나지 않았어`,`${cap1(base)}${UNF_TAIL[(base.match(/(\w+)$/)||[])[1]?.toLowerCase()]||''}.`);return}
@@ -9285,7 +9286,7 @@ function koMixApply(t){
    /* to·will 뒤에는 동사만, was·I'm 뒤에는 형용사만 붙인다. 맞는 꼴이 없으면 한국어 그대로 둔다 (R-031) */
    /* R-104: 앞에 이미 한 I hope·I don't know·when I는 두 번 하지 않는다 */
    const nx=t.slice(sg.i+sg.len),subj=/^\s*(?:I|I'm|we|they|he|she|it|my)\b/i.test(nx);
-   {const u=/\b(I (?:hope|don't know|have|think|like|need|spend|spent))\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
+   {const u=/\b(I (?:hope|don't know|have|think|like|need|spend|spent|felt))\s*$/i.exec(out);if(u&&rep.toLowerCase().startsWith(u[1].toLowerCase()+' '))rep=rep.slice(u[1].length+1);
     if(r.and&&/^\s*(?!(?:and|then|but|so|because)\b)[a-z]/i.test(nx))rep+=' and';
     if(r.noun&&rep==='the trip'&&/\b(?:like|love|enjoy)\s*$/i.test(out))rep='traveling';
     const q=/\b(when|if)\s+(?:I\s+)?$/i.exec(out);if(q&&/^(?:when|if) /i.test(rep)){out=out.slice(0,q.index);if(!out.trim())rep=cap1(rep);if(subj)rep+=','}
@@ -9302,6 +9303,8 @@ function koMixApply(t){
     if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\w+ to|will|can|could) /i,'');
     else if(/^(?:I|I'm|it|it's|because|after|before)\b/i.test(rep)||/\b(?:is|was)\b/.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}
    }else if(r.adj&&BEX.test(out))rep=/\b(?:so|very|really)\s*$/i.test(out)?r.adj.replace(/^(?:so|very|really) /,''):r.adj;
+   if(r.adj&&/\b(?:it|that)(?: was|'s| is)(?: (?:so|very|really))?\s*$/i.test(out)){const IT={relieved:'a relief',flustered:'embarrassing',surprised:'surprising',bored:'boring',frustrated:'frustrating',annoyed:'annoying',disappointed:'disappointing',scared:'scary',exhausted:'exhausting',excited:'exciting'}[rep.replace(/^so /,'')],so=/^so /.test(rep);if(IT)rep=IT==='a relief'?(so?'such ':'')+(/\b(?:so|very|really)\s*$/i.test(out)?'relieving':IT):(so?'so ':'')+IT}
+   else if(/^it\b/.test(rep)&&/(^|\s)(?:I|[Ii]t(?: is|'s| was)?)\s*$/.test(out)){out=out.replace(/(?:I|[Ii]t(?: is|'s| was)?)\s*$/,'');if(!out.trim()||/[.!?\u2028]\s*$/.test(out))rep=cap1(rep)}
    else if(/^I(?:'m)? /.test(rep)&&(no=/(^|\s)I(?:'m| am| was)(?: (?:so|very|really|always|just|still))*\s*$/i.exec(out)))out=out.slice(0,no.index)+no[1];
    else if(subj&&/\b(?:was|is)\s*$/i.test(out)&&!/\bI was\s*$/i.test(out)&&/^(?:because|after|when) /.test(rep)){out=out.replace(/\s+$/,'')+'… ';rep+=','} /* my weekend was… because I'm so busy, I can't … */
    else if(/^(?:I(?:'m)?|(?:the|my) \w+ (?:is|was|ran)) /.test(rep)&&/\b(?:was|is|are|were)\s*$/i.test(out))out=out.replace(/\s+$/,'')+'… '; /* my weekend was… I stayed home */
@@ -9321,10 +9324,12 @@ function koMixApply(t){
     if(/^because /.test(rep)){if(!bc){out+=sg.ko;at=sg.i+sg.len;return}rep=(bc[1]==='was'?(pl?'were ':'was '):(pl?'are ':'is '))+rep.slice(bc[0].length)+(subj?', so':'')}
     else if(/^(?:I'm|it's) /.test(rep))rep=(pl?'are ':'is ')+rep.replace(/^\S+ /,'');else if(/^(?:I|it) was /.test(rep))rep=(pl?'were ':'was ')+rep.replace(/^\w+ was /,'');
     else if(/^I /.test(rep)&&(r.past||pl))rep=(sd?'suddenly ':'')+rep.slice(2);else if(/^I /.test(rep)){out+=sg.ko;at=sg.i+sg.len;return}}
-   const LEAD=/^(?:\w+ )?(?:because|after|before|as soon as|on my way)\b/i,I0=/(^|\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\s*$/.exec(out),more=/^\s*[a-z]/i.test(t.slice(sg.i+sg.len));
-   if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\s*$/.test(out))rep=cap1(rep);rep+=','+(subj?'':' '+I0[2])}
+   const LEAD=/^(?:\w+ )?(?:because|after|before|as soon as|on my way)\b/i,I0=/(^|\s)(I(?: (?:usually|always|often|sometimes|just|was|am))?)\s*$/.exec(out),more=/^\s*[a-z]/i.test(t.slice(sg.i+sg.len)),full=/, (?:I|it|the|my|we) /.test(rep);
+   if(I0&&LEAD.test(rep)&&full){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?\u2028]\s*$/.test(out))rep=cap1(rep);rep=rep.replace(', I ',', '+(/ (?:was|am)$/.test(I0[2])?'I':I0[2])+' ')}
+   else if(I0&&/^I$/.test(I0[2])&&/^(?:at|on|in) (?:(?:the|a) )?[a-z]+ I /.test(rep)){out=out.slice(0,I0.index)+I0[1];rep=rep.replace(' I ',', I ');if(!out.trim()||/[.!?\u2028]\s*$/.test(out))rep=cap1(rep)}
+   else if(I0&&LEAD.test(rep)&&more){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?]\s*$/.test(out))rep=cap1(rep);rep+=','+(subj?'':' '+I0[2])}
    else if(/\bI(?: (?:usually|always|often|sometimes|also|just|never))?\s*$/.test(out))rep=rep.replace(/^I /,'');
-   else if((atStart||/\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
+   else if((atStart||/\u2028 *$/.test(out))&&LEAD.test(rep)&&more&&!full)rep+=',';
    out+=rep;parts.push({...sg,...r,rep,say});
   }else out+=sg.ko;
   at=sg.i+sg.len;
@@ -9391,6 +9396,7 @@ function correctText(text,segs){
  const sl=sentencesOf(t,segs),U=new Map(checkSentences(sl).map(u=>[u.i,u])),sents=[],items=[];
  sl.forEach(x=>{const raw0=x.s,s0=raw0,ed=[],why=gwhy.slice(),kh=ko.hits.filter(h=>(' '+raw0.toLowerCase()+' ').includes(' '+h[1].toLowerCase()+' '));let m;if(kh.length)why.push(KO_WHY);
   scan(s0,FIXES).all.concat(scan(s0,CASUAL).all).forEach(z=>ed.push({...z,k:'rule'}));
+  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed.push({...z,k:'rule'}));
   const rr=/\b(\w+)(?:,?\s+\1\b)+/gi;while((m=rr.exec(s0)))if(!/^(very|so|really|no|bye|ha|ho|la|na|yeah)$/i.test(m[1]))ed.push({i:m.index,len:m[0].length,to:m[1],k:'rep'});
   FILL_RE.lastIndex=0;while((m=FILL_RE.exec(s0)))ed.push({i:m.index,len:m[0].length,to:'',k:'fill'});
   const pairs=[];const taken=[];ed.forEach(z=>{if(!taken.some(y=>z.i<y.i+y.len&&y.i<z.i+z.len))taken.push(z)});taken.sort((a,b)=>a.i-b.i);
@@ -10696,7 +10702,7 @@ function renderPlanted(){
  if(!order.length){
   const e=mk('div','gpempty');e.append(mk('p',null,'표현을 심고 말할 때 쓰면 쑥쑥 자라.'));box.append(e);
   const q0=currentQuestion()||{},s0=sessions.find(s=>s.date===todayKey()&&isDailySess(s))||{id:'q'+q0.qid,c:q0.c,q:q0.q};let L=[];try{L=pickPhrases(s0,'').slice(0,3)}catch(x){}
-  if(L.length){const g=mk('section','gmiss');g.id='gpSugs';g.append(mk('b','gpsugt','하나 골라 심어 봐'),mk('p',null,'오늘 질문에 쓰기 좋은 표현이야'));
+  if(L.length){const g=mk('section','gmiss');g.id='gpSugs';g.append(mk('b','gpsugt','하나 골라 심어 봐'),mk('p',null,(tp=>L.every(p=>tp.has(p.id)))(new Set(phraseTopicsFor(s0,'').flatMap(k=>((window.PHRASE_TOPICS||{})[k]||[]).map(p=>phId(p)))))?'오늘 질문에 쓰기 좋은 표현이야':'이런 표현부터 심어 봐'));
    L.forEach(p=>{const r=mk('div','gpsug'),tx=mk('div');tx.append(mk('b',null,p.en),mk('span',null,p.ko||''));const b=mk('button',null,'심기');b.type='button';b.setAttribute('aria-label',p.en+' 심기');b.onclick=()=>{if(b.disabled)return;const g0=b.closest('#gpSugs');if(!g0.dataset.keep)addEventListener('hashchange',()=>g0.remove(),{once:true});g0.dataset.keep='1';b.disabled=true;b.textContent='심음';gexThen(toggleWord(p),()=>{if(tab==='words')renderWords();if([...g0.querySelectorAll('button')].every(x=>x.disabled))g0.remove()})};r.append(tx,b);g.append(r)});$('#secExprGarden').before(g)}
   return;
  }
@@ -22269,11 +22275,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r91">
-<script src="redesign.js?v=v282-r91"></script>
-<script src="live.js?v=v282-r91"></script>
-<script src="club.js?v=v282-r91"></script>
-<script src="unlock.js?v=v282-r91"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r91">
+<link rel="stylesheet" href="toki-live.css?v=v282-r92">
+<script src="redesign.js?v=v282-r92"></script>
+<script src="live.js?v=v282-r92"></script>
+<script src="club.js?v=v282-r92"></script>
+<script src="unlock.js?v=v282-r92"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r92">
 </body>
 </html>

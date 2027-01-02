@@ -995,6 +995,26 @@ one(" catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));retur
 # r87 (R-155): 담기·줍기·심기를 `심기` 하나로
 s = s.replace("'✓ 담음':'+ 담기'", "'✓ 심음':'+ 심기'")
 one("mkBtn('pick',IC.plus,'+ 표현 줍기')", "mkBtn('pick',IC.plus,'+ 표현 심기')")
+# r92 (R-171): 전에 막힌 말은 키워드 칸 안에. 어제가 아닐 수도 있다
+one("mk('span','kr-k','어제 막힌 표현: ')", "mk('span','kr-k','지난번에 막힌 말')")
+s = s.replace("`어제 막힌 표현 ${recallCur.ko}", "`지난번에 막힌 말 ${recallCur.ko}").replace("'어제 막힌 표현을 키워드에 담았어'", "'지난번에 막힌 말을 키워드에 담았어'")
+# r92 (R-170): 앞 문장이 지난 일이면 이어지는 문장도 과거형
+one("  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))", "  if(window.CR_CARRY)CR_CARRY(sl.filter(y=>y.i<x.i).map(y=>y.s).join('. '),s0).forEach(z=>ed.push({...z,k:'rule'}));\n  const rr=/\\b(\\w+)(?:,?\\s+\\1\\b)+/gi;while((m=rr.exec(s0)))")
+# r92 (R-174): 숫자로 끝난 말(woke up at 6)은 끝난 말이다
+one("/[가-힣]$/.test(s))return; // 한국어로", "/[가-힣\\d]$/.test(s))return; // 숫자나 한국어로")
+one("last=/[가-힣]\\s*$/.test(l||'')?''", "last=/[가-힣\\d]\\s*$/.test(l||'')?''")
+# r92 (R-178): 한국어로 끝난 문장 뒤의 새 문장은 붙이지 않는다
+one("(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)));", "(a.length<=3&&!SHORT_OK.test(l)&&!clauseLike(l)&&!(/[가-힣](?:어|다|요)\\s*$/.test(l)&&clauseLike(x))));")
+# r92 (R-173): so every weekend I …는 so 앞에서 나눈다. every weekend 뒤에서는 나누지 않는다
+one("  const link=/^(?:then|so|but|and|also|however|because)$/i.test(t)&&(SUB.test(n)||", "  const TM='(?:(?:every|last|this|next|one) [a-z]+|yesterday|today|tomorrow|(?:on|in) (?:the )?[a-z]+|at night|these days|after (?:that|work|school|class|lunch|dinner|breakfast))';if(new RegExp('\\\\b(?:so|and|but|then|because|when|if|that) '+TM+'$','i').test(cj)){c.push(t);return}\n  const link=/^(?:then|so|but|and|also|however|because)$/i.test(t)&&(SUB.test(n)||/^(?:so|but|and)$/i.test(t)&&new RegExp('^'+TM+' (?:i|we|they|he|she|it|my)\\\\b','i').test(w.slice(i+1,i+6).join(' '))||")
+# r92 (R-177): I 씻고 잤어 → 앞의 I를 겹치지 않게, I felt 기분이 좋아졌어 → I felt better
+one("I (?:hope|don't know|have|think|like|need|spend|spent))\\s*$/i.exec(out);", "I (?:hope|don't know|have|think|like|need|spend|spent|felt))\\s*$/i.exec(out);")
+one("more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len));\n   if(I0&&LEAD.test(rep)&&more)", "more=/^\\s*[a-z]/i.test(t.slice(sg.i+sg.len)),full=/, (?:I|it|the|my|we) /.test(rep);\n   if(I0&&LEAD.test(rep)&&full){out=out.slice(0,I0.index)+I0[1];if(!out.trim()||/[.!?\\u2028]\\s*$/.test(out))rep=cap1(rep);rep=rep.replace(', I ',', '+(/ (?:was|am)$/.test(I0[2])?'I':I0[2])+' ')}\n   else if(I0&&/^I$/.test(I0[2])&&/^(?:at|on|in) (?:(?:the|a) )?[a-z]+ I /.test(rep)){out=out.slice(0,I0.index)+I0[1];rep=rep.replace(' I ',', I ');if(!out.trim()||/[.!?\\u2028]\\s*$/.test(out))rep=cap1(rep)}\n   else if(I0&&LEAD.test(rep)&&more)")
+one("LEAD.test(rep)&&more)rep+=',';", "LEAD.test(rep)&&more&&!full)rep+=',';")
+# it was 다행이었어 → it was a relief: 사람 기분이 아니라 일을 말할 때
+one("   else if(/^I(?:'m)? /.test(rep)&&(no=", "   if(r.adj&&/\\b(?:it|that)(?: was|'s| is)(?: (?:so|very|really))?\\s*$/i.test(out)){const IT={relieved:'a relief',flustered:'embarrassing',surprised:'surprising',bored:'boring',frustrated:'frustrating',annoyed:'annoying',disappointed:'disappointing',scared:'scary',exhausted:'exhausting',excited:'exciting'}[rep.replace(/^so /,'')],so=/^so /.test(rep);if(IT)rep=IT==='a relief'?(so?'such ':'')+(/\\b(?:so|very|really)\\s*$/i.test(out)?'relieving':IT):(so?'so ':'')+IT}\n   else if(/^it\\b/.test(rep)&&/(^|\\s)(?:I|[Ii]t(?: is|'s| was)?)\\s*$/.test(out)){out=out.replace(/(?:I|[Ii]t(?: is|'s| was)?)\\s*$/,'');if(!out.trim()||/[.!?\\u2028]\\s*$/.test(out))rep=cap1(rep)}\n   else if(/^I(?:'m)? /.test(rep)&&(no=")
+# r92 (R-176): 오늘 질문과 맞는 표현이 아니면 그렇게 말하지 않는다
+one("mk('p',null,'오늘 질문에 쓰기 좋은 표현이야')", "mk('p',null,(tp=>L.every(p=>tp.has(p.id)))(new Set(phraseTopicsFor(s0,'').flatMap(k=>((window.PHRASE_TOPICS||{})[k]||[]).map(p=>phId(p)))))?'오늘 질문에 쓰기 좋은 표현이야':'이런 표현부터 심어 봐')")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
