@@ -1049,3 +1049,22 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 #cheerDlg .ch-mbars .mbc{grid-template-rows:100%}
 #cheerDlg .ch-mbars .mb{min-height:0}
 #cheerDlg .ch-mbars .mb i{max-height:100%}
+/* r87: 우표 속 토키 한 장 (R-148) */
+.sqin .sqbody{position:absolute;left:0;right:auto;top:auto;transform:none;max-width:none;bottom:0;width:100%;height:100%;object-fit:contain}
+.sqin .rv .rv-in{animation:none}
+/* r87: 온보딩 (R-142~R-144) */
+.obpk{right:-7%;bottom:-58px;width:clamp(140px,min(53vw,calc(39dvh - 120px)),244px)}
+.obp.t .obm{height:52%}
+.obp.t .obt .onb-sub{white-space:pre-line;line-height:1.35}
+.obst p.obbf{margin-top:7px;font-size:15.5px;font-weight:600}
+.obst p.obaf{margin-top:6px}
+.obst p.obbf,.obst p.obaf{white-space:nowrap}.obst p.obaf{font-size:clamp(15px,4.4vw,17.5px)}
+.obst p em{flex:none;margin-right:5px;padding:2px 7px;vertical-align:1px;border:1.3px solid var(--ink);border-radius:999px;background:#fff;font:700 12px/1.3 var(--font);letter-spacing:0;white-space:nowrap}
+.obst p.obaf em{background:var(--lime)}
+.obst s{text-decoration-thickness:1.5px;text-decoration-color:#C2410C}
+.obpile{position:absolute;bottom:14px;width:31%;height:100%;pointer-events:none}
+.obpile.l{left:2%}.obpile.r{right:2%}
+.obpile img{position:absolute;width:52%;height:auto;bottom:calc(var(--y)*clamp(18px,7vw,28px));transform:rotate(var(--a))}
+.obp.c .obr{z-index:1}
+.obuse{position:relative;margin:-1px -24px;padding:11px 24px 1px;background:var(--milk);font-size:14.5px;font-weight:700;line-height:1.4;text-align:center;color:var(--ink)}
+.obp.c .obf{padding-top:8px}

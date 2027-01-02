@@ -110,7 +110,7 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @keyframes spin{to{transform:rotate(370deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r86">
+<link rel="stylesheet" href="assets/rabbit/talky-anim.css?v=v282-r87">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1543,7 +1543,7 @@ body{padding-bottom:80px}
  <div class="vdh"><b id="mdlgT">마이크 허용 방법</b><button class="minibtn" id="mdlgX">닫기</button></div>
  <p class="small" id="mdlgLead">녹음하려면 마이크를 허용해야 해. 한 번 허용하면 앱을 닫기 전까지 다시 묻지 않아.</p>
  <div class="mguide" id="mguide"></div>
- <button class="btn pri block" id="mdlgGo" hidden>확인했어, 녹음 시작</button>
+ <button class="btn pri block" id="mdlgGo" hidden>마이크 허용하기</button>
 </dialog>
 <button class="micon" id="micOn" hidden aria-label="마이크 켜져 있음. 누르면 꺼" title="마이크 켜져 있음 · 누르면 꺼"><span class="emo" aria-hidden="true"><svg class="tgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#tgi-mic"/></svg></span></button>
 <dialog class="vdlg aidlg" id="aiDlg" aria-labelledby="aiDT">
@@ -1830,7 +1830,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="micDeniedDlg" hidden role="dialog" aria-modal="true" aria-labelledby="micDeniedT">
  <div class="cmod-bk"></div>
  <div class="cmod-card micdeny-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/toki1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/head1.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="micDeniedT">마이크 권한이 꺼져 있어</p>
   <p class="cmod-s micdeny-steps" id="micDeniedSteps">iPhone 설정 › Safari › 마이크 › 허용</p>
   <p class="cmod-s micdeny-sub" id="micDeniedSub">설정을 바꾼 뒤 다시 시도해 줘</p>
@@ -1845,7 +1845,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="silPauseDlg" hidden role="dialog" aria-modal="true" aria-labelledby="silPauseT">
  <div class="cmod-bk"></div>
  <div class="cmod-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/toki1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/head1.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="silPauseT">말을 멈춰서<br>시간도 멈춰 뒀어</p>
   <div class="cmod-acts">
    <button type="button" class="cmbtn pri" id="silResumeBtn">이어서 말하기</button>
@@ -1856,7 +1856,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="wordCutDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wordCutT">
  <div class="cmod-bk"></div>
  <div class="cmod-card cert-card">
-  <div class="cmod-ico"><img class="cmod-bun" id="wordCutBun" src="assets/v2/toki1.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" id="wordCutBun" src="assets/v2/head1.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="wordCutT">조금만 더!<br>최소 1분 &amp; 25단어 채워야 오늘 인증이 돼</p>
   <div class="cert-rows">
    <div class="cert-row" id="certRowT">
@@ -1881,7 +1881,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="min1Dlg" hidden role="dialog" aria-modal="true" aria-labelledby="min1T">
  <div class="cmod-bk"></div>
  <div class="cmod-card min1-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/toki4.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/head4.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-kick">1:00 달성!</p>
   <p class="cmod-t" id="min1T">1분 채웠어!<br>계속 말할래?</p>
   <p class="cmod-s" id="min1Sub">지금 0단어 · 여기서 마쳐도 오늘 인증 돼</p>
@@ -1895,7 +1895,7 @@ body{padding-bottom:80px}
 <div class="cmod" id="appendEndDlg" hidden role="dialog" aria-modal="true" aria-labelledby="appendEndT">
  <div class="cmod-bk"></div>
  <div class="cmod-card appendend-card">
-  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/toki4.webp" alt="" aria-hidden="true" draggable="false"></div>
+  <div class="cmod-ico"><img class="cmod-bun" src="assets/v2/head4.webp" alt="" aria-hidden="true" draggable="false"></div>
   <p class="cmod-t" id="appendEndT">2분 안 채우면 추가 당근이 없어!<br>그래도 끝낼래?</p>
   <p class="cmod-s" id="appendEndSub">지금 1:12 · 이어 말하기는 딱 1번이야</p>
   <div class="cmod-acts">
@@ -3253,23 +3253,23 @@ button.pressure:active{transform:translateY(1px)}
 .shorttx{margin:2px 0 0;font-size:12px;line-height:1.55;color:var(--ink);font-weight:500;background:var(--sunk);border-radius:11px;padding:9px 11px;text-align:left;word-break:keep-all;max-height:88px;overflow:auto}
 </style>
 
-<script src="questions.js?v=v282-r86"></script>
-<script src="question-keys.js?v=v282-r86"></script>
-<script src="items.js?v=v282-r86"></script>
-<script src="costumes.js?v=v282-r86"></script>
-<script src="cards.js?v=v282-r86"></script>
-<script src="coach-rules.js?v=v282-r86"></script>
-<script src="phrases.js?v=v282-r86"></script>
-<script src="dict.js?v=v282-r86"></script>
-<script src="banners.js?v=v282-r86"></script>
-<script src="social.js?v=v282-r86"></script>
-<script src="sfx.js?v=v282-r86"></script>
-<script src="config.js?v=v282-r86"></script>
-<script src="auth.js?v=v282-r86" defer></script>
-<script src="ai.js?v=v282-r86" defer></script>
-<script src="tts.js?v=v282-r86" defer></script>
-<script src="api.js?v=v282-r86" defer></script>
-<script src="sync.js?v=v282-r86" defer></script>
+<script src="questions.js?v=v282-r87"></script>
+<script src="question-keys.js?v=v282-r87"></script>
+<script src="items.js?v=v282-r87"></script>
+<script src="costumes.js?v=v282-r87"></script>
+<script src="cards.js?v=v282-r87"></script>
+<script src="coach-rules.js?v=v282-r87"></script>
+<script src="phrases.js?v=v282-r87"></script>
+<script src="dict.js?v=v282-r87"></script>
+<script src="banners.js?v=v282-r87"></script>
+<script src="social.js?v=v282-r87"></script>
+<script src="sfx.js?v=v282-r87"></script>
+<script src="config.js?v=v282-r87"></script>
+<script src="auth.js?v=v282-r87" defer></script>
+<script src="ai.js?v=v282-r87" defer></script>
+<script src="tts.js?v=v282-r87" defer></script>
+<script src="api.js?v=v282-r87" defer></script>
+<script src="sync.js?v=v282-r87" defer></script>
 <script>
 {
 // ================= data =================
@@ -5082,10 +5082,10 @@ function exprRows(x){
  const box=mk('div','fex');
  list.forEach(e=>{
   const id=phId(e),row=mk('div','fexrow'),en=mk('span','et');en.append(mk('b',null,e.en),mk('span',null,e.ko));
-  const b=mk('button','add'+(st.words[id]?' on':''),st.words[id]?'✓ 담음':'+ 담기');
+  const b=mk('button','add'+(st.words[id]?' on':''),st.words[id]?'✓ 심음':'+ 심기');
   b.setAttribute('aria-label',e.en+' 당근밭에 심기');b.setAttribute('aria-pressed',String(!!st.words[id]));
   b.onclick=()=>{gexThen(toggleWord({id,en:e.en,ko:e.ko,pos:e.pos||'',kind:e.kind||'',ex:e.ex||'',src:'friend'}),()=>{
-   const on=gexBookmarked(e.en);b.textContent=on?'✓ 담음':'+ 담기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})};
+   const on=gexBookmarked(e.en);b.textContent=on?'✓ 심음':'+ 심기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})};
   const mic=mk('button','sayx');mic.innerHTML=TGI('mic');mic.setAttribute('aria-label',e.en+' 표현으로 바로 말해 보기');
   mic.onclick=()=>speakExpr(e.en,e.ko,x.mine?(x.s&&x.s.q):(x.e&&x.e.q),x.mine?'내 기록':(x.m&&x.m.name+' 피드'));
   row.append(en,b,mic);box.append(row);
@@ -6465,10 +6465,11 @@ function openMicGuide(first){
  $('#mdlgGo').hidden=!first;$('#mdlgLead').textContent=first?'처음 녹음할 때 브라우저가 마이크 허용을 물어봐. 이렇게 하면 다음부터 덜 물어.':'녹음하려면 마이크를 허용해야 해. 한 번 허용하면 앱을 닫기 전까지 다시 묻지 않아.';
  const d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
  return new Promise(res=>{const done=go=>{d.close?d.close():d.removeAttribute('open');res(go)};$('#mdlgGo').onclick=()=>done(true);$('#mdlgX').onclick=()=>done(false);d.oncancel=()=>done(false)})}
+let micNew=false; // 이번에 처음 안내를 보고 허용했다
 async function micGuideFirst(){
  if(st.micGuideSeen||isApp())return true; // 앱은 처음 한 번만 묻는다 (07 2.3)
  try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});if(r.state==='granted'){st.micGuideSeen=true;saveSt();return true}}}catch(e){}
- st.micGuideSeen=true;saveSt();return openMicGuide(true)}
+ st.micGuideSeen=true;saveSt();return micNew=await openMicGuide(true)}
 $('#micHelp').onclick=()=>openMicGuide(false);
 // v203: iOS Safari 마이크 권한이 꺼져 있을 때 — 한 컷 안내 모달 (NotAllowedError/PermissionDeniedError/NotFoundError)
 let micDenyRetry=null;
@@ -6543,7 +6544,8 @@ async function startFlow(same,now,kind){ // now: 생각 시간 없이 바로 녹
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('여기서는 녹음이 안 돼. Safari나 Chrome에서 열어 줘');return}
  if(!micLive()&&!await micGuideFirst())return;
  try{stream=await getMic()}
- catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}
+ catch(e){micNew=false;srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}
+ if(micNew){micNew=false;srTarget=tg0;toast('마이크 켰어! 이제 말할 수 있어',2600);return}
  if(!same){const tg=tg0;
   if(kind==='seereal'){
    if(!srPhoto){toast('사진을 먼저 골라');return}
@@ -12904,7 +12906,7 @@ function srpCtl(c,big,pfill,ptime,subEl){
  const bSpd=mkBtn('spd','<b>0.8×</b>','느리게');
  const bLoop=mkBtn('loop',IC.rep,'반복');
  const bMode=mkBtn('mode',IC.head,hasFix?'교정본':'원음');
- const bPick=mkBtn('pick',IC.plus,'+ 표현 줍기');
+ const bPick=mkBtn('pick',IC.plus,'+ 표현 심기');
  const bSay=mkBtn('say',IC.mic,'따라 말하기');
  const sync=()=>{
   bSpd.classList.toggle('on',S.rate!==1);bSpd.setAttribute('aria-pressed',String(S.rate!==1));
@@ -13009,9 +13011,9 @@ function openSrPlayer(id){
   c.ex.forEach(e=>{
    const id0=phId(e),row=mk('div','srpexrow');
    const tx=mk('span','et');tx.append(mk('b',null,e.en),mk('span',null,e.ko));
-   const b=mk('button','add'+(st.words[id0]?' on':''),st.words[id0]?'✓ 담음':'+ 담기');
+   const b=mk('button','add'+(st.words[id0]?' on':''),st.words[id0]?'✓ 심음':'+ 심기');
    b.type='button';b.setAttribute('aria-label',e.en+' 당근밭에 심기');b.setAttribute('aria-pressed',String(!!st.words[id0]));
-   b.onclick=()=>{gexThen(toggleWord({id:id0,en:e.en,ko:e.ko,pos:e.pos||'',kind:e.kind||'',ex:e.ex||'',src:'friend',source:'seereal'}),()=>{const on=gexBookmarked(e.en);b.textContent=on?'✓ 담음':'+ 담기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(srpSyncPick)srpSyncPick()})};
+   b.onclick=()=>{gexThen(toggleWord({id:id0,en:e.en,ko:e.ko,pos:e.pos||'',kind:e.kind||'',ex:e.ex||'',src:'friend',source:'seereal'}),()=>{const on=gexBookmarked(e.en);b.textContent=on?'✓ 심음':'+ 심기';b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(srpSyncPick)srpSyncPick()})};
    row.append(tx,b);exrow.append(row);
   });
   box.append(exrow);
@@ -13634,7 +13636,7 @@ function guildCard(g){
  const foot=mk('div','g2foot'), mem=mk('div','g2mem'), avs=mk('span','g2avs');
  const mates=(g.members||[]).slice(0,3);
  if(joined)avs.append(mk('span','g2av me','나'));
- mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a) });
+ mates.forEach(()=>{ const a=mk('span','g2av'),im=new Image(); im.src='assets/v2/head1.webp'; im.alt=''; a.append(im); avs.append(a) });
  const n=mates.length+(joined?1:0);
  const ms=mk('small'); ms.innerHTML='<b>'+n+'명</b> 같이 하는 중 · '+(g.cap||6)+'명까지';
  if(window.TGCLUB&&g.id===window.TGCLUB.id){ms.textContent='같이 읽는 사람은 방에서 보여';mem.append(ms)}else mem.append(avs,ms);
@@ -15693,7 +15695,7 @@ function showCertGate(elSec,certW,okT,okW,forceRestart){
  const mode=forceRestart?'restart':certExtState(el,!!okT,!!okW);
  certSnap={el,w,okT:!!okT,okW:!!okW,mode};certOpen=true;certPausedEl=Math.max(0,+elSec||0);
  const t=$('#wordCutT');if(t)t.innerHTML=certTitle(certSnap.okT,certSnap.okW,certSnap.el);
- const bun=$('#wordCutBun');if(bun)bun.setAttribute('src','assets/v2/toki1.webp');
+ const bun=$('#wordCutBun');if(bun)bun.setAttribute('src','assets/v2/head1.webp');
  const tt=$('#certTxtT'),tw=$('#certTxtW'),ft=$('#certFillT'),fw=$('#certFillW'),nt=$('#certNoteT'),nw=$('#certNoteW');
  if(tt)tt.textContent=fmt(el)+' / '+fmt(CERT_SEC);
  const typed=noScript();if(tw)tw.textContent=typed?'끝나고 적기':w+' / '+WORD_TARGET+'단어';
@@ -22260,11 +22262,11 @@ body:has(#session:not([hidden])) #toast .tundo{color:#111827}
 #secDay .sdh .qtag{font-family:'Lexend','Lexend',Pretendard,-apple-system,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.11em}
 @media (min-width:720px){#secDay .qcard #qtext{font-size:42px}#secDay .qcard #qtext.long{font-size:33px}}
 </style>
-<link rel="stylesheet" href="toki-live.css?v=v282-r86">
-<script src="redesign.js?v=v282-r86"></script>
-<script src="live.js?v=v282-r86"></script>
-<script src="club.js?v=v282-r86"></script>
-<script src="unlock.js?v=v282-r86"></script>
-<link rel="stylesheet" href="redesign.css?v=v282-r86">
+<link rel="stylesheet" href="toki-live.css?v=v282-r87">
+<script src="redesign.js?v=v282-r87"></script>
+<script src="live.js?v=v282-r87"></script>
+<script src="club.js?v=v282-r87"></script>
+<script src="unlock.js?v=v282-r87"></script>
+<link rel="stylesheet" href="redesign.css?v=v282-r87">
 </body>
 </html>

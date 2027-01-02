@@ -24,6 +24,8 @@
 
  /* ===== 온보딩: 스프링이 맨 위에 있는 넘기는 노트. 네 장 모두 같은 크기이고, 위로 밀거나 버튼을 누르면 스프링을 축으로 넘어간다 ===== */
  var obN=0,obP=[];
+ /* 토키 양옆에 쌓인 당근: [왼쪽 %, 바닥에서 몇 칸, 기울기] */
+ function pile(k){return '<span class="obpile '+k+'" aria-hidden="true">'+[[-4,0,40],[28,0,52],[56,0,36],[8,1,54],[42,1,38],[24,2,46]].map(function(c){return '<img src="assets/calendar/carrot-vivid.png" alt="" draggable="false" style="left:'+c[0]+'%;--y:'+c[1]+';--a:'+(k==='l'?c[2]:c[2]-180)+'deg">'}).join('')+'</span>'}
  function onb(){
   var root=$('#onboarding');if(!root||root.querySelector('.ob'))return;
   var b=el('div','ob'),pg=function(c,html){var p=el('section','obp '+c);p.innerHTML=html+'<i class="obsh"></i>';b.append(p);obP.push(p);return p};
@@ -34,11 +36,11 @@
   p1.querySelector('.obh').prepend(logo());
   pg('b','<h2>하루 1분이면 돼</h2><ol class="obst">'
    +'<li><b>1</b><div><small>오늘의 질문을 받고</small><p lang="en">What made you smile today?</p></div></li>'
-   +'<li><b>2</b><div><small>영어로 1분 말하면</small><span class="obtm"><i></i><em>0:42</em></span></div><img src="assets/v2/toki1.webp" alt="" draggable="false"></li>'
-   +'<li><b>3</b><div><small>자연스럽게 고쳐 줘</small><p lang="en">My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
-  var p3=pg('c','<h2>말한 날엔<br>당근이 꽂혀</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm"><img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><div class="obf"></div>');
+   +'<li><b>2</b><div><small>영어로 1분 말하면</small><span class="obtm"><i></i><em>0:42</em></span></div><img src="assets/v2/head1.webp" alt="" draggable="false"></li>'
+   +'<li><b>3</b><div><small>구어체로 자연스럽게 고쳐 줘</small><p class="obbf" lang="en"><em>내 말</em>My dog <s>make me laugh</s>.</p><p class="obaf" lang="en"><em>교정</em>My dog <mark>made me laugh</mark>.</p></div></li></ol>'+foot);
+  var p3=pg('c','<h2>말한 날엔<br>당근을 받아</h2><div class="obw">'+DAYS.map(function(x,i){return '<i>'+(i<4?'<img src="assets/calendar/carrot-vivid.png" alt="" style="--i:'+i+'">':x)+'</i>'}).join('')+'</div><div class="obm">'+pile('l')+pile('r')+'<img class="obr" src="assets/v2/full1.webp" alt="" draggable="false"></div><p class="obuse">모은 당근으로 토키 옷이랑 쉬기권을 살 수 있어</p><div class="obf"></div>');
   /* 원래 있던 요소를 옮겨 써서 기존 동작(#onbStart, #onbLogin)은 그대로다 */
-  $('#onbHead').innerHTML='TALK<br><span class="onb-lime">MORE</span><br>GROW<br><span class="onb-lime">MORE</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));
+  $('#onbHead').innerHTML='TALK<br><span class="onb-lime">MORE</span><br>GROW<br><span class="onb-lime">MORE</span>';p1.querySelector('.obt').append($('#onbHead'),$('#onboarding .onb-sub'));(function(e){e.textContent=e.textContent.trim().replace(/, /,',\n')})(p1.querySelector('.onb-sub'));
   var f=p3.querySelector('.obf'),sb=$('#onbStart'),go0=sb.onclick;var lg=$('#onbLogin');f.append(sb,lg);lg.hidden=true;
   var au=el('div','obau');['apple','google'].forEach(function(p){var k=el('button','obp-'+p);k.type='button';k.append(el('span',null,(p==='apple'?'Apple':'Google')+'로 계속하기'));k.onclick=function(){login(p)};au.append(k)});f.append(au);
   pg('d','');
@@ -100,7 +102,7 @@
   f.hidden=!first;$('#levelT').textContent=first?'너의 토키야':'내 스피킹 레벨 · 목표';
   /* 처음에는 이름만 묻는다. 실력·목표는 기본값(중급)으로 두고 마이 → 설정에서 바꾼다 */
   d.classList.toggle('hello',first);if(first){$('#levelLead').textContent='';$('#levelLead').append(el('span',null,'영어로 말하는 또 다른 너야.'),el('span',null,'영어 이름을 지어 줘'));$('#lvSave').textContent='이 이름으로 시작하기';
-   if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/toki1.webp';hi.alt='';hi.className='v2hi';d.append(el('span','v2hb',"Hi, I'm ..."),hi)}}
+   if(!$('.v2hi')){var hi=new Image();hi.src='assets/v2/head1.webp';hi.alt='';hi.className='v2hi';d.append(el('span','v2hb',"Hi, I'm ..."),hi)}}
   if(first){var n=window.TGV2.getName();$('#v2Name').value=n==='나'?'':n}
  }
  function obA(p,r){p.style.setProperty('--r',r.toFixed(3))}
@@ -148,9 +150,11 @@
   var tk=el('div','sqtks');tk.append(resBtn(ph,rs));p.append(tk);box.append(p);
   if(keep){var k=box.querySelector('[data-k="'+keep+'"]');if(k)k.focus({preventScroll:true})}
  }
+ /* 우표 속 토키는 그림 한 장으로. 눈을 따로 움직이는 겹친 그림은 톱니 테두리 안에서 아이폰 Safari가 몸을 빼먹고 눈만 그렸다 (R-148) */
+ function flat(w,zz){var p=w.querySelector('.tky-pair');if(!p)return;var im=new Image();im.src='assets/v2/'+(zz?'full-zz':'full1')+'.webp';im.alt='';im.className='sqbody';im.style.filter=p.style.filter;p.replaceWith(im)}
  function stamp(m,n){
   var T=window.TGV2,S=T.st,s=sqState(m),sr=T.chkSrDone(m),c=el('div','sqs '+s),b=el('button','sqpic');b.type='button';b.dataset.k='p'+m.id;
-  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.live({});w.style.setProperty('--dl','-'+(hash(m.id)%70)/10+'s'); /* 눈 깜빡이는 때를 사람마다 다르게 */w.insertAdjacentHTML('afterbegin',scene(n,m,s));if(n===1)w.append(weekRow());if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
+  var w=el('span','sqin');w.style.setProperty('--c',m.me?myBg():bgOf(m.id));w.innerHTML=m.me?S.me():T.shop.live({});w.style.setProperty('--dl','-'+(hash(m.id)%70)/10+'s'); /* 눈 깜빡이는 때를 사람마다 다르게 */flat(w,s==='zz');w.insertAdjacentHTML('afterbegin',scene(n,m,s));if(n===1)w.append(weekRow());if(n===1)w.append(el('span','sqsay',m.done?'오늘 할 일 끝. 이제 쉬어':'오늘은 나랑 둘이야. 1분이면 돼'));
   b.append(w);b.setAttribute('aria-label',m.name+' · '+(s==='zz'?'쉬는 중':m.done?'오늘 말했어':'아직 안 말했어')+(sr?' · 시리얼로그 보기':m.me?' · 옷 갈아입기':' · 프로필 보기'));
   b.onclick=function(){if(m.me&&!sr)location.hash='#my/shop';else T.openMemberSeeReal(m)};
   c.append(b);
@@ -394,7 +398,7 @@
      {ago:1,secs:68,q:"What's a small habit that says a lot about who you are?",text:'I make my bed every morning. It only takes one minute but I feel like I already did something good. These days I also drink water before coffee.',fix:"I make my bed every morning. It only takes a minute, but I feel like I've already done something good. These days, I also drink water before coffee.",items:[{me:'I already did something good',fix:"I've already done something good",ko:'already는 have done과 잘 어울려'}]}]);
     try{localStorage.setItem(K,'1')}catch(e){}
     setTimeout(function f(){if(!$('#onboarding').hidden||!$('#session').hidden||document.querySelector('dialog[open]')){setTimeout(f,1200);return}T.st.toast('체험 모드야. 친구들은 예시고, 기록은 이 폰에만 남아')},1500)}
-   study(true)})();
+   study(false)})();
  }
 
  /* 투데이토픽 공유: 저장할 때 고른다. 나누기는 큰 단추, 나만 보기는 작은 단추 */

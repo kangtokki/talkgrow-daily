@@ -966,6 +966,18 @@ one("oldQ=!isFT&&!isSr&&s.date<todayKey();", "oldQ=!isFT&&!isSr&&(s.date<todayKe
 one(" const goB=mk('button','mw-go','당근밭에서 수확하기');", " if(!gardenItems().some(e=>e.status==='used'&&gexKey(e.text)===gexKey(en)))return;\n const goB=mk('button','mw-go','당근밭에서 수확하기');")
 # r86 (R-154): 낱말이 맞는 표현이 있으면 예문에만 나오는 것(wake up → envy)은 뺀다
 one(" if(KQ&&!L.length&&!again)", " if(!KQ&&L.some(x=>x[0]<3))for(let i=L.length;i--;)if(L[i][0]>3)L.splice(i,1);\n if(KQ&&!L.length&&!again)")
+# r87 (R-145): 얼굴만 쓰는 창의 토키는 턱 밑선이 닫힌 그림으로 (tools/toki-head.py)
+s = re.sub(r'(<img class="cmod-bun"[^>]*src="assets/v2/)toki([14])\.webp', r'\1head\2.webp', s)
+one("im.src='assets/v2/toki1.webp'; im.alt=''; a.append(im); avs.append(a)", "im.src='assets/v2/head1.webp'; im.alt=''; a.append(im); avs.append(a)")
+one("bun.setAttribute('src','assets/v2/toki1.webp')", "bun.setAttribute('src','assets/v2/head1.webp')")
+# r87 (R-146): 마이크를 처음 허용했을 때는 홈에 머문다. 다시 말하기를 누르면 그때 시작한다
+one(">확인했어, 녹음 시작</button>", ">마이크 허용하기</button>")
+one("async function micGuideFirst(){", "let micNew=false; // 이번에 처음 안내를 보고 허용했다\nasync function micGuideFirst(){")
+one("st.micGuideSeen=true;saveSt();return openMicGuide(true)}", "st.micGuideSeen=true;saveSt();return micNew=await openMicGuide(true)}")
+one(" catch(e){srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}\n if(!same){const tg=tg0;", " catch(e){micNew=false;srTarget=tg0;handleMicError(e,()=>startFlow(same,now,kind));return}\n if(micNew){micNew=false;srTarget=tg0;toast('마이크 켰어! 이제 말할 수 있어',2600);return}\n if(!same){const tg=tg0;")
+# r87 (R-155): 담기·줍기·심기를 `심기` 하나로
+s = s.replace("'✓ 담음':'+ 담기'", "'✓ 심음':'+ 심기'")
+one("mkBtn('pick',IC.plus,'+ 표현 줍기')", "mkBtn('pick',IC.plus,'+ 표현 심기')")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
