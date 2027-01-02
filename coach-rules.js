@@ -242,7 +242,36 @@ const CR_R86=[
  {re:/\b(go|goes|went|come|came|commute|travel|get|got|work|there|home) by my (car|bike|bicycle)\b/gi,fix:m=>m[1]+' by '+m[2],ko:'타는 것은 by car'},
  {re:/\b(been|after) long time\b/gi,fix:m=>m[1]+' a long time',ko:'"오랜 시간"은 a long time'},
 ];
-window.COACH_RULES = CR_R86.concat(CR_R85,CR_R84,[
+/* v282-r91 (R-169): 첫날 선물·강아지·일요일 이야기에서 그대로 남던 실수 */
+const CR_DAYS='mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?',CR_WHO='my (?:mom|mother|dad|father|husband|wife|friend|friends|boss|sister|brother|son|daughter|parents|kids|boyfriend|girlfriend|coworker|teacher|dog|cat)|him|her|them|me|us';
+const CR_R89=[
+ {re:cr2(`(?<=(?:\\b${CR_WHEN}\\b|\\b(?:we|i) (?:went|walked|watched|met|ate|played|visited|came)\\b)(?:(?!\\b(?:usually|always|often|sometimes|every|tomorrow|will|going to|these days|normally)\\b)[^]){0,160}\\bafter that,? (?:i|we) )(${CR_V})\\b(?![^.!?\\u2028]{0,60}\\b(?:usually|always|often|sometimes|every|tomorrow|these days)\\b)`),fix:m=>CR_PAST(m[1]),ko:'지난 일을 이어서 말할 때는 동사도 과거형'},
+ {re:/\bless (snack|meeting|hour|friend|car|calorie|mistake|cookie|cup)s?(?= (?!is\b|for\b|to\b|with\b|on\b|than\b|and\b|in\b|at\b)|\s*(?:$|[.,!?\u2028]))/gi,fix:m=>'fewer '+m[1]+'s',ko:'셀 수 있는 것이 적으면 fewer: fewer snacks'},
+ {re:/\b(take|takes|took|taking|go|goes|went|going) ((?:him|her|it|them|us|me|my (?:dog|dogs|kids|son|daughter|baby)) )?(?:to|for) (short|long|quick|little|nice|night) walk\b/gi,fix:m=>m[1]+' '+(m[2]||'')+'for a '+m[3]+' walk',ko:'산책은 for a walk: go for a short walk'},
+ {re:/\b(take|takes|took|taking) (him|her|it|them|my (?:dog|dogs|kids|son|daughter|baby)) to (?:a )?walk(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|because|every|in|at|after|before|today|yesterday|tonight)\b)/gi,fix:m=>m[1]+' '+m[2]+' for a walk',ko:'산책시키다는 take … for a walk'},
+ {re:new RegExp(`\\b(buy|bought|make|made) to (${CR_WHO})(?= (?:a|an|the|some|this|that|new|flowers|dinner|lunch|clothes|shoes)\\b)`,'gi'),fix:m=>m[1]+' '+m[2],ko:'누구에게 사 줬는지는 to 없이 bought my mom a scarf'},
+ {re:new RegExp(`\\b(i|we|he|she|they) present(ed)? (${CR_WHO})(?= (?:a|an|the|some|this|that|flowers|money)\\b)`,'gi'),fix:m=>{const b=m.input.slice(0,m.index).split(/[.!?\u2028]/).pop();return m[1]+' '+(m[2]||new RegExp(CR_WHEN,'i').test(b+m.input.slice(m.index).split(/[.!?\u2028]/)[0])?'gave':/^(?:he|she)$/i.test(m[1])?'gives':'give')+' '+m[3]},ko:'"선물하다"는 동사로 give를 써'},
+ {re:/\b(it|that|this|the (?:gift|present|letter|book|movie|trip|ring|watch|bag))(['’]s| is| was) ((?:very |so |really )?)(?:meaning|mean)(?= (?:to|for) (?:me|us|him|her)\b|\s*(?:$|[.,!?\u2028]))/gi,fix:m=>m[1]+m[2]+' '+m[3]+'meaningful',ko:'"의미 있는"은 meaningful'},
+ {re:/\b(i|we|he|she|they)( was| were| am|['’]m| is|['’]s) (?:(very |so |really )(?:touching|moving)(?= by\b|\s*(?:$|[.,!?\u2028])|\s+(?:and (?:i )?(?:cried|cry)|because|when|at that)\b)|(?:touching|moving)(?= by (?:the|his|her|my|their|that|this)\b))/gi,fix:m=>m[1]+m[2]+' '+(m[3]||'')+'touched',ko:'내가 감동받은 것은 I was touched'},
+ {re:/\b(i|we|he|she|they) (?:was|were|am|is) (?:very |so |really )like (it|him|her|them|this|that)(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|because)\b)/gi,fix:m=>{const p=/\b(?:was|were)\b/i.test(m[0]),t=/^(?:he|she)$/i.test(m[1]);return m[1]+' really '+(p?'liked':t?'likes':'like')+' '+m[2]},ko:'동사 like 앞에는 be가 없어: really liked it'},
+ {re:/\bi still (have|use|wear|keep|remember|love|like|work|live)((?: (?!until\b)[a-z']+){0,4}) until now\b/gi,fix:m=>'I still '+m[1]+m[2],ko:'still에 "지금까지"가 들어 있어서 until now는 빼'},
+ {re:/\b(don['’]t|didn['’]t|doesn['’]t|never) (mind|care) about (price|money|the price|the cost)\b/gi,fix:m=>m[1]+(/^mind/i.test(m[2])?' mind the ':' care about the ')+m[3].replace(/^the /i,''),ko:'가격을 신경 안 써는 don\'t mind the price',skip:[]},
+ {re:/\b(?:(was|were|am|is|are|['’]m) not|(wasn|weren|isn|aren)['’]t) (expect|understand|remember|agree|believe|notice|realize)(?= (?:it|that|this|him|her|them|anything|why|how|what|the|my|with)\b|\s*(?:$|[.,!?\u2028]))/gi,fix:m=>{const b=(m[1]||m[2]).toLowerCase();return(/^w/.test(b)?"didn't ":/^is/.test(b)?"doesn't ":/m$/.test(b)&&b!=='am'?" don't ":"don't ")+m[3]},ko:'동사 앞에는 be 없이 didn\'t expect'},
+ {re:/\bdid(n['’]t| not) (expected|wanted|liked|needed|finished|started|worked|called|watched|played|talked|asked|tried|opened|arrived|happened|changed|walked|cooked|cleaned|visited|enjoyed|learned|waited|looked|helped|moved|stopped|believed|remembered)\b/gi,fix:m=>'did'+m[1]+' '+({finished:'finish',liked:'like',tried:'try',arrived:'arrive',changed:'change',moved:'move',stopped:'stop',believed:'believe'}[m[2].toLowerCase()]||m[2].replace(/ed$/i,'')),ko:"didn't 뒤에는 동사 원형"},
+ {re:/\bbecause (i|he|she|we|they) (excited|bored|worried|scared|disappointed|surprised|embarrassed)(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|about|to|by|with)\b)/gi,fix:m=>'because '+m[1]+' '+CR_BE(m[1],/\b(?:was|were|went|had|could|couldn['’]t|didn['’]t|got|ate|felt|yesterday|last)\b/i.test(m.input.slice(0,m.index).split(/[.!?\u2028]/).pop()))+' '+m[2],ko:'excited 같은 기분 앞에는 be가 있어야 해'},
+ {re:new RegExp(`\\bin (${CR_DAYS})(?=\\s*(?:$|[.,!?\\u2028])|\\s+(?:and|but|so|because|morning|afternoon|evening|night|i|we|with|at)\\b)`,'gi'),fix:m=>'on '+m[1],ko:'요일 앞에는 on: on Sunday'},
+ {re:/\bwhen my birthday(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|because|last|this)\b)/gi,fix:'on my birthday',ko:'"내 생일에"는 on my birthday'},
+ {re:/\b(go|goes|went) to (?:the )?(market|store|supermarket|mall|library|park|hospital|bank) for (buy|see|eat|get|meet|borrow|study|walk|exercise|take)\b/gi,fix:m=>m[1]+' to the '+m[2]+' to '+m[3],ko:'"~하러"는 for 대신 to: to buy'},
+ {re:/\btime is (?:so |very |really |too )?(?:fast|quick)(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|when|these)\b)/gi,fix:'time flies',ko:'"시간 빠르다"는 time flies'},
+ {re:/\b(make|makes|made|cook|cooks|cooked) a (dinner|lunch|breakfast)(?=\s*(?:$|[.,!?\u2028])|\s+(?:for|with|and|but|so|at|every|together)\b)/gi,fix:m=>m[1]+' '+m[2],ko:'아침·점심·저녁 앞에는 a를 안 붙여'},
+ {re:new RegExp(`\\b(spend|spends|spent|spending) ((?:my |a lot of |some |much |too much |most of my )?)(time|weekend|day) (?:with|for|to) (${CR_BV})(?=(?: (?!with\\b)[a-z']+)?)`,'gi'),fix:m=>m[1]+' '+m[2]+m[3]+' '+CR_ING(m[4]),ko:'"~하면서 시간을 보내"는 spend time + -ing',skip:[]},
+ {re:/\b(spend|spent|used|lost) all money(?=\s*(?:$|[.,!?\u2028])|\s+(?:on|and|but|so|in|at|because)\b)/gi,fix:m=>m[1]+' all my money',ko:'내 돈이면 all my money'},
+ {re:/\b(i|we) (?:raise|grow) ((?:a|one|two|three|my) (?:small |little |cute |white |black |brown )?(?:dogs?|cats?|pupp(?:y|ies)|kittens?|pets?))(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|because|at|in|with|for|named|now|whose|who)\b)/gi,fix:m=>m[1]+' have '+m[2],ko:'반려동물을 "키워"는 보통 have a dog'},
+ {re:/\b(am|['’]m|is|['’]s|are|['’]re|was|were) waiting (me|him|her|you|them|us|my (?:friend|friends|husband|wife|mom|boss|food|order)|the (?:bus|train|subway|elevator|weekend))\b/gi,fix:m=>m[1]+' waiting for '+m[2],ko:'기다리는 대상 앞에는 for'},
+ {re:/\b(when|while|because|if) i(?: am|['’]m|(?= ))( was)? in (?:the )?company(?=\s*(?:$|[.,!?\u2028])|\s+(?:and|but|so|i|he|she|because)\b)/gi,fix:m=>m[1]+' I'+(m[2]?' was':"'m")+' at work',ko:'"회사에 있을 때"는 at work'},
+ {re:/\b(he|she) is my family member\b/gi,fix:m=>m[1]+"'s part of my family",ko:'"우리 가족이야"는 part of my family'},
+];
+window.COACH_RULES = CR_R89.concat(CR_R86,CR_R85,CR_R84,[
  {re:/\b(?:i'm|i am|i was)(?: very| so| really| kind of)? (boring|exciting|interesting|tiring|confusing|annoying)\b/gi,fix:m=>m[0].replace(/ing$/i,'ed'),ko:'내 기분은 -ed(bored), 무언가의 성질은 -ing(boring)'},
  {re:/\b(?:i'm|i am) agree\b/gi,fix:'I agree',ko:'agree는 동사라 am 없이 써'},
  {re:/\bi very (like|love|enjoy|want|hate)\b/gi,fix:m=>'I really '+m[1],ko:'very는 동사를 꾸미지 못해. really나 a lot을 써'},
@@ -411,6 +440,7 @@ window.KO_CLAUSES=[
  ['맛있어서',"it was {so}delicious","it's {so}delicious",'b'],
  ['기분이?좋아서',"I was in {such }a good mood","I'm in {such }a good mood",'b'],
  ['기분이?안좋아서',"I was in {such }a bad mood","I'm in {such }a bad mood",'b'],
+ ['어쩔수없이','I had no choice and','I have no choice and','t'],['어쩔수없었어','I had no choice','','t'],
  ['늦어서',"I was {so}late","I'm {so}late",'b'],
  ['늦잠을?자서','I overslept','I oversleep','b'],
  ['늦게일어나서','I got up {so}late','I get up {so}late','b'],

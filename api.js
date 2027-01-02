@@ -319,13 +319,14 @@
     peek: (code) => rpcSafe('club_peek', { p_code: String(code || '') }),  // 초대 장 · club_not_found
     join: (code) => rpcSafe('club_join', { p_code: String(code || '') }),  // → 방 id · club_not_found | club_full | kicked
     // 녹음을 먼저 올리고 글을 올린다. 중간에 끊겨도 다시 부르면 된다(같은 날은 한 행). old: 지금 걸려 있는 녹음 경로 → {created_at, audio_path}
-    async save(id, day, e, { blob = null, old = null } = {}) {
+    // share: '같은 방 멤버가 들을 수 있어'를 보고 한 녹음만 r- 이름으로 올린다. 서버는 그 이름만 멤버에게 들려준다 (20270102000000)
+    async save(id, day, e, { blob = null, old = null, share = false } = {}) {
       const { sb, uid } = await ctx();
       let path = e.audio_path || null;
       if (blob) {
         if (blob.size > MAX_AUDIO) throw fail('too_big');
         const type = String(blob.type || 'audio/webm').split(';')[0]; // 버킷은 코덱 표시 없는 형식만 안다
-        path = `${uid}/${id}/${day}-${Date.now()}.${extOf(type, 'webm')}`;
+        path = `${uid}/${id}/${share ? 'r-' : ''}${day}-${Date.now()}.${extOf(type, 'webm')}`;
         await retry(() => upload(sb, 'club-audio', path, new Blob([blob], { type })));
       }
       const row = { pages: e.pages, exprs: e.exprs, sentence: e.sentence, sentence_ko: e.sentence_ko, thought: e.thought || '', audio_path: path, audio_secs: path ? e.audio_secs || 0 : 0 };
@@ -333,7 +334,8 @@
       if (old && old !== path) sb.storage.from('club-audio').remove([old]).catch(() => {});
       return { created_at: Number(at), audio_path: path };
     },
-    async audioUrl(path) { const { sb } = await ctx(); return (await signed(sb, 'club-audio', [path]))[path] || null; }, // 올린 사람만
+    async audioUrl(path) { const { sb } = await ctx(); return (await signed(sb, 'club-audio', [path]))[path] || null; }, // 올린 사람. 같이 듣기가 켜지면 같은 방도
+    hear: () => rpcSafe('club_hear').then((v) => v === true, () => false), // 같이 듣기가 켜졌나. 서버에 없으면 꺼짐
     clap: (id, userId, day, on) => rpcSafe('club_clap', { p_club: id, p_user: userId, p_day: day, p_on: !!on }),
     plan: (id, rows) => rpcSafe('club_plan_save', { p_club: id, p_plan: rows }), // 방장만 (not_owner)
     update: (id, patch) => rpcSafe('club_update', { p_club: id, p_patch: patch }),

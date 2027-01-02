@@ -1982,6 +1982,7 @@ html.sp #v2Splash{display:block!important;position:fixed!important;inset:0!impor
 .cbfill{display:block!important;margin-top:6px!important;min-height:40px!important;padding:0 14px!important;border:1.4px solid var(--ink)!important;border-radius:12px!important;background:var(--lime)!important;color:var(--ink)!important;font-size:13.5px!important;font-weight:700!important}
 .cbfill[hidden]{display:none!important}
 .cbfill:disabled{opacity:.6!important}
+.cbwho{display:block!important;text-align:center!important;font-size:13px!important;font-weight:600!important;margin:6px 60px 0!important;color:var(--ink)!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

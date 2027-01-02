@@ -1098,3 +1098,4 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cbfill{display:block;margin-top:6px;min-height:40px;padding:0 14px;border:1.4px solid var(--ink);border-radius:12px;background:var(--lime);color:var(--ink);font-size:13.5px;font-weight:700}
 .cbfill[hidden]{display:none}
 .cbfill:disabled{opacity:.6}
+.cbwho{display:block;text-align:center;font-size:13px;font-weight:600;margin:6px 60px 0;color:var(--ink)}

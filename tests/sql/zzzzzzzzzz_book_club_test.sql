@@ -63,7 +63,8 @@ select tg_assert((select count(*) from storage.objects where bucket_id = 'club-a
 set request.jwt.claim.sub = :'a';
 select club_entry_save(:'cid', 1, :'e'::jsonb || jsonb_build_object('audio_path', :'a' || '/c/1.webm', 'audio_secs', 33.4)) = :t1 as same \gset
 set request.jwt.claim.sub = :'b';
-select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0 and (club_get()->'entries'->0->>'audio_secs')::int = 33, '같은 방도 못 듣고, 녹음했다는 것만 안다');
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0 and (club_get()->'entries'->0->>'audio_secs')::int = 33, '안내 없이 한 녹음(r- 아님)은 같은 방도 못 듣고, 녹음했다는 것만 안다');
+select tg_assert(club_hear(), '앱이 같이 듣기가 켜졌는지 안다');
 select tg_assert(not club_get()->'club' ? 'code', '멤버에게 초대 코드는 안 준다');
 with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 0, '남의 녹음은 못 지운다');
 set request.jwt.claim.sub = :'x';
@@ -73,6 +74,20 @@ select pg_temp.fails(format('select club_clap(%L, %L, 1)', :'cid', :'a'), 'not_m
 
 set request.jwt.claim.sub = :'a';
 select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 1, '올린 사람은 듣는다');
+
+-- 같이 듣기 (20270102000000, R-163): 이름이 r-로 시작하고 인증에 걸린 녹음만 같은 방 멤버가 듣는다
+insert into storage.objects (bucket_id, name) values ('club-audio', :'a' || '/c/r-1.webm'), ('club-audio', :'a' || '/c/r-none.webm');
+select club_entry_save(:'cid', 1, :'e'::jsonb || jsonb_build_object('audio_path', :'a' || '/c/r-1.webm', 'audio_secs', 33.4)) = :t1 as same \gset
+set request.jwt.claim.sub = :'b';
+select tg_assert((select string_agg(name, ',') from storage.objects where bucket_id = 'club-audio') = :'a' || '/c/r-1.webm', '같은 방 멤버는 인증에 걸린 r- 녹음만 듣는다');
+with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 0, '들을 수 있어도 지우지는 못한다');
+select block_user(:'a', true);
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0, '차단하면 같이 듣기도 안 된다');
+select block_user(:'a', false);
+set request.jwt.claim.sub = :'x';
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0, '다른 방 사람은 r- 녹음도 못 듣는다');
+set request.jwt.claim.sub = :'o';
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 1, '방장도 같은 방 녹음을 듣는다');
 
 -- 박수, 남의 인증
 set request.jwt.claim.sub = :'b';
@@ -106,11 +121,14 @@ select tg_assert(club_kick(:'cid', :'a'), '내보내기');
 select tg_assert(jsonb_array_length(club_get()->'members') = 2 and jsonb_array_length(club_get()->'entries') = 0, '내보낸 사람의 글은 방에서 안 보인다');
 set request.jwt.claim.sub = :'a';
 select tg_assert(club_get() is null, '내보낸 사람은 방이 없다');
+set request.jwt.claim.sub = :'b';
+select tg_assert((select count(*) from storage.objects where bucket_id = 'club-audio') = 0, '내보낸 사람의 녹음은 남이 못 듣는다');
+set request.jwt.claim.sub = :'a';
 select pg_temp.fails(format('select club_get(%L)', :'cid'), 'not_member', '내보낸 사람은 다시 못 본다');
 select pg_temp.fails(format('select club_join(%L)', :'code'), 'kicked', '내보낸 사람은 코드로도 못 들어온다');
 
 -- 계정을 지울 때 앱이 먼저 지운다 (auth.js wipeClubAudio)
-with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 1, '내보낸 뒤에도 내 녹음은 내가 지운다');
+with d as (delete from storage.objects where bucket_id = 'club-audio' returning 1) select tg_assert((select count(*) from d) = 3, '내보낸 뒤에도 내 녹음은 내가 지운다');
 
 -- 밀린 날과 마지막 날
 set request.jwt.claim.sub = :'b'; set tg.today = '2027-01-31';

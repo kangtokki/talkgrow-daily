@@ -208,6 +208,10 @@ test('club.save: 녹음 먼저, 글 다음, 옛 녹음은 지운다', async () =
   assert.match(r.audio_path, /^u-1\/c1\/3-\d+\.webm$/);
   assert.equal(r.created_at, 1767000000000);
   assert.deepEqual(sb.files.map((f) => f[0]), ['up', 'rm']);
+  const sb3 = fakeSb(() => ({ data: 1767000000000, error: null }));
+  API._test.inject(sb3);
+  const r3 = await API.club.save('c1', 3, e, { blob: new Blob(['x'], { type: 'audio/mp4' }), share: true });
+  assert.match(r3.audio_path, /^u-1\/c1\/r-3-\d+\.m4a$/, '같이 듣는 녹음만 r- 이름');
   const row = sb.log[0][0][2].p_entry;
   assert.equal(row.audio_path, r.audio_path);
   assert.ok(!('blob' in row) && !('user_id' in row));
@@ -215,6 +219,13 @@ test('club.save: 녹음 먼저, 글 다음, 옛 녹음은 지운다', async () =
   API._test.inject(sb2);
   await assert.rejects(API.club.save('c1', 3, e, { old: 'u-1/c1/3-1.webm' }), (x) => x.reason === 'closed');
   assert.equal(sb2.files.length, 0, '글이 안 올라가면 옛 녹음을 지우지 않는다');
+});
+
+test('club.hear: 서버에 없으면 꺼진 것', async () => {
+  API._test.inject(fakeSb(() => ({ data: true, error: null })));
+  assert.equal(await API.club.hear(), true);
+  API._test.inject(fakeSb(() => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } })));
+  assert.equal(await API.club.hear(), false);
 });
 
 test('talks: 나누기 — 확정한 교정본이 피드에 보이고, 서버에 없는 답은 false', async () => {

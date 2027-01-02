@@ -82,12 +82,12 @@
  function live(){return!!(D&&!D.sample)}
  /* 방에 들어가기 전에 내 이름을 서버에 적는다. 안 그러면 출석표에 '멤버'로 보인다 */
  function api(){return mock||!window.TGLIVE?Promise.resolve(mock||window.TGAPI.club):window.TGLIVE.name().catch(function(){}).then(function(){return window.TGAPI.club})}
- function load(){return api().then(function(a){return a.get(null)}).then(function(r){
+ function load(){return api().then(function(a){return Promise.all([a.get(null),a.hear?a.hear():false])}).then(function(z){var r=z[0];
   if(!r)return null;
   var me=(r.members.find(function(m){return m.me})||{}).id,id=function(u){return u===me?'me':u};
   clapped={};
   r.entries.forEach(function(e){e.user_id=id(e.user_id);if(e.sentence_ko===NOKO)e.sentence_ko='';e.blob=!!e.audio_path;if(e.clapped){e.claps--;clapped[e.user_id+'-'+e.day_no]=true}});
-  D={club:r.club,plan:r.plan,role:r.role,uid:me,entries:r.entries,members:r.members.map(function(m){return{id:id(m.id),name:m.name,role:m.role}})};return D})}
+  D={club:r.club,plan:r.plan,role:r.role,uid:me,hear:z[1]===true,entries:r.entries,members:r.members.map(function(m){return{id:id(m.id),name:m.name,role:m.role}})};return D})}
  function why(e,act){return({auth:act?'로그인이 풀렸어':'로그인하면 볼 수 있어',offline:'인터넷이 끊겼어',too_early:'아직 안 온 날이야',closed:'이번 기수는 끝나서 더 올릴 수 없어',not_member:'이 방의 멤버가 아니야',banned:'지금은 올릴 수 없어',too_big:'녹음이 너무 커. 조금 짧게 다시 녹음해 줘'})[e&&e.reason]||''}
  /* 서버는 받아들여진 뒤에 화면을 바꾸고, 예시는 바꾸고 저장한다 */
  function saveRoom0(k,v,fn){if(live())return saveRoom(k,v).then(fn);fn();return saveRoom()}
@@ -95,6 +95,9 @@
  function mineSaved(){try{return JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e){return[]}}
  function put(e){D.entries=D.entries.filter(function(x){return!(x.user_id===e.user_id&&x.day_no===e.day_no)});D.entries.push(e)}
  function nameOf(m){return m.id==='me'&&!m.name?((window.TGV2.getName()||'')==='나'?'':window.TGV2.getName())||'나':m.name}
+ /* 같은 방 녹음 듣기 (R-163). 서버가 켠 뒤에, 그 안내를 보고 한 녹음(r-)만. 예시에서는 앱 목소리로 들려준다 */
+ function hearOn(){return!live()||!!D.hear}
+ function canHear(e){return e.user_id==='me'||(live()?hearOn()&&/\/r-[^/]+$/.test(e.audio_path||''):true)}
  /* 아직 오지 않은 때의 예시 글은 숨긴다 */
  function entries(){var t=now();return data().entries.filter(function(e){return e.created_at<=t})}
  function entry(u,n){return entries().find(function(e){return e.user_id===u&&e.day_no===n})}
@@ -242,17 +245,21 @@
   var s=el('blockquote'),q=el('p',null,e.sentence);q.lang='en';s.append(q);if(e.sentence_ko)s.append(el('small',null,e.sentence_ko));a.append(s);
   if(e.thought){var p=el('p','cbth',e.thought);a.append(p);if(e.thought.length>120){p.classList.add('cut');var mo=btn('cbmore','더 보기',function(){p.classList.remove('cut');mo.remove()});a.append(mo)}}
   var f=el('div','cbcf');
-  /* 녹음은 올린 사람만 듣는다. 멤버에게는 했다는 것만 보인다 (은진님이 정하기 전까지) */
-  if(e.audio_secs&&!me)f.append(el('small','cbno rec','녹음 완료'));
+  /* 들을 수 없는 녹음은 했다는 것만 보인다 */
+  if(e.audio_secs&&!canHear(e))f.append(el('small','cbno rec','녹음 완료'));
   else if(e.audio_secs){var pl=btn('cbplay',null,function(){var on=playing===id;stop();paint();if(on)return;playing=id;paint();play(e,function(){if(playing===id){playing=null;paint()}})});pl.dataset.id=id;
-   var sec=Math.round(e.audio_secs);pl.append(el('i'),el('span',null,'녹음 듣기'),el('small',null,Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)));pl.setAttribute('aria-pressed',String(playing===id));f.append(pl)}
+   var sec=Math.round(e.audio_secs);pl.append(el('i'),el('span',null,'녹음 듣기'),el('small',null,Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)));pl.setAttribute('aria-pressed',String(playing===id));f.append(pl);
+   if(me&&live()&&hearOn()&&!/\/r-[^/]+$/.test(e.audio_path||''))f.append(el('small','cbno','나만 들려'))}
   else f.append(el('small','cbno','녹음 없음'));
   var n=(e.claps||0)+(clapped[id]?1:0),cl=btn('cbclap',null,function(){if(me)return;clapped[id]=!clapped[id];var v=(e.claps||0)+(clapped[id]?1:0);cl.lastChild.textContent=v||'';cl.setAttribute('aria-pressed',String(!!clapped[id]));if(live())api().then(function(a){return a.clap(c.id,m.id,e.day_no,!!clapped[id])}).catch(function(x){clapped[id]=!clapped[id];if(!room.hidden)draw();T().toast(why(x,1)||'박수를 못 보냈어')})});
   cl.append(el('span','emo','👏'),el('b',null,n||''));cl.setAttribute('aria-label',nameOf(m)+'에게 박수');cl.setAttribute('aria-pressed',String(!!clapped[id]));cl.disabled=me;if(!me||n)f.append(cl);
   a.append(f);return a}
  function paint(){room.querySelectorAll('.cbplay').forEach(function(k){k.setAttribute('aria-pressed',String(k.dataset.id===playing));k.children[1].textContent=k.dataset.id===playing?'멈추기':'녹음 듣기'})}
  /* 예시에는 녹음 파일이 없어서 기기 목소리로 읽어 준다 */
- function play(e,done){if(e.user_id==='me'&&e.audio_path){api().then(function(a){return a.audioUrl(e.audio_path)}).then(function(u){if(u)listenUrl(u,done);else throw 0}).catch(function(){T().toast('녹음을 못 불러왔어');done()});return}
+ function play(e,done){if(e.audio_path&&live()){
+   /* 아이폰은 누른 순간에 소리를 켜야 한다. 빈 소리를 먼저 틀고 주소가 오면 갈아 끼운다 */
+   if(snd)try{snd.pause()}catch(x){}var a=snd=new Audio(HUSH);a.play().catch(function(){});
+   api().then(function(k){return k.audioUrl(e.audio_path)}).then(function(u){if(snd!==a)return;if(u)listenUrl(u,done,a);else throw 0}).catch(function(){if(snd!==a)return;snd=null;T().toast('녹음을 못 불러왔어');done()});return}
   if(e.user_id==='me'&&e.blob){getA('e-'+ak(e.day_no)).then(function(b){if(b)listen(b,done);else done()});return}if(T().say)T().say(e.exprs.map(function(x){return x.en+'. '+(x.ex||'')}).join(' ')+' '+e.sentence,'f',done);else done()}
 
  function info(c){
@@ -270,7 +277,8 @@
  function getA(k){return idb('readonly',function(o){return o.get(k)}).catch(function(){return null})}
  function setA(k,b){return idb('readwrite',function(o){return b?o.put(b,k):o.delete(k)})}
  function listen(b,done){var u=URL.createObjectURL(b);listenUrl(u,function(){URL.revokeObjectURL(u);done()})}
- function listenUrl(u,done){if(snd)try{snd.pause()}catch(e){}var a=snd=new Audio(u),out=false,end=function(){if(out)return;out=true;if(snd===a)snd=null;done()};a.onended=end;a.onerror=end;a.play().catch(end)}
+ var HUSH='data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+ function listenUrl(u,done,old){if(snd&&snd!==old)try{snd.pause()}catch(e){}var a=snd=old||new Audio(),out=false,end=function(x){if(out)return;out=true;if(snd===a){snd=null;if(x&&x.type!=='ended'&&x.name!=='AbortError')T().toast('이 폰에서는 못 듣는 녹음이야')}done()};a.onended=end;a.onerror=end;a.src=u;a.play().catch(end)}
 
  /* ===== 인증 쓰기 ===== */
  var fm=null,F=null,timer=0,LIM={pages:40,en:80,ko:120,ex:400,exKo:400,memo:200,sentence:400,sentence_ko:400,thought:2000};
@@ -288,11 +296,11 @@
   var e=entry('me',n),d=null;stop();
   try{d=JSON.parse(localStorage.getItem(dk(n))||'null')}catch(x){}
   var src=d||(e?JSON.parse(JSON.stringify(e)):null)||{};
-  F={n:n,edit:!!e,pages:src.pages||planOf(n).pages,exprs:src.exprs&&src.exprs.length?src.exprs:[blank()],sentence:src.sentence||'',sentence_ko:src.sentence_ko||'',thought:src.thought||'',audio_secs:src.audio_secs||0,blob:!!src.blob,fresh:!!src.fresh,path:e&&e.audio_path||null,dirty:!!d};
+  F={n:n,edit:!!e,pages:src.pages||planOf(n).pages,exprs:src.exprs&&src.exprs.length?src.exprs:[blank()],sentence:src.sentence||'',sentence_ko:src.sentence_ko||'',thought:src.thought||'',audio_secs:src.audio_secs||0,blob:!!src.blob,fresh:!!src.fresh,share:!!src.share,path:e&&e.audio_path||null,dirty:!!d};
   if(!fm){fm=el('section','cbroom cbform');fm.id='clubForm';fm.setAttribute('aria-label','인증하기');fm.addEventListener('paste',onPaste);document.body.append(fm)}
   fm.hidden=false;drawForm();fm.scrollTop=0;
   try{history.pushState({club:2},'')}catch(x){}}
- function save(){clearTimeout(timer);timer=0;if(!F||!F.dirty)return;try{localStorage.setItem(dk(F.n),JSON.stringify({pages:F.pages,exprs:F.exprs,sentence:F.sentence,sentence_ko:F.sentence_ko,thought:F.thought,audio_secs:F.audio_secs,blob:F.blob,fresh:F.fresh}));var t=$('#cbSaved');if(t)t.textContent='이 폰에 저장됨'}catch(e){}}
+ function save(){clearTimeout(timer);timer=0;if(!F||!F.dirty)return;try{localStorage.setItem(dk(F.n),JSON.stringify({pages:F.pages,exprs:F.exprs,sentence:F.sentence,sentence_ko:F.sentence_ko,thought:F.thought,audio_secs:F.audio_secs,blob:F.blob,fresh:F.fresh,share:F.share}));var t=$('#cbSaved');if(t)t.textContent='이 폰에 저장됨'}catch(e){}}
  function touch(){fills.forEach(function(f){f()});F.dirty=true;var t=$('#cbSaved');if(t)t.textContent='';if(!timer)timer=setTimeout(save,800)}
  addEventListener('pagehide',save);
  function leaveForm(){hush();save();stop();if(R)endRec()}
@@ -416,7 +424,7 @@
     if(!F.fresh&&F.path){play({user_id:'me',audio_path:F.path},end);return}
     getA((F.fresh?'d-':'e-')+ak(F.n)).then(function(b){if(playing!=='draft')return;if(b)listen(b,end);else end()})}),lab=function(){p.setAttribute('aria-pressed',String(playing==='draft'));p.children[1].textContent=playing==='draft'?'멈추기':'다시 듣기'};
    p.append(el('i'),el('span',null,'다시 듣기'),el('small',null,mmss(F.audio_secs)));r.append(p,btn('cbedit','다시 녹음',openRec));s.append(r)}
-  else{s.append(el('p','cbnote','위에 적은 표현, 예문, 문장'+(friday()?', 생각':'')+'이 크게 나와. 이어서 쭉 읽으면 돼. 마이크가 안 되면 글만 올려도 괜찮아'),btn('cbadd','한 번에 녹음하기',openRec))}}
+  else{s.append(el('p','cbnote','위에 적은 표현, 예문, 문장'+(friday()?', 생각':'')+'이 크게 나와. 이어서 쭉 읽으면 돼. 마이크가 안 되면 글만 올려도 괜찮아. 녹음은 '+(hearOn()?'같은 방 멤버도 들을 수 있어':'나만 들을 수 있어')),btn('cbadd','한 번에 녹음하기',openRec))}}
  function friday(){return wd(dateOf(data().club,F.n))===5}
  function lines(){var L=[];L.push(['h4','새 표현']);F.exprs.forEach(function(x){if(x.en.trim())L.push(['b',x.en]);if(x.ex.trim())L.push(['p',x.ex])});L.push(['h4','오늘의 문장'],['p',F.sentence]);if(friday())L.push(['h4','오늘의 생각'],['p',F.thought]);return L}
  function openRec(){
@@ -426,12 +434,12 @@
   if(q){var t=foc(q[0],q[1]);say(t.closest('.cbf'),q[2]);return}var L=lines();
   T().getMic().then(function(st){
    if(R||fm.hidden)return;
-   var ty=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)}),m;
+   var ty=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/webm'].find(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)}),m;
    try{m=new MediaRecorder(st,Object.assign(ty?{mimeType:ty}:{},{audioBitsPerSecond:32000}))}catch(e){m=new MediaRecorder(st)}
    var v=el('div','cbread'),tx=el('div','cbtx'),tm=el('b','cbtm','0:00'),ft=el('div','cbrf');
    L.forEach(function(l){var e=el(l[0],null,l[1]);if(l[0]!=='h4'&&!/[가-힣]/.test(l[1]))e.lang='en';tx.append(e)});
-   var bar=el('i','cbbar');ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),tx,ft);fm.append(v);fm.classList.add('rec');
-   R={m:m,ch:[],t0:performance.now(),v:v};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
+   var bar=el('i','cbbar');ft.append(bar,tm,btn('cbgo','다 읽었어',function(){endRec()}));v.append(el('p','cbk','천천히 소리 내어 읽어 줘'),btn('cbedit cbquit','그만두기',function(){endRec('drop')}),el('small','cbwho',hearOn()?'같은 방 멤버도 들을 수 있어':'녹음은 나만 들을 수 있어'),tx,ft);fm.append(v);fm.classList.add('rec');
+   R={m:m,ch:[],t0:performance.now(),v:v,share:hearOn()};m.ondataavailable=function(e){if(e.data&&e.data.size)R&&R.ch.push(e.data)};
    try{history.pushState({club:3},'')}catch(e){}
    m.start(1000);R.iv=setInterval(function(){var s=(performance.now()-R.t0)/1000;tm.textContent=mmss(s);bar.style.setProperty('--p',Math.min(100,s/MAX*100)+'%');if(s>=MAX)endRec()},250);
    v.querySelector('.cbgo').focus({preventScroll:true})
@@ -441,7 +449,7 @@
   var r=R;if(!r||r.end)return;r.end=true;clearInterval(r.iv);if(history.state&&history.state.club===3)history.back();var n=F.n,f=F,secs=Math.min(MAX,(performance.now()-r.t0)/1000);
   r.m.onstop=function(){var b=new Blob(r.ch,{type:r.m.mimeType||'audio/webm'});R=null;r.v.remove();fm.classList.remove('rec');T().releaseMic();if(drop==='drop')return;
    if(secs<1||!b.size){T().toast('녹음이 너무 짧아. 다시 해 볼까?');return}
-   setA('d-'+ak(n),b).then(function(){f.audio_secs=Math.round(secs);f.blob=true;f.fresh=true;f.dirty=true;var cur=F;F=f;save();F=cur;if(cur===f&&!fm.hidden){drawRec();$('#cbRecS').scrollIntoView({block:'center'})}},function(){T().toast('녹음을 저장하지 못했어. 폰에 남은 공간을 봐 줘',4000)})};
+   setA('d-'+ak(n),b).then(function(){f.audio_secs=Math.round(secs);f.blob=true;f.fresh=true;f.share=!!r.share;f.dirty=true;var cur=F;F=f;save();F=cur;if(cur===f&&!fm.hidden){drawRec();$('#cbRecS').scrollIntoView({block:'center'})}},function(){T().toast('녹음을 저장하지 못했어. 폰에 남은 공간을 봐 줘',4000)})};
   try{r.m.stop()}catch(e){r.m.onstop()}}
  document.addEventListener('visibilitychange',function(){if(document.hidden){hush();save();if(R){cut=(performance.now()-R.t0)/1000;endRec()}}else if(cut){var s=cut;cut=0;if(s>=1&&fm&&!fm.hidden)T().toast('녹음이 '+mmss(s)+'에서 멈췄어. 덜 읽었으면 다시 녹음해 줘',5000)}});
 
@@ -465,7 +473,7 @@
   var bl=f.fresh?getA('d-'+ak(f.n)).then(function(b){if(!b)throw new Error('audio');return b}):Promise.resolve(null);
   if(live())return bl.then(function(b){return api().then(function(a){
    if(!b)e.audio_path=f.path;
-   return a.save(D.club.id,f.n,Object.assign({},e,{sentence_ko:e.sentence_ko||NOKO}),{blob:b,old:f.path})})}).then(function(r){e.created_at=r.created_at;e.audio_path=r.audio_path;put(e)});
+   return a.save(D.club.id,f.n,Object.assign({},e,{sentence_ko:e.sentence_ko||NOKO}),{blob:b,old:f.path,share:!!f.share})})}).then(function(r){e.created_at=r.created_at;e.audio_path=r.audio_path;put(e)});
   return bl.then(function(b){return b?setA('e-'+ak(f.n),b):null}).then(function(){
    var L=mineSaved().filter(function(x){return x.day_no!==e.day_no});L.push(e);localStorage.setItem(LSK,JSON.stringify(L));put(e)})}
  function yay(n){
