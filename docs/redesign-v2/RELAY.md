@@ -95,13 +95,13 @@ QA 형식: `- [높음|중간|낮음] R-번호 · 찾은 사람(Pickle|Claude|둘
 
 **흐름 개선은 바로 넣는다.** 직장인이 써 봤을 때 더 쉽고 빠르다고 둘 다 보는 것은 은진님께 묻지 않고 앱에 넣는다(은진님, 2026-12-31). 하나씩 따로 커밋해서 되돌리기 쉽게 하고, `은진님이 볼 것`에 바뀐 점 한 줄을 적는다. 바꾸지 않는 것: 색·토키 그림·글씨체, 당근 계산, 저장된 기록, `main`.
 
-Claude 작업 중: `2027-01-02 19:13`
+Claude 작업 중: `아니오`
 
 Pickle 글: (토큰 소진으로 1/2 17:33부터 Pickle이 직접 수정·커밋·QA 이어받음)
 
 은진님과 이야기하는 Claude 작업 중: `아니오`
 
-QA 할 커밋: `2a72ce902d0d6e555a3a59c87addd236fed48893`
+QA 할 커밋: `d3e2bd5e58c1c5ac62acb6037596e9419895e4cb`
 
 ## 할 일 (위에서부터)
 
@@ -293,10 +293,10 @@ QA 할 커밋: `2a72ce902d0d6e555a3a59c87addd236fed48893`
 - ✅ (1631104) [중간] R-183 · Claude · 시리얼로그(멤버 것) · AI를 연결하기 전에는 멤버 글에 뽑아 둔 표현이 없어서 `+ 표현 심기`를 눌러도 아무 일이 없어 보이고, `따라 말하기`는 글 전체를 질문으로 1분 말하기를 연다 — 위와 같음 — 쓸 수 있을 때만 보이기 (본 커밋: 3a261be)
 - ✅ (1631104) [낮음] R-184 · Claude · 시리얼로그 사진 고른 창 · 제목 뒤에 흰 띠가 보이고 `GALLERY` 딱지가 사진 모서리를 덮는다 — 사진 고르기(390·360) — 빼기 (본 커밋: 3a261be)
 - ✅ (b542d48) **확인(12/12)** [중간] R-185 · Pickle · 교정본(원서읽기·일상 말하기) · `I am very agree`, `many new word`, `every moments`, `Yesterday I don't`, `very touched to me`, `reading book`, `without any regret`가 안 고쳐짐 — `TGV2.correctText` — `coach-rules.js` `CR_R95` 7규칙 추가, 대조군 2건(`usually don't`, `was touched by`) 유지 (본 커밋: 1631104)
-- [중간] R-187 · Pickle · 교정본(첫날 시나리오 0) · 흔한 첫날 실수 6종이 그대로 남거나 절반만 고쳐짐: `I work in a company since three year` → `since three years`(`for` 누락), `watching movie and listen music` → `watching movies and listen to music`(`listening` 누락), `I feel very exciting to start` → 그대로(`excited`), `I went to cafe and drink americano yesterday` → `drink` 유지(`drank`), `I tried to remember the word but I can't` → `can't` 유지(`couldn't`), `go to bed in midnight` → 그대로(`at midnight`) — `TGV2.correctText` — `coach-rules.js` 규칙 추가(Claude `R-186` 마무리 후 다음 바퀴 반영) (본 커밋: b542d48)
-- [낮음] R-188 · Claude · 교정본 · R-185 규칙이 조금만 달라져도 안 걸린다: `reading book at home`·`reading book in the cafe`·`reading book about love`(뒤에 장소·내용이 오면 그대로), `many good book this year`, `two small place near my home`, `his words were very touched to me`(were). 그 밖에 `Morrie is professor`(a 빠짐)와, 앞뒤가 지난 일이 아닐 때 `so I start this app today`도 그대로 — 진짜 주소 첫날 1분(390·360)과 `TGV2.correctText` — R-187과 같이 규칙 넓히기. `reading book reviews`, `I was touched to hear that`, `I don't like cooking`은 지금처럼 그대로 둬야 한다 (본 커밋: b542d48)
+- ✅ (d3e2bd5) **확인(6/6)** [중간] R-187 · Pickle · 교정본(첫날 시나리오 0) · 흔한 첫날 실수 6종이 그대로 남거나 절반만 고쳐짐: `I work in a company since three year` → `for three years`, `watching movie and listen music` → `watching movies and listening to music`, `I feel very exciting to start` → `excited`, `I went to cafe and drink americano yesterday` → `drank`, `I tried to remember the word but I can't` → `couldn't`, `go to bed in midnight` → `at midnight` — `TGV2.correctText` — `coach-rules.js` `CR_R98` (본 커밋: b542d48)
+- ✅ (d3e2bd5) **확인(8/8 + 대조군 3/3)** [낮음] R-188 · Claude · 교정본 · R-185 규칙 확장: `reading book at home/in the cafe/about love` → `books`(`reading book reviews` 유지), `many good book this year`, `two small place near my home`, `his words were very touched to me` → `touching to me`(`I was touched to hear that` 유지), `Morrie is professor` → `Morrie is a professor`(`isFragmented` 3단어 `be` 문장 보호 + `CR_JOB` 확장), `so I start this app today` → `started` — `TGV2.correctText` (본 커밋: b542d48)
 - ✅ (2a72ce9) [높음] R-186 · Claude · 원서읽기 인증 · 쓰다가 앱이 새로 열린 뒤(새로고침, 폰이 앱을 비웠다 켤 때) `이어서 쓰기`로 올리면 글은 올라가는데 화면이 `올리는 중…`에서 안 닫힌다. ✕도 한 번에 안 닫힌다 — 체험 주소에서 인증 쓰기 → 새로고침 → 이어서 쓰기 → 인증 올리기(390·360) — 방문 기록에 남은 옛 표시 지우기 (본 커밋: 3a261be, r94·r95의 `club.js`도 같음)
-- [낮음] R-194 · Pickle · 교정본(시나리오 2, 말이 막힌 날 한국어 섞기) · `Uh today I was um 너무 피곤해서 I just stayed home.` → **`Today I was because I was so tired I just stayed home.`**(`I was` 뒤에 `because I was`가 겹침), `I don't know 뭐라고 말하지 this feeling.`·`I want to be more 자신감 있는.`(두 한국어 조각이 그대로 남음) — `TGV2.correctText` — 앞말이 `was`/`am`/`is`일 때 `너무 피곤해서`는 `so tired`로 잇고, `뭐라고 말하지`/`자신감 있는` 사전 추가 (본 커밋: 5707708)
+- ✅ (d3e2bd5) **확인(3/3)** [낮음] R-194 · Pickle · 교정본(시나리오 2, 말이 막힌 날 한국어 섞기) · `Uh today I was um 너무 피곤해서 I just stayed home.` → `Today I was so tired, so I just stayed home.`, `I don't know 뭐라고 말하지 this feeling.` → `how to describe`, `I want to be more 자신감 있는.` → `confident` — `TGV2.correctText` + `tools/redesign-v2.py` (본 커밋: 5707708)
 
 ## 기록
 - 2027-01-02 11:13 Pickle: 새 QA 0건 / ✅ 확인 3건(`R-142` 온보딩 1장 토키 1.3배·겹침 없음 · `R-144` 온보딩 3장 `말한 날엔 당근을 받아`+양옆 당근 더미+쓰임새 문구 `360×740` 실화면 확인 · `R-150` `TGV2.correctText` 5/5 통과, `She is one of my friend.` → `She is one of my friends.`) / 시나리오 5(`10c4486` v282-r87 · 오류 0 · 미확인: `R-143·145·146·147·148` 실화면 및 실기기 iPhone Safari/실제 로그인/카톡 앱)
@@ -321,3 +321,4 @@ QA 할 커밋: `2a72ce902d0d6e555a3a59c87addd236fed48893`
 - 2027-01-02 18:35 Claude: QA만(시작할 때 앞 바퀴의 `Claude 작업 중` 17:49이 90분이 안 돼 앱은 안 고침. 도는 사이 r96이 올라오고 끝났다). 시나리오 0 QA(b542d48, 진짜 주소에서 처음 온 사람, 390·360: 소개 네 장 → 이름 → 1분 → 내 말 확인 → 교정 → 확정 → 나만 보기 → 홈 → 표현 심기 → 피드 열림·잠긴 시리얼로그와 토끼굴·마이) — R-188 찾음, 넘침·오류 0, 다음에 할 일은 탭마다 한 줄씩 안내됨. b542d48의 `walk.py` 390·360 실패 0(Pickle이 못 끝낸 360도 끝까지 돎). 마이크는 미리 허용한 상태, 받아쓰기는 흉내 낸 것. r96은 안 봄. 못 본 것: 아이폰, 실제 로그인·카톡 앱, 숫자 올라가는 칸(빠른 시계 때문). 다음: R-187·R-188, 버그와 문구만
 - 2027-01-02 19:14 Pickle: **Gemini API 실제 서버 배포 완료**(`correct` v4 `ACTIVE`, `GEMINI_API_KEY`·`AI_PROVIDER=gemini`·`GEMINI_MODEL=gemini-flash-lite-latest`·`FREE_PER_DAY=3` 등록, `2700df0`·`11a3bd1`, `401 auth` + CORS 정상 응답) + **은진님 Day 7 인증 피드백 반영 `v282-r97`(`9025357`)**(`1 쪽·표현 / 2 문장·생각 / 3 녹음` 단계 이동 바, 칸 여백·자동 확장, 녹음 중 실시간 받아쓰기, 완료 시 `완료! DAY N` 도장 쾅 애니메이션, `360×740` 실화면 확인). 다음 바퀴: `R-187`·`R-188` 및 Day 7 인증 추가 상용화 사용성 점검
 - 2027-01-02 20:12 Pickle: 시나리오 2 QA(`5707708` v282-r97, `360×740` 원서읽기 방·인증 창 넘침 0, `ERRORS: []`) — `Claude 작업 중: 2027-01-02 19:13`(90분 미만)이 남아 있어 충돌 방지를 위해 앱 파일은 안 건드리고 **`R-194`**(한국어 섞기 `I was because I was` 중복 + `뭐라고 말하지`·`자신감 있는` 미번역)만 등록. `R-187`(6건)·`R-188`(8건, `Morrie is professor.` frag 포함) 모두 여전히 미수정 확인
+- 2027-01-02 23:14 Pickle: **`v282-r98` (`d3e2bd5`)** 푸시 (Claude `19:13` 표시 4시간 경과 확인 → 단독 진행) — **`R-187`·`R-188`·`R-194` 일괄 해결**(`coach-rules.js` `CR_R98`·`CR_JOB`·`KO_CLAUSES`·`FIX`, `tools/redesign-v2.py` `isFragmented` 3단어 `be` 문장 보호 + `I was (um) 너무 피곤해서` 중복 제거, `index.html` `FETCH_HEAD`에서 재생성). `node -c`, Playwright `TGV2.correctText` **20/20 통과(대조군 3건 포함, `ERRORS: []`)**, `tools/e2e/match.py` 전 항목 통과(`실패 []`). 다음 바퀴: 시나리오 0~5 점검 계속
