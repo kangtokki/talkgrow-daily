@@ -119,7 +119,10 @@
   if(lv<2&&ad&&!ad.hidden){ad.hidden=true;if(lv===1)draw()}
   if(lv<1&&room&&!room.hidden){stop();room.hidden=true;document.body.style.overflow='';homeRow()}}
  function close(){var st=history.state&&history.state.club;if(st)history.back();else shut((fm&&!fm.hidden)||(ad&&!ad.hidden)?1:0)}
- addEventListener('popstate',function(e){shut((e.state&&e.state.club)||0)});
+ /* 쓰다가 앱이 새로 열리면 방문 기록에 옛 표시가 남아, 올린 뒤에도 쓰는 화면이 안 닫혔다. 방이 안 보이는데 남은 표시는 지운다 (R-186) */
+ function stale(){try{if(history.state&&history.state.club&&(!room||room.hidden)){var s=Object.assign({},history.state);delete s.club;history.replaceState(s,'')}}catch(e){}}
+ stale();
+ addEventListener('popstate',function(e){shut((e.state&&e.state.club)||0);stale()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&room&&!room.hidden&&!document.querySelector('dialog[open]'))close()});
  function stop(){playing=null;if(snd){try{snd.pause()}catch(e){}snd=null}if(T().stop)T().stop()}
 
