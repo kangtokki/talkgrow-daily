@@ -1015,6 +1015,15 @@ one("LEAD.test(rep)&&more)rep+=',';", "LEAD.test(rep)&&more&&!full)rep+=',';")
 one("   else if(/^I(?:'m)? /.test(rep)&&(no=", "   if(r.adj&&/\\b(?:it|that)(?: was|'s| is)(?: (?:so|very|really))?\\s*$/i.test(out)){const IT={relieved:'a relief',flustered:'embarrassing',surprised:'surprising',bored:'boring',frustrated:'frustrating',annoyed:'annoying',disappointed:'disappointing',scared:'scary',exhausted:'exhausting',excited:'exciting'}[rep.replace(/^so /,'')],so=/^so /.test(rep);if(IT)rep=IT==='a relief'?(so?'such ':'')+(/\\b(?:so|very|really)\\s*$/i.test(out)?'relieving':IT):(so?'so ':'')+IT}\n   else if(/^it\\b/.test(rep)&&/(^|\\s)(?:I|[Ii]t(?: is|'s| was)?)\\s*$/.test(out)){out=out.replace(/(?:I|[Ii]t(?: is|'s| was)?)\\s*$/,'');if(!out.trim()||/[.!?\\u2028]\\s*$/.test(out))rep=cap1(rep)}\n   else if(/^I(?:'m)? /.test(rep)&&(no=")
 # r92 (R-176): 오늘 질문과 맞는 표현이 아니면 그렇게 말하지 않는다
 one("mk('p',null,'오늘 질문에 쓰기 좋은 표현이야')", "mk('p',null,(tp=>L.every(p=>tp.has(p.id)))(new Set(phraseTopicsFor(s0,'').flatMap(k=>((window.PHRASE_TOPICS||{})[k]||[]).map(p=>phId(p)))))?'오늘 질문에 쓰기 좋은 표현이야':'이런 표현부터 심어 봐')")
+# r93 (R-179): 유튜브 이름, after I heard that은 끝난 말
+s = s.replace("c=>c[0].toUpperCase()+c.slice(1)));segsOut=", "c=>c==='youtube'?'YouTube':c[0].toUpperCase()+c.slice(1)));segsOut=")
+one(" if(l==='that')return !T(", " if(l==='that'&&T(/\\b(?:after|before|when|because|since) (?:i|we|he|she|they) (?:heard|saw|knew|realized|found|did|said|read|learned) that$/i))return true;\n if(l==='that')return !T(")
+# r93 (R-175): please wait until 3은 낱말 나열이 아니다
+one(" if(w.length<=3)return true;\n", " if(w.length>1&&(/^please$/i.test(w[0])||/^wait$/i.test(w[0])&&/^(?:for|until|a|here|there)$/i.test(w[1])||w.length>2&&/^(?:nobody|everyone|everybody|someone|people)$/i.test(w[0])&&hasVerb(w.slice(1))||/^my [a-z]+ (?:hurts?|aches?)$/i.test(w.join(' '))))return false;\n if(w.length<=3)return true;\n")
+# r93 (R-178): 한 줄로 온 받아쓰기도 한국어로 끝난 문장 뒤의 새 문장은 나눈다
+one("   out+=rep;parts.push({...sg,...r,rep,say});", "   if((r.verb||/^(?:I|it|we)\\b/i.test(r.en||''))&&/(?:어|아|다|요|해)$/.test(sg.ko.trim())&&/^ +(?:I|we|tomorrow|today) [a-z]/i.test(t.slice(sg.i+sg.len))&&!/\\b(?:when|if|because|after|before|that|while)\\b[^.!?\\u2028]*$/i.test(out)&&!/[.!?]$/.test(rep))rep+='.';\n   out+=rep;parts.push({...sg,...r,rep,say});")
+# r93 (R-180): 찾은 기록 한 줄도 확정한 교정본으로
+one(" const snip=A.find(x=>{const lx=x.toLowerCase();return toks.some(t=>lx.includes(t))})||A[0]||'';", " const ltk=(s.takes||[]).slice(-1)[0]||{};let sl='';try{sl=(ltk.ai&&ltk.ai.corrected)||(s.confirmedAt&&ltk.text?ltk.toneFix||correctText(ltk.text,ltk.segments).plain:'')}catch(e){}\n const snip=[sl].concat(A).find(x=>{const lx=String(x||'').toLowerCase();return toks.some(t=>lx.includes(t))})||A[0]||'';")
 s = re.sub(r'<meta name="theme-color" content="[^"]*"', '<meta name="theme-color" content="#F7CBD0"', s)
 # 폰이 옛 파일을 붙잡지 않게: 앱 파일 주소 뒤에 sw.js의 VERSION을 붙인다. VERSION을 올리면 이 도구를 한 번 더 돌린다
 V = re.search(r"VERSION = 'tgdaily-([^']+)'", (P.parent / 'sw.js').read_text())[1]
