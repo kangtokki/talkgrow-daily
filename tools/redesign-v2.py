@@ -454,7 +454,9 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
    if(!r.adj&&BEX.test(out)&&window.KO_SAY){const q=window.KO_SAY(sg.ko.split(/\\s+/),pres);if(q&&q.adj)r.adj=q.adj}
    /* so·too·very 뒤에서 막혀 '~해서'라고 하면 because를 빼고 이어 붙인다(so 피곤해서 I went… → so tired that I went…, R-133) */
    let say='';const sz=/\\b(so|too|very|really)\\s*$/i.exec(out),sj=sz&&/서$/.test(sg.ko.trim())&&/^because (?:I|it|traffic|(?:the|my) \\w+)(?: was| is|'m|'s) (?:so |very |really )?([a-z][a-z ]*)$/i.exec(r.en);
+   const wz=!sj&&/\\b(I|he|she|we|they) (was|am|were|are|'m)(?: (?:um+|uh+|hmm+|er+))*\\s*$/i.exec(out),wj=wz&&/서$/.test(sg.ko.trim())&&/^because (?:I|he|she|we|they)(?: was| is| were| are|'m) ((?:so |very |really )?[a-z][a-z ]*)$/i.exec(r.en);
    if(sj){rep=sj[1]+(subj?(/^so$/i.test(sz[1])?' that':', so'):'');say=sz[1].toLowerCase()+' '+rep.replace(/, so$/,'')}
+   else if(wj){out=out.slice(0,wz.index)+wz[1]+' '+wz[2]+' ';rep=wj[1]+(subj?', so':'');say=wz[1]+' '+wz[2]+' '+rep.replace(/, so$/,'')}
    else if(/\\b(?:to|will|can|can't|could|couldn't|should|would|might|must|don't|didn't|doesn't|i'll|let's|gonna)\\s*$/i.test(out)){
     const mo=/\\b(can|can't|could|couldn't|will|don't|didn't)\\s*$/i.exec(out);
     if(r.base)rep=r.base;else if(mo&&rep.toLowerCase().startsWith('i '+mo[1].toLowerCase()+' '))rep=rep.slice(mo[1].length+3);else if(/^I (?:want|have|need|wanted|had|decided) to |^I (?:will|can|could) /i.test(rep))rep=rep.replace(/^I (?:\\w+ to|will|can|could) /i,'');
@@ -480,6 +482,7 @@ one("else if(/^[A-Z][a-z]/.test(rep)&&!/^I\\b/.test(rep))rep=rep[0].toLowerCase(
    else if((atStart||/\\u2028 *$/.test(out))&&LEAD.test(rep)&&more)rep+=',';
 """)
 one("if(isFragmented(t)&&!(km.parts.length&&hasEv(t))){", "if(isFragmented(t)&&!(km.parts.length&&(hasEv(t)||km.parts.some(p=>p.verb||p.adj||/^(?:\\w+ )?(?:because|after) \\w+ /i.test(p.en))))){")
+one("if(w.length<=3)return true;", "if(w.length===3&&/^(?:is|was|are|were|am)$/i.test(w[1])&&/^[a-z]+$/i.test(w[0])&&/^[a-z]+$/i.test(w[2]))return false;\n if(w.length<=3)return true;")
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
 # R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
 one("'어제 인증을 놓쳤어 · 쉬기를 다 써서 챌린지 실패로 기록됐어. 오늘 다시 가자!'", "'어제는 못 했네. 연속은 오늘 1일부터'")
