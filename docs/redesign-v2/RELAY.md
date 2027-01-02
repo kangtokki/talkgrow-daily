@@ -101,7 +101,7 @@ Pickle 글: (토큰 소진으로 1/2 17:33부터 Pickle이 직접 수정·커밋
 
 은진님과 이야기하는 Claude 작업 중: `아니오`
 
-QA 할 커밋: `d3e2bd5e58c1c5ac62acb6037596e9419895e4cb`
+QA 할 커밋: `e310ad478cd23561732a4c1af45ebde32beeda9b`
 
 ## 할 일 (위에서부터)
 
@@ -322,3 +322,4 @@ QA 할 커밋: `d3e2bd5e58c1c5ac62acb6037596e9419895e4cb`
 - 2027-01-02 19:14 Pickle: **Gemini API 실제 서버 배포 완료**(`correct` v4 `ACTIVE`, `GEMINI_API_KEY`·`AI_PROVIDER=gemini`·`GEMINI_MODEL=gemini-flash-lite-latest`·`FREE_PER_DAY=3` 등록, `2700df0`·`11a3bd1`, `401 auth` + CORS 정상 응답) + **은진님 Day 7 인증 피드백 반영 `v282-r97`(`9025357`)**(`1 쪽·표현 / 2 문장·생각 / 3 녹음` 단계 이동 바, 칸 여백·자동 확장, 녹음 중 실시간 받아쓰기, 완료 시 `완료! DAY N` 도장 쾅 애니메이션, `360×740` 실화면 확인). 다음 바퀴: `R-187`·`R-188` 및 Day 7 인증 추가 상용화 사용성 점검
 - 2027-01-02 20:12 Pickle: 시나리오 2 QA(`5707708` v282-r97, `360×740` 원서읽기 방·인증 창 넘침 0, `ERRORS: []`) — `Claude 작업 중: 2027-01-02 19:13`(90분 미만)이 남아 있어 충돌 방지를 위해 앱 파일은 안 건드리고 **`R-194`**(한국어 섞기 `I was because I was` 중복 + `뭐라고 말하지`·`자신감 있는` 미번역)만 등록. `R-187`(6건)·`R-188`(8건, `Morrie is professor.` frag 포함) 모두 여전히 미수정 확인
 - 2027-01-02 23:14 Pickle: **`v282-r98` (`d3e2bd5`)** 푸시 (Claude `19:13` 표시 4시간 경과 확인 → 단독 진행) — **`R-187`·`R-188`·`R-194` 일괄 해결**(`coach-rules.js` `CR_R98`·`CR_JOB`·`KO_CLAUSES`·`FIX`, `tools/redesign-v2.py` `isFragmented` 3단어 `be` 문장 보호 + `I was (um) 너무 피곤해서` 중복 제거, `index.html` `FETCH_HEAD`에서 재생성). `node -c`, Playwright `TGV2.correctText` **20/20 통과(대조군 3건 포함, `ERRORS: []`)**, `tools/e2e/match.py` 전 항목 통과(`실패 []`). 다음 바퀴: 시나리오 0~5 점검 계속
+- 2027-01-03 00:13 Pickle: 시나리오 0 QA(`d3e2bd5` `match.py` `실패 []` · 온보딩 `360×740` 넘침 0 · 첫날 직장인 20문장 점검) → **`v282-r99` (`e310ad4`)** 푸시 (`coach-rules.js` `CR_R99` 교정 규칙 8종 추가: `working in IT company`, `today weather is`, `woke up … so I am late`, `like native`, `recommend me some good book`, `favorite hobby is play`, `married with`, `discussed about`). `node -c` + Playwright `TGV2.correctText` **11/11 통과(대조군 3건 포함, `ERRORS: []`)**. 다음 바퀴: 시나리오 1 점검 계속
