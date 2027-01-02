@@ -1952,6 +1952,22 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none!importa
 .obp.c .obr{z-index:1!important}
 .obuse{position:relative!important;margin:-1px -24px!important;padding:11px 24px 1px!important;background:var(--milk)!important;font-size:14.5px!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;color:var(--ink)!important}
 .obp.c .obf{padding-top:8px!important}
+/* r88: 원서읽기 — 밀린 날(R-164), 참여코드(R-156), 말로 받아쓰기(R-162), 한 번에 녹음(R-157) */
+.cbowe{margin-top:18px!important;padding-top:14px!important;border-top:1px solid #DDD6C6!important}
+.cbowe p{margin:0!important;font-size:15px!important;font-weight:800!important}
+.cbowe .cbmiss{margin-top:10px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cbowe .cbmiss button{min-height:52px!important;background:#FFE3D0!important;border-style:dashed!important}
+.cbowe>small{display:block!important;margin-top:8px!important;font-size:12.5px!important;color:#4B4638!important}
+.cbcode input{display:block!important;width:100%!important;height:54px!important;box-sizing:border-box!important;padding:0 14px!important;border:1.5px solid var(--ink)!important;border-radius:14px!important;background:#fff!important;color:var(--ink)!important;font:800 20px/1 Lexend,var(--font)!important;letter-spacing:.16em!important;text-transform:uppercase!important;text-align:center!important}
+.cbcode input::placeholder{letter-spacing:0!important;font-weight:500!important;font-size:16px!important;text-transform:none!important;color:#6C6752!important}
+.cbcode{margin-top:16px!important}
+.cbear{margin-bottom:14px!important}
+.cbear .cbadd{margin-top:8px!important}
+.cbear .cbadd.on{background:var(--lime)!important}
+.cbear small{display:block!important;margin-top:7px!important;font-size:12.5px!important;line-height:1.45!important;color:#4B4638!important}
+.cbtx h4{margin:26px 0 8px!important;padding-top:14px!important;border-top:1.5px solid var(--ink)!important;font-size:14px!important;font-weight:800!important}
+.cbtx h4:first-child{margin-top:0!important;padding-top:0!important;border-top:0!important}
+.cbtx h4+b{margin-top:0!important}
 
 /* ===== 덮는 화면: 내 말 확인 · 저장 완료 · 피드백 · 쉐도잉 · 멤버 · 온보딩 ===== */
 #review,#saved,#done,#shadowSheet,#memPage,#onboarding{background:var(--pink)!important;color:var(--ink)!important}

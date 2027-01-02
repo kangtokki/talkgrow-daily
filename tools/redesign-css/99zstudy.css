@@ -1068,3 +1068,19 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .obp.c .obr{z-index:1}
 .obuse{position:relative;margin:-1px -24px;padding:11px 24px 1px;background:var(--milk);font-size:14.5px;font-weight:700;line-height:1.4;text-align:center;color:var(--ink)}
 .obp.c .obf{padding-top:8px}
+/* r88: 원서읽기 — 밀린 날(R-164), 참여코드(R-156), 말로 받아쓰기(R-162), 한 번에 녹음(R-157) */
+.cbowe{margin-top:18px;padding-top:14px;border-top:1px solid #DDD6C6}
+.cbowe p{margin:0;font-size:15px;font-weight:800}
+.cbowe .cbmiss{margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cbowe .cbmiss button{min-height:52px;background:#FFE3D0;border-style:dashed}
+.cbowe>small{display:block;margin-top:8px;font-size:12.5px;color:#4B4638}
+.cbcode input{display:block;width:100%;height:54px;box-sizing:border-box;padding:0 14px;border:1.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:800 20px/1 Lexend,var(--font);letter-spacing:.16em;text-transform:uppercase;text-align:center}
+.cbcode input::placeholder{letter-spacing:0;font-weight:500;font-size:16px;text-transform:none;color:#6C6752}
+.cbcode{margin-top:16px}
+.cbear{margin-bottom:14px}
+.cbear .cbadd{margin-top:8px}
+.cbear .cbadd.on{background:var(--lime)}
+.cbear small{display:block;margin-top:7px;font-size:12.5px;line-height:1.45;color:#4B4638}
+.cbtx h4{margin:26px 0 8px;padding-top:14px;border-top:1.5px solid var(--ink);font-size:14px;font-weight:800}
+.cbtx h4:first-child{margin-top:0;padding-top:0;border-top:0}
+.cbtx h4+b{margin-top:0}
