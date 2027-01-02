@@ -149,7 +149,7 @@
   var b=el('div','cbb');room.append(b);
   if(w.p==='before')b.append(top(c,w),weeks(c,w),people(),info(c));
   else{
-   /* 방은 세 장: 오늘(할 일과 친구들 인증) · 우리(출석과 공지) · 표현(단어장과 퀴즈) (R-202) */
+   /* 방은 세 장: 오늘(할 일과 친구들 인증) · 우리(출석과 공지) · 표현(단어장과 퀴즈) (R-209) */
    var nv=el('nav','cbtabs cbrt');nv.setAttribute('aria-label','방 메뉴');
    [['now','오늘'],['we','우리'],['exp','표현']].forEach(function(t){var k=btn('',t[1],function(){stop();qz=null;rtab=t[0];draw();room.scrollTop=0});k.setAttribute('aria-pressed',String(rtab===t[0]));nv.append(k)});
    h.after(nv);
@@ -394,7 +394,7 @@
  function grow(t){t.style.setProperty('height','auto','important');t.style.setProperty('height',Math.max(44,t.scrollHeight+6)+'px','important')}
  function say(w,x){var m=w.querySelector('.cbmsg');if(!x){if(m)m.remove();w.classList.remove('need');return}if(!m){m=el('p','cbmsg');m.setAttribute('role','alert');w.append(m)}m.textContent=x;w.classList.add('need')}
  function step(t,s,id){var x=el('section','cbs'),h=head(t,s);if(id)x.id=id;x.append(h);return x}
- /* 인증은 세 장(표현 → 문장 → 녹음). 한 장에 꼭 쓸 칸만 보이고, 안 써도 되는 칸은 눌러야 열린다 (R-201) */
+ /* 인증은 세 장(표현 → 문장 → 녹음). 한 장에 꼭 쓸 칸만 보이고, 안 써도 되는 칸은 눌러야 열린다 (R-208) */
  function oks(){var x=F.exprs[0]||blank(),t=function(v){return!!String(v||'').trim()};
   return[t(F.pages)&&t(x.en)&&t(x.ko)&&t(x.ex),t(F.sentence)&&(!friday()||t(F.thought)),!!F.audio_secs]}
  function navMarks(){

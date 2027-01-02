@@ -1143,11 +1143,11 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cbstamp-pop{background:#FFFDF6;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.cbstamp-pop{animation:none}}
 
-/* v282-r101 · AI 한도 안내는 겁주지 않게 잉크색, 복사 링크는 눌리는 것처럼 (R-200) */
+/* v282-r101 · AI 한도 안내는 겁주지 않게 잉크색, 복사 링크는 눌리는 것처럼 (R-207) */
 #aiBox .aierr{color:var(--ink);font-weight:600;margin-top:10px}
 #aiBox .flink{color:var(--ink);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 
-/* v282-r102 · 원서읽기 인증을 세 장으로: 한 장에 꼭 쓸 칸만 (R-201). 글자는 16px 이상이라 아이폰이 화면을 키우지 않는다 */
+/* v282-r102 · 원서읽기 인증을 세 장으로: 한 장에 꼭 쓸 칸만 (R-208). 글자는 16px 이상이라 아이폰이 화면을 키우지 않는다 */
 .cbform .cbleaf[hidden],.cbfoot .cbgo[hidden]{display:none}
 .cbjump .cbjb[aria-current]{background:var(--ink);color:#FFFDF6}
 .cbfttl{margin:10px 0 0;font-size:22px}
@@ -1166,7 +1166,7 @@ html.sp #v2Splash{display:block;position:fixed;inset:0;z-index:9999;background:#
 .cbpv blockquote{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--pinks);font-size:15px;line-height:1.5;font-weight:500}
 .cbpv .th{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
-/* v282-r103 · 원서읽기 방 세 장(오늘·우리·표현), 우리 단어장과 빈칸 퀴즈 (R-166, R-202) */
+/* v282-r103 · 원서읽기 방 세 장(오늘·우리·표현), 우리 단어장과 빈칸 퀴즈 (R-166, R-209) */
 .cbrt{position:sticky;top:calc(env(safe-area-inset-top) + 55px);margin-top:-1px;z-index:1;background:var(--pink);padding:2px 16px 10px}
 .cbroom .cbb{display:flow-root}
 .cbwkc{grid-template-columns:repeat(5,1fr);margin-top:16px}

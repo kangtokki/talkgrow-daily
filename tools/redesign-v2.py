@@ -491,7 +491,7 @@ one("if(w.length<=3)return true;", "if(w.length===3&&/^(?:is|was|are|were|am)$/i
 one("const FRAG_STOP=new Set('a an the", "const FRAG_STOP=new Set('um uh hmm a an the")
 # R-198: AI 교정은 이제 Google Gemini로 간다. 동의 창이 받는 곳을 바르게 말하게
 one("보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Anthropic(교정). 로그인 없이 익명 계정으로 하루 1회 무료야.", "보내는 것: 받아쓰기 글자, 질문. 받는 곳: Supabase(횟수 확인), Google Gemini(교정). 보낸 글은 Google이 제품 개선에 쓸 수 있으니 개인정보는 빼고 말해 줘.")
-# R-200: 무료 AI가 다 찼을 때. 까닭과 다음에 보이는 것, 내 횟수가 안 준 것을 말한다
+# R-207: 무료 AI가 다 찼을 때. 까닭과 다음에 보이는 것, 내 횟수가 안 준 것을 말한다
 one("busy:'지금은 AI 코치가 쉬는 중이야. 기본 코치 피드백을 보여 줄게'", "busy:'지금 AI 교정을 쓰는 사람이 많아. 기본 교정으로 보여 줄게. 네 횟수는 그대로야'")
 one('AI 코치 교정</th><td>하루 1회</td>','AI 코치 교정</th><td>하루 3회</td>')
 # R-028: 겁주는 말('실패')과 막혔을 때 다음에 할 일이 없는 안내를 고친다. 저장 알림의 당근 수는 축하 화면과 따로 세서(전원 퀘스트가 섞임) 뺀다
